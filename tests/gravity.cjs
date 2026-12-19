@@ -91,3 +91,18 @@ for (const r of [1, 1.25, 2, 3.375, 4]) {
 console.log(
   "Verlet step-halving convergence against the analytical orbit passed at five radii.",
 );
+// Elliptical orbits against Kepler's equation, solved independently of the integrator.
+for (const speed of [0.85, 1.1, 1.2, 1.3]) {
+  const errors = [720, 1440, 2880].map((steps) => {
+    const run = orbit((r) => 1 / r ** 2, 1, steps, speed);
+    assert.equal(run.path.length, steps + 1);
+    const a = 1 / (2 - speed ** 2), e = Math.abs(speed ** 2 - 1), side = speed > 1 ? 1 : -1;
+    const M = (2 * Math.PI) / a ** 1.5 + (side > 0 ? 0 : Math.PI);
+    let E = M;
+    for (let i = 0; i < 60; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    const [x, y] = run.path.at(-1);
+    return Math.hypot(x - side * a * (Math.cos(E) - e), y - side * a * Math.sqrt(1 - e * e) * Math.sin(E));
+  });
+  assert(errors[0] < 3e-4 && errors[0] / errors[1] > 3.9 && errors[1] / errors[2] > 3.9);
+}
+console.log("Four elliptical orbits match Kepler's equation, with second-order convergence.");

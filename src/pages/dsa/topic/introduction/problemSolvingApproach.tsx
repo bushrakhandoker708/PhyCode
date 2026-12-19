@@ -308,7 +308,7 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
   };
 
   return (
-    <LessonPage title={LESSON_TITLE}>
+    <LessonPage title={LESSON_TITLE} note="The figures in this lesson are rough examples. They do not come from a published study.">
       {/* Introduction Section */}
       <motion.section
         initial="hidden"

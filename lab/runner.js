@@ -1,7 +1,8 @@
 self.onmessage = async ({ data: { source, radius, replaySeed, probeOnly } }) => {
   try {
+    if (source.length > 1800)
+      throw Error("Keep the function under 1,800 characters. Remove extra lines or comments.");
     if (
-      source.length > 1800 ||
       /[^\w\s+*/.()#=,:<>%-]|__|\b(import|exec|eval|open|input|globals|locals|print|class|yield|lambda)\b/.test(
         source,
       )

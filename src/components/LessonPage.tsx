@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar/Navbar";
 
 /** The frame every built-in lesson shares. Stored articles use the same measurements. */
-const LessonPage: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+const LessonPage: React.FC<{ title: string; note?: string; children: React.ReactNode }> = ({ title, note, children }) => (
   <div className="min-h-screen bg-charcoalBlack text-softSilver">
     <Head>
       <title>{`${title} - PhyCode`}</title>
@@ -18,6 +18,7 @@ const LessonPage: React.FC<{ title: string; children: React.ReactNode }> = ({ ti
         </Link>
       </nav>
       <h1 className="mb-6 mt-4 break-words text-4xl font-bold text-goldenAmber lg:text-5xl">{title}</h1>
+      {note && <p className="mb-6 text-sm text-muted">{note}</p>}
       {children}
     </main>
   </div>
