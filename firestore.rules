@@ -1,0 +1,52 @@
+// Proposed rules for the live database. NOT DEPLOYED. Nothing in this repository deploys them.
+// Compare them with the rules now live in the Firebase console before replacing anything.
+// tests/app.py runs the whole app against this file, and attacks it in T46.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function studentFields() {
+      return ['uid', 'email', 'displayName', 'createdAt', 'updatedAt', 'likedProblems', 'dislikedProblems', 'solvedProblems',
+              'starredProblems', 'totalSubmissions', 'successfulSubmissions', 'lastSolved'];
+    }
+
+    match /topics/{id} {
+      allow read: if true;
+    }
+
+    match /users/{uid} {
+      function mine() { return signedIn() && request.auth.uid == uid; }
+      function list(field) { return !(field in request.resource.data) || (request.resource.data[field] is list && request.resource.data[field].size() <= 5000); }
+      function valid(changed) {
+        let d = request.resource.data;
+        return changed.hasOnly(studentFields())
+          && d.uid == uid
+          && (!('email' in changed) || d.email == request.auth.token.email)
+          && (!('displayName' in changed) || (d.displayName is string && d.displayName.size() <= 100))
+          && (!('updatedAt' in changed) || d.updatedAt == request.time)
+          && (!('createdAt' in changed) || d.createdAt == request.time)
+          && list('likedProblems') && list('dislikedProblems') && list('solvedProblems') && list('starredProblems');
+      }
+      // One profile at a time, and only your own. Nobody can list students or delete a profile from a browser.
+      allow get: if mine();
+      allow create: if mine() && valid(request.resource.data.keys().toSet());
+      allow update: if mine() && valid(request.resource.data.diff(resource.data).affectedKeys());
+    }
+
+    match /problems/{id} {
+      function me() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+      function votedBefore(field) { return exists(me()) && get(me()).data.get(field, []).hasAny([id]) ? 1 : 0; }
+      function votedAfter(field) { return getAfter(me()).data.get(field, []).hasAny([id]) ? 1 : 0; }
+      // A counter moves only as far as this student's own vote, which must be saved in the same step.
+      function counts(counter, field) {
+        let next = resource.data.get(counter, 0) + votedAfter(field) - votedBefore(field);
+        return request.resource.data[counter] == (next > 0 ? next : 0);
+      }
+      allow read: if true;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'dislikes'])
+        && counts('likes', 'likedProblems') && counts('dislikes', 'dislikedProblems');
+    }
+    // Everything else stays closed.
+  }
+}

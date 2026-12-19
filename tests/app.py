@@ -254,7 +254,7 @@ def _(a):
     assert profile['displayName'] == 'Chosen name' and profile['solvedProblems'] == ['fall-time'] and profile['role'] == 'teacher'
     a.logout()
     # The database refuses during sign-up: the account is kept and the student is told the truth.
-    set_rules(RULES.replace('allow read, create, update: if request.auth != null && request.auth.uid == uid;', 'allow read, write: if false;'))
+    set_rules(RULES.replace('return signedIn() && request.auth.uid == uid;', 'return false;'))
     try:
         email = f'late-{time.time_ns()}@example.com'
         a.open('register')
@@ -748,6 +748,71 @@ def _(a):
     assert MODE == 'start', 'SKIP: needs MODE=start'
     for path, status in [(p, 200) for p in ['/', *TOUR]] + [('/nowhere', 404), ('/problems/nope', 404), ('/api/hello', 200)]:
         assert a.context.request.get(URL + path).status == status, path
+
+
+
+@test('T46', 'The database rules keep each student apart and refuse invented votes')
+def _(a):
+    base = {'likedProblems': [], 'dislikedProblems': [], 'solvedProblems': ['fall-time'], 'starredProblems': []}
+    mail_a, ann = new_user('ann'); mail_b, ben = new_user('ben')
+    for uid, email in ((ann, mail_a), (ben, mail_b)): put(f'users/{uid}', {**base, 'uid': uid, 'email': email, 'displayName': 'Test', 'role': 'student'})
+    put('problems/vote-test', {'title': 'Vote', 'likes': 3, 'dislikes': 1})
+    put('private/notes', {'text': 'closed'})
+    ta, tb = token_for(mail_a, PASSWORD), token_for(mail_b, PASSWORD)
+    name = DOCS.removeprefix('/v1/')
+    def write(path, data, mask=None):
+        item = {'update': {'name': f'{name}/{path}', 'fields': {k: encode(v) for k, v in data.items()}}}
+        if mask is not False: item['updateMask'] = {'fieldPaths': mask or list(data)}
+        return item
+    def commit(token, *writes): return as_student('POST', f'{DOCS}:commit', {'writes': list(writes)}, token)
+    def vote(likes, liked, dislikes=1): return (write(f'users/{ann}', {'uid': ann, 'likedProblems': liked}), write('problems/vote-test', {'likes': likes, 'dislikes': dislikes}))
+    try:
+        # What a student needs
+        assert as_student('GET', f'{DOCS}/users/{ann}', token=ta) == 200
+        assert commit(ta, write(f'users/{ann}', {'uid': ann, 'starredProblems': ['sum-two']})) == 200
+        assert as_student('GET', f'{DOCS}/problems/vote-test') == 200 and as_student('GET', f'{DOCS}/topics') == 200
+        assert commit(ta, *vote(4, ['vote-test'])) == 200
+        refused = {
+            'guest reads a profile': as_student('GET', f'{DOCS}/users/{ann}'),
+            'another student reads it': as_student('GET', f'{DOCS}/users/{ann}', token=tb),
+            'listing every student': as_student('GET', f'{DOCS}/users', token=tb),
+            'searching students': as_student('POST', f'{DOCS}:runQuery', {'structuredQuery': {'from': [{'collectionId': 'users'}], 'limit': 1}}, tb),
+            'changing another profile': commit(tb, write(f'users/{ann}', {'uid': ann, 'solvedProblems': []})),
+            'deleting another profile': as_student('DELETE', f'{DOCS}/users/{ann}', token=tb),
+            'deleting your own profile': as_student('DELETE', f'{DOCS}/users/{ann}', token=ta),
+            'creating a profile for someone else': commit(tb, write('users/someone', {**base, 'uid': 'someone'}, False)),
+            'taking another id': commit(ta, write(f'users/{ann}', {'uid': ben})),
+            'claiming another email': commit(ta, write(f'users/{ann}', {'email': mail_b})),
+            'giving yourself a role': commit(ta, write(f'users/{ann}', {'role': 'teacher'})),
+            'replacing a list with text': commit(ta, write(f'users/{ann}', {'solvedProblems': 'all'})),
+            'adding 100 likes': commit(ta, write('problems/vote-test', {'likes': 104})),
+            'liking without saving the vote': commit(tb, write('problems/vote-test', {'likes': 5})),
+            'liking the same problem again': commit(ta, *vote(5, ['vote-test'])),
+            'a guest vote': commit(None, write('problems/vote-test', {'likes': 5})),
+            'removing the likes of others': commit(ta, *vote(0, [])),
+            'editing a problem': commit(ta, write('problems/vote-test', {'title': 'Changed'})),
+            'creating a problem': commit(ta, write('problems/new', {'title': 'New', 'likes': 0}, False)),
+            'editing a lesson': commit(ta, write('topics/arrays', {'title': 'Changed'})),
+            'reading anything else': as_student('GET', f'{DOCS}/private/notes', token=ta),
+            'writing anything else': commit(ta, write('private/mine', {'text': 'x'}, False)),
+        }
+        assert all(code in (401, 403) for code in refused.values()), {k: v for k, v in refused.items() if v not in (401, 403)}
+        assert commit(ta, *vote(3, [])) == 200
+        profile = get(f'users/{ann}')
+        assert profile['solvedProblems'] == ['fall-time'] and profile['role'] == 'student' and get('problems/vote-test')['likes'] == 3
+    finally:
+        call('DELETE', f'{STORE}{DOCS}/problems/vote-test'); clear('private')
+
+
+@test('T47', 'The guest limit on code runs cannot be avoided with a false address')
+def _(a):
+    start = len(Judge0.runs)
+    codes = [a.context.request.post(URL + '/api/judge0/submit', headers={'X-Forwarded-For': f'10.0.0.{i}', 'X-Real-IP': f'10.0.1.{i}'},
+                                    data={'source_code': 'int main(){}', 'language_id': 54}).status for i in range(30)]
+    assert codes[-10:] == [429] * 10 and len(Judge0.runs) - start <= 20, codes
+    token = f'token-{len(Judge0.runs):08d}'
+    codes = [a.context.request.get(f'{URL}/api/judge0/result?token={token}', headers={'X-Forwarded-For': f'10.0.0.{i}'}).status for i in range(245)]
+    assert codes[0] == 200 and codes[-5:] == [429] * 5, codes[-10:]
 
 
 def main():

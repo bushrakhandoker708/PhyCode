@@ -8,7 +8,7 @@ PROJECT = 'demo-phycode'
 AUTH = 'http://127.0.0.1:9099'
 STORE = 'http://127.0.0.1:8080'
 DOCS = f'/v1/projects/{PROJECT}/databases/(default)/documents'
-RULES = (ROOT / 'tests/emulator/firestore.rules').read_text(encoding='utf8')
+RULES = (ROOT / 'firestore.rules').read_text(encoding='utf8')
 
 
 def call(method, url, body=None):
@@ -54,6 +54,20 @@ def clear(collection):
 
 def set_rules(text):
     call('PUT', f'{STORE}/emulator/v1/projects/{PROJECT}:securityRules', {'rules': {'files': [{'name': 'firestore.rules', 'content': text}]}})
+
+
+def as_student(method, path, body=None, token=None):
+    """One database request as a browser would send it, under the rules. Returns the status code."""
+    request = urllib.request.Request(f'{STORE}{path}', method=method, data=None if body is None else json.dumps(body).encode(),
+                                     headers={'Content-Type': 'application/json', **({'Authorization': f'Bearer {token}'} if token else {})})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response: return response.status
+    except urllib.error.HTTPError as error: return error.code
+
+
+def token_for(email, password):
+    return call('POST', f'{AUTH}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-key',
+                {'email': email, 'password': password, 'returnSecureToken': True})['idToken']
 
 
 def mail(kind, email):

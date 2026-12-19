@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { judge0, judge0Configured, RunnerError } from "@/lib/judge0Server";
+import { clientOf, createLimiter, withinDailyLimit } from "@/lib/rateLimit";
 
 export const config = { api: { bodyParser: { sizeLimit: "1mb" } } };
 
@@ -7,19 +8,8 @@ const CPP = 54;
 const MAX_CODE = 100_000;
 const MAX_TEXT = 200_000;
 
-// Per server process. Enough to stop accidental floods, not a defence against abuse.
-const WINDOW = 60_000;
-const LIMIT = 20;
-const seen = new Map<string, { count: number; since: number }>();
-
-function allowed(client: string): boolean {
-  const now = Date.now();
-  seen.forEach((entry, name) => now - entry.since > WINDOW && seen.delete(name));
-  const entry = seen.get(client) ?? { count: 0, since: now };
-  entry.count++;
-  seen.set(client, entry);
-  return entry.count <= LIMIT;
-}
+// Shared by guests and signed-in students.
+const allowed = createLimiter(20);
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
@@ -33,8 +23,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (source_code.length > MAX_CODE || stdin.length > MAX_TEXT || expected_output.length > MAX_TEXT)
     return res.status(413).json({ error: "The code or its input is too large." });
 
-  const client = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "unknown").split(",")[0].trim();
-  if (judge0Configured && !allowed(client)) return res.status(429).json({ error: "Too many runs. Wait a minute, then try again." });
+  if (judge0Configured) {
+    if (!allowed(clientOf(req))) return res.status(429).json({ error: "Too many runs. Wait a minute, then try again." });
+    if (!withinDailyLimit()) return res.status(429).json({ error: "The code runner has reached its limit for today. Your code is still saved." });
+  }
 
   try {
     const data = await judge0("/submissions?base64_encoded=false&wait=false", {
