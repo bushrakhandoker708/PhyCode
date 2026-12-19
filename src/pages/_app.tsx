@@ -9,6 +9,8 @@ import { MotionConfig } from "framer-motion";
 import { AuthProvider } from "@/components/Auth/AuthProvider";
 import ErrorBoundary from "@/components/Feedback/ErrorBoundary";
 import AuthModal from "@/components/Modals/AuthModal";
+import PhiDock from "@/components/Phi/PhiPanel";
+import { PhiProvider } from "@/components/Phi/PhiProvider";
 
 /** Each kind of page has its own light on the wall (globals.css). */
 const lightFor = (path: string) =>
@@ -72,9 +74,12 @@ export default function App({ Component, pageProps, router }: AppProps) {
 
       <MotionConfig reducedMotion="user">
         <AuthProvider>
-          <ErrorBoundary resetKey={router.asPath}>
-            <Component {...pageProps} />
-          </ErrorBoundary>
+          <PhiProvider>
+            <ErrorBoundary resetKey={router.asPath}>
+              <Component {...pageProps} />
+            </ErrorBoundary>
+            <PhiDock />
+          </PhiProvider>
           <AuthModal />
         </AuthProvider>
       </MotionConfig>

@@ -7,13 +7,13 @@ import { KNOWN_QUESTIONS, search } from "@/learn/search";
 import { useLearn } from "@/learn/store";
 
 export default function SearchPage() {
-  const { query, isReady } = useRouter();
+  const { query } = useRouter();
   const { data } = useLearn();
   const text = String(query.q ?? "").slice(0, 200);
   const hits = search(text, data);
   return (
     <LearnFrame title="Search">
-      {isReady && <SearchBox key={text} start={text} className="w-full max-w-2xl" />}
+      <SearchBox key={text} start={text} className="w-full max-w-2xl" />
       {text && (
         <p className="mt-6 text-muted" role="status">
           {hits.length ? `${hits.length} ${hits.length === 1 ? "result" : "results"} for “${text}”` : `Nothing here matches “${text}”.`}

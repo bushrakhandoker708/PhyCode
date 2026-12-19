@@ -1,7 +1,7 @@
 import type { GetStaticPaths, GetStaticProps } from "next";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import ClaimLab from "@/components/Learn/ClaimLab";
 import Debugger from "@/components/Learn/Debugger";
@@ -10,6 +10,8 @@ import LearnFrame, { PANEL, TEXT_LINK } from "@/components/Learn/LearnFrame";
 import Maths from "@/components/Learn/Maths";
 import NoteBox from "@/components/Learn/NoteBox";
 import QuestionCard from "@/components/Learn/QuestionCard";
+import PhiHelp from "@/components/Phi/PhiHelp";
+import { usePhiContext } from "@/components/Phi/PhiProvider";
 import { chapterByKey, chapterPath, CHAPTERS, STEPS, type StepId } from "@/learn/chapters";
 import { claimById } from "@/learn/claims";
 import { conceptById } from "@/learn/concepts";
@@ -49,6 +51,17 @@ export default function ChapterPage({ id }: { id: string }) {
 
   const finished = (s: StepId) => Boolean(data?.steps[key]?.includes(s));
   const guess = data?.predictions[key];
+  const prediction = guess === undefined ? undefined : chapter.predict.options[guess];
+  const answers = Object.keys(results).length;
+  usePhiContext(
+    useMemo(
+      () => ({
+        chapter: { title: chapter.title, step: STEPS[at].name }, equation: equation.id, concept: chapter.concept, prediction, values: step === "experiment" ? values : undefined,
+        unsaved: step === "review" && answers > 0 && answers < chapter.assessment.length ? `You answered ${answers} of ${chapter.assessment.length} questions.` : undefined,
+      }),
+      [chapter, equation, at, step, values, prediction, answers]
+    )
+  );
   const move = (next: typeof values) => {
     setValues(next);
     setSeen((old) => chapter.experiment.goal.map(({ done }, i) => old[i] || done(next)));
@@ -142,6 +155,7 @@ export default function ChapterPage({ id }: { id: string }) {
                     ))}
                   </section>
                 ))}
+                <PhiHelp className="mt-8" asks={[{ label: "Explain this simply", intent: "simple", arg: chapter.concept }, { label: "Test my understanding", intent: "test", arg: chapter.concept }, { label: "Let me teach Phi", intent: "lessons" }]} />
               </div>
               <div className="space-y-6">
                 <section className={PANEL}>
@@ -306,6 +320,7 @@ export default function ChapterPage({ id }: { id: string }) {
                     <QuestionCard
                       key={q}
                       question={question}
+                      exam
                       label={`Question ${i + 1} of ${chapter.assessment.length}`}
                       onAnswer={(right) => {
                         answer(question, right);

@@ -1,11 +1,13 @@
 import type { GetStaticPaths, GetStaticProps } from "next";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import Explorer from "@/components/Learn/Explorer";
 import LearnFrame, { PANEL } from "@/components/Learn/LearnFrame";
 import NoteBox from "@/components/Learn/NoteBox";
 import QuestionCard from "@/components/Learn/QuestionCard";
+import PhiHelp from "@/components/Phi/PhiHelp";
+import { usePhiContext } from "@/components/Phi/PhiProvider";
 import { CHAPTERS, chapterPath } from "@/learn/chapters";
 import { CLAIMS } from "@/learn/claims";
 import { EQUATIONS, equationById, pythonFor, starts, valueOf } from "@/learn/equations";
@@ -26,6 +28,8 @@ export default function EquationPage({ id }: { id: string }) {
     visit({ href: `/experiment/${equation.id}`, title: equation.title, detail: "Equation" });
   }, [equation, visit]);
 
+  usePhiContext(useMemo(() => ({ equation: equation.id, concept: equation.concept, values }), [equation, values]));
+
   const questions = questionsOn(equation.concept);
   const question = questions[asked % questions.length];
   const chapter = CHAPTERS.find((item) => item.chapter.equation === equation.id);
@@ -40,6 +44,7 @@ export default function EquationPage({ id }: { id: string }) {
           <strong>Try this. </strong>
           {equation.look}
         </p>
+        <PhiHelp className="mt-4" asks={[{ label: "Explain this simply", intent: "simple", arg: equation.concept }, { label: "Show me the evidence", intent: "evidence" }]} />
       </Explorer>
 
       <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">

@@ -28,6 +28,8 @@ export interface Mistake {
   hints: number;
   /** The same test passed after the student changed the code. */
   repaired: boolean;
+  /** The highest help level that Phi gave: 0 none, 5 the whole solution. */
+  help?: number;
   /** First answer to a new question about the same idea. */
   alone: "right" | "wrong" | null;
   dismissed: boolean;
@@ -49,7 +51,16 @@ export interface Answer {
   right: boolean;
   /** The first try counts as evidence. Later tries are practice. */
   first: boolean;
+  /** Answered after a hint. It is practice, and never counts as “alone”. */
+  helped?: true;
   day: string;
+}
+/** An idea the student explained to Phi. */
+export interface Taught {
+  lesson: string;
+  day: string;
+  clear: string[];
+  missing: string[];
 }
 export interface Note {
   id: string;
@@ -70,9 +81,15 @@ export interface LearnData {
   notes: Note[];
   /** Suggestions the student put away, with the day on which they did. They may come back the day after. */
   hidden: Record<string, string>;
+  taught: Taught[];
 }
 
-const EMPTY: LearnData = { v: 1, steps: {}, predictions: {}, claims: {}, last: null, mistakes: [], cards: [], answers: [], notes: [], hidden: {} };
+const helped = new Set<string>();
+/** Phi gave a hint on this question, so the next answer to it counts as practice. */
+export const markHelped = (question: string) => helped.add(question);
+export const wasHelped = (question: string) => helped.has(question);
+
+const EMPTY: LearnData = { v: 1, steps: {}, predictions: {}, claims: {}, last: null, mistakes: [], cards: [], answers: [], notes: [], hidden: {}, taught: [] };
 const keyOf = (owner: string) => `phycode-learn-v1:${owner}`;
 const CHANGED = "phycode-learn";
 
@@ -81,7 +98,7 @@ function read(owner: string): LearnData {
     const saved = JSON.parse(localStorage.getItem(keyOf(owner)) ?? "null");
     if (saved?.v !== 1) return EMPTY;
     const list = (value: unknown) => (Array.isArray(value) ? value : []);
-    return { ...EMPTY, ...saved, mistakes: list(saved.mistakes), cards: list(saved.cards), answers: list(saved.answers), notes: list(saved.notes) };
+    return { ...EMPTY, ...saved, mistakes: list(saved.mistakes), cards: list(saved.cards), answers: list(saved.answers), notes: list(saved.notes), taught: list(saved.taught) };
   } catch {
     return EMPTY; // Blocked or damaged storage. The pages still work, and nothing is kept.
   }
@@ -152,12 +169,14 @@ export function useLearn() {
         change((d) => ({ ...d, cards: d.cards.map((c) => (c.id === id ? { ...c, ...review(c, grade, new Date()), history: [...c.history, { day: dayOf(new Date()), grade }] } : c)) })),
       deleteCard: (id: string) => change((d) => ({ ...d, cards: d.cards.filter((c) => c.id !== id) })),
       answer: (question: Question, right: boolean) =>
-        change((d) => ({ ...d, answers: [...d.answers, { question: question.id, concept: question.concept, right, first: !d.answers.some((a) => a.question === question.id), day: dayOf(new Date()) }].slice(-1000) })),
+        change((d) => ({ ...d, answers: [...d.answers, { question: question.id, concept: question.concept, right, first: !helped.has(question.id) && !d.answers.some((a) => a.question === question.id), ...(helped.has(question.id) && { helped: true as const }), day: dayOf(new Date()) }].slice(-1000) })),
       saveNote: (where: string, href: string, text: string) =>
         change((d) => {
           const others = d.notes.filter((n) => n.href !== href);
           return { ...d, notes: text.trim() ? [{ id: newId(), where, href, text, day: dayOf(new Date()) }, ...others] : others };
         }),
+      teach: (taught: Taught) => change((d) => ({ ...d, taught: [taught, ...d.taught.filter((old) => old.lesson !== taught.lesson)] })),
+      forgetTaught: (lesson: string) => change((d) => ({ ...d, taught: d.taught.filter((old) => old.lesson !== lesson) })),
       hide: (suggestion: string) => change((d) => ({ ...d, hidden: { ...d.hidden, [suggestion]: dayOf(new Date()) } })),
       clear: () => change(() => EMPTY),
     }),

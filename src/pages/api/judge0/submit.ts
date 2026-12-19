@@ -1,6 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { judge0, judge0Configured, RunnerError } from "@/lib/judge0Server";
+import { callerOf, sameSite } from "@/lib/caller";
+import { quota } from "@/lib/quota";
 import { clientOf, createLimiter, withinDailyLimit } from "@/lib/rateLimit";
+import { createHash } from "node:crypto";
 
 export const config = { api: { bodyParser: { sizeLimit: "1mb" } } };
 
@@ -8,8 +11,10 @@ const CPP = 54;
 const MAX_CODE = 100_000;
 const MAX_TEXT = 200_000;
 
-// Shared by guests and signed-in students.
 const allowed = createLimiter(20);
+// One press of Submit sends the same code once for each test case. Together they count as one run.
+const runs = new Map<string, { until: number; cases: number }>();
+const CASES = 20;
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "POST") {
@@ -24,8 +29,26 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(413).json({ error: "The code or its input is too large." });
 
   if (judge0Configured) {
+    // Every run can cost money, so it needs an account. lib/quota.ts holds the numbers.
+    if (!sameSite(req)) return res.status(403).json({ error: "Run your code from the PhyCode page." });
+    const caller = await callerOf(req, res);
+    if (!caller || caller.role === "guest") return res.status(401).json({ error: "Sign in to run C++. Your code stays here." });
     if (!allowed(clientOf(req))) return res.status(429).json({ error: "Too many runs. Wait a minute, then try again." });
     if (!withinDailyLimit()) return res.status(429).json({ error: "The code runner has reached its limit for today. Your code is still saved." });
+    const now = Date.now();
+    runs.forEach(({ until }, old) => until < now && runs.delete(old));
+    const id = `${caller.id}:${createHash("sha256").update(source_code).digest("hex")}`;
+    const run = runs.get(id);
+    if (run && run.cases > 0) run.cases--;
+    else {
+      const permit = quota().reserve(caller, "code", 0);
+      if (!permit.ok) {
+        res.setHeader("Retry-After", String(Math.max(1, Math.ceil((permit.retryAt - Date.now()) / 1000))));
+        return res.status(429).json({ error: permit.why === "day" ? "You have used today's C++ runs. Your code is still saved. Python in the code checker has no limit." : "Too many runs. Wait a minute, then try again." });
+      }
+      permit.settle({ dollars: 0, counts: true });
+      runs.set(id, { until: now + 10 * 60_000, cases: CASES - 1 });
+    }
   }
 
   try {

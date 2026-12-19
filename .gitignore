@@ -22,6 +22,9 @@
 # production
 /build
 
+# how often paid services were used today
+/.data/
+
 # misc
 .DS_Store
 *.pem

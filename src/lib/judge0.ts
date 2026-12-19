@@ -1,6 +1,8 @@
 // Browser side of the code runner. Student code goes to our API route, then to Judge0.
 // It never runs on the PhyCode server.
 
+import { auth } from "@/firebase/firebase";
+
 export interface TestCase {
   id?: string;
   inputText: string;
@@ -94,12 +96,18 @@ async function waitForResult(token: string, signal: AbortSignal): Promise<Submis
   throw new Error("The code runner did not finish in time. Please try again.");
 }
 
+/** Proves to our server who is asking. Firebase renews the proof by itself. */
+export async function signedIn(): Promise<Record<string, string>> {
+  const token = await auth?.currentUser?.getIdToken().catch(() => null);
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 /** Runs the code once. Throws only if the runner itself fails, never because the code is wrong. */
 export async function runCase(code: string, test: TestCase | null, signal: AbortSignal): Promise<CaseReport> {
   const expected = test?.outputText.trim() ?? "";
   const { token } = await request("/api/judge0/submit", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(await signedIn()) },
     body: JSON.stringify({ source_code: code, language_id: CPP, stdin: test?.inputText.trim() ?? "", expected_output: expected }),
     signal,
   });

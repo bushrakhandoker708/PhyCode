@@ -102,7 +102,7 @@
   }
   /* A raised sheet. */
   .sheet {
-    background: rgb(var(--surface) / 0.94);
+    background: rgb(var(--surface) / 0.985);
   }
   /* A lesson: its title stays on the left while the text moves. Lines stay short enough to read. */
   @media (min-width: 1024px) {
@@ -181,4 +181,163 @@
 .gutter-horizontal {
   cursor: col-resize;
   background: rgb(var(--line));
+}
+
+/*
+ * Phi. The panel stands beside the page on a wide screen and lies under it on a phone, so it never hides a control for good.
+ * The page ends a little lower, so its last button can always be scrolled clear of Phi.
+ */
+.phi-panel {
+  position: fixed;
+  z-index: 60;
+  inset: auto 0 0 0;
+  height: min(78dvh, 40rem);
+  border-top-width: 1px;
+  background: rgb(var(--surface));
+}
+@media (min-width: 700px) {
+  .phi-panel {
+    left: auto;
+    width: 25rem;
+    border-left-width: 1px;
+  }
+}
+/* From here the page has room to move aside. */
+@media (min-width: 1350px) {
+  .phi-panel {
+    top: 0;
+    height: auto;
+    border-top-width: 0;
+  }
+  html[data-phi-open] body {
+    padding-right: 25rem;
+  }
+  html[data-phi-open] nav[aria-label="Main"] > div,
+  html[data-phi-open] nav[aria-label="Main"] > div > div {
+    gap: 1.25rem;
+  }
+  html[data-phi-open] nav[aria-label="Main"] a {
+    white-space: nowrap;
+  }
+}
+.phi-point {
+  outline: 3px solid rgb(var(--link));
+  outline-offset: 8px;
+  animation: phi-point 0.7s ease-out 2;
+}
+@keyframes phi-point {
+  from {
+    outline-color: rgb(var(--link) / 0);
+    outline-offset: 22px;
+  }
+}
+
+.phi-orbit,
+.phi-seeds,
+.phi-halo {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.phi-ground {
+  fill: #1e1e10;
+  stroke: rgb(var(--line));
+}
+.phi-seeds {
+  fill: #a3ad78;
+}
+.phi-spiral {
+  fill: none;
+  stroke: rgb(var(--phi, var(--link)));
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+}
+.phi-core {
+  fill: #f6e6a2;
+}
+.phi-halo {
+  fill: rgb(var(--phi, var(--link)) / 0.35);
+}
+.phi-orbit ellipse {
+  fill: none;
+  stroke: #8d824f;
+  stroke-width: 1;
+}
+.phi-orbit circle {
+  fill: rgb(var(--phi, var(--link)));
+}
+/* Each state looks different while it rests, and moves only when it begins. */
+.phi[data-mood="thinking"] .phi-orbit {
+  animation: phi-turn 1.8s linear infinite; /* Only while an answer is on its way. */
+}
+.phi[data-mood="explaining"] .phi-halo {
+  animation: phi-breathe 0.9s ease-out 2;
+}
+.phi[data-mood="investigating"] .phi-spiral {
+  animation: phi-draw 1.2s ease-out;
+}
+.phi[data-mood="awaiting"] .phi-seeds {
+  fill: #66694b;
+}
+.phi[data-mood="awaiting"] .phi-halo {
+  animation: phi-breathe 1.4s ease-in-out 3;
+}
+.phi[data-mood="discovery"] {
+  --phi: 241 216 117;
+}
+.phi[data-mood="discovery"] .phi-seeds {
+  fill: #f1d875;
+  animation: phi-bloom 0.9s ease-out;
+}
+.phi[data-mood="uncertain"] .phi-spiral {
+  stroke-dasharray: 3 4;
+}
+.phi[data-mood="error"],
+.phi[data-mood="limited"] {
+  --phi: 232 172 98;
+}
+.phi[data-mood="limited"] .phi-spiral {
+  stroke-dasharray: 55 100;
+}
+.phi[data-mood="offline"] {
+  --phi: 141 130 79;
+}
+.phi[data-mood="offline"] .phi-core,
+.phi[data-mood="offline"] .phi-seeds {
+  fill: #66694b;
+}
+.phi[data-mood="revision"] .phi-orbit ellipse {
+  stroke: rgb(var(--link));
+  stroke-width: 2.6;
+  stroke-dasharray: 1.4 6.93; /* Twelve marks, like a year. */
+}
+@keyframes phi-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes phi-breathe {
+  50% {
+    transform: scale(1.5);
+  }
+}
+@keyframes phi-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes phi-bloom {
+  from {
+    transform: scale(0.5) rotate(-40deg);
+  }
+}
+
+/* Beside Phi a laptop has no room for two wide columns. */
+@media (min-width: 1350px) and (max-width: 1700px) {
+  html[data-phi-open] main [class*="xl:grid-cols"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-phi-open] main [class*="xl:sticky"] {
+    position: static;
+  }
 }

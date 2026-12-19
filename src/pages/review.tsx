@@ -9,7 +9,7 @@ import { equationById } from "@/learn/equations";
 import { freshQuestion, session, type SessionItem } from "@/learn/next";
 import type { Question } from "@/learn/questions";
 import { review, type Grade } from "@/learn/schedule";
-import { dueCards, hasWork, openMistakes, useLearn, type Card, type Learn, type Mistake } from "@/learn/store";
+import { dueCards, hasWork, openMistakes, useLearn, wasHelped, type Card, type Learn, type Mistake } from "@/learn/store";
 
 const GRADES: { grade: Grade; name: string }[] = [{ grade: "again", name: "I forgot" }, { grade: "hard", name: "Hard" }, { grade: "good", name: "Good" }, { grade: "easy", name: "Easy" }];
 const inDays = (n: number) => (n === 1 ? "tomorrow" : `in ${n} days`);
@@ -45,7 +45,7 @@ const Flashcard: React.FC<{ card: Card; onGrade: (grade: Grade) => void }> = ({ 
 
 const answerAfter = (learn: Learn, question: Question, right: boolean, mistake?: Mistake) => {
   learn.answer(question, right);
-  if (mistake && (mistake.alone !== "right" || right)) learn.updateMistake(mistake.id, { alone: right ? "right" : "wrong" });
+  if (mistake && !wasHelped(question.id) && (mistake.alone !== "right" || right)) learn.updateMistake(mistake.id, { alone: right ? "right" : "wrong" });
 };
 
 /** One thing at a time, from a list made when the session starts. */

@@ -1,11 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
+import { usePhiContext } from "@/components/Phi/PhiProvider";
 import type { Question } from "@/learn/questions";
 
 /** One question. The first answer is final for the record; afterwards the reason is shown. */
-const QuestionCard: React.FC<{ question: Question; label?: string; onAnswer?: (right: boolean) => void; next?: { text: string; go: () => void } }> = ({ question, label = "New question, without hints", onAnswer, next }) => {
+const QuestionCard: React.FC<{ question: Question; label?: string; onAnswer?: (right: boolean) => void; next?: { text: string; go: () => void }; /** Phi stays silent until this is answered. */ exam?: boolean; /** Somebody else tells Phi about this question. */ quiet?: boolean }> = ({ question, label = "New question, without hints", onAnswer, next, exam = false, quiet }) => {
   const [chosen, setChosen] = useState<number | null>(null);
   useEffect(() => setChosen(null), [question.id]);
+  const answered = chosen !== null;
+  usePhiContext(useMemo(() => (quiet ? null : { question: { id: question.id, exam, answered } }), [question.id, exam, answered, quiet]));
   const right = chosen === question.right;
   return (
     <section className="border border-line bg-surface/70 p-5 sm:p-6" data-testid="question" aria-label={label}>

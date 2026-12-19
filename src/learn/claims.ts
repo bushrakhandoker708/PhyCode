@@ -8,7 +8,8 @@ import { show } from "./expr.ts";
 export interface Trial {
   claimed: string;
   measured: string;
-  agrees: boolean;
+  /** Null: this test cannot tell. */
+  agrees: boolean | null;
 }
 export interface Claim {
   id: string;
@@ -19,8 +20,8 @@ export interface Claim {
   concept: ConceptId;
   inputs: Variable[];
   run: (values: Record<string, number>) => Trial;
-  /** Does it hold everywhere that the sliders reach? */
-  holds: boolean;
+  /** Does it hold everywhere that the sliders reach? Null: the evidence on offer cannot decide it, and saying so is the right answer. */
+  holds: boolean | null;
   verdictWhy: string;
   /** "What does it depend on?" or "Why does it hold?" */
   ask: string;
@@ -126,6 +127,45 @@ export const CLAIMS: Claim[] = [
     },
     holds: true, verdictWhy: "A heavier satellite is pulled harder, but it is also harder to turn, by the same factor. The mass cancels: v = √(GM/r). This holds as long as the satellite is tiny beside the planet.",
     ask: "Why does it hold?", reasons: ["Satellites weigh nothing in space", "The mass cancels: more pull, but more to move", "Both have the same engine"], reason: 1, question: "orbit-1",
+  },
+  {
+    id: "circle-proof", title: "A perfect circle", concept: "evidence", keywords: "perfect circular orbit proves force law correct circle ai claim evidence",
+    claim: "My planet moves on a perfect circle. That proves that my force law is correct.",
+    sounds: "A wrong force law should give a wrong orbit, so a beautiful orbit looks like proof.",
+    inputs: [v("r", "r", "Distance of the circle", "radii", 1, 4, 0.5, 1)],
+    run: ({ r }) => {
+      // A circle needs v² / r = pull. Every attracting law gives some speed for which that is true.
+      const speed = (pull: number) => Math.sqrt(pull * r);
+      return { claimed: "Only the right law, 1 / r², gives a circle", measured: `Circle with 1 / r² at speed ${show(speed(1 / r ** 2))}. Circle with 1 / r at speed ${show(speed(1 / r))}`, agrees: false };
+    },
+    holds: false, verdictWhy: "Every pull towards the centre allows a circle at one special speed, also a wrong law such as 1 / r. A circle at one distance cannot tell the laws apart. Compare the speeds at two distances.",
+    ask: "What would be better evidence?", reasons: ["A rounder circle", "The speed of circles at two different distances", "Watching the same circle for longer"], reason: 1, question: "gravity-4",
+  },
+  {
+    id: "golden-angle", title: "The golden angle", concept: "evidence", keywords: "137.5 degrees golden angle exactly sunflower phyllotaxis seeds ai claim",
+    claim: "137.5 degrees is exactly the golden angle.",
+    sounds: "Most books and websites write 137.5°, and a sunflower drawn with it looks right.",
+    inputs: [v("n", "n", "Number of seeds placed", "seeds", 1, 5000, 1, 1)],
+    run: ({ n }) => {
+      const golden = 180 * (3 - Math.sqrt(5));
+      return { claimed: "0° of difference", measured: `${(n * (golden - 137.5)).toFixed(4)}° of difference after ${show(n)} ${n === 1 ? "seed" : "seeds"}`, agrees: false };
+    },
+    holds: false, verdictWhy: "The golden angle is 180° × (3 − √5) = 137.50776…°. It never ends, so 137.5° is a rounded value. One seed shows almost nothing, but after 1000 seeds the error has grown to 7.8°.",
+    ask: "Why does the small difference matter?", reasons: ["It does not matter at all", "It adds up with every seed", "Because angles must be whole numbers"], reason: 1, question: "golden-1",
+  },
+  {
+    id: "rough-data", title: "Which law fits the data?", concept: "evidence", keywords: "data measurement error uncertainty insufficient evidence enough ai claim law fits",
+    claim: "I measured the pull between r = 1 and r = 1.1. The data show that gravity follows 1 / r, not 1 / r².",
+    sounds: "It talks about real measurements, and 1 / r does pass through all of them.",
+    inputs: [v("r", "r", "Distance you measure at", "radii", 1, 1.1, 0.01, 1.05), v("e", "±", "Error of the instrument", "%", 5, 20, 1, 10)],
+    run: ({ r, e }) => {
+      const range = (x: number) => [x * (1 - e / 100), x * (1 + e / 100)];
+      const [low, high] = [range(1 / r ** 2)[1], range(1 / r)[0]];
+      const text = (x: number) => { const [a, b] = range(x); return `${a.toFixed(2)} to ${b.toFixed(2)}`; };
+      return { claimed: `1 / r gives ${text(1 / r)}`, measured: `1 / r² gives ${text(1 / r ** 2)}${low >= high ? ": the two overlap" : ""}`, agrees: low >= high ? null : true };
+    },
+    holds: null, verdictWhy: "Both laws fit inside the error of every measurement that is possible here. The data do not support 1 / r, and they do not refute it. At r = 2 the laws give 0.5 and 0.25, and even a rough instrument could decide.",
+    ask: "What would decide it?", reasons: ["More measurements close to r = 1 with the same instrument", "One measurement much farther away, at r = 2", "A longer explanation"], reason: 1, question: "evidence-1",
   },
 ];
 

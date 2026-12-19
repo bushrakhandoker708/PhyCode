@@ -1,5 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
+import PhiHelp from "@/components/Phi/PhiHelp";
+import { usePhiContext } from "@/components/Phi/PhiProvider";
 import type { Claim, Trial } from "@/learn/claims";
 import { equationById } from "@/learn/equations";
 import { show } from "@/learn/expr";
@@ -11,6 +13,9 @@ import QuestionCard from "./QuestionCard";
 
 const GUESSES = ["It is true", "It is not always true", "I cannot tell yet"];
 const NEEDED = 3;
+const VERDICTS: { text: string; holds: boolean | null }[] = [{ text: "The claim holds", holds: true }, { text: "It does not always hold", holds: false }, { text: "This evidence cannot decide it", holds: null }];
+const GUESS_HOLDS = [true, false, null];
+const SURE = ["Not sure", "Fairly sure", "Very sure"];
 
 const Choice: React.FC<{ options: string[]; chosen: number | null; onChoose: (i: number) => void; locked?: boolean }> = ({ options, chosen, onChoose, locked }) => (
   <div className="mt-4 flex flex-wrap gap-3">
@@ -35,6 +40,7 @@ const Step: React.FC<{ n: number; title: string; children: React.ReactNode }> = 
 /** Predict, test, decide, explain, repair, then something new. Nobody is told the answer before they have evidence. */
 const ClaimLab: React.FC<{ claim: Claim; learn: Learn; onFinish?: () => void }> = ({ claim, learn, onFinish }) => {
   const [guess, setGuess] = useState<number | null>(null);
+  const [sure, setSure] = useState<number | null>(null);
   const [values, setValues] = useState<Record<string, number>>({});
   const [trials, setTrials] = useState<(Trial & { at: string })[]>([]);
   const [verdict, setVerdict] = useState<number | null>(null);
@@ -42,23 +48,27 @@ const ClaimLab: React.FC<{ claim: Claim; learn: Learn; onFinish?: () => void }> 
 
   useEffect(() => {
     setGuess(null);
+    setSure(null);
     setTrials([]);
     setVerdict(null);
     setReason(null);
     setValues(Object.fromEntries(claim.inputs.map(({ id, start }) => [id, start])));
   }, [claim]);
 
-  const found = trials.some(({ agrees }) => !agrees);
+  const found = trials.some(({ agrees }) => agrees === false);
+  const open = trials.some(({ agrees }) => agrees === null);
   const different = new Set(trials.map(({ at }) => at)).size;
   const enough = found || different >= NEEDED;
-  const saysHolds = verdict === 0;
-  const right = verdict !== null && saysHolds === claim.holds;
+  const right = verdict !== null && VERDICTS[verdict].holds === claim.holds;
   const measure = () => {
     const at = claim.inputs.map(({ id, symbol, unit, name }) => (id === "air" ? (values.air ? "with air" : "no air") : `${symbol || name} = ${show(values[id])}${unit === "°" ? "°" : unit && unit !== "radii" ? ` ${unit}` : ""}`)).join(", ");
     setTrials([{ ...claim.run(values), at }, ...trials]);
     if (verdict !== null && !right) setVerdict(null);
   };
   const question = questionById(claim.question)!;
+  const solved = right && reason === claim.reason;
+  const tests = trials.length;
+  usePhiContext(useMemo(() => ({ claim: { id: claim.id, tests, done: solved }, concept: claim.concept, unsaved: tests && !solved ? `You have ${tests} ${tests === 1 ? "test" : "tests"} of this claim.` : undefined }), [claim, tests, solved]));
 
   return (
     <div className="space-y-6" data-testid="claim">
@@ -68,10 +78,20 @@ const ClaimLab: React.FC<{ claim: Claim; learn: Learn; onFinish?: () => void }> 
         <p className="mt-3 text-muted">Why it sounds right: {claim.sounds}</p>
       </blockquote>
 
+      {!solved && <PhiHelp asks={[{ label: "How do I test this?", intent: "hint" }, { label: "Explain the idea simply", intent: "concept", arg: claim.concept }]} />}
+
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <div className="space-y-6">
           <Step n={1} title="What do you think?">
             <Choice options={GUESSES} chosen={guess} onChoose={setGuess} locked={trials.length > 0} />
+            {guess !== null && (
+              <>
+                <p className="mt-5 text-muted" id="sure">How sure are you?</p>
+                <div role="group" aria-labelledby="sure">
+                  <Choice options={SURE} chosen={sure} onChoose={setSure} locked={trials.length > 0} />
+                </div>
+              </>
+            )}
           </Step>
           {guess !== null && (
             <Step n={2} title="Choose a test">
@@ -116,7 +136,7 @@ const ClaimLab: React.FC<{ claim: Claim; learn: Learn; onFinish?: () => void }> 
                           <td className="py-2 pr-4">{at}</td>
                           <td className="py-2 pr-4">{claimed}</td>
                           <td className="py-2 pr-4">{measured}</td>
-                          <td className={`py-2 font-medium ${agrees ? "text-success" : "text-danger"}`}>{agrees ? "Agrees" : "Differs"}</td>
+                          <td className={`py-2 font-medium ${agrees ? "text-success" : agrees === null ? "text-amber" : "text-danger"}`}>{agrees ? "Agrees" : agrees === null ? "Cannot tell" : "Differs"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -133,11 +153,11 @@ const ClaimLab: React.FC<{ claim: Claim; learn: Learn; onFinish?: () => void }> 
                 </p>
               ) : (
                 <>
-                  <Choice options={["The claim holds", "It does not always hold"]} chosen={verdict} onChoose={setVerdict} locked={right} />
+                  <Choice options={VERDICTS.map(({ text }) => text)} chosen={verdict} onChoose={setVerdict} locked={right} />
                   {verdict !== null && !right && (
                     <p className="mt-4" role="status">
                       <strong className="text-danger">Look again. </strong>
-                      {claim.holds ? "None of your tests disagrees with the claim. Which test would show that it fails?" : found ? "One of your tests disagrees. One real counterexample is enough." : "Your tests so far agree, but they are close together. Move every slider far from its start and test again."}
+                      {claim.holds === null ? (open ? "Your tests came back as “cannot tell”. What can you honestly say then?" : "Read the two ranges in your tests. Can they be told apart?") : claim.holds ? (verdict === 2 ? "You moved the sliders over the whole range and nothing disagreed. Is there also a reason why it must hold?" : "None of your tests disagrees with the claim. Which test would show that it fails?") : found ? "One of your tests disagrees. One real counterexample is enough." : "Your tests so far agree, but they are close together. Move every slider far from its start and test again."}
                     </p>
                   )}
                 </>
@@ -153,6 +173,11 @@ const ClaimLab: React.FC<{ claim: Claim; learn: Learn; onFinish?: () => void }> 
                     <>
                       <strong className="text-success">Yes. </strong>
                       {claim.verdictWhy}
+                      {guess !== null && (
+                        <span className="mt-3 block text-muted" data-testid="before-after">
+                          Before the tests you said “{GUESSES[guess]}”{sure !== null && `, and you were ${SURE[sure].toLowerCase()}`}. {GUESS_HOLDS[guess] === claim.holds ? "The evidence agrees with you." : "The evidence changed your answer. That is what evidence is for."}
+                        </span>
+                      )}
                     </>
                   ) : (
                     <>
@@ -166,7 +191,7 @@ const ClaimLab: React.FC<{ claim: Claim; learn: Learn; onFinish?: () => void }> 
         </div>
       </div>
 
-      {right && reason === claim.reason && (
+      {solved && (
         <>
           {claim.repair && (
             <section>
@@ -176,6 +201,7 @@ const ClaimLab: React.FC<{ claim: Claim; learn: Learn; onFinish?: () => void }> 
           )}
           <QuestionCard
             question={question}
+            exam
             label="Now something new, on your own"
             onAnswer={(ok) => {
               learn.answer(question, ok);

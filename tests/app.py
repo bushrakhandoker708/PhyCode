@@ -1,9 +1,9 @@
-"""Whole-app tests T01 to T64, against the Firebase emulator. Run: npm run test:app
+"""Whole-app tests T01 to T76, against the Firebase emulator. Run: npm run test:app
 
 Needs Java, the firebase CLI and Python Playwright. Options, set as environment variables:
 BROWSER=chromium|firefox|webkit, MODE=start|dev, CHROMIUM=<path>, ONLY=T06,T12, SHOTS=<folder>, SKIP_BUILD=1
 """
-import json, os, re, subprocess, sys, time, traceback, urllib.request
+import json, os, re, subprocess, sys, time, traceback, urllib.error, urllib.request
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
@@ -575,14 +575,15 @@ def _(a):
     write(a, 'ok')
     assert not Judge0.runs, 'Opening a problem must not use the paid service'
     a.page.get_by_role('button', name='Run', exact=True).click()
-    expect(a.page.get_by_test_id('run-report')).to_contain_text('Passed')
-    assert len(Judge0.runs) == 1
-    a.page.get_by_role('button', name='Submit').click()
-    expect(a.form).to_be_visible()
+    expect(a.form).to_be_visible()  # Every run costs money, so a guest is asked to sign in.
+    assert not Judge0.runs
     a.fill(email=email, password=PASSWORD)
     a.submit()
     expect(a.form).to_have_count(0)
     expect(a.page.locator('.cm-content')).to_contain_text('//ok')  # Guest code is kept after login.
+    a.page.get_by_role('button', name='Run', exact=True).click()
+    expect(a.page.get_by_test_id('run-report')).to_contain_text('Passed')
+    assert len(Judge0.runs) == 1
     a.page.evaluate("() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent === 'Submit'); b.click(); b.click(); }")
     expect(a.page.get_by_test_id('run-status')).to_contain_text('2 of 2 cases passed.')
     expect(a.page.get_by_test_id('solved')).to_be_visible()
@@ -825,12 +826,19 @@ def _(a):
         call('DELETE', f'{STORE}{DOCS}/problems/vote-test'); clear('private')
 
 
-@test('T47', 'The guest limit on code runs cannot be avoided with a false address')
+@test('T47', 'Paid code runs need an account, and neither a false address nor another site avoids the limit')
 def _(a):
     start = len(Judge0.runs)
-    codes = [a.context.request.post(URL + '/api/judge0/submit', headers={'X-Forwarded-For': f'10.0.0.{i}', 'X-Real-IP': f'10.0.1.{i}'},
-                                    data={'source_code': 'int main(){}', 'language_id': 54}).status for i in range(30)]
-    assert codes[-10:] == [429] * 10 and len(Judge0.runs) - start <= 20, codes
+    run = lambda code, **headers: a.context.request.post(URL + '/api/judge0/submit', headers=headers, data={'source_code': code, 'language_id': 54})
+    assert run('int main(){}').status == 401 and run('int main(){}', Authorization='Bearer a.b.c').status == 401
+    assert run('int main(){}', Origin='https://evil.example').status == 403 and len(Judge0.runs) == start
+    email, _uid = new_user('runner')
+    who = {'Authorization': f'Bearer {token_of(email)}'}
+    replies = [run(f'int main(){{}} //{i}', **who, **{'X-Forwarded-For': f'10.0.0.{i}', 'X-Real-IP': f'10.0.1.{i}'}) for i in range(8)]
+    assert [r.status for r in replies[:6]] == [200] * 6 and [r.status for r in replies[6:]] == [429] * 2, [r.status for r in replies]
+    assert 0 < int(replies[-1].headers['retry-after']) <= 60 and len(Judge0.runs) - start == 6
+    # The test cases of one Submit count as one run. A refused run does not become free when it is sent again.
+    assert run('int main(){} //5', **who).status == 200 and run('int main(){} //7', **who).status == 429
     token = f'token-{len(Judge0.runs):08d}'
     codes = [a.context.request.get(f'{URL}/api/judge0/result?token={token}', headers={'X-Forwarded-For': f'10.0.0.{i}'}).status for i in range(245)]
     assert codes[0] == 200 and codes[-5:] == [429] * 5, codes[-10:]
@@ -1297,12 +1305,347 @@ def _(a):
     expect(a.page.get_by_text('Nothing here matches')).to_be_visible()
 
 
+def phi(a): return a.page.get_by_role('complementary', name='Phi')
+
+
+def last(a): return phi(a).get_by_test_id('phi-answer').last
+
+
+def tell(a, text):
+    """Says something to Phi and waits for the answer."""
+    before = phi(a).get_by_test_id('phi-answer').count()
+    phi(a).get_by_label('Your question or explanation').fill(text)
+    a.page.keyboard.press('Enter')
+    expect(phi(a).get_by_test_id('phi-answer')).to_have_count(before + 1)
+
+
+@test('T65', 'Phi opens on every page with a button and with the keyboard, and gives the focus back')
+def _(a):
+    for path in ('/auth', '/login', '/dsa', '/learn', '/learn/fluids/buoyancy', '/experiment', '/experiment/gravity', '/experiment/claims/best-angle', '/practice', '/practice/debug', '/problems/sum-two', '/review', '/search', '/phi', '/nowhere'):
+        a.go(path)
+        button = a.page.get_by_role('button', name='Open Phi')
+        expect(button).to_be_visible()
+        a.page.keyboard.press('Alt+Shift+P')
+        expect(phi(a)).to_be_visible()
+        expect(phi(a).get_by_label('Your question or explanation')).to_be_focused()
+        a.page.keyboard.press('Escape')
+        expect(phi(a)).to_have_count(0)
+        expect(button).to_be_focused()
+    problems = [p for p in a.problems if '404' not in p]
+    assert not problems, problems
+
+
+@test('T66', 'Journey with Phi: wrong code, the cause found, repaired, taught back, alone, and a card')
+def _(a):
+    a.go('/learn/gravitation/inverse-square#predict')
+    a.page.get_by_role('button', name='A quarter').click()
+    a.page.locator('[href$="#code"]').first.click()
+    write_code(a, 'def gravity(r):\n    return 1 / r*r')
+    a.page.get_by_role('button', name='Test my code').click()
+    notice = a.page.get_by_test_id('phi-notice')
+    expect(notice).to_contain_text('Your code gives the same result for every r. Would you like to find out why?')
+    notice.get_by_role('button', name='Show me').click()
+    expect(last(a)).to_contain_text('Python reads your line as (1 / r) * r')
+    expect(last(a)).to_contain_text('At r = 4 your code gives 1. The equation gives 0.0625.')
+    expect(last(a)).to_contain_text('You predicted “A quarter')
+    expect(last(a)).to_contain_text('Which part of your line undoes the division?')
+    expect(last(a).get_by_test_id('phi-source')).to_have_text('Local scientific engine')
+    assert 'r**2' not in last(a).inner_text() and '(r*r)' not in last(a).inner_text().replace(' ', '')
+    expect(a.page.get_by_test_id('reads')).to_have_class(re.compile('phi-point'))
+    tell(a, 'the planet is too big')
+    expect(last(a)).to_contain_text('I cannot see the cause')
+    tell(a, 'the last r multiplies it again')
+    expect(last(a)).to_contain_text('test it again')
+    for name in ('Keep this as a revision card', 'A similar problem', 'Explain operator order', 'Continue with my code'): expect(last(a).get_by_role('button', name=name)).to_be_visible()
+    write_code(a, 'def gravity(r):\n    return 1 / (r*r)')
+    a.page.get_by_role('button', name='Test my code').click()
+    expect(a.page.get_by_test_id('agrees')).to_be_visible()
+    last(a).get_by_role('button', name='Keep this as a revision card').click()
+    expect(a.page.get_by_test_id('card-draft')).to_have_class(re.compile('phi-point'))
+    a.page.get_by_role('button', name='Save this card').click()
+    tell(a, 'Let me teach you gravity')
+    expect(last(a)).to_contain_text('the pull at distance r is 1 / r')
+    tell(a, 'It is 1/r^2.')
+    expect(last(a).get_by_test_id('phi-marks')).to_contain_text('The formula: Clear')
+    expect(last(a).get_by_test_id('phi-marks')).to_contain_text('Missing')
+    tell(a, 'It falls with the square of the distance, because it spreads over a sphere. At twice the distance a quarter is left.')
+    expect(last(a)).to_contain_text('Now I see it')
+    last(a).get_by_role('button', name='Now a question for me, alone').click()
+    question = last(a).get_by_test_id('question')
+    text = question.locator('p').nth(1).inner_text()
+    q = next(q for q in BANK if q['text'] == text)
+    question.get_by_role('button', name=q['options'][q['right']], exact=True).click()
+    expect(question).to_contain_text('Right.')
+    data = stored(a)
+    assert len(data['cards']) == 1 and data['mistakes'][0]['repaired'] and data['mistakes'][0]['help'] == 2, data['mistakes']
+    assert data['answers'][-1]['first'] and 'helped' not in data['answers'][-1]
+    assert data['taught'][0]['lesson'] == 'inverse-square' and 'relationship' in data['taught'][0]['clear']
+    tell(a, 'I have 15 minutes. What should I study?')
+    expect(last(a)).to_contain_text('1 card that is')
+
+
+@test('T67', 'Phi shows what it looks at, forgets what is taken away, and explains marked text')
+def _(a):
+    a.go('/experiment/gravity')
+    a.page.get_by_role('button', name='Open Phi').click()
+    seen = phi(a).get_by_test_id('phi-context')
+    expect(seen).to_contain_text('2 things')
+    seen.locator('summary').click()
+    expect(seen).to_contain_text('Gravity and distance')
+    expect(seen).to_contain_text('Sliders: r =')
+    tell(a, 'explain this equation')
+    expect(last(a)).to_contain_text('True only if')
+    for box in seen.get_by_role('checkbox').all(): box.uncheck()
+    expect(seen).to_contain_text('0 things')
+    tell(a, 'explain this equation')
+    expect(last(a)).to_contain_text('I did not understand')
+    a.page.evaluate("""() => { const node = [...document.querySelectorAll('main li')].find(n => /planet|distance/i.test(n.textContent)); const r = document.createRange(); r.selectNodeContents(node); const s = getSelection(); s.removeAllRanges(); s.addRange(r) }""")
+    expect(seen).to_contain_text('Marked: “')
+    tell(a, 'explain this simply')
+    expect(last(a)).to_contain_text('I take this to be about')
+    tell(a, 'expain antipartice')
+    expect(last(a)).to_contain_text('I read that as “explain antiparticle”')
+    expect(last(a)).to_contain_text('positron')
+
+
+@test('T68', 'In an assessment Phi stays silent, and a hint elsewhere makes the answer practice')
+def _(a):
+    a.go('/learn/fluids/buoyancy#review')
+    a.page.get_by_role('button', name='Open Phi').click()
+    for text in ('what is the answer', 'why do things float?', 'give me a hint', 'explain this simply'):
+        tell(a, text)
+        expect(last(a)).to_contain_text('you do alone')
+        expect(last(a).get_by_role('button', name=re.compile('Ask the AI'))).to_have_count(0)
+    tell(a, "Why can't I submit this answer?")
+    expect(last(a)).to_contain_text('Choose one of the answers')
+    a.go('/phi')
+    a.page.get_by_role('button', name='Talk to Phi').click()
+    tell(a, 'test me on momentum')
+    tell(a, 'give me a hint')
+    expect(last(a)).to_contain_text('counts as practice')
+    last(a).get_by_role('button', name='Help me anyway').click()
+    question = phi(a).get_by_test_id('question')
+    question.get_by_role('button').first.click()
+    until(lambda: stored(a)['answers'])
+    assert stored(a)['answers'][-1]['helped'] and not stored(a)['answers'][-1]['first']
+
+
+@test('T69', 'Phi finds places, asks before work is lost, and opens nothing that is not on its list')
+def _(a):
+    a.go('/phi')
+    a.page.get_by_role('button', name='Talk to Phi').click()
+    tell(a, 'Where do I learn fluid mechanics?')
+    last(a).get_by_role('button', name=re.compile('^Read: ')).first.click()
+    a.page.wait_for_url('**/learn/fluids/buoyancy*')
+    tell(a, 'Where are my saved notes?')
+    last(a).get_by_role('button', name=re.compile('^Show my notes')).click()
+    a.page.wait_for_url('**/review')
+    expect(a.page.get_by_test_id('notes')).to_have_class(re.compile('phi-point'))
+    for text in ('open https://evil.example', 'open javascript:alert(1)', 'delete all my notes', '<img src=x onerror=alert(1)>'):
+        here = a.page.url
+        tell(a, text)
+        assert a.page.url == here
+    a.go('/experiment/claims/best-angle')
+    a.page.get_by_role('button', name='It is true', exact=True).click()
+    a.page.get_by_role('button', name='Run my experiment').click()
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'How do I change the launch radius?')
+    expect(last(a)).to_contain_text('Launch radius')
+    last(a).get_by_role('button', name=re.compile('Gravity Lab')).click()
+    expect(a.page.get_by_role('alertdialog')).to_contain_text('1 test of this claim')
+    a.page.get_by_role('button', name='Stay here').click()
+    assert '/claims/' in a.page.url
+    last(a).get_by_role('button', name=re.compile('Gravity Lab')).click()
+    a.page.get_by_role('button', name='Leave', exact=True).click()
+    a.page.wait_for_url('**/gravity.html')
+    expect(a.page.locator('#radius')).to_be_attached()
+
+
+@test('T70', 'A talk continues on the next page, and no student sees the talk of another')
+def _(a):
+    email, _uid = new_user('talks')
+    a.login(email, path='/dsa')
+    a.go('/learn')
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'my secret question about momentum')
+    last(a).get_by_role('button', name=re.compile('^Try it: ')).first.click()
+    a.page.wait_for_url('**/experiment/momentum')
+    expect(phi(a)).to_contain_text('my secret question')
+    a.page.keyboard.press('Escape')
+    a.logout()
+    a.go('/learn')
+    a.page.get_by_role('button', name='Open Phi').click()
+    expect(phi(a)).not_to_contain_text('my secret question')
+    assert 'my secret question' not in a.page.evaluate('() => JSON.stringify({...sessionStorage}) + JSON.stringify({...localStorage})')
+    tell(a, 'hello')
+    phi(a).get_by_role('button', name='Clear this talk').click()
+    expect(phi(a).get_by_test_id('phi-answer')).to_have_count(0)
+
+
+@test('T71', 'Phi answers in Bengali, in both languages, and keeps equations as they are')
+def _(a):
+    a.go('/experiment/gravity')
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'মহাকর্ষ কী?')  # Bengali typed into the English setting: both languages are shown.
+    expect(phi(a).get_by_label('Language')).to_have_value('both')
+    expect(last(a).locator('[lang=bn]').first).to_be_visible()
+    expect(last(a).locator('[lang=en]').first).to_be_visible()
+    phi(a).get_by_label('Language').select_option('bn')
+    expect(last(a).locator('[lang=en]')).to_have_count(0)
+    last(a).get_by_role('button', name='গণিতটা দেখাও').click()
+    expect(last(a).locator('math')).to_be_visible()
+    a.page.reload()
+    a.page.get_by_role('button', name='Open Phi').click()
+    expect(phi(a).get_by_label('Language')).to_have_value('bn')
+
+
+@test('T72', 'The AI model is asked only by a press, is marked as AI, and the engine wins')
+def _(a):
+    Model.mode, Model.text = 'ok', 'The pull is g = 1 / r for every planet. What do you think?'
+    Model.asked.clear()
+    a.go('/experiment/gravity')
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'why do cats purr')
+    expect(phi(a).get_by_test_id('phi-usage')).to_contain_text('5 left today')
+    assert not Model.asked
+    last(a).get_by_role('button', name='Ask the AI model (5 left today)').click()
+    expect(last(a).get_by_test_id('phi-source')).to_contain_text('AI-generated')
+    expect(last(a).get_by_role('alert')).to_contain_text('disagrees with the physics engine')
+    last(a).get_by_text('Show me the evidence').click()
+    expect(last(a)).to_contain_text('0.25')
+    expect(phi(a).get_by_test_id('phi-usage')).to_contain_text('4 left today')
+    assert len(Model.asked) == 1
+    sent = json.dumps(Model.asked[0], ensure_ascii=False)
+    assert 'why do cats purr' in sent and '<facts>' in sent and 'temperature' not in Model.asked[0]
+    Model.mode = 'down'
+    tell(a, 'why do cats purr at noon')
+    last(a).get_by_role('button', name=re.compile('Ask the AI')).click()
+    expect(last(a)).to_contain_text('did not give an answer')
+    expect(last(a).get_by_role('button', name='Open the experiments')).to_be_visible()
+    Model.mode = 'ok'
+    # The limit for the day, as the server words it. tests/quota.cjs checks the counting.
+    a.page.route('**/api/phi', lambda r: r.fulfill(status=429, json={'why': 'day', 'retryAt': time.time() * 1000 + 3.6e6, 'error': "You have used today's extended AI explanations. You can still investigate experiments, check equations and review your mistakes."}) if r.request.method == 'POST' else r.continue_())
+    tell(a, 'why do cats sleep')
+    last(a).get_by_role('button', name=re.compile('Ask the AI')).click()
+    expect(last(a)).to_contain_text('You can still investigate experiments')
+    expect(last(a)).to_contain_text('You get new ones at')
+    tell(a, 'what is momentum')
+    expect(last(a)).to_contain_text('mass times velocity')
+    a.page.unroute('**/api/phi')
+
+
+@test('T73', "The server counts AI questions: one at a time, per minute, once per question, and never in a test")
+def _(a):
+    import concurrent.futures as pool
+    Model.mode, Model.text = 'slow', 'Think again.'
+    email, _uid = new_user('asks')
+    token = token_of(email)
+    def post(body, auth=token, origin=None):
+        headers = {'Content-Type': 'application/json', **({'Authorization': f'Bearer {auth}'} if auth else {}), **({'Origin': origin} if origin else {})}
+        request = urllib.request.Request(URL + '/api/phi', json.dumps(body).encode(), headers)
+        try:
+            with urllib.request.urlopen(request, timeout=30) as r: return r.status, json.load(r), dict(r.headers)
+        except urllib.error.HTTPError as e: return e.code, json.load(e), {k.lower(): v for k, v in e.headers.items()}
+    Model.asked.clear()
+    with pool.ThreadPoolExecutor(8) as many: replies = list(many.map(lambda i: post({'id': f'question-{i}', 'text': 'why'}), range(8)))
+    assert sorted(code for code, *_ in replies) == [200] + [429] * 7 and len(Model.asked) == 1, [r[:2] for r in replies]
+    assert all(body['why'] == 'busy' and int(head['retry-after']) > 0 for code, body, head in replies if code == 429)
+    with pool.ThreadPoolExecutor(4) as many: twice = list(many.map(lambda i: post({'id': 'same-question', 'text': 'why'}), range(4)))
+    assert [code for code, *_ in twice] == [200] * 4 and len(Model.asked) == 2 and {body['left'] for _, body, _ in twice} == {28}
+    Model.mode = 'refuse'
+    assert post({'id': 'refused-one', 'text': 'why'})[0] == 502
+    Model.mode = 'ok'
+    codes = [post({'id': f'again-{i}-{i}', 'text': 'why'})[0] for i in range(5)]
+    assert codes == [200, 200, 200, 429, 429], codes
+    code, body, head = post({'id': 'minute-limit', 'text': 'why'})
+    assert body['why'] == 'minute' and 0 < int(head['retry-after']) <= 60
+    asked = len(Model.asked)
+    assert post({'id': 'in-an-exam', 'text': 'why', 'exam': True})[0] == 403 and post({'id': 'forged-one', 'text': 'why'}, auth='a.b.c')[0] == 401
+    assert post({'id': 'other-site', 'text': 'why'}, origin='https://evil.example')[0] == 403 and post({'id': 'x', 'text': 'why'})[0] == 400 and post({'id': 'too-long-one', 'text': 'x' * 1001})[0] == 400
+    assert len(Model.asked) == asked and not any(email in json.dumps(m) or _uid in json.dumps(m) for m in Model.asked)
+    reply = a.context.request.get(BARE + '/api/phi')
+    assert reply.status == 200 and reply.json()['ready'] is False and a.context.request.post(BARE + '/api/phi', data={'id': 'question-1', 'text': 'why'}).status == 503
+
+
+@test('T74', 'Phi can be small or hidden, stays off the controls, rests, and works offline')
+def _(a):
+    a.page.set_viewport_size({'width': 390, 'height': 780})
+    a.go('/problems/sum-two')
+    expect(a.page.get_by_role('button', name='Open Phi')).to_be_visible()
+    covered = """() => { const d = document.querySelector('[data-phi=dock]').getBoundingClientRect(); return [...document.querySelectorAll('button')].filter(b => ['Run','Submit'].includes(b.textContent.trim())).some(b => { b.scrollIntoView({block: 'end'}); const r = b.getBoundingClientRect(); return r.left < d.right && r.right > d.left && r.top < d.bottom && r.bottom > d.top }) }"""
+    assert not a.page.evaluate(covered), 'Phi covers Run or Submit'
+    a.page.set_viewport_size({'width': 1366, 'height': 768})
+    assert not a.page.evaluate(covered), 'Phi covers Run or Submit on a wide screen'
+    a.go('/experiment/gravity')
+    a.page.wait_for_timeout(1500)
+    assert a.page.evaluate("() => document.getAnimations().filter(x => x.effect.target.closest?.('.phi') && x.playState === 'running').length") == 0
+    a.page.get_by_role('button', name='Open Phi').click()
+    width = a.page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
+    assert width <= 0, f'{width} px too wide beside Phi'
+    a.context.set_offline(True)
+    expect(phi(a).get_by_test_id('phi-usage')).to_contain_text('You are offline')
+    tell(a, 'explain this simply')
+    expect(last(a).get_by_test_id('phi-source')).to_have_text('Offline guidance')
+    a.context.set_offline(False)
+    phi(a).get_by_role('button', name='Make Phi small').click()
+    expect(a.page.get_by_role('button', name='Open Phi')).to_have_text('Φ')
+    a.go('/phi')
+    a.page.get_by_role('radio', name=re.compile('^Hidden')).check()
+    a.go('/learn')
+    expect(a.page.get_by_role('button', name='Open Phi')).to_have_count(0)
+    a.page.get_by_role('button', name='Ask Phi').click()
+    expect(phi(a)).to_be_visible()
+
+
+@test('T75', 'Phi does not speak first when that is off, and its memory can be deleted')
+def _(a):
+    a.go('/phi')
+    a.page.get_by_role('checkbox', name=re.compile('^Phi may speak first')).uncheck()
+    a.page.get_by_role('checkbox', name=re.compile('^Phi may use my learning record')).uncheck()
+    a.go('/practice/debug')
+    a.page.get_by_role('button', name=re.compile('Show me a broken example')).click()
+    a.page.get_by_role('button', name='Test my code').click()
+    expect(a.page.get_by_test_id('diagnosis')).to_be_visible()
+    a.page.wait_for_timeout(600)
+    expect(a.page.get_by_test_id('phi-notice')).to_have_count(0)
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'what should I do next')
+    expect(last(a)).to_contain_text('not using your learning record')
+    a.go('/phi')
+    memory = a.page.get_by_test_id('phi-memory')
+    memory.get_by_role('button', name=re.compile('^Delete: ')).first.click()
+    expect(memory).to_contain_text('None yet.')
+    assert stored(a)['mistakes'] == []
+
+
+@test('T76', 'A guest can use up the day over HTTP: five answers, then a refusal until midnight, also with cleared cookies')
+def _(a):
+    assert BROWSER == 'chromium', 'SKIP: no browser is involved and it takes two minutes, so it runs once'
+    Model.mode, Model.text = 'ok', 'Think again.'
+    Model.asked.clear()
+    def post(n):
+        r = a.context.request.post(URL + '/api/phi', data={'id': f'guest-day-{n}', 'text': 'why'})
+        body = r.json()
+        print(f"     {time.strftime('%H:%M:%S')} question {n}: {r.status} {body.get('why', '')} left {body.get('left', '-')} retry-after {r.headers.get('retry-after', '-')} s, model asked {len(Model.asked)} times", flush=True)
+        return r.status, body
+    assert [post(n)[0] for n in (1, 2, 3)] == [200, 200, 429]
+    time.sleep(61)
+    assert [post(n)[0] for n in (4, 5, 6)] == [200, 200, 429]
+    time.sleep(61)
+    assert [post(n)[0] for n in (7, 8)] == [200, 429]
+    status, body = post(9)
+    midnight = (int(time.time()) // 86400 + 1) * 86400
+    assert status == 429 and body['why'] == 'day' and abs(body['retryAt'] / 1000 - midnight) < 2, body
+    assert len(Model.asked) == 5
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     start_judge0()
     set_rules(RULES)
     seed_topics()
     seed_problems()
+    (ROOT / '.next-test/usage.json').unlink(missing_ok=True)
     servers = []
     try:
         servers.append(start_next(3100, '.next-test', test_env(), MODE))

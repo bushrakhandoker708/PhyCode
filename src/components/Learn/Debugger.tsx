@@ -3,13 +3,15 @@ import Link from "next/link";
 import CodeMirror from "@uiw/react-codemirror";
 import { python } from "@codemirror/lang-python";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
+import PhiHelp from "@/components/Phi/PhiHelp";
+import { usePhiContext } from "@/components/Phi/PhiProvider";
 import { editorTheme } from "@/components/Workspace/Playground/editorTheme";
 import { describePoint, diagnose, pointsFor, type Report, type RuleId, type Step } from "@/learn/diagnose";
 import type { Equation } from "@/learn/equations";
 import { show } from "@/learn/expr";
 import { runPython } from "@/learn/python";
 import { AFTER, questionById } from "@/learn/questions";
-import type { Learn } from "@/learn/store";
+import { wasHelped, type Learn } from "@/learn/store";
 import CardDraft from "./CardDraft";
 import Compare from "./Compare";
 import { PANEL } from "./LearnFrame";
@@ -110,12 +112,15 @@ const Debugger: React.FC<DebuggerProps> = ({ equation, start, learn, place, onAg
   const askForHelp = () => {
     if (diagnosis && hints < diagnosis.hints.length) setHints(hints + 1);
     else setSolution(true);
-    if (record) updateMistake(record.id, { hints: (mistake?.hints ?? 0) + 1 });
+    // Level 4 is a last hint and level 5 the whole line. Phi counts in the same way.
+    const level = diagnosis && hints < diagnosis.hints.length ? (hints + 1 < diagnosis.hints.length ? 2 : 4) : 5;
+    if (record) updateMistake(record.id, { hints: (mistake?.hints ?? 0) + 1, help: Math.max(mistake?.help ?? 0, level) });
   };
+  usePhiContext(useMemo(() => ({ equation: equation.id, concept: equation.concept, code: { text: tested || source, report, mistake: report?.diagnosis ? record?.id : undefined } }), [equation, tested, source, report, record]));
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" data-testid="debugger">
-      <section className={`${PANEL} xl:sticky xl:top-24`} aria-label="Your code">
+      <section className={`${PANEL} xl:sticky xl:top-24`} aria-label="Your code" data-phi="code">
         <h3 className="text-2xl">The equation</h3>
         <p className="mt-3 text-2xl">
           <Maths left={equation.left} right={equation.python} />
@@ -181,6 +186,8 @@ const Debugger: React.FC<DebuggerProps> = ({ equation, start, learn, place, onAg
               <h3 className="mt-1 text-3xl leading-tight">{diagnosis.title}</h3>
               <p className="mt-3 max-w-prose text-lg leading-relaxed">{report.status === "differs" && "Your code runs, but the physics is not right. "}{diagnosis.what}</p>
               {source !== tested && <p className="mt-3 text-sm text-muted">You have changed your code since this test.</p>}
+
+              <PhiHelp className="mt-4" asks={[{ label: "Show me why", intent: "why" }, { label: "Explain this simply", intent: "simple" }, { label: "Trace my code", intent: "trace" }]} />
 
               {report.read && (
                 <dl className="mt-6 grid grid-cols-1 gap-x-8 gap-y-4 border-t border-line pt-5 sm:grid-cols-2">
@@ -277,7 +284,7 @@ const Debugger: React.FC<DebuggerProps> = ({ equation, start, learn, place, onAg
                 label="Now something new, on your own"
                 onAnswer={(right) => {
                   answer(question, right);
-                  if (mistake.alone === null || right) updateMistake(mistake.id, { alone: right ? "right" : "wrong" });
+                  if (!wasHelped(question.id) && (mistake.alone === null || right)) updateMistake(mistake.id, { alone: right ? "right" : "wrong" });
                 }}
                 next={unseen.length > 1 ? { text: "Try another question", go: () => setAsked(asked + 1) } : undefined}
               />

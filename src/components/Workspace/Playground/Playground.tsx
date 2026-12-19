@@ -80,8 +80,8 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, onSolved }) => {
     if (job.current) return; // A run is active. State would be one render late for a fast double click.
     const problemText = validateCode(code);
     if (problemText) return setRun({ ...IDLE, error: problemText });
-    if (mode === "submit" && !user) {
-      setRun({ ...IDLE, error: "Sign in to submit. Your code stays here." });
+    if (!user) {
+      setRun({ ...IDLE, error: `Sign in to ${mode}. Your code stays here.` });
       setAuthModal({ isOpen: true, type: "login" });
       return;
     }

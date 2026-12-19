@@ -174,11 +174,16 @@ await test("lesson content: every question, claim, chapter and concept points at
   // A claim marked as true survives every slider position that we try, and a false one fails somewhere.
   for (const claim of CLAIMS) {
     let failed = false;
+    let open = false;
     for (let i = 0; i < 4000; i++) {
       const values = Object.fromEntries(claim.inputs.map(({ id, min, max, step }) => [id, min + step * Math.floor(Math.random() * (Math.round((max - min) / step) + 1))]));
-      failed ||= !claim.run(values).agrees;
+      const { agrees } = claim.run(values);
+      failed ||= agrees === false;
+      open ||= agrees === null;
+      if (claim.holds === null) assert.equal(agrees, null, claim.id); // Nothing on offer may decide it.
     }
-    assert.equal(failed, !claim.holds, claim.id);
+    assert.equal(failed, claim.holds === false, claim.id);
+    assert.equal(open, claim.holds === null, claim.id);
   }
   const { rangeFrom, fallTime } = await import("../src/learn/claims.ts");
   assert.ok(Math.abs(rangeFrom(20, 45, 0) - 40.816) < 0.001 && Math.abs(rangeFrom(20, 39.325, 10) - 49.823) < 0.001 && Math.abs(rangeFrom(20, 45, 10) - 49.125) < 0.001);

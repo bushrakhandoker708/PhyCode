@@ -80,6 +80,10 @@ def create_account(email, password, name=''):
                 {'email': email, 'password': password, 'displayName': name, 'returnSecureToken': True})['localId']
 
 
+def token_of(email, password=' Orbit-test 42 '):
+    return call('POST', f'{AUTH}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-key', {'email': email, 'password': password, 'returnSecureToken': True})['idToken']
+
+
 def account(email):
     users = call('POST', f'{AUTH}/identitytoolkit.googleapis.com/v1/projects/{PROJECT}/accounts:lookup', {'email': [email]}).get('users', [])
     return users[0] if users else None
@@ -150,13 +154,35 @@ class Judge0(BaseHTTPRequestHandler):
                           'stderr': 'segmentation fault' if kind == 'crash' else None})
 
 
+class Model(BaseHTTPRequestHandler):
+    """Stands in for the AI model. No test ever reaches the real one."""
+    asked, mode, text = [], 'ok', 'Think of light from a lamp. What happens to it when you stand twice as far away?'
+
+    def log_message(self, *_): pass
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        Model.asked.append(body)
+        mode = Model.mode
+        if mode == 'slow': time.sleep(1.5)
+        data = json.dumps({'error': {'type': 'overloaded_error'}} if mode == 'down' else {
+            'stop_reason': 'refusal' if mode == 'refuse' else 'end_turn', 'usage': {'input_tokens': 500, 'output_tokens': 60},
+            'content': [] if mode == 'refuse' else [{'type': 'thinking', 'thinking': ''}, {'type': 'text', 'text': Model.text}]}).encode()
+        self.send_response(529 if mode == 'down' else 200)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
 def start_judge0():
-    server = ThreadingHTTPServer(('127.0.0.1', 8099), Judge0)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+    for port, handler in ((8099, Judge0), (8098, Model)):
+        server = ThreadingHTTPServer(('127.0.0.1', port), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
 
 
 OFF = {name: '' for name in ('NEXT_PUBLIC_FIREBASE_API_KEY', 'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN', 'NEXT_PUBLIC_FIREBASE_PROJECT_ID',
-                             'NEXT_PUBLIC_FIREBASE_EMULATOR', 'RAPIDAPI_KEY', 'JUDGE0_URL')}
+                             'NEXT_PUBLIC_FIREBASE_EMULATOR', 'RAPIDAPI_KEY', 'JUDGE0_URL', 'PHI_AI', 'ANTHROPIC_API_KEY', 'PHI_TEST_URL')}
 
 
 def test_env():

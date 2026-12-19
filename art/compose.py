@@ -35,7 +35,7 @@ save(calm * [1, 1, 0.86] * fibres, "wall-quiet", 84)
 
 
 def paint(flower_file, box, size, name):
-    """The flower in front of one part of the wall, with the fibres of the canvas running through both."""
+    """The flower in front of one part of the wall, with only a trace of the canvas in it."""
     ground = wall.crop(box).resize(size, Image.LANCZOS)
     flower = np.asarray(Image.open(flower_file).convert("RGBA").resize(size, Image.LANCZOS), float)
     alpha = flower[..., 3:] / 255
@@ -44,7 +44,7 @@ def paint(flower_file, box, size, name):
     shadow = black & (np.asarray(shadow) > 0)  # also the last pixels beside a petal, or a dark line stays there
     alpha = np.where(shadow[..., None], alpha * 0.56, alpha)  # light from the room softens the shadow
     _, weave = split(ground, 14 * size[0] / (box[2] - box[0]))
-    save(np.asarray(ground, float) * (1 - alpha) + flower[..., :3] * weave**0.9 * alpha, name, 80)
+    save(np.asarray(ground, float) * (1 - alpha) + flower[..., :3] * weave**0.12 * alpha, name, 80)
 
 
 w, h = wall.size

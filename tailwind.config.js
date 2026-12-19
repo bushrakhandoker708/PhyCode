@@ -27,7 +27,7 @@ module.exports = {
         danger: token("danger"),
       },
       fontFamily: {
-        sans: ["DM Sans", "system-ui", "sans-serif"],
+        sans: ["DM Sans", "Noto Sans Bengali", "Nirmala UI", "Kohinoor Bangla", "Bangla Sangam MN", "system-ui", "sans-serif"],
         heading: ["Italiana", "Georgia", "serif"],
         mono: ["IBM Plex Mono", "Consolas", "ui-monospace", "monospace"],
       },

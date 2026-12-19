@@ -60,6 +60,8 @@ export const QUESTIONS: Question[] = [
   q("float-1", "buoyancy", "A block of density 800 kg/m³ floats in water of 1000 kg/m³. How much of it is under the surface?", ["20%", "80%", "100%"], 1, "The part under water is 800 / 1000. Water of that volume weighs as much as the whole block."),
   q("float-2", "buoyancy", "A steel ship floats, and a steel nail sinks. Why?", ["The ship is heavier", "The ship holds a lot of air, so its mean density is lower than that of water", "Steel in ships is lighter"], 1, "What counts is the mass divided by the whole volume, and most of the ship's volume is air."),
   q("float-3", "buoyancy", "A ball is held 1 m under water and then 3 m under water. The buoyant force", ["is three times as large", "stays the same", "becomes zero"], 1, "Pressure grows with depth, but the difference between the top and the bottom of the ball does not."),
+  q("golden-1", "evidence", "A robot turns 0.02° too far at every step. How far off is its direction after 500 steps?", ["0.02°", "1°", "10°"], 2, "The small error is added each time: 500 × 0.02° = 10°."),
+  q("evidence-1", "evidence", "Two models predict 20.1 °C and 20.4 °C. Your thermometer is right to ±1 °C and shows 20.3 °C. Which model is right?", ["The first", "The second", "This measurement cannot tell"], 2, "Both predictions lie within 1 °C of the reading. You need a better thermometer, or a situation where the models differ more."),
 ];
 
 export const questionById = (id: string) => QUESTIONS.find((item) => item.id === id);

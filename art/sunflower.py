@@ -109,16 +109,18 @@ def petal_mat(k, under=False):
         shift = node(t, "ShaderNodeVectorMath", i0=streak, i1=(k * 3.1, k * 1.7, 0)).outputs[0]
         fine = node(t, "ShaderNodeTexNoise", Vector=shift, Scale=1.0, Detail=6.0, Roughness=0.58).outputs[0]
         sep = node(t, "ShaderNodeSeparateXYZ", i0=uv)
-        base = ramp(t, sep.outputs[1], (0, "#A05C10"), (0.14, "#E0A822"), (0.45, "#F8D63C"), (0.76, "#F0C636"), (0.94, "#CE922C"), (1, "#8A5218"))
-        col = mix(t, 0.75, base, ramp(t, fine, (0.34, "#8E5A14"), (0.47, "#E6BC48"), (0.6, "#FFF0B0")), "MULTIPLY")
-        col = mix(t, 0.35, col, base)
+        base = ramp(t, sep.outputs[1], (0, "#8E5200"), (0.1, "#D89A00"), (0.4, "#F5CC00"), (0.75, "#EEBA00"), (0.93, "#D08E0A"), (1, "#7A4208"))
+        col = mix(t, 0.5, base, ramp(t, fine, (0.32, "#B4861E"), (0.5, "#F0D66A"), (0.64, "#FFF8C8")), "MULTIPLY")
         patch = node(t, "ShaderNodeTexNoise", Vector=uv, Scale=3.0 + k, Detail=3.0).outputs[0]
-        col = mix(t, ramp(t, patch, (0.56, "#000000"), (0.74, "#6A6A6A")), col, lin("#A85E10"))
+        col = mix(t, ramp(t, patch, (0.58, "#000000"), (0.8, "#4A4A4A")), col, lin("#A86408"))
         if under:
-            col = mix(t, 0.8, col, lin("#D48C2C"), "MULTIPLY")
-        bump = node(t, "ShaderNodeBump", Strength=0.9, Distance=0.022, Height=fine).outputs[0]
-        p = node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.62, Normal=bump)
-        tr = node(t, "ShaderNodeBsdfTranslucent", Color=mix(t, 1, col, lin("#FFD060"), "MULTIPLY"), Normal=bump)
+            col = mix(t, 0.8, col, lin("#E8BC50"), "MULTIPLY")
+        # Long veins, and the tiny cross wrinkles of a petal that has lost its water.
+        crease = node(t, "ShaderNodeTexNoise", Vector=node(t, "ShaderNodeVectorMath", i0=coords(t, (20, 26, 1))[0], i1=(k * 5.3, 0, 0)).outputs[0], Scale=1.0, Detail=5.0, Roughness=0.6).outputs[0]
+        bump = node(t, "ShaderNodeBump", Strength=0.28, Distance=0.012, Height=crease).outputs[0]
+        bump = node(t, "ShaderNodeBump", Strength=0.75, Distance=0.016, Height=fine, Normal=bump).outputs[0]
+        p = node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.5, Normal=bump)
+        tr = node(t, "ShaderNodeBsdfTranslucent", Color=mix(t, 1, col, lin("#FFDC40"), "MULTIPLY"), Normal=bump)
         return node(t, "ShaderNodeMixShader", i0=ramp(t, sep.outputs[0], (0, "#C0C0C0"), (0.16, "#8A8A8A"), (0.84, "#8A8A8A"), (1, "#C0C0C0")), i1=p.outputs[0], i2=tr.outputs[0]).outputs[0]
     return material(f"petal{k}{under}", build)
 
@@ -246,7 +248,7 @@ L = Vector((0.66, 0.6, 0.62)).normalized()
 
 def light(strength, ambient=0.24):
     sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy, sun.angle, sun.color = strength, math.radians(7), (1, 0.88, 0.62)
+    sun.energy, sun.angle, sun.color = strength, math.radians(7), ((1, 0.93, 0.74) if KIND in ("flower", "fallen") else (1, 0.88, 0.62))
     o = bpy.data.objects.new("sun", sun)
     o.rotation_euler = L.to_track_quat("Z", "Y").to_euler()
     scene.collection.objects.link(o)
@@ -285,35 +287,38 @@ def flower(centre, size, fallen=()):
             o = turn.inverted() @ o
             tang, side = o, turn.inverted() @ side
             p = turn.inverted() @ ((Vector((*at_, 1.0)) - centre) / size)
-        twist, curl = random.gauss(0, 1.5), random.gauss(0.1, 1.0)
-        sway = side * random.gauss(0, 0.5)
+        twist, curl = random.gauss(0, 1.7), random.gauss(0.1, 1.0)
+        hook = random.choice((-1, 1, 1)) * random.uniform(1, 9)  # the last part dries first and rolls up
+        sway = side * random.gauss(0, 0.75)
         for k in range(steps + 1):
             t = k / steps
             frames.append((p.copy(), tang.copy(), side.copy()))
             p = p + tang * (length / steps)
-            pull = down * weight * (0.35 + 1.6 * t) + sway + Vector((0, 0, 1)) * curl * t * t * 2.4
+            pull = down * weight * (0.35 + 1.6 * t) + sway + Vector((0, 0, 1)) * (curl * t * t * 2.4 + hook * max(0, t - 0.68) / 0.32)
             new = (tang + pull / steps).normalized()
             side = (side - new * side.dot(new)).normalized()
             side = Matrix.Rotation(twist * 2 * t / steps, 3, new) @ side
             tang = new
         cup, phase = random.uniform(-0.25, 0.75), random.uniform(0, 6.28)
-        wave, tip = random.uniform(0.3, 1), random.uniform(1.5, 2.4)
+        wave = random.uniform(0.3, 1)
+        shape = lambda t: (0.07 + 0.93 * t) ** 0.5 * (1 - t) ** 0.62 / 0.63  # a lance: widest before the middle, then a long point
 
         def at(t, s):
             q, tg, sd = frames[round(t * steps)]
             nm = sd.cross(tg)
-            w = width * (0.3 + 0.7 * math.sin(math.pi * min(1, t * 0.86 + 0.1)) ** 0.8) * (1 - t ** (tip * 1.5)) ** 0.85
-            w *= min(1, 0.22 + 3 * t) if at_ else 1  # a loose petal shows its narrow foot
-            w *= min(1, (1 - t) / 0.3 + 0.02) ** 0.8  # every petal ends in a point
-            ragged = 1 + 0.2 * noise.noise(Vector((t * 5, s > 0, 0)) + seedv)
+            w = width * max(shape(t), 0 if at_ or t > 0.2 else 0.5)
+            ragged = 1 + 0.12 * noise.noise(Vector((t * 5, s > 0, 0)) + seedv)
             x = s * w * ragged
-            fold = cup * width * s * s * 1.6
-            fold += 0.02 * math.sin(8 * s + phase) * (1 - 0.3 * t) + 0.009 * math.sin(19 * s + phase * 2) + 0.004 * math.sin(41 * s + phase)
-            fold += 0.15 * wave * abs(s) ** 2.5 * noise.noise(Vector((t * 4.2, s * 1.5, 3)) + seedv)
-            fold += 0.17 * t * noise.noise(Vector((t * 2.4, s * 0.8, 9)) + seedv)
+            full = min(1, w / width)
+            drift = noise.noise(Vector((t * 1.6, 0, 5)) + seedv)
+            fold = cup * w * s * s * 1.6
+            # Two furrows along the petal, and finer pleats between them. They get closer where it narrows.
+            fold += full * (0.011 * math.cos(7.5 * s + phase + drift) + 0.0048 * math.sin(21 * s + phase * 2 + 2 * drift) + 0.0022 * math.sin(47 * s + phase + 3 * drift))
+            fold += 0.09 * full * wave * abs(s) ** 2.5 * noise.noise(Vector((t * 4.2, s * 1.5, 3)) + seedv)
+            fold += 0.08 * t * noise.noise(Vector((t * 2.4, s * 0.8, 9)) + seedv)
             dry = max(0, t - 0.35) + 0.35 * abs(s) ** 3  # the tips and edges have dried and crinkled
-            fold += 0.1 * dry * noise.noise(Vector((t * 8, s * 2.6, 17)) + seedv) + 0.03 * dry * noise.noise(Vector((t * 19, s * 5, 31)) + seedv)
-            x += 0.05 * dry * noise.noise(Vector((t * 9, s * 2, 43)) + seedv)
+            fold += 0.055 * dry * full * noise.noise(Vector((t * 7, s * 2.2, 17)) + seedv) + 0.016 * dry * noise.noise(Vector((t * 19, s * 5, 31)) + seedv)
+            x += 0.02 * dry * full * noise.noise(Vector((t * 9, s * 2, 43)) + seedv)
             return world(q + sd * x + nm * fold)
 
         under, top = random.choice(mats)
@@ -327,11 +332,11 @@ def flower(centre, size, fallen=()):
     for x, y, way, length in fallen:
         petal(n, math.radians(way), length, random.uniform(0.14, 0.2), 0, 0, 0, (x, y))
         n += 1
-    for ring, (count, far, lift, depth) in enumerate(() if fallen else ((16, 1.04, -0.3, -0.07), (13, 0.95, 0.12, 0.0), (6, 0.8, 0.75, 0.05))):
+    for ring, (count, far, lift, depth) in enumerate(() if fallen else ((19, 1.1, -0.3, -0.07), (15, 1.0, 0.12, 0.0), (6, 0.82, 0.75, 0.05))):
         for k in range(count):
             a = 2 * math.pi * (k + 0.5 * ring) / count + random.gauss(0, 0.15)
             low = 0.5 - 0.5 * math.sin(a)
-            petal(n, a, far * random.uniform(0.72, 1.22), random.uniform(0.13, 0.225), lift + random.gauss(0, 0.24), random.uniform(0.8, 2.5) * (0.7 + 0.8 * (1 - low)), depth)
+            petal(n, a, far * random.uniform(0.72, 1.22), random.uniform(0.12, 0.185), lift + random.gauss(0, 0.24), random.uniform(0.8, 2.5) * (0.7 + 0.8 * (1 - low)), depth)
             n += 1
     green = plain("sepal", "#4C5230", 0.6, "#2A2F18", 14)
     for k in range(17):
@@ -343,7 +348,7 @@ def flower(centre, size, fallen=()):
 
     # Seeds at n turns of the golden angle, at a distance that grows with the root of n.
     v, f, uv = [], [], []
-    count = 1700
+    count = 2400
     for i in range(1, count + 1):
         r = HEAD * math.sqrt(i / count)
         a = i * GOLDEN
@@ -353,7 +358,7 @@ def flower(centre, size, fallen=()):
         up = (Vector((0, 0, 1)) + out * (0.75 * ring_ - 0.25) + Vector([random.gauss(0, 0.12) for _ in range(3)])).normalized()
         x = up.orthogonal().normalized()
         y = up.cross(x)
-        rad, tall = 0.0102 * random.uniform(0.85, 1.15), (0.034 + 0.03 * ring_) * random.uniform(0.75, 1.25)
+        rad, tall = 0.0088 * random.uniform(0.75, 1.2), (0.024 + 0.034 * ring_ ** 2) * random.uniform(0.6, 1.35)
         base = len(v)
         for h, k in ((0, 0.9), (0.45, 1), (0.85, 0.7)):
             for j in range(7):
@@ -370,7 +375,7 @@ def flower(centre, size, fallen=()):
 
     def seed(t):
         uvn = node(t, "ShaderNodeSeparateXYZ", i0=t.nodes.new("ShaderNodeTexCoord").outputs["UV"])
-        top = ramp(t, uvn.outputs[0], (0, "#3E2409"), (0.4, "#5F3409"), (0.75, "#8A4E10"), (1, "#C98B1E"))
+        top = ramp(t, uvn.outputs[0], (0, "#2A1707"), (0.45, "#4A2A0B"), (0.8, "#74430F"), (0.93, "#A8701A"), (1, "#D09A2A"))
         col = mix(t, ramp(t, uvn.outputs[1], (0.1, "#FFFFFF"), (0.9, "#1A1A1A")), top, lin("#2A1505"))
         return node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.5).outputs[0]
 
@@ -397,11 +402,11 @@ def flower(centre, size, fallen=()):
         scene.collection.objects.link(o)
 
     at = lambda x, y, z: centre + Vector((x, y, z)) * size
-    stem([at(-1.5, -3.1, 0.0), at(-1.18, -2.1, -0.18), at(-0.94, -1.2, -0.34), at(-0.76, -0.42, -0.44), at(-0.5, 0.08, -0.52), back], 0.1 * size, 0.085 * size, "stem")
+    stem([at(-1.5, -3.1, 0.0), at(-1.18, -2.1, -0.18), at(-0.94, -1.2, -0.34), at(-0.76, -0.42, -0.44), at(-0.5, 0.08, -0.52), back], 0.068 * size, 0.06 * size, "stem")
 
     def veins(t, s):
         """1 on the midrib and the side veins, 0 between them; and how full the leaf swells between two veins."""
-        u = (t - 0.36 * abs(s) + 0.06 * abs(s) ** 2) / 0.1
+        u = (t - 0.42 * abs(s) + 0.1 * abs(s) ** 2) / 0.145 + 0.16 * math.sin(9 * t + 3 * s)
         d = abs(u - round(u))
         side = math.exp(-(d / 0.055) ** 2) * max(0, 1 - 0.75 * abs(s)) * (u > 0.4)
         return max(math.exp(-(s / 0.035) ** 2), 0.75 * side), math.sin(math.pi * min(1, d * 2)) ** 0.7 * min(1, abs(s) * 6)
@@ -413,12 +418,12 @@ def flower(centre, size, fallen=()):
         net.feature, net.inputs["Scale"].default_value = "DISTANCE_TO_EDGE", 60
         t.links.new(uv_, net.inputs["Vector"])
         mesh_ = ramp(t, net.outputs[0], (0, "#FFFFFF"), (0.09, "#000000"))
-        col = ramp(t, nz, (0.3, "#1F2A10"), (0.5, "#37441C"), (0.66, "#566028"), (0.8, "#7A7434"))
-        col = mix(t, mix(t, 1, mesh_, (0.07, 0.07, 0.07, 1), "MULTIPLY"), col, lin("#8A9150"))
+        col = ramp(t, nz, (0.3, "#1C2812"), (0.5, "#33431F"), (0.68, "#4C5C2A"), (0.86, "#857C34"))
+        col = mix(t, mix(t, 1, mesh_, (0.05, 0.05, 0.05, 1), "MULTIPLY"), col, lin("#66713E"))
         rib = t.nodes.new("ShaderNodeVertexColor")
         rib.layer_name = "vein"
-        col = mix(t, rib.outputs[0], col, lin("#A3A765"))
-        b = node(t, "ShaderNodeBump", Strength=0.35, Distance=0.012, Height=mesh_).outputs[0]
+        col = mix(t, rib.outputs[0], col, lin("#8C9560"))
+        b = node(t, "ShaderNodeBump", Strength=0.16, Distance=0.01, Height=mesh_).outputs[0]
         p = node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.5, Normal=b)
         tr = node(t, "ShaderNodeBsdfTranslucent", Color=mix(t, 1, col, lin("#C8D060"), "MULTIPLY"))
         return node(t, "ShaderNodeMixShader", i0=0.18, i1=p.outputs[0], i2=tr.outputs[0]).outputs[0]
@@ -438,7 +443,8 @@ def flower(centre, size, fallen=()):
             shoulder = -0.2 * length * (abs(s) ** 1.6) * max(0, 0.34 - t)  # heart-shaped
             v_ = abs(s)
             rib, swell = veins(t, s)
-            z = -bend * t * t * length + 0.3 * width * v_ - 0.34 * width * v_ ** 3 + 0.015 * swell * (1 - 0.5 * v_) - 0.012 * rib
+            z = -bend * t * t * length + 0.3 * width * v_ - 0.34 * width * v_ ** 3 + 0.013 * swell * (1 - 0.5 * v_) - 0.01 * rib
+            z += 0.02 * noise.noise(Vector((t * 13, s * 6, length))) + 0.007 * noise.noise(Vector((t * 34, s * 16, length)))
             z += 0.16 * noise.noise(Vector((t * 2.4, s * 1.4, length))) + 0.09 * v_ ** 2 * noise.noise(Vector((t * 7, s > 0, length)))
             q = root + (way * (length * t + shoulder) + across * (s * w + 0.16 * length * t * t) + nm * z) * size
             if q.z < 0.06:
@@ -471,7 +477,7 @@ scene.camera = co
 if KIND == "flower":
     # "still" is the larger still life of the account pages.
     centre, size = {"wide": (Vector((1.42, 0.2, 1.0)), 1.12), "still": (Vector((1.5, 0.6, 1.1)), 1.32), "tall": (Vector((0.14, 0.12, 1.0)), 1.02)}[SHAPE]
-    light(7.6)
+    light(6, 0.2)
     # The wall is the owner's painting, so here it only catches the shadow. art/compose.py puts the two together.
     wall = sheet("wall", 2, 2, lambda t, s: Vector((s * 9, (t - 0.5) * 18, 0)), plain("wall", "#8A8455", 0.95))
     wall.is_shadow_catcher = True
