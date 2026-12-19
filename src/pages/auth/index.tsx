@@ -45,7 +45,7 @@ const Welcome: React.FC = () => {
       <main>
         <Hero />
 
-        <div className="mx-auto max-w-[1500px] px-5 py-16 sm:px-10 lg:py-24">
+        <div className="px-5 py-16 sm:px-10 xl:px-14 lg:py-24">
           <ol className="grid gap-x-10 sm:grid-cols-2 xl:grid-cols-4">
             {QUESTIONS.map(({ name, title, text, href, link }) => (
               <li key={name} className="flex flex-col border-t border-line py-8">
@@ -63,7 +63,7 @@ const Welcome: React.FC = () => {
         </div>
 
         <section className="overflow-x-clip">
-          <div className="mx-auto grid max-w-[1500px] items-center gap-10 px-5 pb-16 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20 lg:pb-28">
+          <div className="grid items-center gap-10 px-5 pb-16 pt-6 sm:px-10 xl:px-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20 lg:pb-28">
             <OrbitStage />
             <div>
               <h2 className="text-5xl leading-none lg:text-6xl">One rule places a thousand seeds. Another moves a planet.</h2>

@@ -23,11 +23,11 @@ export const AccountFrame: React.FC<{ title: string; children: React.ReactNode }
     <FlowerArt shape="tall" className="absolute inset-x-0 top-0 h-64 lg:hidden" style={{ maskImage: "linear-gradient(black 45%, transparent)" }} eager />
     <div className="absolute inset-x-0 top-0 h-64 bg-[linear-gradient(100deg,rgb(22_22_11/0.92)_34%,transparent_80%)] [mask-image:linear-gradient(black_45%,transparent)] lg:hidden" />
 
-    <Link href="/" className="relative ml-5 mt-5 inline-flex min-h-[44px] items-center self-start sm:ml-10 xl:ml-16" aria-label="PhyCode home">
+    <Link href="/" className="relative ml-5 mt-5 inline-flex min-h-[44px] items-center self-start sm:ml-10 xl:ml-14" aria-label="PhyCode home">
       <Logo />
     </Link>
-    <div className="relative flex flex-1 items-center px-5 pb-10 pt-40 sm:px-10 lg:pt-6 xl:px-16">
-      <main className="mx-auto w-full max-w-md lg:mx-0 2xl:max-w-lg xl:ml-[3vw]">{children}</main>
+    <div className="relative flex flex-1 items-center px-5 pb-10 pt-40 sm:px-10 lg:pt-6 xl:px-14">
+      <main className="mx-auto w-full max-w-md lg:mx-0 2xl:max-w-lg">{children}</main>
     </div>
     <p className="pointer-events-none absolute bottom-6 right-12 hidden text-right font-heading text-[1.6rem] leading-[1.2] text-heading xl:block 2xl:bottom-10 2xl:text-4xl 2xl:leading-[1.15]">
       <span className="block">Nature writes in mathematics.</span> <span className="block">We learn to read it through code.</span>

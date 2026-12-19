@@ -57,7 +57,7 @@ const Hero: React.FC = () => {
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(22_22_11/0.72),transparent_17%)]" />
       </div>
 
-      <div className="relative mx-auto flex max-w-[1500px] flex-col px-5 pt-28 sm:px-10 lg:min-h-[max(100svh,680px)] lg:justify-center lg:pb-10 lg:pt-24">
+      <div className="relative flex flex-col px-5 pt-28 sm:px-10 xl:px-14 lg:min-h-[max(100svh,680px)] lg:justify-center lg:pb-10 lg:pt-24">
         <div className="lg:max-w-[46%]">
           <p className="text-sm font-medium uppercase tracking-[0.14em] text-muted">The mathematics of nature</p>
           <h1 className="mt-5 text-[clamp(4rem,18.5vw,7rem)] leading-[0.86] lg:text-[clamp(6rem,9.4vw,10.5rem)]">
@@ -88,7 +88,7 @@ const Hero: React.FC = () => {
         <SeedMath shape="tall" angle={angle} count={count} className={fade} />
       </FlowerArt>
 
-      <div className="relative px-5 pb-10 sm:px-10 lg:absolute lg:bottom-4 lg:right-10 lg:w-[23rem] lg:p-0" data-testid="seed-rule" ref={panel}>
+      <div className="relative px-5 pb-10 sm:px-10 lg:absolute lg:bottom-4 lg:right-10 lg:w-[23rem] xl:right-14 lg:p-0" data-testid="seed-rule" ref={panel}>
         <div className="sheet mx-auto max-w-xl border border-line px-4 pb-2 pt-3">
           <p className="flex items-baseline justify-between gap-4 border-b border-line pb-2 text-sm text-muted">
             <span className="text-sm font-medium text-ink">Fig. 1, Phyllotaxis</span>
