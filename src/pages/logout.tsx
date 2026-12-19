@@ -15,7 +15,7 @@ export default function LogoutPage() {
     );
   return (
     <AccountFrame title={user ? "Log out" : "Logged out"}>
-      <h1 className="text-4xl font-semibold text-heading">{user ? "Log out of PhyCode?" : "You are logged out"}</h1>
+      <h1 className="text-5xl leading-none">{user ? "Log out of PhyCode?" : "You are logged out."}</h1>
       <p className="mt-4 text-lg text-muted">
         {user ? "Your solved and starred problems stay in your account." : "Your solved and starred problems are in your account for next time."}
       </p>

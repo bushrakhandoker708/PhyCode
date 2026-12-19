@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
-import { vscodeDark } from "@uiw/codemirror-theme-vscode";
 import { cpp } from "@codemirror/lang-cpp";
 import { toast } from "react-toastify";
 import { useSetRecoilState } from "recoil";
@@ -9,6 +8,7 @@ import { useAuth } from "@/components/Auth/AuthProvider";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { runCase, validateCode } from "@/lib/judge0";
 import { markSolved } from "@/lib/progress";
+import { editorTheme } from "./editorTheme";
 import EditorFooter, { type RunReport, type RunState } from "./EditorFooter";
 import PreferenceNav from "./PreferenceNav/PreferenceNav";
 import type { ISettings, Problem } from "./index";
@@ -133,7 +133,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, onSolved }) => {
       <div className="min-h-[220px] flex-1 overflow-hidden">
         <CodeMirror
           value={code}
-          theme={vscodeDark}
+          theme={editorTheme}
           onChange={onChange}
           extensions={EXTENSIONS}
           height="100%"
@@ -144,7 +144,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, onSolved }) => {
       </div>
 
       <div className="max-h-[35%] shrink-0 overflow-y-auto border-t border-line bg-surface p-4">
-        <h3 className="mb-2 text-sm font-medium">Test cases</h3>
+        <h3 className="mb-2 !font-sans text-sm font-medium">Test cases</h3>
         {problem.examples.length === 0 && <p className="text-sm text-muted">This problem has no test cases yet.</p>}
         <div className="flex flex-wrap gap-2">
           {problem.examples.map((item, index) => (
@@ -153,7 +153,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, onSolved }) => {
               type="button"
               aria-pressed={activeCase === index}
               onClick={() => setActiveCase(index)}
-              className={`min-h-[36px] rounded-lg border px-3 text-sm font-medium ${activeCase === index ? "border-accent bg-accent text-paper" : "border-line bg-elevated text-ink hover:text-link"}`}
+              className={`min-h-[36px] rounded-lg border px-3 text-sm font-medium ${activeCase === index ? "border-action bg-action text-onAction" : "border-line bg-elevated text-ink hover:text-link"}`}
             >
               Case {index + 1}
             </button>

@@ -5,9 +5,11 @@ const face = (family, file, style) =>
   "@font-face{font-family:" + family + ";font-style:" + style + ";font-weight:100 900;src:url(data:font/woff2;base64," +
   fs.readFileSync(__dirname + "/vendor/" + file + ".woff2").toString("base64") +
   ') format("woff2")}\n';
-const fonts = face("DM", "dm-sans", "normal") + face("Fraunces", "fraunces", "normal") + face("Fraunces", "italic", "italic");
-const licenses = read("vendor/dm-sans-LICENSE") + "\n" + read("vendor/fraunces-LICENSE");
-const plaster = "data:image/png;base64," + fs.readFileSync(__dirname + "/../public/plaster.png").toString("base64");
+const fonts =
+  face("DM", "dm-sans", "normal") + face("Cormorant", "cormorant", "normal") + face("Cormorant", "cormorant-italic", "italic") +
+  face("Plex", "plex-mono", "normal");
+const licenses = ["dm-sans", "cormorant", "plex-mono"].map((name) => read("vendor/" + name + "-LICENSE")).join("\n");
+const art = (name) => "data:image/webp;base64," + fs.readFileSync(__dirname + "/../public/art/" + name + ".webp").toString("base64");
 const worker = [
   read("vendor/skulpt.min.js"),
   "const forest=" + read("forest.json") + ";",
@@ -19,7 +21,7 @@ fs.writeFileSync(
   read("shell.html")
     .replace(
       "DESIGN_CSS",
-      () => fonts + read("theme.css").replace("PLASTER", plaster) + "/*" + licenses + "*/",
+      () => fonts + read("theme.css").replace("GRAIN", art("grain")).replace("WALL", art("wall")) + "/*" + licenses + "*/",
     )
     .replace("WORKER_DATA", Buffer.from(worker).toString("base64"))
     .replace(
@@ -27,7 +29,7 @@ fs.writeFileSync(
       () =>
         read("physics.js") +
         "\n" +
-        read("sky.js") +
+        read("sky.js").replace("PLANET_ART", art("planet")) +
         "\n" +
         read("app.js") +
         "\n" +

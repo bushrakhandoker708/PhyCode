@@ -45,14 +45,16 @@ const OrbitStage: React.FC<{ className?: string }> = ({ className = "" }) => {
   const body = keplerState(turn);
   return (
     <figure className={className}>
-      <svg viewBox="-255 -165 380 330" className="h-auto max-h-[52vh] w-full" role="img" aria-label="A body on an elliptical orbit. It moves fast near the Sun and slowly far from it.">
-        {[60, 120].map((r) => (
-          <circle key={r} r={r} fill="none" stroke="rgb(var(--line))" strokeDasharray="2 6" />
+      <svg viewBox="-255 -165 380 330" className="h-auto max-h-[60vh] w-full" role="img" aria-label="A body on an elliptical orbit. It moves fast near the Sun and slowly far from it.">
+        {[60, 120, 180].map((r) => (
+          <circle key={r} r={r} fill="none" stroke="#A79869" strokeOpacity="0.6" strokeDasharray="1 6" />
         ))}
         <ellipse cx={-AU * ECCENTRICITY} rx={AU} ry={MINOR} fill="none" stroke="rgb(var(--link))" strokeWidth="1.5" />
         <line x2={body.x.toFixed(2)} y2={body.y.toFixed(2)} stroke="rgb(var(--accent))" strokeWidth="1.5" />
-        <circle r="15" fill="#F1D254" />
-        <circle cx={body.x.toFixed(2)} cy={body.y.toFixed(2)} r="8" fill="#F2A858" stroke="rgb(var(--paper))" strokeWidth="2" />
+        <circle r="22" fill="none" stroke="#A79869" strokeWidth="0.8" strokeDasharray="1 3.2" />
+        <circle r="14" fill="#E2C040" />
+        <circle r="14" fill="none" stroke="#F1DA5B" />
+        <circle cx={body.x.toFixed(2)} cy={body.y.toFixed(2)} r="7" fill="#F4EACD" stroke="rgb(var(--paper))" strokeWidth="2" />
       </svg>
       <figcaption className="mt-2 flex flex-wrap gap-x-8 gap-y-2 border-t border-line pt-4 font-mono text-sm text-muted">
         <span>

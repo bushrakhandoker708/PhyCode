@@ -44,7 +44,8 @@ const Signup: React.FC<AuthFormProps> = ({ email, setEmail, show, done, titleId,
 
   return (
     <form className="space-y-5" onSubmit={submit} noValidate>
-      <Heading id={titleId} className="pr-10 text-3xl font-semibold text-heading">Create your PhyCode account</Heading>
+      <Heading id={titleId} className="pr-10 text-5xl leading-none">Begin your first experiment.</Heading>
+      <p className="!mt-3 text-muted">Create a PhyCode account. It keeps your solved problems.</p>
       <Field label="Email" id="email" type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
       <Field label="Display name" id="displayName" type="text" autoComplete="nickname" value={displayName} onChange={(e) => setDisplayName(e.target.value)} error={errors.displayName} />
       <Field label="Password" id="password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} hint="At least 8 characters." />

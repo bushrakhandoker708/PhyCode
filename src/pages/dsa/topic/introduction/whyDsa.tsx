@@ -275,7 +275,7 @@ const WhyDSA: React.FC = () => {
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="mb-4"
               >
-                <pre className="night bg-paper text-ink p-3 rounded text-xs font-mono text-ink overflow-x-auto">
+                <pre className="night border border-line bg-paper text-ink p-3 rounded text-xs font-mono text-ink overflow-x-auto">
 {`function linearSearch(arr, target) {
   for (let i = 0; i < arr.length; i++) {
     if (arr[i] === target) return i;
@@ -296,7 +296,7 @@ const WhyDSA: React.FC = () => {
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="mb-4"
               >
-                <pre className="night bg-paper text-ink p-3 rounded text-xs font-mono text-ink overflow-x-auto">
+                <pre className="night border border-line bg-paper text-ink p-3 rounded text-xs font-mono text-ink overflow-x-auto">
 {`function binarySearch(arr, target) {
   let low = 0, high = arr.length - 1;
   while (low <= high) {
@@ -610,7 +610,7 @@ const WhyDSA: React.FC = () => {
           <motion.div
             key={index}
             variants={itemVariants}
-            className="rounded-2xl border border-line bg-surface p-5 sm:p-6"
+            className="sheet border border-line p-5 sm:p-6"
           >
             <div className="flex items-center mb-4">
               <motion.div
@@ -633,7 +633,7 @@ const WhyDSA: React.FC = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
-        className="mt-12 rounded-2xl border border-line bg-surface p-5 sm:p-6"
+        className="mt-12 sheet border border-line p-5 sm:p-6"
       >
         <h3 className="text-2xl font-bold text-heading mb-6 text-center">Quick Reference</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -4,11 +4,13 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "@/components/Auth/AuthProvider";
 import VerifyEmailNotice from "@/components/Auth/VerifyEmailNotice";
 import Avatar from "@/components/Brand/Avatar";
+import ProgressHead from "@/components/Brand/ProgressHead";
 import Logout from "@/components/Buttons/Logout";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import Footer from "@/components/Footer";
 import { Field, FormNotice, nameProblem, type Notice } from "@/components/Modals/fields";
 import Navbar from "@/components/Navbar/Navbar";
+import AboutForm from "@/components/Profile/AboutForm";
 import { changeDisplayName, requestPasswordReset } from "@/firebase/authActions";
 import { useBusy } from "@/hooks/useBusy";
 import { useLibrary } from "@/hooks/useLibrary";
@@ -16,7 +18,7 @@ import { useRequireUser } from "@/hooks/useRequireUser";
 import { describeAuthError } from "@/lib/authErrors";
 import type { DBProblem } from "@/utils/types/problem";
 
-const ROW = "grid gap-6 border-t border-line py-10 md:grid-cols-[14rem_minmax(0,1fr)]";
+const ROW = "grid gap-6 border-t border-line py-12 md:grid-cols-[15rem_minmax(0,1fr)]";
 
 const ProblemLinks: React.FC<{ ids: string[]; problems: DBProblem[]; empty: string }> = ({ ids, problems, empty }) =>
   ids.length === 0 ? (
@@ -103,12 +105,12 @@ export default function Profile() {
       <Navbar />
       <main className="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
         <VerifyEmailNotice />
-        <header className="flex flex-wrap items-center gap-6 py-12">
-          <Avatar name={current || user.email || ""} className="h-20 w-20 text-3xl" />
+        <header className="flex flex-wrap items-center gap-x-9 gap-y-6 py-14">
+          <Avatar name={current || user.email || ""} className="h-24 w-24 text-4xl" />
           <div className="min-w-0 flex-1">
-            <h1 className="break-words text-4xl font-medium text-heading sm:text-5xl">{current || "Your profile"}</h1>
+            <h1 className="break-words text-5xl leading-none sm:text-7xl">{current || "Your profile"}</h1>
             {joined && (
-              <p className="mt-2 text-muted">
+              <p className="mt-3 font-heading text-xl italic text-muted">
                 Learning here since {joined.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
               </p>
             )}
@@ -116,7 +118,7 @@ export default function Profile() {
         </header>
 
         <section className={ROW} aria-labelledby="details">
-          <h2 id="details" className="text-2xl font-medium text-heading">Your details</h2>
+          <h2 id="details" className="text-3xl leading-tight">Your details</h2>
           <form onSubmit={save} noValidate className="max-w-md space-y-5">
             <Field label="Display name" id="displayName" type="text" autoComplete="nickname" value={name} onChange={(e) => setTyped(e.target.value)} error={error} hint="2 to 40 characters." />
             <div>
@@ -131,32 +133,54 @@ export default function Profile() {
           </form>
         </section>
 
+        <section className={ROW} aria-labelledby="about">
+          <h2 id="about" className="text-3xl leading-tight">About you</h2>
+          {student ? (
+            <AboutForm key={user.uid} user={user} bio={student.bio} interests={student.interests} />
+          ) : (
+            <p role="status" className="text-muted">{studentFailed ? "We could not load your notes. Refresh to see them." : "Loading your notes…"}</p>
+          )}
+        </section>
+
         <section className={ROW} aria-labelledby="progress">
-          <h2 id="progress" className="text-2xl font-medium text-heading">Your progress</h2>
+          <h2 id="progress" className="text-3xl leading-tight">Your progress</h2>
           {studentFailed ? (
             <p role="status" className="text-danger">We could not load your progress. Refresh to see it.</p>
           ) : !student ? (
             <p role="status" className="text-muted">Loading your progress…</p>
           ) : (
             <div className="grid gap-8 sm:grid-cols-2">
+              {library.data.length > 0 && (
+                <div className="flex items-center gap-5 sm:col-span-2">
+                  <ProgressHead total={library.data.length} done={library.data.filter(({ id }) => student.solved.includes(id)).length} className="h-32 w-32 shrink-0" />
+                  <p className="max-w-xs text-muted">Each seed is one problem in the library. It turns gold when all its cases pass.</p>
+                </div>
+              )}
               <div data-testid="solved-list">
-                <h3 className="mb-2 font-semibold">
+                <h3 className="mb-2 text-2xl">
                   Solved <span className="font-mono text-accent">{student.solved.length}</span>
                 </h3>
                 <ProblemLinks ids={student.solved} problems={library.data} empty="Nothing yet. A problem appears here when all its cases pass." />
               </div>
               <div data-testid="starred-list">
-                <h3 className="mb-2 font-semibold">
+                <h3 className="mb-2 text-2xl">
                   Starred <span className="font-mono text-accent">{student.starred.length}</span>
                 </h3>
                 <ProblemLinks ids={student.starred} problems={library.data} empty="Use the star on a problem to keep it here." />
               </div>
+              <p className="text-muted sm:col-span-2">
+                Gravity Lab experiments stay in this browser, not in your account. Find them in the{" "}
+                <a href="/gravity.html#review" className="font-medium text-link underline underline-offset-4">
+                  lab book
+                </a>
+                .
+              </p>
             </div>
           )}
         </section>
 
         <section className={ROW} aria-labelledby="security">
-          <h2 id="security" className="text-2xl font-medium text-heading">Password and session</h2>
+          <h2 id="security" className="text-3xl leading-tight">Password and session</h2>
           <div className="max-w-md space-y-5">
             <p className="text-muted">To change your password, we send a link to your email.</p>
             <FormNotice notice={resetNotice} />

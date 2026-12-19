@@ -76,7 +76,7 @@ const ProblemSolving: React.FC = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="mb-4"
           >
-            <pre className="night bg-paper text-ink p-4 rounded-md overflow-x-auto">
+            <pre className="night border border-line bg-paper text-ink p-4 rounded-md overflow-x-auto">
               <code className="text-ink font-mono text-sm">
                 {`// Brute Force Max Subarray Sum (O(n²))
 function maxSubArraySum(arr) {
@@ -127,7 +127,7 @@ function maxSubArraySum(arr) {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="mb-4"
           >
-            <pre className="night bg-paper text-ink p-4 rounded-md overflow-x-auto">
+            <pre className="night border border-line bg-paper text-ink p-4 rounded-md overflow-x-auto">
               <code className="text-ink font-mono text-sm">
                 {`// Kadane’s Algorithm (O(n))
 function maxSubArraySum(arr) {
@@ -193,7 +193,7 @@ function maxSubArraySum(arr) {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="mb-4"
           >
-            <pre className="night bg-paper text-ink p-4 rounded-md overflow-x-auto">
+            <pre className="night border border-line bg-paper text-ink p-4 rounded-md overflow-x-auto">
               <code className="text-ink font-mono text-sm">
                 {`// Binary Search Dry Run Example
 Array: [1, 3, 5, 7]
@@ -337,7 +337,7 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
           <motion.div
             key={index}
             variants={itemVariants}
-            className="rounded-2xl border border-line bg-surface p-5 sm:p-6"
+            className="sheet border border-line p-5 sm:p-6"
           >
             <div className="flex items-center mb-4">
               <motion.div

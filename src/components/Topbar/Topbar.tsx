@@ -46,7 +46,7 @@ const Topbar: React.FC<TopbarProps> = ({ problemPage, order = 0 }) => {
   };
 
   return (
-    <nav aria-label="Main" className="relative flex min-h-16 w-full shrink-0 items-center border-b border-line bg-surface px-4 font-sans text-ink sm:px-6 lg:px-8">
+    <nav aria-label="Main" className="relative flex min-h-16 w-full shrink-0 items-center sheet border-b border-line px-4 text-ink sm:px-6 lg:px-8">
       {/* Equal side columns keep the arrows still when the account area fills in. */}
       <div className={`w-full items-center gap-2 ${problemPage ? "grid grid-cols-[1fr_auto_1fr]" : "flex justify-between"}`}>
         <Link href="/" className="inline-flex min-h-[44px] items-center justify-self-start text-heading" aria-label="PhyCode home">

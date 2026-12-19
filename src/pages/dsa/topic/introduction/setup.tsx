@@ -104,7 +104,7 @@ const DSAEnvironmentSetup: React.FC = () => {
           <p className="text-ink font-sans mb-4">
             Alright, language picked? Time to install! It's easier than you think. For Python, head to python.org and grab the latest (3.12+ in 2025). Java? Download JDK from Oracle or OpenJDK. C++ needs a compiler like GCC via MinGW on Windows or built-in on Linux/Mac.
           </p>
-          <pre className="night bg-paper text-ink p-4 rounded-md overflow-x-auto mb-4">
+          <pre className="night border border-line bg-paper text-ink p-4 rounded-md overflow-x-auto mb-4">
             <code className="text-ink font-mono text-sm">
               {`# Verify Python installation
 python --version
@@ -190,7 +190,7 @@ source dsa_env/bin/activate`}
           <p className="text-ink font-sans mb-4">
             Don’t lose your code! Git is essential for tracking changes. Install from git-scm.com, create a GitHub account, and start committing your DSA solutions.
           </p>
-          <pre className="night bg-paper text-ink p-4 rounded-md overflow-x-auto mb-4">
+          <pre className="night border border-line bg-paper text-ink p-4 rounded-md overflow-x-auto mb-4">
             <code className="text-ink font-mono text-sm">
               {`# Basic Git commands
 git init
@@ -212,7 +212,7 @@ git push -u origin main`}
             Bugs happen— but with good tools, they're easy to squash. Use your IDE’s debugger: Set breakpoints, step through code, inspect variables.
           </p>
           <p className="text-ink font-sans mb-4">Here’s a simple Python test example:</p>
-          <pre className="night bg-paper text-ink p-4 rounded-md overflow-x-auto mb-4">
+          <pre className="night border border-line bg-paper text-ink p-4 rounded-md overflow-x-auto mb-4">
             <code className="text-ink font-mono text-sm">
               {`# Install pytest: pip install pytest
 def add(a, b):
@@ -253,7 +253,7 @@ def test_add():
           <motion.div
             key={index}
             variants={itemVariants}
-            className="rounded-2xl border border-line bg-surface p-5 sm:p-6"
+            className="sheet border border-line p-5 sm:p-6"
           >
             <div className="flex items-center mb-4">
               <motion.div
@@ -276,7 +276,7 @@ def test_add():
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
-        className="mt-12 rounded-2xl border border-line bg-surface p-5 sm:p-6"
+        className="mt-12 sheet border border-line p-5 sm:p-6"
       >
         <h3 className="text-2xl font-bold text-heading mb-6 text-center">Quick Reference: Setup Commands & Tips</h3>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">

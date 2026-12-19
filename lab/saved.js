@@ -33,3 +33,5 @@ $("reset").onclick = () => {
   location.reload();
 };
 if (location.protocol === "file:") $("home").hidden = true; // "/" is not PhyCode there.
+// The welcome page links straight to one mission, for example gravity.html#blind.
+if (/^#(escape|blind|review)$/.test(location.hash)) document.querySelector(`#missions [data-to=${location.hash.slice(1)}]`).click();

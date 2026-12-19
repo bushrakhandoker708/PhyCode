@@ -35,7 +35,8 @@ const Login: React.FC<AuthFormProps> = ({ email, setEmail, show, done, titleId, 
 
   return (
     <form className="space-y-5" onSubmit={submit} noValidate>
-      <Heading id={titleId} className="pr-10 text-3xl font-semibold text-heading">Sign in to PhyCode</Heading>
+      <Heading id={titleId} className="pr-10 text-5xl leading-none">Welcome back.</Heading>
+      <p className="!mt-3 text-muted">Log in to continue your scientific exploration.</p>
       <Field label="Email" id="email" type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
       <Field label="Password" id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
       <FormNotice notice={notice} />

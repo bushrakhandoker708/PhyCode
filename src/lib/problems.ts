@@ -29,6 +29,8 @@ export interface Student {
   solved: string[];
   starred: string[];
   createdAt: Date | null;
+  bio: string;
+  interests: string[];
 }
 
 const ids = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
@@ -41,6 +43,8 @@ export async function loadStudent(uid: string): Promise<Student> {
     displayName: word(data?.displayName),
     solved: ids(data?.solvedProblems),
     starred: ids(data?.starredProblems),
+    bio: word(data?.bio),
+    interests: ids(data?.interests),
     createdAt: typeof created?.toDate === "function" ? created.toDate() : null,
   };
 }

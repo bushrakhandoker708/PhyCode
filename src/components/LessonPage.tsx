@@ -11,13 +11,13 @@ const LessonPage: React.FC<{ title: string; note?: string; children: React.React
       <title>{`${title} - PhyCode`}</title>
     </Head>
     <Navbar />
-    <main className="mx-auto max-w-4xl px-4 pb-16 pt-8 sm:px-6">
+    <main className="page mx-auto min-h-screen max-w-4xl border-x border-line px-4 pb-20 pt-8 sm:px-12">
       <nav aria-label="Breadcrumb">
         <Link href="/dsa" className="inline-flex min-h-[44px] items-center gap-2 font-medium text-link hover:underline">
           <ArrowLeft className="h-5 w-5" aria-hidden="true" /> All topics
         </Link>
       </nav>
-      <h1 className="mb-6 mt-4 break-words text-4xl font-medium text-heading lg:text-5xl">{title}</h1>
+      <h1 className="mb-6 mt-4 break-words text-5xl leading-none lg:text-6xl">{title}</h1>
       {note && <p className="mb-6 text-sm text-muted">{note}</p>}
       {children}
     </main>

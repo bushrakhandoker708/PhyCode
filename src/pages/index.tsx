@@ -4,6 +4,7 @@ import Link from "next/link";
 import VerifyEmailNotice from "@/components/Auth/VerifyEmailNotice";
 import Logo from "@/components/Brand/Logo";
 import OrbitStage from "@/components/Brand/OrbitStage";
+import ProgressHead from "@/components/Brand/ProgressHead";
 import StatusPanel, { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar/Navbar";
@@ -56,9 +57,9 @@ export default function Home() {
           <VerifyEmailNotice />
         </div>
 
-        <section className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:py-16">
+        <section className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:py-16">
           <div className="flex flex-col justify-center">
-            <h1 className="break-words text-5xl font-medium leading-[1.05] text-heading sm:text-6xl">
+            <h1 className="break-words text-6xl leading-[0.95] sm:text-7xl">
               {name ? (
                 <>
                   Welcome back, <em>{name}</em>
@@ -67,7 +68,7 @@ export default function Home() {
                 "Welcome back"
               )}
             </h1>
-            <p className="mt-4 font-heading text-xl italic text-muted">Quality over quantity.</p>
+            <p className="mt-4 font-heading text-2xl italic text-muted">Quality over quantity.</p>
 
             {studentFailed ? (
               <p role="status" className="mt-8 text-danger">
@@ -76,16 +77,15 @@ export default function Home() {
             ) : (
               student &&
               problems.length > 0 && (
-                <div className="mt-8 max-w-md" data-testid="progress">
+                <div className="mt-8 flex items-center gap-6" data-testid="progress">
+                  <ProgressHead total={problems.length} done={done} className="h-28 w-28 shrink-0 sm:h-36 sm:w-36" />
                   <p>
-                    <span className="font-mono text-2xl font-semibold text-accent">
+                    <span className="block font-mono text-2xl font-semibold text-accent">
                       {done} of {problems.length}
-                    </span>{" "}
+                    </span>
                     problems solved
+                    <span className="mt-1 block text-sm text-muted">Each seed is a problem. Solved ones turn gold.</span>
                   </p>
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-line" aria-hidden="true">
-                    <div className="h-full bg-accent" style={{ width: `${(100 * done) / problems.length}%` }} />
-                  </div>
                 </div>
               )
             )}
@@ -102,8 +102,8 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="night plaster rounded-xl bg-paper p-6 text-ink sm:p-8">
-            <h2 className="text-3xl font-medium">Gravity Lab</h2>
+          <div className="border-line max-lg:border-t max-lg:pt-10 lg:border-l lg:pl-12">
+            <h2 className="text-4xl">Gravity Lab</h2>
             <p className="mt-2 text-muted">Change the law in code, then watch what the orbit does.</p>
             <OrbitStage className="mt-4" />
             <a href="/gravity.html" className={`${primaryAction} mt-6`}>
@@ -112,9 +112,9 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="border-t border-line">
+        <section className="page border-t border-line">
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-            <h2 className="mb-6 text-4xl font-medium text-heading">Problems</h2>
+            <h2 className="mb-6 text-5xl">Problems</h2>
             <ProblemsTable library={library} solved={solved} starred={student?.starred ?? []} />
           </div>
         </section>

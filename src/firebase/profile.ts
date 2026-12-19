@@ -30,8 +30,13 @@ export function ensureUserProfile(user: User, displayName = user.displayName ?? 
   );
 }
 
-export async function saveDisplayName(user: User, displayName: string): Promise<void> {
+async function save(user: User, fields: Record<string, unknown>): Promise<void> {
   if (!firestore) throw { code: "not-configured" };
   const ref = doc(firestore, "users", user.uid);
-  await withDeadline(setDoc(ref, { uid: user.uid, displayName, updatedAt: serverTimestamp() }, { merge: true }), 10000);
+  await withDeadline(setDoc(ref, { uid: user.uid, ...fields, updatedAt: serverTimestamp() }, { merge: true }), 10000);
 }
+
+export const saveDisplayName = (user: User, displayName: string) => save(user, { displayName });
+
+export const BIO_LIMIT = 300;
+export const saveAbout = (user: User, bio: string, interests: string[]) => save(user, { bio: bio.trim().slice(0, BIO_LIMIT), interests });

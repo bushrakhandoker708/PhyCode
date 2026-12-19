@@ -1,4 +1,4 @@
-"""Whole-app tests T01 to T50, against the Firebase emulator. Run: npm run test:app
+"""Whole-app tests T01 to T52, against the Firebase emulator. Run: npm run test:app
 
 Needs Java, the firebase CLI and Python Playwright. Options, set as environment variables:
 BROWSER=chromium|firefox|webkit, MODE=start|dev, CHROMIUM=<path>, ONLY=T06,T12, SHOTS=<folder>, SKIP_BUILD=1
@@ -93,7 +93,7 @@ def until(check, seconds=10):
 @test('T01', 'Home opens')
 def _(a):
     assert a.go('/').status == 200
-    expect(a.page.get_by_role('heading', name='Code the universe', level=1)).to_be_visible()
+    expect(a.page.get_by_role('heading', name='Question the AI.', level=1)).to_be_visible()
 
 
 @test('T02', 'Signed-out student reaches the welcome page, with no trap in Back')
@@ -196,7 +196,7 @@ def _(a):
     expect(a.page.get_by_text('Solved', exact=True)).to_be_attached()
     a.logout()
     a.page.wait_for_url('**/logout')
-    expect(a.page.get_by_role('heading', level=1)).to_have_text('You are logged out')
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('You are logged out.')
     a.page.reload()
     expect(a.page.get_by_role('link', name='Log in again')).to_be_visible()
     other, _uid = new_user('next')
@@ -278,7 +278,7 @@ def _(a):
     a.page.get_by_role('button', name='Forgot password?').click()
     expect(a.form).to_contain_text('Reset your password')
     a.page.get_by_role('button', name='Back to log in').click()
-    expect(a.form).to_contain_text('Sign in to PhyCode')
+    expect(a.form).to_contain_text('Welcome back.')
 
 
 @test('T15', 'Password reset works to the end and does not reveal who has an account')
@@ -550,7 +550,7 @@ def _(a):
 @test('T34', 'An unknown problem gives a real 404')
 def _(a):
     assert a.go('/problems/no-such-problem').status == 404
-    expect(a.page.get_by_role('heading', level=1)).to_have_text('We could not find that page')
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('Lost in orbit.')
 
 
 def write(a, marker):
@@ -661,14 +661,14 @@ def _(a):
 def _(a):
     heading = a.page.get_by_role('heading', level=1)
     a.go('/auth')
-    a.page.get_by_role('link', name='Learn to Code').click()
+    a.page.get_by_role('link', name='learn to code', exact=True).click()
     a.page.wait_for_url('**/dsa')
     a.page.get_by_role('link', name='Graphs').click()
     expect(heading).to_have_text('Graphs')
     a.page.go_back()
     expect(heading).to_have_text('DSA Mastery')
     a.page.go_back()
-    expect(heading).to_have_text('Code the universe')
+    expect(heading).to_contain_text('Question the AI.')
     a.page.go_forward()
     expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
 
@@ -677,8 +677,8 @@ def _(a):
 def _(a):
     for path in ('/nowhere', '/dsa/nowhere', '/problems'):
         assert a.go(path).status == 404, path
-    expect(a.page.get_by_role('heading', level=1)).to_have_text('We could not find that page')
-    for name in ('Home', 'DSA roadmap', 'Gravity Lab'):
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('Lost in orbit.')
+    for name in ('Return home', 'DSA roadmap', 'Explore the laboratory'):
         expect(a.page.get_by_role('main').get_by_role('link', name=name)).to_be_visible()
 
 
@@ -753,7 +753,7 @@ def _(a):
         b.page.wait_for_timeout(1500)
         moved = b.page.evaluate('window.frames_') - before
         assert moved < 10, moved
-        expect(b.page.get_by_text('Code the universe')).to_be_visible()
+        expect(b.page.get_by_text('Question the AI.')).to_be_visible()
     finally: b.context.close()
 
 
@@ -798,6 +798,7 @@ def _(a):
             'taking another id': commit(ta, write(f'users/{ann}', {'uid': ben})),
             'claiming another email': commit(ta, write(f'users/{ann}', {'email': mail_b})),
             'giving yourself a role': commit(ta, write(f'users/{ann}', {'role': 'teacher'})),
+            'a biography of 301 letters': commit(ta, write(f'users/{ann}', {'bio': 'x' * 301})),
             'replacing a list with text': commit(ta, write(f'users/{ann}', {'solvedProblems': 'all'})),
             'adding 100 likes': commit(ta, write('problems/vote-test', {'likes': 104})),
             'liking without saving the vote': commit(tb, write('problems/vote-test', {'likes': 5})),
@@ -860,6 +861,15 @@ def _(a):
         expect(a.page.get_by_text('We could not save your name.')).to_be_visible(timeout=20000)
         assert get(f'users/{uid}')['displayName'] == 'After Name'
     finally: set_rules(RULES)
+    a.page.fill('#bio', 'I like orbits.')
+    a.page.get_by_text('Gravity and orbits', exact=True).click()
+    a.page.get_by_role('button', name='Save notes').click()
+    expect(a.page.get_by_text('Your notes are saved.')).to_be_visible()
+    profile = get(f'users/{uid}')
+    assert profile['bio'] == 'I like orbits.' and profile['interests'] == ['Gravity and orbits'] and profile['solvedProblems'] == ['sum-two']
+    a.page.reload()
+    expect(a.page.locator('#bio')).to_have_value('I like orbits.')
+    expect(a.page.get_by_role('checkbox', name='Gravity and orbits')).to_be_checked()
     a.page.get_by_role('button', name='Send password link').click()
     expect(a.page.get_by_text('We sent a link to your email.')).to_be_visible()
     assert len(mail('PASSWORD_RESET', email)) == 1
@@ -886,6 +896,44 @@ def _(a):
     expect(a.page.get_by_role('heading', level=1)).to_have_text('Log out of PhyCode?')
     a.page.get_by_role('link', name='Stay logged in').click()
     expect(a.page.get_by_test_id('account')).to_contain_text('asks')
+
+
+@test('T51', 'The opening flower shows its rule, follows the slider, and stands still for reduced motion')
+def _(a):
+    a.go('/auth')
+    expect(a.page.get_by_role('link', name=re.compile('Challenge the AI'))).to_have_attribute('href', '/gravity.html#blind')
+    a.page.get_by_role('button', name='See the mathematics in the flower').click()
+    rule = a.page.get_by_test_id('seed-rule')
+    expect(rule).to_contain_text('137.5°, the golden angle')
+    seeds = "document.querySelector('[data-testid=seed-math]').innerHTML.split('h0').length - 1"
+    a.page.wait_for_function(f'{seeds} === 420')
+    a.page.locator('#seed-angle').press('ArrowRight')
+    expect(rule).to_contain_text('137.6°')
+    expect(rule).to_contain_text('gaps between them')
+    a.page.locator('#seed-angle').press('ArrowLeft')
+    expect(rule).to_contain_text('no gap opens')
+    a.page.get_by_role('button', name='Hide the mathematics').click()
+    expect(a.page.locator('#seed-angle')).to_have_count(0)
+    b = App(a.context.browser, reduced_motion='reduce')
+    try:
+        b.go('/auth')
+        b.page.get_by_role('button', name='See the mathematics in the flower').click()
+        assert b.page.evaluate(seeds) == 420
+    finally: b.context.close()
+
+
+@test('T52', 'Every page font and picture loads from this site')
+def _(a):
+    failed = []
+    a.page.on('response', lambda r: failed.append((r.status, r.url)) if r.status >= 400 else None)
+    for path in ('/auth', '/login', '/dsa', '/gravity.html'):
+        a.go(path)
+        # The lab is one file with its own short font names.
+        fonts = ['600 40px Cormorant', '16px DM', '16px Plex'] if path == '/gravity.html' else ['600 40px "Cormorant Garamond"', '16px "DM Sans"', '16px "IBM Plex Mono"']
+        assert a.page.evaluate('async (fonts) => (await Promise.all(fonts.map((f) => document.fonts.load(f)))).every((found) => found.length > 0)', fonts), path
+        assert a.page.evaluate("async () => { const all = [...document.images].filter((i) => i.offsetParent); for (const i of all) { i.loading = 'eager'; await i.decode() } return all.every((i) => i.naturalWidth > 0) }"), path
+    assert not failed, failed
+    assert not [u for m, u in a.requests if 'fonts.g' in u]
 
 
 def main():

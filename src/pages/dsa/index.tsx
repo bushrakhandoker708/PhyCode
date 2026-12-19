@@ -15,8 +15,8 @@ const LEVEL_STYLE: Record<Difficulty, string> = {
   Intermediate: "border-amber/50 text-amber",
   Advanced: "border-danger/50 text-danger",
 };
-const CARD = "rounded-2xl border border-line bg-surface";
-const CONTROL = "min-h-[48px] rounded-xl border border-line bg-surface px-4 text-ink";
+const CARD = "sheet border border-line";
+const CONTROL = "min-h-[48px] rounded border border-[#8D824F] bg-surface px-4 text-ink";
 
 const OUTLINE: Topic[] = savedOutline.map((topic) => {
   const withFiles = (node: { children?: unknown }): Record<string, unknown> => ({
@@ -62,7 +62,7 @@ const NodeRow: React.FC<{ node: TopicNode; offline: boolean }> = ({ node, offlin
         ) : href ? (
           <Link href={href} className={`${row} text-accent underline-offset-4 hover:bg-elevated hover:underline`}>
             <span className="break-words">{node.title}</span>
-            {offline && <span className="shrink-0 rounded-full border border-success/50 px-2 py-0.5 text-xs text-success">Ready offline</span>}
+            {offline && <span className="shrink-0 rounded border border-success/50 px-2 py-0.5 text-xs text-success">Ready offline</span>}
           </Link>
         ) : (
           <span className={`${row} text-muted`}>{node.title}</span>
@@ -82,19 +82,21 @@ const NodeList: React.FC<{ nodes: TopicNode[]; offline: boolean }> = ({ nodes, o
   </ul>
 );
 
+/** A chapter of the syllabus. A thin line joins it to the next one. */
 const TopicCard: React.FC<{ topic: Topic; number: number; offline: boolean }> = ({ topic, number, offline }) => {
   const [open, setOpen] = useState(false);
   const href = offline ? LOCAL_LESSONS[topic.slug] ?? null : nodeHref(topic);
   const listId = `topic-${topic.id}`;
   return (
-    <li className={`${CARD} p-4 sm:p-6`} data-testid="topic-card">
-      <div className="flex gap-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-link/60 font-mono font-semibold text-link" aria-hidden="true">
+    <li className="relative pb-10" data-testid="topic-card">
+      <span className="absolute bottom-0 left-6 top-14 w-px bg-line sm:left-8" aria-hidden="true" />
+      <div className="flex gap-4 sm:gap-7">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#A79869] bg-paper font-heading text-3xl font-semibold leading-none text-heading lining-nums sm:h-16 sm:w-16 sm:text-4xl" aria-hidden="true">
           {number}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <h3 className="min-w-0 flex-1 break-words text-xl font-bold sm:text-2xl">
+            <h3 className="min-w-0 flex-1 break-words text-3xl leading-tight sm:text-4xl">
               {topic.children ? (
                 <button type="button" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)} className="flex min-h-[44px] w-full items-center gap-2 text-left hover:text-link">
                   <span>{topic.title}</span>
@@ -116,13 +118,13 @@ const TopicCard: React.FC<{ topic: Topic; number: number; offline: boolean }> = 
           </div>
           {topic.blurb && <p className="mt-1 text-muted">{topic.blurb}</p>}
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
-            <span className={`rounded-lg border px-3 py-1 font-semibold ${LEVEL_STYLE[topic.difficulty]}`}>{topic.difficulty}</span>
+            <span className={`rounded border px-2.5 py-0.5 font-medium ${LEVEL_STYLE[topic.difficulty]}`}>{topic.difficulty}</span>
             {topic.estHours > 0 && <span>About {topic.estHours} hours</span>}
             {topic.children && <span>{topic.children.length === 1 ? "1 subtopic" : `${topic.children.length} subtopics`}</span>}
           </div>
         </div>
       </div>
-      <div id={listId}>{open && topic.children && <NodeList nodes={topic.children} offline={offline} />}</div>
+      <div id={listId} className="relative pl-12 sm:pl-[4.75rem]">{open && topic.children && <NodeList nodes={topic.children} offline={offline} />}</div>
     </li>
   );
 };
@@ -133,7 +135,7 @@ const Skeleton = () => (
     <div className="animate-pulse space-y-4" aria-hidden="true">
       {[0, 1, 2, 3].map((key) => (
         <div key={key} className={`${CARD} flex gap-4 p-6`}>
-          <div className="h-11 w-11 rounded-xl bg-elevated" />
+          <div className="h-11 w-11 rounded-full bg-elevated" />
           <div className="flex-1 space-y-3">
             <div className="h-5 w-1/3 rounded bg-elevated" />
             <div className="h-4 w-2/3 rounded bg-elevated" />
@@ -181,7 +183,7 @@ export default function DsaRoadmap() {
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <h1 className="text-5xl font-medium text-heading md:text-7xl">DSA Mastery</h1>
+            <h1 className="text-6xl leading-[0.95] md:text-8xl">DSA Mastery</h1>
             <p className="mt-4 text-lg text-ink">Learn data structures and algorithms in order, from your first loop to dynamic programming.</p>
           </div>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={`${secondaryAction} gap-2`}>
@@ -191,18 +193,18 @@ export default function DsaRoadmap() {
         </header>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <label className={`${CONTROL} flex min-w-[220px] flex-1 items-center gap-3 focus-within:border-accent`}>
+          <label className={`${CONTROL} flex min-w-[220px] flex-1 items-center max-sm:basis-full gap-3 focus-within:border-accent`}>
             <FiSearch className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
             <span className="sr-only">Search topics</span>
             <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search topics" className="min-h-[46px] w-full bg-transparent text-ink placeholder-muted" />
           </label>
-          <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as typeof level)} className={CONTROL}>
+          <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as typeof level)} className={`${CONTROL} max-sm:flex-1`}>
             <option value="All">All levels</option>
             {DIFFICULTIES.map((name) => (
               <option key={name}>{name}</option>
             ))}
           </select>
-          <select aria-label="Order" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className={CONTROL}>
+          <select aria-label="Order" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className={`${CONTROL} max-sm:flex-1`}>
             <option value="recommended">Recommended order</option>
             <option value="time">Shortest first</option>
             <option value="difficulty">Easiest first</option>
@@ -211,7 +213,7 @@ export default function DsaRoadmap() {
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <main>
-            <h2 className="mb-4 text-3xl font-medium text-heading">Your learning path</h2>
+            <h2 className="mb-2 text-4xl">Your learning path</h2>
             <div className="space-y-6">
               {failure && (
                 <StatusPanel tone="error" title={failure.title} onRetry={retry} testId="dsa-failure">
@@ -237,7 +239,7 @@ export default function DsaRoadmap() {
                 </button>
               )}
               {offline && (
-                <p className="rounded-xl border border-heading/50 bg-surface p-4 text-heading" data-testid="outline-label">
+                <p className="rounded border border-link/60 bg-surface p-4 text-ink" data-testid="outline-label">
                   Offline outline. These topic names are saved with the app. They are not your live roadmap, and only lessons marked “Ready offline” can be opened.
                 </p>
               )}
@@ -255,7 +257,7 @@ export default function DsaRoadmap() {
                   </button>
                 </div>
               )}
-              <ol className="space-y-4">
+              <ol className="pt-4">
                 {shown.map((topic, index) => (
                   <TopicCard key={topic.id} topic={topic} number={topic.serial < 999 ? topic.serial : index + 1} offline={offline} />
                 ))}
@@ -263,25 +265,25 @@ export default function DsaRoadmap() {
             </div>
           </main>
 
-          <aside className="space-y-6">
-            <section className={`${CARD} p-6`}>
-              <h2 className="text-xl font-bold">Suggested plan</h2>
+          <aside className="page h-fit border-l border-line px-6 lg:sticky lg:top-24">
+            <section className="border-t border-line py-7 first:border-0">
+              <h2 className="text-2xl">Suggested plan</h2>
               <ol className="mt-4 space-y-3 text-muted">
                 <li><strong className="text-accent">Weeks 1–3.</strong> Arrays, strings and linked lists.</li>
                 <li><strong className="text-success">Weeks 4–7.</strong> Trees, graphs and sorting.</li>
                 <li><strong className="text-heading">Week 8 on.</strong> Dynamic programming and segment trees.</li>
               </ol>
             </section>
-            <section className={`${CARD} p-6`}>
-              <h2 className="text-xl font-bold">How to use this page</h2>
+            <section className="border-t border-line py-7 first:border-0">
+              <h2 className="text-2xl">How to use this page</h2>
               <ul className="mt-4 list-disc space-y-2 pl-5 text-muted">
                 <li>Select a topic to see its subtopics.</li>
                 <li>Select a lesson to read it.</li>
                 <li>The GitHub button opens the source code.</li>
               </ul>
             </section>
-            <section className={`${CARD} p-6`}>
-              <h2 className="text-xl font-bold">Gravity Lab</h2>
+            <section className="border-t border-line py-7 first:border-0">
+              <h2 className="text-2xl">Gravity Lab</h2>
               <p className="mt-2 text-muted">Test a program against physics. No account needed.</p>
               <a href="/gravity.html" className={`${secondaryAction} mt-4`}>
                 Open the lab

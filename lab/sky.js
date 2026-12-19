@@ -1,5 +1,12 @@
 // Render a single cached, seeded illustration behind the measured paths.
 let backdrop, skyKey;
+// The painted planet of the site (art/sunflower.py). It only decorates: no measurement uses it.
+const planet = new Image();
+planet.onload = () => {
+  skyKey = "";
+  draw();
+};
+planet.src = "PLANET_ART";
 function paintSky(w, h, d, scale, r) {
   const key = [w, h, d, scale, r, !!data].join("/");
   if (key !== skyKey) {
@@ -25,28 +32,28 @@ function paintSky(w, h, d, scale, r) {
       g.fillStyle = grad;
       g.fillRect(x - s, y - s, s * 2, s * 2);
     }
-    g.fillStyle = "#19170d";
+    g.fillStyle = "#120f05";
     g.fillRect(-w / 2, -h / 2, w, h);
-    haze(-w * 0.36, h * 0.4, w * 0.69, "#4a4123a0");
-    haze(w * 0.42, -h * 0.42, w * 0.65, "#564e34b0");
+    haze(-w * 0.36, h * 0.4, w * 0.69, "#353420a0");
+    haze(w * 0.42, -h * 0.42, w * 0.65, "#524b2d99");
     for (let k = 0; k < 65; k++) {
       let t = rand() - 0.5;
       haze(
         t * w,
         -t * h * 0.87 + (rand() - 0.5) * h * 0.37,
         h * (0.1 + rand() * 0.28),
-        k % 2 ? "#ae954212" : "#a8996910",
+        k % 2 ? "#ad650c0c" : "#746d4c10",
       );
     }
-    for (let k = 0; k < (w * h) / 240; k++) {
+    for (let k = 0; k < (w * h) / 420; k++) {
       const x = (rand() - 0.5) * w,
         y = (rand() - 0.5) * h,
         s = rand() ** 6;
-      g.fillStyle = "rgba(255,240,225," + (0.17 + rand() * 0.76) + ")";
+      g.fillStyle = "rgba(255,240,225," + (0.12 + rand() * 0.6) + ")";
       g.beginPath();
       g.arc(x, y, 0.22 + 0.8 * s, 0, pi * 2);
       g.fill();
-      if (k % 109 === 0) {
+      if (k % 131 === 0) {
         haze(x, y, 11, "#ffccad50");
         g.fillStyle = "#ffe8cd";
         g.beginPath();
@@ -106,56 +113,9 @@ function paintSky(w, h, d, scale, r) {
     g.beginPath();
     g.arc(0, 0, R, 0, pi * 2);
     g.clip();
-    const col = g.createLinearGradient(0, -R, 0, R);
-    [
-      "#fbeb8a",
-      "#e8b62c",
-      "#f6de52",
-      "#d0910f",
-      "#a8640c",
-      "#6e623b",
-      "#3d3722",
-    ].forEach((c, i) => col.addColorStop(i / 6, c));
-    g.fillStyle = col;
+    g.fillStyle = "#3a2410";
     g.fillRect(-R, -R, R * 2, R * 2);
-    for (let i = 0; i < 240; i++) {
-      let y = rand() * 2 - 1;
-      g.beginPath();
-      g.lineWidth = R * (0.002 + 0.043 * rand() ** 4);
-      g.strokeStyle = rand() < 0.5 ? "#ffe7b74e" : "#62573134";
-      for (let t = -1; t <= 1.01; t += 0.025)
-        g.lineTo(
-          t * R,
-          R *
-            (y -
-              0.12 * t * t +
-              0.022 * Math.sin(6 * t + 7 * y) +
-              0.008 * Math.cos(14 * t + 11 * y)),
-        );
-      g.stroke();
-    }
-    for (let k = 0; k < 3100; k++) {
-      g.fillStyle = rand() > 0.5 ? "#fff3d92e" : "#38311b30";
-      g.fillRect(
-        (2 * rand() - 1) * R,
-        (2 * rand() - 1) * R,
-        R * 0.012,
-        R * 0.012,
-      );
-    }
-    const shade = g.createRadialGradient(
-      -R * 0.55,
-      -R * 0.55,
-      0,
-      -R * 0.5,
-      -R * 0.5,
-      R * 1.7,
-    );
-    ["#fff5be98", "#fff1c61a", "#4b412029", "#272314bf", "#1f1b10ee"].forEach(
-      (c, i) => shade.addColorStop(i / 4, c),
-    );
-    g.fillStyle = shade;
-    g.fillRect(-R, -R, R * 2, R * 2);
+    if (planet.complete && planet.naturalWidth) g.drawImage(planet, -R * 1.085, -R * 1.085, R * 2.17, R * 2.17);
     g.restore();
     g.beginPath();
     g.arc(0, 0, R, pi * 0.84, pi * 1.76);

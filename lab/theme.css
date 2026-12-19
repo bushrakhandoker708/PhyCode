@@ -1,16 +1,16 @@
 :root {
   /* The same colours as tailwind.config.js, so the lab and the site look like one product. */
-  --paper: #1a160b;
-  --surface: #262113;
-  --elevated: #372e19;
-  --ink: #f3ead0;
-  --muted: #cabd94;
-  --line: #5f522f;
-  --amber: #e3b324;
-  --amber-hover: #f1d254;
-  --accent: #b2c88e;
-  --success: #a2d280;
-  --heading: #f0dd9a;
+  --paper: #151105;
+  --surface: #272514;
+  --elevated: #353420;
+  --ink: #f4eacd;
+  --muted: #ccc29f;
+  --line: #5a5334;
+  --amber: #e2c040;
+  --amber-hover: #f1da5b;
+  --accent: #bec892;
+  --success: #b2c884;
+  --heading: #f4eacd;
   color-scheme: dark;
 }
 body {
@@ -36,15 +36,15 @@ header strong {
   align-items: center;
   gap: 9px;
   color: var(--heading);
-  font: 600 25px Fraunces;
-  letter-spacing: -1.5px;
+  font: 600 30px/1 Cormorant;
+  letter-spacing: -0.02em;
 }
 #home {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   color: var(--ink);
-  font: 600 15px Fraunces, serif;
+  font: 600 15px DM, sans-serif;
   white-space: nowrap;
 }
 #home[hidden] {
@@ -116,10 +116,10 @@ input:focus-visible {
 h1,
 #lab h1 {
   font:
-    520 clamp(36px, 4.15vw, 62px) / 1.08 Fraunces,
+    600 clamp(40px, 4.5vw, 68px) / 1 Cormorant,
     serif;
   color: var(--heading);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.015em;
   margin: 32px 0 10px;
 }
 h1 em {
@@ -147,7 +147,7 @@ article {
 section {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 4px;
   padding: 24px;
   box-shadow: 0 5px 17px #00000040;
 }
@@ -167,7 +167,7 @@ small,
 }
 h2 {
   color: var(--heading);
-  font: 600 24px/1.15 Fraunces;
+  font: 600 28px/1.05 Cormorant;
   letter-spacing: -0.045em;
   margin: 9px 0 5px;
 }
@@ -204,7 +204,7 @@ summary {
   background: var(--elevated);
 }
 #choices button[aria-pressed="true"] {
-  background: #343a1e;
+  background: #3d4129;
   color: var(--accent);
   border: 1px solid var(--accent);
   opacity: 1;
@@ -359,7 +359,7 @@ input[type="range"] {
 }
 #plot button:hover,
 #plot select:hover {
-  background: #4a3e22;
+  background: #46432a;
 }
 #plot hr {
   border-color: var(--line);
@@ -408,7 +408,7 @@ input[type="range"] {
 }
 #map,
 #escapeChart {
-  border-radius: 14px;
+  border-radius: 4px;
   background: var(--paper);
 }
 #data thead {
@@ -622,7 +622,7 @@ input[type="range"] {
 #lab > details {
   padding: 14px 18px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 4px;
   background: var(--surface);
 }
 #data summary {
@@ -631,7 +631,7 @@ input[type="range"] {
 #editor .stage {
   margin: -17px -17px 17px;
   overflow: hidden;
-  border-radius: 15px 15px 0 0;
+  border-radius: 3px 3px 0 0;
 }
 #editor .stage #space {
   height: 187px;
@@ -740,19 +740,19 @@ input[type="range"] {
   }
 }
 .coachActions {display:flex;flex-wrap:wrap;gap:8px}
-#challenge,#progressNote {background:var(--elevated);color:var(--ink);padding:12px 14px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+#challenge,#progressNote {background:var(--elevated);color:var(--ink);padding:12px 14px;border-radius: 4px;margin:12px 0;overflow-wrap:anywhere}
 #challenge button {margin:6px 5px 0 0}
 #chat p,#hint {overflow-wrap:anywhere;white-space:pre-wrap}
 #nativeOption {font-size:14px;line-height:1.5}
 #twins{order:0;width:100%;margin:9px 0;background:var(--amber);color:var(--paper);border:0;font-weight:750}
 #twins:hover{background:var(--amber-hover)}
-#duet{box-sizing:border-box;color:var(--ink);background:var(--paper);width:min(700px,96vw);padding:clamp(14px,3vw,26px);border:none;border-radius:16px;max-height:94dvh;overscroll-behavior:contain}
+#duet{box-sizing:border-box;color:var(--ink);background:var(--paper);width:min(700px,96vw);padding:clamp(14px,3vw,26px);border:none;border-radius: 4px;max-height:94dvh;overscroll-behavior:contain}
 #duet::backdrop{background:#16130abb;backdrop-filter:blur(5px)}
-#duet h2{font:600 clamp(23px,4vw,34px) Fraunces;margin:5px 0 12px}
+#duet h2{font:600 clamp(28px,4.4vw,42px)/1 Cormorant;margin:5px 0 12px}
 #duetModes{display:flex;gap:6px;margin-bottom:12px}
 #duet button{padding:10px 13px}
 #duet button[aria-pressed=true]{background:var(--amber);color:var(--paper)}
-#pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:15px;overflow:hidden;text-align:center}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius: 4px;overflow:hidden;text-align:center}
 #pair>div{background:radial-gradient(ellipse,#342e1d,#18160f);padding:12px 0;min-width:0;color:#fff}
 #pair canvas{display:block;width:100%;max-height:31dvh;object-fit:contain}
 #pair output{font:600 clamp(12px,2vw,15px) DM;color:#dae3ca}
@@ -810,7 +810,7 @@ input[type="range"] {
 #plot #primaryNext,#plot #twins{order:0;background:var(--amber);color:var(--paper);border:0;margin:0;font:700 14px DM;padding:12px 16px}
 #plot #primaryNext:hover,#plot #twins:hover{background:var(--amber-hover)}
 #plot #twins:has(+ #primaryNext:not([hidden])),#plot #tutorLink{background:var(--elevated);color:var(--ink);padding:9px 13px}
-#plot #tutorLink:hover{background:#4a3e22}
+#plot #tutorLink:hover{background:#46432a}
 #playback{border-top:1px solid var(--line);padding-top:12px}
 #graphPanel{margin:12px 0 0}
 #graphPanel summary{color:var(--accent);font-size:14px}
@@ -879,6 +879,19 @@ input[type="range"] {
 #editor:has(#summaryLink:not([hidden])){align-self:start}
 #plot:not(:has(#graphPanel[open])){align-self:stretch}
 #guideBox p{line-height:1.4}
-/* The painted wall of the site: plaster, with light from the upper right. */
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(PLASTER),linear-gradient(118deg,transparent 38%,#948c6433 56%,#948c6442 68%,transparent 92%),radial-gradient(90% 70% at 85% 100%,#5f502c59,transparent),var(--paper)}
-button,#trail{font-family:Fraunces,serif}
+/* The painted wall of the site (art/sunflower.py): paper grain, a shade for reading, then late sun on plaster. */
+:root{--grain:url(GRAIN)}
+html{background:var(--paper)}
+body{background:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain),linear-gradient(#151105b0,#151105b8),url(WALL) 70% 0/cover,var(--paper);background-blend-mode:soft-light,normal,normal,normal}
+button,select,#blind select,.panel,canvas{border-radius:3px}
+#missions button[aria-current="true"],#tabs button[aria-current="true"],#reset{border-radius:3px}
+h1,h2{font-feature-settings:"lnum"}
+h1 em{font-weight:500}
+textarea,pre,code,output,.reading strong,#data td{font-family:Plex,Consolas,monospace}
+h2{letter-spacing:-.008em}
+#blind label select,#escape label select{margin-left:10px}
+/* The legend uses the exact colours of the two drawn paths. */
+#playback .row b{color:#a6e06c}
+#playback .row i{color:#ffd18a}
+#suspect,#why{margin-left:10px}

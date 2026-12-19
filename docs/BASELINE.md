@@ -9,7 +9,7 @@ Everything in this file **predates the ForgeHacks building window** (20 Dec 2026
 | `public/gravity.html` SHA-256 | `74ba83c049f2269789e6b80a8a81659d53e1f19f603441f151e175cf8c82ab30` |
 | Rebuild from `lab/` sources (`node lab/build.cjs`) | Byte-identical (verified 19 Dec, Node 22.23.5) |
 | Lab source size | 3,845 lines across `lab/*.js`, `shell.html`, `theme.css` |
-| Bundled runtime | Skulpt 1.2.0 (MIT), DM Sans + Fraunces (OFL), all inlined → works offline from `file://` |
+| Bundled runtime | Skulpt 1.2.0 (MIT), DM Sans, Cormorant Garamond, IBM Plex Mono (OFL), all inlined → works offline from `file://` |
 
 ## Test results before any modification (19 Dec 2026, this audit)
 

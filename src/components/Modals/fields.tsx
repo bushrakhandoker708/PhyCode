@@ -1,4 +1,5 @@
 import React from "react";
+import { primaryAction } from "@/components/Feedback/StatusPanel";
 
 interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -20,8 +21,8 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(function Fie
         name={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? `${id}-note` : undefined}
-        className={`block w-full rounded-lg border bg-surface p-3 text-base text-ink placeholder-muted ${
-          error ? "border-danger" : "border-line"
+        className={`block w-full rounded border bg-paper/70 p-3 text-base text-ink placeholder-muted transition-colors hover:border-[#A79869] ${
+          error ? "border-danger" : "border-[#8D824F]"
         }`}
         {...input}
       />
@@ -67,14 +68,14 @@ export const SubmitButton: React.FC<{ busy: boolean; busyText: string; disabled?
   <button
     type="submit"
     disabled={busy || disabled}
-    className="min-h-[44px] w-full rounded-lg bg-action px-5 py-2.5 font-semibold text-onAction transition-colors hover:bg-actionHover disabled:cursor-not-allowed disabled:opacity-60"
+    className={`${primaryAction} w-full disabled:cursor-not-allowed disabled:opacity-60`}
   >
     {busy ? busyText : children}
   </button>
 );
 
 export const TextButton: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
-  <button type="button" onClick={onClick} className="min-h-[32px] rounded px-1 font-semibold text-link underline-offset-4 hover:underline">
+  <button type="button" onClick={onClick} className="min-h-[32px] rounded px-1 font-semibold text-link underline decoration-link/40 underline-offset-4 hover:decoration-link">
     {children}
   </button>
 );

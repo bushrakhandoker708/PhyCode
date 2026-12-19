@@ -143,7 +143,7 @@ const CppPhysicsGuide: React.FC = () => {
             animate="visible"
             className="relative"
           >
-            <div className="night bg-paper text-ink rounded-xl overflow-hidden border border-line">
+            <div className="night border border-line bg-paper text-ink rounded-xl overflow-hidden border border-line">
               <div className="flex items-center justify-between bg-elevated px-4 py-2 border-b border-line">
                 <span className="text-sm text-muted">main.cpp</span>
                 <button
@@ -394,7 +394,7 @@ int main() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="night bg-paper text-ink rounded-xl overflow-hidden border border-line"
+            className="night border border-line bg-paper text-ink rounded-xl overflow-hidden border border-line"
           >
             <div className="bg-elevated px-4 py-2 border-b border-line flex items-center justify-between">
               <span className="text-sm text-muted">physics_calculator.cpp</span>
@@ -897,7 +897,7 @@ int main() {
             <motion.div
               key={index}
               variants={itemVariants}
-              className="overflow-hidden rounded-2xl border border-line bg-surface"
+              className="overflow-hidden sheet border border-line"
             >
               <button
                 type="button"

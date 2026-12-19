@@ -49,7 +49,7 @@ const Dialog: React.FC<DialogProps> = ({ titleId, onClose, children }) => {
 
   return (
     <div className="fixed inset-0 z-[100] overflow-y-auto overscroll-contain font-sans">
-      <div className="fixed inset-0 bg-black/70" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 bg-[#0B0902]/80" onClick={onClose} aria-hidden="true" />
       <div className="relative flex min-h-full items-center justify-center p-4 pointer-events-none">
         <div
           ref={panel}
@@ -57,7 +57,7 @@ const Dialog: React.FC<DialogProps> = ({ titleId, onClose, children }) => {
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className="pointer-events-auto relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-ink shadow-2xl focus:outline-none sm:p-8"
+          className="pointer-events-auto relative w-full max-w-md sheet border border-line p-6 text-ink shadow-2xl focus:outline-none sm:p-8"
         >
           <button
             type="button"

@@ -6,6 +6,8 @@ const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 module.exports = {
   content: ["./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
+    // Corners of a printed page, not of a soft card.
+    borderRadius: { none: "0", DEFAULT: "2px", md: "2px", lg: "3px", xl: "3px", "2xl": "4px", full: "9999px" },
     extend: {
       colors: {
         paper: token("paper"), // page
@@ -26,8 +28,8 @@ module.exports = {
       },
       fontFamily: {
         sans: ["DM Sans", "system-ui", "sans-serif"],
-        heading: ["Fraunces", "Georgia", "serif"],
-        mono: ["Consolas", "ui-monospace", "Menlo", "monospace"],
+        heading: ["Cormorant Garamond", "Georgia", "serif"],
+        mono: ["IBM Plex Mono", "Consolas", "ui-monospace", "monospace"],
       },
     },
   },

@@ -24,7 +24,7 @@ const CodeBlock: React.FC<{ block: Block }> = ({ block }) => {
     }
   };
   return (
-    <figure className="night my-8 overflow-hidden rounded-2xl bg-paper text-ink">
+    <figure className="night my-8 overflow-hidden border border-line bg-paper text-ink">
       <figcaption className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-elevated px-4 py-3">
         <span className="font-semibold">
           {text(block.title) || "Code example"}
@@ -49,16 +49,16 @@ function renderBlock(raw: unknown, index: number): React.ReactNode {
   switch (block.type) {
     case "paragraph":
       return (
-        <p key={index} className="my-6 whitespace-pre-line text-lg leading-relaxed">
+        <p key={index} className="my-6 max-w-[68ch] whitespace-pre-line text-lg leading-relaxed">
           {text(block.content)}
         </p>
       );
     case "heading": {
       const level = Math.min(4, Math.max(2, Number(block.level) || 2));
       const Tag = `h${level}` as "h2" | "h3" | "h4";
-      const size = level === 2 ? "mt-12 text-3xl" : level === 3 ? "mt-10 text-2xl" : "mt-8 text-xl";
+      const size = level === 2 ? "mt-14 text-4xl" : level === 3 ? "mt-10 text-3xl" : "mt-8 text-2xl";
       return (
-        <Tag key={index} className={`mb-4 font-heading font-semibold text-heading ${size}`}>
+        <Tag key={index} className={`mb-4 ${size}`}>
           {text(block.content)}
         </Tag>
       );
@@ -80,7 +80,7 @@ function renderBlock(raw: unknown, index: number): React.ReactNode {
       const url = youtubeUrl(text(block.src)) ?? youtubeUrl(text(block.content));
       return (
         <section key={index} className="my-8 rounded-2xl border border-line bg-surface p-6">
-          <h3 className="text-xl font-bold">{text(block.title) || "Video"}</h3>
+          <h3 className="text-2xl">{text(block.title) || "Video"}</h3>
           {text(block.description) && <p className="mt-2 text-muted">{text(block.description)}</p>}
           {url ? (
             <a href={url} target="_blank" rel="noopener noreferrer" className={`${secondaryAction} mt-4 gap-2`}>
@@ -115,13 +115,13 @@ const ArticleView: React.FC<ArticleResult> = ({ article, prev, next }) => {
         <title>{`${article.title} - PhyCode`}</title>
       </Head>
       <Navbar />
-      <main className="relative z-10 mx-auto max-w-4xl px-4 pb-16 pt-8 sm:px-6">
+      <main className="page mx-auto min-h-screen max-w-4xl border-x border-line px-4 pb-20 pt-8 sm:px-12">
         <nav aria-label="Breadcrumb">
           <Link href="/dsa" className="inline-flex min-h-[44px] items-center gap-2 font-medium text-link hover:underline">
             <ArrowLeft className="h-5 w-5" aria-hidden="true" /> All topics
           </Link>
         </nav>
-        <h1 className="mt-4 break-words text-4xl font-medium text-heading lg:text-5xl">{article.title}</h1>
+        <h1 className="mt-4 break-words text-5xl leading-none lg:text-6xl">{article.title}</h1>
         {(code || video) && (
           <div className="mt-6 flex flex-wrap gap-3">
             {code && (

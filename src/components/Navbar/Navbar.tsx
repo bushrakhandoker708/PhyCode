@@ -15,7 +15,8 @@ const PAGES = [
   { href: "/dsa", name: "DSA Roadmap" },
 ];
 
-const Navbar = () => {
+/** `overArt` lays the menu over the opening picture instead of on its own bar. */
+const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user } = useAuth();
   const { asPath } = useRouter();
@@ -61,8 +62,8 @@ const Navbar = () => {
   );
 
   return (
-    <nav aria-label="Main" className="sticky top-0 z-50 w-full plaster border-b border-line bg-surface">
-      <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-8 px-4 sm:px-6">
+    <nav aria-label="Main" className={`z-50 w-full ${overArt ? `absolute inset-x-0 top-0 ${isMenuOpen ? "sheet" : ""}` : "sheet sticky top-0 border-b border-line"}`}>
+      <div className={`mx-auto flex min-h-[72px] items-center justify-between gap-8 px-5 ${overArt ? "max-w-[1500px] sm:px-10" : "max-w-7xl sm:px-6"}`}>
         <Link href="/" className="inline-flex min-h-[44px] items-center">
           <Logo />
         </Link>
@@ -70,7 +71,7 @@ const Navbar = () => {
         <div className="hidden items-center gap-6 lg:flex">{account}</div>
         <button
           type="button"
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-ink hover:text-link lg:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded text-ink hover:text-link lg:hidden"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={isMenuOpen}

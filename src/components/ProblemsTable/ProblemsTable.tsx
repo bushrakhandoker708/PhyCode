@@ -68,7 +68,7 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ library, solved, starred 
                       <BsCircle className="text-line" size={20} aria-hidden="true" />
                     )}
                   </td>
-                  <th scope="row" className="px-4 py-1 text-lg font-medium">
+                  <th scope="row" className="px-4 py-1 font-heading text-2xl font-semibold">
                     {problem.link ? (
                       <a href={problem.link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center text-ink underline-offset-4 hover:text-link hover:underline">
                         {problem.title} <span className="sr-only">(new tab)</span>

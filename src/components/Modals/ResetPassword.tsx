@@ -44,8 +44,8 @@ const ResetPassword: React.FC<AuthFormProps> = ({ email, setEmail, show, titleId
 
   return (
     <form className="space-y-5" onSubmit={submit} noValidate>
-      <Heading id={titleId} className="pr-10 text-3xl font-semibold text-heading">Reset your password</Heading>
-      <p className="text-sm text-muted">Enter your email and we will send you a link to choose a new password.</p>
+      <Heading id={titleId} className="pr-10 text-5xl leading-none">Reset your password.</Heading>
+      <p className="!mt-3 text-muted">Enter your email. We will send you a link to choose a new one.</p>
       <Field label="Email" id="email" type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
       <FormNotice notice={notice} />
       <SubmitButton busy={busy} busyText="Sending…" disabled={wait > 0}>

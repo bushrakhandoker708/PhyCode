@@ -56,17 +56,16 @@ Correct; wrong power; right only at r = 1, 2 and 3; narrow fault behind a fracti
 ## Model comparison
 Direct rule, existing forest, logistic regression, decision tree, better features, hybrid with abstention. Split by function family, equivalent spellings kept in the same group. Report accuracy, macro F1, per-class figures, confusion matrix, coverage, abstention, speed and calibration, whoever wins. Known today: the forest ties the direct rule exactly, so it is not the headline.
 
-## Look (chosen by the owner from a sunflower photo, 19 Dec)
-This replaces the earlier ivory plan. No white or cream pages. The site and the lab already use it: take the tokens from `src/styles/globals.css` and `lab/theme.css`.
+## Look: Botanical Academia (from the owner's sunflower photo, 19 Dec)
+This replaces the earlier ivory plan. No white or cream pages. Colours, fonts and textures are in `docs/DESIGN.md`; the tokens are in `src/styles/globals.css` and `lab/theme.css`.
 
-| Surface | Colour | Used for |
-|---|---|---|
-| Page | Dark plaster #1A160B with the texture `public/plaster.png`, parchment text #F3EAD0 | Reading, claims, results, lab book |
-| Panel | #262113, quiet fill #372E19 | Grouped controls and evidence |
-| Headings | Pale petal #F0DD9A, Fraunces | Headings, menus, buttons |
-| Action | Petal gold #E3B324 with dark text | The main button of each step |
-| Measurement | Leaf green #B2C88E | Numbers, plots and table marks that come from a run |
-| Quiet text | #CABD94 | Notes and units |
+| Surface | Use |
+|---|---|
+| Painted wall with paper grain | Page ground |
+| Calm ground (`.page`) | Reading, claims and results: no strong texture behind long text |
+| Raised sheet (`.sheet`) | Grouped controls and evidence, only where a group is needed |
+| Gold button, dark text | The main action of each step |
+| IBM Plex Mono | Code and numbers that come from a run |
 
 - Text needs at least 4.5:1 on the brightest part of the wall. Measure each new colour.
 - The student's orbit is green, the reference gold, velocity coral, acceleration cream. If a colour changes, change the legend too.

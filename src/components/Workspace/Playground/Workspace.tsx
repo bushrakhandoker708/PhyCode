@@ -82,17 +82,17 @@ const Workspace: React.FC<{ problem: Problem }> = ({ problem }) => {
   const block = "overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-paper p-3 font-mono text-sm";
 
   const description = (
-    <section aria-label="Problem" className="min-w-0 bg-surface p-4 sm:p-6 lg:h-full lg:overflow-y-auto">
-      <h1 className="flex flex-wrap items-center gap-3 text-3xl font-semibold text-heading">
+    <section aria-label="Problem" className="page min-w-0 p-4 sm:p-6 lg:h-full lg:overflow-y-auto">
+      <h1 className="flex flex-wrap items-center gap-3 text-5xl leading-none">
         {problem.title}
         {progress.solved && (
-          <span className="inline-flex items-center gap-1 text-base font-medium text-success" data-testid="solved">
+          <span className="inline-flex items-center gap-1 font-sans text-base font-medium text-success" data-testid="solved">
             <BsCheck2Circle aria-hidden="true" /> Solved
           </span>
         )}
       </h1>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        <span className={`rounded-full border px-3 py-1 font-medium ${LEVEL[problem.difficulty.toLowerCase()] ?? "border-line text-muted"}`}>{problem.difficulty}</span>
+        <span className={`rounded border px-3 py-1 font-medium ${LEVEL[problem.difficulty.toLowerCase()] ?? "border-line text-muted"}`}>{problem.difficulty}</span>
         {[problem.category, ...problem.dsaTag, ...problem.phyTag].map((tag, index) => (
           <span key={`${tag}-${index}`} className="rounded-md bg-elevated px-2 py-1 text-muted">
             {tag}
@@ -111,15 +111,15 @@ const Workspace: React.FC<{ problem: Problem }> = ({ problem }) => {
         </button>
       </div>
 
-      <h2 className="mb-2 mt-6 text-xl font-semibold text-heading">Problem</h2>
+      <h2 className="mb-2 mt-8 text-2xl">Problem</h2>
       <p className="whitespace-pre-wrap break-words leading-relaxed">{problem.problemStatement || "This problem has no description yet."}</p>
       {problem.constraints && (
         <>
-          <h2 className="mb-2 mt-6 text-xl font-semibold text-heading">Constraints</h2>
+          <h2 className="mb-2 mt-8 text-2xl">Constraints</h2>
           <pre className={block}>{problem.constraints}</pre>
         </>
       )}
-      {problem.examples.length > 0 && <h2 className="mb-2 mt-6 text-xl font-semibold text-heading">Examples</h2>}
+      {problem.examples.length > 0 && <h2 className="mb-2 mt-8 text-2xl">Examples</h2>}
       <div className="space-y-4">
         {problem.examples.map((example, index) => (
           <section key={example.id} className="space-y-2 rounded-lg border border-line p-4" aria-label={`Example ${index + 1}`}>
