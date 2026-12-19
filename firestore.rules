@@ -1,5 +1,5 @@
-// Proposed rules for the live database. NOT DEPLOYED. Nothing in this repository deploys them.
-// Compare them with the rules now live in the Firebase console before replacing anything.
+// Rules for the live database. Nothing deploys them automatically.
+// First published by hand on 19 Dec 2026, replacing starter rules that expired on 5 Sep 2025.
 // tests/app.py runs the whole app against this file, and attacks it in T46.
 rules_version = '2';
 service cloud.firestore {

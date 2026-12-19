@@ -70,9 +70,10 @@ In WebKit, T41 leaves out two kinds of message: a database poll that ends as the
 
 ## Not fixed, or not checked
 
-- **Blocked:** live Firebase login, email and database reads. This computer has no Firebase settings.
+- Live Firebase: lessons and problems load. Live login, email and profile saving are **not checked**, because that would create a real account.
 - **Blocked:** real Judge0 runs. There is no key here, and a run uses paid quota.
-- The live Firestore rules are not in this repository, so they are not reviewed. `firestore.rules` is a proposal, tested on the emulator and not deployed.
+- Live rules: the starter rules expired on 5 September 2025 and blocked everything. The owner approved `firestore.rules`, published on 19 December.
+- The live problem `two-sum` stores `hiddenTestCases` in a public document, so anyone can read them. Rules cannot hide one field.
 - `/api/judge0/submit` accepts guests. Limits are per server and held in memory. Someone with many addresses can still use up the daily total, so also set a limit in RapidAPI.
 - `npm audit` lists 0 problems as of 19 December. New ones appear often, so run it again before submitting.
 - The figures in three introduction lessons have no source. Each lesson now says so at the top. The text itself was not rewritten.
@@ -105,4 +106,4 @@ In WebKit, T41 leaves out two kinds of message: a database poll that ends as the
 | The test rules let any signed-in student set a like counter to any number, or change unlisted profile fields | `firestore.rules` ties each counter to one saved vote and limits profile fields |
 
 T46 sends 22 forbidden requests, such as reading, listing or changing another student's profile. All are refused. T47 shows that a false address no longer avoids the limit. `tests/limits.cjs` checks the counting itself.
-The app runs its whole test suite against the proposed rules. The live rules were not seen or changed.
+The app runs its whole test suite against the proposed rules. They were published to the live project later the same day, with the owner's approval.
