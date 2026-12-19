@@ -12,7 +12,7 @@ import {
 import { authErrorCode, isContinueUrlError } from "@/lib/authErrors";
 import { withDeadline } from "@/lib/deadline";
 import { auth } from "./firebase";
-import { ensureUserProfile } from "./profile";
+import { ensureUserProfile, saveDisplayName } from "./profile";
 
 const LIMIT = 15000;
 
@@ -65,4 +65,11 @@ export async function requestPasswordReset(email: string): Promise<void> {
   } catch (error) {
     if (authErrorCode(error) !== "user-not-found") throw error;
   }
+}
+
+/** The profile is saved first. The name on the account is what the menu shows, so it follows. */
+export async function changeDisplayName(user: User, displayName: string): Promise<void> {
+  const name = displayName.trim();
+  await saveDisplayName(user, name);
+  await withDeadline(updateProfile(user, { displayName: name }), LIMIT);
 }

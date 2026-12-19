@@ -57,13 +57,13 @@ const Dialog: React.FC<DialogProps> = ({ titleId, onClose, children }) => {
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className="pointer-events-auto relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-softSilver shadow-2xl focus:outline-none sm:p-8"
+          className="pointer-events-auto relative w-full max-w-md rounded-2xl border border-line bg-surface p-6 text-ink shadow-2xl focus:outline-none sm:p-8"
         >
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-softSilver"
+            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-ink"
           >
             <IoClose className="h-6 w-6" aria-hidden="true" />
           </button>

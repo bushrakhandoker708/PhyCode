@@ -1,7 +1,20 @@
-/* One typeface for the site and the lab. The lab bundles the same file. */
+/* Fraunces for headings, DM Sans for reading and controls. The lab bundles the same files. */
 @font-face {
   font-family: "DM Sans";
   src: url("../../lab/vendor/dm-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("../../lab/vendor/fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("../../lab/vendor/italic.woff2") format("woff2");
+  font-style: italic;
   font-weight: 100 900;
   font-display: swap;
 }
@@ -10,18 +23,71 @@
 @tailwind components;
 @tailwind utilities;
 
-
-/* Every interactive element shows the same focus ring. */
 @layer base {
-  html {
+  /*
+   * Sampled from a photo of a sunflower on a plaster wall: shaded wall, lit wall, petal, leaf.
+   * Text colours have at least 4.5:1 on paper, surface, elevated and the brightest part of the wall.
+   */
+  :root {
+    --paper: 26 22 11;
+    --surface: 38 33 19;
+    --elevated: 55 46 25;
+    --line: 95 82 47;
+    --ink: 243 234 208;
+    --muted: 202 189 148;
+    --heading: 240 221 154;
+    --link: 230 192 68;
+    --action: 227 179 36;
+    --action-hover: 241 210 84;
+    --on-action: 26 22 11;
+    --accent: 178 200 142;
+    --amber: 242 168 88;
+    --success: 162 210 128;
+    --danger: 255 164 136;
     color-scheme: dark;
   }
-  body {
-    @apply bg-charcoalBlack font-sans text-softSilver;
+  /* The deepest shade, for code and drawings. */
+  .night {
+    --paper: 15 12 6;
+    --surface: 24 20 11;
+    --elevated: 41 34 19;
+    --line: 78 66 37;
   }
+  body {
+    @apply bg-paper font-sans text-ink;
+  }
+  /* The wall behind every page: light falls across it from the upper right. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      url("/plaster.png"),
+      linear-gradient(118deg, transparent 38%, rgb(148 140 100 / 0.2) 56%, rgb(148 140 100 / 0.26) 68%, transparent 92%),
+      radial-gradient(90% 70% at 85% 100%, rgb(95 80 44 / 0.35), transparent),
+      rgb(var(--paper));
+  }
+  /* The same plaster on a raised panel. */
+  .plaster {
+    background-image: url("/plaster.png");
+  }
+  h1,
+  h2 {
+    @apply font-heading;
+    letter-spacing: -0.02em;
+  }
+  h1 em {
+    @apply text-link;
+  }
+  /* Every interactive element shows the same focus ring. */
   :focus-visible {
-    outline: 3px solid #fdc57b;
+    outline: 3px solid rgb(var(--link));
     outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(var(--link));
+    color: rgb(var(--on-action));
   }
 }
 
@@ -38,10 +104,12 @@
 
 .Toastify {
   --toastify-font-family: inherit;
+  --toastify-color-dark: rgb(var(--elevated));
+  --toastify-text-color-dark: rgb(var(--ink));
 }
 
 /* Bar between the problem and the editor. */
 .gutter-horizontal {
   cursor: col-resize;
-  background: #5a5866;
+  background: rgb(var(--line));
 }

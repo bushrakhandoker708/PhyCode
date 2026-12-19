@@ -24,7 +24,7 @@ export default function App({ Component, pageProps, router }: AppProps) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         {/* Favicon */}
-        <link rel="icon" href="/favicon.png" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 
         {/* Open Graph / Social Sharing */}
         <meta property="og:title" content="PhyCode - Physics meets Coding" />

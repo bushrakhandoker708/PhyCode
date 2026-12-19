@@ -123,7 +123,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, onSolved }) => {
 
   const example = problem.examples[activeCase];
   return (
-    <section aria-label="Code editor" className="flex h-full min-h-0 min-w-0 flex-col">
+    <section aria-label="Code editor" className="night flex h-full min-h-0 min-w-0 flex-col bg-surface text-ink">
       <PreferenceNav settings={settings} setSettings={setSettings} />
       {saveFailed && (
         <p role="alert" className="bg-danger/10 px-4 py-2 text-sm text-danger">
@@ -153,7 +153,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, onSolved }) => {
               type="button"
               aria-pressed={activeCase === index}
               onClick={() => setActiveCase(index)}
-              className={`min-h-[36px] rounded-lg border px-3 text-sm font-medium ${activeCase === index ? "border-accent bg-accent text-charcoalBlack" : "border-line bg-elevated text-softSilver hover:text-accent"}`}
+              className={`min-h-[36px] rounded-lg border px-3 text-sm font-medium ${activeCase === index ? "border-accent bg-accent text-paper" : "border-line bg-elevated text-ink hover:text-link"}`}
             >
               Case {index + 1}
             </button>
@@ -168,7 +168,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, onSolved }) => {
               <div key={name} className="min-w-0">
                 <dt className="mb-1 text-muted">{name}</dt>
                 <dd>
-                  <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-charcoalBlack p-2">{value}</pre>
+                  <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-paper p-2">{value}</pre>
                 </dd>
               </div>
             ))}

@@ -1,4 +1,4 @@
-"""Whole-app tests T01 to T45, against the Firebase emulator. Run: npm run test:app
+"""Whole-app tests T01 to T50, against the Firebase emulator. Run: npm run test:app
 
 Needs Java, the firebase CLI and Python Playwright. Options, set as environment variables:
 BROWSER=chromium|firefox|webkit, MODE=start|dev, CHROMIUM=<path>, ONLY=T06,T12, SHOTS=<folder>, SKIP_BUILD=1
@@ -42,8 +42,12 @@ class App:
 
     def open(self, name='login', path='/auth'):
         self.go(path)
-        self.page.get_by_role('navigation', name='Main').get_by_role('button', name={'login': 'Sign In', 'register': 'Sign Up'}[name]).click()
-        expect(self.dialog).to_be_visible()
+        self.page.get_by_role('navigation', name='Main').get_by_role('link', name={'login': 'Sign In', 'register': 'Sign Up'}[name]).click()
+        self.page.wait_for_url(re.compile(f'/{name}([?]|$)'))
+        expect(self.form).to_be_visible()
+
+    @property
+    def form(self): return self.page.get_by_test_id('auth-form')
 
     @property
     def dialog(self): return self.page.get_by_role('dialog')
@@ -54,13 +58,13 @@ class App:
     def fill(self, **fields):
         for name, value in fields.items(): self.page.fill(f'#{name}', value)
 
-    def submit(self): self.dialog.locator('button[type=submit]').click()
+    def submit(self): self.form.locator('button[type=submit]').click()
 
     def login(self, email, password=PASSWORD, path='/auth'):
         self.open('login', path)
         self.fill(email=email, password=password)
         self.submit()
-        expect(self.dialog).to_have_count(0)
+        expect(self.form).to_have_count(0)
 
     def logout(self):
         self.page.get_by_role('button', name='Log out').first.click()
@@ -89,7 +93,7 @@ def until(check, seconds=10):
 @test('T01', 'Home opens')
 def _(a):
     assert a.go('/').status == 200
-    expect(a.page.get_by_role('heading', name='PhyCode', level=1)).to_be_visible()
+    expect(a.page.get_by_role('heading', name='Code the universe', level=1)).to_be_visible()
 
 
 @test('T02', 'Signed-out student reaches the welcome page, with no trap in Back')
@@ -112,17 +116,17 @@ def _(a):
 def _(a):
     a.open()
     a.submit()
-    expect(a.dialog).to_contain_text('Enter your email address.')
-    expect(a.dialog).to_contain_text('Enter your password.')
+    expect(a.form).to_contain_text('Enter your email address.')
+    expect(a.form).to_contain_text('Enter your password.')
     a.fill(email='nope', password='x')
     a.submit()
-    expect(a.dialog).to_contain_text('Enter a valid email address')
+    expect(a.form).to_contain_text('Enter a valid email address')
     expect(a.page.locator('#email')).to_have_attribute('aria-invalid', 'true')
     a.page.get_by_role('button', name='Create account').click()
     a.fill(email='a@example.com', displayName='x', password='short')
     a.submit()
-    expect(a.dialog).to_contain_text('Use 2 to 40 characters.')
-    expect(a.dialog).to_contain_text('Use at least 8 characters.')
+    expect(a.form).to_contain_text('Use 2 to 40 characters.')
+    expect(a.form).to_contain_text('Use at least 8 characters.')
     assert not a.calls('identitytoolkit')
 
 
@@ -146,14 +150,14 @@ def _(a):
     email, _uid = new_user('ada')
     a.open('login', '/dsa')
     a.fill(email=f'  {email} ', password=PASSWORD)
-    a.page.evaluate("() => { const b = document.querySelector('[role=dialog] button[type=submit]'); b.click(); b.click(); b.click(); }")
-    expect(a.dialog).to_have_count(0)
+    a.page.evaluate("() => { const b = document.querySelector('[data-testid=auth-form] button[type=submit]'); b.click(); b.click(); b.click(); }")
+    expect(a.form).to_have_count(0)
     assert a.page.url.endswith('/dsa')
     assert len(a.calls('signInWithPassword')) == 1
     a.go('/auth')
     a.page.wait_for_url(URL + '/')
     expect(a.page.get_by_test_id('account')).to_contain_text('ada')
-    expect(a.page.get_by_role('link', name='Sum of two numbers')).to_be_visible()
+    expect(a.page.get_by_role('link', name='Sum of two numbers', exact=True)).to_be_visible()
 
 
 @test('T07', 'Login never sends verification email; Resend sends exactly one')
@@ -191,18 +195,19 @@ def _(a):
     a.page.wait_for_url(URL + '/')
     expect(a.page.get_by_text('Solved', exact=True)).to_be_attached()
     a.logout()
-    a.page.wait_for_url('**/auth')
+    a.page.wait_for_url('**/logout')
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('You are logged out')
     a.page.reload()
-    expect(a.page.get_by_role('button', name='Sign In')).to_be_visible()
+    expect(a.page.get_by_role('link', name='Log in again')).to_be_visible()
     other, _uid = new_user('next')
     a.login(other)
     a.page.wait_for_url(URL + '/')
-    expect(a.page.get_by_role('link', name='Sum of two numbers')).to_be_visible()
+    expect(a.page.get_by_role('link', name='Sum of two numbers', exact=True)).to_be_visible()
     expect(a.page.get_by_test_id('account')).to_contain_text('next')
     expect(a.page.get_by_text('Solved', exact=True)).to_have_count(0)
 
 
-@test('T10', 'Create account opens the form: same page, no request, email kept, password dropped')
+@test('T10', 'Create account opens the form: no reload, no request, email kept, password dropped')
 def _(a):
     a.open()
     a.fill(email='kept@example.com', password='typed-here')
@@ -210,7 +215,7 @@ def _(a):
     expect(a.page.locator('#displayName')).to_be_visible()
     expect(a.page.locator('#email')).to_have_value('kept@example.com')
     expect(a.page.locator('#password')).to_have_value('')
-    expect(a.dialog).to_have_count(1)
+    expect(a.form).to_have_count(1)
     assert not a.calls('identitytoolkit')
 
 
@@ -235,7 +240,7 @@ def _(a):
     a.fill(email=email, displayName='Second', password='another-password')
     a.submit()
     expect(a.notice).to_contain_text('An account already uses this email.')
-    expect(a.dialog).to_be_visible()
+    expect(a.form).to_be_visible()
     assert get(f'users/{uid}') == before
 
 
@@ -271,9 +276,9 @@ def _(a):
 def _(a):
     a.open()
     a.page.get_by_role('button', name='Forgot password?').click()
-    expect(a.dialog).to_contain_text('Reset your password')
+    expect(a.form).to_contain_text('Reset your password')
     a.page.get_by_role('button', name='Back to log in').click()
-    expect(a.dialog).to_contain_text('Sign in to PhyCode')
+    expect(a.form).to_contain_text('Sign in to PhyCode')
 
 
 @test('T15', 'Password reset works to the end and does not reveal who has an account')
@@ -286,7 +291,7 @@ def _(a):
     a.submit()
     text = 'If an account uses this email, a reset link is on its way. Check your inbox and spam folder.'
     expect(a.notice).to_have_text(text)
-    expect(a.dialog.locator('button[type=submit]')).to_be_disabled()
+    expect(a.form.locator('button[type=submit]')).to_be_disabled()
     codes = mail('PASSWORD_RESET', email)
     assert len(codes) == 1
     urllib.request.urlopen(codes[0]['oobLink'] + '&newPassword=brand-new-password').read()
@@ -312,28 +317,43 @@ def _(a):
     expect(a.notice).to_contain_text('could not reach the sign-in service')
 
 
-@test('T16', 'Moving between the forms never changes the address or reloads')
+@test('T16', 'Moving between the forms never reloads, and each form has its own address')
 def _(a):
     a.open()
     a.page.evaluate('window.same = true')
-    for name in ('Create account', 'Log in', 'Forgot password?', 'Back to log in'):
-        a.dialog.locator('button[type=button]', has_text=re.compile(f'^{re.escape(name)}$')).click()
-    assert a.page.url == URL + '/auth' and a.page.evaluate('window.same')
+    for name, path in (('Create account', 'register'), ('Log in', 'login'), ('Forgot password?', 'forgot-password'), ('Back to log in', 'login')):
+        a.form.locator('button[type=button]', has_text=re.compile(f'^{re.escape(name)}$')).click()
+        a.page.wait_for_url(f'{URL}/{path}')
+    assert a.page.evaluate('window.same')
+    a.page.go_back()
+    expect(a.form).to_contain_text('Reset your password')
 
 
-@test('T17', 'Escape, the close button and the backdrop close the form; focus and scroll return')
+@test('T17', 'A guest can sign in beside their code: Tab stays in the dialog, and closing it returns focus and scroll')
 def _(a):
-    a.go('/auth')
-    opener = a.page.get_by_role('button', name='Sign Up')
+    email, _uid = new_user('beside')
+    a.go('/problems/sum-two')
+    opener = a.page.get_by_role('button', name=re.compile('^Like'))
+    tab = 'Alt+Tab' if BROWSER == 'webkit' else 'Tab'
     for close in (lambda: a.page.keyboard.press('Escape'), lambda: a.page.get_by_role('button', name='Close', exact=True).click(),
                   lambda: a.page.mouse.click(5, 400)):
         opener.click()
         expect(a.dialog).to_be_visible()
+        expect(a.page.locator('#email')).to_be_focused()
+        for _i in range(9):
+            a.page.keyboard.press(tab)
+            assert a.page.evaluate("!!document.activeElement.closest('[role=dialog]')")
         assert a.page.evaluate('getComputedStyle(document.body).overflowY') == 'hidden'
         close()
         expect(a.dialog).to_have_count(0)
         if BROWSER != 'webkit': expect(opener).to_be_focused()  # Safari does not focus a clicked button.
         assert a.page.evaluate('getComputedStyle(document.body).overflowY') != 'hidden'
+    opener.click()
+    a.fill(email=email, password=PASSWORD)
+    a.submit()
+    expect(a.dialog).to_have_count(0)
+    assert a.page.url == URL + '/problems/sum-two'
+    expect(a.page.get_by_test_id('account')).to_be_visible()
 
 
 @test('T18', '/dsa opens')
@@ -552,10 +572,10 @@ def _(a):
     expect(a.page.get_by_test_id('run-report')).to_contain_text('Passed')
     assert len(Judge0.runs) == 1
     a.page.get_by_role('button', name='Submit').click()
-    expect(a.dialog).to_be_visible()
+    expect(a.form).to_be_visible()
     a.fill(email=email, password=PASSWORD)
     a.submit()
-    expect(a.dialog).to_have_count(0)
+    expect(a.form).to_have_count(0)
     expect(a.page.locator('.cm-content')).to_contain_text('//ok')  # Guest code is kept after login.
     a.page.evaluate("() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent === 'Submit'); b.click(); b.click(); }")
     expect(a.page.get_by_test_id('run-status')).to_contain_text('2 of 2 cases passed.')
@@ -605,7 +625,7 @@ def _(a):
 def _(a):
     a.go('/', BARE)
     a.page.wait_for_url('**/auth')
-    a.page.get_by_role('button', name='Sign In').click()
+    a.page.get_by_role('link', name='Sign In').click()
     a.fill(email='a@example.com', password='some-password')
     a.submit()
     expect(a.notice).to_contain_text('setup problem on our side')
@@ -648,7 +668,7 @@ def _(a):
     a.page.go_back()
     expect(heading).to_have_text('DSA Mastery')
     a.page.go_back()
-    expect(heading).to_have_text('PhyCode')
+    expect(heading).to_have_text('Code the universe')
     a.page.go_forward()
     expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
 
@@ -662,7 +682,7 @@ def _(a):
         expect(a.page.get_by_role('main').get_by_role('link', name=name)).to_be_visible()
 
 
-TOUR = ['/auth', '/dsa', '/dsa/article/arrays/basics', '/problems/sum-two', '/dsa/topic/introduction/whyDsa', '/dsa/topic/introduction/setup',
+TOUR = ['/auth', '/login', '/register', '/forgot-password', '/logout', '/dsa', '/dsa/article/arrays/basics', '/problems/sum-two', '/dsa/topic/introduction/whyDsa', '/dsa/topic/introduction/setup',
         '/dsa/topic/introduction/problemSolvingApproach', '/dsa/topic/Basic-Syntax-and-fundamentals/inputOutput',
         '/dsa/topic/Basic-Syntax-and-fundamentals/ifElseConditionals', '/gravity.html']
 
@@ -675,8 +695,8 @@ def _(a):
         a.page.wait_for_timeout(700)
     a.login(email)
     a.page.wait_for_url(URL + '/')
-    expect(a.page.get_by_role('link', name='Sum of two numbers')).to_be_visible()
-    for path in TOUR[1:]:
+    expect(a.page.get_by_role('link', name='Sum of two numbers', exact=True)).to_be_visible()
+    for path in [p for p in TOUR if p not in ('/auth', '/login', '/register', '/forgot-password')] + ['/profile']:
         a.go(path)
         a.page.wait_for_timeout(700)
     # WebKit reports a database poll that ends because the page closed, and messages from the YouTube player.
@@ -685,7 +705,7 @@ def _(a):
     assert not left, left
 
 
-@test('T42', 'Login works with the keyboard alone, and Tab stays in the form')
+@test('T42', 'Login works with the keyboard alone')
 def _(a):
     email, _uid = new_user('keys')
     tab = 'Alt+Tab' if BROWSER == 'webkit' else 'Tab'
@@ -695,15 +715,11 @@ def _(a):
         if a.page.evaluate('document.activeElement.textContent') == 'Sign In': break
     a.page.keyboard.press('Enter')
     expect(a.page.locator('#email')).to_be_focused()
-    for _i in range(9):
-        a.page.keyboard.press(tab)
-        assert a.page.evaluate("!!document.activeElement.closest('[role=dialog]')")
-    a.page.locator('#email').focus()
     a.page.keyboard.type(email)
     a.page.keyboard.press('Tab')
     a.page.keyboard.type(PASSWORD)
     a.page.keyboard.press('Enter')
-    expect(a.dialog).to_have_count(0)
+    expect(a.form).to_have_count(0)
     expect(a.page.get_by_role('button', name='Log out').first).to_be_visible()
 
 
@@ -718,10 +734,8 @@ def _(a):
             a.page.wait_for_timeout(150)
             over = a.page.evaluate('document.documentElement.scrollWidth - innerWidth')
             if over > 0: bad.append((width, path, over))
-        a.go('/auth')
-        if width < 768: a.page.get_by_role('button', name='Open menu').click()
-        a.page.get_by_role('button', name='Sign Up').click()
-        button = a.dialog.locator('button[type=submit]')
+        a.go('/register')
+        button = a.form.locator('button[type=submit]')
         button.scroll_into_view_if_needed()
         box = button.bounding_box()
         if box['x'] < 0 or box['x'] + box['width'] > width or box['y'] + box['height'] > height + 1: bad.append((width, 'register form', box))
@@ -813,6 +827,65 @@ def _(a):
     token = f'token-{len(Judge0.runs):08d}'
     codes = [a.context.request.get(f'{URL}/api/judge0/result?token={token}', headers={'X-Forwarded-For': f'10.0.0.{i}'}).status for i in range(245)]
     assert codes[0] == 200 and codes[-5:] == [429] * 5, codes[-10:]
+
+
+@test('T48', 'A student can change their own name, and a failed save is not called saved')
+def _(a):
+    a.go('/profile')
+    a.page.wait_for_url('**/login?next=%2Fprofile')
+    email, uid = new_user('before', {'displayName': 'Before', 'solvedProblems': ['sum-two'], 'starredProblems': ['fall-time']})
+    a.fill(email=email, password=PASSWORD)
+    a.submit()
+    a.page.wait_for_url('**/profile')
+    expect(a.page.locator('#displayName')).to_have_value('Before')
+    expect(a.page.get_by_test_id('solved-list').get_by_role('link')).to_have_text('Sum of two numbers')
+    expect(a.page.get_by_test_id('starred-list').get_by_role('link')).to_have_count(1)
+    save = a.page.get_by_role('button', name='Save changes')
+    expect(save).to_be_disabled()
+    a.fill(displayName='x')
+    save.click()
+    expect(a.page.get_by_text('Use 2 to 40 characters.')).to_be_visible()
+    a.fill(displayName='  After Name ')
+    save.click()
+    expect(a.page.get_by_text('Your name is saved.')).to_be_visible()
+    expect(a.page.get_by_test_id('account')).to_contain_text('After Name')
+    profile = get(f'users/{uid}')
+    assert profile['displayName'] == 'After Name' and profile['solvedProblems'] == ['sum-two'] and profile['email'] == email
+    a.page.reload()
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('After Name')
+    set_rules(RULES.replace('allow update: if mine()', 'allow update: if false && mine()'))
+    try:
+        a.fill(displayName='Not stored')
+        save.click()
+        expect(a.page.get_by_text('We could not save your name.')).to_be_visible(timeout=20000)
+        assert get(f'users/{uid}')['displayName'] == 'After Name'
+    finally: set_rules(RULES)
+    a.page.get_by_role('button', name='Send password link').click()
+    expect(a.page.get_by_text('We sent a link to your email.')).to_be_visible()
+    assert len(mail('PASSWORD_RESET', email)) == 1
+
+
+@test('T49', 'After sign-in only an address on this site is followed')
+def _(a):
+    email, _uid = new_user('safe')
+    for value, target in (('//example.com', '/'), ('https://example.com', '/'), ('/%5Cexample.com', '/'), ('/%09/example.com', '/'), ('/login', '/'), ('/dsa', '/dsa')):
+        a.go(f'/login?next={value}')
+        a.fill(email=email, password=PASSWORD)
+        a.submit()
+        a.page.wait_for_url(URL + target)
+        a.go('/logout')
+        a.logout()
+
+
+@test('T50', 'Opening the log out address asks first')
+def _(a):
+    email, _uid = new_user('asks')
+    a.login(email)
+    a.page.wait_for_url(URL + '/')
+    a.go('/logout')
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('Log out of PhyCode?')
+    a.page.get_by_role('link', name='Stay logged in').click()
+    expect(a.page.get_by_test_id('account')).to_contain_text('asks')
 
 
 def main():

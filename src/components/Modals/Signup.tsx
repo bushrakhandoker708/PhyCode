@@ -3,10 +3,10 @@ import { toast } from "react-toastify";
 import { signUp } from "@/firebase/authActions";
 import { useBusy } from "@/hooks/useBusy";
 import { describeAuthError } from "@/lib/authErrors";
-import { emailProblem, Field, FormNotice, SubmitButton, TextButton, type Notice } from "./fields";
-import type { AuthFormProps } from "./AuthModal";
+import { emailProblem, Field, FormNotice, nameProblem, SubmitButton, TextButton, type Notice } from "./fields";
+import type { AuthFormProps } from "./AuthForm";
 
-const Signup: React.FC<AuthFormProps> = ({ email, setEmail, show, close, titleId }) => {
+const Signup: React.FC<AuthFormProps> = ({ email, setEmail, show, done, titleId, Heading }) => {
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; displayName?: string; password?: string }>({});
@@ -18,7 +18,7 @@ const Signup: React.FC<AuthFormProps> = ({ email, setEmail, show, close, titleId
     const name = displayName.trim();
     const found = {
       email: emailProblem(email),
-      displayName: name.length < 2 || name.length > 40 ? "Use 2 to 40 characters." : undefined,
+      displayName: nameProblem(name),
       password: password.length < 8 ? "Use at least 8 characters." : undefined,
     };
     setErrors(found);
@@ -34,7 +34,7 @@ const Signup: React.FC<AuthFormProps> = ({ email, setEmail, show, close, titleId
       toast.success(emailSent ? "Account created. Check your inbox to verify your email." : "Account created.");
       if (!emailSent) toast.warn("We could not send the verification email. You can send it again from the home page.");
       if (!profileSaved) toast.warn("Your profile is not saved yet. We will try again the next time you open PhyCode.");
-      close();
+      done();
     } catch (error) {
       const { message, kind } = describeAuthError(error);
       setNotice({ kind, text: message });
@@ -44,7 +44,7 @@ const Signup: React.FC<AuthFormProps> = ({ email, setEmail, show, close, titleId
 
   return (
     <form className="space-y-5" onSubmit={submit} noValidate>
-      <h2 id={titleId} className="pr-10 text-xl font-semibold">Create your PhyCode account</h2>
+      <Heading id={titleId} className="pr-10 text-3xl font-semibold text-heading">Create your PhyCode account</Heading>
       <Field label="Email" id="email" type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
       <Field label="Display name" id="displayName" type="text" autoComplete="nickname" value={displayName} onChange={(e) => setDisplayName(e.target.value)} error={errors.displayName} />
       <Field label="Password" id="password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} hint="At least 8 characters." />

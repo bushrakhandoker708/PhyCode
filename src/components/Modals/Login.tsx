@@ -4,9 +4,9 @@ import { logIn } from "@/firebase/authActions";
 import { useBusy } from "@/hooks/useBusy";
 import { describeAuthError } from "@/lib/authErrors";
 import { emailProblem, Field, FormNotice, SubmitButton, TextButton, type Notice } from "./fields";
-import type { AuthFormProps } from "./AuthModal";
+import type { AuthFormProps } from "./AuthForm";
 
-const Login: React.FC<AuthFormProps> = ({ email, setEmail, show, close, titleId }) => {
+const Login: React.FC<AuthFormProps> = ({ email, setEmail, show, done, titleId, Heading }) => {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -25,7 +25,7 @@ const Login: React.FC<AuthFormProps> = ({ email, setEmail, show, close, titleId 
     try {
       const user = await logIn(email, password);
       toast.success(`Welcome back${user.displayName ? `, ${user.displayName}` : ""}.`);
-      close();
+      done();
     } catch (error) {
       const { message, kind } = describeAuthError(error);
       setNotice({ kind, text: message });
@@ -35,7 +35,7 @@ const Login: React.FC<AuthFormProps> = ({ email, setEmail, show, close, titleId 
 
   return (
     <form className="space-y-5" onSubmit={submit} noValidate>
-      <h2 id={titleId} className="pr-10 text-xl font-semibold">Sign in to PhyCode</h2>
+      <Heading id={titleId} className="pr-10 text-3xl font-semibold text-heading">Sign in to PhyCode</Heading>
       <Field label="Email" id="email" type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
       <Field label="Password" id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
       <FormNotice notice={notice} />

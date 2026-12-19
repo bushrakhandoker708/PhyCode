@@ -15,7 +15,7 @@ export default function ProblemPage(props: Props) {
   const router = useRouter();
   if (!props.problem)
     return (
-      <div className="min-h-screen bg-charcoalBlack text-softSilver">
+      <div className="min-h-screen text-ink">
         <Head>
           <title>Problem unavailable - PhyCode</title>
         </Head>
@@ -28,7 +28,7 @@ export default function ProblemPage(props: Props) {
       </div>
     );
   return (
-    <div className="flex min-h-screen flex-col bg-charcoalBlack text-softSilver lg:h-screen">
+    <div className="flex min-h-screen flex-col text-ink lg:h-screen">
       <Head>
         <title>{`${props.problem.title} - PhyCode`}</title>
       </Head>

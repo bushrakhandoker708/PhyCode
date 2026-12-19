@@ -25,7 +25,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ settings, setSettings }) 
             setFontSize(event.target.value);
             setSettings((prev) => ({ ...prev, fontSize: event.target.value }));
           }}
-          className="min-h-[44px] rounded-lg border border-line bg-charcoalBlack px-3"
+          className="min-h-[44px] rounded-lg border border-line bg-paper px-3"
         >
           {EDITOR_FONT_SIZES.map((size) => (
             <option key={size}>{size}</option>

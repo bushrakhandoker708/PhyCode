@@ -3,11 +3,11 @@ import { requestPasswordReset } from "@/firebase/authActions";
 import { useBusy } from "@/hooks/useBusy";
 import { describeAuthError } from "@/lib/authErrors";
 import { emailProblem, Field, FormNotice, SubmitButton, TextButton, type Notice } from "./fields";
-import type { AuthFormProps } from "./AuthModal";
+import type { AuthFormProps } from "./AuthForm";
 
 const WAIT_SECONDS = 30;
 
-const ResetPassword: React.FC<AuthFormProps> = ({ email, setEmail, show, titleId }) => {
+const ResetPassword: React.FC<AuthFormProps> = ({ email, setEmail, show, titleId, Heading }) => {
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState<Notice | null>(null);
   const { busy, start, stop } = useBusy();
@@ -44,7 +44,7 @@ const ResetPassword: React.FC<AuthFormProps> = ({ email, setEmail, show, titleId
 
   return (
     <form className="space-y-5" onSubmit={submit} noValidate>
-      <h2 id={titleId} className="pr-10 text-xl font-semibold">Reset your password</h2>
+      <Heading id={titleId} className="pr-10 text-3xl font-semibold text-heading">Reset your password</Heading>
       <p className="text-sm text-muted">Enter your email and we will send you a link to choose a new password.</p>
       <Field label="Email" id="email" type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
       <FormNotice notice={notice} />

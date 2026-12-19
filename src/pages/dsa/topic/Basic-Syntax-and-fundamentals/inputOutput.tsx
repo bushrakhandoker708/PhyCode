@@ -45,16 +45,16 @@ const CppPhysicsGuide: React.FC = () => {
             transition={{ delay: 0.2 }}
             className="bg-elevated p-6 rounded-xl border border-line"
           >
-            <h3 className="text-xl font-semibold text-goldenAmber mb-4 flex items-center">
+            <h3 className="text-xl font-semibold text-heading mb-4 flex items-center">
               <Lightbulb className="w-5 h-5 mr-2" />
               The Perfect Marriage: Physics + C++
             </h3>
-            <p className="text-softSilver leading-relaxed mb-4">
+            <p className="text-ink leading-relaxed mb-4">
               Imagine you're a physicist studying the motion of planets, or the behavior of particles in a magnetic field. 
               Your equations are elegant, your theories sound—but how do you bring them to life? How do you simulate 
               thousands of interactions, visualize complex phenomena, or solve equations that would take years by hand?
             </p>
-            <p className="text-softSilver leading-relaxed">
+            <p className="text-ink leading-relaxed">
               That's where <strong className="text-accent">programming</strong> becomes your superpower! C++ acts as the 
               bridge between abstract physics concepts and practical, real-world applications. Think of it as your 
               digital laboratory where you can experiment, simulate, and discover.
@@ -64,11 +64,11 @@ const CppPhysicsGuide: React.FC = () => {
           <div className="grid md:grid-cols-2 gap-6">
             <motion.div
               whileHover={{ scale: 1.02, y: -5 }}
-              className="bg-surface p-5 rounded-lg border border-line hover:border-accent transition-all"
+              className="bg-surface p-5 rounded-lg border border-line hover:border-link transition-all"
             >
-              <Calculator className="w-8 h-8 text-goldenAmber mb-3" />
-              <h4 className="text-lg font-semibold text-goldenAmber mb-2">Physics Side</h4>
-              <ul className="text-softSilver text-sm space-y-1">
+              <Calculator className="w-8 h-8 text-heading mb-3" />
+              <h4 className="text-lg font-semibold text-heading mb-2">Physics Side</h4>
+              <ul className="text-ink text-sm space-y-1">
                 <li>• Mathematical equations</li>
                 <li>• Physical laws and theories</li>
                 <li>• Experimental observations</li>
@@ -78,11 +78,11 @@ const CppPhysicsGuide: React.FC = () => {
 
             <motion.div
               whileHover={{ scale: 1.02, y: -5 }}
-              className="bg-surface p-5 rounded-lg border border-line hover:border-accent transition-all"
+              className="bg-surface p-5 rounded-lg border border-line hover:border-link transition-all"
             >
               <Code className="w-8 h-8 text-accent mb-3" />
               <h4 className="text-lg font-semibold text-accent mb-2">Programming Side</h4>
-              <ul className="text-softSilver text-sm space-y-1">
+              <ul className="text-ink text-sm space-y-1">
                 <li>• Variables and data types</li>
                 <li>• Functions and classes</li>
                 <li>• Algorithms and logic</li>
@@ -91,12 +91,12 @@ const CppPhysicsGuide: React.FC = () => {
             </motion.div>
           </div>
 
-          <div className="bg-elevated p-6 rounded-xl border-l-4 border-goldenAmber">
-            <h4 className="text-goldenAmber font-semibold mb-3 flex items-center">
+          <div className="bg-elevated p-6 rounded-xl border-l-4 border-heading">
+            <h4 className="text-heading font-semibold mb-3 flex items-center">
               <Target className="w-5 h-5 mr-2" />
               Our Journey Today
             </h4>
-            <p className="text-softSilver mb-4">
+            <p className="text-ink mb-4">
               We'll start with a simple C++ program that takes user input and displays it. But here's the twist—we'll 
               view every line through the lens of a physicist! Then, we'll enhance it to calculate velocity using real physics equations.
             </p>
@@ -123,15 +123,15 @@ const CppPhysicsGuide: React.FC = () => {
             className="bg-surface p-6 rounded-xl"
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-semibold text-goldenAmber">The Problem We're Solving</h3>
+              <h3 className="text-xl font-semibold text-heading">The Problem We're Solving</h3>
               <Play className="w-5 h-5 text-accent" />
             </div>
             <div className="bg-elevated p-4 rounded-lg border-l-4 border-accent">
-              <p className="text-softSilver italic">
+              <p className="text-ink italic">
                 "Complete the function printNumber which takes an integer input from the user and prints it on the screen."
               </p>
             </div>
-            <p className="text-softSilver mt-4">
+            <p className="text-ink mt-4">
               This might seem simple, but it's the foundation of all user interaction in programming—just like how 
               basic measurements are the foundation of all physics experiments!
             </p>
@@ -143,19 +143,19 @@ const CppPhysicsGuide: React.FC = () => {
             animate="visible"
             className="relative"
           >
-            <div className="bg-charcoalBlack rounded-xl overflow-hidden border border-line">
+            <div className="night bg-paper text-ink rounded-xl overflow-hidden border border-line">
               <div className="flex items-center justify-between bg-elevated px-4 py-2 border-b border-line">
                 <span className="text-sm text-muted">main.cpp</span>
                 <button
                   onClick={() => setShowCode(!showCode)}
-                  className="text-accent hover:text-goldenAmber text-sm flex items-center"
+                  className="text-accent hover:text-link text-sm flex items-center"
                 >
                   {showCode ? 'Hide Details' : 'Show Details'}
                   <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${showCode ? 'rotate-90' : ''}`} />
                 </button>
               </div>
               <div className="p-4">
-                <pre className="text-sm font-mono text-softSilver overflow-x-auto">
+                <pre className="text-sm font-mono text-ink overflow-x-auto">
 {`#include <iostream>
 using namespace std;
 
@@ -189,20 +189,20 @@ int main() {
               <h4 className="text-accent font-semibold mb-4">Code Breakdown</h4>
               <div className="space-y-3 text-sm">
                 <div className="flex items-start">
-                  <span className="bg-goldenAmber/20 text-goldenAmber px-2 py-1 rounded text-xs font-mono mr-3">#include</span>
-                  <span className="text-softSilver">Imports the iostream library for input/output operations</span>
+                  <span className="bg-amber/20 text-heading px-2 py-1 rounded text-xs font-mono mr-3">#include</span>
+                  <span className="text-ink">Imports the iostream library for input/output operations</span>
                 </div>
                 <div className="flex items-start">
                   <span className="bg-accent/20 text-accent px-2 py-1 rounded text-xs font-mono mr-3">namespace</span>
-                  <span className="text-softSilver">Allows us to use standard functions without std:: prefix</span>
+                  <span className="text-ink">Allows us to use standard functions without std:: prefix</span>
                 </div>
                 <div className="flex items-start">
                   <span className="bg-accent/20 text-accent px-2 py-1 rounded text-xs font-mono mr-3">class</span>
-                  <span className="text-softSilver">Creates a blueprint/model for our solution</span>
+                  <span className="text-ink">Creates a blueprint/model for our solution</span>
                 </div>
                 <div className="flex items-start">
                   <span className="bg-success/20 text-success px-2 py-1 rounded text-xs font-mono mr-3">function</span>
-                  <span className="text-softSilver">Contains the logic for our specific task</span>
+                  <span className="text-ink">Contains the logic for our specific task</span>
                 </div>
               </div>
             </motion.div>
@@ -263,10 +263,10 @@ int main() {
                 </span>
               </div>
               <h5 className={`text-${item.color}-300 font-medium mb-3`}>{item.subtitle}</h5>
-              <p className="text-softSilver mb-3 leading-relaxed">{item.content}</p>
+              <p className="text-ink mb-3 leading-relaxed">{item.content}</p>
               <div className={`bg-${item.color}-900/20 p-3 rounded-lg border border-${item.color}-400/20`}>
                 <span className={`text-${item.color}-400 text-sm font-medium`}>Physics Analogy: </span>
-                <span className="text-softSilver text-sm">{item.example}</span>
+                <span className="text-ink text-sm">{item.example}</span>
               </div>
             </motion.div>
           ))}
@@ -285,7 +285,7 @@ int main() {
             className="bg-elevated p-6 rounded-xl"
           >
             <h3 className="text-xl font-semibold text-accent mb-4">The Experimental Setup</h3>
-            <p className="text-softSilver leading-relaxed mb-4">
+            <p className="text-ink leading-relaxed mb-4">
               The main() function is like walking into a physics laboratory and setting up your experiment. 
               Every physics experiment follows a similar pattern: setup, execution, data collection, and cleanup.
             </p>
@@ -327,7 +327,7 @@ int main() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 + index * 0.1 }}
-                className="bg-surface p-5 rounded-lg border border-line hover:border-accent transition-all"
+                className="bg-surface p-5 rounded-lg border border-line hover:border-link transition-all"
               >
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center">
@@ -338,10 +338,10 @@ int main() {
                     </div>
                   </div>
                 </div>
-                <p className="text-softSilver text-sm mb-2">{item.description}</p>
+                <p className="text-ink text-sm mb-2">{item.description}</p>
                 <div className="bg-elevated p-2 rounded border-l-2 border-line">
                   <span className="text-accent text-xs font-medium">Physics Connection: </span>
-                  <span className="text-softSilver text-xs">{item.physics}</span>
+                  <span className="text-ink text-xs">{item.physics}</span>
                 </div>
               </motion.div>
             ))}
@@ -360,31 +360,31 @@ int main() {
             transition={{ delay: 0.2 }}
             className="bg-elevated p-6 rounded-xl"
           >
-            <h3 className="text-xl font-semibold text-softOrange mb-4">From Simple I/O to Physics Simulation</h3>
-            <p className="text-softSilver leading-relaxed mb-4">
+            <h3 className="text-xl font-semibold text-amber mb-4">From Simple I/O to Physics Simulation</h3>
+            <p className="text-ink leading-relaxed mb-4">
               Now that you understand the basics, let's create something more exciting! We'll build a program that 
               calculates velocity using one of the most fundamental equations in physics:
             </p>
-            <div className="bg-charcoalBlack p-4 rounded-lg border border-line">
+            <div className="bg-paper p-4 rounded-lg border border-line">
               <div className="text-center">
-                <span className="text-softOrange text-2xl font-bold">v = u + at</span>
+                <span className="text-amber text-2xl font-bold">v = u + at</span>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 text-sm">
                 <div className="text-center">
-                  <div className="text-softOrange font-bold">v</div>
-                  <div className="text-softSilver">Final velocity</div>
+                  <div className="text-amber font-bold">v</div>
+                  <div className="text-ink">Final velocity</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-softOrange font-bold">u</div>
-                  <div className="text-softSilver">Initial velocity</div>
+                  <div className="text-amber font-bold">u</div>
+                  <div className="text-ink">Initial velocity</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-softOrange font-bold">a</div>
-                  <div className="text-softSilver">Acceleration</div>
+                  <div className="text-amber font-bold">a</div>
+                  <div className="text-ink">Acceleration</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-softOrange font-bold">t</div>
-                  <div className="text-softSilver">Time</div>
+                  <div className="text-amber font-bold">t</div>
+                  <div className="text-ink">Time</div>
                 </div>
               </div>
             </div>
@@ -394,14 +394,14 @@ int main() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="bg-charcoalBlack rounded-xl overflow-hidden border border-line"
+            className="night bg-paper text-ink rounded-xl overflow-hidden border border-line"
           >
             <div className="bg-elevated px-4 py-2 border-b border-line flex items-center justify-between">
               <span className="text-sm text-muted">physics_calculator.cpp</span>
-              <span className="text-softOrange text-sm">Enhanced Version</span>
+              <span className="text-amber text-sm">Enhanced Version</span>
             </div>
             <div className="p-4">
-              <pre className="text-sm font-mono text-softSilver overflow-x-auto leading-relaxed">
+              <pre className="text-sm font-mono text-ink overflow-x-auto leading-relaxed">
 {`#include <iostream>
 using namespace std;
 
@@ -451,25 +451,25 @@ int main() {
               whileHover={{ scale: 1.02 }}
               className="bg-surface p-5 rounded-lg border border-line"
             >
-              <h4 className="text-softOrange font-semibold mb-3 flex items-center">
+              <h4 className="text-amber font-semibold mb-3 flex items-center">
                 <Calculator className="w-5 h-5 mr-2" />
                 What's New Here?
               </h4>
-              <ul className="text-softSilver text-sm space-y-2">
+              <ul className="text-ink text-sm space-y-2">
                 <li className="flex items-start">
-                  <ChevronRight className="w-4 h-4 text-softOrange mr-2 mt-0.5" />
+                  <ChevronRight className="w-4 h-4 text-amber mr-2 mt-0.5" />
                   <span><strong>float</strong> variables for decimal precision</span>
                 </li>
                 <li className="flex items-start">
-                  <ChevronRight className="w-4 h-4 text-softOrange mr-2 mt-0.5" />
+                  <ChevronRight className="w-4 h-4 text-amber mr-2 mt-0.5" />
                   <span>Multiple input prompts for different physics quantities</span>
                 </li>
                 <li className="flex items-start">
-                  <ChevronRight className="w-4 h-4 text-softOrange mr-2 mt-0.5" />
+                  <ChevronRight className="w-4 h-4 text-amber mr-2 mt-0.5" />
                   <span>Mathematical calculation using the physics formula</span>
                 </li>
                 <li className="flex items-start">
-                  <ChevronRight className="w-4 h-4 text-softOrange mr-2 mt-0.5" />
+                  <ChevronRight className="w-4 h-4 text-amber mr-2 mt-0.5" />
                   <span>Conditional logic to interpret the results</span>
                 </li>
               </ul>
@@ -484,16 +484,16 @@ int main() {
                 Real-World Example
               </h4>
               <div className="text-sm space-y-2">
-                <div className="bg-charcoalBlack p-3 rounded">
+                <div className="bg-paper p-3 rounded">
                   <div className="text-accent font-medium">Car Acceleration</div>
-                  <div className="text-softSilver text-xs mt-1">
+                  <div className="text-ink text-xs mt-1">
                     Initial velocity: 10 m/s<br/>
                     Acceleration: 2 m/s²<br/>
                     Time: 5 seconds<br/>
-                    <strong className="text-goldenAmber">Result: 20 m/s</strong>
+                    <strong className="text-heading">Result: 20 m/s</strong>
                   </div>
                 </div>
-                <p className="text-softSilver text-xs">
+                <p className="text-ink text-xs">
                   This could represent a car accelerating from 36 km/h to 72 km/h over 5 seconds!
                 </p>
               </div>
@@ -514,7 +514,7 @@ int main() {
             className="bg-elevated p-6 rounded-xl"
           >
             <h3 className="text-xl font-semibold text-success mb-4">Physics Calculator Simulator</h3>
-            <p className="text-softSilver mb-4">
+            <p className="text-ink mb-4">
               Let's simulate running our enhanced physics program! Enter some values and see how it works:
             </p>
           </motion.div>
@@ -522,23 +522,23 @@ int main() {
         
 
           <div className="bg-surface p-6 rounded-xl">
-            <h4 className="text-goldenAmber font-semibold mb-4">Understanding the Results</h4>
+            <h4 className="text-heading font-semibold mb-4">Understanding the Results</h4>
             <div className="grid md:grid-cols-3 gap-4">
               <div className="bg-elevated p-4 rounded-lg border border-line">
                 <h5 className="text-success font-medium mb-2">Speeding Up (v &gt; u)</h5>
-                <p className="text-softSilver text-sm">
+                <p className="text-ink text-sm">
                   Positive acceleration means the object gains speed over time. Think of a car pressing the gas pedal.
                 </p>
               </div>
               <div className="bg-elevated p-4 rounded-lg border border-line">
                 <h5 className="text-danger font-medium mb-2">Slowing Down (v &lt; u)</h5>
-                <p className="text-softSilver text-sm">
+                <p className="text-ink text-sm">
                   Negative acceleration (deceleration) means the object loses speed. Like applying brakes.
                 </p>
               </div>
               <div className="bg-elevated p-4 rounded-lg border border-line">
                 <h5 className="text-accent font-medium mb-2">Constant Speed (v = u)</h5>
-                <p className="text-softSilver text-sm">
+                <p className="text-ink text-sm">
                   Zero acceleration means no change in velocity. The object moves at constant speed.
                 </p>
               </div>
@@ -559,7 +559,7 @@ int main() {
             className="bg-elevated p-6 rounded-xl"
           >
             <h3 className="text-xl font-semibold text-accent mb-4">Beyond the Classroom</h3>
-            <p className="text-softSilver leading-relaxed">
+            <p className="text-ink leading-relaxed">
               The simple concepts we've learned—taking input, processing data, and displaying results—are the 
               building blocks of incredible real-world applications. Let's see where this journey can take you!
             </p>
@@ -620,21 +620,21 @@ int main() {
               >
                 <div className="text-3xl mb-2 text-center">{app.icon}</div>
                 <h4 className={`text-${app.color}-400 font-semibold mb-2`}>{app.title}</h4>
-                <p className="text-softSilver text-sm mb-2">{app.description}</p>
+                <p className="text-ink text-sm mb-2">{app.description}</p>
                 <div className={`bg-${app.color}-900/20 p-2 rounded text-xs`}>
                   <span className={`text-${app.color}-400 font-medium`}>Example: </span>
-                  <span className="text-softSilver">{app.example}</span>
+                  <span className="text-ink">{app.example}</span>
                 </div>
               </motion.div>
             ))}
           </div>
 
-          <div className="bg-elevated p-6 rounded-xl border-l-4 border-goldenAmber">
-            <h4 className="text-goldenAmber font-semibold mb-4">Your Next Steps</h4>
+          <div className="bg-elevated p-6 rounded-xl border-l-4 border-heading">
+            <h4 className="text-heading font-semibold mb-4">Your Next Steps</h4>
             <div className="grid md:grid-cols-2 gap-6">
               <div>
-                <h5 className="text-softOrange font-medium mb-2">Expand Your Physics Toolkit</h5>
-                <ul className="text-softSilver text-sm space-y-1">
+                <h5 className="text-amber font-medium mb-2">Expand Your Physics Toolkit</h5>
+                <ul className="text-ink text-sm space-y-1">
                   <li>• Add more kinematic equations (distance, time)</li>
                   <li>• Include units conversion (m/s to km/h)</li>
                   <li>• Handle energy calculations (kinetic, potential)</li>
@@ -643,7 +643,7 @@ int main() {
               </div>
               <div>
                 <h5 className="text-accent font-medium mb-2">Programming Enhancements</h5>
-                <ul className="text-softSilver text-sm space-y-1">
+                <ul className="text-ink text-sm space-y-1">
                   <li>• Add error handling for invalid inputs</li>
                   <li>• Create a menu system for different calculations</li>
                   <li>• Save results to files for later analysis</li>
@@ -667,14 +667,14 @@ int main() {
             className="bg-elevated p-6 rounded-xl text-center"
           >
             <h3 className="text-2xl font-bold text-accent mb-4">Congratulations! 🎉</h3>
-            <p className="text-softSilver leading-relaxed mb-4">
+            <p className="text-ink leading-relaxed mb-4">
               You've just taken your first steps into the fascinating world where physics meets programming. 
               What started as a simple "print a number" program has evolved into a powerful physics calculator!
             </p>
             <div className="flex justify-center items-center space-x-4 text-sm">
               <span className="bg-success/20 text-success px-3 py-1 rounded-full">Basic I/O ✓</span>
               <ArrowRight className="w-4 h-4 text-muted" />
-              <span className="bg-goldenAmber/20 text-goldenAmber px-3 py-1 rounded-full">Physics Equations ✓</span>
+              <span className="bg-amber/20 text-heading px-3 py-1 rounded-full">Physics Equations ✓</span>
               <ArrowRight className="w-4 h-4 text-muted" />
               <span className="bg-accent/20 text-accent px-3 py-1 rounded-full">Real Applications ✓</span>
             </div>
@@ -689,7 +689,7 @@ int main() {
                 <Book className="w-5 h-5 mr-2" />
                 What You've Learned
               </h4>
-              <ul className="text-softSilver text-sm space-y-2">
+              <ul className="text-ink text-sm space-y-2">
                 <li className="flex items-start">
                   <ChevronRight className="w-4 h-4 text-accent mr-2 mt-0.5" />
                   <span>How to structure a basic C++ program</span>
@@ -717,7 +717,7 @@ int main() {
                 <Rocket className="w-5 h-5 mr-2" />
                 Where to Go Next
               </h4>
-              <ul className="text-softSilver text-sm space-y-2">
+              <ul className="text-ink text-sm space-y-2">
                 <li className="flex items-start">
                   <ChevronRight className="w-4 h-4 text-accent mr-2 mt-0.5" />
                   <span>Explore more complex physics simulations</span>
@@ -740,7 +740,7 @@ int main() {
 
           <div className="bg-elevated p-6 rounded-xl border border-line">
             <h4 className="text-success font-semibold mb-4 text-center">Remember: Every Expert Was Once a Beginner</h4>
-            <p className="text-softSilver text-center leading-relaxed">
+            <p className="text-ink text-center leading-relaxed">
               The simple concepts you've learned today are the same ones used in spacecraft navigation, 
               quantum computing simulations, and AI physics engines. Keep building, keep experimenting, 
               and most importantly—keep connecting the beautiful world of physics with the power of programming!
@@ -800,19 +800,19 @@ int main() {
               type="number"
               value={inputs.u}
               onChange={(e) => setInputs({ ...inputs, u: e.target.value })}
-              className="w-full bg-charcoalBlack text-softSilver p-3 rounded-lg border border-line focus:border-accent focus:outline-none"
+              className="w-full bg-paper text-ink p-3 rounded-lg border border-line focus:border-accent focus:outline-none"
               placeholder="e.g., 10"
             />
           </div>
           <div>
-            <label className="block text-goldenAmber text-sm font-medium mb-2">
+            <label className="block text-heading text-sm font-medium mb-2">
               Acceleration (a) m/s²
             </label>
             <input
               type="number"
               value={inputs.a}
               onChange={(e) => setInputs({ ...inputs, a: e.target.value })}
-              className="w-full bg-charcoalBlack text-softSilver p-3 rounded-lg border border-line focus:border-accent focus:outline-none"
+              className="w-full bg-paper text-ink p-3 rounded-lg border border-line focus:border-accent focus:outline-none"
               placeholder="e.g., 2"
             />
           </div>
@@ -824,7 +824,7 @@ int main() {
               type="number"
               value={inputs.t}
               onChange={(e) => setInputs({ ...inputs, t: e.target.value })}
-              className="w-full bg-charcoalBlack text-softSilver p-3 rounded-lg border border-line focus:border-accent focus:outline-none"
+              className="w-full bg-paper text-ink p-3 rounded-lg border border-line focus:border-accent focus:outline-none"
               placeholder="e.g., 5"
             />
           </div>
@@ -835,7 +835,7 @@ int main() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={calculate}
-            className="bg-goldenAmber hover:bg-softOrange text-charcoalBlack px-6 py-2 rounded-lg font-medium transition-colors flex items-center"
+            className="bg-action hover:bg-actionHover text-onAction px-6 py-2 rounded-lg font-medium transition-colors flex items-center"
           >
             <Calculator className="w-4 h-4 mr-2" />
             Calculate
@@ -844,7 +844,7 @@ int main() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={reset}
-            className="border border-line bg-elevated hover:border-accent hover:text-accent text-softSilver px-6 py-2 rounded-lg font-medium transition-colors"
+            className="border border-line bg-elevated hover:border-link hover:text-link text-ink px-6 py-2 rounded-lg font-medium transition-colors"
           >
             Reset
           </motion.button>
@@ -854,10 +854,10 @@ int main() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-charcoalBlack p-4 rounded-lg border-l-4 border-softOrange"
+            className="bg-paper p-4 rounded-lg border-l-4 border-amber"
           >
             <div className="text-center mb-4">
-              <div className="text-2xl font-bold text-softOrange mb-2">
+              <div className="text-2xl font-bold text-amber mb-2">
                 Final Velocity: {result.toFixed(2)} m/s
               </div>
               <div className="text-sm text-muted">
@@ -909,11 +909,11 @@ int main() {
                   <motion.div
                     whileHover={{ rotate: 360 }}
                     transition={{ duration: 0.5 }}
-                    className="text-goldenAmber"
+                    className="text-heading"
                   >
                     {section.icon}
                   </motion.div>
-                  <h2 className="text-xl font-semibold text-softSilver">{section.title}</h2>
+                  <h2 className="text-xl font-semibold text-ink">{section.title}</h2>
                 </div>
                 <ChevronDown
                   className={`w-5 h-5 text-muted transition-transform ${

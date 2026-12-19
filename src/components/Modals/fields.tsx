@@ -11,7 +11,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(function Fie
   const note = error ?? hint;
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-medium text-softSilver">
+      <label htmlFor={id} className="mb-2 block text-sm font-medium text-ink">
         {label}
       </label>
       <input
@@ -20,7 +20,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(function Fie
         name={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? `${id}-note` : undefined}
-        className={`block w-full rounded-lg border bg-charcoalBlack p-3 text-base text-softSilver placeholder-muted ${
+        className={`block w-full rounded-lg border bg-surface p-3 text-base text-ink placeholder-muted ${
           error ? "border-danger" : "border-line"
         }`}
         {...input}
@@ -48,7 +48,7 @@ export const FormNotice: React.FC<{ notice: Notice | null }> = ({ notice }) => (
           notice.kind === "success"
             ? "border-success/50 bg-success/10 text-success"
             : notice.kind === "configuration"
-            ? "border-goldenAmber/50 bg-goldenAmber/10 text-goldenAmber"
+            ? "border-amber/50 bg-amber/10 text-amber"
             : "border-danger/50 bg-danger/10 text-danger"
         }`}
       >
@@ -67,14 +67,14 @@ export const SubmitButton: React.FC<{ busy: boolean; busyText: string; disabled?
   <button
     type="submit"
     disabled={busy || disabled}
-    className="min-h-[44px] w-full rounded-lg bg-goldenAmber px-5 py-2.5 font-semibold text-charcoalBlack transition-colors hover:bg-softOrange disabled:cursor-not-allowed disabled:opacity-60"
+    className="min-h-[44px] w-full rounded-lg bg-action px-5 py-2.5 font-semibold text-onAction transition-colors hover:bg-actionHover disabled:cursor-not-allowed disabled:opacity-60"
   >
     {busy ? busyText : children}
   </button>
 );
 
 export const TextButton: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
-  <button type="button" onClick={onClick} className="min-h-[32px] rounded px-1 font-medium text-accent underline-offset-4 hover:underline">
+  <button type="button" onClick={onClick} className="min-h-[32px] rounded px-1 font-semibold text-link underline-offset-4 hover:underline">
     {children}
   </button>
 );
@@ -84,3 +84,6 @@ export const emailProblem = (email: string): string | undefined => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return "Enter a valid email address, such as name@example.com.";
   return undefined;
 };
+
+export const nameProblem = (name: string): string | undefined =>
+  name.trim().length < 2 || name.trim().length > 40 ? "Use 2 to 40 characters." : undefined;

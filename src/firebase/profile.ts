@@ -1,5 +1,5 @@
 import type { User } from "firebase/auth";
-import { doc, runTransaction, serverTimestamp } from "firebase/firestore";
+import { doc, runTransaction, serverTimestamp, setDoc } from "firebase/firestore";
 import { withDeadline } from "@/lib/deadline";
 import { firestore } from "./firebase";
 
@@ -28,4 +28,10 @@ export function ensureUserProfile(user: User, displayName = user.displayName ?? 
     }),
     10000
   );
+}
+
+export async function saveDisplayName(user: User, displayName: string): Promise<void> {
+  if (!firestore) throw { code: "not-configured" };
+  const ref = doc(firestore, "users", user.uid);
+  await withDeadline(setDoc(ref, { uid: user.uid, displayName, updatedAt: serverTimestamp() }, { merge: true }), 10000);
 }

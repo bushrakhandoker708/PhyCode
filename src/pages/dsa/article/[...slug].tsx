@@ -23,7 +23,7 @@ export default function ArticlePage(props: Props) {
     setBusy(false);
   };
   return (
-    <div className="min-h-screen bg-charcoalBlack text-softSilver">
+    <div className="min-h-screen text-ink">
       <Head>
         <title>Article unavailable - PhyCode</title>
       </Head>

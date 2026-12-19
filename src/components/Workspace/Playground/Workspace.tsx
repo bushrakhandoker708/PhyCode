@@ -18,7 +18,7 @@ import Playground from "./Playground";
 
 const LEVEL: Record<string, string> = {
   easy: "border-success/50 text-success",
-  medium: "border-goldenAmber/50 text-goldenAmber",
+  medium: "border-amber/50 text-amber",
   hard: "border-danger/50 text-danger",
 };
 const ACTION = "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-lg border px-3 disabled:opacity-60";
@@ -78,12 +78,12 @@ const Workspace: React.FC<{ problem: Problem }> = ({ problem }) => {
       setProgress((prev) => ({ ...prev, starred }));
     });
 
-  const on = (active: boolean) => (active ? "border-accent text-accent" : "border-line text-softSilver hover:border-accent hover:text-accent");
-  const block = "overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-charcoalBlack p-3 font-mono text-sm";
+  const on = (active: boolean) => (active ? "border-accent text-accent" : "border-line text-ink hover:border-link hover:text-link");
+  const block = "overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-paper p-3 font-mono text-sm";
 
   const description = (
     <section aria-label="Problem" className="min-w-0 bg-surface p-4 sm:p-6 lg:h-full lg:overflow-y-auto">
-      <h1 className="flex flex-wrap items-center gap-3 text-2xl font-bold">
+      <h1 className="flex flex-wrap items-center gap-3 text-3xl font-semibold text-heading">
         {problem.title}
         {progress.solved && (
           <span className="inline-flex items-center gap-1 text-base font-medium text-success" data-testid="solved">
@@ -111,15 +111,15 @@ const Workspace: React.FC<{ problem: Problem }> = ({ problem }) => {
         </button>
       </div>
 
-      <h2 className="mb-2 mt-6 text-lg font-medium text-accent">Problem</h2>
+      <h2 className="mb-2 mt-6 text-xl font-semibold text-heading">Problem</h2>
       <p className="whitespace-pre-wrap break-words leading-relaxed">{problem.problemStatement || "This problem has no description yet."}</p>
       {problem.constraints && (
         <>
-          <h2 className="mb-2 mt-6 text-lg font-medium text-accent">Constraints</h2>
+          <h2 className="mb-2 mt-6 text-xl font-semibold text-heading">Constraints</h2>
           <pre className={block}>{problem.constraints}</pre>
         </>
       )}
-      {problem.examples.length > 0 && <h2 className="mb-2 mt-6 text-lg font-medium text-accent">Examples</h2>}
+      {problem.examples.length > 0 && <h2 className="mb-2 mt-6 text-xl font-semibold text-heading">Examples</h2>}
       <div className="space-y-4">
         {problem.examples.map((example, index) => (
           <section key={example.id} className="space-y-2 rounded-lg border border-line p-4" aria-label={`Example ${index + 1}`}>

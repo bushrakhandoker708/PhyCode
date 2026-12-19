@@ -5,7 +5,6 @@ import { FaYoutube } from "react-icons/fa";
 import { FiChevronDown, FiGithub, FiSearch } from "react-icons/fi";
 import StatusPanel, { secondaryAction } from "@/components/Feedback/StatusPanel";
 import Navbar from "@/components/Navbar/Navbar";
-import Particles from "@/components/particles/particles";
 import savedOutline from "@/data/outline.json";
 import { describeLoad, useLoad } from "@/hooks/useLoad";
 import { firebaseConfigured } from "@/firebase/firebase";
@@ -13,11 +12,11 @@ import { DIFFICULTIES, githubUrl, loadTopics, LOCAL_LESSONS, nodeHref, parseTopi
 
 const LEVEL_STYLE: Record<Difficulty, string> = {
   Beginner: "border-success/50 text-success",
-  Intermediate: "border-goldenAmber/50 text-goldenAmber",
+  Intermediate: "border-amber/50 text-amber",
   Advanced: "border-danger/50 text-danger",
 };
 const CARD = "rounded-2xl border border-line bg-surface";
-const CONTROL = "min-h-[48px] rounded-xl border border-line bg-surface px-4 text-softSilver";
+const CONTROL = "min-h-[48px] rounded-xl border border-line bg-surface px-4 text-ink";
 
 const OUTLINE: Topic[] = savedOutline.map((topic) => {
   const withFiles = (node: { children?: unknown }): Record<string, unknown> => ({
@@ -30,7 +29,7 @@ const OUTLINE: Topic[] = savedOutline.map((topic) => {
 const SourceLinks: React.FC<{ node: TopicNode }> = ({ node }) => {
   const code = githubUrl(node.githubPath);
   const video = youtubeUrl(node.youtubePath);
-  const style = "inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-softSilver hover:border-accent hover:text-accent";
+  const style = "inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-ink hover:border-link hover:text-link";
   return (
     <>
       {code && (
@@ -56,7 +55,7 @@ const NodeRow: React.FC<{ node: TopicNode; offline: boolean }> = ({ node, offlin
     <li>
       <div className="flex items-center gap-2">
         {node.children && !(offline && href) ? (
-          <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={`${row} font-medium text-softSilver hover:bg-elevated hover:text-accent`}>
+          <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={`${row} font-medium text-ink hover:bg-elevated hover:text-link`}>
             <FiChevronDown className={`h-5 w-5 shrink-0 transition-transform ${open ? "" : "-rotate-90"}`} aria-hidden="true" />
             <span className="break-words">{node.title}</span>
           </button>
@@ -90,19 +89,19 @@ const TopicCard: React.FC<{ topic: Topic; number: number; offline: boolean }> = 
   return (
     <li className={`${CARD} p-4 sm:p-6`} data-testid="topic-card">
       <div className="flex gap-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent font-bold text-charcoalBlack" aria-hidden="true">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-link/60 font-mono font-semibold text-link" aria-hidden="true">
           {number}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h3 className="min-w-0 flex-1 break-words text-xl font-bold sm:text-2xl">
               {topic.children ? (
-                <button type="button" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)} className="flex min-h-[44px] w-full items-center gap-2 text-left hover:text-accent">
+                <button type="button" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)} className="flex min-h-[44px] w-full items-center gap-2 text-left hover:text-link">
                   <span>{topic.title}</span>
                   <FiChevronDown className={`h-6 w-6 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
                 </button>
               ) : href ? (
-                <Link href={href} className="flex min-h-[44px] items-center hover:text-accent">
+                <Link href={href} className="flex min-h-[44px] items-center hover:text-link">
                   {topic.title}
                 </Link>
               ) : (
@@ -173,18 +172,17 @@ export default function DsaRoadmap() {
   const loading = status === "initial" || status === "loading";
 
   return (
-    <div className="relative min-h-screen bg-charcoalBlack font-sans text-softSilver">
+    <div className="relative min-h-screen font-sans text-ink">
       <Head>
         <title>DSA roadmap - PhyCode</title>
       </Head>
-      <Particles quiet />
       <Navbar />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <h1 className="font-heading text-4xl font-bold text-goldenAmber md:text-6xl">DSA Mastery</h1>
-            <p className="mt-4 text-lg text-softSilver">Learn data structures and algorithms in order, from your first loop to dynamic programming.</p>
+            <h1 className="text-5xl font-medium text-heading md:text-7xl">DSA Mastery</h1>
+            <p className="mt-4 text-lg text-ink">Learn data structures and algorithms in order, from your first loop to dynamic programming.</p>
           </div>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={`${secondaryAction} gap-2`}>
             <FiGithub className="h-5 w-5" aria-hidden="true" />
@@ -196,7 +194,7 @@ export default function DsaRoadmap() {
           <label className={`${CONTROL} flex min-w-[220px] flex-1 items-center gap-3 focus-within:border-accent`}>
             <FiSearch className="h-5 w-5 shrink-0 text-muted" aria-hidden="true" />
             <span className="sr-only">Search topics</span>
-            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search topics" className="min-h-[46px] w-full bg-transparent text-softSilver placeholder-muted" />
+            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search topics" className="min-h-[46px] w-full bg-transparent text-ink placeholder-muted" />
           </label>
           <select aria-label="Level" value={level} onChange={(e) => setLevel(e.target.value as typeof level)} className={CONTROL}>
             <option value="All">All levels</option>
@@ -213,7 +211,7 @@ export default function DsaRoadmap() {
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <main>
-            <h2 className="mb-4 font-heading text-2xl font-bold">Your learning path</h2>
+            <h2 className="mb-4 text-3xl font-medium text-heading">Your learning path</h2>
             <div className="space-y-6">
               {failure && (
                 <StatusPanel tone="error" title={failure.title} onRetry={retry} testId="dsa-failure">
@@ -239,7 +237,7 @@ export default function DsaRoadmap() {
                 </button>
               )}
               {offline && (
-                <p className="rounded-xl border border-goldenAmber/50 bg-surface p-4 text-goldenAmber" data-testid="outline-label">
+                <p className="rounded-xl border border-heading/50 bg-surface p-4 text-heading" data-testid="outline-label">
                   Offline outline. These topic names are saved with the app. They are not your live roadmap, and only lessons marked “Ready offline” can be opened.
                 </p>
               )}
@@ -271,7 +269,7 @@ export default function DsaRoadmap() {
               <ol className="mt-4 space-y-3 text-muted">
                 <li><strong className="text-accent">Weeks 1–3.</strong> Arrays, strings and linked lists.</li>
                 <li><strong className="text-success">Weeks 4–7.</strong> Trees, graphs and sorting.</li>
-                <li><strong className="text-goldenAmber">Week 8 on.</strong> Dynamic programming and segment trees.</li>
+                <li><strong className="text-heading">Week 8 on.</strong> Dynamic programming and segment trees.</li>
               </ol>
             </section>
             <section className={`${CARD} p-6`}>

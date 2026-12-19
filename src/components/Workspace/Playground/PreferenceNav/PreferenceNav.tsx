@@ -87,7 +87,7 @@ const PreferenceNav: React.FC<PreferenceNavProps> = ({ settings, setSettings }) 
     <>
       <div className="flex shrink-0 justify-between items-center px-3 bg-surface border-b border-line">
         <div className="flex items-center space-x-4">
-          <div className="text-softSilver text-sm font-medium">
+          <div className="text-ink text-sm font-medium">
             {getLanguageName(settings.languageId)}
             {getLanguageVersion(settings.languageId) && (
               <span className="text-xs text-muted ml-1">
@@ -100,7 +100,7 @@ const PreferenceNav: React.FC<PreferenceNavProps> = ({ settings, setSettings }) 
         <div className="flex items-center space-x-2">
           {/* Fullscreen indicator */}
           {isFullScreen && (
-            <div className="text-xs text-accent px-2 py-1 bg-tealBlue/10 rounded">
+            <div className="text-xs text-accent px-2 py-1 bg-accent/10 rounded">
               Fullscreen
             </div>
           )}
@@ -111,7 +111,7 @@ const PreferenceNav: React.FC<PreferenceNavProps> = ({ settings, setSettings }) 
             title="Settings"
             aria-label="Open settings"
           >
-            <AiOutlineSetting className="text-softSilver text-lg" />
+            <AiOutlineSetting className="text-ink text-lg" />
           </button>
           
           <button
@@ -121,9 +121,9 @@ const PreferenceNav: React.FC<PreferenceNavProps> = ({ settings, setSettings }) 
             aria-label={isFullScreen ? "Exit fullscreen mode" : "Enter fullscreen mode"}
           >
             {isFullScreen ? (
-              <AiOutlineFullscreenExit className="text-softSilver text-lg" />
+              <AiOutlineFullscreenExit className="text-ink text-lg" />
             ) : (
-              <AiOutlineFullscreen className="text-softSilver text-lg" />
+              <AiOutlineFullscreen className="text-ink text-lg" />
             )}
           </button>
         </div>

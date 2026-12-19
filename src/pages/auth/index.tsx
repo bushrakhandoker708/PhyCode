@@ -1,239 +1,89 @@
-import React, { useCallback, useEffect, useState, useRef } from 'react';
-import { primaryAction, secondaryAction } from '@/components/Feedback/StatusPanel';
-import Navbar from '@/components/Navbar/Navbar';
-import { BeakerIcon, CodeBracketIcon } from '@heroicons/react/24/solid';
-import { useRouter } from 'next/router';
-import { useRecoilState } from 'recoil';
-import { useAuth } from '@/components/Auth/AuthProvider';
-import { authModalState } from '@/atoms/authModalAtom';
-import Particles from '@/components/particles/particles';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { TypeAnimation } from 'react-type-animation';
+import React, { useEffect } from "react";
+import Head from "next/head";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { useAuth } from "@/components/Auth/AuthProvider";
+import SeedLab from "@/components/Brand/SeedLab";
+import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
+import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar/Navbar";
 
-const AuthPage = () => {
-  const [authModal, setAuthModalState] = useRecoilState(authModalState);
-  const router = useRouter();
+const AREAS = [
+  { title: "Simulate. Visualize. Optimize.", text: "In the Gravity Lab you write the force law, launch a probe and compare its path with real physics. No account needed.", href: "/gravity.html", link: "Open the Gravity Lab" },
+  { title: "From your first loop to dynamic programming.", text: "The roadmap orders data structures and algorithms into topics you can follow step by step.", href: "/dsa", link: "Open the roadmap" },
+  { title: "Solve physics in C++.", text: "Read a problem, write a program and check it against test cases. Your solved problems are kept in your account.", href: "/register", link: "Create an account" },
+];
+
+/** The welcome page for guests. */
+const Welcome: React.FC = () => {
   const { user } = useAuth();
-  const [isMobile, setIsMobile] = useState(false);
-  const prefersReduced = useReducedMotion();
-  const heroRef = useRef<HTMLDivElement | null>(null);
-  const magneticRef = useRef<HTMLButtonElement | null>(null);
-  const { scrollYProgress } = useScroll();
-  const yParallax = useTransform(scrollYProgress, [0, 1], [0, -44]);
-
-  // Signed-in students do not need this page. Wait for an open form to finish first.
-  useEffect(() => {
-    if (user && !authModal.isOpen) router.replace('/');
-  }, [user, authModal.isOpen, router]);
+  const router = useRouter();
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(typeof window !== 'undefined' && window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  const openLoginModal = useCallback(() => setAuthModalState({ isOpen: true, type: 'login' }), [setAuthModalState]);
+    if (user) router.replace("/");
+  }, [user, router]);
 
   useEffect(() => {
-    if (!isMobile || prefersReduced) return;
-    const el = heroRef.current;
-    if (!el || typeof window === 'undefined') return;
-
-    const onOrientation = (ev: DeviceOrientationEvent) => {
-      const g = ev.gamma ?? 0;
-      const b = ev.beta ?? 0;
-      const rx = Math.max(-12, Math.min(12, (b - 45) / 6));
-      const ry = Math.max(-16, Math.min(16, g / 6));
-      el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key?.toLowerCase() !== "l" || event.metaKey || event.ctrlKey || event.altKey) return;
+      event.preventDefault(); // Otherwise the letter lands in the email field.
+      router.push("/login");
     };
-
-    window.addEventListener('deviceorientation', onOrientation);
-    return () => window.removeEventListener('deviceorientation', onOrientation);
-  }, [isMobile, prefersReduced]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target && (e.target as HTMLElement).tagName) || '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || document.querySelector('[role="dialog"]')) return;
-      if (e.key?.toLowerCase() === 'l') {
-        e.preventDefault(); // Otherwise the letter lands in the email field.
-        openLoginModal();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [openLoginModal]);
-
-  useEffect(() => {
-    const btn = magneticRef.current;
-    if (!btn) return;
-    const onMove = (e: MouseEvent) => {
-      if (isMobile) return;
-      const rect = btn.getBoundingClientRect();
-      const dx = e.clientX - (rect.left + rect.width / 2);
-      const dy = e.clientY - (rect.top + rect.height / 2);
-      btn.style.transform = `translate(${dx * 0.06}px, ${dy * 0.04}px) scale(1.035)`;
-    };
-    const reset = () => (btn.style.transform = 'translate(0,0) scale(1)');
-
-    btn.addEventListener('mousemove', onMove);
-    btn.addEventListener('mouseleave', reset);
-    return () => {
-      btn.removeEventListener('mousemove', onMove);
-      btn.removeEventListener('mouseleave', reset);
-    };
-  }, [isMobile]);
-
-  const handleCTAClick = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
-    const target = e.currentTarget;
-    const rect = target.getBoundingClientRect();
-    const span = document.createElement('span');
-    const size = Math.max(rect.width, rect.height) * 1.2;
-    const x = e.clientX - rect.left - size / 2;
-    const y = e.clientY - rect.top - size / 2;
-    span.style.position = 'absolute';
-    span.style.left = `${x}px`;
-    span.style.top = `${y}px`;
-    span.style.width = span.style.height = `${size}px`;
-    span.style.borderRadius = '50%';
-    span.style.background = 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.18), rgba(255,255,255,0.06))';
-    span.style.transform = 'scale(0)';
-    span.style.opacity = '0.95';
-    span.style.pointerEvents = 'none';
-    span.style.transition = 'transform 650ms cubic-bezier(.2,.9,.2,1), opacity 650ms';
-    target.appendChild(span);
-    requestAnimationFrame(() => (span.style.transform = 'scale(1)'));
-    setTimeout(() => span.style.opacity = '0', 420);
-    setTimeout(() => span.remove(), 800);
-
-    if (navigator.vibrate) navigator.vibrate(12);
-
-    openLoginModal();
-  };
-
-  const inlineCss = `
-
-    .svg-stroke { filter: drop-shadow(0 6px 18px rgba(0,0,0,0.45)); }
-  `;
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router]);
 
   return (
-    <div className="relative min-h-screen w-full bg-charcoalBlack text-softSilver overflow-hidden font-sans antialiased">
-      <style dangerouslySetInnerHTML={{ __html: inlineCss }} />
-
-      <Particles />
-
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -left-36 -top-20 w-[46vw] h-[46vw] rounded-full bg-gradient-to-br from-tealBlue/18 to-deepPlum/6 blur-[140px]" />
-        <div className="absolute -right-32 -bottom-16 w-[42vw] h-[42vw] rounded-full bg-gradient-to-tr from-goldenAmber/12 to-softOrange/6 blur-[120px]" />
-      </div>
-
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] bg-[size:40px_40px] opacity-[0.04]" />
-
-      <div className="relative z-10">
-        <Navbar />
-
-        <main className="min-h-[85vh] flex items-center justify-center">
-          <section className="w-full flex flex-col items-center text-center gap-6">
-
-            <motion.div
-              ref={heroRef}
-              style={{ y: yParallax }}
-              initial={{ opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9 }}
-              className="relative flex flex-col items-center justify-center max-w-5xl"
-              aria-hidden={false}
-            >
-
-              <div className="relative flex items-center justify-center select-none">
-                <h1
-                  className="text-goldenAmber tracking-tight font-heading font-bold"
-                  style={{
-                    fontSize: isMobile ? '18.5vw' : '12.8vw',
-                   
-                  }}
-                >
-                  PhyCode
-                </h1>
-              </div>
-
-              <div className="mt-4 flex flex-col items-center gap-2 px-4">
-                {prefersReduced ? (
-                  <p className="italic text-sm sm:text-base md:text-lg">Code the universe — learn by building.</p>
-                ) : (
-                <TypeAnimation
-                  sequence={[
-                    'Code the universe — learn by building.',
-                    4200,
-                    'Simulate. Visualize. Optimize.',
-                    4200,
-                    'From Newton to algorithms — one playground.',
-                    4200,
-                  ]}
-                  wrapper="p"
-                  aria-label="Code the universe. Learn by building."
-                  cursor
-                  repeat={Infinity}
-                  className="italic text-sm sm:text-base md:text-lg text-softSilver/90 max-w-3xl"
-                  speed={36}
-                  deletionSpeed={42}
-                />
-                )}
-
-                <p className="text-xs sm:text-sm text-muted mt-1">Interactive physics simulations • Visual DSA • Timed challenges</p>
-              </div>
-
-            </motion.div>
-
-            <div className="mt-8 flex flex-col items-center gap-4 w-full">
-              <div className="flex flex-col sm:flex-row items-center gap-4">
-
-                <motion.button
-                  ref={magneticRef}
-                  onClick={handleCTAClick}
-                  whileTap={{ scale: 0.985 }}
-                  className={`${primaryAction} relative overflow-hidden`}
-                  aria-haspopup="dialog"
-                >
-                  <span className="ripple-cta" aria-hidden />
-                  Practise — Start Now
-                </motion.button>
-
-                <motion.a
-                  href="/dsa"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className={`${secondaryAction} gap-2`}
-                >
-                  <CodeBracketIcon className="w-5 h-5" />
+    <div className="min-h-screen">
+      <Head>
+        <title>PhyCode - Code the universe</title>
+      </Head>
+      <Navbar />
+      <main>
+        <section className="border-b border-line">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 lg:min-h-[calc(100vh-69px)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:py-10">
+            <div>
+              <h1 className="text-6xl font-medium leading-[0.98] text-heading sm:text-7xl xl:text-8xl">
+                Code the <span className="italic text-link">universe</span>
+              </h1>
+              <p className="mt-6 max-w-lg text-xl leading-relaxed text-muted">Learn by building. From Newton to algorithms, in one playground.</p>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Link href="/login" className={primaryAction}>
+                  Start practising
+                </Link>
+                <Link href="/dsa" className={secondaryAction}>
                   Learn to Code
-                </motion.a>
-
-                <motion.a
-                  href="/gravity.html"
-                  whileHover={{ y: -3 }}
-                  className={`${secondaryAction} gap-2`}
-                >
-                  <BeakerIcon className="w-5 h-5" />
+                </Link>
+                <a href="/gravity.html" className={secondaryAction}>
                   Gravity Lab
-                </motion.a>
+                </a>
               </div>
-
-              <div className="mt-2 flex flex-col sm:flex-row  gap-3 text-xs text-muted">
-                <span>
-                  Press <kbd className="px-2 py-1 bg-charcoalBlack/60 rounded">L</kbd> to open login
-                </span>
-                <span>•</span>
-                <span>Built for learners, coders & curious minds</span>
-              </div>
+              <p className="mt-6 hidden text-sm text-muted lg:block">
+                Press <kbd className="rounded border border-line px-2 py-0.5 font-mono text-ink">L</kbd> to log in
+              </p>
             </div>
+            <SeedLab />
+          </div>
+        </section>
 
-          </section>
-        </main>
-      </div>
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-20">
+          {AREAS.map(({ title, text, href, link }) => (
+            <section key={href} className="grid gap-4 border-t border-line py-10 first:border-0 md:grid-cols-2 md:gap-12">
+              <h2 className="text-3xl font-medium leading-tight text-heading sm:text-4xl">{title}</h2>
+              <div>
+                <p className="max-w-prose text-lg leading-relaxed">{text}</p>
+                {/* A plain link: the lab is a separate document, not an app route. */}
+                <a href={href} className="mt-3 inline-flex min-h-[44px] items-center font-semibold text-link underline underline-offset-4 hover:text-heading">
+                  {link}
+                </a>
+              </div>
+            </section>
+          ))}
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 };
 
-export default AuthPage;
+export default Welcome;

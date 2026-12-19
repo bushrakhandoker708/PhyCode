@@ -1,11 +1,12 @@
 const fs = require("fs");
 // Windows checkouts add carriage returns. Without them every computer builds the same file.
 const read = (name) => fs.readFileSync(__dirname + "/" + name, "utf8").replaceAll("\r\n", "\n");
-const fonts =
-  "@font-face{font-family:DM;font-weight:100 900;src:url(data:font/woff2;base64," +
-  fs.readFileSync(__dirname + "/vendor/dm-sans.woff2").toString("base64") +
+const face = (family, file, style) =>
+  "@font-face{font-family:" + family + ";font-style:" + style + ";font-weight:100 900;src:url(data:font/woff2;base64," +
+  fs.readFileSync(__dirname + "/vendor/" + file + ".woff2").toString("base64") +
   ') format("woff2")}\n';
-const licenses = read("vendor/dm-sans-LICENSE");
+const fonts = face("DM", "dm-sans", "normal") + face("Fraunces", "fraunces", "normal") + face("Fraunces", "italic", "italic");
+const licenses = read("vendor/dm-sans-LICENSE") + "\n" + read("vendor/fraunces-LICENSE");
 const worker = [
   read("vendor/skulpt.min.js"),
   "const forest=" + read("forest.json") + ";",

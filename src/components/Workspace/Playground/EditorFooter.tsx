@@ -22,7 +22,7 @@ const VERDICT: Record<Verdict, [string, string]> = {
   wrong: ["Wrong answer", "text-danger"],
   compile: ["Compile error", "text-danger"],
   runtime: ["Runtime error", "text-danger"],
-  "time-limit": ["Time limit exceeded", "text-goldenAmber"],
+  "time-limit": ["Time limit exceeded", "text-amber"],
   ran: ["Finished", "text-success"],
 };
 
@@ -30,7 +30,7 @@ const Output: React.FC<{ label: string; text?: string | null }> = ({ label, text
   text?.trim() ? (
     <div>
       <p className="mb-1 text-sm text-muted">{label}</p>
-      <pre tabIndex={0} className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-charcoalBlack p-3 text-sm">
+      <pre tabIndex={0} className="max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-line bg-paper p-3 text-sm">
         {text}
       </pre>
     </div>
@@ -48,15 +48,15 @@ const EditorFooter: React.FC<EditorFooterProps> = ({ state, onRun, onSubmit }) =
   return (
     <div className="shrink-0 border-t border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-5">
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="console-output" className={`${button} flex items-center gap-2 border border-line bg-elevated text-softSilver hover:text-accent`}>
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="console-output" className={`${button} flex items-center gap-2 border border-line bg-elevated text-ink hover:text-link`}>
           Console
           {open ? <BsChevronDown aria-hidden="true" /> : <BsChevronUp aria-hidden="true" />}
         </button>
         <div className="flex items-center gap-3">
-          <button type="button" onClick={start(onRun)} disabled={busy !== null} className={`${button} border border-line bg-elevated text-softSilver hover:text-accent`}>
+          <button type="button" onClick={start(onRun)} disabled={busy !== null} className={`${button} border border-line bg-elevated text-ink hover:text-link`}>
             {busy === "run" ? "Running…" : "Run"}
           </button>
-          <button type="button" onClick={start(onSubmit)} disabled={busy !== null} className={`${button} bg-goldenAmber text-charcoalBlack hover:bg-softOrange`}>
+          <button type="button" onClick={start(onSubmit)} disabled={busy !== null} className={`${button} bg-action text-onAction hover:bg-actionHover`}>
             {busy === "submit" ? "Checking…" : "Submit"}
           </button>
         </div>

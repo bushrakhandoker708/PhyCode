@@ -25,7 +25,7 @@ export default class ErrorBoundary extends React.Component<
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <main className="flex min-h-screen items-center bg-charcoalBlack p-4">
+      <main className="flex min-h-screen items-center p-4">
         <StatusPanel tone="error" title="This page stopped working" onRetry={() => this.setState({ failed: false })}>
           <p>Your saved work is safe. Try again, or go back to the home page.</p>
         </StatusPanel>

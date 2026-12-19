@@ -13,7 +13,7 @@ const Timer: React.FC = () => {
 		return () => clearInterval(interval);
 	}, [running]);
 
-	const style = "flex min-h-[36px] items-center gap-2 rounded bg-elevated px-2 hover:text-goldenAmber";
+	const style = "flex min-h-[36px] items-center gap-2 rounded bg-elevated px-2 hover:text-link";
 	return running ? (
 		<button type='button' className={style} onClick={() => (setRunning(false), setTime(0))} aria-label='Stop and reset the timer'>
 			<span className='tabular-nums'>{`${two(Math.floor(time / 3600))}:${two(Math.floor(time / 60) % 60)}:${two(time % 60)}`}</span>

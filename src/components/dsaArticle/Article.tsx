@@ -6,7 +6,6 @@ import { FaYoutube } from "react-icons/fa";
 import { FiGithub } from "react-icons/fi";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import Navbar from "@/components/Navbar/Navbar";
-import Particles from "@/components/particles/particles";
 import { githubUrl, youtubeUrl, type ArticleResult } from "@/lib/topics";
 
 type Block = Record<string, unknown>;
@@ -25,18 +24,18 @@ const CodeBlock: React.FC<{ block: Block }> = ({ block }) => {
     }
   };
   return (
-    <figure className="my-8 overflow-hidden rounded-2xl border border-line bg-charcoalBlack">
+    <figure className="night my-8 overflow-hidden rounded-2xl bg-paper text-ink">
       <figcaption className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-elevated px-4 py-3">
         <span className="font-semibold">
           {text(block.title) || "Code example"}
-          {text(block.language) && <span className="ml-3 rounded bg-charcoalBlack px-2 py-1 font-mono text-xs text-muted">{text(block.language).toUpperCase()}</span>}
+          {text(block.language) && <span className="ml-3 rounded bg-paper px-2 py-1 font-mono text-xs text-muted">{text(block.language).toUpperCase()}</span>}
         </span>
-        <button type="button" onClick={copy} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-medium text-goldenAmber hover:bg-charcoalBlack">
+        <button type="button" onClick={copy} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-medium text-heading hover:bg-paper">
           {note === "Copied" ? <Check className="h-5 w-5" aria-hidden="true" /> : <Copy className="h-5 w-5" aria-hidden="true" />}
           <span aria-live="polite">{note || "Copy code"}</span>
         </button>
       </figcaption>
-      <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-softSilver sm:p-6">
+      <pre tabIndex={0} className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-ink sm:p-6">
         <code>{code}</code>
       </pre>
     </figure>
@@ -59,7 +58,7 @@ function renderBlock(raw: unknown, index: number): React.ReactNode {
       const Tag = `h${level}` as "h2" | "h3" | "h4";
       const size = level === 2 ? "mt-12 text-3xl" : level === 3 ? "mt-10 text-2xl" : "mt-8 text-xl";
       return (
-        <Tag key={index} className={`mb-4 font-heading font-bold text-goldenAmber ${size}`}>
+        <Tag key={index} className={`mb-4 font-heading font-semibold text-heading ${size}`}>
           {text(block.content)}
         </Tag>
       );
@@ -111,19 +110,18 @@ const ArticleView: React.FC<ArticleResult> = ({ article, prev, next }) => {
   const video = youtubeUrl(article.youtubePath);
   const blocks = article.content.map(renderBlock).filter(Boolean);
   return (
-    <div className="relative min-h-screen bg-charcoalBlack text-softSilver">
+    <div className="relative min-h-screen text-ink">
       <Head>
         <title>{`${article.title} - PhyCode`}</title>
       </Head>
-      <Particles quiet />
       <Navbar />
       <main className="relative z-10 mx-auto max-w-4xl px-4 pb-16 pt-8 sm:px-6">
         <nav aria-label="Breadcrumb">
-          <Link href="/dsa" className="inline-flex min-h-[44px] items-center gap-2 font-medium text-accent hover:underline">
+          <Link href="/dsa" className="inline-flex min-h-[44px] items-center gap-2 font-medium text-link hover:underline">
             <ArrowLeft className="h-5 w-5" aria-hidden="true" /> All topics
           </Link>
         </nav>
-        <h1 className="mt-4 break-words font-heading text-4xl font-bold text-goldenAmber lg:text-5xl">{article.title}</h1>
+        <h1 className="mt-4 break-words text-4xl font-medium text-heading lg:text-5xl">{article.title}</h1>
         {(code || video) && (
           <div className="mt-6 flex flex-wrap gap-3">
             {code && (
@@ -151,7 +149,7 @@ const ArticleView: React.FC<ArticleResult> = ({ article, prev, next }) => {
         </article>
         <nav aria-label="Articles" className="mt-16 flex flex-col justify-between gap-6 border-t border-line pt-8 sm:flex-row">
           {prev ? (
-            <Link href={`/dsa/article/${prev.slug}`} className="flex min-h-[44px] items-center gap-3 hover:text-goldenAmber">
+            <Link href={`/dsa/article/${prev.slug}`} className="flex min-h-[44px] items-center gap-3 hover:text-link">
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
               <span>
                 <span className="block text-sm text-muted">Previous</span>
@@ -162,7 +160,7 @@ const ArticleView: React.FC<ArticleResult> = ({ article, prev, next }) => {
             <span />
           )}
           {next && (
-            <Link href={`/dsa/article/${next.slug}`} className="flex min-h-[44px] items-center gap-3 sm:text-right hover:text-goldenAmber">
+            <Link href={`/dsa/article/${next.slug}`} className="flex min-h-[44px] items-center gap-3 sm:text-right hover:text-link">
               <span>
                 <span className="block text-sm text-muted">Next</span>
                 {next.title}
