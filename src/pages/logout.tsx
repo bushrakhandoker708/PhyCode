@@ -15,9 +15,17 @@ export default function LogoutPage() {
     );
   return (
     <AccountFrame title={user ? "Log out" : "Logged out"}>
-      <h1 className="text-5xl leading-none">{user ? "Log out of PhyCode?" : "You are logged out."}</h1>
-      <p className="mt-4 text-lg text-muted">
-        {user ? "Your solved and starred problems stay in your account." : "Your solved and starred problems are in your account for next time."}
+      <h1 className="text-6xl leading-[0.95] xl:text-7xl 2xl:text-8xl">
+        {user ? (
+          "Log out of PhyCode?"
+        ) : (
+          <>
+            Until <em>next time.</em>
+          </>
+        )}
+      </h1>
+      <p className="mt-5 text-lg leading-relaxed text-muted 2xl:text-xl">
+        {user ? "Your solved and starred problems stay in your account." : "You are logged out. Return whenever curiosity calls."}
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         {user ? (
@@ -27,8 +35,8 @@ export default function LogoutPage() {
           </>
         ) : (
           <>
-            <Link href="/login" className={primaryAction}>Log in again</Link>
-            <a href="/gravity.html" className={secondaryAction}>Open the Gravity Lab</a>
+            <Link href="/login" className={primaryAction}>Sign in again</Link>
+            <a href="/gravity.html" className={secondaryAction}>Explore Gravity Lab</a>
           </>
         )}
       </div>

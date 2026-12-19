@@ -31,7 +31,7 @@ The wall is a painting the owner supplied for PhyCode on 19 December 2026 (a can
 
 1. `wall.webp`: the painting, used where the words stand on its dark side (404 page on a wide screen).
 2. `wall-quiet.webp`: the same fibres and pigment with less light, for every page with much text. `.wall` in `globals.css` gives each kind of page its own part and shade.
-3. `sunflower.webp`, `sunflower-tall.webp`: the flower standing in front of the painting. The shadow falls on the painted wall and the canvas fibres run through the petals.
+3. `sunflower.webp`, `sunflower-tall.webp`, and `sunflower-still.webp` for the account pages: the flower standing in front of the painting. The shadow falls on the painted wall and the canvas fibres run through the petals.
 
 Nothing else is laid over it. Soft shadows sit only under the flower, Saturn and the fallen petals.
 
@@ -49,4 +49,4 @@ Seed n turns n × 137.507764…° and sits c√n from the centre. The code keeps
 Saturn, its flattening and its rings are to scale, seen from 24° above the rings. The satellite is drawn larger. Distance, speed and period come from point-mass gravity with GM = 37,931,206 km³/s² and a radius of 60,268 km. It is an illustration with real numbers; the Gravity Lab keeps its own engine and units.
 
 ## Make the artwork again
-`blender -b --factory-startup -P art/sunflower.py -- <flower|planet|saturn|probe|fallen> <wide|tall> <width> <samples> <out.png>`, then `python art/compose.py <wall.png> <flower-wide.png> <flower-tall.png> public/art`. The owner keeps the original of the wall.
+`blender -b --factory-startup -P art/sunflower.py -- <flower|planet|saturn|probe|fallen> <wide|tall|still> <width> <samples> <out.png>`, then `python art/compose.py <wall.png> <flower-wide.png> <flower-tall.png> <flower-still.png> public/art`. The owner keeps the original of the wall.

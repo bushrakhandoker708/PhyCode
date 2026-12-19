@@ -1,6 +1,6 @@
 """Draws PhyCode's artwork. Every shape is made here by code; no photograph is used.
 
-blender -b --factory-startup -P art/sunflower.py -- <flower|planet|saturn|probe|fallen> <wide|tall> <width> <samples> <out.png>
+blender -b --factory-startup -P art/sunflower.py -- <flower|planet|saturn|probe|fallen> <wide|tall|still> <width> <samples> <out.png>
 art/compose.py then paints the flower into the owner's wall.
 """
 import bpy, json, math, random, sys
@@ -115,7 +115,7 @@ def petal_mat(k, under=False):
         patch = node(t, "ShaderNodeTexNoise", Vector=uv, Scale=3.0 + k, Detail=3.0).outputs[0]
         col = mix(t, ramp(t, patch, (0.56, "#000000"), (0.74, "#6A6A6A")), col, lin("#A85E10"))
         if under:
-            col = mix(t, 0.8, col, lin("#B9701C"), "MULTIPLY")
+            col = mix(t, 0.8, col, lin("#D48C2C"), "MULTIPLY")
         bump = node(t, "ShaderNodeBump", Strength=0.9, Distance=0.022, Height=fine).outputs[0]
         p = node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.62, Normal=bump)
         tr = node(t, "ShaderNodeBsdfTranslucent", Color=mix(t, 1, col, lin("#FFD060"), "MULTIPLY"), Normal=bump)
@@ -125,7 +125,7 @@ def petal_mat(k, under=False):
 
 def plain(name, colour, rough=0.6, dark=None, scale=6, bump=0.25):
     def build(t):
-        c, _ = coords(t, (scale,) * 3, "Object")
+        c, _ = coords(t, scale if isinstance(scale, tuple) else (scale,) * 3, "Object")
         n = node(t, "ShaderNodeTexNoise", Vector=c, Scale=1.0, Detail=6.0).outputs[0]
         col = ramp(t, n, (0.3, dark or colour), (0.7, colour))
         b = node(t, "ShaderNodeBump", Strength=bump, Distance=0.03, Height=n).outputs[0]
@@ -246,7 +246,7 @@ L = Vector((0.66, 0.6, 0.62)).normalized()
 
 def light(strength, ambient=0.24):
     sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy, sun.angle, sun.color = strength, math.radians(7), (1, 0.86, 0.6)
+    sun.energy, sun.angle, sun.color = strength, math.radians(7), (1, 0.88, 0.62)
     o = bpy.data.objects.new("sun", sun)
     o.rotation_euler = L.to_track_quat("Z", "Y").to_euler()
     scene.collection.objects.link(o)
@@ -265,14 +265,19 @@ def flower(centre, size, fallen=()):
     """The whole flower, or a bare head with loose petals at `fallen`: x, y, direction in degrees, size."""
     # The head faces the viewer, turned a little down and to the right.
     turn = Matrix.Rotation(math.radians(17), 3, "X") @ Matrix.Rotation(math.radians(20), 3, "Y") @ Matrix.Rotation(math.radians(-8), 3, "Z")
-    world = lambda p: centre + (turn @ p) * size
+
+    def world(p):
+        q = centre + (turn @ p) * size
+        if q.z < 0.2 and not fallen:  # what would go through the wall bends along it
+            q.z = 0.2 * math.exp((q.z - 0.2) / 0.2)
+        return q
     down = turn.inverted() @ Vector((0, -1, 0))
     dome = lambda r: 0.17 * (1 - (r / HEAD) ** 2) - 0.1 * math.exp(-(r / 0.16) ** 2)
     mats = [(petal_mat(k, True), petal_mat(k)) for k in range(5)]  # a petal is built face down
 
     def petal(i, angle, length, width, lift, weight, depth, at_=None):
         seedv = Vector((i * 7.3, 0, 0))
-        steps, o = 46, Vector((math.cos(angle), math.sin(angle), 0))
+        steps, o = 96, Vector((math.cos(angle), math.sin(angle), 0))
         tang = (o + Vector((0, 0, lift))).normalized()
         p, frames = o * (HEAD * 0.9) + Vector((0, 0, depth)), []
         side = Vector((-o.y, o.x, 0))
@@ -299,16 +304,20 @@ def flower(centre, size, fallen=()):
             nm = sd.cross(tg)
             w = width * (0.3 + 0.7 * math.sin(math.pi * min(1, t * 0.86 + 0.1)) ** 0.8) * (1 - t ** (tip * 1.5)) ** 0.85
             w *= min(1, 0.22 + 3 * t) if at_ else 1  # a loose petal shows its narrow foot
+            w *= min(1, (1 - t) / 0.3 + 0.02) ** 0.8  # every petal ends in a point
             ragged = 1 + 0.2 * noise.noise(Vector((t * 5, s > 0, 0)) + seedv)
             x = s * w * ragged
             fold = cup * width * s * s * 1.6
             fold += 0.02 * math.sin(8 * s + phase) * (1 - 0.3 * t) + 0.009 * math.sin(19 * s + phase * 2) + 0.004 * math.sin(41 * s + phase)
             fold += 0.15 * wave * abs(s) ** 2.5 * noise.noise(Vector((t * 4.2, s * 1.5, 3)) + seedv)
             fold += 0.17 * t * noise.noise(Vector((t * 2.4, s * 0.8, 9)) + seedv)
+            dry = max(0, t - 0.35) + 0.35 * abs(s) ** 3  # the tips and edges have dried and crinkled
+            fold += 0.1 * dry * noise.noise(Vector((t * 8, s * 2.6, 17)) + seedv) + 0.03 * dry * noise.noise(Vector((t * 19, s * 5, 31)) + seedv)
+            x += 0.05 * dry * noise.noise(Vector((t * 9, s * 2, 43)) + seedv)
             return world(q + sd * x + nm * fold)
 
         under, top = random.choice(mats)
-        o = sheet(f"petal{i}", steps, 40, at, under)
+        o = sheet(f"petal{i}", steps, 48, at, under)
         o.data.materials.append(top)
         thick = o.modifiers.new("thick", "SOLIDIFY")
         thick.thickness, thick.material_offset = 0.006, 1
@@ -383,20 +392,36 @@ def flower(centre, size, fallen=()):
             b.co = q
             b.handle_left_type = b.handle_right_type = "AUTO"
             b.radius = r0 + (r1 - r0) * k / (len(points) - 1)
-        cu.materials.append(plain(name, "#5B5A2E", 0.65, "#33351A", 9, 0.4))
+        cu.materials.append(plain(name, "#575A28", 0.8, "#2C3014", (34, 34, 5), 0.7))
         o = bpy.data.objects.new(name, cu)
         scene.collection.objects.link(o)
 
     at = lambda x, y, z: centre + Vector((x, y, z)) * size
-    stem([at(-1.02, -2.6, -0.3), at(-0.86, -1.5, -0.42), at(-0.72, -0.5, -0.5), at(-0.5, 0.06, -0.56), back], 0.085 * size, 0.1 * size, "stem")
+    stem([at(-1.5, -3.1, 0.0), at(-1.18, -2.1, -0.18), at(-0.94, -1.2, -0.34), at(-0.76, -0.42, -0.44), at(-0.5, 0.08, -0.52), back], 0.1 * size, 0.085 * size, "stem")
+
+    def veins(t, s):
+        """1 on the midrib and the side veins, 0 between them; and how full the leaf swells between two veins."""
+        u = (t - 0.36 * abs(s) + 0.06 * abs(s) ** 2) / 0.1
+        d = abs(u - round(u))
+        side = math.exp(-(d / 0.055) ** 2) * max(0, 1 - 0.75 * abs(s)) * (u > 0.4)
+        return max(math.exp(-(s / 0.035) ** 2), 0.75 * side), math.sin(math.pi * min(1, d * 2)) ** 0.7 * min(1, abs(s) * 6)
 
     def leaf_mat(t):
         c, uv_ = coords(t, (1, 1, 1))
-        x = node(t, "ShaderNodeSeparateXYZ", i0=uv_)
-        nz = node(t, "ShaderNodeTexNoise", Vector=uv_, Scale=7.0, Detail=6.0).outputs[0]
-        col = ramp(t, nz, (0.3, "#232C12"), (0.55, "#454D25"), (0.8, "#6A7038"))
-        b = node(t, "ShaderNodeBump", Strength=0.4, Distance=0.02, Height=nz).outputs[0]
-        return node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.42, Normal=b).outputs[0]
+        nz = node(t, "ShaderNodeTexNoise", Vector=uv_, Scale=5.0, Detail=8.0, Roughness=0.65).outputs[0]
+        net = t.nodes.new("ShaderNodeTexVoronoi")
+        net.feature, net.inputs["Scale"].default_value = "DISTANCE_TO_EDGE", 60
+        t.links.new(uv_, net.inputs["Vector"])
+        mesh_ = ramp(t, net.outputs[0], (0, "#FFFFFF"), (0.09, "#000000"))
+        col = ramp(t, nz, (0.3, "#1F2A10"), (0.5, "#37441C"), (0.66, "#566028"), (0.8, "#7A7434"))
+        col = mix(t, mix(t, 1, mesh_, (0.07, 0.07, 0.07, 1), "MULTIPLY"), col, lin("#8A9150"))
+        rib = t.nodes.new("ShaderNodeVertexColor")
+        rib.layer_name = "vein"
+        col = mix(t, rib.outputs[0], col, lin("#A3A765"))
+        b = node(t, "ShaderNodeBump", Strength=0.35, Distance=0.012, Height=mesh_).outputs[0]
+        p = node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.5, Normal=b)
+        tr = node(t, "ShaderNodeBsdfTranslucent", Color=mix(t, 1, col, lin("#C8D060"), "MULTIPLY"))
+        return node(t, "ShaderNodeMixShader", i0=0.18, i1=p.outputs[0], i2=tr.outputs[0]).outputs[0]
 
     lm = material("leaf", leaf_mat)
 
@@ -408,25 +433,34 @@ def flower(centre, size, fallen=()):
             nm = -nm
 
         def at_(t, s):
-            w = width * (math.sin(math.pi * t ** 0.62) ** 0.75) * (1 - 0.25 * t) + 0.004
-            w *= 1 + 0.05 * abs(math.sin(t * 34))
-            back_ = -0.2 * length * (abs(s) ** 1.6) * max(0, 0.34 - t)  # heart-shaped shoulders
+            w = width * (math.sin(math.pi * t ** 0.6) ** 0.8) * (1 - 0.3 * t) + 0.004
+            w *= 1 + 0.07 * abs(math.sin(t * 29 + (s > 0))) ** 1.5 + 0.16 * noise.noise(Vector((t * 3, s > 0, length * 9)))
+            shoulder = -0.2 * length * (abs(s) ** 1.6) * max(0, 0.34 - t)  # heart-shaped
             v_ = abs(s)
-            vein = 0.016 * abs(math.sin((t * 1.0 - v_ * 0.3) * 24)) ** 0.5 * min(1, v_ * 5)
-            z = -bend * t * t * length + 0.13 * width * v_ - 0.2 * width * v_ ** 3 + vein * 1.2
-            z += 0.07 * noise.noise(Vector((t * 3, s * 1.6, length)))
-            return root + (way * (length * t + back_) + across * s * w + nm * z) * size
-        sheet(name, 90, 50, at_, lm)
+            rib, swell = veins(t, s)
+            z = -bend * t * t * length + 0.3 * width * v_ - 0.34 * width * v_ ** 3 + 0.015 * swell * (1 - 0.5 * v_) - 0.012 * rib
+            z += 0.16 * noise.noise(Vector((t * 2.4, s * 1.4, length))) + 0.09 * v_ ** 2 * noise.noise(Vector((t * 7, s > 0, length)))
+            q = root + (way * (length * t + shoulder) + across * (s * w + 0.16 * length * t * t) + nm * z) * size
+            if q.z < 0.06:
+                q.z = 0.06 * math.exp((q.z - 0.06) / 0.06)
+            return q
+        nt, ns = 240, 120
+        o = sheet(name, nt, ns, at_, lm)
+        layer = o.data.color_attributes.new("vein", "FLOAT_COLOR", "POINT")
+        for i in range(nt + 1):
+            for j in range(ns + 1):
+                k = 0.4 * veins(i / nt, 2 * j / ns - 1)[0]
+                layer.data[i * (ns + 1) + j].color = (k, k, k, 1)
 
-    leaf(at(-0.86, -0.98, -0.22), (0.5, -1, 0.12), (1, 0.42, 0.16), 1.2, 0.44, 0.1, "leaf1")
-    leaf(at(-0.74, -0.42, -0.36), (-0.75, -0.55, 0.1), (0.5, -0.8, 0.5), 0.72, 0.24, 0.25, "leaf2")
-    stem([at(-0.9, -1.3, -0.4), at(-0.9, -1.1, -0.3), at(-0.84, -0.96, -0.22)], 0.03 * size, 0.022 * size, "stalk1")
-    stem([at(-0.7, -0.5, -0.5), at(-0.73, -0.44, -0.42), at(-0.76, -0.43, -0.36)], 0.026 * size, 0.02 * size, "stalk2")
+    leaf(at(-1.02, -1.42, -0.1), (0.42, -1, 0.1), (1, 0.4, 0.22), 1.3, 0.56, 0.12, "leaf1")
+    leaf(at(-0.86, -0.62, -0.28), (-0.9, -0.3, 0.2), (0.3, -0.9, 0.4), 0.85, 0.3, 0.25, "leaf2")
+    stem([at(-1.02, -1.62, -0.26), at(-1.04, -1.5, -0.14), at(-1.02, -1.4, -0.1)], 0.034 * size, 0.024 * size, "stalk1")
+    stem([at(-0.8, -0.66, -0.4), at(-0.83, -0.63, -0.32), at(-0.88, -0.62, -0.28)], 0.028 * size, 0.02 * size, "stalk2")
     return world, dome
 
 
 # ---------- scene ----------
-VIEW = {"wide": (6.4, 3.6), "tall": (3.3, 3.96)}[SHAPE]
+VIEW = {"wide": (6.4, 3.6), "still": (6.4, 3.6), "tall": (3.3, 3.96)}[SHAPE]
 cam = bpy.data.cameras.new("c")
 cam.type, cam.ortho_scale = "ORTHO", max(VIEW)
 co = bpy.data.objects.new("c", cam)
@@ -435,8 +469,9 @@ scene.collection.objects.link(co)
 scene.camera = co
 
 if KIND == "flower":
-    centre, size = (Vector((1.42, 0.2, 1.0)), 1.12) if SHAPE == "wide" else (Vector((0.14, 0.12, 1.0)), 1.02)
-    light(6.8)
+    # "still" is the larger still life of the account pages.
+    centre, size = {"wide": (Vector((1.42, 0.2, 1.0)), 1.12), "still": (Vector((1.5, 0.6, 1.1)), 1.32), "tall": (Vector((0.14, 0.12, 1.0)), 1.02)}[SHAPE]
+    light(7.6)
     # The wall is the owner's painting, so here it only catches the shadow. art/compose.py puts the two together.
     wall = sheet("wall", 2, 2, lambda t, s: Vector((s * 9, (t - 0.5) * 18, 0)), plain("wall", "#8A8455", 0.95))
     wall.is_shadow_catcher = True
