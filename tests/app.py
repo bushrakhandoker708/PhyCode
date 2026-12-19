@@ -668,7 +668,7 @@ def _(a):
 def _(a):
     heading = a.page.get_by_role('heading', level=1)
     a.go('/auth')
-    a.page.get_by_role('link', name='learn to code', exact=True).click()
+    a.page.locator('a[href="/dsa"]:visible').first.click()  # its words changed when the library came
     a.page.wait_for_url('**/dsa')
     a.page.get_by_role('link', name='Graphs').click()
     expect(heading).to_have_text('Graphs')
@@ -1381,7 +1381,7 @@ def _(a):
     assert data['answers'][-1]['first'] and 'helped' not in data['answers'][-1]
     assert data['taught'][0]['lesson'] == 'inverse-square' and 'relationship' in data['taught'][0]['clear']
     tell(a, 'I have 15 minutes. What should I study?')
-    expect(last(a)).to_contain_text('1 card that is')
+    expect(last(a)).to_contain_text('First the card that is due')
 
 
 @test('T67', 'Phi shows what it looks at, forgets what is taken away, and explains marked text')

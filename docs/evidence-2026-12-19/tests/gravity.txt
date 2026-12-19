@@ -1,0 +1,5 @@
+30 synthetic pattern checks passed, plus reference orbits and counterexample tests
+30 paired sweep regressions, two fitted laws and three escape cases passed
+Hidden interval misses in 100 seeded sweeps: 100 without literals; 0 with literal probes. 100 equality faults caught.
+Verlet step-halving convergence against the analytical orbit passed at five radii.
+Four elliptical orbits match Kepler's equation, with second-order convergence.
