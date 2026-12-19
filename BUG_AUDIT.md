@@ -73,7 +73,23 @@ In WebKit, T41 leaves out two kinds of message: a database poll that ends as the
 - **Blocked:** live Firebase login, email and database reads. This computer has no Firebase settings.
 - **Blocked:** real Judge0 runs. There is no key here, and a run uses paid quota.
 - The live Firestore rules are not in this repository, so they are not reviewed. `tests/emulator/firestore.rules` is for tests only.
-- `/api/judge0/submit` accepts guests and has no rate limit, so a stranger could use up the quota.
-- `npm audit` listed 39 known problems in packages (5 critical) on 19 December. Nothing was upgraded.
-- The salary and percentage figures in the "Why DSA" lesson have no source.
+- `/api/judge0/submit` accepts guests. It allows 20 runs a minute per address, counted in memory, which stops accidents but not a determined stranger.
+- `npm audit` still lists 8 problems (1 high, 7 moderate), all in build and lint tools. See the section below.
+- The figures in three introduction lessons have no source. Each lesson now says so at the top. The text itself was not rewritten.
 - Screen readers, real phones and real Safari were not used.
+
+## Maintenance after the recovery pass, 19 December 2026
+
+| Item | Before | After |
+|---|---|---|
+| `npm audit`, all packages | 39 (5 critical, 16 high) | 8 (0 critical, 1 high) |
+| `npm audit --omit=dev`, what the site ships | 20 (3 critical, 7 high) | 0 |
+| `npm install` on a fresh copy | Failed: `framer` needs an older `framer-motion` | Works |
+| Student function over 1,800 characters | Error message about imports | Says it is too long |
+
+- Next.js went from 14.2.15 to 15.5.31, still on React 18. Version 14 has no fixes left, and one open problem was remote code execution on Windows servers.
+- `framer`, `motion` and `react-router-dom` were removed. Nothing imported them.
+- `undici`, `@grpc/grpc-js` and the `postcss` inside Next are pinned to fixed versions under `overrides`. `--force` was not used.
+- The last high item is `tar`, a development package. Its fix is a new major version.
+- New tests: `tests/safety.py` runs 21 kinds of bad Python through the lab. `tests/gravity.cjs` also checks four elliptical orbits against Kepler's equation.
+- The lab still misses narrow faults whose boundary is written as a fraction or product: 0 of 200 each, against 200 of 200 for decimals. This is recorded, not fixed. The fix is event work.

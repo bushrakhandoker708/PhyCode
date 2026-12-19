@@ -56,7 +56,7 @@ Leaderboards, accounts, framework migration, multi-agent, fake confidence %, gen
 | Risk | Mitigation |
 |---|---|
 | "Mainly built during hackathon" vs large prior lab | New activity + verifier + diagnosis + evaluation are new modules with own entry point; disclose baseline hash; ask organisers early (owner action) |
-| 39 known npm vulnerabilities in the Next.js app | Lab has no npm runtime dependencies. Upgrade `next` separately, with a full page check |
+| npm vulnerabilities in the Next.js app | Done 19 Dec: 39 to 8, none in shipped packages. See BUG_AUDIT.md |
 | Eligibility: overview says **current students** | Owner to confirm status |
 | No real device LLM | Ship offline tutor as default; label generated path "untested on device" unless verified |
 | Overfitting verifier to supplied 60 cases | Held-out families frozen on day 1 before tuning |
