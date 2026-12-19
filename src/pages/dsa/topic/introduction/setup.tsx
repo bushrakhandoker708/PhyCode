@@ -2,8 +2,11 @@ import Link from "next/link";
 import React from 'react';
 import { motion, Variants } from 'framer-motion';
 import { Lightbulb, Download, Settings, FileText, Globe, GitBranch, Bug } from 'lucide-react';
-import Navbar from '@/components/Navbar/Navbar';
+import { primaryAction } from '@/components/Feedback/StatusPanel';
+import LessonPage from '@/components/LessonPage';
 import PremiumParticleSystem from '@/components/particles/particles';
+
+const LESSON_TITLE = "Setting Up Your DSA Learning Environment: A Friendly Guide";
 
 const DSAEnvironmentSetup: React.FC = () => {
   const containerVariants: Variants = {
@@ -31,7 +34,7 @@ const DSAEnvironmentSetup: React.FC = () => {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, delay: 0.2 }}
-      className="bg-slateBlack p-6 rounded-lg mb-6 shadow-lg hover:shadow-xl transition-all"
+      className="bg-elevated p-6 rounded-lg mb-6 shadow-lg hover:shadow-xl transition-all"
     >
       <h4 className="text-lg font-semibold text-goldenAmber mb-4 text-center">{title}</h4>
       <div className="space-y-3">
@@ -101,7 +104,7 @@ const DSAEnvironmentSetup: React.FC = () => {
           <p className="text-softSilver font-sans mb-4">
             Alright, language picked? Time to install! It's easier than you think. For Python, head to python.org and grab the latest (3.12+ in 2025). Java? Download JDK from Oracle or OpenJDK. C++ needs a compiler like GCC via MinGW on Windows or built-in on Linux/Mac.
           </p>
-          <pre className="bg-deepPlum p-4 rounded-md overflow-x-auto mb-4">
+          <pre className="bg-elevated p-4 rounded-md overflow-x-auto mb-4">
             <code className="text-softSilver font-mono text-sm">
               {`# Verify Python installation
 python --version
@@ -168,8 +171,8 @@ source dsa_env/bin/activate`}
           <CustomBarChart
             data={[
               { platform: 'LeetCode', popularity: 50, color: '#FDC57B' },
-              { platform: 'HackerRank', popularity: 20, color: '#007880' },
-              { platform: 'GeeksforGeeks', popularity: 15, color: '#2ECC71' },
+              { platform: 'HackerRank', popularity: 20, color: '#5CC8CF' },
+              { platform: 'GeeksforGeeks', popularity: 15, color: '#5BDB92' },
               { platform: 'Codeforces', popularity: 15, color: '#F4A261' },
             ]}
             title="Popular DSA Platforms in 2025"
@@ -187,7 +190,7 @@ source dsa_env/bin/activate`}
           <p className="text-softSilver font-sans mb-4">
             Don’t lose your code! Git is essential for tracking changes. Install from git-scm.com, create a GitHub account, and start committing your DSA solutions.
           </p>
-          <pre className="bg-deepPlum p-4 rounded-md overflow-x-auto mb-4">
+          <pre className="bg-elevated p-4 rounded-md overflow-x-auto mb-4">
             <code className="text-softSilver font-mono text-sm">
               {`# Basic Git commands
 git init
@@ -209,7 +212,7 @@ git push -u origin main`}
             Bugs happen— but with good tools, they're easy to squash. Use your IDE’s debugger: Set breakpoints, step through code, inspect variables.
           </p>
           <p className="text-softSilver font-sans mb-4">Here’s a simple Python test example:</p>
-          <pre className="bg-deepPlum p-4 rounded-md overflow-x-auto mb-4">
+          <pre className="bg-elevated p-4 rounded-md overflow-x-auto mb-4">
             <code className="text-softSilver font-mono text-sm">
               {`# Install pytest: pip install pytest
 def add(a, b):
@@ -226,20 +229,15 @@ def test_add():
   ];
 
   return (
-    <div className="w-full p-8 bg-charcoalBlack text-softSilver shadow-xl rounded-lg font-sans">
-      <header className="fixed top-0 left-0 right-0 z-50 bg-slateBlack border-b border-deepPlum shadow-lg">
-        <Navbar />
-      </header>
-
+    <LessonPage title={LESSON_TITLE}>
       {/* Introduction Section */}
       <motion.section
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="mt-24 mb-12 text-center w-full sm:w-2/3 mx-auto"
+        className="mb-10"
       >
-        <h1 className="text-4xl font-heading font-bold text-goldenAmber mb-4">Setting Up Your DSA Learning Environment: A Friendly Guide</h1>
-        <p className="text-xl text-softSilver mb-4">
+        <p className="text-lg mb-4">
           Ready to dive into Data Structures and Algorithms? Here’s your 2025 guide!
         </p>
       </motion.section>
@@ -249,14 +247,13 @@ def test_add():
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="space-y-6 max-w-7xl mx-auto"
+        className="space-y-6"
       >
         {sections.map((section, index) => (
           <motion.div
             key={index}
             variants={itemVariants}
-            whileHover={{ scale: 1.02, transition: { duration: 0.3 } }}
-            className="bg-slateBlack p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
+            className="rounded-2xl border border-line bg-surface p-5 sm:p-6"
           >
             <div className="flex items-center mb-4">
               <motion.div
@@ -265,7 +262,7 @@ def test_add():
               >
                 {section.icon}
               </motion.div>
-              <h2 className="text-2xl font-heading font-semibold text-goldenAmber">{section.title}</h2>
+              <h2 className="text-2xl font-semibold text-goldenAmber">{section.title}</h2>
             </div>
             <div>
               {section.content}
@@ -279,11 +276,11 @@ def test_add():
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
-        className="mt-12 bg-slateBlack rounded-lg p-6 max-w-7xl mx-auto"
+        className="mt-12 rounded-2xl border border-line bg-surface p-5 sm:p-6"
       >
         <h3 className="text-2xl font-bold text-goldenAmber mb-6 text-center">Quick Reference: Setup Commands & Tips</h3>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-deepPlum p-4 rounded-lg text-center">
+          <div className="bg-elevated p-4 rounded-lg text-center">
             <h4 className="text-goldenAmber font-semibold mb-2">Python Install</h4>
             <div className="space-y-1 text-sm text-softSilver">
               <div>Download from python.org</div>
@@ -292,7 +289,7 @@ def test_add():
               <div>virtualenv dsa</div>
             </div>
           </div>
-          <div className="bg-deepPlum p-4 rounded-lg text-center">
+          <div className="bg-elevated p-4 rounded-lg text-center">
             <h4 className="text-accent font-semibold mb-2">VS Code Shortcuts</h4>
             <div className="space-y-1 text-sm text-softSilver">
               <div>Ctrl+Shift+P: Command Palette</div>
@@ -301,7 +298,7 @@ def test_add():
               <div>Ctrl+K Ctrl+S: Keyboard Shortcuts</div>
             </div>
           </div>
-          <div className="bg-deepPlum p-4 rounded-lg text-center">
+          <div className="bg-elevated p-4 rounded-lg text-center">
             <h4 className="text-goldenAmber font-semibold mb-2">Git Basics</h4>
             <div className="space-y-1 text-sm text-softSilver">
               <div>git init</div>
@@ -310,7 +307,7 @@ def test_add():
               <div>git push</div>
             </div>
           </div>
-          <div className="bg-deepPlum p-4 rounded-lg text-center">
+          <div className="bg-elevated p-4 rounded-lg text-center">
             <h4 className="text-accent font-semibold mb-2">Platforms</h4>
             <div className="space-y-1 text-sm text-softSilver">
               <div>LeetCode.com</div>
@@ -328,17 +325,17 @@ def test_add():
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="mb-24 mt-12 text-center w-full sm:w-2/3 mx-auto"
+        className="mt-12"
       >
-        <h1 className="text-4xl font-heading font-bold text-goldenAmber mb-4">💡 Final Words: You're All Set!</h1>
-        <p className="text-xl text-softSilver mb-4">
+        <h2 className="mb-4 text-3xl font-bold text-goldenAmber">💡 Final Words: You're All Set!</h2>
+        <p className="text-lg mb-4">
           Now you’re ready to learn and conquer DSA! Stay consistent and keep coding.
         </p>
-        <Link href="/dsa" className="text-goldenAmber hover:text-accent transition-colors duration-300">
+        <Link href="/dsa" className={primaryAction}>
           Dive into DSA Topics Now
         </Link>
       </motion.section>
-    </div>
+    </LessonPage>
   );
 };
 

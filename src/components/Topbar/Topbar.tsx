@@ -46,10 +46,10 @@ const Topbar: React.FC<TopbarProps> = ({ problemPage, order = 0 }) => {
   };
 
   return (
-    <nav aria-label="Main" className="relative flex min-h-[56px] w-full shrink-0 items-center border-b border-line bg-surface px-3 font-sans text-softSilver sm:px-5">
+    <nav aria-label="Main" className="relative flex min-h-16 w-full shrink-0 items-center border-b border-line bg-surface px-4 font-sans text-softSilver shadow-lg sm:px-6 lg:px-8">
       {/* Equal side columns keep the arrows still when the account area fills in. */}
-      <div className={`w-full items-center gap-2 ${problemPage ? "grid grid-cols-[1fr_auto_1fr]" : "mx-auto flex max-w-[1200px] justify-between"}`}>
-        <Link href="/" className="inline-flex min-h-[44px] items-center justify-self-start font-heading text-lg text-goldenAmber">
+      <div className={`w-full items-center gap-2 ${problemPage ? "grid grid-cols-[1fr_auto_1fr]" : "flex justify-between"}`}>
+        <Link href="/" className="inline-flex min-h-[44px] items-center justify-self-start text-xl font-bold text-goldenAmber">
           PhyCode
         </Link>
 
@@ -73,7 +73,7 @@ const Topbar: React.FC<TopbarProps> = ({ problemPage, order = 0 }) => {
             <button
               type="button"
               onClick={() => setAuthModal({ isOpen: true, type: "login" })}
-              className="min-h-[36px] rounded-lg bg-goldenAmber px-4 py-1.5 font-semibold text-charcoalBlack hover:bg-softOrange"
+              className="min-h-[44px] rounded-lg bg-goldenAmber px-5 font-semibold text-charcoalBlack transition-colors hover:bg-softOrange"
             >
               Sign In
             </button>

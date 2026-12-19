@@ -2,7 +2,10 @@ import Link from "next/link";
 import React from 'react';
 import { motion, Variants } from 'framer-motion';
 import { Book, Lightbulb, Rocket, Code, Globe, BarChart, Pencil, Eye, Bug, Brain, Search, FileText } from 'lucide-react';
-import Navbar from '@/components/Navbar/Navbar';
+import { primaryAction } from '@/components/Feedback/StatusPanel';
+import LessonPage from '@/components/LessonPage';
+
+const LESSON_TITLE = "How to Solve DSA Problems: Thinking Like a Problem Solver";
 
 const ProblemSolving: React.FC = () => {
   const sections = [
@@ -73,7 +76,7 @@ const ProblemSolving: React.FC = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="mb-4"
           >
-            <pre className="bg-deepPlum p-4 rounded-md overflow-x-auto">
+            <pre className="bg-elevated p-4 rounded-md overflow-x-auto">
               <code className="text-softSilver font-mono text-sm">
                 {`// Brute Force Max Subarray Sum (O(n²))
 function maxSubArraySum(arr) {
@@ -124,7 +127,7 @@ function maxSubArraySum(arr) {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="mb-4"
           >
-            <pre className="bg-deepPlum p-4 rounded-md overflow-x-auto">
+            <pre className="bg-elevated p-4 rounded-md overflow-x-auto">
               <code className="text-softSilver font-mono text-sm">
                 {`// Kadane’s Algorithm (O(n))
 function maxSubArraySum(arr) {
@@ -190,7 +193,7 @@ function maxSubArraySum(arr) {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="mb-4"
           >
-            <pre className="bg-deepPlum p-4 rounded-md overflow-x-auto">
+            <pre className="bg-elevated p-4 rounded-md overflow-x-auto">
               <code className="text-softSilver font-mono text-sm">
                 {`// Binary Search Dry Run Example
 Array: [1, 3, 5, 7]
@@ -305,27 +308,21 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
   };
 
   return (
-    <div className="w-full p-4 sm:p-8 bg-charcoalBlack text-softSilver shadow-xl rounded-lg font-sans">
-      <header className="fixed top-0 left-0 right-0 z-50 bg-slateBlack border-b border-deepPlum shadow-lg">
-        <Navbar />
-      </header>
-      
-      
+    <LessonPage title={LESSON_TITLE}>
       {/* Introduction Section */}
       <motion.section
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="mt-24 mb-12 text-center w-full sm:w-2/3 mx-auto"
+        className="mb-10"
       >
-        <h1 className="text-4xl font-heading font-bold text-goldenAmber mb-4">How to Solve DSA Problems: Thinking Like a Problem Solver</h1>
-        <p className="text-xl text-softSilver mb-4">
+        <p className="text-lg mb-4">
           Hey there, fellow coders! Imagine this: You open a DSA problem on LeetCode or in an interview prep book, and your mind goes blank. “Where do I even start? This looks impossible!” Sound familiar? 
         </p>
-        <p className="text-xl text-softSilver mb-4">
+        <p className="text-lg mb-4">
           Well, let me reassure you—I've been right there with you. But here's the secret: Every top engineer, contest winner, or FAANG employee felt the same at first. The key isn't some innate genius; it's a structured approach and a mindset shift.
         </p>
-        <p className="text-xl text-softSilver mb-4">
+        <p className="text-lg mb-4">
           In this guide, think of me as your vlog host, walking you through my personal step-by-step process for tackling DSA problems. We'll make it fun, relatable, and packed with examples. By the end, you'll feel empowered to face any challenge. Let's dive in!
         </p>
       </motion.section>
@@ -334,14 +331,13 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="space-y-6 max-w-7xl mx-auto"
+        className="space-y-6"
       >
         {sections.map((section, index) => (
           <motion.div
             key={index}
             variants={itemVariants}
-            whileHover={{ scale: 1.02, transition: { duration: 0.3 } }}
-            className="bg-slateBlack p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300"
+            className="rounded-2xl border border-line bg-surface p-5 sm:p-6"
           >
             <div className="flex items-center mb-4">
               <motion.div
@@ -350,7 +346,7 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
               >
                 {section.icon}
               </motion.div>
-              <h2 className="text-2xl font-heading font-semibold text-goldenAmber">{section.title}</h2>
+              <h2 className="text-2xl font-semibold text-goldenAmber">{section.title}</h2>
             </div>
             <div>
               {section.content}
@@ -363,21 +359,21 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="mb-24 mt-12 text-center w-full sm:w-2/3 mx-auto"
+        className="mt-12"
       >
-        <h1 className="text-4xl font-heading font-bold text-goldenAmber mb-4">💡 Final Words</h1>
-        <p className="text-xl text-softSilver mb-4">
+        <h2 className="mb-4 text-3xl font-bold text-goldenAmber">💡 Final Words</h2>
+        <p className="text-lg mb-4">
           Whew, we covered a lot today! DSA isn't just about memorizing algorithms—it's about honing a superpower: Turning complex chaos into elegant solutions. These skills don't just land you jobs; they make you a better thinker in everyday life, from planning trips to optimizing your schedule.
         </p>
-        <p className="text-xl text-softSilver mb-4">
+        <p className="text-lg mb-4">
           Next time a problem stumps you, don't ask: “Can I solve this?” Instead, flip it to: “How can I break this down and tackle it step by step?” That's the shift that changes everything.
         </p>
-        <p className="text-xl text-softSilver mb-4">
+        <p className="text-lg mb-4">
           Thanks for hanging out with me in this vlog-style guide. If you found it helpful, drop a like or comment below. Keep practicing, stay curious, and remember—you're building something amazing. You've got this! 🚀
         </p>
-        <Link href="/" className="text-goldenAmber hover:text-accent transition-colors duration-300">Start Practicing DSA Problems</Link>
+        <Link href="/" className={primaryAction}>Start Practicing DSA Problems</Link>
       </motion.section>
-    </div>
+    </LessonPage>
   );
 };
 

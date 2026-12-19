@@ -1,3 +1,11 @@
+/* One typeface for the site and the lab. The lab bundles the same file. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("../../lab/vendor/dm-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,6 +13,12 @@
 
 /* Every interactive element shows the same focus ring. */
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-charcoalBlack font-sans text-softSilver;
+  }
   :focus-visible {
     outline: 3px solid #fdc57b;
     outline-offset: 2px;
@@ -20,6 +34,10 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.Toastify {
+  --toastify-font-family: inherit;
 }
 
 /* Bar between the problem and the editor. */

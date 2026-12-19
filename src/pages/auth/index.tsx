@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { primaryAction, secondaryAction } from '@/components/Feedback/StatusPanel';
 import Navbar from '@/components/Navbar/Navbar';
 import { BeakerIcon, CodeBracketIcon } from '@heroicons/react/24/solid';
 import { useRouter } from 'next/router';
@@ -117,7 +118,7 @@ const AuthPage = () => {
   `;
 
   return (
-    <div className="relative min-h-screen w-full bg-slateBlack text-softSilver overflow-hidden font-sans antialiased">
+    <div className="relative min-h-screen w-full bg-charcoalBlack text-softSilver overflow-hidden font-sans antialiased">
       <style dangerouslySetInnerHTML={{ __html: inlineCss }} />
 
       <Particles />
@@ -192,7 +193,7 @@ const AuthPage = () => {
                   ref={magneticRef}
                   onClick={handleCTAClick}
                   whileTap={{ scale: 0.985 }}
-                  className="relative overflow-hidden rounded-full py-3 px-8 font-semibold text-slateBlack bg-gradient-to-r from-accent to-goldenAmber shadow-[0_18px_60px_rgba(252,197,123,0.18)]"
+                  className={`${primaryAction} relative overflow-hidden`}
                   aria-haspopup="dialog"
                 >
                   <span className="ripple-cta" aria-hidden />
@@ -203,19 +204,19 @@ const AuthPage = () => {
                   href="/dsa"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="inline-flex items-center gap-3 border-2 border-accent bg-charcoalBlack text-accent font-semibold py-3 px-6 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tealBlue"
+                  className={`${secondaryAction} gap-2`}
                 >
-                  <CodeBracketIcon className="w-5 h-5 text-accent" />
+                  <CodeBracketIcon className="w-5 h-5" />
                   Learn to Code
                 </motion.a>
 
                 <motion.a
                   href="/gravity.html"
                   whileHover={{ y: -3 }}
-                  className="inline-flex items-center gap-2 bg-charcoalBlack text-softSilver font-medium py-3 px-5 rounded-full border border-line"
+                  className={`${secondaryAction} gap-2`}
                 >
                   <BeakerIcon className="w-5 h-5" />
-                  Explore Labs
+                  Gravity Lab
                 </motion.a>
               </div>
 

@@ -8,7 +8,7 @@ import Logout from "@/components/Buttons/Logout";
 
 const LINK = "inline-flex min-h-[44px] items-center text-lg font-medium text-softSilver transition-colors hover:text-goldenAmber";
 const SIGN_UP =
-  "inline-flex min-h-[44px] items-center rounded-full bg-goldenAmber px-6 font-bold text-charcoalBlack transition-colors hover:bg-softOrange";
+  "inline-flex min-h-[44px] items-center rounded-lg bg-goldenAmber px-5 font-semibold text-charcoalBlack transition-colors hover:bg-softOrange";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
