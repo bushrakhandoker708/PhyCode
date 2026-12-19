@@ -43,20 +43,20 @@ function vectors(j, scale) {
   }
   arrow(
     Math.atan2(-vy, vx),
-    "#cbb363",
+    "#ff8f6b",
     22 + 20 * Math.tanh(Math.hypot(vx, vy)),
   );
   if (a)
     arrow(
       Math.atan2(a * y, -a * x),
-      "#c5ab52",
+      "#fff6d5",
       18 + 26 * Math.tanh(Math.abs(a) * r * r),
     );
   if (data.first >= 0 && j >= data.first) {
     const [u, v] = data.run.path[data.first];
     ctx.beginPath();
     ctx.setLineDash([]);
-    ctx.strokeStyle = "#cbb262";
+    ctx.strokeStyle = "#ff8f6b";
     ctx.arc(u * scale, -v * scale, 7, 0, 7);
     ctx.stroke();
   }
