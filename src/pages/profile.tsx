@@ -111,7 +111,7 @@ export default function Profile() {
           <div className="min-w-[min(100%,16rem)] flex-1 [container-type:inline-size]">
             <h1 className="text-5xl leading-none sm:text-7xl">{current ? <FittedName name={current} /> : "Your profile"}</h1>
             {joined && (
-              <p className="mt-3 font-heading text-xl italic text-muted">
+              <p className="mt-3 text-muted">
                 Learning here since {joined.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
               </p>
             )}

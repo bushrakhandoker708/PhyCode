@@ -57,7 +57,7 @@ const ProfileMenu: React.FC<{ user: User }> = ({ user }) => {
       {open && (
         <div id="account-menu" className="absolute right-0 top-full z-50 mt-3 w-72 max-w-[calc(100vw-2rem)] border border-line bg-surface pb-2 shadow-[0_18px_40px_rgb(14_10_2/0.55)]">
           <div className="border-b border-line px-5 py-4">
-            {user.displayName && <p className="font-heading text-2xl font-semibold leading-tight [overflow-wrap:anywhere]">{user.displayName}</p>}
+            {user.displayName && <p className="font-heading text-2xl leading-tight [overflow-wrap:anywhere]">{user.displayName}</p>}
             <p className="mt-1 text-sm text-muted [overflow-wrap:anywhere]">{user.email}</p>
           </div>
           {PLACES.map(({ href, name: place }) => (

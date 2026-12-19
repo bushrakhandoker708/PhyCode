@@ -28,7 +28,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ["DM Sans", "system-ui", "sans-serif"],
-        heading: ["Cormorant Garamond", "Georgia", "serif"],
+        heading: ["Italiana", "Georgia", "serif"],
         mono: ["IBM Plex Mono", "Consolas", "ui-monospace", "monospace"],
       },
     },

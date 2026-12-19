@@ -57,7 +57,7 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
             ) : next ? (
               <>
                 <p className="text-muted">{draft ? "Your code is waiting in" : solved.length ? "Next in your journal" : "A good first problem"}</p>
-                <p className="font-heading text-4xl font-semibold leading-tight">{next.title}</p>
+                <p className="font-heading text-4xl leading-tight">{next.title}</p>
                 <p className="mt-1 text-muted">
                   {next.difficulty}, {next.category}
                 </p>
@@ -65,7 +65,7 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
             ) : ready && mission ? (
               <>
                 <p className="text-muted">Every open problem is solved. Next, in the Gravity Lab</p>
-                <p className="font-heading text-4xl font-semibold leading-tight">{mission.name}</p>
+                <p className="font-heading text-4xl leading-tight">{mission.name}</p>
                 <p className="mt-1 text-muted">{mission.task}</p>
               </>
             ) : (
@@ -112,7 +112,7 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
             <div className="mt-6 flex items-center gap-6" data-testid="progress">
               <ProgressHead total={problems.length} done={solved.length} className="h-36 w-36 shrink-0" />
               <div>
-                <p className="font-heading text-5xl font-semibold leading-none">
+                <p className="font-heading text-5xl leading-none">
                   {solved.length} <span className="text-2xl text-muted">of {problems.length}</span>
                 </p>
                 <p className="mt-3 text-muted">{solved.length ? "Each gold seed is a problem you solved." : "Each seed turns gold when you solve a problem."}</p>
@@ -147,7 +147,7 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
                         {done && <path d="M7.5 12.4l3 3 6-6.6" stroke="#E2B943" />}
                       </svg>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-heading text-2xl font-semibold leading-tight group-hover:text-link">{title}</span>
+                        <span className="block font-heading text-2xl leading-tight group-hover:text-link">{title}</span>
                         <span className="block text-muted">{task}</span>
                       </span>
                       <span className={`text-sm ${done ? "text-link" : "text-muted"}`}>{done ? "Done" : "Open"}</span>
@@ -176,7 +176,7 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
             <ul className="mt-5">
               {starred.slice(0, 5).map(({ id, title, link }) => (
                 <li key={id} className="border-b border-line last:border-0">
-                  <a href={link ?? problemPath(id)} className="flex min-h-[52px] items-center py-2 font-heading text-2xl font-semibold leading-tight hover:text-link">
+                  <a href={link ?? problemPath(id)} className="flex min-h-[52px] items-center py-2 font-heading text-2xl leading-tight hover:text-link">
                     {title}
                   </a>
                 </li>

@@ -17,6 +17,7 @@ Separates prior work from event work. Event entries are added only after 20 Dec 
 - 19 Dec 2026, third design pass on the owner's notes: a calm olive canvas wall with one direction of light instead of the brown texture, a light for each kind of page, a repainted flower, the opening line "Code the universe", four questions from nature to verification, and painted fallen petals on the 404 page. Corrected the claim about 137.5°: the code now keeps the full golden angle, and the rounded value is its own setting. The slider itself is prior work. The wider sunflower experiments are only planned (`NATURE_BUILD_SPEC.md`). Made with AI assistance.
 - 19 Dec 2026, fourth design pass: the wall of the site is now a painting the owner supplied, with a quieter copy for pages with much text. The flower was lit again and painted into it (`art/compose.py`). The generated wall and canvas noise are gone. Made with AI assistance.
 - 19 Dec 2026, fifth design pass: the account pages are one painting without a divider, with a larger flower, its stem leaving the picture, and new logout words. The flower has wilted tips, crinkled edges and a veined leaf. No change to signing in or out. Made with AI assistance.
+- 19 Dec 2026, heading font: Italiana (SIL Open Font License, Santiago Orozco) replaces Cormorant Garamond on the site and in the lab, at the owner's request. The file and its licence are in `lab/vendor`.
 
 ## Event (20–27 Dec 2026)
 _None yet._

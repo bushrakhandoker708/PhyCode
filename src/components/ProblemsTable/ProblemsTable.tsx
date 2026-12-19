@@ -135,7 +135,7 @@ const ProblemsTable: React.FC<ProblemsTableProps> = ({ library, solved, starred 
                       {solved.includes(problem.id) ? "Solved" : "Open"}
                     </span>
                   </td>
-                  <th scope="row" className="px-4 py-1 font-heading text-[1.7rem] font-semibold leading-tight">
+                  <th scope="row" className="px-4 py-1 font-heading text-[1.7rem] leading-tight">
                     {problem.link ? (
                       <a href={problem.link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center text-ink underline-offset-4 hover:text-link hover:underline">
                         {problem.title} <span className="sr-only">(new tab)</span>

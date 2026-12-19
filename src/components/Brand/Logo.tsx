@@ -19,7 +19,7 @@ export const OrbitMark: React.FC<{ className?: string }> = ({ className = "h-10 
 );
 
 const Logo: React.FC = () => (
-  <span className="inline-flex items-center gap-2.5 font-heading text-[1.9rem] font-semibold leading-none tracking-tight text-heading">
+  <span className="inline-flex items-center gap-2.5 font-heading text-[1.9rem] leading-none text-heading">
     <OrbitMark className="h-9 w-9 text-link" />
     PhyCode
   </span>

@@ -29,7 +29,7 @@ export const AccountFrame: React.FC<{ title: string; children: React.ReactNode }
     <div className="relative flex flex-1 items-center px-5 pb-10 pt-40 sm:px-10 lg:pt-6 xl:px-16">
       <main className="mx-auto w-full max-w-md lg:mx-0 2xl:max-w-lg xl:ml-[3vw]">{children}</main>
     </div>
-    <p className="pointer-events-none absolute bottom-6 right-12 hidden text-right font-heading text-[1.6rem] font-medium italic leading-[1.15] text-heading xl:block 2xl:bottom-10 2xl:text-4xl 2xl:leading-[1.15]">
+    <p className="pointer-events-none absolute bottom-6 right-12 hidden text-right font-heading text-[1.6rem] leading-[1.2] text-heading xl:block 2xl:bottom-10 2xl:text-4xl 2xl:leading-[1.15]">
       <span className="block">Nature writes in mathematics.</span> <span className="block">We learn to read it through code.</span>
     </p>
   </div>

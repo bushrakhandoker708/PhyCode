@@ -6,9 +6,9 @@ const face = (family, file, style) =>
   fs.readFileSync(__dirname + "/vendor/" + file + ".woff2").toString("base64") +
   ') format("woff2")}\n';
 const fonts =
-  face("DM", "dm-sans", "normal") + face("Cormorant", "cormorant", "normal") + face("Cormorant", "cormorant-italic", "italic") +
+  face("DM", "dm-sans", "normal") + face("Italiana", "italiana", "normal") +
   face("Plex", "plex-mono", "normal");
-const licenses = ["dm-sans", "cormorant", "plex-mono"].map((name) => read("vendor/" + name + "-LICENSE")).join("\n");
+const licenses = ["dm-sans", "italiana", "plex-mono"].map((name) => read("vendor/" + name + "-LICENSE")).join("\n");
 const art = (name) => "data:image/webp;base64," + fs.readFileSync(__dirname + "/../public/art/" + name + ".webp").toString("base64");
 const worker = [
   read("vendor/skulpt.min.js"),

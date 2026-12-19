@@ -5,7 +5,7 @@ const FallenPetals: React.FC<{ code: "404" | "500" }> = ({ code }) => (
   <div className="relative" aria-hidden="true">
     <svg viewBox="0 0 1300 800" className="absolute inset-0 h-full w-full overflow-visible">
       {[code[0], code[2]].map((digit, i) => (
-        <text key={i} x={i ? 1070 : 215} y="480" textAnchor="middle" fontSize="560" fontWeight="600" className="fill-[#6F6F48] font-heading lg:fill-[#45451F]">
+        <text key={i} x={i ? 1070 : 215} y="480" textAnchor="middle" fontSize="560" strokeWidth="14" className="fill-[#6F6F48] stroke-[#6F6F48] font-heading lg:fill-[#45451F] lg:stroke-[#45451F]">
           {digit}
         </text>
       ))}

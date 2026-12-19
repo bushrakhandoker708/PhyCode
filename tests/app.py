@@ -935,7 +935,7 @@ def _(a):
     for path in ('/auth', '/login', '/dsa', '/gravity.html'):
         a.go(path)
         # The lab is one file with its own short font names.
-        fonts = ['600 40px Cormorant', '16px DM', '16px Plex'] if path == '/gravity.html' else ['600 40px "Cormorant Garamond"', '16px "DM Sans"', '16px "IBM Plex Mono"']
+        fonts = ['400 40px Italiana', '16px DM', '16px Plex'] if path == '/gravity.html' else ['400 40px "Italiana"', '16px "DM Sans"', '16px "IBM Plex Mono"']
         assert a.page.evaluate('async (fonts) => (await Promise.all(fonts.map((f) => document.fonts.load(f)))).every((found) => found.length > 0)', fonts), path
         assert a.page.evaluate("async () => { const all = [...document.images].filter((i) => i.offsetParent); for (const i of all) { i.loading = 'eager'; await i.decode() } return all.every((i) => i.naturalWidth > 0) }"), path
     assert not failed, failed

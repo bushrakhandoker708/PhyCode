@@ -6,7 +6,7 @@ const Avatar: React.FC<{ name: string; className?: string }> = ({ name, classNam
   const named = words.filter((word) => !/^\d/.test(word));
   const initials = (named.length ? named : words).slice(0, 2).map((word) => Array.from(word)[0].toUpperCase()).join("") || "?";
   return (
-    <span className={`relative inline-flex shrink-0 items-center justify-center rounded-full border border-action bg-elevated font-heading font-semibold text-heading outline outline-1 outline-offset-[3px] outline-[#ADA783]/60 ${className}`} aria-hidden="true">
+    <span className={`relative inline-flex shrink-0 items-center justify-center rounded-full border border-action bg-elevated font-heading text-heading outline outline-1 outline-offset-[3px] outline-[#ADA783]/60 ${className}`} aria-hidden="true">
       {initials}
     </span>
   );

@@ -20,7 +20,7 @@ Taken from the owner's sunflower photo. The photo is a reference only and is not
 Gold is for one main action on a screen. Text needs 4.5:1 on the brightest part of its ground, or 3:1 at 24 px and larger.
 
 ## Type
-- Cormorant Garamond 600 for headings, its italic for one line of emphasis.
+- Italiana for headings, the logo and quotations (the owner's choice, 19 Dec 2026). It has one weight and no italic, so emphasis is gold, and a 0.4px outline keeps small sizes readable. Small captions use DM Sans instead.
 - DM Sans for text, menus, buttons and labels.
 - IBM Plex Mono for code and measured numbers.
 

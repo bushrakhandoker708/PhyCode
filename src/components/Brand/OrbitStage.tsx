@@ -105,11 +105,11 @@ const OrbitStage: React.FC<{ className?: string }> = ({ className = "" }) => {
 
         <g className="max-md:hidden" fontSize="14" fill="#C8C19E" stroke="none">
           <path d="M-196 80L-226 138H-238" fill="none" stroke="#ADA783" strokeWidth="1" />
-          <text x="-244" y="143" textAnchor="end" className="font-heading" fontSize="18" fontStyle="italic" fill="#EFE4BF">Cassini division</text>
+          <text x="-244" y="143" textAnchor="end" className="font-sans" fontSize="15" fill="#EFE4BF">Cassini division</text>
           <path d="M205 -82L236 -176H246" fill="none" stroke="#ADA783" strokeWidth="1" />
-          <text x="252" y="-179" className="font-heading" fontSize="18" fontStyle="italic" fill="#EFE4BF">ring edge</text>
+          <text x="252" y="-179" className="font-sans" fontSize="15" fill="#EFE4BF">ring edge</text>
           <text x="252" y="-163" className="font-mono" fontSize="12">136,775 km</text>
-          <text x={lx + 12} y={ly + 20} className="font-heading" fontSize="18" fontStyle="italic" fill="#EFE4BF">launch</text>
+          <text x={lx + 12} y={ly + 20} className="font-sans" fontSize="15" fill="#EFE4BF">launch</text>
         </g>
       </svg>
 

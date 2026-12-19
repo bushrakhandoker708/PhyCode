@@ -91,7 +91,7 @@ const Hero: React.FC = () => {
       <div className="relative px-5 pb-10 sm:px-10 lg:absolute lg:bottom-4 lg:right-10 lg:w-[23rem] lg:p-0" data-testid="seed-rule" ref={panel}>
         <div className="sheet mx-auto max-w-xl border border-line px-4 pb-2 pt-3">
           <p className="flex items-baseline justify-between gap-4 border-b border-line pb-2 text-sm text-muted">
-            <span className="font-heading text-lg italic text-ink">Fig. 1, Phyllotaxis</span>
+            <span className="text-sm font-medium text-ink">Fig. 1, Phyllotaxis</span>
             <span>
               Golden angle <span className="whitespace-nowrap font-mono text-ink">{GOLDEN_ANGLE.toFixed(6)}°</span>
             </span>
@@ -102,7 +102,7 @@ const Hero: React.FC = () => {
           </button>
           {open && (
             <div className="mt-2 border-t border-line pt-3">
-              <p className="font-heading text-xl italic">Seed n: angle n × {angle === GOLDEN_ANGLE ? angle.toFixed(6) : angle.toFixed(1)}°, distance c√n</p>
+              <p className="font-mono text-sm">Seed n: angle n × {angle === GOLDEN_ANGLE ? angle.toFixed(6) : angle.toFixed(1)}°, distance c√n</p>
               <label htmlFor="seed-angle" className="mt-3 block text-sm text-muted">Turn between one seed and the next</label>
               <input id="seed-angle" type="range" min={134} max={141} step={0.1} value={Number(angle.toFixed(1))} onChange={(event) => setAngle(Number(event.target.value))} className="h-9 w-full cursor-pointer accent-link" />
               <p className="min-h-[4em] text-sm text-ink" role="status">

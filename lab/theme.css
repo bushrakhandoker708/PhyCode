@@ -36,8 +36,8 @@ header strong {
   align-items: center;
   gap: 9px;
   color: var(--heading);
-  font: 600 30px/1 Cormorant;
-  letter-spacing: -0.02em;
+  font: 400 30px/1 Italiana;
+  letter-spacing: 0.01em;
 }
 #home {
   display: inline-flex;
@@ -116,14 +116,14 @@ input:focus-visible {
 h1,
 #lab h1 {
   font:
-    600 clamp(40px, 4.5vw, 68px) / 1 Cormorant,
+    400 clamp(40px, 4.5vw, 68px) / 1 Italiana,
     serif;
   color: var(--heading);
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   margin: 32px 0 10px;
 }
 h1 em {
-  font-style: italic;
+  font-style: normal;
   color: var(--amber);
 }
 p,
@@ -167,8 +167,8 @@ small,
 }
 h2 {
   color: var(--heading);
-  font: 600 28px/1.05 Cormorant;
-  letter-spacing: -0.045em;
+  font: 400 28px/1.1 Italiana;
+  letter-spacing: 0.01em;
   margin: 9px 0 5px;
 }
 em,
@@ -748,7 +748,7 @@ input[type="range"] {
 #twins:hover{background:var(--amber-hover)}
 #duet{box-sizing:border-box;color:var(--ink);background:var(--paper);width:min(700px,96vw);padding:clamp(14px,3vw,26px);border:none;border-radius: 4px;max-height:94dvh;overscroll-behavior:contain}
 #duet::backdrop{background:#16130abb;backdrop-filter:blur(5px)}
-#duet h2{font:600 clamp(28px,4.4vw,42px)/1 Cormorant;margin:5px 0 12px}
+#duet h2{font:400 clamp(28px,4.4vw,42px)/1.05 Italiana;margin:5px 0 12px}
 #duetModes{display:flex;gap:6px;margin-bottom:12px}
 #duet button{padding:10px 13px}
 #duet button[aria-pressed=true]{background:var(--amber);color:var(--paper)}
@@ -894,3 +894,5 @@ h2{letter-spacing:-.008em}
 #playback .row b{color:#a6e06c}
 #playback .row i{color:#ffd18a}
 #suspect,#why{margin-left:10px}
+/* Italiana has one weight: no fake bold, and hairlines that stay visible when small. */
+header strong,.brand,h1,h2,h3,#duet h2{font-synthesis:none;-webkit-text-stroke:.4px}
