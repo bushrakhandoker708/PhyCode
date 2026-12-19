@@ -10,6 +10,7 @@ Separates prior work from event work. Event entries are added only after 20 Dec 
 - 19 Dec 2026, recovery pass: sign-in, registration, reset, DSA loading, routes, articles, workspace and Judge0 errors repaired (`BUG_AUDIT.md`). The lab got a link back to PhyCode, progress that survives a refresh, and a tab icon. Its physics, checks and tutor are unchanged. `public/gravity.html` therefore no longer matches the frozen hash, which stays in commit `610a95a`. No competition features.
 - 19 Dec 2026, visual consistency: every page and the lab share one font (DM Sans), one dark palette, one button style and one lesson frame. The lab lost its cream theme and the Fraunces font. Its physics, checks and tutor are unchanged. No competition features.
 - 19 Dec 2026, security upkeep: package upgrades (Next.js 15), a fresh install that works, one corrected lab error message, two extra regression checks, and the plan in `VERIFY_BUILD_SPEC.md`. No competition features.
+- 19 Dec 2026, protection: guest run limits that cannot be avoided with a false address, a daily Judge0 ceiling, proposed Firestore rules with attack tests (not deployed), and a frozen copy of the 200-case benchmark in `docs/pre-event-evidence/boundary-200`. No competition features.
 
 ## Event (20–27 Dec 2026)
 _None yet._

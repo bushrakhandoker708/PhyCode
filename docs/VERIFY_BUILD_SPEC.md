@@ -56,12 +56,39 @@ Correct; wrong power; right only at r = 1, 2 and 3; narrow fault behind a fracti
 ## Model comparison
 Direct rule, existing forest, logistic regression, decision tree, better features, hybrid with abstention. Split by function family, equivalent spellings kept in the same group. Report accuracy, macro F1, per-class figures, confusion matrix, coverage, abstention, speed and calibration, whoever wins. Known today: the forest ties the direct rule exactly, so it is not the headline.
 
-## Look
-Owner's palette: ivory #F7F5F0, white, ink #191D2B, indigo #28234A, coral #CC5037, teal #087F78, grey #656B78. This is close to the lab before commit `781c14b`. Apply it to the **whole site** through the tokens in `tailwind.config.js`, `globals.css` and `lab/theme.css`, not only to Verify, because the owner also asked for one consistent look. Check contrast on rendered pages.
+## Look (approved by the owner, 19 Dec)
+Warm ivory, scientific and editorial. Do not just recolour dark parts: each surface has one job.
 
-## Order
-Day 1: 1 to 3. Day 2: 4, 5, screens 1 and 2. Day 3: 6, screens 3 and 4. Day 4: transfer, lab book. Day 5: evaluation, trust challenges, home page and palette. Day 6: pilot kit, demo script, docs, sceptical review and fixes. Day 7: owner records the video and submits.
-Cut from the bottom of this list if time is short: offline mode, trust challenges, CSV.
+| Surface | Colour | Used for |
+|---|---|---|
+| Page | Ivory #F7F5F0, white panels, ink #191D2B text | Reading, claims, lessons, results, lab book |
+| Simulation | Deep indigo #28234A | Orbits only. The one large dark area on a screen |
+| Code | Dark editor | Python and C++ |
+| Action | Burnt coral #CC5037 | The main button of each step, nothing else |
+| Measurement | Scientific teal #087F78 | Numbers, plots and table marks that come from a run |
+| Quiet text | Grey #656B78 | Notes and units |
+
+- Start from the cream lab as it was before `781c14b`: its ivory page, coral actions, violet-indigo accents and Fraunces headings (the font files are still in `lab/vendor`). Bring that identity back for the lab, then extend it to the site.
+- Teal on indigo and coral with white text need a measured contrast check. Use lighter tints inside the simulation.
+- Claimed model and reference also differ by line style and label, never by colour alone.
+- One idea per screen. Simulation first, then evidence beside code. Few cards, thin rules, real figure captions.
+
+## Three Experiments Challenge
+Three runs, no more. Four or five candidate laws. The learner predicts and runs; laws that disagree with a measurement are struck out with the numbers shown. A repeated or useless radius costs a run and is explained afterwards, not before. Ending with two laws left and saying "not enough evidence" is a correct answer.
+
+## Replay
+Every run is stored as data: hypotheses before, radius, prediction, result, hypotheses after. Replay steps through that record, so it can never show something that did not happen.
+
+## Test data rules
+- `docs/pre-event-evidence/boundary-200/cases.json` and the 60 audit cases are frozen. They are **known** cases: use them for before and after, never as proof that the method generalises.
+- Held-out cases are written first in the window, from different structures and a different generator, and committed with a hash before `verify/expr.js` exists. They include correct functions, so false alarms count.
+- Run the held-out set once, at the end. If it is looked at earlier, say so and report how often.
+- Report both sets side by side, with unsupported cases counted separately.
+
+## Order (owner's priorities, 19 Dec)
+1. Verify with the Orbit Trap. 2. Three Experiments. 3. Fraction boundaries. 4. Adaptive tutor. 5. Transfer task. 6. Replay. 7. Pilot kit. 8. Design quality throughout.
+Held-out cases come before all of these. The fraction work moves next to the Orbit Trap because the counterexample screen depends on it.
+The demonstration that must be excellent: a student finds out alone why a convincing solution is wrong. If time is short, cut everything else first: trust challenges, offline mode, CSV, the extra model comparisons.
 
 ## Regression gate for each commit
-`npx tsc --noEmit`, `npm run lint`, `npm run build`, `node tests/gravity.cjs`, `tests/{browser,tutor,duet,flow,safety}.py`, `npm run test:app`.
+`npx tsc --noEmit`, `npm run lint`, `npm run build`, `node tests/gravity.cjs`, `tests/{browser,tutor,duet,flow,safety}.py`, `node tests/limits.cjs`, `npm run test:app`.
