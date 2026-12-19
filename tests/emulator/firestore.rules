@@ -1,0 +1,18 @@
+// TEST EMULATOR ONLY. These are not the live rules, and nothing here deploys them.
+// They describe the access the app needs: public lessons, private profiles.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /topics/{id} {
+      allow read: if true;
+    }
+    match /problems/{id} {
+      allow read: if true;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'dislikes']);
+    }
+    match /users/{uid} {
+      allow read, create, update: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

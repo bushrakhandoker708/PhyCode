@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "test:gravity": "node tests/gravity.cjs",
-    "build:lab": "node lab/build.cjs"
+    "build:lab": "node lab/build.cjs",
+    "test:app": "firebase emulators:exec --project demo-phycode --config tests/emulator/firebase.json \"python tests/app.py\""
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",

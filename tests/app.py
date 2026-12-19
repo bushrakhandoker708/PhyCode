@@ -1,0 +1,784 @@
+"""Whole-app tests T01 to T45, against the Firebase emulator. Run: npm run test:app
+
+Needs Java, the firebase CLI and Python Playwright. Options, set as environment variables:
+BROWSER=chromium|firefox|webkit, MODE=start|dev, CHROMIUM=<path>, ONLY=T06,T12, SHOTS=<folder>, SKIP_BUILD=1
+"""
+import os, re, sys, time, traceback, urllib.request
+from pathlib import Path
+from playwright.sync_api import expect, sync_playwright
+
+sys.path.insert(0, str(Path(__file__).parent))
+from support import *
+
+URL, BARE = 'http://localhost:3100', 'http://localhost:3101'
+BROWSER, MODE = os.getenv('BROWSER', 'chromium'), os.getenv('MODE', 'start')
+PASSWORD = ' Orbit-test 42 '  # Spaces at both ends: the form must not trim a password.
+STORE_CALLS = re.compile(r'127\.0\.0\.1:8080')
+TESTS, RESULTS = [], []
+
+
+def test(code, title):
+    return lambda fn: TESTS.append((code, title, fn)) or fn
+
+
+class App:
+    """One fresh browser profile."""
+    def __init__(self, browser, **options):
+        self.context = browser.new_context(**{'viewport': {'width': 1366, 'height': 768}, **options})
+        self.page = self.context.new_page()
+        self.page.set_default_timeout(15000)
+        self.problems, self.requests = [], []
+        self.page.on('pageerror', lambda e: self.problems.append(f'page error: {e}'))
+        self.page.on('console', lambda m: self.problems.append(f"console: {m.text} {m.location.get('url', '')}")
+                     # The embedded YouTube player logs its own cookie messages in Firefox. They are not ours.
+                     if m.type == 'error' and 'youtube.com' not in m.text + m.location.get('url', '') else None)
+        self.page.on('request', lambda r: self.requests.append((r.method, r.url)))
+
+    def go(self, path, base=URL):
+        response = self.page.goto(base + path)
+        # Wait for React, so that the first click is not lost.
+        self.page.wait_for_function("() => { const n = document.querySelector('#__next'); return !n || Object.keys(n).some(k => k.startsWith('__react')) }")
+        return response
+
+    def open(self, name='login', path='/auth'):
+        self.go(path)
+        self.page.get_by_role('navigation', name='Main').get_by_role('button', name={'login': 'Sign In', 'register': 'Sign Up'}[name]).click()
+        expect(self.dialog).to_be_visible()
+
+    @property
+    def dialog(self): return self.page.get_by_role('dialog')
+
+    @property
+    def notice(self): return self.page.get_by_test_id('form-notice')
+
+    def fill(self, **fields):
+        for name, value in fields.items(): self.page.fill(f'#{name}', value)
+
+    def submit(self): self.dialog.locator('button[type=submit]').click()
+
+    def login(self, email, password=PASSWORD, path='/auth'):
+        self.open('login', path)
+        self.fill(email=email, password=password)
+        self.submit()
+        expect(self.dialog).to_have_count(0)
+
+    def logout(self):
+        self.page.get_by_role('button', name='Log out').first.click()
+        expect(self.page.get_by_role('button', name='Log out')).to_have_count(0)
+
+    def calls(self, name):
+        return [u for m, u in self.requests if name in u and m == 'POST']
+
+
+def new_user(name, profile=None):
+    email = f'{name}-{time.time_ns()}@example.com'
+    uid = create_account(email, PASSWORD, name)
+    if profile is not None: put(f'users/{uid}', profile)
+    return email, uid
+
+
+def until(check, seconds=10):
+    end = time.time() + seconds
+    while time.time() < end:
+        value = check()
+        if value: return value
+        time.sleep(.2)
+    raise AssertionError('Condition was not reached')
+
+
+@test('T01', 'Home opens')
+def _(a):
+    assert a.go('/').status == 200
+    expect(a.page.get_by_role('heading', name='PhyCode', level=1)).to_be_visible()
+
+
+@test('T02', 'Signed-out student reaches the welcome page, with no trap in Back')
+def _(a):
+    a.go('/dsa')
+    a.go('/')
+    a.page.wait_for_url('**/auth')
+    a.page.go_back()
+    a.page.wait_for_url('**/dsa')
+
+
+@test('T03', 'Sign-in opens on every page with a navbar')
+def _(a):
+    for path in ('/auth', '/dsa', '/dsa/article/arrays/basics', '/dsa/topic/introduction/whyDsa', '/nowhere'):
+        a.open('login', path)
+        expect(a.page.locator('#email')).to_be_focused()
+
+
+@test('T04', 'Empty and malformed fields are explained and not sent')
+def _(a):
+    a.open()
+    a.submit()
+    expect(a.dialog).to_contain_text('Enter your email address.')
+    expect(a.dialog).to_contain_text('Enter your password.')
+    a.fill(email='nope', password='x')
+    a.submit()
+    expect(a.dialog).to_contain_text('Enter a valid email address')
+    expect(a.page.locator('#email')).to_have_attribute('aria-invalid', 'true')
+    a.page.get_by_role('button', name='Create account').click()
+    a.fill(email='a@example.com', displayName='x', password='short')
+    a.submit()
+    expect(a.dialog).to_contain_text('Use 2 to 40 characters.')
+    expect(a.dialog).to_contain_text('Use at least 8 characters.')
+    assert not a.calls('identitytoolkit')
+
+
+@test('T05', 'Wrong password gives one clear message, the same as an unknown email')
+def _(a):
+    email, _uid = new_user('wrong')
+    a.open()
+    a.fill(email=email, password='not-the-password')
+    a.submit()
+    text = 'That email and password do not match. Check both and try again.'
+    expect(a.notice).to_have_text(text)
+    expect(a.page.locator('.Toastify__toast')).to_have_count(0)
+    assert 'Firebase' not in a.page.inner_text('body')
+    a.fill(email='nobody@example.com')
+    a.submit()
+    expect(a.notice).to_have_text(text)
+
+
+@test('T06', 'Login works: email trimmed, password exact, one request, stays on the page')
+def _(a):
+    email, _uid = new_user('ada')
+    a.open('login', '/dsa')
+    a.fill(email=f'  {email} ', password=PASSWORD)
+    a.page.evaluate("() => { const b = document.querySelector('[role=dialog] button[type=submit]'); b.click(); b.click(); b.click(); }")
+    expect(a.dialog).to_have_count(0)
+    assert a.page.url.endswith('/dsa')
+    assert len(a.calls('signInWithPassword')) == 1
+    a.go('/auth')
+    a.page.wait_for_url(URL + '/')
+    expect(a.page.get_by_test_id('account')).to_contain_text('ada')
+    expect(a.page.get_by_role('link', name='Sum of two numbers')).to_be_visible()
+
+
+@test('T07', 'Login never sends verification email; Resend sends exactly one')
+def _(a):
+    email, _uid = new_user('verify')
+    for _i in range(2):
+        a.login(email)
+        a.page.wait_for_url(URL + '/')
+        if _i == 0: a.logout()
+    assert not mail('VERIFY_EMAIL', email)
+    a.page.get_by_role('button', name='Resend email').click()
+    expect(a.page.get_by_text('Verification email sent.')).to_be_visible()
+    codes = mail('VERIFY_EMAIL', email)
+    assert len(codes) == 1
+    a.page.get_by_role('button', name='I have verified').click()
+    expect(a.page.get_by_text('still not verified')).to_be_visible()
+    urllib.request.urlopen(codes[0]['oobLink']).read()
+    a.page.get_by_role('button', name='I have verified').click()
+    expect(a.page.get_by_role('region', name='Email verification')).to_have_count(0)
+
+
+@test('T08', 'Session survives refresh')
+def _(a):
+    email, _uid = new_user('stay')
+    a.login(email)
+    a.page.wait_for_url(URL + '/')
+    a.page.reload()
+    expect(a.page.get_by_test_id('account')).to_contain_text('stay')
+
+
+@test('T09', 'Logout clears the screen and the session, also for the next student')
+def _(a):
+    email, _uid = new_user('leave', {'solvedProblems': ['sum-two']})
+    a.login(email)
+    a.page.wait_for_url(URL + '/')
+    expect(a.page.get_by_text('Solved', exact=True)).to_be_attached()
+    a.logout()
+    a.page.wait_for_url('**/auth')
+    a.page.reload()
+    expect(a.page.get_by_role('button', name='Sign In')).to_be_visible()
+    other, _uid = new_user('next')
+    a.login(other)
+    a.page.wait_for_url(URL + '/')
+    expect(a.page.get_by_role('link', name='Sum of two numbers')).to_be_visible()
+    expect(a.page.get_by_test_id('account')).to_contain_text('next')
+    expect(a.page.get_by_text('Solved', exact=True)).to_have_count(0)
+
+
+@test('T10', 'Create account opens the form: same page, no request, email kept, password dropped')
+def _(a):
+    a.open()
+    a.fill(email='kept@example.com', password='typed-here')
+    a.page.get_by_role('button', name='Create account').click()
+    expect(a.page.locator('#displayName')).to_be_visible()
+    expect(a.page.locator('#email')).to_have_value('kept@example.com')
+    expect(a.page.locator('#password')).to_have_value('')
+    expect(a.dialog).to_have_count(1)
+    assert not a.calls('identitytoolkit')
+
+
+@test('T11', 'Registration makes the account, the profile and one verification email')
+def _(a):
+    email = f'new-{time.time_ns()}@example.com'
+    a.open('register')
+    a.fill(email=email, displayName=' Grace ', password=PASSWORD)
+    a.submit()
+    a.page.wait_for_url(URL + '/')
+    expect(a.page.get_by_test_id('account')).to_contain_text('Grace')
+    profile = get(f'users/{account(email)["localId"]}')
+    assert profile['displayName'] == 'Grace' and profile['email'] == email and profile['solvedProblems'] == [] and profile['createdAt']
+    assert len(mail('VERIFY_EMAIL', email)) == 1
+
+
+@test('T12', 'Registering an existing email explains it and changes nothing')
+def _(a):
+    before = {'displayName': 'First', 'solvedProblems': ['sum-two']}
+    email, uid = new_user('taken', before)
+    a.open('register')
+    a.fill(email=email, displayName='Second', password='another-password')
+    a.submit()
+    expect(a.notice).to_contain_text('An account already uses this email.')
+    expect(a.dialog).to_be_visible()
+    assert get(f'users/{uid}') == before
+
+
+@test('T13', 'A sign-up that stopped half way is finished later, and progress is never replaced')
+def _(a):
+    email, uid = new_user('half')
+    assert get(f'users/{uid}') is None
+    a.login(email)
+    profile = until(lambda: get(f'users/{uid}'))
+    assert profile['displayName'] == 'half' and profile['solvedProblems'] == []
+    a.logout()
+    email, uid = new_user('old', {'displayName': 'Chosen name', 'solvedProblems': ['fall-time'], 'role': 'teacher'})
+    a.login(email)
+    until(lambda: 'likedProblems' in get(f'users/{uid}'))
+    profile = get(f'users/{uid}')
+    assert profile['displayName'] == 'Chosen name' and profile['solvedProblems'] == ['fall-time'] and profile['role'] == 'teacher'
+    a.logout()
+    # The database refuses during sign-up: the account is kept and the student is told the truth.
+    set_rules(RULES.replace('allow read, create, update: if request.auth != null && request.auth.uid == uid;', 'allow read, write: if false;'))
+    try:
+        email = f'late-{time.time_ns()}@example.com'
+        a.open('register')
+        a.fill(email=email, displayName='Late', password=PASSWORD)
+        a.submit()
+        expect(a.page.get_by_text('Your profile is not saved yet.')).to_be_visible(timeout=20000)
+    finally: set_rules(RULES)
+    a.page.reload()
+    uid = account(email)['localId']
+    assert until(lambda: get(f'users/{uid}'))['displayName'] == 'Late'
+
+
+@test('T14', 'Forgot password opens its form and leads back to login')
+def _(a):
+    a.open()
+    a.page.get_by_role('button', name='Forgot password?').click()
+    expect(a.dialog).to_contain_text('Reset your password')
+    a.page.get_by_role('button', name='Back to log in').click()
+    expect(a.dialog).to_contain_text('Sign in to PhyCode')
+
+
+@test('T15', 'Password reset works to the end and does not reveal who has an account')
+def _(a):
+    email, _uid = new_user('reset')
+    a.open()
+    a.fill(email=email)
+    a.page.get_by_role('button', name='Forgot password?').click()
+    expect(a.page.locator('#email')).to_have_value(email)
+    a.submit()
+    text = 'If an account uses this email, a reset link is on its way. Check your inbox and spam folder.'
+    expect(a.notice).to_have_text(text)
+    expect(a.dialog.locator('button[type=submit]')).to_be_disabled()
+    codes = mail('PASSWORD_RESET', email)
+    assert len(codes) == 1
+    urllib.request.urlopen(codes[0]['oobLink'] + '&newPassword=brand-new-password').read()
+    a.open()
+    a.fill(email=email, password=PASSWORD)
+    a.submit()
+    expect(a.notice).to_contain_text('do not match')
+    a.fill(password='brand-new-password')
+    a.submit()
+    a.page.wait_for_url(URL + '/')
+    a.logout()
+    a.open()
+    a.page.get_by_role('button', name='Forgot password?').click()
+    a.fill(email='unknown@example.com')
+    a.submit()
+    expect(a.notice).to_have_text(text)
+    # A failure must not look like a sent email.
+    a.page.route('**/*sendOobCode*', lambda r: r.abort())
+    a.open()
+    a.page.get_by_role('button', name='Forgot password?').click()
+    a.fill(email=email)
+    a.submit()
+    expect(a.notice).to_contain_text('could not reach the sign-in service')
+
+
+@test('T16', 'Moving between the forms never changes the address or reloads')
+def _(a):
+    a.open()
+    a.page.evaluate('window.same = true')
+    for name in ('Create account', 'Log in', 'Forgot password?', 'Back to log in'):
+        a.dialog.locator('button[type=button]', has_text=re.compile(f'^{re.escape(name)}$')).click()
+    assert a.page.url == URL + '/auth' and a.page.evaluate('window.same')
+
+
+@test('T17', 'Escape, the close button and the backdrop close the form; focus and scroll return')
+def _(a):
+    a.go('/auth')
+    opener = a.page.get_by_role('button', name='Sign Up')
+    for close in (lambda: a.page.keyboard.press('Escape'), lambda: a.page.get_by_role('button', name='Close', exact=True).click(),
+                  lambda: a.page.mouse.click(5, 400)):
+        opener.click()
+        expect(a.dialog).to_be_visible()
+        assert a.page.evaluate('getComputedStyle(document.body).overflowY') == 'hidden'
+        close()
+        expect(a.dialog).to_have_count(0)
+        if BROWSER != 'webkit': expect(opener).to_be_focused()  # Safari does not focus a clicked button.
+        assert a.page.evaluate('getComputedStyle(document.body).overflowY') != 'hidden'
+
+
+@test('T18', '/dsa opens')
+def _(a):
+    assert a.go('/dsa').status == 200
+    expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
+
+
+@test('T19', 'Old DSA addresses still work')
+def _(a):
+    for path in ('/dsa/', '/dsa/dsaHome', '/dsa/dsaHome/'):
+        status = a.go(path).status
+        assert status in (200, 304), status  # Firefox reports 304 when it reuses its copy.
+        assert a.page.url == URL + '/dsa', a.page.url
+        expect(a.page.get_by_test_id('topic-card').first).to_be_visible()
+
+
+@test('T20', 'DSA survives refresh and leaving and returning')
+def _(a):
+    a.go('/dsa')
+    for _i in range(2):
+        a.page.reload()
+        expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
+    for _i in range(2):
+        a.go('/gravity.html')
+        a.page.go_back()
+        expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
+
+
+@test('T21', 'Stored topics are shown, and damaged ones do not break the page')
+def _(a):
+    a.go('/dsa')
+    expect(a.page.get_by_test_id('topic-card').get_by_role('heading', level=3)).to_have_text(['Arrays', 'Untitled', 'Graphs'])
+    a.page.get_by_role('button', name='Arrays').click()
+    expect(a.page.get_by_role('link', name='Array basics', exact=True)).to_have_attribute('href', '/dsa/article/arrays/basics')
+    expect(a.page.get_by_role('link', name=re.compile('Array basics: code'))).to_have_attribute('href', re.compile(r'/04\.Arrays/01%20basics\.cpp$'))
+    a.page.get_by_role('button', name='Untitled').click()
+    expect(a.page.get_by_text('Only child')).to_be_visible()
+    a.page.get_by_label('Search topics').fill('nodes')
+    expect(a.page.get_by_test_id('topic-card')).to_have_count(1)
+    a.page.get_by_label('Search topics').fill('zzz')
+    a.page.get_by_role('button', name='Clear search').click()
+    expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
+
+
+@test('T22', 'An empty roadmap says so, and the offline outline is labelled')
+def _(a):
+    clear('topics')
+    try:
+        a.go('/dsa')
+        expect(a.page.get_by_test_id('dsa-empty')).to_contain_text('No topics have been published yet')
+        expect(a.page.get_by_test_id('topic-card')).to_have_count(0)
+        a.page.get_by_role('button', name='Show the offline outline').click()
+        expect(a.page.get_by_test_id('outline-label')).to_contain_text('not your live roadmap')
+        a.page.get_by_role('button', name='Introduction & Setup').click()
+        a.page.get_by_role('link', name=re.compile('Why DSA Matters')).click()
+        a.page.wait_for_url('**/dsa/topic/introduction/whyDsa')
+    finally: seed_topics()
+
+
+@test('T23', 'A refused read is explained')
+def _(a):
+    set_rules(RULES.replace('allow read: if true;', 'allow read: if false;'))
+    try:
+        a.go('/dsa')
+        expect(a.page.get_by_test_id('dsa-failure')).to_contain_text('The server refused this request.')
+        expect(a.page.get_by_test_id('dsa-loading')).to_have_count(0)
+    finally: set_rules(RULES)
+
+
+@test('T24', 'A silent server ends in a clear message within 10 s')
+def _(a):
+    a.page.route(STORE_CALLS, lambda r: None)
+    begin = time.time()
+    a.go('/dsa')
+    expect(a.page.get_by_test_id('dsa-loading')).to_contain_text('Loading your DSA roadmap')
+    expect(a.page.get_by_role('heading', name='DSA Mastery')).to_be_visible()
+    expect(a.page.get_by_test_id('dsa-failure')).to_contain_text('took too long', timeout=11000)
+    assert time.time() - begin < 11
+    expect(a.page.get_by_role('link', name='Back to Home')).to_be_visible()
+
+
+@test('T25', 'Retry recovers without a page refresh')
+def _(a):
+    a.page.route(STORE_CALLS, lambda r: None)
+    a.go('/dsa')
+    a.page.evaluate('window.same = true')
+    expect(a.page.get_by_test_id('dsa-failure')).to_be_visible(timeout=11000)
+    a.page.unroute(STORE_CALLS)
+    a.page.get_by_role('button', name='Retry').click()
+    expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
+    expect(a.page.get_by_test_id('dsa-failure')).to_have_count(0)
+    assert a.page.evaluate('window.same')
+
+
+@test('T26', 'An answer that arrives after the deadline is ignored')
+def _(a):
+    held = []
+    a.page.route(STORE_CALLS, lambda r: held.append(r))
+    a.go('/dsa')
+    expect(a.page.get_by_test_id('dsa-failure')).to_be_visible(timeout=11000)
+    a.page.unroute(STORE_CALLS)
+    assert held
+    for route in held:
+        try: route.continue_()
+        except Exception: pass
+    a.page.wait_for_timeout(4000)
+    expect(a.page.get_by_test_id('dsa-failure')).to_be_visible()
+    expect(a.page.get_by_test_id('topic-card')).to_have_count(0)
+
+
+@test('T27', 'An article opens, survives damaged blocks, and links to its neighbour')
+def _(a):
+    assert a.go('/dsa/article/arrays/basics').status == 200
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('Array basics')
+    expect(a.page.get_by_text('An index starts at zero.')).to_be_visible()
+    expect(a.page.get_by_text('Damaged level')).to_be_visible()
+    assert a.page.locator('article img').count() == 0
+    assert a.page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    a.page.get_by_role('link', name=re.compile('^Next')).click()
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('Two pointers')
+    a.page.get_by_role('link', name='All topics').click()
+    a.page.wait_for_url('**/dsa')
+    a.go('/dsa/article/arrays/empty')
+    expect(a.page.get_by_test_id('article-empty')).to_be_visible()
+    a.go('/dsa/article/topic/introduction/whyDsa')
+    assert a.page.url.endswith('/dsa/topic/introduction/whyDsa')
+
+
+@test('T28', 'An unknown article gives a real 404 with a way out')
+def _(a):
+    assert a.go('/dsa/article/not/there').status == 404
+    a.page.get_by_role('main').get_by_role('link', name='DSA roadmap').click()
+    a.page.wait_for_url('**/dsa')
+
+
+@test('T29', 'Gravity Lab opens without login')
+def _(a):
+    a.go('/dsa')
+    a.page.get_by_role('navigation', name='Main').get_by_role('link', name='Gravity Lab').click()
+    a.page.wait_for_url('**/gravity.html')
+    expect(a.page.get_by_role('heading', level=1).first).to_contain_text('Can a perfect orbit be')
+
+
+def run_lab(a):
+    a.go('/gravity.html')
+    a.page.locator('#choices button').nth(2).click()
+    a.page.click('#run')
+    a.page.wait_for_function('!!data')
+
+
+@test('T30', 'Lab: predict, run the starter, see the counterexample')
+def _(a):
+    run_lab(a)
+    assert '100%' in a.page.text_content('#difference')
+
+
+@test('T31', 'Lab progress and code survive refresh; Reset clears them')
+def _(a):
+    run_lab(a)
+    code = 'def gravity(r):\n    return 1 / (r*r)'
+    a.page.fill('#code', code)
+    a.page.click('#run')
+    a.page.wait_for_function('data && data.pass')
+    a.page.evaluate('() => { session.transferCorrect = true; refresh() }')
+    expect(a.page.locator('#progress')).to_have_text('1 / 3 complete')
+    a.page.reload()
+    expect(a.page.locator('#progress')).to_have_text('1 / 3 complete')
+    expect(a.page.locator('#code')).to_have_value(code)
+    expect(a.page.locator('#choices button').nth(2)).to_have_attribute('aria-pressed', 'true')
+    a.page.click('#reset')
+    expect(a.page.locator('#progress')).to_have_text('0 / 3 complete')
+    assert a.page.input_value('#code') != code
+
+
+@test('T32', 'Lab leads back to PhyCode')
+def _(a):
+    a.go('/gravity.html')
+    a.page.get_by_role('link', name='Back to PhyCode').click()
+    a.page.wait_for_url('**/auth')
+
+
+@test('T33', 'A problem opens with its text, editor and cases; next and previous work')
+def _(a):
+    assert a.go('/problems/sum-two').status == 200
+    expect(a.page.get_by_role('heading', level=1)).to_contain_text('Sum of two numbers')
+    expect(a.page.locator('.cm-content')).to_contain_text('int main')
+    expect(a.page.get_by_text('1 <= a <= 1,000').first).to_be_visible()
+    for button, target in (('Next problem', 'fall-time'), ('Next problem', 'sum-two'), ('Previous problem', 'fall-time')):
+        a.page.get_by_role('button', name=button).click()
+        a.page.wait_for_url(f'**/problems/{target}')
+
+
+@test('T34', 'An unknown problem gives a real 404')
+def _(a):
+    assert a.go('/problems/no-such-problem').status == 404
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('We could not find that page')
+
+
+def write(a, marker):
+    a.page.locator('.cm-content').click()
+    a.page.keyboard.press('ControlOrMeta+a')
+    a.page.keyboard.insert_text(f'int main() {{ }} //{marker}')
+
+
+@test('T35', 'Run and Submit work, progress is saved once, votes work without a profile')
+def _(a):
+    email, uid = new_user('coder')
+    Judge0.mode = 'ok'
+    Judge0.runs.clear()
+    Judge0.polls.clear()
+    a.go('/problems/sum-two')
+    write(a, 'ok')
+    assert not Judge0.runs, 'Opening a problem must not use the paid service'
+    a.page.get_by_role('button', name='Run', exact=True).click()
+    expect(a.page.get_by_test_id('run-report')).to_contain_text('Passed')
+    assert len(Judge0.runs) == 1
+    a.page.get_by_role('button', name='Submit').click()
+    expect(a.dialog).to_be_visible()
+    a.fill(email=email, password=PASSWORD)
+    a.submit()
+    expect(a.dialog).to_have_count(0)
+    expect(a.page.locator('.cm-content')).to_contain_text('//ok')  # Guest code is kept after login.
+    a.page.evaluate("() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent === 'Submit'); b.click(); b.click(); }")
+    expect(a.page.get_by_test_id('run-status')).to_contain_text('2 of 2 cases passed.')
+    expect(a.page.get_by_test_id('solved')).to_be_visible()
+    assert len(Judge0.runs) == 3, len(Judge0.runs)
+    until(lambda: get(f'users/{uid}').get('solvedProblems') == ['sum-two'])
+    call('DELETE', f'{STORE}{DOCS}/users/{uid}')
+    a.page.get_by_role('button', name=re.compile('^Like')).click()
+    expect(a.page.get_by_role('button', name='Like, 4 so far')).to_have_attribute('aria-pressed', 'true')
+    a.page.get_by_role('button', name=re.compile('^Dislike')).click()
+    expect(a.page.get_by_role('button', name='Dislike, 2 so far')).to_have_attribute('aria-pressed', 'true')
+    assert get('problems/sum-two')['likes'] == 3 and get(f'users/{uid}')['dislikedProblems'] == ['sum-two']
+    a.page.get_by_role('button', name=re.compile('^Dislike')).click()
+    expect(a.page.get_by_role('button', name='Dislike, 1 so far')).to_be_visible()
+    write(a, 'mine')
+    a.page.reload()
+    expect(a.page.locator('.cm-content')).to_contain_text('//mine')
+
+
+@test('T36', 'Wrong code and a failing runner are told apart, and neither counts as solved')
+def _(a):
+    email, uid = new_user('fails')
+    Judge0.mode = 'ok'
+    a.login(email, path='/dsa')
+    a.go('/problems/fall-time')
+    expect(a.page.get_by_test_id('account')).to_be_visible()
+    for marker, text in (('wrong', 'Wrong answer'), ('compile', "expected ';'"), ('crash', 'segmentation fault'), ('slow', 'Time limit exceeded')):
+        write(a, marker)
+        a.page.get_by_role('button', name='Run', exact=True).click()
+        expect(a.page.get_by_test_id('run-report')).to_contain_text(text)
+    a.page.get_by_role('button', name='Submit').click()
+    expect(a.page.get_by_test_id('run-status')).to_contain_text('0 of 2 cases passed.')
+    for mode, text in (('down', 'not available right now'), ('limit', 'is busy')):
+        Judge0.mode = mode
+        a.page.get_by_role('button', name='Submit').click()
+        expect(a.page.get_by_test_id('run-error')).to_contain_text(text)
+        expect(a.page.get_by_role('button', name='Submit')).to_be_enabled()
+    Judge0.mode = 'ok'
+    expect(a.page.get_by_test_id('solved')).to_have_count(0)
+    assert not get(f'users/{uid}').get('solvedProblems')
+    for body in ({}, {'source_code': 'x', 'language_id': 71}, {'source_code': 'x', 'language_id': 54, 'stdin': {}}):
+        assert a.context.request.post(URL + '/api/judge0/submit', data=body).status == 400
+    assert a.context.request.get(URL + '/api/judge0/result?token=../../x').status == 400
+
+
+@test('T37', 'Without Firebase settings every page works or says what is missing')
+def _(a):
+    a.go('/', BARE)
+    a.page.wait_for_url('**/auth')
+    a.page.get_by_role('button', name='Sign In').click()
+    a.fill(email='a@example.com', password='some-password')
+    a.submit()
+    expect(a.notice).to_contain_text('setup problem on our side')
+    a.go('/dsa', BARE)
+    expect(a.page.get_by_test_id('dsa-failure')).to_contain_text('Topics are not connected')
+    a.page.get_by_role('button', name='Show the offline outline').click()
+    expect(a.page.get_by_test_id('topic-card')).to_have_count(22)
+    a.go('/problems/sum-two', BARE)
+    expect(a.page.get_by_test_id('problem-failure')).to_be_visible()
+    a.go('/dsa/article/arrays/basics', BARE)
+    expect(a.page.get_by_test_id('article-failure')).to_be_visible()
+    reply = a.context.request.post(BARE + '/api/judge0/submit', data={'source_code': 'int main(){}', 'language_id': 54})
+    assert reply.status == 503 and 'not set up' in reply.text()
+    a.go('/gravity.html', BARE)
+    expect(a.page.locator('#run')).to_be_visible()
+    assert not [u for m, u in a.requests if 'googleapis' in u], 'An unconfigured app must not call Firebase'
+
+
+@test('T38', 'Offline is named, and the page recovers by itself')
+def _(a):
+    a.go('/dsa')
+    expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
+    a.page.get_by_role('link', name='Graphs').click()
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('Graphs')
+    a.context.set_offline(True)
+    a.page.get_by_role('link', name='All topics').click()
+    expect(a.page.get_by_test_id('dsa-failure')).to_contain_text('You are offline')
+    a.context.set_offline(False)
+    expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
+
+
+@test('T39', 'Back and Forward show the right pages')
+def _(a):
+    heading = a.page.get_by_role('heading', level=1)
+    a.go('/auth')
+    a.page.get_by_role('link', name='Learn to Code').click()
+    a.page.wait_for_url('**/dsa')
+    a.page.get_by_role('link', name='Graphs').click()
+    expect(heading).to_have_text('Graphs')
+    a.page.go_back()
+    expect(heading).to_have_text('DSA Mastery')
+    a.page.go_back()
+    expect(heading).to_have_text('PhyCode')
+    a.page.go_forward()
+    expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
+
+
+@test('T40', 'An unknown address gives a 404 page with working ways out')
+def _(a):
+    for path in ('/nowhere', '/dsa/nowhere', '/problems'):
+        assert a.go(path).status == 404, path
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('We could not find that page')
+    for name in ('Home', 'DSA roadmap', 'Gravity Lab'):
+        expect(a.page.get_by_role('main').get_by_role('link', name=name)).to_be_visible()
+
+
+TOUR = ['/auth', '/dsa', '/dsa/article/arrays/basics', '/problems/sum-two', '/dsa/topic/introduction/whyDsa', '/dsa/topic/introduction/setup',
+        '/dsa/topic/introduction/problemSolvingApproach', '/dsa/topic/Basic-Syntax-and-fundamentals/inputOutput',
+        '/dsa/topic/Basic-Syntax-and-fundamentals/ifElseConditionals', '/gravity.html']
+
+
+@test('T41', 'A normal tour leaves no console or page errors')
+def _(a):
+    email, _uid = new_user('tour')
+    for path in TOUR:
+        a.go(path)
+        a.page.wait_for_timeout(700)
+    a.login(email)
+    a.page.wait_for_url(URL + '/')
+    expect(a.page.get_by_role('link', name='Sum of two numbers')).to_be_visible()
+    for path in TOUR[1:]:
+        a.go(path)
+        a.page.wait_for_timeout(700)
+    # WebKit reports a database poll that ends because the page closed, and messages from the YouTube player.
+    noise = re.compile(r'(firestore.*due to access control checks|youtube\.com)') if BROWSER == 'webkit' else None
+    left = [p for p in a.problems if not (noise and noise.search(p))]
+    assert not left, left
+
+
+@test('T42', 'Login works with the keyboard alone, and Tab stays in the form')
+def _(a):
+    email, _uid = new_user('keys')
+    tab = 'Alt+Tab' if BROWSER == 'webkit' else 'Tab'
+    a.go('/dsa')
+    for _i in range(12):
+        a.page.keyboard.press(tab)
+        if a.page.evaluate('document.activeElement.textContent') == 'Sign In': break
+    a.page.keyboard.press('Enter')
+    expect(a.page.locator('#email')).to_be_focused()
+    for _i in range(9):
+        a.page.keyboard.press(tab)
+        assert a.page.evaluate("!!document.activeElement.closest('[role=dialog]')")
+    a.page.locator('#email').focus()
+    a.page.keyboard.type(email)
+    a.page.keyboard.press('Tab')
+    a.page.keyboard.type(PASSWORD)
+    a.page.keyboard.press('Enter')
+    expect(a.dialog).to_have_count(0)
+    expect(a.page.get_by_role('button', name='Log out').first).to_be_visible()
+
+
+@test('T43', 'No page scrolls sideways on five screen sizes, or at 125% and 200% zoom')
+def _(a):
+    bad = []
+    # 1093 and 683 wide are what a 1366 screen gives at 125% and 200% zoom. 1707 is 80%.
+    for width, height in ((360, 800), (390, 844), (683, 384), (768, 1024), (1093, 614), (1366, 768), (1707, 960), (1920, 1080)):
+        a.page.set_viewport_size({'width': width, 'height': height})
+        for path in [*TOUR, '/nowhere']:
+            a.go(path)
+            a.page.wait_for_timeout(150)
+            over = a.page.evaluate('document.documentElement.scrollWidth - innerWidth')
+            if over > 0: bad.append((width, path, over))
+        a.go('/auth')
+        if width < 768: a.page.get_by_role('button', name='Open menu').click()
+        a.page.get_by_role('button', name='Sign Up').click()
+        button = a.dialog.locator('button[type=submit]')
+        button.scroll_into_view_if_needed()
+        box = button.bounding_box()
+        if box['x'] < 0 or box['x'] + box['width'] > width or box['y'] + box['height'] > height + 1: bad.append((width, 'register form', box))
+    assert not bad, bad
+
+
+@test('T44', 'Reduced motion stops the animations')
+def _(a):
+    b = App(a.context.browser, reduced_motion='reduce')
+    try:
+        b.page.add_init_script("window.frames_ = 0; const r = window.requestAnimationFrame; window.requestAnimationFrame = f => { window.frames_++; return r.call(window, f) }")
+        b.go('/auth')
+        b.page.wait_for_timeout(2000)
+        before = b.page.evaluate('window.frames_')
+        b.page.wait_for_timeout(1500)
+        moved = b.page.evaluate('window.frames_') - before
+        assert moved < 10, moved
+        expect(b.page.get_by_text('Code the universe')).to_be_visible()
+    finally: b.context.close()
+
+
+@test('T45', 'Production build serves every route with the right status')
+def _(a):
+    assert MODE == 'start', 'SKIP: needs MODE=start'
+    for path, status in [(p, 200) for p in ['/', *TOUR]] + [('/nowhere', 404), ('/problems/nope', 404), ('/api/hello', 200)]:
+        assert a.context.request.get(URL + path).status == status, path
+
+
+def main():
+    only = [x for x in os.getenv('ONLY', '').split(',') if x]
+    start_judge0()
+    set_rules(RULES)
+    seed_topics()
+    seed_problems()
+    servers = []
+    try:
+        servers.append(start_next(3100, '.next-test', test_env(), MODE))
+        servers.append(start_next(3101, '.next-test-bare', {}, MODE))
+        with sync_playwright() as driver:
+            browser = getattr(driver, BROWSER).launch(executable_path=os.getenv('CHROMIUM') if BROWSER == 'chromium' else None)
+            print(f'{BROWSER} {browser.version}, next {MODE}', flush=True)
+            for code, title, run in TESTS:
+                if only and code not in only: continue
+                app, begin, detail, result = App(browser), time.time(), '', 'PASS'
+                try: run(app)
+                except Exception as error:
+                    detail = str(error).strip()[:900] or traceback.format_exc()[-600:]
+                    result = 'SKIP' if detail.startswith('SKIP') else 'FAIL'
+                    if result == 'FAIL' and os.getenv('SHOTS'): app.page.screenshot(path=f"{os.environ['SHOTS']}/{BROWSER}-{code}.png")
+                app.context.close()
+                RESULTS.append(result)
+                print(f'{result} {code} {title} ({time.time() - begin:.1f} s)' + (f'\n     {detail}' if detail else ''), flush=True)
+            browser.close()
+    finally:
+        for server in servers: server.terminate()
+    print({name: RESULTS.count(name) for name in ('PASS', 'FAIL', 'SKIP')}, flush=True)
+    sys.exit(1 if 'FAIL' in RESULTS else 0)
+
+
+main()

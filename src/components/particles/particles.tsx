@@ -49,7 +49,8 @@ interface Particle {
   eleganceModifier: number;
 }
 
-const Particle: React.FC = () => {
+/** Decoration only. `quiet` is for pages with text to read, where the tiles must not compete with it. */
+const Particle: React.FC<{ quiet?: boolean }> = ({ quiet }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const particles = useRef<Particle[]>([]);
   const mouse = useRef<{
@@ -60,11 +61,13 @@ const Particle: React.FC = () => {
   }>({ x: null, y: null, clickTime: 0, isPressed: false });
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    let frame = 0;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
@@ -585,10 +588,10 @@ const Particle: React.FC = () => {
         ctx.fill();
       }
 
-      requestAnimationFrame(animate);
+      frame = requestAnimationFrame(animate);
     };
 
-    requestAnimationFrame(animate);
+    frame = requestAnimationFrame(animate);
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
@@ -667,6 +670,7 @@ const Particle: React.FC = () => {
     canvas.addEventListener("touchend", handleTouchEnd, { passive: false });
 
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
@@ -678,32 +682,12 @@ const Particle: React.FC = () => {
   }, []);
 
   return (
-    <div className="fixed inset-0 z-0 pointer-events-auto overflow-hidden">
+    <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
       <canvas
         ref={canvasRef}
-        className="w-full h-full cursor-crosshair"
-        style={{
-          opacity: 0.5,
-        }}
+        className="w-full h-full"
+        style={{ opacity: quiet ? 0.15 : 0.35 }}
       />
-      
-      <div className="sr-only">
-        <h1>Premium Physics & Coding Particle System</h1>
-        <p>
-          An elegant, interactive particle simulation showcasing the harmony between
-          physics and programming concepts through sophisticated hexagonal particles
-          with refined animations and premium visual effects.
-        </p>
-        <p>
-          Features include quantum-inspired connections, elegant energy fields,
-          sophisticated typography, and responsive touch interactions for an
-          immersive premium experience.
-        </p>
-        <p>
-          Interact by moving your cursor to influence particles, or click and hold
-          to create energy fields. Fully optimized for both desktop and mobile devices.
-        </p>
-      </div>
     </div>
   );
 };

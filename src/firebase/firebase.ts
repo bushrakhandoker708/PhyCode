@@ -1,35 +1,40 @@
-import { initializeApp, getApp, getApps } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import { connectAuthEmulator, getAuth, type Auth } from "firebase/auth";
+import { connectFirestoreEmulator, disableNetwork, enableNetwork, getFirestore, initializeFirestore, type Firestore } from "firebase/firestore";
+import { configProblems, firebaseConfigured, getSettings, emulatorMode } from "./config";
 
-// Without .env.local the app still starts. Sign-in and database calls stay unavailable.
-export const firebaseConfigured = Boolean(
-  process.env.NEXT_PUBLIC_FIREBASE_API_KEY && process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID
-);
-if (!firebaseConfigured) {
-  console.warn("Firebase is not configured. Sign-in and problem data are disabled. PRE-EVENT.md lists the .env.local keys.");
+// With missing or wrong settings nothing is initialised and these stay null.
+// Every caller has to handle that, so pages that need no Firebase keep working.
+let app: FirebaseApp | null = null;
+let auth: Auth | null = null;
+let firestore: Firestore | null = null;
+
+// WebKit (Safari, and every iPhone browser) can hold back small streamed replies,
+// so a second read waits until it times out. Long polling ends each reply at once.
+function isWebKit() {
+  return typeof navigator !== "undefined" && /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent);
 }
 
-// Firebase config using environment variables
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "not-configured",
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "not-configured",
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID, 
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-};
+const settings = getSettings();
+if (settings) {
+  const firstRun = getApps().length === 0;
+  app = firstRun ? initializeApp(settings) : getApp();
+  auth = getAuth(app);
+  firestore = firstRun && isWebKit() ? initializeFirestore(app, { experimentalForceLongPolling: true }) : getFirestore(app);
+  if (firstRun && emulatorMode) {
+    const [authPort, dbPort] = (process.env.NEXT_PUBLIC_FIREBASE_EMULATOR_PORTS || "9099,8080").split(",");
+    connectAuthEmulator(auth, `http://127.0.0.1:${authPort}`, { disableWarnings: true });
+    connectFirestoreEmulator(firestore, "127.0.0.1", Number(dbPort));
+  }
+} else if (process.env.NODE_ENV !== "production") {
+  console.info(`Firebase is off: ${configProblems.join("; ")}. Copy .env.example to .env.local, then restart.`);
+}
 
-// Initialize Firebase app
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+/** Drops a stuck connection. Without this, a retry would wait on the same dead stream. */
+export async function reconnect() {
+  if (!firestore) return;
+  await disableNetwork(firestore);
+  await enableNetwork(firestore);
+}
 
-// Initialize Firebase services
-const auth = getAuth(app);
-const firestore = getFirestore(app);
-
-// You can optionally log or use the RapidAPI key if you need it in your app
-const RAPIDAPI_HOST = process.env.RAPIDAPI_HOST;
-const RAPIDAPI_KEY = process.env.RAPIDAPI_KEY;
-
-// Export necessary variables
-export { auth, firestore, app, RAPIDAPI_HOST, RAPIDAPI_KEY };
+export { app, auth, firestore, firebaseConfigured };

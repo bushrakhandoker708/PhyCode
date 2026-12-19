@@ -1,74 +1,36 @@
-'use client';
-
-import { authModalState } from "@/atoms/authModalAtom";
-import React, { useEffect } from "react";
-import { IoClose } from "react-icons/io5";
+import React, { useState } from "react";
+import { useRecoilState } from "recoil";
+import { authModalState, type AuthModalState } from "@/atoms/authModalAtom";
+import Dialog from "./Dialog";
 import Login from "./Login";
 import ResetPassword from "./ResetPassword";
 import Signup from "./Signup";
-import { useRecoilValue, useSetRecoilState } from "recoil";
 
+export interface AuthFormProps {
+  titleId: string;
+  email: string;
+  setEmail: (email: string) => void;
+  show: (type: AuthModalState["type"]) => void;
+  close: () => void;
+}
+
+const FORMS = { login: Login, register: Signup, forgotPassword: ResetPassword };
+const TITLE_ID = "auth-dialog-title";
+
+/** Mounted once in _app, so sign-in opens on every page. */
 const AuthModal: React.FC = () => {
-  const authModal = useRecoilValue(authModalState);
-  const closeModal = useCloseModal();
+  const [modal, setModal] = useRecoilState(authModalState);
+  // Kept while the student moves between the forms. Each form holds its own password, so that is dropped.
+  const [email, setEmail] = useState("");
 
-  if (!authModal.isOpen) return null;
-
+  if (!modal.isOpen) return null;
+  const close = () => setModal((prev) => ({ ...prev, isOpen: false }));
+  const Form = FORMS[modal.type];
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center font-sans">
-      {/* Glassmorphism background */}
-      <div
-        className="absolute inset-0 bg-black/30 backdrop-blur-sm"
-        onClick={closeModal}
-      ></div>
-
-      {/* Modal */}
-      <div className="z-50 w-full sm:w-[450px] mx-4">
-        <div className="bg-gradient-to-b from-goldenAmber to-slateBlack rounded-lg shadow-xl relative text-softSilver">
-          {/* Close Button */}
-          <div className="flex justify-end p-2">
-            <button
-              type="button"
-              className="bg-transparent rounded-lg text-sm p-1.5 ml-auto inline-flex items-center hover:bg-charcoalBlack hover:text-goldenAmber text-softSilver transition-colors duration-200"
-              onClick={closeModal}
-              aria-label="Close modal"
-            >
-              <IoClose className="h-5 w-5" />
-            </button>
-          </div>
-
-          {/* Form */}
-          <div className="px-6 pb-6">
-            {authModal.type === "login" ? (
-              <Login />
-            ) : authModal.type === "register" ? (
-              <Signup />
-            ) : (
-              <ResetPassword />
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+    <Dialog titleId={TITLE_ID} onClose={close}>
+      <Form titleId={TITLE_ID} email={email} setEmail={setEmail} show={(type) => setModal({ isOpen: true, type })} close={close} />
+    </Dialog>
   );
 };
 
 export default AuthModal;
-
-function useCloseModal() {
-  const setAuthModal = useSetRecoilState(authModalState);
-
-  const closeModal = () => {
-    setAuthModal((prev) => ({ ...prev, isOpen: false }));
-  };
-
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeModal();
-    };
-    window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
-  }, []);
-
-  return closeModal;
-}

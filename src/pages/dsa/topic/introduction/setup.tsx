@@ -113,12 +113,6 @@ dsa_env\\Scripts\\activate
 source dsa_env/bin/activate`}
             </code>
           </pre>
-          <p className="text-softSilver font-sans mb-4">Quick and painless, right? Here's an animation to show how simple it is:</p>
-          <img
-            src="https://example.com/python-install-animation.gif"
-            alt="Python Installation Animation"
-            className="rounded-lg mx-auto mb-4"
-          />
         </>
       ),
       icon: <Download />,
@@ -135,8 +129,6 @@ source dsa_env/bin/activate`}
             <li>IntelliJ: Smart code completion for Java DSA.</li>
             <li>PyCharm: Python-focused with debugging superpowers.</li>
           </ul>
-          <p className="text-softSilver font-sans mb-4">Here's a quick look at VS Code in action:</p>
-          <img src="https://example.com/vscode-dsa-setup.png" alt="VS Code Setup for DSA" className="rounded-lg mx-auto mb-4" />
         </>
       ),
       icon: <Settings />,
@@ -244,7 +236,7 @@ def test_add():
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="mt-24 mb-12 text-center w-2/3 mx-auto"
+        className="mt-24 mb-12 text-center w-full sm:w-2/3 mx-auto"
       >
         <h1 className="text-4xl font-heading font-bold text-goldenAmber mb-4">Setting Up Your DSA Learning Environment: A Friendly Guide</h1>
         <p className="text-xl text-softSilver mb-4">
@@ -268,7 +260,7 @@ def test_add():
           >
             <div className="flex items-center mb-4">
               <motion.div
-                className="mr-4 text-tealBlue"
+                className="mr-4 text-accent"
                 whileHover={{ rotate: 360, transition: { duration: 0.5 } }}
               >
                 {section.icon}
@@ -301,7 +293,7 @@ def test_add():
             </div>
           </div>
           <div className="bg-deepPlum p-4 rounded-lg text-center">
-            <h4 className="text-tealBlue font-semibold mb-2">VS Code Shortcuts</h4>
+            <h4 className="text-accent font-semibold mb-2">VS Code Shortcuts</h4>
             <div className="space-y-1 text-sm text-softSilver">
               <div>Ctrl+Shift+P: Command Palette</div>
               <div>Ctrl+`: Open Terminal</div>
@@ -319,7 +311,7 @@ def test_add():
             </div>
           </div>
           <div className="bg-deepPlum p-4 rounded-lg text-center">
-            <h4 className="text-tealBlue font-semibold mb-2">Platforms</h4>
+            <h4 className="text-accent font-semibold mb-2">Platforms</h4>
             <div className="space-y-1 text-sm text-softSilver">
               <div>LeetCode.com</div>
               <div>Codeforces.com</div>
@@ -336,13 +328,13 @@ def test_add():
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="mb-24 mt-12 text-center w-2/3 mx-auto"
+        className="mb-24 mt-12 text-center w-full sm:w-2/3 mx-auto"
       >
         <h1 className="text-4xl font-heading font-bold text-goldenAmber mb-4">💡 Final Words: You're All Set!</h1>
         <p className="text-xl text-softSilver mb-4">
           Now you’re ready to learn and conquer DSA! Stay consistent and keep coding.
         </p>
-        <Link href="/dsa/dsaHome" className="text-goldenAmber hover:text-tealBlue transition-colors duration-300">
+        <Link href="/dsa" className="text-goldenAmber hover:text-accent transition-colors duration-300">
           Dive into DSA Topics Now
         </Link>
       </motion.section>

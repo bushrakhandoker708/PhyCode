@@ -42,7 +42,7 @@ fs.writeFileSync(
         "\n" +
         read("extra.js") +
         "\n" +
-        read("flow.js") + "\n" + read("duet.js") + "\n" + read("review.js") +
+        read("flow.js") + "\n" + read("duet.js") + "\n" + read("review.js") + "\n" + read("saved.js") +
         "\n/* Skulpt 1.2.0\n" +
         read("vendor/LICENSE") +
         "*/",

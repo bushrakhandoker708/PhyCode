@@ -125,7 +125,7 @@ The solution creates three internal API endpoints:
 
 1. **POST /api/judge0/submit** - Submit code for execution
 2. **GET /api/judge0/result?token=<token>** - Get execution results
-3. **GET /api/judge0/test** - Test API connection
+3. **GET /api/judge0/test** - Report whether a key is set. It does not call Judge0
 
 ## Security Notes
 

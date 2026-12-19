@@ -41,16 +41,19 @@ Get started in minutes!
    ```
    cd PhyCode
    ```
-3. Install dependencies (assuming Node.js or Python backend – customize based on your stack):
+3. Install dependencies:
    ```
-   npm install  # For JavaScript-based setup
-   # OR
-   pip install -r requirements.txt  # For Python-based setup
+   npm ci --legacy-peer-deps
    ```
-4. Run the application:
+4. Copy `.env.example` to `.env.local` and fill it in. Without it the Gravity Lab and the local lessons still work, and the other pages say what is missing.
+5. Start the app, then open http://localhost:3000. Restart it after any change to `.env.local`.
    ```
-   npm start  # or python app.py
+   npm run dev
    ```
+
+### Tests
+
+`npm run test:app` runs 45 checks on a production build. It uses the Firebase emulator and a stand-in for Judge0, so it touches no live data and costs nothing. It needs Java, the Firebase CLI and Playwright for Python. `BROWSER=firefox` or `BROWSER=webkit` picks another browser.
 
 ## 🚀 Usage
 

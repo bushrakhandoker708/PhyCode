@@ -5,8 +5,12 @@ import { RecoilRoot } from "recoil";          // State management
 import { ToastContainer } from "react-toastify"; // Toast notifications
 import "react-toastify/dist/ReactToastify.css";  // Toast styles
 import React from "react";
+import { MotionConfig } from "framer-motion";
+import { AuthProvider } from "@/components/Auth/AuthProvider";
+import ErrorBoundary from "@/components/Feedback/ErrorBoundary";
+import AuthModal from "@/components/Modals/AuthModal";
 
-export default function App({ Component, pageProps }: AppProps) {
+export default function App({ Component, pageProps, router }: AppProps) {
   return (
     <RecoilRoot>
       {/* SEO and Head Metadata */}
@@ -38,8 +42,8 @@ export default function App({ Component, pageProps }: AppProps) {
 
       {/* Toast Notification Container */}
       <ToastContainer 
-        position="top-right"
-        autoClose={3000}
+        position="top-center"
+        autoClose={5000}
         hideProgressBar={false}
         newestOnTop={false}
         closeOnClick
@@ -47,11 +51,17 @@ export default function App({ Component, pageProps }: AppProps) {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="light"
+        theme="dark"
       />
 
-      {/* Render the page component */}
-      <Component {...pageProps} />
+      <MotionConfig reducedMotion="user">
+        <AuthProvider>
+          <ErrorBoundary resetKey={router.asPath}>
+            <Component {...pageProps} />
+          </ErrorBoundary>
+          <AuthModal />
+        </AuthProvider>
+      </MotionConfig>
     </RecoilRoot>
   );
 }

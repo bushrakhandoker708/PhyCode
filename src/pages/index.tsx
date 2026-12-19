@@ -1,80 +1,61 @@
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/router";
-import { useAuthState } from "react-firebase-hooks/auth";
-import { auth } from "@/firebase/firebase";
-
-import Topbar from "@/components/Topbar/Topbar";
+import { useAuth } from "@/components/Auth/AuthProvider";
+import VerifyEmailNotice from "@/components/Auth/VerifyEmailNotice";
+import StatusPanel, { secondaryAction } from "@/components/Feedback/StatusPanel";
 import ProblemsTable from "@/components/ProblemsTable/ProblemsTable";
-import useHasMounted from "@/hooks/useHasMounted";
+import Topbar from "@/components/Topbar/Topbar";
 
 export default function Home() {
-	const [loadingProblems, setLoadingProblems] = useState(true);
-	const hasMounted = useHasMounted();
 	const router = useRouter();
-	const [user, loading] = useAuthState(auth);
+	const { user, loading } = useAuth();
+	const [stuck, setStuck] = useState(false);
 
 	useEffect(() => {
-		if (!loading && !user) {
-			router.push("/auth");
-		}
+		// replace, not push: Back must not return to this page and be sent away again.
+		if (!loading && !user) router.replace("/auth");
 	}, [user, loading, router]);
 
-	if (!hasMounted || loading || !user) return null;
+	useEffect(() => {
+		if (user) return;
+		const timer = setTimeout(() => setStuck(true), 10000);
+		return () => clearTimeout(timer);
+	}, [user]);
 
-	return (
-		<>
-			<main className='bg-charcoalBlack min-h-screen'>
-				<Topbar />
-                <a className="block text-center text-goldenAmber mt-5 underline" href="/gravity.html">Open gravity lab →</a>
-				<h1 className='text-2xl text-center text-softSilver font-heading uppercase mt-10 mb-5'>
-					&ldquo; QUALITY OVER QUANTITY &rdquo; 👇
-				</h1>
-				<div className='relative overflow-x-auto mx-auto px-6 pb-10'>
-					{loadingProblems && (
-						<div className='max-w-[1200px] mx-auto sm:w-7/12 w-full animate-pulse'>
-							{[...Array(10)].map((_, idx) => (
-								<LoadingSkeleton key={idx} />
-							))}
-						</div>
-					)}
-					<table className='text-sm text-left text-softSilver sm:w-7/12 w-full max-w-[1200px] mx-auto'>
-						{!loadingProblems && (
-							<thead className='text-xs text-softSilver uppercase border-b border-deepPlum'>
-								<tr>
-									<th scope='col' className='px-1 py-3 w-0 font-medium'>
-										Status
-									</th>
-									<th scope='col' className='px-6 py-3 w-0 font-medium'>
-										Title
-									</th>
-									<th scope='col' className='px-6 py-3 w-0 font-medium'>
-										Difficulty
-									</th>
-									<th scope='col' className='px-6 py-3 w-0 font-medium'>
-										Category
-									</th>
-									<th scope='col' className='px-6 py-3 w-0 font-medium'>
-										Solution
-									</th>
-								</tr>
-							</thead>
-						)}
-						<ProblemsTable setLoadingProblems={setLoadingProblems} />
-					</table>
-				</div>
+	if (!user) {
+		return (
+			<main className='flex min-h-screen items-center justify-center bg-charcoalBlack p-4 text-softSilver'>
+				{stuck ? (
+					<StatusPanel title='This is taking longer than usual' home={false} onRetry={() => router.replace("/auth")}>
+						<p>Retry opens the welcome page.</p>
+					</StatusPanel>
+				) : (
+					<div role='status' className='text-center'>
+						<p className='text-3xl font-bold text-goldenAmber'>PhyCode</p>
+						<p className='mt-3 text-muted'>{loading ? "Checking your session…" : "Opening the welcome page…"}</p>
+					</div>
+				)}
 			</main>
-		</>
-	);
-}
+		);
+	}
 
-const LoadingSkeleton = () => {
 	return (
-		<div className='flex items-center space-x-12 mt-4 px-6'>
-			<div className='w-6 h-6 shrink-0 rounded-full bg-deepPlum'></div>
-			<div className='h-4 sm:w-52 w-32 rounded-full bg-deepPlum'></div>
-			<div className='h-4 sm:w-52 w-32 rounded-full bg-deepPlum'></div>
-			<div className='h-4 sm:w-52 w-32 rounded-full bg-deepPlum'></div>
-			<span className='sr-only'>Loading...</span>
+		<div className='min-h-screen bg-charcoalBlack text-softSilver'>
+			<Topbar />
+			<main className='mx-auto max-w-[1200px] px-4 pb-10 sm:px-6'>
+				<VerifyEmailNotice />
+				<h1 className='mt-10 text-center font-heading text-2xl uppercase'>&ldquo;Quality over quantity&rdquo;</h1>
+				<div className='mb-8 mt-5 flex flex-wrap justify-center gap-3'>
+					<Link className={secondaryAction} href="/dsa">
+						DSA roadmap
+					</Link>
+					<a className={secondaryAction} href='/gravity.html'>
+						Gravity Lab
+					</a>
+				</div>
+				<ProblemsTable />
+			</main>
 		</div>
 	);
-};
+}

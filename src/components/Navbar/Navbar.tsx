@@ -1,134 +1,87 @@
 import Link from "next/link";
-import React, { useState, useEffect } from 'react';
-import { useSetRecoilState } from 'recoil';
-import { authModalState } from '@/atoms/authModalAtom';
+import { useRouter } from "next/router";
+import React, { useEffect, useState } from "react";
+import { useSetRecoilState } from "recoil";
+import { authModalState } from "@/atoms/authModalAtom";
+import { useAuth } from "@/components/Auth/AuthProvider";
+import Logout from "@/components/Buttons/Logout";
+
+const LINK = "inline-flex min-h-[44px] items-center text-lg font-medium text-softSilver transition-colors hover:text-goldenAmber";
+const SIGN_UP =
+  "inline-flex min-h-[44px] items-center rounded-full bg-goldenAmber px-6 font-bold text-charcoalBlack transition-colors hover:bg-softOrange";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const setAuthModalState = useSetRecoilState(authModalState);
-  const openLoginModal = () => {
-    setAuthModalState({ isOpen: true, type: 'login' });
-  };
-  const opensignupModal = () => {
-    setAuthModalState({ isOpen: true, type: 'register' });
+  const setAuthModal = useSetRecoilState(authModalState);
+  const { user } = useAuth();
+  const { asPath } = useRouter();
+
+  useEffect(() => setIsMenuOpen(false), [asPath]);
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setIsMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isMenuOpen]);
+
+  const open = (type: "login" | "register") => {
+    setIsMenuOpen(false);
+    setAuthModal({ isOpen: true, type });
   };
 
-  return (
-    <nav
-      className="sticky top-0 w-full z-50 bg-slateBlack bg-opacity-75 border-b border-deepPlum shadow-lg"
-    >
-      <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 sticky">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center">
-            <h1 className="text-xl font-bold text-goldenAmber">PhyCode</h1>
-          </div>
-          {/* Right Side Menu (All Desktop Links) */}
-          <div className="hidden md:flex items-center gap-6">
-            <Link
-              href="/"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              Home
-            </Link>
-            <Link
-              href="/dsa/dsaHome"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              DSA Roadmap
-            </Link>
-            <a
-              href="/gravity.html"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              Gravity Lab
-            </a>
-            <a
-              onClick={openLoginModal}
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              Sign In
-            </a>
-            <a
-              onClick={opensignupModal}
-              className="relative bg-gradient-to-r from-deepPlum to-goldenAmber hover:from-goldenAmber hover:to-deepPlum text-slateBlack font-bold py-2 px-6 rounded-full shadow-md hover:shadow-lg transition-all duration-600 transform hover:-translate-y-1"
-            >
-              Sign Up
-            </a>
-          </div>
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden text-softSilver hover:text-tealBlue focus:outline-none"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle Menu"
-          >
-            <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d={isMenuOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'}
-              />
-            </svg>
+  const items = (
+    <>
+      <Link href="/" className={LINK}>
+        Home
+      </Link>
+      <Link href="/dsa" className={LINK}>
+        DSA Roadmap
+      </Link>
+      <a href="/gravity.html" className={LINK}>
+        Gravity Lab
+      </a>
+      {user ? (
+        <Logout className={LINK} />
+      ) : (
+        <>
+          <button type="button" onClick={() => open("login")} className={LINK}>
+            Sign In
           </button>
-        </div>
+          <button type="button" onClick={() => open("register")} className={SIGN_UP}>
+            Sign Up
+          </button>
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <nav aria-label="Main" className="sticky top-0 z-50 w-full border-b border-line bg-surface shadow-lg">
+      <div className="flex min-h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className="inline-flex min-h-[44px] items-center text-xl font-bold text-goldenAmber">
+          PhyCode
+        </Link>
+        <div className="hidden items-center gap-6 md:flex">{items}</div>
+        <button
+          type="button"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-softSilver hover:text-goldenAmber md:hidden"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
+        >
+          <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={isMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
+          </svg>
+        </button>
       </div>
-      {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="md:hidden bg-slateBlack/95 backdrop-blur-xl shadow-lg animate-slideInDown">
-          <div className="flex flex-col items-center gap-4 py-6">
-            <Link
-              href="/"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Home
-            </Link>
-            <Link
-              href="/dsa/dsaHome"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              DSA Roadmap
-            </Link>
-            <a
-              href="/gravity.html"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Gravity Lab
-            </a>
-            <a
-              onClick={() => { openLoginModal(); setIsMenuOpen(false); }}
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              Sign In
-            </a>
-            <a
-              onClick={() => { opensignupModal(); setIsMenuOpen(false); }}
-              className="relative bg-gradient-to-r from-deepPlum to-goldenAmber hover:from-goldenAmber hover:to-deepPlum text-slateBlack font-bold py-2 px-6 rounded-full shadow-md hover:shadow-lg transition-all duration-600 transform hover:-translate-y-1.5"
-            >
-              Sign Up
-            </a>
-          </div>
+        <div id="mobile-menu" className="flex flex-col items-center gap-3 border-t border-line py-5 md:hidden">
+          {items}
         </div>
       )}
-      {/* Custom Slide Animation */}
-      <style jsx>{`
-        @keyframes slideInDown {
-          from {
-            transform: translateY(-100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
-        }
-        .animate-slideInDown {
-          animation: slideInDown 0.5s ease-out forwards;
-        }
-      `}</style>
     </nav>
   );
 };
+
 export default Navbar;

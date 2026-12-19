@@ -1,75 +1,59 @@
-import { auth } from "@/firebase/firebase";
-import React, { useState, useEffect } from "react";
-import { useSendPasswordResetEmail } from "react-firebase-hooks/auth";
-import { toast } from "react-toastify";
+import React, { useEffect, useState } from "react";
+import { requestPasswordReset } from "@/firebase/authActions";
+import { useBusy } from "@/hooks/useBusy";
+import { describeAuthError } from "@/lib/authErrors";
+import { emailProblem, Field, FormNotice, SubmitButton, TextButton, type Notice } from "./fields";
+import type { AuthFormProps } from "./AuthModal";
 
-type ResetPasswordProps = {};
+const WAIT_SECONDS = 30;
 
-const ResetPassword: React.FC<ResetPasswordProps> = () => {
-  const [email, setEmail] = useState("");
-  const [sendPasswordResetEmail, sending, error] = useSendPasswordResetEmail(auth);
+const ResetPassword: React.FC<AuthFormProps> = ({ email, setEmail, show, titleId }) => {
+  const [error, setError] = useState<string>();
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const { busy, start, stop } = useBusy();
+  const [wait, setWait] = useState(0);
 
-  const handleReset = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!email) {
-      toast.error("Please enter your email", { position: "top-center", autoClose: 3000, theme: "dark" });
+  useEffect(() => {
+    if (wait <= 0) return;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (wait > 0) return;
+    const found = emailProblem(email);
+    setError(found);
+    setNotice(null);
+    if (found) {
+      document.getElementById("email")?.focus();
       return;
     }
+    if (!start()) return;
     try {
-      const actionCodeSettings = {
-        url: `${window.location.origin}/`,
-        handleCodeInApp: true,
-      };
-      const success = await sendPasswordResetEmail(email, actionCodeSettings);
-      if (success) {
-        toast.success("Password reset email sent! Check your inbox.", {
-          position: "top-center",
-          autoClose: 3000,
-          theme: "dark",
-        });
-      }
-    } catch (error: any) {
-      toast.error(error.message, { position: "top-center", autoClose: 3000, theme: "dark" });
+      await requestPasswordReset(email);
+      setNotice({ kind: "success", text: "If an account uses this email, a reset link is on its way. Check your inbox and spam folder." });
+      setWait(WAIT_SECONDS);
+    } catch (failure) {
+      const { message, kind } = describeAuthError(failure);
+      setNotice({ kind, text: message });
+    } finally {
+      stop();
     }
   };
 
-  useEffect(() => {
-    if (error) {
-      toast.error(error.message, { position: "top-center", autoClose: 3000, theme: "dark" });
-    }
-  }, [error]);
-
   return (
-    <form className="space-y-6 px-6 lg:px-8 pb-4 sm:pb-6 xl:pb-8 font-sans" onSubmit={handleReset}>
-      <h3 className="text-xl font-medium text-softSilver">Reset Password</h3>
-      <p className="text-sm text-softSilver">
-        Forgotten your password? Enter your e-mail address below, and we&apos;ll send you an e-mail allowing you to reset it.
+    <form className="space-y-5" onSubmit={submit} noValidate>
+      <h2 id={titleId} className="pr-10 text-xl font-semibold">Reset your password</h2>
+      <p className="text-sm text-muted">Enter your email and we will send you a link to choose a new password.</p>
+      <Field label="Email" id="email" type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={error} />
+      <FormNotice notice={notice} />
+      <SubmitButton busy={busy} busyText="Sending…" disabled={wait > 0}>
+        {wait > 0 ? `Send again in ${wait} s` : "Send reset link"}
+      </SubmitButton>
+      <p className="text-sm">
+        <TextButton onClick={() => show("login")}>Back to log in</TextButton>
       </p>
-      <div>
-        <label htmlFor="email" className="text-sm font-medium block mb-2 text-softSilver">
-          Your email
-        </label>
-        <input
-          type="email"
-          name="email"
-          onChange={(e) => setEmail(e.target.value)}
-          id="email"
-          className="
-            border-2 outline-none sm:text-sm rounded-lg focus:ring-tealBlue focus:border-tealBlue block w-full p-2.5
-            bg-charcoalBlack border-gray-700 placeholder-gray-400 text-softSilver
-          "
-          placeholder="name@phycode.com"
-        />
-      </div>
-      <button
-        type="submit"
-        className="
-          w-full text-slateBlack font-medium rounded-lg text-sm px-5 py-2.5 text-center
-          bg-goldenAmber hover:bg-tealBlue hover:text-white transition-colors duration-300 focus:ring-4 focus:ring-tealBlue
-        "
-      >
-        {sending ? "Sending..." : "Reset Password"}
-      </button>
     </form>
   );
 };

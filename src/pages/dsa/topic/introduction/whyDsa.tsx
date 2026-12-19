@@ -239,9 +239,9 @@ const WhyDSA: React.FC = () => {
           <div className="bg-purple-900 p-6 rounded-lg border-l-4 border-yellow-400">
             <h4 className="text-yellow-400 font-semibold mb-3">Key Benefits:</h4>
             <ul className="space-y-2 text-gray-300">
-              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Think like a computer scientist—solve problems systematically instead of trial and error.</li>
-              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Understand computational complexity—know why one solution is faster or uses less memory.</li>
-              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Build systematic problem-solving skills that apply beyond coding, even in everyday decisions.</li>
+              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Think like a computer scientist—solve problems systematically instead of trial and error.</li>
+              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Understand computational complexity—know why one solution is faster or uses less memory.</li>
+              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Build systematic problem-solving skills that apply beyond coding, even in everyday decisions.</li>
             </ul>
           </div>
           <p className="text-gray-300 font-sans mb-4">
@@ -284,7 +284,7 @@ const WhyDSA: React.FC = () => {
             </div>
             
             <div className="bg-purple-900 p-5 rounded-lg">
-              <h4 className="text-teal-500 font-semibold mb-3">Binary Search</h4>
+              <h4 className="text-teal-400 font-semibold mb-3">Binary Search</h4>
               <p className="text-gray-300 text-sm mb-3">Divide and conquer approach—super fast for sorted lists!</p>
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -336,7 +336,7 @@ const WhyDSA: React.FC = () => {
                 <div className="text-gray-300 text-sm">Interview questions based on DSA</div>
               </div>
               <div>
-                <div className="text-3xl font-bold text-teal-500 mb-2">5x</div>
+                <div className="text-3xl font-bold text-teal-400 mb-2">5x</div>
                 <div className="text-gray-300 text-sm">Higher success rate with DSA knowledge</div>
               </div>
               <div>
@@ -375,14 +375,14 @@ const WhyDSA: React.FC = () => {
             <div className="bg-purple-900 p-5 rounded-lg">
               <h4 className="text-yellow-400 font-semibold mb-3">Time Complexity Benefits</h4>
               <ul className="space-y-2 text-gray-300">
-                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Faster execution times—users love quick apps.</li>
-                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Better user experience—no one waits around.</li>
-                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Reduced server costs—efficient code means less hardware needed.</li>
+                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Faster execution times—users love quick apps.</li>
+                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Better user experience—no one waits around.</li>
+                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Reduced server costs—efficient code means less hardware needed.</li>
               </ul>
             </div>
 
             <div className="bg-purple-900 p-5 rounded-lg">
-              <h4 className="text-teal-500 font-semibold mb-3">Space Complexity Benefits</h4>
+              <h4 className="text-teal-400 font-semibold mb-3">Space Complexity Benefits</h4>
               <ul className="space-y-2 text-gray-300">
                 <li className="flex items-center"><ChevronRight className="w-4 h-4 text-yellow-400 mr-2" />Optimized memory usage—run more with less.</li>
                 <li className="flex items-center"><ChevronRight className="w-4 h-4 text-yellow-400 mr-2" />Scalable applications—grow without crashing.</li>
@@ -397,7 +397,7 @@ const WhyDSA: React.FC = () => {
             <h4 className="text-yellow-400 font-semibold mb-4">Real-World Impact Examples</h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div className="text-center p-3 bg-gray-900 rounded">
-                <div className="text-teal-500 font-bold">NASA Simulations</div>
+                <div className="text-teal-400 font-bold">NASA Simulations</div>
                 <div className="text-gray-300 mt-1">Mission-critical performance where every second counts.</div>
               </div>
               <div className="text-center p-3 bg-gray-900 rounded">
@@ -405,7 +405,7 @@ const WhyDSA: React.FC = () => {
                 <div className="text-gray-300 mt-1">Handling billions of queries per day efficiently.</div>
               </div>
               <div className="text-center p-3 bg-gray-900 rounded">
-                <div className="text-teal-500 font-bold">AI Systems</div>
+                <div className="text-teal-400 font-bold">AI Systems</div>
                 <div className="text-gray-300 mt-1">Processing massive data sets without breaking a sweat.</div>
               </div>
             </div>
@@ -431,15 +431,15 @@ const WhyDSA: React.FC = () => {
             <div className="bg-purple-900 p-5 rounded-lg">
               <h4 className="text-yellow-400 font-semibold mb-3">Competitive Programming</h4>
               <ul className="space-y-2 text-gray-300">
-                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />ICPC World Finals—test your skills globally.</li>
-                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Codeforces Contests—regular challenges to sharpen up.</li>
-                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />LeetCode Championships—battle for top spots.</li>
-                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Google Code Jam—solve puzzles from the pros.</li>
+                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />ICPC World Finals—test your skills globally.</li>
+                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Codeforces Contests—regular challenges to sharpen up.</li>
+                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />LeetCode Championships—battle for top spots.</li>
+                <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Google Code Jam—solve puzzles from the pros.</li>
               </ul>
             </div>
 
             <div className="bg-purple-900 p-5 rounded-lg">
-              <h4 className="text-teal-500 font-semibold mb-3">Advanced Research Fields</h4>
+              <h4 className="text-teal-400 font-semibold mb-3">Advanced Research Fields</h4>
               <ul className="space-y-2 text-gray-300">
                 <li className="flex items-center"><ChevronRight className="w-4 h-4 text-yellow-400 mr-2" />Artificial Intelligence—optimize learning models.</li>
                 <li className="flex items-center"><ChevronRight className="w-4 h-4 text-yellow-400 mr-2" />Machine Learning—handle big data efficiently.</li>
@@ -448,8 +448,8 @@ const WhyDSA: React.FC = () => {
               </ul>
             </div>
           </div>
-          <div className="bg-slate-800 p-6 rounded-lg border-l-4 border-teal-500">
-            <h4 className="text-teal-500 font-semibold mb-3">Academic Opportunities</h4>
+          <div className="bg-slate-800 p-6 rounded-lg border-l-4 border-teal-400">
+            <h4 className="text-teal-400 font-semibold mb-3">Academic Opportunities</h4>
             <p className="text-gray-300">
               Strong DSA foundations can lead to grad programs, PhDs, and groundbreaking research. It's where algorithmic thinking shines brightest.
             </p>
@@ -550,7 +550,7 @@ const WhyDSA: React.FC = () => {
                       className="h-4 rounded-full flex items-center justify-end pr-2"
                       style={{ backgroundColor: item.color }}
                     >
-                      <span className="text-xs text-white font-bold">${item.salary}k</span>
+                      <span className={`text-xs font-bold ${item.color === "#FDC57B" ? "text-gray-900" : "text-white"}`}>${item.salary}k</span>
                     </motion.div>
                   </div>
                 </div>
@@ -563,10 +563,10 @@ const WhyDSA: React.FC = () => {
           <div className="bg-purple-900 p-6 rounded-lg border-l-4 border-yellow-400">
             <h4 className="text-yellow-400 font-semibold mb-3">Why Companies Value DSA Skills</h4>
             <ul className="space-y-2 text-gray-300">
-              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Demonstrates logical thinking ability—key for debugging and innovation.</li>
-              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Shows capability to solve complex problems—real-world tech is full of them.</li>
-              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Indicates potential for system design roles—scale up to architect level.</li>
-              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-500 mr-2" />Reflects commitment to continuous learning—in a fast-changing field.</li>
+              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Demonstrates logical thinking ability—key for debugging and innovation.</li>
+              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Shows capability to solve complex problems—real-world tech is full of them.</li>
+              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Indicates potential for system design roles—scale up to architect level.</li>
+              <li className="flex items-center"><ChevronRight className="w-4 h-4 text-teal-400 mr-2" />Reflects commitment to continuous learning—in a fast-changing field.</li>
             </ul>
           </div>
         </>
@@ -586,7 +586,7 @@ const WhyDSA: React.FC = () => {
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="mt-24 mb-12 text-center w-2/3 mx-auto"
+        className="mt-24 mb-12 text-center w-full sm:w-2/3 mx-auto"
       >
         <h1 className="text-4xl font-bold text-yellow-400 mb-4">Why You Should Learn Data Structures and Algorithms: Your Ultimate Guide</h1>
         <p className="text-xl text-gray-300 mb-4">
@@ -616,7 +616,7 @@ const WhyDSA: React.FC = () => {
           >
             <div className="flex items-center mb-4">
               <motion.div
-                className="mr-4 text-teal-500"
+                className="mr-4 text-teal-400"
                 whileHover={{ rotate: 360, transition: { duration: 0.5 } }}
               >
                 {section.icon}
@@ -649,7 +649,7 @@ const WhyDSA: React.FC = () => {
             </div>
           </div>
           <div className="bg-purple-900 p-4 rounded-lg text-center">
-            <h4 className="text-teal-500 font-semibold mb-2">Data Structures</h4>
+            <h4 className="text-teal-400 font-semibold mb-2">Data Structures</h4>
             <div className="space-y-1 text-sm text-gray-300">
               <div>Arrays & Lists</div>
               <div>Stacks & Queues</div>
@@ -667,7 +667,7 @@ const WhyDSA: React.FC = () => {
             </div>
           </div>
           <div className="bg-purple-900 p-4 rounded-lg text-center">
-            <h4 className="text-teal-500 font-semibold mb-2">Applications</h4>
+            <h4 className="text-teal-400 font-semibold mb-2">Applications</h4>
             <div className="space-y-1 text-sm text-gray-300">
               <div>System Design</div>
               <div>Database Optimization</div>
@@ -686,7 +686,7 @@ const WhyDSA: React.FC = () => {
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="mb-24 mt-12 text-center w-2/3 mx-auto"
+        className="mb-24 mt-12 text-center w-full sm:w-2/3 mx-auto"
       >
         <h1 className="text-4xl font-bold text-yellow-400 mb-4">Ready to Start Your DSA Journey? 🚀</h1>
         <p className="text-xl text-gray-300 mb-4">
@@ -705,8 +705,8 @@ const WhyDSA: React.FC = () => {
             <p className="text-gray-300 text-sm">Start with basic data structures and algorithms</p>
           </div>
           <div className="bg-slate-800 p-6 rounded-lg">
-            <Code className="w-8 h-8 text-teal-500 mx-auto mb-3" />
-            <h3 className="text-lg font-semibold text-teal-500 mb-2">Practice Coding</h3>
+            <Code className="w-8 h-8 text-teal-400 mx-auto mb-3" />
+            <h3 className="text-lg font-semibold text-teal-400 mb-2">Practice Coding</h3>
             <p className="text-gray-300 text-sm">Solve problems on platforms like LeetCode</p>
           </div>
           <div className="bg-slate-800 p-6 rounded-lg">
@@ -718,7 +718,7 @@ const WhyDSA: React.FC = () => {
         <div className="flex flex-wrap justify-center gap-4">
           <a 
             href="#tutorials" 
-            className="bg-yellow-400 text-gray-900 px-6 py-3 rounded-lg font-semibold hover:bg-teal-500 hover:text-white transition-colors"
+            className="bg-yellow-400 text-gray-900 px-6 py-3 rounded-lg font-semibold hover:bg-teal-400 transition-colors"
           >
             Start Learning DSA
           </a>

@@ -1,0 +1,86 @@
+import React from "react";
+
+interface FieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label: string;
+  id: string;
+  error?: string;
+  hint?: string;
+}
+
+export const Field = React.forwardRef<HTMLInputElement, FieldProps>(function Field({ label, id, error, hint, ...input }, ref) {
+  const note = error ?? hint;
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-sm font-medium text-softSilver">
+        {label}
+      </label>
+      <input
+        ref={ref}
+        id={id}
+        name={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={note ? `${id}-note` : undefined}
+        className={`block w-full rounded-lg border bg-charcoalBlack p-3 text-base text-softSilver placeholder-muted ${
+          error ? "border-danger" : "border-line"
+        }`}
+        {...input}
+      />
+      {note && (
+        <p id={`${id}-note`} className={`mt-1.5 text-sm ${error ? "text-danger" : "text-muted"}`}>
+          {note}
+        </p>
+      )}
+    </div>
+  );
+});
+
+export interface Notice {
+  kind: "recoverable" | "configuration" | "success";
+  text: string;
+}
+
+/** Always in the page, so screen readers announce a message as it arrives. */
+export const FormNotice: React.FC<{ notice: Notice | null }> = ({ notice }) => (
+  <div role={notice && notice.kind !== "success" ? "alert" : "status"} data-testid="form-notice">
+    {notice && (
+      <p
+        className={`rounded-lg border p-3 text-sm ${
+          notice.kind === "success"
+            ? "border-success/50 bg-success/10 text-success"
+            : notice.kind === "configuration"
+            ? "border-goldenAmber/50 bg-goldenAmber/10 text-goldenAmber"
+            : "border-danger/50 bg-danger/10 text-danger"
+        }`}
+      >
+        {notice.text}
+      </p>
+    )}
+  </div>
+);
+
+export const SubmitButton: React.FC<{ busy: boolean; busyText: string; disabled?: boolean; children: React.ReactNode }> = ({
+  busy,
+  busyText,
+  disabled,
+  children,
+}) => (
+  <button
+    type="submit"
+    disabled={busy || disabled}
+    className="min-h-[44px] w-full rounded-lg bg-goldenAmber px-5 py-2.5 font-semibold text-charcoalBlack transition-colors hover:bg-softOrange disabled:cursor-not-allowed disabled:opacity-60"
+  >
+    {busy ? busyText : children}
+  </button>
+);
+
+export const TextButton: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
+  <button type="button" onClick={onClick} className="min-h-[32px] rounded px-1 font-medium text-accent underline-offset-4 hover:underline">
+    {children}
+  </button>
+);
+
+export const emailProblem = (email: string): string | undefined => {
+  if (!email.trim()) return "Enter your email address.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return "Enter a valid email address, such as name@example.com.";
+  return undefined;
+};

@@ -1,23 +1,29 @@
-'use client';
-
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import Navbar from '@/components/Navbar/Navbar';
 import { BeakerIcon, CodeBracketIcon } from '@heroicons/react/24/solid';
-import AuthModal from '@/components/Modals/AuthModal';
-import { useSetRecoilState } from 'recoil';
+import { useRouter } from 'next/router';
+import { useRecoilState } from 'recoil';
+import { useAuth } from '@/components/Auth/AuthProvider';
 import { authModalState } from '@/atoms/authModalAtom';
 import Particles from '@/components/particles/particles';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { TypeAnimation } from 'react-type-animation';
 
 const AuthPage = () => {
-  const setAuthModalState = useSetRecoilState(authModalState);
+  const [authModal, setAuthModalState] = useRecoilState(authModalState);
+  const router = useRouter();
+  const { user } = useAuth();
   const [isMobile, setIsMobile] = useState(false);
   const prefersReduced = useReducedMotion();
   const heroRef = useRef<HTMLDivElement | null>(null);
   const magneticRef = useRef<HTMLButtonElement | null>(null);
   const { scrollYProgress } = useScroll();
   const yParallax = useTransform(scrollYProgress, [0, 1], [0, -44]);
+
+  // Signed-in students do not need this page. Wait for an open form to finish first.
+  useEffect(() => {
+    if (user && !authModal.isOpen) router.replace('/');
+  }, [user, authModal.isOpen, router]);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(typeof window !== 'undefined' && window.innerWidth < 768);
@@ -26,8 +32,7 @@ const AuthPage = () => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  const openLoginModal = (type: 'login' | 'register' | 'forgotPassword' = 'login') =>
-    setAuthModalState({ isOpen: true, type });
+  const openLoginModal = useCallback(() => setAuthModalState({ isOpen: true, type: 'login' }), [setAuthModalState]);
 
   useEffect(() => {
     if (!isMobile || prefersReduced) return;
@@ -49,12 +54,15 @@ const AuthPage = () => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target && (e.target as HTMLElement).tagName) || '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey) return;
-      if (e.key?.toLowerCase() === 'l') openLoginModal('login');
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || document.querySelector('[role="dialog"]')) return;
+      if (e.key?.toLowerCase() === 'l') {
+        e.preventDefault(); // Otherwise the letter lands in the email field.
+        openLoginModal();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [openLoginModal]);
 
   useEffect(() => {
     const btn = magneticRef.current;
@@ -100,12 +108,11 @@ const AuthPage = () => {
 
     if (navigator.vibrate) navigator.vibrate(12);
 
-    openLoginModal('login');
+    openLoginModal();
   };
 
   const inlineCss = `
 
-    .cta-focus:focus { outline: 3px solid rgba(252,197,123,0.16); outline-offset: 3px; }
     .svg-stroke { filter: drop-shadow(0 6px 18px rgba(0,0,0,0.45)); }
   `;
 
@@ -122,7 +129,7 @@ const AuthPage = () => {
 
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] bg-[size:40px_40px] opacity-[0.04]" />
 
-      <div className="relative ">
+      <div className="relative z-10">
         <Navbar />
 
         <main className="min-h-[85vh] flex items-center justify-center">
@@ -140,7 +147,7 @@ const AuthPage = () => {
 
               <div className="relative flex items-center justify-center select-none">
                 <h1
-                  className=" text-deepPlum tracking-tight font-heading font-bold"
+                  className="text-goldenAmber tracking-tight font-heading font-bold"
                   style={{
                     fontSize: isMobile ? '18.5vw' : '12.8vw',
                    
@@ -151,6 +158,9 @@ const AuthPage = () => {
               </div>
 
               <div className="mt-4 flex flex-col items-center gap-2 px-4">
+                {prefersReduced ? (
+                  <p className="italic text-sm sm:text-base md:text-lg">Code the universe — learn by building.</p>
+                ) : (
                 <TypeAnimation
                   sequence={[
                     'Code the universe — learn by building.',
@@ -161,14 +171,16 @@ const AuthPage = () => {
                     4200,
                   ]}
                   wrapper="p"
+                  aria-label="Code the universe. Learn by building."
                   cursor
                   repeat={Infinity}
                   className="italic text-sm sm:text-base md:text-lg text-softSilver/90 max-w-3xl"
                   speed={36}
                   deletionSpeed={42}
                 />
+                )}
 
-                <p className="text-xs sm:text-sm text-softSilver/70 mt-1">Interactive physics simulations • Visual DSA • Timed challenges</p>
+                <p className="text-xs sm:text-sm text-muted mt-1">Interactive physics simulations • Visual DSA • Timed challenges</p>
               </div>
 
             </motion.div>
@@ -180,34 +192,34 @@ const AuthPage = () => {
                   ref={magneticRef}
                   onClick={handleCTAClick}
                   whileTap={{ scale: 0.985 }}
-                  className="relative overflow-hidden rounded-full py-3 px-8 font-semibold text-slateBlack bg-gradient-to-r from-tealBlue to-goldenAmber shadow-[0_18px_60px_rgba(252,197,123,0.18)] cta-focus"
-                  aria-label="Start practising - open login"
+                  className="relative overflow-hidden rounded-full py-3 px-8 font-semibold text-slateBlack bg-gradient-to-r from-accent to-goldenAmber shadow-[0_18px_60px_rgba(252,197,123,0.18)]"
+                  aria-haspopup="dialog"
                 >
                   <span className="ripple-cta" aria-hidden />
                   Practise — Start Now
                 </motion.button>
 
                 <motion.a
-                  href="/dsa/dsaHome"
+                  href="/dsa"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="inline-flex items-center gap-3 border-2 border-tealBlue text-tealBlue font-semibold py-3 px-6 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tealBlue"
+                  className="inline-flex items-center gap-3 border-2 border-accent bg-charcoalBlack text-accent font-semibold py-3 px-6 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tealBlue"
                 >
-                  <CodeBracketIcon className="w-5 h-5 text-tealBlue" />
+                  <CodeBracketIcon className="w-5 h-5 text-accent" />
                   Learn to Code
                 </motion.a>
 
                 <motion.a
                   href="/gravity.html"
                   whileHover={{ y: -3 }}
-                  className="inline-flex items-center gap-2 bg-charcoalBlack/30 backdrop-blur-sm text-softSilver/90 font-medium py-3 px-5 rounded-full border border-slateBlack"
+                  className="inline-flex items-center gap-2 bg-charcoalBlack text-softSilver font-medium py-3 px-5 rounded-full border border-line"
                 >
                   <BeakerIcon className="w-5 h-5" />
                   Explore Labs
                 </motion.a>
               </div>
 
-              <div className="mt-2 flex flex-col sm:flex-row  gap-3 text-xs text-softSilver/70">
+              <div className="mt-2 flex flex-col sm:flex-row  gap-3 text-xs text-muted">
                 <span>
                   Press <kbd className="px-2 py-1 bg-charcoalBlack/60 rounded">L</kbd> to open login
                 </span>
@@ -219,8 +231,6 @@ const AuthPage = () => {
           </section>
         </main>
       </div>
-
-      <AuthModal />
     </div>
   );
 };

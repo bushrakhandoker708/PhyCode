@@ -18,10 +18,18 @@ module.exports = {
         emeraldGreen: '#2ECC71',     // Success messages and highlights
         crimsonRed: '#E63946',       // Errors
         softOrange: '#F4A261',       // Warnings and alerts
+        // Text and surfaces. Each text colour has at least 4.5:1 on charcoalBlack, surface and elevated.
+        surface: '#26242D',
+        elevated: '#33313B',
+        line: '#5A5866',
+        muted: '#B4B8C2',
+        accent: '#5CC8CF',
+        success: '#5BDB92',
+        danger: '#FF9AA2',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        heading: ['Poppins', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        heading: ['Poppins', 'system-ui', 'sans-serif'],
       },
       
     },

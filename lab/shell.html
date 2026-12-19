@@ -8,6 +8,7 @@
       content="default-src 'none'; font-src data:; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; img-src data:"
     />
     <title>PhyCode · Orbit lab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23c4411f'/%3E%3Cellipse cx='16' cy='16' rx='15' ry='5' fill='none' stroke='%23261c3f' stroke-width='2'/%3E%3C/svg%3E" />
     <style>
         * {
           box-sizing: border-box;
@@ -523,6 +524,7 @@
             <circle cx="33" cy="6" r="3" fill="#e15632" /></svg
           >PhyCode</strong
         >
+        <a id="home" href="/">← Back to PhyCode</a>
         <nav id="missions" aria-label="Activities">
           <button aria-current="true" data-to="lab">Orbit lab</button
           ><button data-to="escape">Escape</button
@@ -530,7 +532,7 @@
           <button data-to="review">Lab book</button
           ><output id="progress" aria-live="polite">0 / 3 complete</output>
         </nav>
-        <button id="reset">↻ Reset</button>
+        <button id="reset" title="Clear your saved progress and start again">↻ Reset</button>
       </header>
       <div id="lab">
         <div class="intro">
@@ -895,8 +897,9 @@ def gravity(r):
       <div id="review" hidden>
         <h1>Lab book</h1>
         <p>
-          Review your reasoning and compare experiments. Records stay in this
-          tab until you reset or leave. Export a copy to keep them.
+          Review your reasoning and compare experiments. Your progress
+          and code stay in this browser until you reset. The list of runs clears
+          when you leave. Export a copy to keep it.
         </p>
         <section>
           <small>LEARNING CHECK</small>

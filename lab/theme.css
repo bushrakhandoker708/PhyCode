@@ -30,6 +30,17 @@ header strong {
   font: 800 27px DM;
   letter-spacing: -1.5px;
 }
+#home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font: 600 14px DM, sans-serif;
+  white-space: nowrap;
+}
+#home[hidden] {
+  display: none;
+}
 #missions {
   flex: 1;
   margin: 0 0 0 4%;

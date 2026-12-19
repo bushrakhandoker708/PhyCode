@@ -8,6 +8,7 @@
       content="default-src 'none'; font-src data:; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; img-src data:"
     />
     <title>PhyCode · Orbit lab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23c4411f'/%3E%3Cellipse cx='16' cy='16' rx='15' ry='5' fill='none' stroke='%23261c3f' stroke-width='2'/%3E%3C/svg%3E" />
     <style>
         * {
           box-sizing: border-box;
@@ -534,6 +535,17 @@ header strong {
   gap: 9px;
   font: 800 27px DM;
   letter-spacing: -1.5px;
+}
+#home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font: 600 14px DM, sans-serif;
+  white-space: nowrap;
+}
+#home[hidden] {
+  display: none;
 }
 #missions {
   flex: 1;
@@ -1571,6 +1583,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <circle cx="33" cy="6" r="3" fill="#e15632" /></svg
           >PhyCode</strong
         >
+        <a id="home" href="/">← Back to PhyCode</a>
         <nav id="missions" aria-label="Activities">
           <button aria-current="true" data-to="lab">Orbit lab</button
           ><button data-to="escape">Escape</button
@@ -1578,7 +1591,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <button data-to="review">Lab book</button
           ><output id="progress" aria-live="polite">0 / 3 complete</output>
         </nav>
-        <button id="reset">↻ Reset</button>
+        <button id="reset" title="Clear your saved progress and start again">↻ Reset</button>
       </header>
       <div id="lab">
         <div class="intro">
@@ -1943,8 +1956,9 @@ def gravity(r):
       <div id="review" hidden>
         <h1>Lab book</h1>
         <p>
-          Review your reasoning and compare experiments. Records stay in this
-          tab until you reset or leave. Export a copy to keep them.
+          Review your reasoning and compare experiments. Your progress
+          and code stay in this browser until you reset. The list of runs clears
+          when you leave. Export a copy to keep it.
         </p>
         <section>
           <small>LEARNING CHECK</small>
@@ -3990,6 +4004,42 @@ $("code").addEventListener("input", () => {
 $("starter").addEventListener("click", () => {
   $("examples").value = "starter";
 });
+
+// Keeps progress in this browser after a refresh. Nothing is sent anywhere, and Reset clears it.
+// The list of past runs stays per visit.
+const SAVE_KEY = "phycode-orbit-lab-v1";
+// A copy opened straight from disk shares its storage with every other local file, so it saves nothing.
+let forget = location.protocol === "file:";
+function saveProgress() {
+  if (forget) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ session, choice, code: $("code").value }));
+  } catch {} // Storage can be blocked or full. The lab still works without it.
+}
+try {
+  const saved = !forget && JSON.parse(localStorage.getItem(SAVE_KEY));
+  if (saved && typeof saved.session === "object") {
+    Object.assign(session, saved.session);
+    if (typeof saved.code === "string" && saved.code !== starter) {
+      $("code").value = saved.code;
+      $("examples").value = "custom";
+    }
+    $("choices").children[[1, 2, 4, 8].indexOf(saved.choice)]?.click();
+    refresh();
+    guideFlow();
+  }
+} catch {}
+addEventListener("pagehide", saveProgress);
+document.addEventListener("visibilitychange", () => document.hidden && saveProgress());
+$("reset").onclick = () => {
+  forget = true;
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch {}
+  $("code").value = starter; // Firefox refills the box after a reload with what it held before.
+  location.reload();
+};
+if (location.protocol === "file:") $("home").hidden = true; // "/" is not PhyCode there.
 
 /* Skulpt 1.2.0
 Copyright (c) 2009-2016 Scott Graham and contributors to the Skulpt Project

@@ -305,7 +305,7 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
   };
 
   return (
-    <div className="w-full p-8 bg-charcoalBlack text-softSilver shadow-xl rounded-lg font-sans">
+    <div className="w-full p-4 sm:p-8 bg-charcoalBlack text-softSilver shadow-xl rounded-lg font-sans">
       <header className="fixed top-0 left-0 right-0 z-50 bg-slateBlack border-b border-deepPlum shadow-lg">
         <Navbar />
       </header>
@@ -316,7 +316,7 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="mt-24 mb-12 text-center w-2/3 mx-auto"
+        className="mt-24 mb-12 text-center w-full sm:w-2/3 mx-auto"
       >
         <h1 className="text-4xl font-heading font-bold text-goldenAmber mb-4">How to Solve DSA Problems: Thinking Like a Problem Solver</h1>
         <p className="text-xl text-softSilver mb-4">
@@ -345,7 +345,7 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
           >
             <div className="flex items-center mb-4">
               <motion.div
-                className="mr-4 text-tealBlue"
+                className="mr-4 text-accent"
                 whileHover={{ rotate: 360, transition: { duration: 0.5 } }}
               >
                 {section.icon}
@@ -363,7 +363,7 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
         initial="hidden"
         animate="visible"
         variants={containerVariants}
-        className="mb-24 mt-12 text-center w-2/3 mx-auto"
+        className="mb-24 mt-12 text-center w-full sm:w-2/3 mx-auto"
       >
         <h1 className="text-4xl font-heading font-bold text-goldenAmber mb-4">💡 Final Words</h1>
         <p className="text-xl text-softSilver mb-4">
@@ -375,7 +375,7 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
         <p className="text-xl text-softSilver mb-4">
           Thanks for hanging out with me in this vlog-style guide. If you found it helpful, drop a like or comment below. Keep practicing, stay curious, and remember—you're building something amazing. You've got this! 🚀
         </p>
-        <Link href="/" className="text-goldenAmber hover:text-tealBlue transition-colors duration-300">Start Practicing DSA Problems</Link>
+        <Link href="/" className="text-goldenAmber hover:text-accent transition-colors duration-300">Start Practicing DSA Problems</Link>
       </motion.section>
     </div>
   );

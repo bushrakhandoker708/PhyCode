@@ -1,3 +1,4 @@
+import Navbar from '@/components/Navbar/Navbar';
 import React, { useState } from 'react';
 import { motion, Variants } from 'framer-motion';
 import { Code, Book, Rocket, Lightbulb, Play, ChevronRight, ChevronDown, Calculator, Zap, Target, ArrowRight } from 'lucide-react';
@@ -885,12 +886,13 @@ int main() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-slate-900 to-black text-gray-100">
+      <Navbar />
       {/* Header */}
       <motion.header
         initial={{ opacity: 0, y: -50 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="bg-slate-900/95 backdrop-blur-sm border-b border-gray-800 sticky top-0 z-50"
+        className="bg-slate-900/95 backdrop-blur-sm border-b border-gray-800 "
       >
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
@@ -936,8 +938,10 @@ int main() {
               variants={itemVariants}
               className="bg-slate-800/40 backdrop-blur-sm rounded-xl border border-gray-700/50 overflow-hidden"
             >
-              <div
-                className="flex items-center justify-between p-6 cursor-pointer hover:bg-slate-700/30 transition-all"
+              <button
+                type="button"
+                aria-expanded={expandedSections.has(index)}
+                className="flex w-full items-center justify-between p-6 text-left hover:bg-slate-700/30 transition-all"
                 onClick={() => toggleSection(index)}
               >
                 <div className="flex items-center space-x-4">
@@ -955,7 +959,7 @@ int main() {
                     expandedSections.has(index) ? 'rotate-180' : ''
                   }`}
                 />
-              </div>
+              </button>
 
               {expandedSections.has(index) && (
                 <motion.div
@@ -990,7 +994,7 @@ int main() {
             </motion.span>
             <span>for physics and programming enthusiasts</span>
           </div>
-          <p className="text-gray-500 text-sm mt-2">
+          <p className="text-gray-400 text-sm mt-2">
             Keep exploring, keep coding, and remember—every line of code is a step toward understanding our universe!
           </p>
         </motion.footer>

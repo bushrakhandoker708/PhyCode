@@ -7,6 +7,7 @@ Separates prior work from event work. Event entries are added only after 20 Dec 
 - Next.js platform: Firebase auth, DSA articles, Judge0 workspace.
 - 19 Dec 2026 — research brief and audit harness (`docs/pre-event-evidence/`); this session's read-only audit, reruns and planning docs (BASELINE, ARCHITECTURE, IMPLEMENTATION_PLAN, RESEARCH). **No application code changed.**
 - 19 Dec 2026, later: bug fixes to the Next.js platform only (list in BASELINE.md). Lab files unchanged.
+- 19 Dec 2026, recovery pass: sign-in, registration, reset, DSA loading, routes, articles, workspace and Judge0 errors repaired (`BUG_AUDIT.md`). The lab got a link back to PhyCode, progress that survives a refresh, and a tab icon. Its physics, checks and tutor are unchanged. `public/gravity.html` therefore no longer matches the frozen hash, which stays in commit `610a95a`. No competition features.
 
 ## Event (20–27 Dec 2026)
 _None yet._

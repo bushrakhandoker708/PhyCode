@@ -2,3 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
+
+/* Every interactive element shows the same focus ring. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid #fdc57b;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Bar between the problem and the editor. */
+.gutter-horizontal {
+  cursor: col-resize;
+  background: #5a5866;
+}
