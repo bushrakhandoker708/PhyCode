@@ -56,20 +56,20 @@ Correct; wrong power; right only at r = 1, 2 and 3; narrow fault behind a fracti
 ## Model comparison
 Direct rule, existing forest, logistic regression, decision tree, better features, hybrid with abstention. Split by function family, equivalent spellings kept in the same group. Report accuracy, macro F1, per-class figures, confusion matrix, coverage, abstention, speed and calibration, whoever wins. Known today: the forest ties the direct rule exactly, so it is not the headline.
 
-## Look (approved by the owner, 19 Dec)
-Warm ivory, scientific and editorial. Do not just recolour dark parts: each surface has one job.
+## Look (chosen by the owner from a sunflower photo, 19 Dec)
+This replaces the earlier ivory plan. No white or cream pages. The site and the lab already use it: take the tokens from `src/styles/globals.css` and `lab/theme.css`.
 
 | Surface | Colour | Used for |
 |---|---|---|
-| Page | Ivory #F7F5F0, white panels, ink #191D2B text | Reading, claims, lessons, results, lab book |
-| Simulation | Deep indigo #28234A | Orbits only. The one large dark area on a screen |
-| Code | Dark editor | Python and C++ |
-| Action | Burnt coral #CC5037 | The main button of each step, nothing else |
-| Measurement | Scientific teal #087F78 | Numbers, plots and table marks that come from a run |
-| Quiet text | Grey #656B78 | Notes and units |
+| Page | Dark plaster #1A160B with the texture `public/plaster.png`, parchment text #F3EAD0 | Reading, claims, results, lab book |
+| Panel | #262113, quiet fill #372E19 | Grouped controls and evidence |
+| Headings | Pale petal #F0DD9A, Fraunces | Headings, menus, buttons |
+| Action | Petal gold #E3B324 with dark text | The main button of each step |
+| Measurement | Leaf green #B2C88E | Numbers, plots and table marks that come from a run |
+| Quiet text | #CABD94 | Notes and units |
 
-- Start from the cream lab as it was before `781c14b`: its ivory page, coral actions, violet-indigo accents and Fraunces headings (the font files are still in `lab/vendor`). Bring that identity back for the lab, then extend it to the site.
-- Teal on indigo and coral with white text need a measured contrast check. Use lighter tints inside the simulation.
+- Text needs at least 4.5:1 on the brightest part of the wall. Measure each new colour.
+- The student's orbit is green, the reference gold, velocity coral, acceleration cream. If a colour changes, change the legend too.
 - Claimed model and reference also differ by line style and label, never by colour alone.
 - One idea per screen. Simulation first, then evidence beside code. Few cards, thin rules, real figure captions.
 
