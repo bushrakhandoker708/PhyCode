@@ -8,7 +8,7 @@
       content="default-src 'none'; font-src data:; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; img-src data:"
     />
     <title>PhyCode · Orbit lab</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23cc5037'/%3E%3Cellipse cx='16' cy='16' rx='15' ry='5' fill='none' stroke='%2328234a' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='9' fill='%231A160B'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(0.0 21 21)' fill='%23F1D254'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(27.7 21 21)' fill='%23E3B324'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(55.4 21 21)' fill='%23F1D254'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(83.1 21 21)' fill='%23E3B324'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(110.8 21 21)' fill='%23F1D254'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(138.5 21 21)' fill='%23E3B324'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(166.2 21 21)' fill='%23F1D254'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(193.8 21 21)' fill='%23E3B324'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(221.5 21 21)' fill='%23F1D254'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(249.2 21 21)' fill='%23E3B324'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(276.9 21 21)' fill='%23F1D254'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(304.6 21 21)' fill='%23E3B324'/%3E%3Cpath d='M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z' transform='rotate(332.3 21 21)' fill='%23F1D254'/%3E%3Ccircle cx='21' cy='21' r='8' fill='%235C300D'/%3E%3Ccircle cx='21' cy='21' r='4.6' fill='%232A1505'/%3E%3C/svg%3E" />
     <style>
         * {
           box-sizing: border-box;
@@ -16,8 +16,8 @@
         body {
           margin: 0;
           background:
-            radial-gradient(ellipse at 45% 0, #142643, transparent 60%), #060c17;
-          color: #eef5ff;
+            radial-gradient(ellipse at 45% 0, #2c2612, transparent 60%), #0e0c05;
+          color: #f8f4e9;
           font:
             15px/1.55 system-ui,
             sans-serif;
@@ -37,7 +37,7 @@
         }
         header {
           padding: 18px 0;
-          border-bottom: 1px solid #23334d;
+          border-bottom: 1px solid #38321f;
         }
         strong {
           font-size: 21px;
@@ -48,7 +48,7 @@
         code,
         output {
           font: 13px/1.6 monospace;
-          color: #b7cce1;
+          color: #d3c9ab;
         }
         small {
           letter-spacing: 1.2px;
@@ -66,11 +66,11 @@
         }
         p {
           margin: 8px 0 16px;
-          color: #becee1;
+          color: #d4ccb3;
         }
         b,
         em {
-          color: #6ae5ec;
+          color: #c8daaa;
           font-style: normal;
         }
         i {
@@ -80,15 +80,15 @@
         button,
         select {
           color: inherit;
-          background: #192e49;
-          border: 1px solid #39516a;
+          background: #332d18;
+          border: 1px solid #564f36;
           border-radius: 9px;
           padding: 9px 13px;
           font: inherit;
           cursor: pointer;
         }
         button:hover {
-          border-color: #70ecf6;
+          border-color: #cfe1b1;
         }
         button:disabled {
           opacity: 0.48;
@@ -100,8 +100,8 @@
           outline: 3px solid #ffc869;
         }
         .go {
-          background: #71ecdf;
-          color: #081321;
+          background: #cfdeb5;
+          color: #161208;
           font-weight: 700;
           width: 100%;
           margin: 12px 0 0;
@@ -116,26 +116,26 @@
           margin-top: 22px;
         }
         section {
-          background: #0e1a2cf5;
-          border: 1px solid #283956;
+          background: #1d1a0df5;
+          border: 1px solid #3f3824;
           padding: 19px;
           border-radius: 18px;
           min-width: 0;
         }
         textarea {
           resize: vertical;
-          color: #84ecde;
-          background: #060f20;
+          color: #d2dfbb;
+          background: #120f06;
           padding: 14px 9px;
           width: 100%;
           font: 14px/1.8 monospace;
-          border: 1px solid #314962;
+          border: 1px solid #4e472f;
           border-radius: 10px;
           tab-size: 4;
         }
         input {
           width: 100%;
-          accent-color: #71ecdf;
+          accent-color: #cfdeb5;
         }
         #space {
           width: 100%;
@@ -143,11 +143,11 @@
           aspect-ratio: 1.4;
         }
         #plot {
-          background: #081223;
+          background: #151208;
         }
         hr {
           border: 0;
-          border-top: 1px solid #2c405a;
+          border-top: 1px solid #453f29;
           margin: 17px 0;
         }
         #choices {
@@ -159,24 +159,24 @@
           padding: 10px 4px;
         }
         button[aria-pressed="true"] {
-          background: #65e4de;
-          color: #02112a;
+          background: #c7d7ab;
+          color: #151107;
         }
         #message {
           color: #ffd18a;
           overflow-wrap: anywhere;
         }
         #hint {
-          border-left: 2px solid #6ae5ec;
+          border-left: 2px solid #c8daaa;
           padding-left: 12px;
         }
         details {
           margin: 16px 0;
-          color: #b1c5dc;
+          color: #ccc3a4;
         }
         summary {
           cursor: pointer;
-          color: #e1ebfb;
+          color: #f1ead4;
         }
         table {
           width: 100%;
@@ -193,7 +193,7 @@
         }
         footer {
           margin-top: 22px;
-          color: #91a9c4;
+          color: #b1a683;
           font-size: 13px;
         }
         [hidden] {
@@ -238,9 +238,9 @@
           font-size: 14px;
         }
         button[aria-current="true"] {
-          border-color: #62dce6;
-          color: #7ce6ec;
-          background: #153743;
+          border-color: #bfd29e;
+          color: #ccdbb1;
+          background: #3a3219;
         }
         #tabs {
           display: none;
@@ -248,7 +248,7 @@
         #audit {
           font: 13px/1.7 monospace;
           white-space: pre-line;
-          color: #a8d6e4;
+          color: #dacea9;
           margin: 12px 0;
         }
         #chat {
@@ -257,7 +257,7 @@
           overflow-wrap: anywhere;
         }
         #chat p {
-          background: #142741;
+          background: #2c2613;
           padding: 10px;
           border-radius: 8px;
         }
@@ -269,8 +269,8 @@
           min-width: 0;
           color: white;
           font: inherit;
-          background: #071424;
-          border: 1px solid #3e5672;
+          background: #171308;
+          border: 1px solid #5c543a;
           border-radius: 8px;
           padding: 9px;
         }
@@ -299,7 +299,7 @@
         }
         #escapeChart {
           width: 100%;
-          background: #070f1e;
+          background: #120f06;
           border-radius: 16px;
         }
         #plot:fullscreen {
@@ -334,7 +334,7 @@
             position: sticky;
             top: 0;
             z-index: 4;
-            background: #080f1e;
+            background: #120f07;
             padding: 8px 0;
           }
           article {
@@ -376,7 +376,7 @@
           gap: 6px;
         }
         #trial {
-          background: #0a1426;
+          background: #171409;
           color: white;
           padding: 10px;
           border-radius: 8px;
@@ -395,7 +395,7 @@
         }
         #missions button.done:before {
           content: "✓ ";
-          color: #69ebc8;
+          color: #cbdbaf;
         }
         #lab h1 {
           margin-top: 17px;
@@ -429,7 +429,7 @@
         }
         #lens {
           margin-top: 14px;
-          border-top: 1px solid #263951;
+          border-top: 1px solid #3e3823;
           padding-top: 12px;
         }
         #lens output {
@@ -441,8 +441,8 @@
         }
         #goal {
           padding: 13px 16px;
-          border-left: 3px solid #6ddedc;
-          background: #102438;
+          border-left: 3px solid #c3d2a9;
+          background: #282210;
           border-radius: 6px;
         }
         #traces p {
@@ -466,7 +466,7 @@
         #data thead {
           position: sticky;
           top: 0;
-          background: #132740;
+          background: #2c2612;
         }
         #repro {
           font-size: 13px;
@@ -493,7 +493,7 @@
             white-space: nowrap;
           }
           #tabs {
-            border-bottom: 1px solid #243752;
+            border-bottom: 1px solid #3c3621;
           }
           #review {
             padding: 0;
@@ -509,19 +509,7 @@
     <main>
       <header>
         <strong
-          ><svg width="41" height="41" viewBox="0 0 42 42" aria-hidden="true">
-            <circle fill="#cc5037" cx="21" cy="21" r="13" />
-            <ellipse
-              cx="21"
-              cy="21"
-              rx="21"
-              ry="6"
-              transform="rotate(-35 21 21)"
-              fill="none"
-              stroke="#28234a"
-              stroke-width="2.3"
-            />
-            <circle cx="33" cy="6" r="3" fill="#cc5037" /></svg
+          ><svg width="41" height="41" viewBox="0 0 42 42" aria-hidden="true"><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(0.0 21 21)" fill="#f1d254" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(27.7 21 21)" fill="#e3b324" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(55.4 21 21)" fill="#f1d254" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(83.1 21 21)" fill="#e3b324" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(110.8 21 21)" fill="#f1d254" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(138.5 21 21)" fill="#e3b324" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(166.2 21 21)" fill="#f1d254" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(193.8 21 21)" fill="#e3b324" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(221.5 21 21)" fill="#f1d254" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(249.2 21 21)" fill="#e3b324" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(276.9 21 21)" fill="#f1d254" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(304.6 21 21)" fill="#e3b324" /><path d="M21 14C18.4 10.5 18.8 6.5 21 3.6C23.2 6.5 23.6 10.5 21 14Z" transform="rotate(332.3 21 21)" fill="#f1d254" /><circle cx="21" cy="21" r="8" fill="#5c300d" /><circle cx="21" cy="21" r="4.6" fill="#2a1505" /><ellipse cx="21" cy="21" rx="20" ry="6.5" transform="rotate(-35 21 21)" fill="none" stroke="currentColor" stroke-width="1.5" /><circle cx="36.2" cy="8.6" r="2.4" fill="currentColor" /></svg
           >PhyCode</strong
         >
         <a id="home" href="/">← Back to PhyCode</a>

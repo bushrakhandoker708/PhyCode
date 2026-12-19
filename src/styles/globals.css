@@ -73,8 +73,17 @@
     background-image: url("/plaster.png");
   }
   h1,
-  h2 {
+  h2,
+  h3,
+  h4,
+  th,
+  label,
+  nav a,
+  button:not(.cm-editor *) {
     @apply font-heading;
+  }
+  h1,
+  h2 {
     letter-spacing: -0.02em;
   }
   h1 em {

@@ -43,20 +43,20 @@ function vectors(j, scale) {
   }
   arrow(
     Math.atan2(-vy, vx),
-    "#ff95af",
+    "#cbb363",
     22 + 20 * Math.tanh(Math.hypot(vx, vy)),
   );
   if (a)
     arrow(
       Math.atan2(a * y, -a * x),
-      "#bb9cfe",
+      "#c5ab52",
       18 + 26 * Math.tanh(Math.abs(a) * r * r),
     );
   if (data.first >= 0 && j >= data.first) {
     const [u, v] = data.run.path[data.first];
     ctx.beginPath();
     ctx.setLineDash([]);
-    ctx.strokeStyle = "#ff94af";
+    ctx.strokeStyle = "#cbb262";
     ctx.arc(u * scale, -v * scale, 7, 0, 7);
     ctx.stroke();
   }
@@ -82,10 +82,10 @@ function graph(j) {
   const X = (i) => 8 + ((w - 16) * i) / (vals.length - 1),
     Y = (v) => 99 - ((v - lo) / span) * 72;
   g.font = "12px monospace";
-  g.fillStyle = "#b4cce4";
+  g.fillStyle = "#d4c9a5";
   g.fillText("max " + fmt(hi), 7, 15);
   g.fillText("min " + fmt(lo), 7, 119);
-  g.strokeStyle = "#203955";
+  g.strokeStyle = "#3f371f";
   for (const y of [27, 63, 99]) {
     g.beginPath();
     g.moveTo(8, y);
@@ -96,7 +96,7 @@ function graph(j) {
   vals.forEach((v, i) => {
     if (v !== null) g.lineTo(X(i), Y(v));
   });
-  g.strokeStyle = "#64e3db";
+  g.strokeStyle = "#c6d6aa";
   g.lineWidth = 2;
   g.stroke();
   g.beginPath();
@@ -453,7 +453,7 @@ function escapePreview() {
   $("escapeChart").innerHTML =
     '<circle cx="200" cy="145" r="' +
     0.32 * scale +
-    '" fill="#428bcb"/><polyline fill="none" stroke="#69e5de" stroke-width="2" points="' +
+    '" fill="#9a853e"/><polyline fill="none" stroke="#c8d8ad" stroke-width="2" points="' +
     coords.join(" ") +
     '"/><circle cx="' +
     (200 + r * scale) +

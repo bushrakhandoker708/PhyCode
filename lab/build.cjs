@@ -7,6 +7,7 @@ const face = (family, file, style) =>
   ') format("woff2")}\n';
 const fonts = face("DM", "dm-sans", "normal") + face("Fraunces", "fraunces", "normal") + face("Fraunces", "italic", "italic");
 const licenses = read("vendor/dm-sans-LICENSE") + "\n" + read("vendor/fraunces-LICENSE");
+const plaster = "data:image/png;base64," + fs.readFileSync(__dirname + "/../public/plaster.png").toString("base64");
 const worker = [
   read("vendor/skulpt.min.js"),
   "const forest=" + read("forest.json") + ";",
@@ -18,7 +19,7 @@ fs.writeFileSync(
   read("shell.html")
     .replace(
       "DESIGN_CSS",
-      () => fonts + read("theme.css") + "/*" + licenses + "*/",
+      () => fonts + read("theme.css").replace("PLASTER", plaster) + "/*" + licenses + "*/",
     )
     .replace("WORKER_DATA", Buffer.from(worker).toString("base64"))
     .replace(

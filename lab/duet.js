@@ -19,18 +19,18 @@ function drawTrack(side,t,frame) {
   for(let k=1;k<100;k++) dot(310*Math.sin(k*703),285*Math.cos(k*56),k%3*0.8,"#fff8");
   const scale=252/Math.max(1,...t.xy.map(([x,y])=>Math.hypot(x,y)));
   const light=g.createRadialGradient(-20,-26,2,0,0,56);
-  light.addColorStop(0,"#ffe7ab");light.addColorStop(.62,"#ed8150");light.addColorStop(1,"#872e50");
+  light.addColorStop(0,"#ffe7ab");light.addColorStop(.62,"#ed8150");light.addColorStop(1,"#594e29");
   const planet=Math.min(56,scale*.24);
   dot(0,0,planet,light);
   g.lineWidth=4;g.strokeStyle="#ffdb93";g.setLineDash([9,10]);
   g.beginPath();g.arc(0,0,scale,0,2*Math.PI);g.stroke();g.setLineDash([]);
-  g.strokeStyle="#70f1ed";g.lineWidth=5;g.beginPath();
+  g.strokeStyle="#a6e06c";g.lineWidth=5;g.beginPath();
   for(let k=0;k<=j;k++) g.lineTo(t.xy[k][0]*scale,-t.xy[k][1]*scale);
   g.stroke();
   const [x,y]=t.xy[j], a=j*Math.PI/360;
   const u=scale*Math.cos(a),v=-scale*Math.sin(a);
   g.strokeStyle="#ff9486";g.lineWidth=2;g.beginPath();g.moveTo(u,v);g.lineTo(x*scale,-y*scale);g.stroke();
-  dot(u,v,13,"#ffdb93");dot(x*scale,-y*scale,8,"#4bdbdf");
+  dot(u,v,13,"#ffdb93");dot(x*scale,-y*scale,8,"#bccf9b");
   $(side+"Gap").textContent = frame>j ? t.end : "Gap "+(100*t.gap[j]).toFixed(3)+"%";
 }
 function renderDuet(){

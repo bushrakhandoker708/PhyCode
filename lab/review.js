@@ -176,12 +176,12 @@ function paintMap() {
   const x = (t) => 12 + ((w - 24) * (t.r - left)) / (right - left || 1);
   const y = (t) => 120 - 7 * (Math.max(-12, Math.log10(t.error)) + 12);
   const t = visibleSamples[+$("pick").value];
-  g.fillStyle = "#0a1526";
+  g.fillStyle = "#181509";
   g.fillRect(0, 0, w, 154);
   g.fillStyle = "#f8cc75";
   g.fillRect(0, 78, w, 1);
   for (const point of visibleSamples) {
-    g.fillStyle = point.error > 1e-6 ? "#ff9ea6" : "#70e8e0";
+    g.fillStyle = point.error > 1e-6 ? "#ff9ea6" : "#ccdbb2";
     g.fillRect(x(point) - 1.5, y(point) - 1.5, 3, 3);
   }
   g.strokeStyle = "#ffffff";
@@ -192,7 +192,7 @@ function paintMap() {
   g.beginPath();
   g.arc(x(t), y(t), 5, 0, 7);
   g.stroke();
-  g.fillStyle = "#b9cde3";
+  g.fillStyle = "#d4cbac";
   g.font = "12px monospace";
   g.fillText("r = " + Number(left.toPrecision(9)), 8, 144);
   g.textAlign = "right";

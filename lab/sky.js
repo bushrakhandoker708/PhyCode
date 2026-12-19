@@ -25,17 +25,17 @@ function paintSky(w, h, d, scale, r) {
       g.fillStyle = grad;
       g.fillRect(x - s, y - s, s * 2, s * 2);
     }
-    g.fillStyle = "#16132e";
+    g.fillStyle = "#19170d";
     g.fillRect(-w / 2, -h / 2, w, h);
-    haze(-w * 0.36, h * 0.4, w * 0.69, "#43328aa0");
-    haze(w * 0.42, -h * 0.42, w * 0.65, "#5f407eb0");
+    haze(-w * 0.36, h * 0.4, w * 0.69, "#4a4123a0");
+    haze(w * 0.42, -h * 0.42, w * 0.65, "#564e34b0");
     for (let k = 0; k < 65; k++) {
       let t = rand() - 0.5;
       haze(
         t * w,
         -t * h * 0.87 + (rand() - 0.5) * h * 0.37,
         h * (0.1 + rand() * 0.28),
-        k % 2 ? "#af83e012" : "#c687ac10",
+        k % 2 ? "#ae954212" : "#a8996910",
       );
     }
     for (let k = 0; k < (w * h) / 240; k++) {
@@ -62,7 +62,7 @@ function paintSky(w, h, d, scale, r) {
     for (let i = 0; i < 120; i++) {
       const a = (i * pi) / 60,
         b = orbitR + (i % 10 ? 6 : 11);
-      g.strokeStyle = i % 10 ? "#ded6fc38" : "#ded6fc91";
+      g.strokeStyle = i % 10 ? "#e6dbb538" : "#e6dbb591";
       g.beginPath();
       g.moveTo(Math.cos(a) * (orbitR + 3), Math.sin(a) * (orbitR + 3));
       g.lineTo(Math.cos(a) * b, Math.sin(a) * b);
@@ -70,7 +70,7 @@ function paintSky(w, h, d, scale, r) {
     }
     g.beginPath();
     g.arc(0, 0, orbitR, 0, pi * 2);
-    g.strokeStyle = data ? "#e7dcff40" : "#e6dcffab";
+    g.strokeStyle = data ? "#ebe1c240" : "#eae1c1ab";
     g.stroke();
     if (!data) {
       let a = g.createLinearGradient(-orbitR, 0, orbitR, 0);
@@ -84,14 +84,14 @@ function paintSky(w, h, d, scale, r) {
     }
     g.save();
     g.rotate(-0.34);
-    haze(0, 0, R * 2.7, "#fb785f78");
+    haze(0, 0, R * 2.7, "#c98b1270");
     function rings(front) {
       for (let i = 0; i < 86; i++) {
         if ((i > 52 && i < 59) || (i > 72 && i < 80)) continue;
         let q = R * (1.19 + i * 0.0095);
         g.strokeStyle =
           "rgba(255," +
-          (i < 25 ? "167,136" : "211,165") +
+          (i < 25 ? "196,84" : "222,130") +
           "," +
           (0.14 + rand() * 0.56) +
           ")";
@@ -108,13 +108,13 @@ function paintSky(w, h, d, scale, r) {
     g.clip();
     const col = g.createLinearGradient(0, -R, 0, R);
     [
-      "#ffdcaa",
-      "#fa9968",
-      "#ffc78c",
-      "#ee775a",
-      "#d45757",
-      "#9e4469",
-      "#542650",
+      "#fbeb8a",
+      "#e8b62c",
+      "#f6de52",
+      "#d0910f",
+      "#a8640c",
+      "#6e623b",
+      "#3d3722",
     ].forEach((c, i) => col.addColorStop(i / 6, c));
     g.fillStyle = col;
     g.fillRect(-R, -R, R * 2, R * 2);
@@ -122,7 +122,7 @@ function paintSky(w, h, d, scale, r) {
       let y = rand() * 2 - 1;
       g.beginPath();
       g.lineWidth = R * (0.002 + 0.043 * rand() ** 4);
-      g.strokeStyle = rand() < 0.5 ? "#ffe7b74e" : "#91376034";
+      g.strokeStyle = rand() < 0.5 ? "#ffe7b74e" : "#62573134";
       for (let t = -1; t <= 1.01; t += 0.025)
         g.lineTo(
           t * R,
@@ -135,7 +135,7 @@ function paintSky(w, h, d, scale, r) {
       g.stroke();
     }
     for (let k = 0; k < 3100; k++) {
-      g.fillStyle = rand() > 0.5 ? "#fff3d92e" : "#48205730";
+      g.fillStyle = rand() > 0.5 ? "#fff3d92e" : "#38311b30";
       g.fillRect(
         (2 * rand() - 1) * R,
         (2 * rand() - 1) * R,
@@ -151,7 +151,7 @@ function paintSky(w, h, d, scale, r) {
       -R * 0.5,
       R * 1.7,
     );
-    ["#fff5be98", "#fff1c61a", "#75244129", "#351739bf", "#1e1638ee"].forEach(
+    ["#fff5be98", "#fff1c61a", "#4b412029", "#272314bf", "#1f1b10ee"].forEach(
       (c, i) => shade.addColorStop(i / 4, c),
     );
     g.fillStyle = shade;
@@ -166,20 +166,20 @@ function paintSky(w, h, d, scale, r) {
     g.restore();
     if (!data) {
       g.translate(orbitR, 0);
-      haze(0, 0, 26, "#bcb5ff99");
+      haze(0, 0, 26, "#d1bc7699");
       g.rotate(0.26);
       g.fillStyle = "#f9ded0";
       g.fillRect(-16, -1, 32, 2);
       for (let sign of [-1, 1]) {
-        g.fillStyle = "#a6a2ff";
+        g.fillStyle = "#c5aa51";
         g.fillRect(sign * 13 - 7, -5, 14, 10);
-        g.fillStyle = "#504794";
+        g.fillStyle = "#5a5134";
         for (let i = -1; i <= 1; i++)
           g.fillRect(sign * 13 + 4 * i, -5, 0.8, 10);
       }
       g.fillStyle = "#fff3ca";
       g.fillRect(-5, -8, 10, 16);
-      g.fillStyle = "#fd895d";
+      g.fillStyle = "#e08a2e";
       g.fillRect(-5, 4, 10, 4);
     }
   }

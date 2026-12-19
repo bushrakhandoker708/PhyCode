@@ -87,7 +87,7 @@ function draw() {
     return;
   }
   for (const [track, color, dash] of [
-    [data.run, "#62ecf4", []],
+    [data.run, "#a6e06c", []],
     [data.ref, "#ffd18a", [5, 6]],
   ]) {
     ctx.setLineDash(dash);

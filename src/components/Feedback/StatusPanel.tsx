@@ -11,9 +11,9 @@ interface StatusPanelProps {
 }
 
 export const primaryAction =
-  "inline-flex min-h-[44px] items-center justify-center rounded-lg bg-action px-5 py-2.5 font-semibold text-onAction transition-colors hover:bg-actionHover";
+  "inline-flex min-h-[44px] items-center justify-center rounded-lg bg-action px-5 py-2.5 font-heading text-[1.05rem] font-semibold text-onAction transition-colors hover:bg-actionHover";
 export const secondaryAction =
-  "inline-flex min-h-[44px] items-center justify-center rounded-lg border border-line bg-surface px-5 py-2.5 font-semibold text-ink transition-colors hover:border-link hover:text-link";
+  "inline-flex min-h-[44px] items-center justify-center rounded-lg border border-line bg-surface px-5 py-2.5 font-heading text-[1.05rem] font-semibold text-ink transition-colors hover:border-link hover:text-link";
 
 /** Says what happened and what to do next. Used for every empty and failed state. */
 const StatusPanel: React.FC<StatusPanelProps> = ({ title, children, onRetry, home = true, tone = "info", testId }) => (
