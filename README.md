@@ -43,7 +43,7 @@ Get started in minutes!
    ```
 3. Install dependencies:
    ```
-   npm ci --legacy-peer-deps
+   npm ci
    ```
 4. Copy `.env.example` to `.env.local` and fill it in. Without it the Gravity Lab and the local lessons still work, and the other pages say what is missing.
 5. Start the app, then open http://localhost:3000. Restart it after any change to `.env.local`.
