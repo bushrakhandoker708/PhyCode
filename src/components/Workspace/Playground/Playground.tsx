@@ -378,7 +378,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, setSuccess, setSolved 
       console.error("Error saving code to localStorage:", error);
       
       // Handle localStorage quota exceeded
-      if (error.name === 'QuotaExceededError') {
+      if (error instanceof Error && error.name === 'QuotaExceededError') {
         toast.warn("Storage limit reached. Cleaning up old data...", {
           position: "top-center",
           autoClose: 3000,

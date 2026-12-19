@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:gravity": "node tests/gravity.cjs",
+    "build:lab": "node lab/build.cjs"
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",
@@ -19,6 +21,8 @@
     "chart.js": "^4.5.0",
     "firebase": "^10.14.1",
     "framer": "^2.4.1",
+    "framer-motion": "^12.23.12",
+    "isomorphic-dompurify": "^2.26.0",
     "lucide-react": "^0.539.0",
     "motion": "^12.23.12",
     "next": "14.2.15",
@@ -46,6 +50,7 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.1",
     "eslint-config-next": "14.2.15",
+    "jsdom": "^26.1.0",
     "tailwindcss": "^3.4.13",
     "typescript": "^5.6.3"
   },

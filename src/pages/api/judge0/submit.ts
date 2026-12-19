@@ -198,7 +198,7 @@ export default async function handler(
     } catch (fetchError) {
       clearTimeout(timeoutId);
       
-      if (fetchError.name === 'AbortError') {
+      if (fetchError instanceof Error && fetchError.name === 'AbortError') {
         return res.status(408).json({
           error: 'Request timeout. Judge0 service may be slow.',
           success: false

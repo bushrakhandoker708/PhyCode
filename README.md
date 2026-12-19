@@ -1,5 +1,7 @@
 # PhyCode: Physics Meets DSA 🚀
 
+**Start here** · [Orbit lab, demo and setup](PRE-EVENT.md) · Open public/gravity.html directly for an offline exercise.
+
 ![PhyCode Banner](https://github.com/Bushraabir/PhyCode/blob/master/public/Phycode.png) 
 
 [![GitHub stars](https://img.shields.io/github/stars/Bushraabir/PhyCode?style=social)](https://github.com/Bushraabir/PhyCode/stargazers)

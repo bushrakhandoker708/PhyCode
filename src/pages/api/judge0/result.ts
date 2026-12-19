@@ -146,7 +146,7 @@ export default async function handler(
       } catch (fetchError) {
         lastError = fetchError;
         
-        if (fetchError.name === 'AbortError') {
+        if (fetchError instanceof Error && fetchError.name === 'AbortError') {
           console.log('Request timeout on attempt ${attempt + 1}, retrying...');
         } else {
           console.error(`Error on attempt ${attempt + 1}:`, fetchError);

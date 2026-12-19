@@ -2,7 +2,7 @@ import Topbar from "@/components/Topbar/Topbar";
 import Workspace from "@/components/Workspace/Playground/Workspace";
 import useHasMounted from "@/hooks/useHasMounted";
 import React from "react";
-import { collection, getDocs, doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import { firestore } from "@/firebase/firebase";
 
 // Define the Problem type based on Firestore data structure, aligned with Workspace.tsx
@@ -51,17 +51,8 @@ const ProblemPage: React.FC<ProblemPageProps> = ({ problem }) => {
 export default ProblemPage;
 
 export async function getStaticPaths() {
-  const problemsRef = collection(firestore, "problems");
-  const querySnapshot = await getDocs(problemsRef);
-  
-  const paths = querySnapshot.docs.map((doc) => ({
-    params: { pid: doc.id },
-  }));
-  
-  return {
-    paths,
-    fallback: "blocking", // Use 'blocking' to handle new problems added after build
-  };
+  // Resolve problem IDs on demand so builds do not depend on a live database.
+  return { paths: [], fallback: "blocking" };
 }
 
 export async function getStaticProps({ params }: { params: { pid: string } }) {

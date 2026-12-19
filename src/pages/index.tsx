@@ -25,6 +25,7 @@ export default function Home() {
 		<>
 			<main className='bg-charcoalBlack min-h-screen'>
 				<Topbar />
+                <a className="block text-center text-goldenAmber mt-5 underline" href="/gravity.html">Open gravity lab →</a>
 				<h1 className='text-2xl text-center text-softSilver font-heading uppercase mt-10 mb-5'>
 					&ldquo; QUALITY OVER QUANTITY &rdquo; 👇
 				</h1>

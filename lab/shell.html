@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; font-src data:; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; img-src data:"
+    />
+    <title>PhyCode · Orbit lab</title>
+    <style>
+        * {
+          box-sizing: border-box;
+        }
+        body {
+          margin: 0;
+          background:
+            radial-gradient(ellipse at 45% 0, #142643, transparent 60%), #060c17;
+          color: #eef5ff;
+          font:
+            15px/1.55 system-ui,
+            sans-serif;
+        }
+        main {
+          width: min(1380px, 94%);
+          margin: auto;
+          padding-bottom: 36px;
+        }
+        header,
+        .row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        header {
+          padding: 18px 0;
+          border-bottom: 1px solid #23334d;
+        }
+        strong {
+          font-size: 21px;
+          letter-spacing: -1px;
+        }
+        small,
+        label,
+        code,
+        output {
+          font: 13px/1.6 monospace;
+          color: #b7cce1;
+        }
+        small {
+          letter-spacing: 1.2px;
+        }
+        h1 {
+          font-size: clamp(30px, 3.6vw, 55px);
+          line-height: 1.09;
+          letter-spacing: -0.05em;
+          margin: 26px 0 8px;
+        }
+        h2 {
+          font-size: 20px;
+          line-height: 1.25;
+          margin: 12px 0;
+        }
+        p {
+          margin: 8px 0 16px;
+          color: #becee1;
+        }
+        b,
+        em {
+          color: #6ae5ec;
+          font-style: normal;
+        }
+        i {
+          font-style: normal;
+          color: #ffd18a;
+        }
+        button,
+        select {
+          color: inherit;
+          background: #192e49;
+          border: 1px solid #39516a;
+          border-radius: 9px;
+          padding: 9px 13px;
+          font: inherit;
+          cursor: pointer;
+        }
+        button:hover {
+          border-color: #70ecf6;
+        }
+        button:disabled {
+          opacity: 0.48;
+          cursor: default;
+        }
+        button:focus-visible,
+        textarea:focus-visible,
+        input:focus-visible {
+          outline: 3px solid #ffc869;
+        }
+        .go {
+          background: #71ecdf;
+          color: #081321;
+          font-weight: 700;
+          width: 100%;
+          margin: 12px 0 0;
+        }
+        article {
+          display: grid;
+          grid-template-columns: minmax(250px, 1fr) minmax(360px, 1.75fr) minmax(
+              250px,
+              1fr
+            );
+          gap: 14px;
+          margin-top: 22px;
+        }
+        section {
+          background: #0e1a2cf5;
+          border: 1px solid #283956;
+          padding: 19px;
+          border-radius: 18px;
+          min-width: 0;
+        }
+        textarea {
+          resize: vertical;
+          color: #84ecde;
+          background: #060f20;
+          padding: 14px 9px;
+          width: 100%;
+          font: 14px/1.8 monospace;
+          border: 1px solid #314962;
+          border-radius: 10px;
+          tab-size: 4;
+        }
+        input {
+          width: 100%;
+          accent-color: #71ecdf;
+        }
+        #space {
+          width: 100%;
+          display: block;
+          aspect-ratio: 1.4;
+        }
+        #plot {
+          background: #081223;
+        }
+        hr {
+          border: 0;
+          border-top: 1px solid #2c405a;
+          margin: 17px 0;
+        }
+        #choices {
+          display: flex;
+          gap: 6px;
+        }
+        #choices button {
+          flex: 1;
+          padding: 10px 4px;
+        }
+        button[aria-pressed="true"] {
+          background: #65e4de;
+          color: #02112a;
+        }
+        #message {
+          color: #ffd18a;
+          overflow-wrap: anywhere;
+        }
+        #hint {
+          border-left: 2px solid #6ae5ec;
+          padding-left: 12px;
+        }
+        details {
+          margin: 16px 0;
+          color: #b1c5dc;
+        }
+        summary {
+          cursor: pointer;
+          color: #e1ebfb;
+        }
+        table {
+          width: 100%;
+          text-align: right;
+          font: 13px/1.75 monospace;
+        }
+        th:first-child,
+        td:first-child {
+          text-align: left;
+        }
+        #test {
+          max-width: 590px;
+          margin: 48px auto;
+        }
+        footer {
+          margin-top: 22px;
+          color: #91a9c4;
+          font-size: 13px;
+        }
+        [hidden] {
+          display: none !important;
+        }
+        @media (max-width: 1020px) {
+          article {
+            grid-template-columns: 1fr 1.5fr;
+          }
+          #coach {
+            grid-column: 1/-1;
+          }
+        }
+        @media (max-width: 680px) {
+          article {
+            grid-template-columns: 100%;
+          }
+          header small {
+            display: none;
+          }
+          section {
+            padding: 15px;
+          }
+          main {
+            width: 93%;
+          }
+          textarea {
+            font-size: 16px;
+          }
+          #space {
+            aspect-ratio: 1.25;
+          }
+        }
+
+        nav {
+          display: flex;
+          gap: 6px;
+          margin: 14px 0;
+          flex-wrap: wrap;
+        }
+        nav button {
+          font-size: 14px;
+        }
+        button[aria-current="true"] {
+          border-color: #62dce6;
+          color: #7ce6ec;
+          background: #153743;
+        }
+        #tabs {
+          display: none;
+        }
+        #audit {
+          font: 13px/1.7 monospace;
+          white-space: pre-line;
+          color: #a8d6e4;
+          margin: 12px 0;
+        }
+        #chat {
+          max-height: 240px;
+          overflow: auto;
+          overflow-wrap: anywhere;
+        }
+        #chat p {
+          background: #142741;
+          padding: 10px;
+          border-radius: 8px;
+        }
+        #ask {
+          display: flex;
+          gap: 5px;
+        }
+        #ask input {
+          min-width: 0;
+          color: white;
+          font: inherit;
+          background: #071424;
+          border: 1px solid #3e5672;
+          border-radius: 8px;
+          padding: 9px;
+        }
+        #trace {
+          width: 100%;
+          height: 122px;
+          cursor: crosshair;
+        }
+        #data {
+          overflow: auto;
+          max-height: 360px;
+        }
+        th,
+        td {
+          padding: 3px;
+        }
+        #escape,
+        #blind {
+          max-width: 980px;
+          margin: 25px auto;
+        }
+        .pair {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 18px;
+        }
+        #escapeChart {
+          width: 100%;
+          background: #070f1e;
+          border-radius: 16px;
+        }
+        #plot:fullscreen {
+          overflow: auto;
+        }
+        #plot:fullscreen #space {
+          height: 56vh;
+        }
+        #finding,
+        #diagnosis,
+        #evidence {
+          overflow-wrap: anywhere;
+        }
+        #plot {
+          align-self: start;
+        }
+        #audit,
+        #chat {
+          font-variant-numeric: tabular-nums;
+        }
+        #hint {
+          margin-bottom: 8px;
+        }
+        @media (max-width: 680px) {
+          nav button {
+            flex: 1;
+            padding: 9px 5px;
+            font-size: 13px;
+          }
+          #tabs {
+            display: flex;
+            position: sticky;
+            top: 0;
+            z-index: 4;
+            background: #080f1e;
+            padding: 8px 0;
+          }
+          article {
+            margin-top: 6px;
+          }
+          article > section:not(.selected) {
+            display: none;
+          }
+          .pair {
+            grid-template-columns: 1fr;
+          }
+          #run {
+            position: sticky;
+            bottom: 6px;
+          }
+          h1 {
+            font-size: 28px;
+            margin-top: 15px;
+          }
+          header {
+            padding: 12px 0;
+          }
+          #data table {
+            font-size: 11px;
+          }
+        }
+        #plot.large {
+          position: fixed;
+          inset: 0;
+          overflow: auto;
+          z-index: 8;
+        }
+        #plot.large #space {
+          height: 55vh;
+        }
+        #options {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        #trial {
+          background: #0a1426;
+          color: white;
+          padding: 10px;
+          border-radius: 8px;
+          font-size: 16px;
+          margin: 8px 0;
+        }
+        #blind select {
+          max-width: 100%;
+        }
+
+        #missions {
+          align-items: center;
+        }
+        #progress {
+          margin-left: auto;
+        }
+        #missions button.done:before {
+          content: "✓ ";
+          color: #69ebc8;
+        }
+        #lab h1 {
+          margin-top: 17px;
+        }
+        #review {
+          max-width: 1080px;
+          margin: 20px auto;
+        }
+        #review section {
+          margin: 15px 0;
+        }
+        #ledger {
+          overflow: auto;
+        }
+        #ledger table {
+          min-width: 580px;
+        }
+        #actions {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        #actions button,
+        .tiny {
+          padding: 7px 10px;
+          font-size: 13px;
+        }
+        #map {
+          width: 100%;
+          height: 154px;
+        }
+        #lens {
+          margin-top: 14px;
+          border-top: 1px solid #263951;
+          padding-top: 12px;
+        }
+        #lens output {
+          display: block;
+          overflow-wrap: anywhere;
+        }
+        #lens button {
+          margin-top: 5px;
+        }
+        #goal {
+          padding: 13px 16px;
+          border-left: 3px solid #6ddedc;
+          background: #102438;
+          border-radius: 6px;
+        }
+        #traces p {
+          margin: 4px 0;
+          font-size: 12px;
+        }
+        #caseHint {
+          margin-block: 12px;
+        }
+        #grade,
+        #resultList {
+          white-space: pre-line;
+          line-height: 1.9;
+        }
+        #stats {
+          padding: 9px 0;
+        }
+        #data {
+          overscroll-behavior: contain;
+        }
+        #data thead {
+          position: sticky;
+          top: 0;
+          background: #132740;
+        }
+        #repro {
+          font-size: 13px;
+        }
+        #review .row {
+          gap: 6px;
+        }
+        #editor textarea {
+          tab-size: 4;
+        }
+        #reportPrompt {
+          font-size: 14px;
+        }
+        @media (max-width: 680px) {
+          #missions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+          }
+          #progress {
+            margin: 0;
+            grid-column: 1/-1;
+          }
+          #missions button {
+            white-space: nowrap;
+          }
+          #tabs {
+            border-bottom: 1px solid #243752;
+          }
+          #review {
+            padding: 0;
+          }
+          #ledger table {
+            font-size: 12px;
+          }
+        }
+      DESIGN_CSS
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong
+          ><svg width="41" height="41" viewBox="0 0 42 42" aria-hidden="true">
+            <circle fill="#e15632" cx="21" cy="21" r="13" />
+            <ellipse
+              cx="21"
+              cy="21"
+              rx="21"
+              ry="6"
+              transform="rotate(-35 21 21)"
+              fill="none"
+              stroke="#272039"
+              stroke-width="2.3"
+            />
+            <circle cx="33" cy="6" r="3" fill="#e15632" /></svg
+          >PhyCode</strong
+        >
+        <nav id="missions" aria-label="Activities">
+          <button aria-current="true" data-to="lab">Orbit lab</button
+          ><button data-to="escape">Escape</button
+          ><button data-to="blind">AI audit</button>
+          <button data-to="review">Lab book</button
+          ><output id="progress" aria-live="polite">0 / 3 complete</output>
+        </nav>
+        <button id="reset">↻ Reset</button>
+      </header>
+      <div id="lab">
+        <div class="intro">
+          <div><h1>Can a perfect orbit be <em>wrong?</em></h1>
+          <p>Find the bug in a gravity function by testing it at different distances.</p></div>
+          <ol id="trail" aria-label="Orbit lab steps">
+            <li>Predict</li><li>Run</li><li>Compare</li><li>Verify</li>
+          </ol>
+        </div>
+        <nav id="tabs" aria-label="Workspace panels">
+          <button data-panel="editor" aria-current="true">Python</button
+          ><button data-panel="plot">Orbit</button
+          ><button data-panel="coach">AI tutor</button>
+        </nav>
+        <article>
+          <section id="editor" class="selected">
+            <div id="predictionBox">
+              <small id="predictLabel">Start here · Make a prediction</small>
+              <h2>If you double the distance…</h2>
+              <p>How much gravitational acceleration remains?</p>
+              <div id="choices" role="group" aria-label="Acceleration remaining"></div>
+            </div>
+            <div id="evidenceBox" hidden>
+              <small id="evidenceLabel">Acceleration</small>
+              <h2 id="difference"></h2>
+              <div class="reading">Your code <span><i id="actualBar"></i></span><strong id="actualValue"></strong></div>
+              <div class="reading">Newton <span><i id="refBar"></i></span><strong id="refValue"></strong></div>
+            </div>
+            <hr />
+            <div class="row">
+              <label for="code">Python editor</label
+              ><button id="starter">Restore</button>
+            </div>
+            <p><span id="instruction">Run this code once before you edit it.</span></p>
+            <select
+              id="examples"
+              aria-label="Example Python function"
+              style="max-width: 100%; width: 100%; margin-bottom: 8px"
+            >
+              <option value="starter">Starter · Gravity function</option>
+              <option value="narrow">Narrow fault</option>
+              <option value="scale">Calibration error</option>
+              <option value="reverse">Reversed force</option>
+              <option value="custom" disabled>Edited function</option>
+            </select>
+            <textarea
+              id="code"
+              rows="5"
+              maxlength="1800"
+              spellcheck="false"
+              autocapitalize="off"
+            >
+def gravity(r):
+    return 1 / r</textarea
+            >
+            <div class="row">
+              <label for="radius">Launch radius</label
+              ><output id="rv">1.00</output>
+            </div>
+            <input
+              type="range"
+              id="radius"
+              min="1"
+              max="4"
+              step="any"
+              value="1"
+            />
+            <div class="launch">
+              <button id="run" class="go" disabled>Run Python</button>
+              <button id="summaryLink" hidden>View result</button>
+              <div id="message" role="status">
+                Choose your prediction first.
+              </div>
+            </div>
+          </section>
+          <section id="plot">
+
+            <div class="stage">
+              <div class="row">
+                <small>ORBIT VIEW</small
+                ><output id="status">Launch preview</output>
+              </div>
+              <canvas
+                id="space"
+                role="img"
+                aria-label="Top down view of the student and reference orbits. Numerical results follow."
+              ></canvas>
+            </div>
+            <div id="guideBox" aria-live="polite">
+              <div><small id="nextLabel"></small><h2 id="nextTitle"></h2><p id="nextText"></p></div>
+              <div id="nextButtons">
+                <button id="twins" hidden>Compare orbits</button>
+                <button id="primaryNext"></button>
+                <button id="tutorLink" hidden>Ask AI tutor →</button>
+              </div>
+            </div>
+            <div id="playback" hidden>
+            <div class="row">
+              <b>━ Your orbit</b><i>┄ Reference</i
+              ><output id="time">0% period</output>
+            </div>
+            <input
+              type="range"
+              aria-label="Playback position"
+              id="frame"
+              disabled
+              min="0"
+              max="720"
+              value="0"
+            />
+            <div class="row">
+              <button id="play" disabled>Play</button
+              ><button id="jump" disabled>First divergence</button
+              ><select aria-label="Playback speed" id="speed">
+                <option value=".5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select>
+            </div>
+            <details id="graphPanel"><summary>Explore graphs and measurements</summary>
+            <div id="traces" hidden>
+              <div class="row">
+                <select id="series" aria-label="Time series">
+                  <option>Position gap (%)</option>
+                  <option>Reference energy</option>
+                  <option>Inward acceleration</option>
+                  <option>Orbital radius</option></select
+                ><button id="expand">Expand</button>
+              </div>
+              <canvas
+                id="trace"
+                aria-label="Time series. Use the playback slider to inspect a point."
+              ></canvas
+              ><output id="readout"></output>
+              <p>
+                Pink ring · first divergence &nbsp; <br />Pink arrow · velocity
+                &nbsp; Violet · acceleration &nbsp; <br />Arrow lengths scaled
+                for visibility.
+              </p>
+            </div>
+            <output id="metrics"
+              >The two models start at the same position and velocity.</output>
+            </details></div>
+          </section>
+          <section id="coach">
+            <div>
+              <small>Test results</small>
+              <h2 id="finding">Look beyond one orbit</h2>
+              <p id="evidence">
+                One launch can hide a faulty equation. Run your function to
+                compare its predictions at hundreds of radii.
+              </p>
+              <details><summary>Test coverage and model votes</summary>
+              <div id="audit"></div>
+              <p id="repro"></p></details>
+              <button id="probe" hidden>Test another radius</button>
+            </div>
+            <div>
+              <small>✧ AI tutor</small>
+              <h2 id="diagnosis">Waiting for a run</h2>
+              <p id="hint">
+                The tutor compares patterns in your results with simulated
+                examples. It cannot infer your intentions.
+              </p>
+              <p id="progressNote" hidden></p>
+              <div class="coachActions"><button id="more" hidden>Next hint</button>
+              <button id="practice" hidden>Test my understanding</button></div>
+              <div id="challenge" aria-live="polite" hidden></div>
+              <details id="tutor">
+                <summary>Ask a question about my code</summary>
+                <p>
+                  Try “r = 2.5” to test any radius from 1 to 4. Ask about your code, compare runs or type বাংলা.
+                </p>
+                <label id="nativeOption" hidden>
+                  <input style="width:auto" type="checkbox" id="native" />
+                  Generate answers with on-device AI using this code and chat. Verify answers against the measurements.
+                </label>
+                <div id="chat" aria-live="polite"></div>
+                <form id="ask">
+                  <input
+                    id="query"
+                    required
+                    maxlength="180"
+                    aria-label="Question about this run"
+                    placeholder="What happens at r = 2.5?"
+                  /><button>Ask</button>
+                </form>
+              </details>
+              <button id="editAgain">Edit my Python →</button>
+              <button id="exam" class="go" disabled>Independent check →</button>
+            </div>
+          </section>
+        </article>
+        <section id="lens" hidden>
+          <div class="row">
+            <h2>Where does the law break?</h2>
+            <button id="zoom">Zoom to largest error</button>
+          </div>
+          <p>
+            Each dot is a measurement. Height shows absolute acceleration error
+            on a log scale. The gold line marks the tolerance of 0.000001.
+          </p>
+          <canvas
+            id="map"
+            role="img"
+            aria-label="Error by radius. Use the slider below to select measurements."
+          ></canvas>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            value="0"
+            aria-label="Select sampled radius"
+            id="pick"
+          />
+          <output id="sampleInfo"></output
+          ><button id="launchPick">Launch at selected radius</button>
+          <button id="csv">Export measurements</button>
+        </section>
+        <details id="data" hidden>
+          <summary>Inspect the sampled distances</summary>
+          <label
+            ><input type="checkbox" style="width: auto" id="fails" /> Only show
+            failed measurements</label
+          >
+          <table>
+            <thead>
+              <tr>
+                <th>Radius</th>
+                <th>Yours</th>
+                <th>Reference</th>
+                <th>Abs. error</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </details>
+        <details>
+          <summary>Physics, model limits and code execution</summary>
+          <p>
+            Use short Python arithmetic functions. Skulpt runs a Python subset
+            in a disposable browser worker. No imports or external services. Use
+            trusted code only. The worker times out after five seconds.
+          </p>
+          <p>
+            Each launch starts at the reference circular speed. Velocity Verlet
+            takes 720 steps per reference period. Tracks end near the surface
+            (0.32 units), outside five launch radii or after a period. Dotted
+            rings mark the launch radius. Energy uses the Newtonian reference
+            potential even for a faulty model. A 1% position gap triggers the
+            divergence marker.
+          </p>
+          <p>
+            Search covers 1 to 4 with a 1/128 grid, one random sample per
+            interval, extra checks around changing errors and probes at decimal
+            constants in the Python source, their neighbours and midpoints. The
+            reference circle uses exact trigonometric positions. Numerical
+            integration can cause a small gap even for a correct formula.
+            Multiple launches test the trajectories. A pass requires absolute
+            error at most 0.000001 at each sample and no trajectory gap above 1%
+            over a full reference period at any tested launch. Finite tests
+            cannot prove correctness. The local random forest uses five sampled
+            accelerations, with a fit check for unfamiliar patterns. Votes are
+            not probabilities. Offline hints combine written guidance with measured values and comparisons across runs. On compatible browsers you can opt into generated replies from an installed language model. These replies can be wrong and never affect your score.
+          </p>
+        </details>
+      </div>
+
+      <section id="escape" hidden>
+        <small>MISSION 02 / ENERGY</small>
+        <h1>Can you escape?</h1>
+        <p>
+          Move the speed slider until the energy reaches zero, then check your answer. The planet is spherical with GM = 1 and no drag.
+        </p>
+        <div class="pair">
+          <div>
+            <small>1 · Set your launch</small><h2>Find the escape speed</h2><label for="er">Starting radius</label> <output id="erv"></output
+            ><input id="er" type="range" min="1" max="4" step=".25" value="2" />
+            <label for="ev">Launch speed</label> <output id="evv"></output
+            ><input
+              id="ev"
+              type="range"
+              min=".2"
+              max="2"
+              step=".001"
+              value=".7"
+            />
+            <code>specific energy = v² / 2 − 1 / r</code>
+            <h2 id="estate"></h2>
+            <p id="energy"></p>
+            <button id="lock">Check my threshold</button>
+            <p id="response" role="status"></p>
+            <details>
+              <summary>Hint</summary>
+              At the escape boundary, the probe arrives at infinity with zero
+              speed. Try setting the energy to zero.
+            </details>
+          </div>
+          <div>
+            <svg
+              viewBox="0 0 400 290"
+              id="escapeChart"
+              role="img"
+              aria-label="Computed flight path from launch at the right of the planet"
+            ></svg>
+            <p id="etrack"></p>
+          </div>
+        </div>
+      </section>
+      <section id="blind" hidden>
+        <small>MISSION 03 / VERIFY A CLAIM</small>
+        <h1>Would you trust this answer?</h1>
+        <p>
+          Two candidate solutions agree at r = 1. One has a hidden fault. Choose
+          test radii, collect a counterexample and justify your conclusion.
+          These are curated examples of plausible AI mistakes.
+        </p>
+        <div class="pair">
+          <div>
+            <small>1 · Test a distance</small><h2>Find a disagreement</h2><label for="trial">Experiment radius</label
+            ><input
+              id="trial"
+              type="number"
+              min="1"
+              max="4"
+              step=".001"
+              value="1"
+            />
+            <button id="sample">Measure</button>
+            <p id="advice" role="status"></p>
+            <hr><small>2 · Explain the evidence</small><h2>Which answer is wrong?</h2><label for="suspect">Faulty candidate</label
+            ><select id="suspect">
+              <option>A</option>
+              <option>B</option></select
+            ><br />
+            <label for="why">Reason</label
+            ><select id="why">
+              <option value="high">Exceeds reference</option>
+              <option value="low">Below reference</option>
+            </select>
+            <button class="go" id="verdict">Submit evidence</button>
+            <p id="feedback" role="status"></p>
+            <button id="newTrial">New case</button>
+            <button id="caseHint">Request a clue</button>
+            <p id="clue"></p>
+          </div>
+          <div>
+            <h2>Measurements</h2><table>
+              <thead>
+                <tr>
+                  <th>Radius</th>
+                  <th>A</th>
+                  <th>B</th>
+                  <th>Reference</th>
+                </tr>
+              </thead>
+              <tbody id="observations"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <div id="review" hidden>
+        <h1>Lab book</h1>
+        <p>
+          Review your reasoning and compare experiments. Records stay in this
+          tab until you reset or leave. Export a copy to keep them.
+        </p>
+        <section>
+          <small>LEARNING CHECK</small>
+          <h2 id="grade">No attempts yet</h2>
+          <p id="goal"></p>
+          <div id="resultList"></div>
+          <p id="learning"></p>
+          <details id="reason"><summary>Can you spot a misleading test?</summary>
+            <p id="reasonQuestion"></p><div id="reasonOptions"></div>
+            <p id="reasonFeedback" role="status"></p>
+          </details>
+          <div id="actions">
+            <button id="download">Save anonymous session</button
+            ><button id="continue">Next activity →</button>
+          </div>
+          <p id="reportPrompt">
+            The export includes outcomes, counts, times and run summaries. It
+            excludes Python source, questions and names.
+          </p>
+        </section>
+        <section>
+          <h2>Recent runs</h2>
+          <p>
+            Replay restores a snapshot of the Python function, launch radius and
+            sampling seed. Export your code separately before leaving.
+          </p>
+          <div id="ledger">
+            <table>
+              <thead>
+                <tr>
+                  <th>Run</th>
+                  <th>Radius</th>
+                  <th>Max error</th>
+                  <th>Tests passed</th>
+                  <th>Orbit checks</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="runList"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <dialog id="duet" aria-labelledby="duetTitle">
+        <div class="row"><small>ORBIT REPLAY</small><button id="closeDuet">Close ×</button></div>
+        <h2 id="duetTitle">One function, two distances</h2>
+        <div id="duetModes"><button id="radiiMode">Two radii</button><button id="editMode">Before &amp; after</button></div>
+        <div id="pair">
+          <div><strong id="leftName"></strong><canvas id="leftSky" width="640" height="590" aria-hidden="true"></canvas><output id="leftGap"></output></div>
+          <div><strong id="rightName"></strong><canvas id="rightSky" width="640" height="590" aria-hidden="true"></canvas><output id="rightGap"></output></div>
+        </div>
+        <div class="row"><b>━ Python</b><i>┄ Reference</i><output id="phase"></output></div>
+        <input id="duetTime" type="range" min="0" max="720" value="0" aria-label="Fraction of each reference period">
+        <div class="row"><button id="duetPlay">Play</button><button id="split">First gap over 1%</button></div>
+        <p id="insight"></p>
+        <p class="caption">Each circle represents its own launch radius. Time and position gap are fractions of each reference period and launch radius, respectively.</p>
+        <button class="go" id="revise">Edit Python →</button>
+      </dialog>
+      <section id="test" hidden>
+        <small>04 / INDEPENDENT CHECK</small>
+        <h2 id="task"></h2>
+        <p id="question"></p>
+        <div id="options"></div>
+        <p id="outcome" role="status"></p>
+        <button id="save" hidden>Save anonymous session</button>
+        <button id="back" hidden>Return to lab</button>
+      </section>
+      <footer>
+        PhyCode &nbsp; · &nbsp; Local experiment &nbsp; / &nbsp; No account or
+        network required
+      </footer>
+    </main>
+    <script id="worker" type="text/plain">
+      WORKER_DATA
+    </script>
+    <script>
+      APP_DATA;
+    </script>
+  </body>
+</html>

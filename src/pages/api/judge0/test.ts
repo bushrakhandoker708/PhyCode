@@ -270,13 +270,13 @@ int main() {
         if (attempts >= maxAttempts) {
           return res.status(500).json({
             success: false,
-            error: `Result fetch failed after ${attempts} attempts: ${resultError.message}`,
+            error: `Result fetch failed after ${attempts} attempts: ${(resultError instanceof Error ? resultError.message : String(resultError))}`,
             message: 'Judge0 connection test timeout',
             timestamp: new Date().toISOString(),
             details: { 
               token: submitData.token,
               attempts,
-              lastError: resultError.message
+              lastError: (resultError instanceof Error ? resultError.message : String(resultError))
             },
             connectionInfo: {
               host: RAPIDAPI_HOST,

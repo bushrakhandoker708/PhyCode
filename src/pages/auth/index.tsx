@@ -198,9 +198,9 @@ const AuthPage = () => {
                 </motion.a>
 
                 <motion.a
-                  href="/stimulations/gravity.tsx"
+                  href="/gravity.html"
                   whileHover={{ y: -3 }}
-                  className="hidden sm:inline-flex items-center gap-2 bg-charcoalBlack/30 backdrop-blur-sm text-softSilver/90 font-medium py-3 px-5 rounded-full border border-slateBlack"
+                  className="inline-flex items-center gap-2 bg-charcoalBlack/30 backdrop-blur-sm text-softSilver/90 font-medium py-3 px-5 rounded-full border border-slateBlack"
                 >
                   <BeakerIcon className="w-5 h-5" />
                   Explore Labs
