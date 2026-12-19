@@ -33,7 +33,7 @@ export default function ArticlePage({ articleData, prevTopic, nextTopic }: Artic
           <h2 className="text-2xl font-heading font-bold text-crimsonRed mb-2">Article Not Found</h2>
           <p className="text-lg text-softSilver/70">The requested article could not be found.</p>
           <button 
-            onClick={() => router.push('/dsa')}
+            onClick={() => router.push('/dsa/dsaHome')}
             className="mt-6 px-6 py-3 bg-gradient-to-r from-tealBlue to-goldenAmber text-charcoalBlack font-semibold rounded-xl"
           >
             Back to DSA Home

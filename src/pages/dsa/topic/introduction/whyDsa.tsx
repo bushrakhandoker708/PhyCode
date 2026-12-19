@@ -261,7 +261,7 @@ const WhyDSA: React.FC = () => {
           <p className="text-gray-300 font-sans mb-4">
             For example, searching for something in a list? DSA shows why binary search (dividing and conquering) is way faster than checking one by one. It's like choosing a smart shortcut over walking the long way.
           </p>
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-purple-900 p-5 rounded-lg">
               <h4 className="text-yellow-400 font-semibold mb-3">Linear Search</h4>
               <p className="text-gray-300 text-sm mb-3">Check every element one by one—simple but slow for big lists.</p>
@@ -330,7 +330,7 @@ const WhyDSA: React.FC = () => {
             Knowing DSA doesn't just help you pass; it boosts your success rate dramatically—up to 5 times higher, according to industry insights. Plus, it can lead to 20-30% higher starting salaries. Why? Because it shows you're ready for real challenges.
           </p>
           <div className="bg-purple-900 p-6 rounded-lg">
-            <div className="grid md:grid-cols-3 gap-4 text-center">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
               <div>
                 <div className="text-3xl font-bold text-yellow-400 mb-2">80%</div>
                 <div className="text-gray-300 text-sm">Interview questions based on DSA</div>
@@ -371,7 +371,7 @@ const WhyDSA: React.FC = () => {
           <p className="text-gray-300 font-sans mb-4">
             Efficiency impacts everything: user happiness, server bills, and even the environment (less power used!). With DSA, you'll choose the right tools to make your code fly.
           </p>
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-purple-900 p-5 rounded-lg">
               <h4 className="text-yellow-400 font-semibold mb-3">Time Complexity Benefits</h4>
               <ul className="space-y-2 text-gray-300">
@@ -395,7 +395,7 @@ const WhyDSA: React.FC = () => {
           </p>
           <div className="bg-slate-800 p-6 rounded-lg">
             <h4 className="text-yellow-400 font-semibold mb-4">Real-World Impact Examples</h4>
-            <div className="grid md:grid-cols-3 gap-4 text-sm">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
               <div className="text-center p-3 bg-gray-900 rounded">
                 <div className="text-teal-500 font-bold">NASA Simulations</div>
                 <div className="text-gray-300 mt-1">Mission-critical performance where every second counts.</div>
@@ -427,7 +427,7 @@ const WhyDSA: React.FC = () => {
           <p className="text-gray-300 font-sans mb-4">
             But it's not just contests—DSA opens doors to cutting-edge research. In 2025, fields like AI and quantum computing rely on advanced algorithms.
           </p>
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-purple-900 p-5 rounded-lg">
               <h4 className="text-yellow-400 font-semibold mb-3">Competitive Programming</h4>
               <ul className="space-y-2 text-gray-300">
@@ -471,7 +471,7 @@ const WhyDSA: React.FC = () => {
           <p className="text-gray-300 font-sans mb-4">
             Understanding this helps you build better stuff and appreciate the magic behind the scenes. Let's look at some examples.
           </p>
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[
               { tech: "Search Engines", algo: "Graph algorithms + Page ranking", icon: "🔍" },
               { tech: "Social Media", algo: "Graph theory for social networks", icon: "📱" },
@@ -521,7 +521,7 @@ const WhyDSA: React.FC = () => {
           <p className="text-gray-300 font-sans mb-4">
             Companies love it: It shows logical thinking, problem-solving, and commitment to growth. Result? Faster rises and more opportunities.
           </p>
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-purple-900 p-6 rounded-lg text-center">
               <div className="text-3xl font-bold text-yellow-400 mb-2">60%</div>
               <div className="text-gray-300">More job opportunities</div>
@@ -638,7 +638,7 @@ const WhyDSA: React.FC = () => {
         className="mt-12 bg-slate-800 rounded-lg p-6 max-w-7xl mx-auto"
       >
         <h3 className="text-2xl font-bold text-yellow-400 mb-6 text-center">Quick Reference</h3>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-purple-900 p-4 rounded-lg text-center">
             <h4 className="text-yellow-400 font-semibold mb-2">Time Complexity</h4>
             <div className="space-y-1 text-sm text-gray-300">
@@ -698,7 +698,7 @@ const WhyDSA: React.FC = () => {
         <p className="text-xl text-gray-300 mb-4">
           Thanks for joining me on this chatty guide. If it sparked something, share your thoughts! Keep coding, stay curious, and let's conquer DSA together.
         </p>
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-slate-800 p-6 rounded-lg">
             <Book className="w-8 h-8 text-yellow-400 mx-auto mb-3" />
             <h3 className="text-lg font-semibold text-yellow-400 mb-2">Learn Fundamentals</h3>

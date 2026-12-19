@@ -1,11 +1,10 @@
+import Link from "next/link";
 import React, { useState, useEffect } from 'react';
 import { useSetRecoilState } from 'recoil';
 import { authModalState } from '@/atoms/authModalAtom';
-import { Menu, X } from 'lucide-react';
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const setAuthModalState = useSetRecoilState(authModalState);
   const openLoginModal = () => {
     setAuthModalState({ isOpen: true, type: 'login' });
@@ -21,39 +20,27 @@ const Navbar = () => {
       <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 sticky">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="md:hidden text-goldenAmber hover:text-tealBlue transition-colors"
-            >
-              {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-            <h1 className="text-xl font-bold text-goldenAmber ml-4 md:ml-0">PhyCode</h1>
+            <h1 className="text-xl font-bold text-goldenAmber">PhyCode</h1>
           </div>
           {/* Right Side Menu (All Desktop Links) */}
           <div className="hidden md:flex items-center gap-6">
-            <a
+            <Link
               href="/"
               className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
             >
               Home
-            </a>
-            <a
+            </Link>
+            <Link
               href="/dsa/dsaHome"
               className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
             >
               DSA Roadmap
-            </a>
+            </Link>
             <a
-              href="/features"
+              href="/gravity.html"
               className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
             >
-              Features
-            </a>
-            <a
-              href="/community"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              Community
+              Gravity Lab
             </a>
             <a
               onClick={openLoginModal}
@@ -89,33 +76,26 @@ const Navbar = () => {
       {isMenuOpen && (
         <div className="md:hidden bg-slateBlack/95 backdrop-blur-xl shadow-lg animate-slideInDown">
           <div className="flex flex-col items-center gap-4 py-6">
-            <a
+            <Link
               href="/"
               className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
               onClick={() => setIsMenuOpen(false)}
             >
               Home
-            </a>
-            <a
+            </Link>
+            <Link
               href="/dsa/dsaHome"
               className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
               onClick={() => setIsMenuOpen(false)}
             >
               DSA Roadmap
-            </a>
+            </Link>
             <a
-              href="/features"
+              href="/gravity.html"
               className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
               onClick={() => setIsMenuOpen(false)}
             >
-              Features
-            </a>
-            <a
-              href="/community"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Community
+              Gravity Lab
             </a>
             <a
               onClick={() => { openLoginModal(); setIsMenuOpen(false); }}

@@ -22,7 +22,7 @@ Everything in this file **predates the ForgeHacks building window** (20 Dec 2026
 | `… python tests/flow.py` | PASS at five widths |
 | Horizontal overflow at 320 / 390 / 1366 px (first screen + after run) | None |
 
-Screenshots of the real build: `docs/baseline-screenshots/`.
+Second run on the owner's Windows 11 machine (19 Dec, Node 22.17.1, installed Chrome): rebuild byte-identical, all five suites pass, audit counts identical.
 
 ## Existing functionality (works)
 
@@ -71,5 +71,25 @@ Screenshots of the real build: `docs/baseline-screenshots/`.
 
 ### Not verified in this audit
 - Firefox / WebKit (only Chrome available in this container; Playwright CDN blocked).
-- Next.js `npm run build` (dependencies not installed; requires Firebase env).
-- Git history — the shared copy contains no `.git`. Commit history must be preserved in the owner's repository.
+- Next.js sign-in, problem list, problem pages and Judge0 runs (no `.env.local` on this machine).
+
+## Next.js app: bugs found and fixed 19 Dec (pre-event, after the frozen baseline commit)
+
+The lab (`lab/`, `public/gravity.html`) was not touched. Its hash is unchanged.
+
+| Bug | Fix |
+|---|---|
+| `next build` and every Firebase page crashed without Firebase keys (`auth/invalid-api-key`) | App starts with sign-in and data disabled, and logs a warning |
+| `next lint` never ran: Next 14 ignores `eslint.config.mjs` | Replaced with `.eslintrc.json`. 0 errors, warnings remain. Quote-escaping rule is off |
+| Links to pages that do not exist (`/dsa`, `/features`, `/community`, `/dsa/quiz`, `/dsa/projects`, `/dsa/learning-plan`, `/dsa/roadmap-download`, `/dsa-practice`, `/dsa-topics`) | Repointed, or button removed |
+| "Forgot password" also submitted the login form | `type="button"` |
+| Login sent a verification email every time, and a failed send blocked the redirect | Sent only to unverified accounts, failure ignored |
+| Problem list skeleton never ended if the query failed | Error caught, loading cleared |
+| Next/previous crashed for problems missing from the local map | Returns to the list |
+| Users without `solvedProblems` crashed the table | Defaults to an empty list |
+| Judge0 log messages printed `${...}` literally | Template strings |
+| Dead second hamburger button on mobile, missing `grid.svg`, sideways scroll at 320 and 390 px on two articles | Fixed |
+
+Checked on `localhost:3000`: 11 routes at 320, 390 and 1366 px. No page errors, no broken internal links, no sideways scroll. `/problems/two-sum` returns 404 without Firebase keys. The Firebase-dependent fixes were not exercised against a live project.
+
+`npm ci` reports 39 known dependency vulnerabilities (5 critical, 16 high, 18 moderate). Not upgraded.

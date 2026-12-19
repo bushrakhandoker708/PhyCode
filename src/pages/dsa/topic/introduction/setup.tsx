@@ -1,3 +1,4 @@
+import Link from "next/link";
 import React from 'react';
 import { motion, Variants } from 'framer-motion';
 import { Lightbulb, Download, Settings, FileText, Globe, GitBranch, Bug } from 'lucide-react';
@@ -86,7 +87,7 @@ const DSAEnvironmentSetup: React.FC = () => {
             src="https://www.youtube.com/embed/G5_Q2_yRFsY"
             title="YouTube video player"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            className="mx-auto mb-4 rounded-lg"
+            className="mx-auto mb-4 rounded-lg max-w-full"
           ></iframe>
           <p className="text-softSilver font-sans mb-4">As you can see in this graph (imagine a bar chart: Python 45%, Java 30%, C++ 25%), Python leads the pack!</p>
         </>
@@ -159,7 +160,7 @@ source dsa_env/bin/activate`}
             src="https://www.youtube.com/embed/h3uDCJ5mvgw"
             title="YouTube video player"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            className="mx-auto mb-4 rounded-lg"
+            className="mx-auto mb-4 rounded-lg max-w-full"
           ></iframe>
         </>
       ),
@@ -341,9 +342,9 @@ def test_add():
         <p className="text-xl text-softSilver mb-4">
           Now you’re ready to learn and conquer DSA! Stay consistent and keep coding.
         </p>
-        <a href="/dsa-topics" className="text-goldenAmber hover:text-tealBlue transition-colors duration-300">
+        <Link href="/dsa/dsaHome" className="text-goldenAmber hover:text-tealBlue transition-colors duration-300">
           Dive into DSA Topics Now
-        </a>
+        </Link>
       </motion.section>
     </div>
   );

@@ -23,7 +23,12 @@ const Topbar: React.FC<TopbarProps> = ({ problemPage }) => {
   const router = useRouter();
 
   const handleProblemChange = (isForward: boolean) => {
-    const { order } = problems[router.query.pid as string] as Problem;
+    const current: Problem | undefined = problems[router.query.pid as string];
+    if (!current) {
+      router.push("/");
+      return;
+    }
+    const { order } = current;
     const direction = isForward ? 1 : -1;
     const nextProblemOrder = order + direction;
     const nextProblemKey = Object.keys(problems).find(

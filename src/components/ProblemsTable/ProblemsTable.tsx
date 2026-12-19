@@ -122,13 +122,18 @@ function useGetProblems(setLoadingProblems: React.Dispatch<React.SetStateAction<
     const getProblems = async () => {
       setLoadingProblems(true);
       const q = query(collection(firestore, "problems"), orderBy("order", "asc"));
-      const querySnapshot = await getDocs(q);
-      const tmp: DBProblem[] = [];
-      querySnapshot.forEach((doc) => {
-        tmp.push({ id: doc.id, ...doc.data() } as DBProblem);
-      });
-      setProblems(tmp);
-      setLoadingProblems(false);
+      try {
+        const querySnapshot = await getDocs(q);
+        const tmp: DBProblem[] = [];
+        querySnapshot.forEach((doc) => {
+          tmp.push({ id: doc.id, ...doc.data() } as DBProblem);
+        });
+        setProblems(tmp);
+      } catch (error) {
+        console.error("Could not load problems:", error);
+      } finally {
+        setLoadingProblems(false);
+      }
     };
 
     getProblems();
@@ -146,7 +151,7 @@ function useGetSolvedProblems() {
       const userDoc = await getDoc(userRef);
 
       if (userDoc.exists()) {
-        setSolvedProblems(userDoc.data().solvedProblems);
+        setSolvedProblems(userDoc.data().solvedProblems || []);
       }
     };
 

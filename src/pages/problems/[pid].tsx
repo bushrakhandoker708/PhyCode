@@ -3,7 +3,7 @@ import Workspace from "@/components/Workspace/Playground/Workspace";
 import useHasMounted from "@/hooks/useHasMounted";
 import React from "react";
 import { doc, getDoc } from "firebase/firestore";
-import { firestore } from "@/firebase/firebase";
+import { firestore, firebaseConfigured } from "@/firebase/firebase";
 
 // Define the Problem type based on Firestore data structure, aligned with Workspace.tsx
 type Problem = {
@@ -57,7 +57,8 @@ export async function getStaticPaths() {
 
 export async function getStaticProps({ params }: { params: { pid: string } }) {
   const { pid } = params;
-  
+  if (!firebaseConfigured) return { notFound: true, revalidate: 10 };
+
   const problemRef = doc(firestore, "problems", pid);
   const problemSnap = await getDoc(problemRef);
   

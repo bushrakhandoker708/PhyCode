@@ -64,4 +64,4 @@ LLM output is rendered only after the validator checks: JSON schema, every numbe
 - No network by default. Server provider (planned) is opt-in, consent-gated, key only in server env, never in the bundle.
 
 ## Next.js app
-Existing pre-event platform (auth, DSA, Judge0). Out of scope for the competition entry except hosting `/gravity.html` and the optional `/api/tutor` route.
+Existing pre-event platform (auth, DSA, Judge0). Starts without `.env.local`; sign-in and problem data are then disabled (`firebaseConfigured` in `src/firebase/firebase.ts`). Out of scope for the competition entry except hosting `/gravity.html` and the optional `/api/tutor` route.

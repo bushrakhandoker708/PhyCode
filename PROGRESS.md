@@ -5,6 +5,8 @@
 - Reproduced: forest ≡ direct rule; fraction boundaries 0/60 vs decimal 60/60.
 - Docs: BASELINE, ARCHITECTURE, IMPLEMENTATION_PLAN, RESEARCH, HACKATHON_CHANGELOG. Evidence in docs/pre-event-evidence.
 
+- Later on 19 Dec: Next.js bug fixes, `npm run build` passes without keys, localhost checked. See BASELINE.md.
+
 ## Git baseline
 - Upstream history: github.com/Bushraabir/PhyCode `master` @ `8feff7c` (preserved).
 - Branch: `forgehacks-dec-2026`. Pre-event baseline commit: `610a95a81262add8e673e576de868bcfcab7b734` (author email = GitHub noreply). Planning docs committed separately on top, also pre-event.

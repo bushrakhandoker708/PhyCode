@@ -32,14 +32,14 @@ const Login: React.FC<LoginProps> = () => {
       const newUser = await signInWithEmailAndPassword(inputs.email, inputs.password);
       if (!newUser) return;
 
-      // Send login notification email
-      if (newUser.user) {
+      // Only unverified accounts need the email. A failed send must not block login.
+      if (!newUser.user.emailVerified) {
         const actionCodeSettings = {
           url: `${window.location.origin}/`,
           handleCodeInApp: true,
         };
-        await sendEmailVerification(newUser.user, actionCodeSettings);
-        toast.success("Login successful! A confirmation email has been sent.", {
+        const sent = await sendEmailVerification(newUser.user, actionCodeSettings).then(() => true, () => false);
+        toast.success(sent ? "Login successful! Check your inbox to verify your email." : "Login successful!", {
           position: "top-center",
           autoClose: 3000,
           theme: "dark",
@@ -98,7 +98,7 @@ const Login: React.FC<LoginProps> = () => {
       >
         {loading ? "Loading..." : "Log In"}
       </button>
-      <button className='flex w-full justify-end' onClick={() => handleClick("forgotPassword")}>
+      <button type='button' className='flex w-full justify-end' onClick={() => handleClick("forgotPassword")}>
         <a href='#' className='text-sm block text-softOrange hover:underline w-full text-right'>
           Forgot Password?
         </a>

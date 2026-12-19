@@ -91,7 +91,7 @@ export default async function handler(
         clearTimeout(timeoutId);
 
         const data = await response.json();
-        console.log('Judge0 result response (attempt ${attempt + 1}):', {
+        console.log(`Judge0 result response (attempt ${attempt + 1}):`, {
           status: response.status,
           statusText: response.statusText,
           statusId: data.status?.id,
@@ -110,7 +110,7 @@ export default async function handler(
           if (response.status === 429) {
             // Rate limit hit, wait and retry
             if (attempt < maxRetries - 1) {
-              console.log('Rate limit hit, retrying in ${retryDelay * (attempt + 1)}ms...');
+              console.log(`Rate limit hit, retrying in ${retryDelay * (attempt + 1)}ms...`);
               await new Promise(resolve => setTimeout(resolve, retryDelay * (attempt + 1)));
               attempt++;
               continue;
@@ -147,7 +147,7 @@ export default async function handler(
         lastError = fetchError;
         
         if (fetchError instanceof Error && fetchError.name === 'AbortError') {
-          console.log('Request timeout on attempt ${attempt + 1}, retrying...');
+          console.log(`Request timeout on attempt ${attempt + 1}, retrying...`);
         } else {
           console.error(`Error on attempt ${attempt + 1}:`, fetchError);
         }

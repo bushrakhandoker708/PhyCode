@@ -120,7 +120,7 @@ const AuthPage = () => {
         <div className="absolute -right-32 -bottom-16 w-[42vw] h-[42vw] rounded-full bg-gradient-to-tr from-goldenAmber/12 to-softOrange/6 blur-[120px]" />
       </div>
 
-      <div className="pointer-events-none absolute inset-0 bg-[url('/grid.svg')] opacity-[0.04]" />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] bg-[size:40px_40px] opacity-[0.04]" />
 
       <div className="relative ">
         <Navbar />

@@ -543,16 +543,6 @@ export default function LearningDsa() {
                   <option value="difficulty">By Difficulty</option>
                 </select>
 
-                <motion.button
-                  onClick={() => router.push('/dsa/learning-plan')}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-gradient-to-r from-tealBlue to-goldenAmber text-charcoalBlack font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
-                >
-                  <FaClipboardList className="w-4 h-4" /> 
-                  <span className="hidden sm:inline">Create Learning Plan</span>
-                  <span className="sm:hidden">Plan</span>
-                </motion.button>
               </div>
 
               {/* Premium Stats Cards */}
@@ -1054,14 +1044,6 @@ export default function LearningDsa() {
                     </div>
                   </div>
 
-                  <motion.button 
-                    onClick={() => router.push('/dsa/roadmap-download')} 
-                    className="w-full mt-6 px-6 py-4 rounded-xl bg-gradient-to-r from-tealBlue to-goldenAmber text-charcoalBlack font-semibold hover:shadow-lg transition-all duration-300"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    Download Premium Roadmap
-                  </motion.button>
                 </div>
               </motion.div>
 
@@ -1217,24 +1199,7 @@ export default function LearningDsa() {
           </div>
           
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/dsa/quiz">
-              <motion.span
-                className="px-6 py-3 rounded-xl border border-softSilver/20 hover:bg-softSilver/5 hover:border-tealBlue/30 text-softSilver transition-all duration-300 cursor-pointer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                Take Premium Quiz
-              </motion.span>
-            </Link>
             
-            <motion.button 
-              onClick={() => router.push('/dsa/projects')} 
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-emeraldGreen to-tealBlue text-charcoalBlack font-semibold hover:shadow-lg transition-all duration-300"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              Build Premium Projects
-            </motion.button>
             
             <div className="flex gap-3">
               <motion.a
@@ -1265,22 +1230,6 @@ export default function LearningDsa() {
         </motion.div>
       </div>
 
-      {/* Premium Floating Action Button */}
-      <motion.button 
-        aria-label="Open premium learning plan" 
-        onClick={() => router.push('/dsa/learning-plan')} 
-        className="fixed right-8 bottom-8 z-40 p-4 rounded-2xl shadow-2xl bg-gradient-to-br from-goldenAmber to-softOrange hover:shadow-3xl group"
-        whileHover={{ scale: 1.1, rotate: 5 }}
-        whileTap={{ scale: 0.9 }}
-        initial={{ opacity: 0, scale: 0 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5, delay: 1 }}
-      >
-        <FaClipboardList className="w-6 h-6 text-charcoalBlack group-hover:scale-110 transition-transform duration-300" />
-        <div className="absolute -top-12 -left-6 bg-charcoalBlack/90 backdrop-blur-sm text-softSilver px-3 py-1 rounded-lg text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-          Create Learning Plan
-        </div>
-      </motion.button>
     </div>
   );
 }

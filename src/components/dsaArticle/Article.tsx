@@ -404,11 +404,11 @@ const DynamicArticlePage: React.FC<DynamicArticlePageProps> = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
         >
-          <Link href="/dsa" className="text-softSilver/60 hover:text-tealBlue transition-colors">
+          <Link href="/dsa/dsaHome" className="text-softSilver/60 hover:text-tealBlue transition-colors">
             DSA Home
           </Link>
           <ChevronLeft className="w-4 h-4 text-softSilver/40 rotate-180" />
-          <Link href="/dsa" className="text-softSilver/60 hover:text-tealBlue transition-colors">
+          <Link href="/dsa/dsaHome" className="text-softSilver/60 hover:text-tealBlue transition-colors">
             Topics
           </Link>
           <ChevronLeft className="w-4 h-4 text-softSilver/40 rotate-180" />

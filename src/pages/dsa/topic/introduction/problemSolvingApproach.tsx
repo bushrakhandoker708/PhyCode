@@ -1,3 +1,4 @@
+import Link from "next/link";
 import React from 'react';
 import { motion, Variants } from 'framer-motion';
 import { Book, Lightbulb, Rocket, Code, Globe, BarChart, Pencil, Eye, Bug, Brain, Search, FileText } from 'lucide-react';
@@ -374,7 +375,7 @@ Step 2: low=2, high=3, mid=2 (5 == 5) → Found at index 2`}
         <p className="text-xl text-softSilver mb-4">
           Thanks for hanging out with me in this vlog-style guide. If you found it helpful, drop a like or comment below. Keep practicing, stay curious, and remember—you're building something amazing. You've got this! 🚀
         </p>
-        <a href="/dsa-practice" className="text-goldenAmber hover:text-tealBlue transition-colors duration-300">Start Practicing DSA Problems</a>
+        <Link href="/" className="text-goldenAmber hover:text-tealBlue transition-colors duration-300">Start Practicing DSA Problems</Link>
       </motion.section>
     </div>
   );
