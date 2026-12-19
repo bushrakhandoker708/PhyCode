@@ -18,9 +18,9 @@ const lightFor = (path: string) =>
       ? "gallery"
       : path.startsWith("/profile")
         ? "profile"
-        : path.startsWith("/problems")
+        : /^\/(problems|practice)/.test(path)
           ? "code"
-          : path.startsWith("/dsa")
+          : /^\/(dsa|learn|review|search)/.test(path)
             ? "reading"
             : "desk";
 

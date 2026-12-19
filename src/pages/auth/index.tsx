@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuth } from "@/components/Auth/AuthProvider";
 import Hero from "@/components/Brand/Hero";
+import IntentPicker from "@/components/Learn/IntentPicker";
 import OrbitStage from "@/components/Brand/OrbitStage";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import Footer from "@/components/Footer";
@@ -44,6 +45,12 @@ const Welcome: React.FC = () => {
       <Navbar overArt />
       <main>
         <Hero />
+
+        <section id="start" className="scroll-mt-4 px-5 pt-14 sm:px-10 xl:px-14 lg:pt-20" aria-labelledby="start-title">
+          <h2 id="start-title" className="text-5xl leading-none lg:text-6xl">What are you trying to understand today?</h2>
+          <p className="mt-4 max-w-prose text-lg">For students of physics and of programming. Everything here opens without an account.</p>
+          <IntentPicker className="mt-8 md:grid-cols-2 xl:grid-cols-5" />
+        </section>
 
         <div className="px-5 py-16 sm:px-10 xl:px-14 lg:py-24">
           <ol className="grid gap-x-10 sm:grid-cols-2 xl:grid-cols-4">

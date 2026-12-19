@@ -41,3 +41,8 @@ fs.writeFileSync(
         "*/",
     ),
 );
+// The website's debugger runs student code with the same Skulpt, outside the lab file.
+fs.writeFileSync(
+  __dirname + "/../public/python-worker.js",
+  "/* Skulpt 1.2.0\n" + read("vendor/LICENSE") + "*/\n" + read("vendor/skulpt.min.js") + "\n" + read("python-worker.js"),
+);

@@ -9,18 +9,26 @@ import ProfileMenu from "./ProfileMenu";
 
 const LINK = "inline-flex min-h-[44px] items-center border-b-2 border-transparent font-medium text-ink transition-colors hover:text-link";
 
-const PAGES = [
+const PAGES: { href: string; name: string; also?: string[] }[] = [
   { href: "/", name: "Home" },
-  { href: "/dsa", name: "DSA Roadmap" },
+  { href: "/learn", name: "Learn" },
+  { href: "/experiment", name: "Experiment" },
+  { href: "/practice", name: "Practice", also: ["/dsa", "/problems"] },
+  { href: "/review", name: "Review" },
 ];
 
 /** `overArt` lays the menu over the opening picture instead of on its own bar. */
 const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user } = useAuth();
-  const { asPath } = useRouter();
+  const { asPath, pathname } = useRouter();
 
-  useEffect(() => setIsMenuOpen(false), [asPath]);
+  // The server does not know the part after ? or #, so the way back is filled in after the first drawing.
+  const [here, setHere] = useState(pathname);
+  useEffect(() => {
+    setIsMenuOpen(false);
+    setHere(asPath);
+  }, [asPath]);
   useEffect(() => {
     if (!isMenuOpen) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && setIsMenuOpen(false);
@@ -28,25 +36,30 @@ const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
     return () => window.removeEventListener("keydown", onKey);
   }, [isMenuOpen]);
 
-  const active = (href: string) => (href === "/" ? asPath === "/" : asPath.split(/[?#]/)[0].startsWith(href));
+  const path = asPath.split(/[?#]/)[0];
+  const active = (href: string, also: string[] = []) => (href === "/" ? path === "/" || path === "/auth" : [href, ...also].some((start) => path === start || path.startsWith(`${start}/`)));
   const pages = (
     <>
-      {PAGES.map(({ href, name }) => (
-        <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className={`${LINK} ${active(href) ? "!border-action" : ""}`}>
+      {PAGES.map(({ href, name, also }) => (
+        <Link key={href} href={href} aria-current={active(href, also) ? "page" : undefined} className={`${LINK} ${active(href, also) ? "!border-action" : ""}`}>
           {name}
         </Link>
       ))}
-      <a href="/gravity.html" className={LINK}>
-        Gravity Lab
-      </a>
+      <Link href="/search" aria-current={active("/search") ? "page" : undefined} className={`${LINK} lg:ml-auto lg:!gap-2`}>
+        <svg viewBox="0 0 20 20" className="h-5 w-5 max-lg:hidden" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" />
+          <path d="M13 13l5 5" />
+        </svg>
+        Search
+      </Link>
     </>
   );
   const guest = (
     <>
-      <Link href={withNext("/login", asPath)} className={LINK}>
+      <Link href={withNext("/login", here)} className={LINK}>
         Sign In
       </Link>
-      <Link href={withNext("/register", asPath)} className={primaryAction}>
+      <Link href={withNext("/register", here)} className={primaryAction}>
         Sign Up
       </Link>
     </>

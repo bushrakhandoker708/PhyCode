@@ -8,9 +8,9 @@ const Footer = () => (
     <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-8 sm:px-10 xl:px-14">
       <Logo />
       <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
-        <Link href="/" className={LINK}>Problems</Link>
-        <Link href="/dsa" className={LINK}>Roadmap</Link>
-        <a href="/gravity.html" className={LINK}>Lab</a>
+        <Link href="/practice" className={LINK}>Problems</Link>
+        <Link href="/dsa" className={LINK}>Coding roadmap</Link>
+        <a href="/gravity.html" className={LINK}>Gravity Lab</a>
       </nav>
     </div>
   </footer>

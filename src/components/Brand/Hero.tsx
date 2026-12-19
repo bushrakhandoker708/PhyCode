@@ -63,22 +63,21 @@ const Hero: React.FC = () => {
           <h1 className="mt-5 text-[clamp(4rem,18.5vw,7rem)] leading-[0.86] lg:text-[clamp(6rem,9.4vw,10.5rem)]">
             Code the <em className="block">universe.</em>
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/90">From the spirals of a sunflower to the motion of planets, discover the mathematics hidden in nature.</p>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/90">Understand physics through interactive experiments, debug scientific code and test whether an answer is actually correct.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <button type="button" className={primaryAction} onClick={explore}>
+            <a href="#start" className={primaryAction}>
+              Choose what to do
+            </a>
+            <button type="button" className={secondaryAction} onClick={explore}>
               Explore the sunflower
             </button>
-            {/* A plain link: the lab is a separate document, not an app route. */}
-            <a href="/gravity.html" className={secondaryAction}>
-              Enter Gravity Lab
-            </a>
           </div>
           <p className="mt-6 hidden text-sm text-muted lg:block">
             Press <kbd className="rounded border border-line bg-paper/60 px-2 py-0.5 font-mono text-ink">L</kbd> to log in, or{" "}
-            <Link href="/dsa" className="text-ink underline decoration-action underline-offset-4 hover:text-link">
-              learn to code
-            </Link>{" "}
-            from your first loop.
+            <Link href="/learn/gravitation/inverse-square" className="text-ink underline decoration-action underline-offset-4 hover:text-link">
+              start with gravity
+            </Link>
+            . You need no account.
           </p>
         </div>
       </div>

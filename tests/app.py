@@ -1,9 +1,9 @@
-"""Whole-app tests T01 to T56, against the Firebase emulator. Run: npm run test:app
+"""Whole-app tests T01 to T64, against the Firebase emulator. Run: npm run test:app
 
 Needs Java, the firebase CLI and Python Playwright. Options, set as environment variables:
 BROWSER=chromium|firefox|webkit, MODE=start|dev, CHROMIUM=<path>, ONLY=T06,T12, SHOTS=<folder>, SKIP_BUILD=1
 """
-import os, re, sys, time, traceback, urllib.request
+import json, os, re, subprocess, sys, time, traceback, urllib.request
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
@@ -15,6 +15,8 @@ BROWSER, MODE = os.getenv('BROWSER', 'chromium'), os.getenv('MODE', 'start')
 PASSWORD = ' Orbit-test 42 '  # Spaces at both ends: the form must not trim a password.
 STORE_CALLS = re.compile(r'127\.0\.0\.1:8080')
 TESTS, RESULTS = [], []
+BANK = json.loads(subprocess.run(['node', '--no-warnings', '--experimental-strip-types', '--input-type=module', '-e', "import('./src/learn/questions.ts').then((m) => console.log(JSON.stringify(m.QUESTIONS)))"],
+                                 cwd=Path(__file__).parent.parent, capture_output=True, check=True, encoding='utf8').stdout)
 
 
 def test(code, title):
@@ -497,7 +499,7 @@ def _(a):
 @test('T29', 'Gravity Lab opens without login')
 def _(a):
     a.go('/dsa')
-    a.page.get_by_role('navigation', name='Main').get_by_role('link', name='Gravity Lab').click()
+    a.page.get_by_role('navigation', name='Footer').get_by_role('link', name='Gravity Lab').click()
     a.page.wait_for_url('**/gravity.html')
     expect(a.page.get_by_role('heading', level=1).first).to_contain_text('Can a perfect orbit be')
 
@@ -686,7 +688,7 @@ def _(a):
         expect(a.page.get_by_role('main').get_by_role('link', name=name)).to_be_visible()
 
 
-TOUR = ['/auth', '/login', '/register', '/forgot-password', '/logout', '/dsa', '/dsa/article/arrays/basics', '/problems/sum-two', '/dsa/topic/introduction/whyDsa', '/dsa/topic/introduction/setup',
+TOUR = ['/auth', '/learn', '/learn/gravitation/inverse-square', '/learn/mechanics/projectiles#experiment', '/learn/fluids/buoyancy#review', '/experiment', '/experiment/displacement', '/experiment/claims/best-angle', '/practice', '/practice/debug', '/review', '/search?q=orbit', '/login', '/register', '/forgot-password', '/logout', '/dsa', '/dsa/article/arrays/basics', '/problems/sum-two', '/dsa/topic/introduction/whyDsa', '/dsa/topic/introduction/setup',
         '/dsa/topic/introduction/problemSolvingApproach', '/dsa/topic/Basic-Syntax-and-fundamentals/inputOutput',
         '/dsa/topic/Basic-Syntax-and-fundamentals/ifElseConditionals', '/gravity.html']
 
@@ -997,20 +999,19 @@ def _(a):
     email, uid = new_user('journal')
     a.login(email)
     step = a.page.get_by_test_id('next-step')
-    expect(step).to_contain_text('New here? Follow these steps in order.')
-    expect(step.get_by_role('link')).to_have_count(3)
-    expect(step.get_by_role('link').first).to_have_attribute('href', '/gravity.html')
-    expect(step).to_contain_text('A good first problem')
-    expect(a.page.get_by_test_id('progress')).to_contain_text('0 of 2')
-    expect(a.page.get_by_test_id('missions').get_by_text('Open', exact=True)).to_have_count(3)
-    expect(a.page.get_by_text('No experiments yet.')).to_be_visible()
+    expect(step).to_contain_text('What are you trying to understand today?')
+    expect(step.get_by_role('link')).to_have_count(5)
+    expect(a.page.get_by_test_id('journal')).to_have_count(0)  # nothing done yet, so no row of zeros
     put(f'users/{uid}', {'uid': uid, 'email': email, 'displayName': 'journal', 'solvedProblems': ['sum-two'], 'starredProblems': ['fall-time']})
     a.page.evaluate("""(uid) => { localStorage.setItem('phycode-orbit-lab-v1', JSON.stringify({ session: { runs: 2, hints: 0, escapeSolved: true }, code: '' }))
       localStorage.setItem(`code-${uid}-fall-time`, '"x"') }""", uid)
     a.page.reload()
     expect(a.page.get_by_test_id('progress')).to_contain_text('1 of 2')
-    expect(step).to_contain_text('Your code is waiting in')
-    expect(a.page.get_by_role('link', name='Continue: Fall time')).to_have_attribute('href', '/problems/fall-time')
+    expect(step).to_contain_text('Your code for this problem is waiting')
+    expect(step.get_by_role('link', name='Go back to my code')).to_have_attribute('href', '/problems/fall-time')
+    step.get_by_role('button', name='Not today').click()
+    expect(step).not_to_contain_text('Your code for this problem is waiting')
+    expect(a.page.get_by_test_id('also').get_by_role('listitem')).to_have_count(3)
     expect(a.page.get_by_test_id('missions').get_by_text('Done', exact=True)).to_have_count(1)
     expect(a.page.get_by_text('2 experiments run.')).to_be_visible()
     rows = a.page.locator('tbody tr')
@@ -1057,6 +1058,243 @@ def _(a):
         assert still.locator('dd').all_inner_texts() == before
         expect(still.get_by_role('button', name='Play')).to_be_visible()
     finally: b.context.close()
+
+
+def write_code(a, text):
+    box = a.page.locator('.cm-content')
+    box.click()
+    a.page.keyboard.press('Control+A')
+    a.page.keyboard.press('Delete')
+    # fill() keeps the editor from adding its own indentation.
+    box.fill(text)
+
+
+def answer(a, right=True, within=None):
+    """Answer the question on screen. The right option is not marked in the page, so the bank is read."""
+    card = (within or a.page).get_by_test_id('question').last
+    text = card.locator('p').nth(1).inner_text()
+    question = next(q for q in BANK if q['text'] == text)
+    pick = question['right'] if right else (question['right'] + 1) % len(question['options'])
+    card.get_by_role('button', name=question['options'][pick], exact=True).click()
+    expect(card).to_contain_text('Right. ' if right else 'Not yet. ')
+    return card
+
+
+def stored(a, owner='guest'):
+    return a.page.evaluate("(o) => JSON.parse(localStorage.getItem('phycode-learn-v1:' + o))", owner)
+
+
+def make_mistake(a):
+    a.go('/practice/debug?model=gravity')
+    a.page.get_by_role('button', name='I have no code').click()
+    a.page.get_by_role('button', name='Test my code').click()
+    expect(a.page.get_by_test_id('diagnosis')).to_be_visible()
+
+
+@test('T57', 'Journey: confused about gravity, wrong code, own repair, a card, and a new question alone')
+def _(a):
+    a.go('/auth')
+    a.page.get_by_test_id('intents').get_by_role('link', name=re.compile('My code gives the wrong result')).click()
+    a.page.wait_for_url('**/practice/debug')
+    write_code(a, 'def gravity(r):\n    return 1 / r*r')
+    a.page.get_by_role('button', name='Test my code').click()
+    expect(a.page.get_by_test_id('reads')).to_have_text('(1 / r) * r')
+    proof = a.page.get_by_test_id('counterexample')
+    for part in ('r = 4', '0.0625', '1500%', '1 / 4 = 0.25', '0.25 * 4 = 1'): expect(proof).to_contain_text(part)
+    expect(a.page.get_by_test_id('compare').locator('svg')).to_have_count(2)
+    repair = a.page.get_by_test_id('repair')
+    assert '**' not in repair.inner_text()  # the answer is not given away
+    repair.get_by_role('button', name=re.compile('hint')).click()
+    expect(repair.get_by_role('listitem')).to_have_count(1)
+    write_code(a, 'def gravity(r):\n    return 1 / (r * r)')
+    a.page.get_by_role('button', name='Test my code').click()
+    expect(a.page.get_by_test_id('agrees')).to_contain_text('You repaired it.')
+    a.page.get_by_role('button', name='Save this card').click()
+    expect(a.page.get_by_test_id('card-draft')).to_contain_text('is saved')
+    answer(a)
+    kept = stored(a)
+    mistake = kept['mistakes'][0]
+    assert mistake['repaired'] and mistake['alone'] == 'right' and mistake['hints'] == 1 and len(kept['cards']) == 1, kept
+    a.page.get_by_role('navigation', name='Main').get_by_role('link', name='Review').click()
+    expect(a.page.get_by_text('1 card is due today')).to_be_visible()
+    expect(a.page.get_by_text('No open mistakes.')).to_be_visible()
+
+
+@test('T58', 'Journey: a whole chapter, with a wrong prediction that the experiment corrects')
+def _(a):
+    key = 'gravitation/inverse-square'
+    a.go('/auth')
+    a.page.get_by_test_id('intents').get_by_role('link', name=re.compile('learn a concept')).click()
+    a.page.get_by_role('link', name='Start this chapter').first.click()
+    a.page.wait_for_url(f'**/learn/{key}')
+    go = lambda name: a.page.get_by_role('link', name=name, exact=True).click()
+    go('Make a prediction')
+    a.page.get_by_role('button', name='A half', exact=True).click()
+    go('Test my prediction')
+    slider = a.page.locator('#slide-r')
+    for value, seen in (('1', '1'), ('2', '0.25'), ('4', '0.0625')):
+        slider.fill(value)
+        expect(a.page.get_by_test_id('value')).to_have_text(seen)
+    expect(a.page.get_by_text('You predicted “A half”. The experiment says “A quarter”.')).to_be_visible()
+    go('Write it in Python')
+    a.page.get_by_role('button', name='Test my code').click()
+    expect(a.page.get_by_test_id('diagnosis')).to_be_visible()
+    write_code(a, 'def gravity(r):\n    return 1 / r**2')
+    a.page.get_by_role('button', name='Test my code').click()
+    expect(a.page.get_by_test_id('agrees')).to_be_visible()
+    go('Check an AI answer')
+    a.page.get_by_role('button', name='It is true', exact=True).click()
+    a.page.locator('#claim-r').fill('2')
+    a.page.get_by_role('button', name='Run my experiment').click()
+    expect(a.page.get_by_test_id('trials')).to_contain_text('Differs')
+    a.page.get_by_role('button', name='It does not always hold').click()
+    a.page.get_by_role('button', name=re.compile('^It falls with the square')).click()
+    answer(a)
+    go('Show what I know')
+    cards = a.page.get_by_test_id('question')
+    expect(cards).to_have_count(3)
+    for i in range(3):
+        text = cards.nth(i).locator('p').nth(1).inner_text()
+        q = next(q for q in BANK if q['text'] == text)
+        cards.nth(i).get_by_role('button', name=q['options'][q['right']], exact=True).click()
+    expect(a.page.get_by_text('3 of 3 right')).to_be_visible()
+    a.page.get_by_role('button', name='Add these 3 cards').click()
+    assert sorted(stored(a)['steps'][key]) == sorted(['learn', 'predict', 'experiment', 'code', 'verify', 'review']), stored(a)['steps']
+    a.page.reload()
+    expect(a.page.get_by_role('heading', name='Review', level=2)).to_be_visible()
+    expect(a.page.get_by_text('These cards are in your revision')).to_be_visible()
+
+
+@test('T59', 'Journey: an equation from a book is recognised, and an unknown one is refused')
+def _(a):
+    a.go('/experiment')
+    field = a.page.get_by_label('Your equation')
+    field.fill('E = mc^2')
+    a.page.get_by_role('button', name='Explain it').click()
+    expect(a.page.get_by_role('main').get_by_role('status').first).not_to_be_empty()
+    assert a.page.url.endswith('/experiment')
+    field.fill('s = ut + ½at²')
+    a.page.get_by_role('button', name='Explain it').click()
+    a.page.wait_for_url('**/experiment/displacement')
+    for name, value in (('u', '0'), ('a', '2'), ('t', '3')): a.page.locator(f'#slide-{name}').fill(value)
+    expect(a.page.get_by_test_id('value')).to_have_text('9')
+    a.page.locator('#slide-t').fill('6')
+    expect(a.page.get_by_test_id('value')).to_have_text('36')
+    a.page.get_by_role('link', name='Write it in Python').click()
+    a.page.wait_for_url('**/practice/debug?model=displacement')
+    write_code(a, 'def displacement(u, a, t):\n    s = u * t\n    return s + a * t**2 / 2')
+    a.page.get_by_role('button', name='Test my code').click()
+    expect(a.page.get_by_test_id('agrees')).to_contain_text('No difference found.')
+
+
+@test('T60', 'Journey: a true AI claim needs evidence, and a false one needs one counterexample')
+def _(a):
+    a.go('/experiment/claims/double-speed')
+    a.page.get_by_role('button', name='I cannot tell yet').click()
+    run = a.page.get_by_role('button', name='Run my experiment')
+    for _i in range(4): run.click()  # the same test four times is one piece of evidence
+    expect(a.page.get_by_role('button', name='The claim holds')).to_have_count(0)
+    for value in ('2', '19'):
+        a.page.locator('#claim-v').fill(value)
+        run.click()
+    a.page.get_by_role('button', name='It does not always hold').click()
+    expect(a.page.get_by_text('Look again.')).to_be_visible()
+    a.page.get_by_role('button', name='The claim holds').click()
+    a.page.get_by_role('button', name='Energy follows the square of the speed').click()
+    answer(a, right=False)
+    assert stored(a)['claims']['double-speed']['right'] is False
+    a.go('/experiment/claims/heavy-sinks')
+    a.page.get_by_role('button', name='It is true', exact=True).click()
+    a.page.locator('#claim-V').fill('1')
+    run.click()
+    expect(a.page.get_by_test_id('trials')).to_contain_text('It floats, 60% under water')
+
+
+@test('T61', 'Journey: revising for an exam, with dates that survive a refresh')
+def _(a):
+    make_mistake(a)
+    a.go('/review')
+    a.page.get_by_text('Make a card', exact=True).click()
+    a.page.get_by_role('button', name='Save this card').click()
+    a.page.get_by_role('button', name='Start my 5-minute session').click()
+    session = a.page.get_by_test_id('session')
+    expect(session).to_contain_text('1 of ')
+    session.get_by_role('button', name='Show the answer').click()
+    session.get_by_role('button', name=re.compile('^Good')).click()
+    total = int(session.get_by_role('status').first.inner_text().split(' of ')[1])
+    for i in range(total - 1):
+        answer(a, right=i != 1)
+        session.get_by_role('button', name=re.compile('next one|my result')).click()
+    expect(a.page.get_by_text('Session finished')).to_be_visible()
+    expect(a.page.get_by_text(f'{total - 2} of {total - 1} questions right.')).to_be_visible()
+    a.page.reload()
+    expect(a.page.get_by_text('No cards are due today')).to_be_visible()
+    kept = stored(a)
+    assert kept['cards'][0]['interval'] == 1 and kept['cards'][0]['reps'] == 1 and len(kept['answers']) == total - 1, kept['cards']
+    # Two weeks later the card has been due for days.
+    a.page.evaluate("() => { const k = 'phycode-learn-v1:guest', d = JSON.parse(localStorage.getItem(k)); d.cards[0].due = '2020-01-01'; localStorage.setItem(k, JSON.stringify(d)) }")
+    a.page.reload()
+    expect(a.page.get_by_text('1 card is due today')).to_be_visible()
+    a.page.get_by_role('button', name='Delete my learning history').click()
+    a.page.get_by_role('button', name='Delete everything').click()
+    expect(a.page.get_by_text('Nothing here yet.')).to_be_visible()
+
+
+@test('T62', 'Learning work stays with its student, and guest work moves only when they agree')
+def _(a):
+    make_mistake(a)
+    email, uid = new_user('learner')
+    a.login(email)
+    a.page.wait_for_url(URL + '/')
+    a.go('/review')
+    expect(a.page.get_by_test_id('mistake')).to_have_count(0)
+    a.page.get_by_role('button', name=re.compile('^Yes, add it')).click()
+    expect(a.page.get_by_test_id('mistake')).to_have_count(1)
+    assert stored(a)['mistakes'] == []
+    a.go('/')
+    step = a.page.get_by_test_id('next-step')
+    expect(step).to_contain_text('Python divided before you wanted it to')
+    expect(step).to_contain_text('1 / r*r')
+    expect(step.get_by_role('link', name='Review my mistake')).to_be_visible()
+    a.logout()
+    other, _o = new_user('someone')
+    a.login(other)
+    a.page.wait_for_url(URL + '/')
+    a.go('/review')
+    expect(a.page.get_by_text('Nothing here yet.')).to_be_visible()
+    expect(a.page.get_by_role('button', name=re.compile('^Yes, add it'))).to_have_count(0)
+
+
+@test('T63', 'Code that loops, imports or opens the page is stopped, and the page keeps working')
+def _(a):
+    a.go('/practice/debug?model=gravity')
+    run = a.page.get_by_role('button', name='Test my code')
+    for line in ('while True: pass', 'import os', 'import js', 'open("x")', 'eval("1")', 'return gravity(r)'):
+        write_code(a, f'def gravity(r):\n    {line}\n    return 1 / r**2')
+        run.click()
+        expect(a.page.get_by_test_id('diagnosis')).to_be_visible(timeout=15000)
+        expect(a.page.get_by_test_id('agrees')).to_have_count(0)
+    write_code(a, 'def gravity(r):\n    return r**-2')
+    run.click()
+    expect(a.page.get_by_test_id('agrees')).to_be_visible(timeout=15000)
+
+
+@test('T64', "Search answers the questions students really type")
+def _(a):
+    a.go('/learn')
+    a.page.get_by_role('searchbox').fill('Why do objects float?')
+    a.page.keyboard.press('Enter')
+    a.page.wait_for_url('**/search?q=*')
+    for question, target in (('Why do objects float?', '/learn/fluids/buoyancy'), ('How does gravity change with distance?', '/learn/gravitation/inverse-square'), ('What is acceleration?', '/experiment/displacement'),
+                             ('Why does my orbit collapse?', '/gravity.html'), ('How do I calculate kinetic energy?', '/experiment/kinetic-energy'), ('Why is my Python formula incorrect?', '/practice/debug')):
+        a.page.get_by_role('searchbox').fill(question)
+        a.page.keyboard.press('Enter')
+        expect(a.page.get_by_text(f'for “{question}”')).to_be_visible()
+        links = a.page.get_by_test_id('hits').get_by_role('link')
+        assert target in [links.nth(i).get_attribute('href') for i in range(min(3, links.count()))], (question, links.first.get_attribute('href'))
+    a.page.get_by_role('searchbox').fill('zebra crossing')
+    a.page.keyboard.press('Enter')
+    expect(a.page.get_by_text('Nothing here matches')).to_be_visible()
 
 
 def main():

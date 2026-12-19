@@ -3,9 +3,13 @@ import React from "react";
 import FittedName from "@/components/Brand/FittedName";
 import OrbitStage from "@/components/Brand/OrbitStage";
 import ProgressHead from "@/components/Brand/ProgressHead";
-import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
+import { primaryAction } from "@/components/Feedback/StatusPanel";
+import IntentPicker from "@/components/Learn/IntentPicker";
 import { useLabBook } from "@/hooks/useLabBook";
 import { hasDraft } from "@/lib/drafts";
+import { suggestions, type Suggestion } from "@/learn/next";
+import { dayOf } from "@/learn/schedule";
+import { hasWork, useLearn } from "@/learn/store";
 import type { Student } from "@/lib/problems";
 import type { DBProblem } from "@/utils/types/problem";
 
@@ -24,6 +28,7 @@ interface DashboardProps {
 /** The first half of the home page: what to do next, and what this student has really done. */
 const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, studentFailed }) => {
   const lab = useLabBook();
+  const { data, hide } = useLearn();
   const solved = problems.filter(({ id }) => student?.solved.includes(id));
   const open = student ? problems.filter(({ id, link }) => !student.solved.includes(id) && !link) : [];
   const draft = open.find(({ id }) => hasDraft(uid, id));
@@ -32,13 +37,22 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
   const latest = student && problems.find(({ id }) => id === student.solved[student.solved.length - 1]);
   const starred = problems.filter(({ id }) => student?.starred.includes(id));
   const ready = student && problems.length > 0;
-  // Nothing done anywhere yet: show the way in, instead of a "welcome back".
-  const isNew = Boolean(student && lab && !lab.started && !draft && !student.solved.length);
-  const first = [
-    { title: "Try the Gravity Lab", text: "See how a program can look right and still be wrong. You can start without writing code.", href: "/gravity.html" },
-    { title: "Learn to code", text: "Short lessons in order, from your first loop.", href: "/dsa" },
-    ...(next ? [{ title: next.title, text: `A good first problem. ${next.difficulty}, ${next.category}.`, href: problemPath(next.id) }] : []),
-  ];
+  // Nothing done anywhere yet: ask what they came for, instead of a "welcome back" and a row of zeros.
+  const isNew = Boolean(student && lab && data && !lab.started && !draft && !student.solved.length && !hasWork(data));
+  const coding: Suggestion[] = next
+    ? [{
+        id: `problem:${next.id}`,
+        title: next.title,
+        why: draft ? "Your code for this problem is waiting, not yet submitted." : `${solved.length ? "You solved the problems before it" : "A good first coding problem"}. ${next.difficulty}, ${next.category}.`,
+        action: draft ? "Go back to my code" : "Open this problem",
+        href: problemPath(next.id),
+      }]
+    : [];
+  const missions: Suggestion[] = mission ? [{ id: `lab:${mission.name}`, title: `Gravity Lab: ${mission.name}`, why: `${mission.task}. ${lab?.started ? "You have already started in the lab." : "You can start without writing code."}`, action: "Open this mission", href: mission.href }] : [];
+  const today = dayOf(new Date());
+  const learned = data ? suggestions(data) : [];
+  const waiting = ([...(draft ? coding : []), ...learned, ...missions, ...(draft ? [] : coding)]).filter(({ id }) => data?.hidden[id] !== today);
+  const [top, ...others] = data && (student || studentFailed) ? waiting : [];
 
   return (
     <>
@@ -58,68 +72,34 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
 
           {isNew ? (
             <div className="mt-8" data-testid="next-step">
-              <p className="text-lg text-muted">New here? Follow these steps in order.</p>
-              <ol className="mt-4 space-y-3">
-                {first.map(({ title, text, href }, i) => (
-                  <li key={href}>
-                    <a href={href} className={`group flex items-center gap-5 rounded border p-4 transition-colors ${i ? "border-line hover:border-action" : "border-action bg-surface/80 hover:bg-elevated"}`}>
-                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-semibold ${i ? "border border-line text-muted" : "bg-action text-on-action"}`} aria-hidden="true">
-                        {i + 1}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-heading text-2xl leading-tight group-hover:text-link">{title}</span>
-                        <span className="mt-1 block text-muted">{text}</span>
-                      </span>
-                      <span className={i ? "text-muted" : "font-semibold text-link"}>{i ? "→" : "Start"}</span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
+              <h2 className="text-3xl leading-tight">What are you trying to understand today?</h2>
+              <IntentPicker className="mt-4" />
             </div>
           ) : (
-            <>
-              <div className="mt-8 border-l-2 border-action pl-6" data-testid="next-step">
-                {studentFailed ? (
-                  <p role="status" className="text-lg text-danger">
-                    We could not load your progress. Refresh to see it.
-                  </p>
-                ) : next ? (
-                  <>
-                    <p className="text-muted">{draft ? "Your code is waiting in" : solved.length ? "Next in your journal" : "A good first problem"}</p>
-                    <p className="font-heading text-4xl leading-tight">{next.title}</p>
-                    <p className="mt-1 text-muted">
-                      {next.difficulty}, {next.category}
-                    </p>
-                  </>
-                ) : ready && mission ? (
-                  <>
-                    <p className="text-muted">Every open problem is solved. Next, in the Gravity Lab</p>
-                    <p className="font-heading text-4xl leading-tight">{mission.name}</p>
-                    <p className="mt-1 text-muted">{mission.task}</p>
-                  </>
-                ) : (
-                  <p className="text-lg text-muted">{student ? "The roadmap has lessons for every level." : "Opening your journal…"}</p>
-                )}
-              </div>
-
-              <div className="mt-8 flex flex-wrap gap-3">
-                {next ? (
-                  <Link className={primaryAction} href={problemPath(next.id)}>
-                    {draft || solved.length ? "Continue" : "Start"}: {next.title}
-                  </Link>
-                ) : (
-                  ready &&
-                  mission && (
-                    <a className={primaryAction} href={mission.href}>
-                      Open {mission.name}
+            <div className="mt-8 border-l-2 border-action pl-6" data-testid="next-step">
+              {top ? (
+                <>
+                  <p className="text-muted">What to do next</p>
+                  <h2 className="mt-1 text-4xl leading-tight">{top.title}</h2>
+                  <p className="mt-2 text-lg">{top.why}</p>
+                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <a className={primaryAction} href={top.href}>
+                      {top.action}
                     </a>
-                  )
-                )}
-                <Link className={secondaryAction} href="/dsa">
-                  DSA roadmap
-                </Link>
-              </div>
-            </>
+                    <button type="button" className="min-h-[44px] text-muted underline underline-offset-4 hover:text-link" onClick={() => hide(top.id)}>
+                      Not today
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p className="text-lg text-muted">{ready && data ? "Nothing is waiting for you." : "Opening your journal…"}</p>
+              )}
+              {studentFailed && (
+                <p role="status" className="mt-4 text-danger">
+                  We could not load your progress. Refresh to see it.
+                </p>
+              )}
+            </div>
           )}
           {!name && student && (
             <p className="mt-5 text-muted">
@@ -134,7 +114,29 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
         <OrbitStage />
       </section>
 
-      <div className="grid border-t border-line lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(0,3fr)]" data-testid="journal">
+      {!isNew && others.length > 0 && (
+        <section className="border-t border-line py-10" aria-labelledby="also">
+          <h2 id="also" className="text-4xl">Or one of these</h2>
+          <ul className="mt-5 grid gap-5 md:grid-cols-3" data-testid="also">
+            {others.slice(0, 3).map(({ id, title, why, action, href }) => (
+              <li key={id} className="flex flex-col border border-line bg-surface/70 p-5">
+                <h3 className="text-2xl leading-tight">{title}</h3>
+                <p className="mb-4 mt-2 text-muted">{why}</p>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4">
+                  <a href={href} className={TEXT_LINK}>
+                    {action}
+                  </a>
+                  <button type="button" onClick={() => hide(id)} aria-label={`Not today: ${title}`} className="min-h-[44px] text-sm text-muted hover:text-link">
+                    Not today
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!isNew && <div className="grid border-t border-line lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(0,3fr)]" data-testid="journal">
         <section className={COLUMN} aria-labelledby="coding">
           <h2 id="coding" className="text-4xl">
             Problems solved
@@ -222,7 +224,7 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
             </Link>
           )}
         </section>
-      </div>
+      </div>}
     </>
   );
 };
