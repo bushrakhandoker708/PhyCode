@@ -97,7 +97,7 @@ def until(check, seconds=10):
 @test('T01', 'Home opens')
 def _(a):
     assert a.go('/').status == 200
-    expect(a.page.get_by_role('heading', name='Question the AI.', level=1)).to_be_visible()
+    expect(a.page.get_by_role('heading', name='Code the universe.', level=1)).to_be_visible()
 
 
 @test('T02', 'Signed-out student reaches the welcome page, with no trap in Back')
@@ -672,7 +672,7 @@ def _(a):
     a.page.go_back()
     expect(heading).to_have_text('DSA Mastery')
     a.page.go_back()
-    expect(heading).to_contain_text('Question the AI.')
+    expect(heading).to_contain_text('universe.')
     a.page.go_forward()
     expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
 
@@ -757,7 +757,7 @@ def _(a):
         b.page.wait_for_timeout(1500)
         moved = b.page.evaluate('window.frames_') - before
         assert moved < 10, moved
-        expect(b.page.get_by_text('Question the AI.')).to_be_visible()
+        expect(b.page.get_by_role('heading', name='Code the universe.')).to_be_visible()
     finally: b.context.close()
 
 
@@ -908,14 +908,16 @@ def _(a):
     expect(a.page.get_by_role('link', name=re.compile('Challenge the AI'))).to_have_attribute('href', '/gravity.html#blind')
     a.page.get_by_role('button', name='See the mathematics in the flower').click()
     rule = a.page.get_by_test_id('seed-rule')
-    expect(rule).to_contain_text('137.5°, the golden angle')
+    expect(rule).to_contain_text('137.507764°')
+    expect(rule).to_contain_text('spread remarkably evenly')
     seeds = "document.querySelector('[data-testid=seed-math]').innerHTML.split('h0').length - 1"
     a.page.wait_for_function(f'{seeds} === 420')
     a.page.locator('#seed-angle').press('ArrowRight')
     expect(rule).to_contain_text('137.6°')
     expect(rule).to_contain_text('gaps between them')
     a.page.locator('#seed-angle').press('ArrowLeft')
-    expect(rule).to_contain_text('no gap opens')
+    expect(rule).to_contain_text('n × 137.5°')  # the rounded angle is its own value
+    expect(rule).to_contain_text('spread remarkably evenly')
     a.page.get_by_role('button', name='Hide the mathematics').click()
     expect(a.page.locator('#seed-angle')).to_have_count(0)
     b = App(a.context.browser, reduced_motion='reduce')

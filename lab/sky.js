@@ -32,17 +32,17 @@ function paintSky(w, h, d, scale, r) {
       g.fillStyle = grad;
       g.fillRect(x - s, y - s, s * 2, s * 2);
     }
-    g.fillStyle = "#120f05";
+    g.fillStyle = "#12140c";
     g.fillRect(-w / 2, -h / 2, w, h);
-    haze(-w * 0.36, h * 0.4, w * 0.69, "#353420a0");
-    haze(w * 0.42, -h * 0.42, w * 0.65, "#524b2d99");
+    haze(-w * 0.36, h * 0.4, w * 0.69, "#343824a0");
+    haze(w * 0.42, -h * 0.42, w * 0.65, "#464a3299");
     for (let k = 0; k < 65; k++) {
       let t = rand() - 0.5;
       haze(
         t * w,
         -t * h * 0.87 + (rand() - 0.5) * h * 0.37,
         h * (0.1 + rand() * 0.28),
-        k % 2 ? "#ad650c0c" : "#746d4c10",
+        k % 2 ? "#a967190a" : "#66694b12",
       );
     }
     for (let k = 0; k < (w * h) / 420; k++) {

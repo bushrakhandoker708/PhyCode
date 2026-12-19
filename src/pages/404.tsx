@@ -1,6 +1,6 @@
 import Head from "next/head";
 import Link from "next/link";
-import LostOrbit from "@/components/Feedback/LostOrbit";
+import FallenPetals from "@/components/Feedback/FallenPetals";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import Navbar from "@/components/Navbar/Navbar";
 
@@ -17,7 +17,7 @@ export default function NotFound() {
           <h1 className="mt-3 text-6xl leading-[0.95] sm:text-7xl xl:text-8xl">
             Lost in <em>orbit.</em>
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed">The page you were looking for has moved beyond our observable universe. The link may be old, or the lesson may have a new address.</p>
+          <p className="mt-6 max-w-md text-lg leading-relaxed">This page has drifted away. The link may be old, or the lesson may have a new address.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/" className={primaryAction}>
               Return home
@@ -30,7 +30,7 @@ export default function NotFound() {
             </Link>
           </div>
         </div>
-        <LostOrbit />
+        <FallenPetals code="404" />
       </main>
     </div>
   );

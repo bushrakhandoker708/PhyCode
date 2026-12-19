@@ -87,7 +87,7 @@ Every run is stored as data: hypotheses before, radius, prediction, result, hypo
 ## Order (owner's priorities, 19 Dec)
 1. Verify with the Orbit Trap. 2. Three Experiments. 3. Fraction boundaries. 4. Adaptive tutor. 5. Transfer task. 6. Replay. 7. Pilot kit. 8. Design quality throughout.
 Held-out cases come before all of these. The fraction work moves next to the Orbit Trap because the counterexample screen depends on it.
-The demonstration that must be excellent: a student finds out alone why a convincing solution is wrong. If time is short, cut everything else first: trust challenges, offline mode, CSV, the extra model comparisons.
+The demonstration that must be excellent: a student finds out alone why a convincing solution is wrong. If time is short, cut everything else first: the sunflower experiments (`NATURE_BUILD_SPEC.md`), trust challenges, offline mode, CSV, the extra model comparisons.
 
 ## Regression gate for each commit
 `npx tsc --noEmit`, `npm run lint`, `npm run build`, `node tests/gravity.cjs`, `tests/{browser,tutor,duet,flow,safety}.py`, `node tests/limits.cjs`, `npm run test:app`.

@@ -21,7 +21,7 @@ export const Field = React.forwardRef<HTMLInputElement, FieldProps>(function Fie
         name={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? `${id}-note` : undefined}
-        className={`block w-full rounded border bg-paper/70 p-3 text-base text-ink placeholder-muted transition-colors hover:border-[#A79869] ${
+        className={`block w-full rounded border bg-paper/70 p-3 text-base text-ink placeholder-muted transition-colors hover:border-[#ADA783] ${
           error ? "border-danger" : "border-[#8D824F]"
         }`}
         {...input}

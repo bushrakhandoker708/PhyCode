@@ -1,16 +1,16 @@
 :root {
   /* The same colours as tailwind.config.js, so the lab and the site look like one product. */
-  --paper: #151105;
-  --surface: #272514;
-  --elevated: #353420;
-  --ink: #f4eacd;
-  --muted: #ccc29f;
-  --line: #5a5334;
-  --amber: #e2c040;
-  --amber-hover: #f1da5b;
+  --paper: #17190f;
+  --surface: #252819;
+  --elevated: #343824;
+  --ink: #efe4bf;
+  --muted: #c8c19e;
+  --line: #5a5e40;
+  --amber: #e2b943;
+  --amber-hover: #f1d875;
   --accent: #bec892;
   --success: #b2c884;
-  --heading: #f4eacd;
+  --heading: #efe4bf;
   color-scheme: dark;
 }
 body {
@@ -883,7 +883,7 @@ input[type="range"] {
 :root{--grain:url(GRAIN)}
 html{background:var(--paper)}
 body{background:none}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain),radial-gradient(60vw 70vh at 100% -8%,#e2c04012,transparent 70%),radial-gradient(80vw 90vh at 62% 30%,#3d412930,transparent 75%),linear-gradient(to top right,#1b1207f0,#1c1e0ed0 46%,#1c1e0ec4),url(WALL) 70% 0/cover,var(--paper);background-blend-mode:soft-light,normal,normal,normal,normal,normal}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain),linear-gradient(to top right,#17190ff5,#1e2114e0 55%,#252819c4),url(WALL) 100% 0/cover,#252819;background-blend-mode:soft-light,normal,normal,normal}
 button,select,#blind select,.panel,canvas{border-radius:3px}
 #missions button[aria-current="true"],#tabs button[aria-current="true"],#reset{border-radius:3px}
 h1,h2{font-feature-settings:"lnum"}

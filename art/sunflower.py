@@ -1,6 +1,6 @@
 """Draws PhyCode's artwork. Every shape is made here by code; no photograph is used.
 
-blender -b --factory-startup -P art/sunflower.py -- <flower|wall|planet|saturn|probe> <wide|tall> <width> <samples> <out.png>
+blender -b --factory-startup -P art/sunflower.py -- <flower|wall|planet|saturn|probe|fallen> <wide|tall> <width> <samples> <out.png>
 The paper grain is not rendered: the site lays public/art/grain.webp over everything.
 """
 import bpy, json, math, random, sys
@@ -103,17 +103,17 @@ def sheet(name, nt, ns, at, mat):
 # ---------- materials ----------
 def petal_mat(k):
     def build(t):
-        streak, uv = coords(t, (26, 1.3, 1))
+        streak, uv = coords(t, (46, 1.1, 1))
         obj = node(t, "ShaderNodeObjectInfo").outputs["Random"]
         shift = node(t, "ShaderNodeVectorMath", i0=streak, i1=(k * 3.1, k * 1.7, 0)).outputs[0]
-        fine = node(t, "ShaderNodeTexNoise", Vector=shift, Scale=1.0, Detail=5.0).outputs[0]
+        fine = node(t, "ShaderNodeTexNoise", Vector=shift, Scale=1.0, Detail=6.0, Roughness=0.58).outputs[0]
         sep = node(t, "ShaderNodeSeparateXYZ", i0=uv)
-        base = ramp(t, sep.outputs[1], (0, "#A86410"), (0.16, "#E2B022"), (0.5, "#F7D63A"), (0.82, "#EDC233"), (0.96, "#D2962A"), (1, "#A8671A"))
-        col = mix(t, 0.75, base, ramp(t, fine, (0.3, "#A8741A"), (0.5, "#F2D65A"), (0.7, "#FFF0A0")), "MULTIPLY")
+        base = ramp(t, sep.outputs[1], (0, "#A05C10"), (0.14, "#E0A822"), (0.45, "#F8D63C"), (0.76, "#F0C636"), (0.94, "#CE922C"), (1, "#8A5218"))
+        col = mix(t, 0.75, base, ramp(t, fine, (0.34, "#8E5A14"), (0.47, "#E6BC48"), (0.6, "#FFF0B0")), "MULTIPLY")
         col = mix(t, 0.35, col, base)
         patch = node(t, "ShaderNodeTexNoise", Vector=uv, Scale=3.0 + k, Detail=3.0).outputs[0]
         col = mix(t, ramp(t, patch, (0.56, "#000000"), (0.74, "#6A6A6A")), col, lin("#A85E10"))
-        bump = node(t, "ShaderNodeBump", Strength=0.55, Distance=0.02, Height=fine).outputs[0]
+        bump = node(t, "ShaderNodeBump", Strength=0.9, Distance=0.022, Height=fine).outputs[0]
         p = node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.62, Normal=bump)
         tr = node(t, "ShaderNodeBsdfTranslucent", Color=mix(t, 1, col, lin("#FFD060"), "MULTIPLY"), Normal=bump)
         return node(t, "ShaderNodeMixShader", i0=0.3, i1=p.outputs[0], i2=tr.outputs[0]).outputs[0]
@@ -136,9 +136,9 @@ def wall_mat():
         mid, _ = coords(t, (1.6, 0.8, 1), "Object")
         a = node(t, "ShaderNodeTexNoise", Vector=big, Scale=1.0, Detail=4.0, Distortion=0.6).outputs[0]
         b = node(t, "ShaderNodeTexNoise", Vector=mid, Scale=1.0, Detail=8.0, Roughness=0.62).outputs[0]
-        col = ramp(t, a, (0.36, "#5F6146"), (0.5, "#746D4C"), (0.66, "#8C7A49"))
-        col = mix(t, 0.5, col, ramp(t, b, (0.34, "#8A8468"), (0.52, "#D8D2B8"), (0.7, "#FFFFFF")), "MULTIPLY")
-        bump = node(t, "ShaderNodeBump", Strength=0.22, Distance=0.05, Height=b).outputs[0]
+        col = ramp(t, a, (0.3, "#5C6044"), (0.5, "#6C6E4E"), (0.72, "#7C7856"))
+        col = mix(t, 0.35, col, ramp(t, b, (0.3, "#C8C6B4"), (0.7, "#FFFFFF")), "MULTIPLY")
+        bump = node(t, "ShaderNodeBump", Strength=0.1, Distance=0.05, Height=b).outputs[0]
         return node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.95, Normal=bump).outputs[0]
     return material("wall", build)
 
@@ -280,7 +280,8 @@ def light(band, strength=6.6, ambient=0.24):
 HEAD = 0.5
 
 
-def flower(centre, size):
+def flower(centre, size, fallen=()):
+    """The whole flower, or a bare head with loose petals at `fallen`: x, y, direction in degrees, size."""
     # The head faces the viewer, turned a little down and to the right.
     turn = Matrix.Rotation(math.radians(17), 3, "X") @ Matrix.Rotation(math.radians(20), 3, "Y") @ Matrix.Rotation(math.radians(-8), 3, "Z")
     world = lambda p: centre + (turn @ p) * size
@@ -288,13 +289,17 @@ def flower(centre, size):
     dome = lambda r: 0.17 * (1 - (r / HEAD) ** 2) - 0.1 * math.exp(-(r / 0.16) ** 2)
     mats = [petal_mat(k) for k in range(5)]
 
-    def petal(i, angle, length, width, lift, weight, depth):
+    def petal(i, angle, length, width, lift, weight, depth, at_=None):
         seedv = Vector((i * 7.3, 0, 0))
         steps, o = 46, Vector((math.cos(angle), math.sin(angle), 0))
         tang = (o + Vector((0, 0, lift))).normalized()
         p, frames = o * (HEAD * 0.9) + Vector((0, 0, depth)), []
         side = Vector((-o.y, o.x, 0))
-        twist, curl = random.gauss(0, 1.25), random.gauss(0.1, 0.85)
+        if at_:
+            o = turn.inverted() @ o
+            tang, side = o, turn.inverted() @ side
+            p = turn.inverted() @ ((Vector((*at_, 1.0)) - centre) / size)
+        twist, curl = random.gauss(0, 1.5), random.gauss(0.1, 1.0)
         sway = side * random.gauss(0, 0.5)
         for k in range(steps + 1):
             t = k / steps
@@ -305,30 +310,35 @@ def flower(centre, size):
             side = (side - new * side.dot(new)).normalized()
             side = Matrix.Rotation(twist * 2 * t / steps, 3, new) @ side
             tang = new
-        cup, phase = random.uniform(-0.1, 0.34), random.uniform(0, 6.28)
+        cup, phase = random.uniform(-0.25, 0.75), random.uniform(0, 6.28)
         wave, tip = random.uniform(0.3, 1), random.uniform(1.5, 2.4)
 
         def at(t, s):
             q, tg, sd = frames[round(t * steps)]
             nm = sd.cross(tg)
-            w = width * (0.3 + 0.7 * math.sin(math.pi * min(1, t * 0.86 + 0.1)) ** 0.8) * (1 - t ** (tip * 2.2)) ** 0.62
+            w = width * (0.3 + 0.7 * math.sin(math.pi * min(1, t * 0.86 + 0.1)) ** 0.8) * (1 - t ** (tip * 1.5)) ** 0.85
+            w *= min(1, 0.22 + 3 * t) if at_ else 1  # a loose petal shows its narrow foot
             ragged = 1 + 0.2 * noise.noise(Vector((t * 5, s > 0, 0)) + seedv)
             x = s * w * ragged
             fold = cup * width * s * s * 1.6
-            fold += 0.016 * math.sin(9 * s + phase) * (1 - 0.3 * t) + 0.007 * math.sin(23 * s + phase * 2)
+            fold += 0.02 * math.sin(8 * s + phase) * (1 - 0.3 * t) + 0.009 * math.sin(19 * s + phase * 2) + 0.004 * math.sin(41 * s + phase)
             fold += 0.15 * wave * abs(s) ** 2.5 * noise.noise(Vector((t * 4.2, s * 1.5, 3)) + seedv)
-            fold += 0.13 * t * noise.noise(Vector((t * 2.4, s * 0.8, 9)) + seedv)
+            fold += 0.17 * t * noise.noise(Vector((t * 2.4, s * 0.8, 9)) + seedv)
             return world(q + sd * x + nm * fold)
 
-        sheet(f"petal{i}", steps, 26, at, random.choice(mats))
+        thick = sheet(f"petal{i}", steps, 40, at, random.choice(mats)).modifiers.new("thick", "SOLIDIFY")
+        thick.thickness = 0.006
 
     # Two rings of petals. The lower ones hang; some of the upper ones fold over the head.
     n = 0
-    for ring, (count, far, lift, depth) in enumerate(((19, 1.0, -0.28, -0.07), (17, 0.93, 0.1, 0.0))):
+    for x, y, way, length in fallen:
+        petal(n, math.radians(way), length, random.uniform(0.14, 0.2), 0, 0, 0, (x, y))
+        n += 1
+    for ring, (count, far, lift, depth) in enumerate(() if fallen else ((16, 1.04, -0.3, -0.07), (13, 0.95, 0.12, 0.0), (6, 0.8, 0.75, 0.05))):
         for k in range(count):
-            a = 2 * math.pi * (k + 0.5 * ring) / count + random.gauss(0, 0.1)
+            a = 2 * math.pi * (k + 0.5 * ring) / count + random.gauss(0, 0.15)
             low = 0.5 - 0.5 * math.sin(a)
-            petal(n, a, far * random.uniform(0.78, 1.16), random.uniform(0.115, 0.18), lift + random.gauss(0, 0.2), random.uniform(0.7, 1.9) * (0.75 + 0.6 * (1 - low)), depth)
+            petal(n, a, far * random.uniform(0.72, 1.22), random.uniform(0.13, 0.225), lift + random.gauss(0, 0.24), random.uniform(0.8, 2.5) * (0.7 + 0.8 * (1 - low)), depth)
             n += 1
     green = plain("sepal", "#4C5230", 0.6, "#2A2F18", 14)
     for k in range(17):
@@ -375,6 +385,9 @@ def flower(centre, size):
     sheet("disc", 24, 64, lambda t, s: world(Vector((HEAD * 1.03 * t * math.cos(math.pi * s), HEAD * 1.03 * t * math.sin(math.pi * s), dome(HEAD * t) - 0.004 - 0.12 * max(0, t - 0.96) * 25 * 0.4))), plain("disc", "#3A1E08", 0.8, "#1C0E03", 30))
     back = world(Vector((0, 0, -0.16)))
     sheet("cap", 12, 40, lambda t, s: world(Vector((HEAD * t * math.cos(math.pi * s), HEAD * t * math.sin(math.pi * s), -0.12 - 0.22 * (1 - t * t)))), green)
+
+    if fallen:
+        return world, dome
 
     # The stem rises, bends over and meets the back of the head.
     def stem(points, r0, r1, name):
@@ -437,7 +450,7 @@ co.location = (0, 0, 12)
 scene.collection.objects.link(co)
 scene.camera = co
 
-SPACE = KIND in ("planet", "saturn", "probe")
+SPACE = KIND in ("planet", "saturn", "probe", "fallen")
 if not SPACE:
     sheet("wall", 2, 2, lambda t, s: Vector((s * 9, (t - 0.5) * 18, 0)), wall_mat())
 if KIND == "flower":
@@ -459,6 +472,12 @@ elif KIND == "saturn":
     scene.render.film_transparent = True
     cam.ortho_scale = 5.0
     VIEW = (5.0, 3.0)
+elif KIND == "fallen":
+    light(None, 5.4, 0.12)
+    flower(Vector((0, 0.5, 1.0)), 1.12, ((-2.1, -0.95, 12, 0.85), (-1.25, -1.2, 150, 0.7), (-0.35, -0.75, 250, 0.6), (0.2, -1.22, 8, 0.95), (1.2, -0.85, -35, 0.6), (2.25, -1.15, 165, 0.8), (1.85, 0.72, 62, 0.5)))
+    scene.render.film_transparent = True
+    cam.ortho_scale = 5.2
+    VIEW = (5.2, 3.2)
 elif KIND == "probe":
     L = Vector((0.5, 0.5, 0.7)).normalized()
     light(None, 4.2, 0.35)

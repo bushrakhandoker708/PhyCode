@@ -1,5 +1,5 @@
-/** The turn between one seed and the next that packs a sunflower head evenly: 360 x (1 - 1/phi) degrees. */
-export const GOLDEN_ANGLE = 137.507764;
+/** The golden angle in degrees, 360 / phi squared, at full precision. The rounded 137.5 is a different angle: exactly 55/144 of a turn. */
+export const GOLDEN_ANGLE = 180 * (3 - Math.sqrt(5));
 
 const rad = (degrees: number) => (degrees * Math.PI) / 180;
 

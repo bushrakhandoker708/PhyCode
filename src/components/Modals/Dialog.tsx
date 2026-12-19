@@ -49,7 +49,7 @@ const Dialog: React.FC<DialogProps> = ({ titleId, onClose, children }) => {
 
   return (
     <div className="fixed inset-0 z-[100] overflow-y-auto overscroll-contain font-sans">
-      <div className="fixed inset-0 bg-[#0B0902]/80" onClick={onClose} aria-hidden="true" />
+      <div className="fixed inset-0 bg-[#0C0D07]/80" onClick={onClose} aria-hidden="true" />
       <div className="relative flex min-h-full items-center justify-center p-4 pointer-events-none">
         <div
           ref={panel}

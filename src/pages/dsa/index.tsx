@@ -91,7 +91,7 @@ const TopicCard: React.FC<{ topic: Topic; number: number; offline: boolean }> = 
     <li className="relative pb-10" data-testid="topic-card">
       <span className="absolute bottom-0 left-6 top-14 w-px bg-line sm:left-8" aria-hidden="true" />
       <div className="flex gap-4 sm:gap-7">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#A79869] bg-paper font-heading text-3xl font-semibold leading-none text-heading lining-nums sm:h-16 sm:w-16 sm:text-4xl" aria-hidden="true">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#ADA783] bg-paper font-heading text-3xl font-semibold leading-none text-heading lining-nums sm:h-16 sm:w-16 sm:text-4xl" aria-hidden="true">
           {number}
         </span>
         <div className="min-w-0 flex-1">

@@ -9,9 +9,12 @@ import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar/Navbar";
 
-const CHAPTERS = [
-  { title: "Solve physics in C++.", text: "Read a problem, write a program and check it against test cases. Your solved problems are kept in your account.", href: "/register", link: "Create an account" },
-  { title: "From your first loop to dynamic programming.", text: "The roadmap puts data structures and algorithms in an order you can follow, topic by topic.", href: "/dsa", link: "Open the roadmap" },
+const LAB = "/gravity.html";
+const QUESTIONS = [
+  { name: "Nature", title: "What pattern do you see?", text: "Two sets of spirals cross in the seeds. Count each set. You often find neighbours in 1, 1, 2, 3, 5, 8, 13, 21, 34. Not every flower obeys." },
+  { name: "Mathematics", title: "What rule could produce it?", text: "One turn, repeated. Seed n sits at n times the angle, at a distance that grows with the square root of n." },
+  { name: "Computation", title: "Can you recreate it with code?", text: "Read a problem, write C++ and check it against test cases. Start from your first loop if you need to.", href: "/register", link: "Create an account" },
+  { name: "Verification", title: "How do you know your model is correct?", text: "A convincing answer can still be wrong. Test one that an AI might give you.", href: `${LAB}#blind`, link: "Challenge the AI" },
 ];
 
 /** The welcome page for guests. */
@@ -36,38 +39,48 @@ const Welcome: React.FC = () => {
   return (
     <div className="min-h-screen">
       <Head>
-        <title>PhyCode - Write the code. See the physics. Question the AI.</title>
+        <title>PhyCode - Code the universe</title>
       </Head>
       <Navbar overArt />
       <main>
         <Hero />
 
-        <section className="page overflow-x-clip border-t border-line">
-          <div className="mx-auto grid max-w-[1500px] items-center gap-10 px-5 py-16 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20 lg:py-28">
+        <div className="mx-auto max-w-[1500px] px-5 py-16 sm:px-10 lg:py-24">
+          <ol className="grid gap-x-10 sm:grid-cols-2 xl:grid-cols-4">
+            {QUESTIONS.map(({ name, title, text, href, link }) => (
+              <li key={name} className="flex flex-col border-t border-line py-8">
+                <p className="font-medium text-link">{name}</p>
+                <h2 className="mt-3 text-3xl leading-[1.05] xl:min-h-[3.15em] xl:text-4xl">{title}</h2>
+                <p className="mt-4 max-w-prose leading-relaxed">{text}</p>
+                {href && (
+                  <a href={href} className="mt-3 inline-flex min-h-[44px] items-center self-start font-semibold underline decoration-action decoration-2 underline-offset-8 hover:text-link">
+                    {link}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <section className="overflow-x-clip">
+          <div className="mx-auto grid max-w-[1500px] items-center gap-10 px-5 pb-16 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20 lg:pb-28">
             <OrbitStage />
             <div>
-              <h2 className="text-5xl leading-none lg:text-6xl">A right answer can hide a wrong law.</h2>
+              <h2 className="text-5xl leading-none lg:text-6xl">One rule places a thousand seeds. Another moves a planet.</h2>
               <p className="mt-6 max-w-prose text-lg leading-relaxed">
-                In the Gravity Lab you write the force law in Python and launch a probe. At one distance your orbit can look perfect. At another, the physics disagrees, and you find out why. No account needed.
+                Growth and gravity are different things, but you study both the same way: write a model, run it, and test it. In the Gravity Lab you write the force law in Python. At one distance your orbit can look perfect. At another, the physics disagrees. No account needed.
               </p>
-              <a href="/gravity.html" className={`${secondaryAction} mt-8`}>
-                Open the Gravity Lab
-              </a>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href={LAB} className={secondaryAction}>
+                  Open the Gravity Lab
+                </a>
+                <Link href="/dsa" className={secondaryAction}>
+                  Open the coding roadmap
+                </Link>
+              </div>
             </div>
           </div>
         </section>
-
-        <div className="mx-auto grid max-w-[1500px] px-5 sm:px-10 lg:grid-cols-2">
-          {CHAPTERS.map(({ title, text, href, link }) => (
-            <section key={href} className="border-t border-line py-14 first:border-0 lg:border-0 lg:py-24 lg:first:border-r lg:first:pr-16 lg:last:pl-16">
-              <h2 className="text-4xl leading-[1.05] lg:text-5xl">{title}</h2>
-              <p className="mt-5 max-w-prose text-lg leading-relaxed text-ink">{text}</p>
-              <Link href={href} className="mt-4 inline-flex min-h-[44px] items-center font-semibold text-ink underline decoration-action decoration-2 underline-offset-8 hover:text-link">
-                {link}
-              </Link>
-            </section>
-          ))}
-        </div>
       </main>
       <Footer />
     </div>

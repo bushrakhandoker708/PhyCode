@@ -41,22 +41,22 @@
 @layer base {
   /*
    * Botanical Academia. The owner chose these colours from a photo of a sunflower:
-   * espresso 151105, umber 251A09, olive 353420, leaf 3D4129, moss 524B2D, aged olive 746D4C,
-   * parchment A79869, ochre AD650C, harvest D2A227, sunflower E2C040, petal F1DA5B,
-   * manuscript F4EACD and linen CCC29F for text. The others are mixed from them.
+   * olive shadow 17190F, botanical olive 252819, moss 343824, weathered olive 464A32,
+   * sage 66694B, aged linen ADA783, parchment EFE4BF, sunflower E2B943, lit gold F1D875,
+   * ochre A96719. The others are mixed from them.
    */
   :root {
-    --paper: 21 17 5;
-    --surface: 39 37 20;
-    --elevated: 53 52 32;
-    --line: 90 83 52;
-    --ink: 244 234 205;
-    --muted: 204 194 159;
-    --heading: 244 234 205;
-    --link: 226 192 64;
-    --action: 226 192 64;
-    --action-hover: 241 218 91;
-    --on-action: 21 17 5;
+    --paper: 23 25 15;
+    --surface: 37 40 25;
+    --elevated: 52 56 36;
+    --line: 90 94 64;
+    --ink: 239 228 191;
+    --muted: 200 193 158;
+    --heading: 239 228 191;
+    --link: 226 185 67;
+    --action: 226 185 67;
+    --action-hover: 241 216 117;
+    --on-action: 23 25 15;
     --accent: 190 200 146;
     --amber: 232 172 98;
     --success: 178 200 132;
@@ -66,10 +66,10 @@
   }
   /* The deepest shade, for code and drawings. */
   .night {
-    --paper: 21 17 5;
-    --surface: 30 27 13;
-    --elevated: 46 44 26;
-    --line: 82 75 45;
+    --paper: 23 25 15;
+    --surface: 30 33 20;
+    --elevated: 45 49 31;
+    --line: 80 84 56;
   }
   html {
     background: rgb(var(--paper));
@@ -79,22 +79,44 @@
     font-variant-numeric: lining-nums; /* Cormorant's own numerals hang below the line. */
   }
   /*
-   * The wall behind every page, in layers: paper grain, a shade that keeps text readable,
-   * and the painted wall with late sun across it (art/sunflower.py draws it).
+   * The wall behind every page, in layers: woven canvas, a shade that keeps text readable, and
+   * an olive wall with the sun across it from the upper right (art/sunflower.py paints it).
+   * Each kind of page has its own light: --shade is how much of the sun is held back, --sun is where it falls.
    */
-  body::before {
-    content: "";
+  .wall {
+    --shade: 0.62;
+    --sun: 100% 0;
     position: fixed;
     inset: 0;
     z-index: -1;
     background:
       var(--grain),
-      radial-gradient(60vw 70vh at 100% -8%, rgb(226 192 64 / 0.12), transparent 70%),
-      radial-gradient(80vw 90vh at 62% 30%, rgb(61 65 41 / 0.34), transparent 75%),
-      linear-gradient(to top right, rgb(27 18 7 / 0.94), rgb(28 30 14 / 0.76) 46%, rgb(33 35 17 / 0.62)),
-      url("/art/wall.webp") 70% 0 / cover,
-      rgb(var(--paper));
-    background-blend-mode: soft-light, normal, normal, normal, normal, normal;
+      linear-gradient(to top right, rgb(23 25 15 / calc(var(--shade) + 0.24)), rgb(30 33 20 / var(--shade)) 55%, rgb(37 40 25 / calc(var(--shade) - 0.14))),
+      url("/art/wall.webp") var(--sun) / cover,
+      rgb(var(--surface));
+    background-blend-mode: soft-light, normal, normal, normal;
+  }
+  .wall[data-light="entrance"] {
+    --shade: 0.5;
+  }
+  @media (max-width: 1023px) {
+    .wall[data-light="entrance"] {
+      --shade: 0.68; /* Text sits on the lit part of a narrow wall. */
+    }
+  }
+  .wall[data-light="desk"] {
+    --shade: 0.68;
+  }
+  .wall[data-light="profile"] {
+    --shade: 0.66;
+    --sun: 55% 100%;
+    background-size: auto, auto, max(160vw, 260vh) auto, auto;
+  }
+  .wall[data-light="reading"] {
+    --shade: 0.84;
+  }
+  .wall[data-light="code"] {
+    background: rgb(var(--paper));
   }
   /* Grain over artwork. Put it on a layer above the picture. */
   .grain {

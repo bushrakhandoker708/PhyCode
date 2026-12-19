@@ -48,7 +48,7 @@ const AboutForm: React.FC<{ user: User; bio: string; interests: string[] }> = ({
           {[...INTERESTS, ...stored.interests.filter((name) => !INTERESTS.includes(name))].map((name) => (
             <label key={name} className="cursor-pointer">
               <input type="checkbox" className="peer sr-only" checked={interests.includes(name)} onChange={(event) => setInterests(event.target.checked ? [...interests, name] : interests.filter((other) => other !== name))} />
-              <span className="inline-flex min-h-[40px] items-center rounded border border-line px-3 text-sm transition-colors hover:border-[#A79869] peer-checked:border-action peer-checked:bg-action peer-checked:font-semibold peer-checked:text-onAction peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-link">
+              <span className="inline-flex min-h-[40px] items-center rounded border border-line px-3 text-sm transition-colors hover:border-[#ADA783] peer-checked:border-action peer-checked:bg-action peer-checked:font-semibold peer-checked:text-onAction peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-link">
                 {name}
               </span>
             </label>

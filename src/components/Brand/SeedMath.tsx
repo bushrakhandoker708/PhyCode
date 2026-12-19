@@ -28,7 +28,7 @@ const SeedMath: React.FC<{ shape: keyof typeof HEADS; angle: number; count: numb
     };
     const points = ["", "", ""];
     for (let n = 1; n <= count; n++) points[Math.min(2, Math.floor((3 * n) / SEEDS))] += `M${seed(n)}h0`;
-    // At the golden angle, every 21st seed lies on one of 21 arms.
+    // Near the golden angle, every 21st seed lies on one of 21 arms.
     let arms = "";
     if (Math.abs(angle - GOLDEN_ANGLE) < 0.05 && count === SEEDS)
       for (let k = 1; k <= 21; k++) {
@@ -45,7 +45,7 @@ const SeedMath: React.FC<{ shape: keyof typeof HEADS; angle: number; count: numb
       <path d={drawing.rim} fill="#1B1206" fillOpacity="0.93" />
       <path d={drawing.arms} fill="none" stroke="#D2A227" strokeWidth={1.1 * unit} strokeOpacity="0.75" />
       {drawing.points.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke={["#E2C040", "#F1DA5B", "#F4EACD"][i]} strokeLinecap="round" strokeWidth={(4.4 + 0.9 * i) * unit} />
+        <path key={i} d={d} fill="none" stroke={["#E2B943", "#F1D875", "#EFE4BF"][i]} strokeLinecap="round" strokeWidth={(4.4 + 0.9 * i) * unit} />
       ))}
     </svg>
   );

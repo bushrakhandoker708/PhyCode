@@ -83,33 +83,33 @@ const OrbitStage: React.FC<{ className?: string }> = ({ className = "" }) => {
   return (
     <figure ref={figure} className={`relative ${className}`} data-testid="orbit-stage">
       {/* Space is a soft shadow on the wall, not a black box. */}
-      <div aria-hidden="true" className="pointer-events-none absolute -top-12 left-1/2 aspect-[4/3] w-[112%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(16_13_4/0.94),rgb(16_13_4/0.72)_52%,transparent)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-12 left-1/2 aspect-[4/3] w-[112%] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(15_17_9/0.94),rgb(15_17_9/0.72)_52%,transparent)]" />
       <svg viewBox="-338 -215 676 400" className="relative h-auto w-full overflow-visible" role="img" aria-label="Saturn with its rings, lit from the upper right. A satellite follows an elliptical path outside the rings. It is fast near the planet and slow far from it.">
         {STARS.map((star, i) => (
-          <circle key={i} cx={star.x.toFixed(1)} cy={star.y.toFixed(1)} r={star.r.toFixed(2)} fill="#F4EACD" opacity={i % 4 ? 0.35 : 0.7} />
+          <circle key={i} cx={star.x.toFixed(1)} cy={star.y.toFixed(1)} r={star.r.toFixed(2)} fill="#EFE4BF" opacity={i % 4 ? 0.35 : 0.7} />
         ))}
         <image href="/art/saturn.webp" x={-2.5 * UNIT} y={-1.5 * UNIT} width={5 * UNIT} height={3 * UNIT} />
-        <path d={REFERENCE} fill="none" stroke="#CCC29F" strokeOpacity="0.75" strokeWidth="1.2" strokeDasharray="2 7" strokeLinecap="round" />
-        <path d={line} fill="none" stroke="#E2C040" strokeWidth="1.8" data-testid="orbit-path" />
+        <path d={REFERENCE} fill="none" stroke="#C8C19E" strokeOpacity="0.75" strokeWidth="1.2" strokeDasharray="2 7" strokeLinecap="round" />
+        <path d={line} fill="none" stroke="#E2B943" strokeWidth="1.8" data-testid="orbit-path" />
 
         <path d={`M0 0L${x.toFixed(1)} ${y.toFixed(1)}`} stroke="#BEC892" strokeWidth="1.3" />
         {ticks.map(([a, b], i) => (
-          <circle key={i} cx={a.toFixed(1)} cy={b.toFixed(1)} r="2.6" fill="#151105" stroke="#BEC892" strokeWidth="1.3" />
+          <circle key={i} cx={a.toFixed(1)} cy={b.toFixed(1)} r="2.6" fill="#17190F" stroke="#BEC892" strokeWidth="1.3" />
         ))}
         <path d={`M${x.toFixed(1)} ${y.toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}`} stroke="#F4A684" strokeWidth="2" markerEnd={`url(#${id}-tip)`} />
         <marker id={`${id}-tip`} viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
           <path d="M0 0L8 4L0 8z" fill="#F4A684" />
         </marker>
-        <path d={`M${lx - 7} ${ly}h14M${lx} ${ly - 7}v14`} stroke="#F4EACD" strokeWidth="1.3" />
+        <path d={`M${lx - 7} ${ly}h14M${lx} ${ly - 7}v14`} stroke="#EFE4BF" strokeWidth="1.3" />
         <image href="/art/probe.webp" x={(x - 35).toFixed(1)} y={(y - 35).toFixed(1)} width="70" height="70" />
 
-        <g className="max-md:hidden" fontSize="14" fill="#CCC29F" stroke="none">
-          <path d="M-196 80L-226 138H-238" fill="none" stroke="#A79869" strokeWidth="1" />
-          <text x="-244" y="143" textAnchor="end" className="font-heading" fontSize="18" fontStyle="italic" fill="#F4EACD">Cassini division</text>
-          <path d="M205 -82L236 -176H246" fill="none" stroke="#A79869" strokeWidth="1" />
-          <text x="252" y="-179" className="font-heading" fontSize="18" fontStyle="italic" fill="#F4EACD">ring edge</text>
+        <g className="max-md:hidden" fontSize="14" fill="#C8C19E" stroke="none">
+          <path d="M-196 80L-226 138H-238" fill="none" stroke="#ADA783" strokeWidth="1" />
+          <text x="-244" y="143" textAnchor="end" className="font-heading" fontSize="18" fontStyle="italic" fill="#EFE4BF">Cassini division</text>
+          <path d="M205 -82L236 -176H246" fill="none" stroke="#ADA783" strokeWidth="1" />
+          <text x="252" y="-179" className="font-heading" fontSize="18" fontStyle="italic" fill="#EFE4BF">ring edge</text>
           <text x="252" y="-163" className="font-mono" fontSize="12">136,775 km</text>
-          <text x={lx + 12} y={ly + 20} className="font-heading" fontSize="18" fontStyle="italic" fill="#F4EACD">launch</text>
+          <text x={lx + 12} y={ly + 20} className="font-heading" fontSize="18" fontStyle="italic" fill="#EFE4BF">launch</text>
         </g>
       </svg>
 
@@ -118,7 +118,7 @@ const OrbitStage: React.FC<{ className?: string }> = ({ className = "" }) => {
           {[
             ["Distance", `${km(now.distance)} km`, "#BEC892"],
             ["Speed", `${now.speed.toFixed(1)} km/s`, "#F4A684"],
-            ["One orbit", `${path.hours.toFixed(1)} hours`, "#E2C040"],
+            ["One orbit", `${path.hours.toFixed(1)} hours`, "#E2B943"],
           ].map(([name, value, colour]) => (
             <div key={name}>
               <dt className="flex items-center gap-2 text-sm text-muted">
@@ -151,7 +151,7 @@ const OrbitStage: React.FC<{ className?: string }> = ({ className = "" }) => {
               max={MAX}
               step="0.1"
               value={speed}
-              className="mt-1 block h-8 w-full accent-[#E2C040]"
+              className="mt-1 block h-8 w-full accent-[#E2B943]"
               onChange={(event) => {
                 setSpeed(Number(event.target.value));
                 setTurn(0); // a new launch

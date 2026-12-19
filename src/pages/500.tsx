@@ -1,6 +1,6 @@
 import Head from "next/head";
 import Link from "next/link";
-import LostOrbit from "@/components/Feedback/LostOrbit";
+import FallenPetals from "@/components/Feedback/FallenPetals";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 
 // No menu here: it needs parts of the app that may be the ones that failed.
@@ -25,7 +25,7 @@ export default function ServerError() {
             </Link>
           </div>
         </div>
-        <LostOrbit />
+        <FallenPetals code="500" />
       </main>
     </div>
   );

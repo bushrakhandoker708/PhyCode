@@ -50,7 +50,7 @@ export default function Home() {
           <Dashboard uid={user.uid} name={(student?.displayName || user.displayName || "").trim()} problems={library.data} student={student} studentFailed={studentFailed} />
         </div>
 
-        <section className="page border-t border-line" aria-labelledby="problems">
+        <section className="border-t border-line" aria-labelledby="problems">
           <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
             <ProblemsTable library={library} solved={student?.solved ?? []} starred={student?.starred ?? []} />
           </div>

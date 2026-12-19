@@ -143,8 +143,8 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
                   <li key={title} className="border-b border-line last:border-0">
                     <a href={href} className="group flex items-center gap-4 py-3">
                       <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="none" strokeWidth="1.8" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9.5" stroke={done ? "#E2C040" : "#A79869"} strokeDasharray={done ? undefined : "2.4 3"} />
-                        {done && <path d="M7.5 12.4l3 3 6-6.6" stroke="#E2C040" />}
+                        <circle cx="12" cy="12" r="9.5" stroke={done ? "#E2B943" : "#ADA783"} strokeDasharray={done ? undefined : "2.4 3"} />
+                        {done && <path d="M7.5 12.4l3 3 6-6.6" stroke="#E2B943" />}
                       </svg>
                       <span className="min-w-0 flex-1">
                         <span className="block font-heading text-2xl font-semibold leading-tight group-hover:text-link">{title}</span>

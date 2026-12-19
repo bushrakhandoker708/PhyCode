@@ -10,6 +10,18 @@ import { AuthProvider } from "@/components/Auth/AuthProvider";
 import ErrorBoundary from "@/components/Feedback/ErrorBoundary";
 import AuthModal from "@/components/Modals/AuthModal";
 
+/** Each kind of page has its own light on the wall (globals.css). */
+const lightFor = (path: string) =>
+  path === "/" || path === "/auth"
+    ? "desk"
+    : ["/404", "/500", "/login", "/register", "/forgot-password", "/logout"].includes(path)
+      ? "entrance"
+      : path.startsWith("/profile")
+        ? "profile"
+        : path.startsWith("/problems")
+          ? "code"
+          : "reading";
+
 export default function App({ Component, pageProps, router }: AppProps) {
   return (
     <RecoilRoot>
@@ -53,6 +65,8 @@ export default function App({ Component, pageProps, router }: AppProps) {
         pauseOnHover
         theme="dark"
       />
+
+      <div className="wall" data-light={lightFor(router.pathname)} aria-hidden="true" />
 
       <MotionConfig reducedMotion="user">
         <AuthProvider>
