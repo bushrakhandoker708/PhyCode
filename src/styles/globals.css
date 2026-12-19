@@ -41,14 +41,14 @@
 @layer base {
   /*
    * Botanical Academia. The owner chose these colours from a photo of a sunflower:
-   * olive shadow 17190F, botanical olive 252819, moss 343824, weathered olive 464A32,
+   * olive shadow 16160B, botanical olive 252514, moss 353620, weathered olive 464A32,
    * sage 66694B, aged linen ADA783, parchment EFE4BF, sunflower E2B943, lit gold F1D875,
    * ochre A96719. The others are mixed from them.
    */
   :root {
-    --paper: 23 25 15;
-    --surface: 37 40 25;
-    --elevated: 52 56 36;
+    --paper: 22 22 11;
+    --surface: 37 37 20;
+    --elevated: 53 54 32;
     --line: 90 94 64;
     --ink: 239 228 191;
     --muted: 200 193 158;
@@ -56,19 +56,18 @@
     --link: 226 185 67;
     --action: 226 185 67;
     --action-hover: 241 216 117;
-    --on-action: 23 25 15;
+    --on-action: 22 22 11;
     --accent: 190 200 146;
     --amber: 232 172 98;
     --success: 178 200 132;
     --danger: 244 166 132;
-    --grain: url("/art/grain.webp");
     color-scheme: dark;
   }
   /* The deepest shade, for code and drawings. */
   .night {
-    --paper: 23 25 15;
-    --surface: 30 33 20;
-    --elevated: 45 49 31;
+    --paper: 22 22 11;
+    --surface: 30 30 16;
+    --elevated: 46 47 27;
     --line: 80 84 56;
   }
   html {
@@ -79,56 +78,38 @@
     font-variant-numeric: lining-nums; /* Cormorant's own numerals hang below the line. */
   }
   /*
-   * The wall behind every page, in layers: woven canvas, a shade that keeps text readable, and
-   * an olive wall with the sun across it from the upper right (art/sunflower.py paints it).
-   * Each kind of page has its own light: --shade is how much of the sun is held back, --sun is where it falls.
+   * The wall behind every page: the owner's painting, in a quieter copy (art/compose.py).
+   * Each kind of page shows another part of it, and --shade holds back some more light.
    */
   .wall {
-    --shade: 0.62;
-    --sun: 100% 0;
+    --shade: 0;
     position: fixed;
     inset: 0;
     z-index: -1;
     background:
-      var(--grain),
-      linear-gradient(to top right, rgb(23 25 15 / calc(var(--shade) + 0.24)), rgb(30 33 20 / var(--shade)) 55%, rgb(37 40 25 / calc(var(--shade) - 0.14))),
-      url("/art/wall.webp") var(--sun) / cover,
-      rgb(var(--surface));
-    background-blend-mode: soft-light, normal, normal, normal;
+      linear-gradient(rgb(var(--paper) / var(--shade)) 0 0),
+      url("/art/wall-quiet.webp") 100% 0 / cover,
+      rgb(var(--paper));
   }
-  .wall[data-light="entrance"] {
-    --shade: 0.5;
-  }
-  @media (max-width: 1023px) {
-    .wall[data-light="entrance"] {
-      --shade: 0.68; /* Text sits on the lit part of a narrow wall. */
+  /* The full light, where the words stand on the dark side. A phone has no dark side. */
+  @media (min-width: 1024px) {
+    .wall[data-light="gallery"] {
+      background-image: linear-gradient(90deg, rgb(var(--paper) / 0.3), transparent 50%), url("/art/wall.webp");
     }
   }
-  .wall[data-light="desk"] {
-    --shade: 0.68;
-  }
   .wall[data-light="profile"] {
-    --shade: 0.66;
-    --sun: 55% 100%;
-    background-size: auto, auto, max(160vw, 260vh) auto, auto;
+    background-size: auto, max(160vw, 284vh) auto, auto;
+    background-position: 0 0, 55% 35%, 0 0;
   }
   .wall[data-light="reading"] {
-    --shade: 0.84;
+    --shade: 0.4;
   }
   .wall[data-light="code"] {
-    background: rgb(var(--paper));
+    --shade: 0.72;
   }
-  /* Grain over artwork. Put it on a layer above the picture. */
-  .grain {
-    background: var(--grain);
-    mix-blend-mode: soft-light;
-    pointer-events: none;
-  }
-  /* A raised sheet with the same tooth as the wall. */
+  /* A raised sheet. */
   .sheet {
-    background-color: rgb(var(--surface));
-    background-image: var(--grain);
-    background-blend-mode: soft-light;
+    background: rgb(var(--surface) / 0.94);
   }
   /* Calm ground behind long text: the wall only just shows. */
   .page {

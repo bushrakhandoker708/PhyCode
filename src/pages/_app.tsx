@@ -14,13 +14,15 @@ import AuthModal from "@/components/Modals/AuthModal";
 const lightFor = (path: string) =>
   path === "/" || path === "/auth"
     ? "desk"
-    : ["/404", "/500", "/login", "/register", "/forgot-password", "/logout"].includes(path)
-      ? "entrance"
+    : path === "/404" || path === "/500"
+      ? "gallery"
       : path.startsWith("/profile")
         ? "profile"
         : path.startsWith("/problems")
           ? "code"
-          : "reading";
+          : path.startsWith("/dsa")
+            ? "reading"
+            : "desk";
 
 export default function App({ Component, pageProps, router }: AppProps) {
   return (

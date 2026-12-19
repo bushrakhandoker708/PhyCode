@@ -94,7 +94,7 @@ const OrbitStage: React.FC<{ className?: string }> = ({ className = "" }) => {
 
         <path d={`M0 0L${x.toFixed(1)} ${y.toFixed(1)}`} stroke="#BEC892" strokeWidth="1.3" />
         {ticks.map(([a, b], i) => (
-          <circle key={i} cx={a.toFixed(1)} cy={b.toFixed(1)} r="2.6" fill="#17190F" stroke="#BEC892" strokeWidth="1.3" />
+          <circle key={i} cx={a.toFixed(1)} cy={b.toFixed(1)} r="2.6" fill="#16160B" stroke="#BEC892" strokeWidth="1.3" />
         ))}
         <path d={`M${x.toFixed(1)} ${y.toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}`} stroke="#F4A684" strokeWidth="2" markerEnd={`url(#${id}-tip)`} />
         <marker id={`${id}-tip`} viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5" markerHeight="5" orient="auto">

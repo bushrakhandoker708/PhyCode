@@ -1,6 +1,6 @@
 import React from "react";
 
-/** The painted sunflower (art/sunflower.py), with paper grain over it. `tall` is cut for phones and side panels. */
+/** The sunflower, painted into the owner's wall (art/compose.py). `tall` is cut for phones and side panels. */
 const FlowerArt: React.FC<{ shape: "wide" | "tall"; className?: string; style?: React.CSSProperties; children?: React.ReactNode; eager?: boolean }> = ({ shape, className = "", style, children, eager }) => (
   <div className={`overflow-hidden ${className}`} style={style} aria-hidden={children ? undefined : true}>
     {/* eslint-disable-next-line @next/next/no-img-element -- a small local file that is already compressed */}
@@ -13,7 +13,6 @@ const FlowerArt: React.FC<{ shape: "wide" | "tall"; className?: string; style?: 
       className={`absolute inset-0 h-full w-full object-cover ${shape === "wide" ? "object-right" : "object-center"}`}
     />
     {children}
-    <div className="grain absolute inset-0" aria-hidden="true" />
   </div>
 );
 

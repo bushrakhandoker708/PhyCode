@@ -34,7 +34,7 @@ function paintSky(w, h, d, scale, r) {
     }
     g.fillStyle = "#12140c";
     g.fillRect(-w / 2, -h / 2, w, h);
-    haze(-w * 0.36, h * 0.4, w * 0.69, "#343824a0");
+    haze(-w * 0.36, h * 0.4, w * 0.69, "#353620a0");
     haze(w * 0.42, -h * 0.42, w * 0.65, "#464a3299");
     for (let k = 0; k < 65; k++) {
       let t = rand() - 0.5;

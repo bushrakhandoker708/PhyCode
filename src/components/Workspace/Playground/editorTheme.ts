@@ -4,13 +4,13 @@ import { vscodeDarkInit } from "@uiw/codemirror-theme-vscode";
 /** The site's palette for code: gold keywords, leaf strings, petal numbers. Every colour has 4.5:1 or more on the espresso ground. */
 export const editorTheme = vscodeDarkInit({
   settings: {
-    background: "#17190F",
+    background: "#16160B",
     foreground: "#EFE4BF",
     caret: "#F1D875",
     selection: "#D2A22759",
     selectionMatch: "#D2A22733",
     lineHighlight: "#EFE4BF0D",
-    gutterBackground: "#17190F",
+    gutterBackground: "#16160B",
     gutterForeground: "#ADA783",
     gutterActiveForeground: "#EFE4BF",
     gutterBorder: "transparent",

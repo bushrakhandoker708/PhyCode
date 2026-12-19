@@ -21,7 +21,7 @@ fs.writeFileSync(
   read("shell.html")
     .replace(
       "DESIGN_CSS",
-      () => fonts + read("theme.css").replace("GRAIN", art("grain")).replace("WALL", art("wall")) + "/*" + licenses + "*/",
+      () => fonts + read("theme.css").replace("WALL", art("wall-quiet")) + "/*" + licenses + "*/",
     )
     .replace("WORKER_DATA", Buffer.from(worker).toString("base64"))
     .replace(

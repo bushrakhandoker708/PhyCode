@@ -53,8 +53,8 @@ const Hero: React.FC = () => {
           <SeedMath shape="wide" angle={angle} count={count} className={fade} />
         </FlowerArt>
         {/* Shade under the menu, and the picture fades into the wall below. */}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(23_25_15/0.5)_28%,transparent_48%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(23_25_15/0.72),transparent_17%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(22_22_11/0.5)_28%,transparent_48%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(22_22_11/0.72),transparent_17%)]" />
       </div>
 
       <div className="relative mx-auto flex max-w-[1500px] flex-col px-5 pt-28 sm:px-10 lg:min-h-[max(100svh,680px)] lg:justify-center lg:pb-10 lg:pt-24">

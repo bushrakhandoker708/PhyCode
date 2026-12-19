@@ -61,7 +61,7 @@ This replaces the earlier ivory plan. No white or cream pages. Colours, fonts an
 
 | Surface | Use |
 |---|---|
-| Painted wall with paper grain | Page ground |
+| The painted wall (quiet copy) | Page ground |
 | Calm ground (`.page`) | Reading, claims and results: no strong texture behind long text |
 | Raised sheet (`.sheet`) | Grouped controls and evidence, only where a group is needed |
 | Gold button, dark text | The main action of each step |

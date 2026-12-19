@@ -20,7 +20,7 @@ export const AccountFrame: React.FC<{ title: string; children: React.ReactNode }
     <div className="relative flex flex-col px-5 pb-8 sm:px-10">
       {/* On a phone the flower is a band behind the logo. */}
       <FlowerArt shape="tall" className="absolute inset-x-0 top-0 h-52 lg:hidden" style={{ maskImage: "linear-gradient(black 35%, transparent)" }} eager />
-      <div className="absolute inset-x-0 top-0 h-52 bg-[linear-gradient(100deg,rgb(23_25_15/0.96)_42%,transparent_88%)] [mask-image:linear-gradient(black_35%,transparent)] lg:hidden" />
+      <div className="absolute inset-x-0 top-0 h-52 bg-[linear-gradient(100deg,rgb(22_22_11/0.96)_42%,transparent_88%)] [mask-image:linear-gradient(black_35%,transparent)] lg:hidden" />
       <Link href="/" className="relative mt-5 inline-flex min-h-[44px] items-center self-start" aria-label="PhyCode home">
         <Logo />
       </Link>

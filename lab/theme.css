@@ -1,8 +1,8 @@
 :root {
   /* The same colours as tailwind.config.js, so the lab and the site look like one product. */
-  --paper: #17190f;
-  --surface: #252819;
-  --elevated: #343824;
+  --paper: #16160b;
+  --surface: #252514;
+  --elevated: #353620;
   --ink: #efe4bf;
   --muted: #c8c19e;
   --line: #5a5e40;
@@ -879,11 +879,10 @@ input[type="range"] {
 #editor:has(#summaryLink:not([hidden])){align-self:start}
 #plot:not(:has(#graphPanel[open])){align-self:stretch}
 #guideBox p{line-height:1.4}
-/* The painted wall of the site (art/sunflower.py): paper grain, a shade for reading, then late sun on plaster. */
-:root{--grain:url(GRAIN)}
+/* The painted wall of the site, in its quiet copy (art/compose.py). */
 html{background:var(--paper)}
 body{background:none}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain),linear-gradient(to top right,#17190ff5,#1e2114e0 55%,#252819c4),url(WALL) 100% 0/cover,#252819;background-blend-mode:soft-light,normal,normal,normal}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#16160b59 0 0),url(WALL) 100% 0/cover,#16160b}
 button,select,#blind select,.panel,canvas{border-radius:3px}
 #missions button[aria-current="true"],#tabs button[aria-current="true"],#reset{border-radius:3px}
 h1,h2{font-feature-settings:"lnum"}

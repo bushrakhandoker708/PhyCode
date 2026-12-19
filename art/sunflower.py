@@ -1,7 +1,7 @@
 """Draws PhyCode's artwork. Every shape is made here by code; no photograph is used.
 
-blender -b --factory-startup -P art/sunflower.py -- <flower|wall|planet|saturn|probe|fallen> <wide|tall> <width> <samples> <out.png>
-The paper grain is not rendered: the site lays public/art/grain.webp over everything.
+blender -b --factory-startup -P art/sunflower.py -- <flower|planet|saturn|probe|fallen> <wide|tall> <width> <samples> <out.png>
+art/compose.py then paints the flower into the owner's wall.
 """
 import bpy, json, math, random, sys
 from mathutils import Matrix, Vector, noise
@@ -101,7 +101,8 @@ def sheet(name, nt, ns, at, mat):
 
 
 # ---------- materials ----------
-def petal_mat(k):
+def petal_mat(k, under=False):
+    """The upper side is gold; the underside is burnt ochre. Thin edges let the sun through."""
     def build(t):
         streak, uv = coords(t, (46, 1.1, 1))
         obj = node(t, "ShaderNodeObjectInfo").outputs["Random"]
@@ -113,11 +114,13 @@ def petal_mat(k):
         col = mix(t, 0.35, col, base)
         patch = node(t, "ShaderNodeTexNoise", Vector=uv, Scale=3.0 + k, Detail=3.0).outputs[0]
         col = mix(t, ramp(t, patch, (0.56, "#000000"), (0.74, "#6A6A6A")), col, lin("#A85E10"))
+        if under:
+            col = mix(t, 0.8, col, lin("#B9701C"), "MULTIPLY")
         bump = node(t, "ShaderNodeBump", Strength=0.9, Distance=0.022, Height=fine).outputs[0]
         p = node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.62, Normal=bump)
         tr = node(t, "ShaderNodeBsdfTranslucent", Color=mix(t, 1, col, lin("#FFD060"), "MULTIPLY"), Normal=bump)
-        return node(t, "ShaderNodeMixShader", i0=0.3, i1=p.outputs[0], i2=tr.outputs[0]).outputs[0]
-    return material(f"petal{k}", build)
+        return node(t, "ShaderNodeMixShader", i0=ramp(t, sep.outputs[0], (0, "#C0C0C0"), (0.16, "#8A8A8A"), (0.84, "#8A8A8A"), (1, "#C0C0C0")), i1=p.outputs[0], i2=tr.outputs[0]).outputs[0]
+    return material(f"petal{k}{under}", build)
 
 
 def plain(name, colour, rough=0.6, dark=None, scale=6, bump=0.25):
@@ -128,19 +131,6 @@ def plain(name, colour, rough=0.6, dark=None, scale=6, bump=0.25):
         b = node(t, "ShaderNodeBump", Strength=bump, Distance=0.03, Height=n).outputs[0]
         return node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=rough, Normal=b).outputs[0]
     return material(name, build)
-
-
-def wall_mat():
-    def build(t):
-        big, _ = coords(t, (0.36, 0.3, 1), "Object")
-        mid, _ = coords(t, (1.6, 0.8, 1), "Object")
-        a = node(t, "ShaderNodeTexNoise", Vector=big, Scale=1.0, Detail=4.0, Distortion=0.6).outputs[0]
-        b = node(t, "ShaderNodeTexNoise", Vector=mid, Scale=1.0, Detail=8.0, Roughness=0.62).outputs[0]
-        col = ramp(t, a, (0.3, "#5C6044"), (0.5, "#6C6E4E"), (0.72, "#7C7856"))
-        col = mix(t, 0.35, col, ramp(t, b, (0.3, "#C8C6B4"), (0.7, "#FFFFFF")), "MULTIPLY")
-        bump = node(t, "ShaderNodeBump", Strength=0.1, Distance=0.05, Height=b).outputs[0]
-        return node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.95, Normal=bump).outputs[0]
-    return material("wall", build)
 
 
 def planet_mat():
@@ -250,12 +240,11 @@ def probe():
         o.matrix_world = pose @ o.matrix_world
 
 
-# ---------- light: late sun through a window, from the upper right ----------
+# ---------- light: late sun from the upper right, as in the painted wall ----------
 L = Vector((0.66, 0.6, 0.62)).normalized()
-D = Vector((-0.6, 0.66, 0)).normalized()
 
 
-def light(band, strength=6.6, ambient=0.24):
+def light(strength, ambient=0.24):
     sun = bpy.data.lights.new("sun", "SUN")
     sun.energy, sun.angle, sun.color = strength, math.radians(7), (1, 0.86, 0.6)
     o = bpy.data.objects.new("sun", sun)
@@ -266,14 +255,6 @@ def light(band, strength=6.6, ambient=0.24):
     w.use_nodes = True
     w.node_tree.nodes["Background"].inputs[0].default_value = (0.62, 0.66, 0.42, 1)
     w.node_tree.nodes["Background"].inputs[1].default_value = ambient
-    if not band:
-        return
-    black = plain("black", "#151105")
-    e = L.cross(D)
-    for lo, hi in ((band[1], 40), (-40, band[0])):
-        c = L * 8
-        q = mesh("shade", [c + D * x + e * y for x, y in ((lo, -40), (hi, -40), (hi, 40), (lo, 40))], [(0, 1, 2, 3)], black)
-        q.visible_camera = q.visible_diffuse = q.visible_glossy = False
 
 
 # ---------- the flower ----------
@@ -287,7 +268,7 @@ def flower(centre, size, fallen=()):
     world = lambda p: centre + (turn @ p) * size
     down = turn.inverted() @ Vector((0, -1, 0))
     dome = lambda r: 0.17 * (1 - (r / HEAD) ** 2) - 0.1 * math.exp(-(r / 0.16) ** 2)
-    mats = [petal_mat(k) for k in range(5)]
+    mats = [(petal_mat(k, True), petal_mat(k)) for k in range(5)]  # a petal is built face down
 
     def petal(i, angle, length, width, lift, weight, depth, at_=None):
         seedv = Vector((i * 7.3, 0, 0))
@@ -326,8 +307,11 @@ def flower(centre, size, fallen=()):
             fold += 0.17 * t * noise.noise(Vector((t * 2.4, s * 0.8, 9)) + seedv)
             return world(q + sd * x + nm * fold)
 
-        thick = sheet(f"petal{i}", steps, 40, at, random.choice(mats)).modifiers.new("thick", "SOLIDIFY")
-        thick.thickness = 0.006
+        under, top = random.choice(mats)
+        o = sheet(f"petal{i}", steps, 40, at, under)
+        o.data.materials.append(top)
+        thick = o.modifiers.new("thick", "SOLIDIFY")
+        thick.thickness, thick.material_offset = 0.006, 1
 
     # Two rings of petals. The lower ones hang; some of the upper ones fold over the head.
     n = 0
@@ -410,7 +394,7 @@ def flower(centre, size, fallen=()):
         c, uv_ = coords(t, (1, 1, 1))
         x = node(t, "ShaderNodeSeparateXYZ", i0=uv_)
         nz = node(t, "ShaderNodeTexNoise", Vector=uv_, Scale=7.0, Detail=6.0).outputs[0]
-        col = ramp(t, nz, (0.3, "#1E2614"), (0.55, "#3D4129"), (0.8, "#59603C"))
+        col = ramp(t, nz, (0.3, "#232C12"), (0.55, "#454D25"), (0.8, "#6A7038"))
         b = node(t, "ShaderNodeBump", Strength=0.4, Distance=0.02, Height=nz).outputs[0]
         return node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.42, Normal=b).outputs[0]
 
@@ -450,44 +434,42 @@ co.location = (0, 0, 12)
 scene.collection.objects.link(co)
 scene.camera = co
 
-SPACE = KIND in ("planet", "saturn", "probe", "fallen")
-if not SPACE:
-    sheet("wall", 2, 2, lambda t, s: Vector((s * 9, (t - 0.5) * 18, 0)), wall_mat())
 if KIND == "flower":
     centre, size = (Vector((1.42, 0.2, 1.0)), 1.12) if SHAPE == "wide" else (Vector((0.14, 0.12, 1.0)), 1.02)
-    s = D.dot(centre)
-    light((s - 1.75, s + 1.0))
+    light(6.8)
+    # The wall is the owner's painting, so here it only catches the shadow. art/compose.py puts the two together.
+    wall = sheet("wall", 2, 2, lambda t, s: Vector((s * 9, (t - 0.5) * 18, 0)), plain("wall", "#8A8455", 0.95))
+    wall.is_shadow_catcher = True
+    scene.render.film_transparent = True
     world, dome = flower(centre, size)
     # Where the head lies in the picture, so the page can draw exact seeds over it.
     px = lambda p: [round(p.x / VIEW[0] + 0.5, 5), round(0.5 - p.y / VIEW[1], 5)]
     o = world(Vector((0, 0, 0)))
     axis = [[round(c, 5) for c in (world(Vector(v)) - o)] for v in ((HEAD, 0, 0), (0, HEAD, 0), (0, 0, HEAD))]
     print("HEAD", json.dumps({"centre": px(o), "x": [axis[0][0] / VIEW[0], -axis[0][1] / VIEW[0]], "y": [axis[1][0] / VIEW[0], -axis[1][1] / VIEW[0]], "z": [axis[2][0] / VIEW[0], -axis[2][1] / VIEW[0]]}))
-elif KIND == "wall":
-    light((-2.1, -0.2))
 elif KIND == "saturn":
     L = Vector((0.74, 0.5, 0.42)).normalized()
-    light(None, 5.6, 0.035)
+    light(5.6, 0.035)
     saturn()
     scene.render.film_transparent = True
     cam.ortho_scale = 5.0
     VIEW = (5.0, 3.0)
 elif KIND == "fallen":
-    light(None, 5.4, 0.12)
+    light(5.4, 0.12)
     flower(Vector((0, 0.5, 1.0)), 1.12, ((-2.1, -0.95, 12, 0.85), (-1.25, -1.2, 150, 0.7), (-0.35, -0.75, 250, 0.6), (0.2, -1.22, 8, 0.95), (1.2, -0.85, -35, 0.6), (2.25, -1.15, 165, 0.8), (1.85, 0.72, 62, 0.5)))
     scene.render.film_transparent = True
     cam.ortho_scale = 5.2
     VIEW = (5.2, 3.2)
 elif KIND == "probe":
     L = Vector((0.5, 0.5, 0.7)).normalized()
-    light(None, 4.2, 0.35)
+    light(4.2, 0.35)
     probe()
     scene.render.film_transparent = True
     cam.ortho_scale = 3.0
     VIEW = (1, 1)
 else:
     L = Vector((0.8, 0.52, 0.16)).normalized()  # lower sun, so more than half the disc is in shade
-    light(None, 5.2, 0.05)
+    light(5.2, 0.05)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=160, ring_count=90, radius=1.2, rotation=(math.radians(72), math.radians(-24), 0))
     ball = bpy.context.object
     bpy.ops.object.shade_smooth()
@@ -511,6 +493,6 @@ scene.cycles.samples, scene.cycles.use_denoising = SAMPLES, True
 r.resolution_x, r.resolution_y, r.resolution_percentage = WIDTH, round(WIDTH * VIEW[1] / VIEW[0]), 100
 scene.view_settings.view_transform = "Standard"
 r.image_settings.file_format = "PNG"
-r.image_settings.color_mode = "RGBA" if SPACE else "RGB"
+r.image_settings.color_mode = "RGBA"
 r.filepath = OUT
 bpy.ops.render.render(write_still=True)
