@@ -29,6 +29,7 @@ export interface Student {
   solved: string[];
   starred: string[];
   createdAt: Date | null;
+  lastSolved: Date | null;
   bio: string;
   interests: string[];
 }
@@ -43,6 +44,7 @@ export async function loadStudent(uid: string): Promise<Student> {
     displayName: word(data?.displayName),
     solved: ids(data?.solvedProblems),
     starred: ids(data?.starredProblems),
+    lastSolved: Number.isNaN(Date.parse(word(data?.lastSolved))) ? null : new Date(word(data?.lastSolved)),
     bio: word(data?.bio),
     interests: ids(data?.interests),
     createdAt: typeof created?.toDate === "function" ? created.toDate() : null,

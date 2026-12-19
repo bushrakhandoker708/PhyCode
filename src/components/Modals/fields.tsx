@@ -87,4 +87,4 @@ export const emailProblem = (email: string): string | undefined => {
 };
 
 export const nameProblem = (name: string): string | undefined =>
-  name.trim().length < 2 || name.trim().length > 40 ? "Use 2 to 40 characters." : undefined;
+  name.trim().length < 2 || Array.from(name.trim()).length > 50 ? "Use 2 to 50 characters." : undefined;

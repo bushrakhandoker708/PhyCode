@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "@/components/Auth/AuthProvider";
 import VerifyEmailNotice from "@/components/Auth/VerifyEmailNotice";
 import Avatar from "@/components/Brand/Avatar";
+import FittedName from "@/components/Brand/FittedName";
 import ProgressHead from "@/components/Brand/ProgressHead";
 import Logout from "@/components/Buttons/Logout";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
@@ -18,7 +19,7 @@ import { useRequireUser } from "@/hooks/useRequireUser";
 import { describeAuthError } from "@/lib/authErrors";
 import type { DBProblem } from "@/utils/types/problem";
 
-const ROW = "grid gap-6 border-t border-line py-12 md:grid-cols-[15rem_minmax(0,1fr)]";
+const ROW = "grid gap-6 border-t border-line py-12 scroll-mt-24 md:grid-cols-[18rem_minmax(0,1fr)]";
 
 const ProblemLinks: React.FC<{ ids: string[]; problems: DBProblem[]; empty: string }> = ({ ids, problems, empty }) =>
   ids.length === 0 ? (
@@ -103,12 +104,12 @@ export default function Profile() {
         <title>Profile - PhyCode</title>
       </Head>
       <Navbar />
-      <main className="mx-auto max-w-5xl px-4 pb-16 sm:px-6">
+      <main className="mx-auto max-w-[1280px] px-5 pb-16 sm:px-8 lg:px-12">
         <VerifyEmailNotice />
         <header className="flex flex-wrap items-center gap-x-9 gap-y-6 py-14">
           <Avatar name={current || user.email || ""} className="h-24 w-24 text-4xl" />
-          <div className="min-w-0 flex-1">
-            <h1 className="break-words text-5xl leading-none sm:text-7xl">{current || "Your profile"}</h1>
+          <div className="min-w-[min(100%,16rem)] flex-1 [container-type:inline-size]">
+            <h1 className="text-5xl leading-none sm:text-7xl">{current ? <FittedName name={current} /> : "Your profile"}</h1>
             {joined && (
               <p className="mt-3 font-heading text-xl italic text-muted">
                 Learning here since {joined.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}
@@ -117,10 +118,10 @@ export default function Profile() {
           </div>
         </header>
 
-        <section className={ROW} aria-labelledby="details">
-          <h2 id="details" className="text-3xl leading-tight">Your details</h2>
+        <section id="details" className={ROW} aria-labelledby="details-title">
+          <h2 id="details-title" className="text-3xl leading-tight">Your details</h2>
           <form onSubmit={save} noValidate className="max-w-md space-y-5">
-            <Field label="Display name" id="displayName" type="text" autoComplete="nickname" value={name} onChange={(e) => setTyped(e.target.value)} error={error} hint="2 to 40 characters." />
+            <Field label="Display name" id="displayName" type="text" autoComplete="nickname" value={name} onChange={(e) => setTyped(e.target.value)} error={error} hint="2 to 50 characters." />
             <div>
               <p className="text-sm font-medium">Email</p>
               <p className="mt-1 break-words">{user.email}</p>
@@ -142,8 +143,8 @@ export default function Profile() {
           )}
         </section>
 
-        <section className={ROW} aria-labelledby="progress">
-          <h2 id="progress" className="text-3xl leading-tight">Your progress</h2>
+        <section id="progress" className={ROW} aria-labelledby="progress-title">
+          <h2 id="progress-title" className="text-3xl leading-tight">Your progress</h2>
           {studentFailed ? (
             <p role="status" className="text-danger">We could not load your progress. Refresh to see it.</p>
           ) : !student ? (
@@ -179,8 +180,8 @@ export default function Profile() {
           )}
         </section>
 
-        <section className={ROW} aria-labelledby="security">
-          <h2 id="security" className="text-3xl leading-tight">Password and session</h2>
+        <section id="security" className={ROW} aria-labelledby="security-title">
+          <h2 id="security-title" className="text-3xl leading-tight">Password and session</h2>
           <div className="max-w-md space-y-5">
             <p className="text-muted">To change your password, we send a link to your email.</p>
             <FormNotice notice={resetNotice} />

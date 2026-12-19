@@ -41,5 +41,8 @@ A seed spiral at the golden angle inside one open orbit, with one planet. One co
 ## The flower on the opening page
 Seed n turns n × 137.5° and sits c√n from the centre. The slider changes the turn by a small amount and the gaps appear. This is a rule of growth, not of gravity, and the page does not connect the two.
 
+## The orbit picture
+Saturn, its flattening and its rings are to scale, seen from 24° above the rings. The satellite is drawn larger. Distance, speed and period come from point-mass gravity with GM = 37,931,206 km³/s² and a radius of 60,268 km. It is an illustration with real numbers; the Gravity Lab keeps its own engine and units.
+
 ## Make the artwork again
-`blender -b --factory-startup -P art/sunflower.py -- <flower|wall|planet> <wide|tall> <width> <samples> <out.png>`, then `python art/grain.py <out.webp>`. The site uses WebP copies.
+`blender -b --factory-startup -P art/sunflower.py -- <flower|wall|planet|saturn|probe> <wide|tall> <width> <samples> <out.png>`, then `python art/grain.py <out.webp>`. The site uses WebP copies.

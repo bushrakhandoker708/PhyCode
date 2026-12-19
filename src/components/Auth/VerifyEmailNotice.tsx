@@ -22,11 +22,12 @@ const VerifyEmailNotice: React.FC = () => {
     }
   };
 
-  const button = "min-h-[36px] rounded-lg border border-line px-3 py-1.5 font-medium text-ink hover:border-link hover:text-link disabled:opacity-60";
+  const button = "min-h-[36px] font-semibold text-link underline decoration-link/40 underline-offset-4 hover:decoration-link disabled:opacity-60";
   return (
-    <section aria-label="Email verification" className="mx-auto mt-4 flex max-w-[1200px] flex-wrap items-center gap-3 sheet border border-line p-4 text-sm text-ink">
-      <p className="min-w-[200px] flex-1" role="status">
-        {text || "Your email is not verified yet. You can keep using PhyCode."}
+    <section aria-label="Email verification" className="flex flex-wrap items-center gap-x-5 border-b border-line py-1.5 text-sm">
+      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber max-sm:hidden" />
+      <p role="status" className="max-sm:w-full max-sm:pt-1">
+        {text || "Your email is not verified yet."}
       </p>
       <button type="button" disabled={busy} className={button} onClick={() => run(async () => (await sendVerification(user), "Verification email sent. Check your inbox and spam folder."))}>
         Resend email

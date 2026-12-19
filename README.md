@@ -50,7 +50,7 @@ Get started in minutes!
 
 ### Tests
 
-`npm run test:app` runs 52 checks on a production build. It uses the Firebase emulator and a stand-in for Judge0, so it touches no live data and costs nothing. It needs Java, the Firebase CLI and Playwright for Python. `BROWSER=firefox` or `BROWSER=webkit` picks another browser.
+`npm run test:app` runs 56 checks on a production build. It uses the Firebase emulator and a stand-in for Judge0, so it touches no live data and costs nothing. It needs Java, the Firebase CLI and Playwright for Python. `BROWSER=firefox` or `BROWSER=webkit` picks another browser.
 
 `firestore.rules` holds the database rules. They were published by hand on 19 December 2026. Nothing deploys them automatically.
 

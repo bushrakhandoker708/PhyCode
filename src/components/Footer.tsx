@@ -5,7 +5,7 @@ const LINK = "inline-flex min-h-[44px] items-center text-muted underline-offset-
 
 const Footer = () => (
   <footer className="page border-t border-line">
-    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-8 sm:px-6">
+    <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-8 sm:px-8 lg:px-12">
       <Logo />
       <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
         <Link href="/" className={LINK}>Problems</Link>

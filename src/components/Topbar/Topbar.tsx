@@ -6,14 +6,13 @@ import { BsList } from "react-icons/bs";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { useAuth } from "@/components/Auth/AuthProvider";
-import Avatar from "@/components/Brand/Avatar";
 import Logo, { OrbitMark } from "@/components/Brand/Logo";
 import { primaryAction } from "@/components/Feedback/StatusPanel";
 import { firestore } from "@/firebase/firebase";
 import { useBusy } from "@/hooks/useBusy";
 import { withDeadline } from "@/lib/deadline";
 import { withNext } from "@/lib/nextPath";
-import Logout from "../Buttons/Logout";
+import ProfileMenu from "../Navbar/ProfileMenu";
 import Timer from "../Timer/Timer";
 
 type TopbarProps = {
@@ -82,13 +81,7 @@ const Topbar: React.FC<TopbarProps> = ({ problemPage, order = 0 }) => {
               <Timer />
             </div>
           )}
-          {user && (
-            <Link href="/profile" className="flex min-h-[44px] items-center gap-3 hover:text-link" data-testid="account" aria-label={`Profile: ${user.displayName || user.email}`}>
-              <Avatar name={user.displayName || user.email || ""} className="h-8 w-8 text-sm" />
-              <span className="hidden max-w-[160px] truncate text-sm sm:inline">{user.displayName || user.email}</span>
-            </Link>
-          )}
-          {user && <Logout />}
+          {user && <ProfileMenu user={user} />}
         </div>
       </div>
     </nav>

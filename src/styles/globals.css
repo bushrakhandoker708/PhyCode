@@ -89,10 +89,12 @@
     z-index: -1;
     background:
       var(--grain),
-      linear-gradient(rgb(var(--paper) / 0.69), rgb(var(--paper) / 0.73)),
+      radial-gradient(60vw 70vh at 100% -8%, rgb(226 192 64 / 0.12), transparent 70%),
+      radial-gradient(80vw 90vh at 62% 30%, rgb(61 65 41 / 0.34), transparent 75%),
+      linear-gradient(to top right, rgb(27 18 7 / 0.94), rgb(28 30 14 / 0.76) 46%, rgb(33 35 17 / 0.62)),
       url("/art/wall.webp") 70% 0 / cover,
       rgb(var(--paper));
-    background-blend-mode: soft-light, normal, normal, normal;
+    background-blend-mode: soft-light, normal, normal, normal, normal, normal;
   }
   /* Grain over artwork. Put it on a layer above the picture. */
   .grain {
@@ -108,7 +110,7 @@
   }
   /* Calm ground behind long text: the wall only just shows. */
   .page {
-    background: rgb(var(--paper) / 0.72);
+    background: rgb(var(--paper) / 0.8);
   }
   h1,
   h2,

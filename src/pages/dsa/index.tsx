@@ -180,7 +180,7 @@ export default function DsaRoadmap() {
       </Head>
       <Navbar />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-12 sm:px-8 lg:px-12">
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
             <h1 className="text-6xl leading-[0.95] md:text-8xl">DSA Mastery</h1>

@@ -1,6 +1,6 @@
 """Draws PhyCode's artwork. Every shape is made here by code; no photograph is used.
 
-blender -b --factory-startup -P art/sunflower.py -- <flower|wall|planet> <wide|tall> <width> <samples> <out.png>
+blender -b --factory-startup -P art/sunflower.py -- <flower|wall|planet|saturn|probe> <wide|tall> <width> <samples> <out.png>
 The paper grain is not rendered: the site lays public/art/grain.webp over everything.
 """
 import bpy, json, math, random, sys
@@ -154,6 +154,100 @@ def planet_mat():
         bump = node(t, "ShaderNodeBump", Strength=0.35, Distance=0.05, Height=n).outputs[0]
         return node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.85, Normal=bump).outputs[0]
     return material("planet", build)
+
+
+# Saturn to scale, in units of its equatorial radius (60,268 km): flattened by a tenth, rings from 1.24 to 2.27.
+def saturn_mat():
+    def build(t):
+        c = t.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+        swirl = node(t, "ShaderNodeTexNoise", Vector=c, Scale=2.6, Detail=9.0, Roughness=0.66)
+        bent = node(t, "ShaderNodeVectorMath", i0=c, i1=mix(t, 1, swirl.outputs[1], (0.1, 0.1, 0.12, 1), "MULTIPLY")).outputs[0]
+        wide = node(t, "ShaderNodeTexNoise", Vector=node(t, "ShaderNodeMapping", Vector=bent, Scale=(0.05, 0.05, 4.4)).outputs[0], Scale=1.0, Detail=3.0).outputs[0]
+        thin = node(t, "ShaderNodeTexNoise", Vector=node(t, "ShaderNodeMapping", Vector=bent, Scale=(0.35, 0.35, 21)).outputs[0], Scale=1.0, Detail=8.0, Roughness=0.7).outputs[0]
+        col = ramp(t, wide, (0.3, "#7A4A16"), (0.4, "#B27A26"), (0.48, "#E0B44C"), (0.55, "#F3DC8E"), (0.62, "#C8923A"), (0.72, "#8C6A34"))
+        col = mix(t, 0.62, col, ramp(t, thin, (0.3, "#8A5A22"), (0.48, "#E9CF8C"), (0.62, "#FFF6D4")), "MULTIPLY")
+        bump = node(t, "ShaderNodeBump", Strength=0.3, Distance=0.03, Height=thin).outputs[0]
+        return node(t, "ShaderNodeBsdfPrincipled", Base_Color=col, Roughness=0.8, Normal=bump).outputs[0]
+    return material("saturn", build)
+
+
+def ring_mat(inner, outer):
+    def build(t):
+        u = node(t, "ShaderNodeSeparateXYZ", i0=t.nodes.new("ShaderNodeTexCoord").outputs["UV"]).outputs[1]
+        line = node(t, "ShaderNodeCombineXYZ", X=node(t, "ShaderNodeMath", i0=u, i1=1.0).outputs[0]).outputs[0]
+        fine = node(t, "ShaderNodeTexNoise", Vector=line, Scale=46.0, Detail=9.0, Roughness=0.75).outputs[0]
+        at = lambda r: (r - inner) / (outer - inner)
+        # C ring, B ring, Cassini division, A ring with the Encke gap.
+        body = ramp(t, u, (0, "#1C1C1C"), (at(1.5), "#484848"), (at(1.535), "#E4E4E4"), (at(1.93), "#F2F2F2"), (at(1.955), "#101010"), (at(2.015), "#161616"), (at(2.035), "#C0C0C0"), (at(2.205), "#B4B4B4"), (at(2.212), "#0C0C0C"), (at(2.224), "#A8A8A8"), (1, "#8C8C8C"))
+        cover = mix(t, 0.75, body, ramp(t, fine, (0.32, "#4A4A4A"), (0.62, "#FFFFFF")), "MULTIPLY")
+        col = mix(t, 0.7, ramp(t, u, (0, "#8A6630"), (0.4, "#E6C478"), (0.7, "#F0DCA6"), (1, "#C6A468")), ramp(t, fine, (0.3, "#8E6A34"), (0.6, "#FFF2CC")), "MULTIPLY")
+        lit = node(t, "ShaderNodeBsdfDiffuse", Color=col).outputs[0]
+        through = node(t, "ShaderNodeBsdfTranslucent", Color=col).outputs[0]
+        ice = node(t, "ShaderNodeMixShader", i0=0.35, i1=lit, i2=through).outputs[0]
+        return node(t, "ShaderNodeMixShader", i0=cover, i1=t.nodes.new("ShaderNodeBsdfTransparent").outputs[0], i2=ice).outputs[0]
+    return material("ring", build)
+
+
+OPENING, ROLL = 24, 13  # degrees: how far the rings open to us, and how far they lean. OrbitStage.tsx uses the same two.
+
+
+def saturn():
+    pose = Matrix.Rotation(math.radians(ROLL), 4, "Z") @ Matrix.Rotation(math.radians(OPENING - 90), 4, "X")
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=256, ring_count=160, radius=1)
+    ball = bpy.context.object
+    bpy.ops.object.shade_smooth()
+    ball.data.materials.append(saturn_mat())
+    ball.matrix_world = pose @ Matrix.Diagonal((1, 1, 0.902, 1))
+    inner, outer = 1.239, 2.27
+    ring = sheet("ring", 60, 360, lambda t, s: Vector(((inner + (outer - inner) * t) * math.cos(math.pi * s), (inner + (outer - inner) * t) * math.sin(math.pi * s), 0)), ring_mat(inner, outer))
+    ring.matrix_world = pose
+
+
+def probe():
+    """A small survey satellite: foil body, two solar wings, a dish and a boom."""
+    foil = plain("foil", "#E2B032", 0.28, "#9A6414", 9, 0.9)
+    foil.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.75
+    pale, dark, frame = plain("pale", "#F4EACD", 0.45, "#CCC29F", 3, 0.05), plain("strut", "#6A5A34", 0.5), plain("frame", "#CBA85A", 0.4)
+
+    def cells(t):
+        uv = t.nodes.new("ShaderNodeTexCoord").outputs["UV"]
+        brick = node(t, "ShaderNodeTexBrick", Vector=uv, Color1=lin("#2E3A24"), Color2=lin("#43492B"), Mortar=lin("#C9A552"), Scale=1.0, Mortar_Size=0.006, Brick_Width=0.125, Row_Height=0.25)
+        brick.offset = 0
+        return node(t, "ShaderNodeBsdfPrincipled", Base_Color=brick.outputs[0], Roughness=0.25).outputs[0]
+
+    cell, parts = material("cells", cells), []
+
+    def box(size, at, mat, bevel=0.02):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=at)
+        o = bpy.context.object
+        o.scale = size
+        bpy.ops.object.transform_apply(location=False, rotation=False)
+        o.modifiers.new("b", "BEVEL").width = bevel
+        o.data.materials.append(mat)
+        parts.append(o)
+
+    def rod(a, b, r, mat):
+        a, b = Vector(a), Vector(b)
+        bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=(b - a).length, location=(a + b) / 2, rotation=(b - a).to_track_quat("Z", "Y").to_euler())
+        bpy.context.object.data.materials.append(mat)
+        parts.append(bpy.context.object)
+
+    box((0.42, 0.42, 0.56), (0, 0, 0), foil)
+    box((0.3, 0.02, 0.3), (0, -0.22, 0.02), pale, 0.005)
+    for side in (-1, 1):
+        rod((side * 0.2, 0, 0), (side * 0.42, 0, 0), 0.022, dark)
+        for k in range(2):
+            x = side * (0.7 + 0.5 * k)
+            box((0.48, 0.02, 0.46), (x, 0.012, 0), frame, 0.004)
+            parts.append(sheet("wing", 1, 1, lambda t, s: Vector((x + s * 0.228, -0.004, (t - 0.5) * 0.43)), cell))
+    parts.append(sheet("dish", 16, 48, lambda t, s: Vector((0.27 * t * math.cos(math.pi * s), 0.27 * t * math.sin(math.pi * s), 0.36 + 0.13 * t * t)), pale))
+    rod((0, 0, 0.36), (0, 0, 0.56), 0.012, dark)
+    rod((0, 0, -0.28), (0.1, -0.1, -0.86), 0.011, dark)
+    box((0.06, 0.06, 0.1), (0.1, -0.1, -0.88), foil, 0.01)
+    pose = Matrix.Rotation(math.radians(24), 4, "Z") @ Matrix.Rotation(math.radians(-62), 4, "X") @ Matrix.Rotation(math.radians(30), 4, "Z")
+    bpy.context.view_layer.update()
+    for o in parts:
+        o.matrix_world = pose @ o.matrix_world
 
 
 # ---------- light: late sun through a window, from the upper right ----------
@@ -343,7 +437,8 @@ co.location = (0, 0, 12)
 scene.collection.objects.link(co)
 scene.camera = co
 
-if KIND != "planet":
+SPACE = KIND in ("planet", "saturn", "probe")
+if not SPACE:
     sheet("wall", 2, 2, lambda t, s: Vector((s * 9, (t - 0.5) * 18, 0)), wall_mat())
 if KIND == "flower":
     centre, size = (Vector((1.42, 0.2, 1.0)), 1.12) if SHAPE == "wide" else (Vector((0.14, 0.12, 1.0)), 1.02)
@@ -357,6 +452,20 @@ if KIND == "flower":
     print("HEAD", json.dumps({"centre": px(o), "x": [axis[0][0] / VIEW[0], -axis[0][1] / VIEW[0]], "y": [axis[1][0] / VIEW[0], -axis[1][1] / VIEW[0]], "z": [axis[2][0] / VIEW[0], -axis[2][1] / VIEW[0]]}))
 elif KIND == "wall":
     light((-2.1, -0.2))
+elif KIND == "saturn":
+    L = Vector((0.74, 0.5, 0.42)).normalized()
+    light(None, 5.6, 0.035)
+    saturn()
+    scene.render.film_transparent = True
+    cam.ortho_scale = 5.0
+    VIEW = (5.0, 3.0)
+elif KIND == "probe":
+    L = Vector((0.5, 0.5, 0.7)).normalized()
+    light(None, 4.2, 0.35)
+    probe()
+    scene.render.film_transparent = True
+    cam.ortho_scale = 3.0
+    VIEW = (1, 1)
 else:
     L = Vector((0.8, 0.52, 0.16)).normalized()  # lower sun, so more than half the disc is in shade
     light(None, 5.2, 0.05)
@@ -383,6 +492,6 @@ scene.cycles.samples, scene.cycles.use_denoising = SAMPLES, True
 r.resolution_x, r.resolution_y, r.resolution_percentage = WIDTH, round(WIDTH * VIEW[1] / VIEW[0]), 100
 scene.view_settings.view_transform = "Standard"
 r.image_settings.file_format = "PNG"
-r.image_settings.color_mode = "RGBA" if KIND == "planet" else "RGB"
+r.image_settings.color_mode = "RGBA" if SPACE else "RGB"
 r.filepath = OUT
 bpy.ops.render.render(write_still=True)

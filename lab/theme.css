@@ -883,7 +883,7 @@ input[type="range"] {
 :root{--grain:url(GRAIN)}
 html{background:var(--paper)}
 body{background:none}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain),linear-gradient(#151105b0,#151105b8),url(WALL) 70% 0/cover,var(--paper);background-blend-mode:soft-light,normal,normal,normal}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grain),radial-gradient(60vw 70vh at 100% -8%,#e2c04012,transparent 70%),radial-gradient(80vw 90vh at 62% 30%,#3d412930,transparent 75%),linear-gradient(to top right,#1b1207f0,#1c1e0ed0 46%,#1c1e0ec4),url(WALL) 70% 0/cover,var(--paper);background-blend-mode:soft-light,normal,normal,normal,normal,normal}
 button,select,#blind select,.panel,canvas{border-radius:3px}
 #missions button[aria-current="true"],#tabs button[aria-current="true"],#reset{border-radius:3px}
 h1,h2{font-feature-settings:"lnum"}

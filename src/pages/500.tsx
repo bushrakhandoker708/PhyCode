@@ -10,7 +10,7 @@ export default function ServerError() {
       <Head>
         <title>Something went wrong - PhyCode</title>
       </Head>
-      <main className="mx-auto grid min-h-screen max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2">
+      <main className="mx-auto grid min-h-screen max-w-[1440px] items-center gap-8 px-5 py-12 sm:px-8 lg:px-12 lg:grid-cols-2">
         <div role="alert">
           <p className="font-mono text-sm text-muted">Error 500</p>
           <h1 className="mt-3 text-5xl leading-none sm:text-7xl">PhyCode could not load this page.</h1>

@@ -22,4 +22,4 @@ def band(x, y, width):
 height = 1.0 * band(92, 46, 0.45) + 0.55 * band(170, 95, 0.4) + 0.3 * band(30, 16, 0.5)
 relief = (np.roll(height, 1, 1) - np.roll(height, -1, 1)) * 0.8 + (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * 0.6
 relief = np.clip(relief / relief.std() / 2.6, -1, 1)
-Image.fromarray((127.5 + 74 * relief).astype(np.uint8), "L").save(sys.argv[1], quality=70, method=6)
+Image.fromarray((127.5 + 46 * relief).astype(np.uint8), "L").save(sys.argv[1], quality=70, method=6)

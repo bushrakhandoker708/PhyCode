@@ -42,7 +42,7 @@ const Welcome: React.FC = () => {
       <main>
         <Hero />
 
-        <section className="page border-t border-line">
+        <section className="page overflow-x-clip border-t border-line">
           <div className="mx-auto grid max-w-[1500px] items-center gap-10 px-5 py-16 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20 lg:py-28">
             <OrbitStage />
             <div>

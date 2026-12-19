@@ -2,11 +2,10 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/components/Auth/AuthProvider";
-import Avatar from "@/components/Brand/Avatar";
 import Logo from "@/components/Brand/Logo";
-import Logout from "@/components/Buttons/Logout";
 import { primaryAction } from "@/components/Feedback/StatusPanel";
 import { withNext } from "@/lib/nextPath";
+import ProfileMenu from "./ProfileMenu";
 
 const LINK = "inline-flex min-h-[44px] items-center border-b-2 border-transparent font-medium text-ink transition-colors hover:text-link";
 
@@ -42,15 +41,7 @@ const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
       </a>
     </>
   );
-  const account = user ? (
-    <>
-      <Link href="/profile" data-testid="account" aria-label={`Profile: ${user.displayName || user.email}`} className={`${LINK} gap-3`}>
-        <Avatar name={user.displayName || user.email || ""} />
-        <span className="max-w-[160px] truncate">{user.displayName || user.email}</span>
-      </Link>
-      <Logout className={LINK} />
-    </>
-  ) : (
+  const guest = (
     <>
       <Link href={withNext("/login", asPath)} className={LINK}>
         Sign In
@@ -63,12 +54,18 @@ const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
 
   return (
     <nav aria-label="Main" className={`z-50 w-full ${overArt ? `absolute inset-x-0 top-0 ${isMenuOpen ? "sheet" : ""}` : "sheet sticky top-0 border-b border-line"}`}>
-      <div className={`mx-auto flex min-h-[72px] items-center justify-between gap-8 px-5 ${overArt ? "max-w-[1500px] sm:px-10" : "max-w-7xl sm:px-6"}`}>
+      <div className={`mx-auto flex min-h-[80px] items-center justify-between gap-4 px-5 lg:gap-12 ${overArt ? "max-w-[1500px] sm:px-10" : "max-w-[1440px] sm:px-8 lg:px-12"}`}>
         <Link href="/" className="inline-flex min-h-[44px] items-center">
           <Logo />
         </Link>
-        <div className="hidden flex-1 items-center gap-7 lg:flex">{pages}</div>
-        <div className="hidden items-center gap-6 lg:flex">{account}</div>
+        <div className="hidden flex-1 items-center gap-9 lg:flex">{pages}</div>
+        {user ? (
+          <div className="max-lg:ml-auto">
+            <ProfileMenu user={user} />
+          </div>
+        ) : (
+          <div className="hidden items-center gap-6 lg:flex">{guest}</div>
+        )}
         <button
           type="button"
           className="flex h-11 w-11 items-center justify-center rounded text-ink hover:text-link lg:hidden"
@@ -85,7 +82,7 @@ const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
       {isMenuOpen && (
         <div id="mobile-menu" className="flex flex-col items-start gap-2 border-t border-line px-4 py-5 text-lg sm:px-6 lg:hidden">
           {pages}
-          {account}
+          {!user && guest}
         </div>
       )}
     </nav>

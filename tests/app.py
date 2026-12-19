@@ -1,4 +1,4 @@
-"""Whole-app tests T01 to T52, against the Firebase emulator. Run: npm run test:app
+"""Whole-app tests T01 to T56, against the Firebase emulator. Run: npm run test:app
 
 Needs Java, the firebase CLI and Python Playwright. Options, set as environment variables:
 BROWSER=chromium|firefox|webkit, MODE=start|dev, CHROMIUM=<path>, ONLY=T06,T12, SHOTS=<folder>, SKIP_BUILD=1
@@ -67,8 +67,12 @@ class App:
         expect(self.form).to_have_count(0)
 
     def logout(self):
-        self.page.get_by_role('button', name='Log out').first.click()
-        expect(self.page.get_by_role('button', name='Log out')).to_have_count(0)
+        button = self.page.get_by_role('button', name='Log out')
+        account = self.page.get_by_test_id('account')
+        expect(button.or_(account).first).to_be_visible()  # The log out page shows the button itself.
+        if not button.count(): account.click()
+        button.first.click()
+        expect(button.or_(account)).to_have_count(0)
 
     def calls(self, name):
         return [u for m, u in self.requests if name in u and m == 'POST']
@@ -125,7 +129,7 @@ def _(a):
     a.page.get_by_role('button', name='Create account').click()
     a.fill(email='a@example.com', displayName='x', password='short')
     a.submit()
-    expect(a.form).to_contain_text('Use 2 to 40 characters.')
+    expect(a.form).to_contain_text('Use 2 to 50 characters.')
     expect(a.form).to_contain_text('Use at least 8 characters.')
     assert not a.calls('identitytoolkit')
 
@@ -193,7 +197,7 @@ def _(a):
     email, _uid = new_user('leave', {'solvedProblems': ['sum-two']})
     a.login(email)
     a.page.wait_for_url(URL + '/')
-    expect(a.page.get_by_text('Solved', exact=True)).to_be_attached()
+    expect(a.page.get_by_role('table').get_by_text('Solved', exact=True)).to_be_attached()
     a.logout()
     a.page.wait_for_url('**/logout')
     expect(a.page.get_by_role('heading', level=1)).to_have_text('You are logged out.')
@@ -204,7 +208,7 @@ def _(a):
     a.page.wait_for_url(URL + '/')
     expect(a.page.get_by_role('link', name='Sum of two numbers', exact=True)).to_be_visible()
     expect(a.page.get_by_test_id('account')).to_contain_text('next')
-    expect(a.page.get_by_text('Solved', exact=True)).to_have_count(0)
+    expect(a.page.get_by_role('table').get_by_text('Solved', exact=True)).to_have_count(0)
 
 
 @test('T10', 'Create account opens the form: no reload, no request, email kept, password dropped')
@@ -720,7 +724,7 @@ def _(a):
     a.page.keyboard.type(PASSWORD)
     a.page.keyboard.press('Enter')
     expect(a.form).to_have_count(0)
-    expect(a.page.get_by_role('button', name='Log out').first).to_be_visible()
+    expect(a.page.get_by_test_id('account')).to_be_visible()
 
 
 @test('T43', 'No page scrolls sideways on five screen sizes, or at 125% and 200% zoom')
@@ -845,7 +849,7 @@ def _(a):
     expect(save).to_be_disabled()
     a.fill(displayName='x')
     save.click()
-    expect(a.page.get_by_text('Use 2 to 40 characters.')).to_be_visible()
+    expect(a.page.get_by_text('Use 2 to 50 characters.')).to_be_visible()
     a.fill(displayName='  After Name ')
     save.click()
     expect(a.page.get_by_text('Your name is saved.')).to_be_visible()
@@ -934,6 +938,120 @@ def _(a):
         assert a.page.evaluate("async () => { const all = [...document.images].filter((i) => i.offsetParent); for (const i of all) { i.loading = 'eager'; await i.decode() } return all.every((i) => i.naturalWidth > 0) }"), path
     assert not failed, failed
     assert not [u for m, u in a.requests if 'fonts.g' in u]
+
+
+@test('T53', 'Names from 2 to 50 characters fit, and no line ends with a lonely letter')
+def _(a):
+    email, uid = new_user('names')
+    a.login(email)
+    names = ('Al', 'Ann B', 'orbitlearner_2026_x3', 'bushravisionary123', 'Wolfeschlegelsteinhausenbergerdorff', 'W' * 50, 'a' * 49 + '3',
+             'María-José Fernández de la Cruz y Mendoza', 'Александра Константинопольская', '宇宙物理学を学ぶ学生の名前', 'محمد عبد الرحمن الخوارزمي', 'Nguyễn Thị Minh Khai 3')
+    bad = []
+    for name in names:
+        put(f'users/{uid}', {'uid': uid, 'email': email, 'displayName': name, 'solvedProblems': []})
+        a.page.reload()
+        heading = a.page.locator('h1 em')
+        expect(heading).to_have_text(name.replace(' B', '\u00a0B').replace(' 3', '\u00a03'), use_inner_text=False)
+        for width in (320, 390, 768, 1366, 1920):
+            a.page.set_viewport_size({'width': width, 'height': 800})
+            lines, over = heading.evaluate("""(box) => {
+              const tops = [], walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); let right = 0
+              while (walk.nextNode()) for (let i = 0; i < walk.currentNode.length; i++) {
+                const range = document.createRange(); range.setStart(walk.currentNode, i); range.setEnd(walk.currentNode, i + 1)
+                const at = range.getBoundingClientRect(); if (!at.width) continue
+                right = Math.max(right, at.right); const line = tops.find((t) => Math.abs(t.top - at.top) < at.height / 2)
+                line ? line.n++ : tops.push({ top: at.top, n: 1 })
+              }
+              return [tops.map((t) => t.n), Math.max(right - box.getBoundingClientRect().right, document.documentElement.scrollWidth - innerWidth)] }""")
+            if over > 1 or (len(lines) > 1 and min(lines) < 3): bad.append((name, width, lines, over))
+    assert not bad, bad
+
+
+@test('T54', 'The account menu works by keyboard and leads to each part of the profile')
+def _(a):
+    email, _uid = new_user('menu')
+    a.login(email)
+    button = a.page.get_by_test_id('account')
+    button.focus()
+    a.page.keyboard.press('Enter')
+    expect(button).to_have_attribute('aria-expanded', 'true')
+    for name, target in (('Profile', '/profile'), ('Edit profile', '/profile#details'), ('Learning progress', '/profile#progress'), ('Settings', '/profile#security')):
+        expect(a.page.locator('#account-menu').get_by_role('link', name=name, exact=True)).to_have_attribute('href', target)
+    a.page.keyboard.press('Escape')
+    expect(a.page.locator('#account-menu')).to_have_count(0)
+    expect(button).to_be_focused()
+    button.click()
+    a.page.mouse.click(400, 500)
+    expect(a.page.locator('#account-menu')).to_have_count(0)
+    button.click()
+    a.page.locator('#account-menu').get_by_role('link', name='Settings').click()
+    a.page.wait_for_url('**/profile#security')
+    expect(a.page.locator('#account-menu')).to_have_count(0)
+    expect(a.page.locator('#security')).to_be_in_viewport()
+
+
+@test('T55', 'The home page shows only real progress, and the problem list can be searched')
+def _(a):
+    email, uid = new_user('journal')
+    a.login(email)
+    step = a.page.get_by_test_id('next-step')
+    expect(step).to_contain_text('A good first problem')
+    expect(a.page.get_by_test_id('progress')).to_contain_text('0 of 2')
+    expect(a.page.get_by_test_id('missions').get_by_text('Open', exact=True)).to_have_count(3)
+    expect(a.page.get_by_text('No experiments yet.')).to_be_visible()
+    put(f'users/{uid}', {'uid': uid, 'email': email, 'displayName': 'journal', 'solvedProblems': ['sum-two'], 'starredProblems': ['fall-time']})
+    a.page.evaluate("""(uid) => { localStorage.setItem('phycode-orbit-lab-v1', JSON.stringify({ session: { runs: 2, hints: 0, escapeSolved: true }, code: '' }))
+      localStorage.setItem(`code-${uid}-fall-time`, '"x"') }""", uid)
+    a.page.reload()
+    expect(a.page.get_by_test_id('progress')).to_contain_text('1 of 2')
+    expect(step).to_contain_text('Your code is waiting in')
+    expect(a.page.get_by_role('link', name='Continue: Fall time')).to_have_attribute('href', '/problems/fall-time')
+    expect(a.page.get_by_test_id('missions').get_by_text('Done', exact=True)).to_have_count(1)
+    expect(a.page.get_by_text('2 experiments run.')).to_be_visible()
+    rows = a.page.locator('tbody tr')
+    expect(rows).to_have_count(2)
+    a.page.get_by_label('Search problems').fill('fall')
+    expect(rows).to_have_count(1)
+    a.page.get_by_label('Progress', exact=True).select_option('solved')
+    expect(a.page.get_by_text('No problem matches.')).to_be_visible()
+    a.page.get_by_role('button', name='Show all problems').click()
+    expect(rows).to_have_count(2)
+    a.page.get_by_label('Progress', exact=True).select_option('starred')
+    expect(rows).to_have_count(1)
+
+
+@test('T56', 'The orbit picture shows numbers that obey gravity')
+def _(a):
+    a.go('/auth')
+    stage = a.page.get_by_test_id('orbit-stage')
+    stage.scroll_into_view_if_needed()
+    stage.get_by_role('button', name='Pause').click()
+    gm, slider = 37931206, stage.get_by_role('slider')
+    read = lambda: [float(x.replace(',', '').split()[0]) for x in stage.locator('dd').all_inner_texts()]
+    for speed, words in (('15.6', 'gives a circle'), ('17.1', 'climbs to'), ('15.1', 'falls to')):
+        slider.fill(speed)
+        expect(stage.get_by_test_id('orbit-story')).to_contain_text(words)
+        start, v, _hours = read()
+        assert abs(v - float(speed)) < .06 and abs(start - 155900) <= 100, (start, v)
+        axis = 1 / (2 / start - float(speed) ** 2 / gm)
+        stage.get_by_role('button', name='Play').click()
+        a.page.wait_for_timeout(2500)
+        stage.get_by_role('button', name='Pause').click()
+        r, v, hours = read()
+        assert abs(v - (gm * (2 / r - 1 / axis)) ** .5) < .08, (speed, r, v)  # energy is kept along the path
+        assert abs(hours - 2 * 3.14159265 * (axis ** 3 / gm) ** .5 / 3600) < .1, (speed, hours)  # Kepler's third law
+        if speed == '17.1': assert r > start + 1000
+        if speed == '15.1': assert r < start - 100
+    b = App(a.context.browser, reduced_motion='reduce')
+    try:
+        b.go('/auth')
+        still = b.page.get_by_test_id('orbit-stage')
+        still.scroll_into_view_if_needed()
+        before = still.locator('dd').all_inner_texts()
+        b.page.wait_for_timeout(700)
+        assert still.locator('dd').all_inner_texts() == before
+        expect(still.get_by_role('button', name='Play')).to_be_visible()
+    finally: b.context.close()
 
 
 def main():

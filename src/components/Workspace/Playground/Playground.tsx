@@ -8,6 +8,7 @@ import { useAuth } from "@/components/Auth/AuthProvider";
 import useLocalStorage from "@/hooks/useLocalStorage";
 import { runCase, validateCode } from "@/lib/judge0";
 import { markSolved } from "@/lib/progress";
+import { draftKey } from "@/lib/drafts";
 import { editorTheme } from "./editorTheme";
 import EditorFooter, { type RunReport, type RunState } from "./EditorFooter";
 import PreferenceNav from "./PreferenceNav/PreferenceNav";
@@ -23,7 +24,6 @@ const EXTENSIONS = [cpp()];
 
 /** Guest code lives in the tab only, so the next person on a shared computer does not see it. */
 const guestKey = (problemId: string) => `code-guest-${problemId}`;
-const userKey = (uid: string, problemId: string) => `code-${uid}-${problemId}`;
 
 function readCode(storage: Storage, key: string): string | null {
   try {
@@ -50,7 +50,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, onSolved }) => {
     if (loading) return;
     const guest = readCode(sessionStorage, guestKey(problem.id));
     // Code written before signing in is kept, unless this account already has its own.
-    setCode((uid ? readCode(localStorage, userKey(uid, problem.id)) : null) ?? guest ?? problem.starterCode);
+    setCode((uid ? readCode(localStorage, draftKey(uid, problem.id)) : null) ?? guest ?? problem.starterCode);
   }, [loading, uid, problem.id, problem.starterCode]);
 
   useEffect(() => {
@@ -66,7 +66,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, onSolved }) => {
     (value: string) => {
       setCode(value);
       try {
-        if (uid) localStorage.setItem(userKey(uid, problem.id), JSON.stringify(value));
+        if (uid) localStorage.setItem(draftKey(uid, problem.id), JSON.stringify(value));
         else sessionStorage.setItem(guestKey(problem.id), JSON.stringify(value));
         setSaveFailed(false);
       } catch {
