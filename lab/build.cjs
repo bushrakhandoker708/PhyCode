@@ -1,5 +1,6 @@
 const fs = require("fs");
-const read = (name) => fs.readFileSync(__dirname + "/" + name, "utf8");
+// Windows checkouts add carriage returns. Without them every computer builds the same file.
+const read = (name) => fs.readFileSync(__dirname + "/" + name, "utf8").replaceAll("\r\n", "\n");
 const fonts =
   "@font-face{font-family:DM;font-weight:100 900;src:url(data:font/woff2;base64," +
   fs.readFileSync(__dirname + "/vendor/dm-sans.woff2").toString("base64") +
