@@ -7,7 +7,7 @@ const WIDTHS: [RegExp, number][] = [
   [new RegExp("[\\u1100-\\u11ff\\u2e80-\\u9fff\\uac00-\\ud7af\\uf900-\\ufaff\\uff00-\\uffef]|\\p{Extended_Pictographic}", "u"), 1.08],
   [/[mwMWQO@%&]/, 0.92],
   [new RegExp("[\\p{Lu}\\d_]", "u"), 0.62],
-  [/[a-z.,' -]/, 0.45],
+  [/[a-z.,' -]/, 0.5],
 ];
 const widthOf = (letter: string) => WIDTHS.find(([kind]) => kind.test(letter))?.[1] ?? 0.6;
 

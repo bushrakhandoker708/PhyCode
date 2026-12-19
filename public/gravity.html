@@ -1396,13 +1396,76 @@ h1,h2{font-feature-settings:"lnum"}
 h1 em{font-weight:500}
 textarea,pre,code,output,.reading strong,#data td{font-family:Plex,Consolas,monospace}
 h2{letter-spacing:-.008em}
-#blind label select,#escape label select{margin-left:10px}
+
 /* The legend uses the exact colours of the two drawn paths. */
 #playback .row b{color:#a6e06c}
 #playback .row i{color:#ffd18a}
-#suspect,#why{margin-left:10px}
+
 /* Italiana has one weight: no fake bold, and hairlines that stay visible when small. */
 header strong,.brand,h1,h2,h3,#duet h2{font-synthesis:none;-webkit-text-stroke:.4px}
+/* The whole width is used, with the same margins as the site. */
+main{width:calc(100% - 2*clamp(14px,4.1vw,56px))}
+#missions button span{opacity:.75;margin-right:4px}
+#missions button.done span{display:none}
+#editor code,.lead{max-width:80ch}
+.mission,#review{max-width:none;margin:0}
+.mission,#review,#review>section{box-shadow:none}
+.mission{background:none;border:0;padding:0}
+#escape,#blind{max-width:none;margin:0;padding:0}
+.mission h1,#review h1{margin:30px 0 8px}
+.lead,#review>p{font-size:17px;margin:0 0 22px;color:var(--ink)}
+#review>p{max-width:80ch}
+.steps{display:grid;gap:20px;grid-template-columns:minmax(300px,1fr) minmax(0,1.9fr)}
+.steps.three{grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr) minmax(280px,1fr)}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:24px;min-width:0}
+.step h2{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.step h2:not(:first-child){border-top:1px solid var(--line);margin-top:22px;padding-top:22px}
+.step h2 span{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--amber);color:var(--paper);font:700 15px DM;-webkit-text-stroke:0}
+.step label{display:block;font:600 15px DM;color:var(--ink);margin:14px 0 6px}
+.step .row label{margin:0}
+.step .row output{color:var(--amber);font-size:16px}
+.step p{font-size:15px}
+.step input,.step select,#suspect,#why,#blind select{width:100%;margin-left:0}
+.step select,#trial{min-height:44px;font-size:16px;padding:9px 12px}
+.step>button{width:100%;min-height:44px;margin-top:14px}
+#estate{font:400 26px/1.2 Italiana;-webkit-text-stroke:.4px;color:var(--heading)}
+#escapeChart{display:block;width:100%;height:min(62vh,640px)}
+#advice,#response,#feedback{color:var(--ink);min-height:1.5em}
+#blind table{width:100%;font-size:16px}
+#blind th,#blind td{padding:10px 8px;text-align:left;font-variant-numeric:tabular-nums}
+#blind td{border-top:1px solid var(--line);font-family:Plex,Consolas,monospace}
+#observations .differs td{color:var(--amber);font-weight:600;background:#e2b94314}
+#verdict[aria-disabled=true]{background:var(--elevated);color:var(--muted);cursor:not-allowed}
+#locked{border-left:3px solid var(--amber);padding-left:12px;color:var(--ink)}
+#review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
+#review>h1,#review>p{grid-column:1/-1}
+#review>section{margin:0;height:100%}
+@media(max-width:1020px){
+ .steps,.steps.three,#review{grid-template-columns:minmax(0,1fr)}
+ #review{gap:14px}
+ #escapeChart{height:auto}
+}
+@media(min-width:681px) and (max-width:1020px){
+ .steps.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .steps.three .step:nth-child(2){grid-row:span 2}
+}
+@media(max-width:680px){
+ .step{padding:17px}
+ .lead,#review>p{font-size:16px}
+}
+#ledger:has(#runList:empty),#ledger:has(#runList:not(:empty))+#noRuns{display:none}
+/* Italiana's 0 looks like the letter o. */
+#grade{font:600 24px/1.3 DM!important;-webkit-text-stroke:0}
+@media(min-width:1021px){
+ /* A tall window is filled too. */
+ .steps{min-height:calc(100vh - 300px)}
+ #lab article{min-height:calc(100vh - 270px)}
+ #lab article:has(#summaryLink:not([hidden])){min-height:0}
+}
+@media(max-width:680px){
+ #blind table{font-size:14px}
+ #blind th,#blind td{padding:9px 4px}
+}
 /*Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -1696,9 +1759,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         >
         <a id="home" href="/">← Back to PhyCode</a>
         <nav id="missions" aria-label="Activities">
-          <button aria-current="true" data-to="lab">Orbit lab</button
-          ><button data-to="escape">Escape</button
-          ><button data-to="blind">AI audit</button>
+          <button aria-current="true" data-to="lab"><span>1</span> Orbit lab</button
+          ><button data-to="escape"><span>2</span> Escape speed</button
+          ><button data-to="blind"><span>3</span> AI audit</button>
           <button data-to="review">Lab book</button
           ><output id="progress" aria-live="polite">0 / 3 complete</output>
         </nav>
@@ -1707,7 +1770,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div id="lab">
         <div class="intro">
           <div><h1>Can a perfect orbit be <em>wrong?</em></h1>
-          <p>Find the bug in a gravity function by testing it at different distances.</p></div>
+          <p>This Python draws a perfect orbit, but its gravity is wrong. Follow the four steps to find out why.</p></div>
           <ol id="trail" aria-label="Orbit lab steps">
             <li>Predict</li><li>Run</li><li>Compare</li><li>Verify</li>
           </ol>
@@ -1971,29 +2034,22 @@ def gravity(r):
         </details>
       </div>
 
-      <section id="escape" hidden>
-        <small>MISSION 02 / ENERGY</small>
+      <section id="escape" class="mission" hidden>
         <h1>Can you escape?</h1>
-        <p>
-          Move the speed slider until the energy reaches zero, then check your answer. The planet is spherical with GM = 1 and no drag.
-        </p>
-        <div class="pair">
-          <div>
-            <small>1 · Set your launch</small><h2>Find the escape speed</h2><label for="er">Starting radius</label> <output id="erv"></output
-            ><input id="er" type="range" min="1" max="4" step=".25" value="2" />
-            <label for="ev">Launch speed</label> <output id="evv"></output
-            ><input
-              id="ev"
-              type="range"
-              min=".2"
-              max="2"
-              step=".001"
-              value=".7"
-            />
-            <code>specific energy = v² / 2 − 1 / r</code>
-            <h2 id="estate"></h2>
+        <p class="lead">Give a probe just enough speed to leave the planet for ever. Move the speed until the energy is zero, then check your answer.</p>
+        <div class="steps">
+          <div class="step">
+            <h2><span>1</span> Set your launch</h2>
+            <div class="row"><label for="er">Starting radius</label><output id="erv"></output></div>
+            <input id="er" type="range" min="1" max="4" step=".25" value="2" />
+            <div class="row"><label for="ev">Launch speed</label><output id="evv"></output></div>
+            <input id="ev" type="range" min=".2" max="2" step=".001" value=".7" />
+            <h2><span>2</span> Read the energy</h2>
             <p id="energy"></p>
-            <button id="lock">Check my threshold</button>
+            <p id="estate"></p>
+            <code>specific energy = v² / 2 − 1 / r</code>
+            <h2><span>3</span> Check your answer</h2>
+            <button id="lock">Check my speed</button>
             <p id="response" role="status"></p>
             <details>
               <summary>Hint</summary>
@@ -2001,7 +2057,7 @@ def gravity(r):
               speed. Try setting the energy to zero.
             </details>
           </div>
-          <div>
+          <div class="step wide">
             <svg
               viewBox="0 0 400 290"
               id="escapeChart"
@@ -2009,48 +2065,27 @@ def gravity(r):
               aria-label="Computed flight path from launch at the right of the planet"
             ></svg>
             <p id="etrack"></p>
+            <p>The planet is a sphere with GM = 1. There is no air.</p>
           </div>
         </div>
       </section>
-      <section id="blind" hidden>
-        <small>MISSION 03 / VERIFY A CLAIM</small>
+      <section id="blind" class="mission" hidden>
         <h1>Would you trust this answer?</h1>
-        <p>
-          Two candidate solutions agree at r = 1. One has a hidden fault. Choose
-          test radii, collect a counterexample and justify your conclusion.
-          These are curated examples of plausible AI mistakes.
-        </p>
-        <div class="pair">
-          <div>
-            <small>1 · Test a distance</small><h2>Find a disagreement</h2><label for="trial">Experiment radius</label
-            ><input
-              id="trial"
-              type="number"
-              min="1"
-              max="4"
-              step=".001"
-              value="1"
-            />
+        <p class="lead">Two programs, A and B, calculate gravity. One has a hidden fault. Find a distance where they differ, then say which one is wrong. The faults are prepared examples of mistakes an AI could make.</p>
+        <div class="steps three">
+          <div class="step">
+            <h2><span>1</span> Test a distance</h2>
+            <label for="trial">Radius, from 1 to 4</label>
+            <input id="trial" type="number" min="1" max="4" step=".001" value="1" />
             <button id="sample">Measure</button>
             <p id="advice" role="status"></p>
-            <hr><small>2 · Explain the evidence</small><h2>Which answer is wrong?</h2><label for="suspect">Faulty candidate</label
-            ><select id="suspect">
-              <option>A</option>
-              <option>B</option></select
-            ><br />
-            <label for="why">Reason</label
-            ><select id="why">
-              <option value="high">Exceeds reference</option>
-              <option value="low">Below reference</option>
-            </select>
-            <button class="go" id="verdict">Submit evidence</button>
-            <p id="feedback" role="status"></p>
-            <button id="newTrial">New case</button>
-            <button id="caseHint">Request a clue</button>
+            <button id="caseHint">Give me a clue</button>
             <p id="clue"></p>
           </div>
-          <div>
-            <h2>Measurements</h2><table>
+          <div class="step">
+            <h2><span>2</span> Compare the results</h2>
+            <p>The reference is Newton’s law. Rows where A and B differ turn gold.</p>
+            <table>
               <thead>
                 <tr>
                   <th>Radius</th>
@@ -2061,6 +2096,23 @@ def gravity(r):
               </thead>
               <tbody id="observations"></tbody>
             </table>
+          </div>
+          <div class="step" id="decide">
+            <h2><span>3</span> Which one is wrong?</h2>
+            <p id="locked">First find a radius where A and B differ. Then you can answer.</p>
+            <label for="suspect">The faulty program</label>
+            <select id="suspect">
+              <option>A</option>
+              <option>B</option>
+            </select>
+            <label for="why">What is wrong with it</label>
+            <select id="why">
+              <option value="high">Its value is too high</option>
+              <option value="low">Its value is too low</option>
+            </select>
+            <button class="go" id="verdict" aria-describedby="locked">Submit my answer</button>
+            <p id="feedback" role="status"></p>
+            <button id="newTrial">Start a new case</button>
           </div>
         </div>
       </section>
@@ -2111,6 +2163,7 @@ def gravity(r):
               <tbody id="runList"></tbody>
             </table>
           </div>
+          <p id="noRuns">No runs yet. Run your Python in the Orbit lab, and each run is listed here.</p>
         </section>
       </div>
       <dialog id="duet" aria-labelledby="duetTitle">
@@ -2746,7 +2799,7 @@ const hints = [
   [
     "Constant acceleration",
     "Changing distance has little effect on your result.",
-    "Does your return expression actually use r?",
+    "Work out your return line by hand at r = 2, one step at a time from left to right. Does the value change with r?",
   ],
   [
     "Inverse cube",
@@ -2879,10 +2932,10 @@ function run() {
   $("message").textContent = "Running Python…";
   $("primaryNext").disabled=true;
   const finish = (err) => {
+    $("message").textContent = "Completed.";
     if (err) { session.errors++; debugTutor(err); guideFlow(); }
     dispose();
     $("run").disabled = false;
-    $("message").textContent = err || "Completed.";
   };
   try {
     const bytes = Uint8Array.from(atob($("worker").textContent.trim()), (ch) =>
@@ -3264,17 +3317,18 @@ function resetCoach() {
   $("ask").querySelector("button").disabled = false;
 }
 function debugTutor(err) {
-  const source = $("code").value;
+  // The runner refuses ^ with a general message. Say what is really wrong instead.
+  const caret = /\^/.test($("code").value) && /short arithmetic/.test(err);
   debugMessage = /ZeroDivision/.test(err)
     ? "A denominator reached zero. Evaluate it separately at the tested radius and check for a subtraction that cancels it."
-    : /\^/.test(source) ? "Python uses ** for powers. The ^ operator is bitwise XOR."
+    : caret ? "Python writes powers with **. The ^ sign means something else (bitwise XOR). For r squared, write r**2."
     : /NameError/.test(err) ? "Compare the undefined name with your function parameter. Python distinguishes r from R."
     : /Indent|Syntax/.test(err) ? "Check the colon after def gravity(r) and indent every line inside the function."
     : /Return a number/.test(err) ? "Trace each branch. A path without a return gives None."
     : "Try a single numeric return inside def gravity(r), then add one operation at a time.";
   $("diagnosis").textContent = "Python stopped before the comparison";
   $("hint").textContent = debugMessage;
-  $("message").textContent = err + " " + debugMessage;
+  $("message").textContent = caret ? debugMessage : err + " " + debugMessage;
 }
 function precise(x) { return Number(x.toPrecision(12)); }
 function measureText(t) {
@@ -3443,7 +3497,7 @@ function escapePreview() {
     s = escapeState(r, v);
   $("erv").textContent = r;
   $("evv").textContent = v;
-  $("estate").textContent = s.kind;
+  $("estate").textContent = s.kind + (s.energy < -1e-9 ? ": it falls back" : s.energy > 1e-9 ? ": it leaves, with speed to spare" : "");
   $("energy").textContent = "Specific energy " + fmt(s.energy);
   $("response").textContent = "";
   const result = orbit((x) => 1 / x ** 2, r, 1440, v),
@@ -3499,6 +3553,8 @@ function newCase() {
   half = caseNumber === 1 ? 0.05 : 0.025;
   $("clue").textContent = "";
   $("verdict").disabled = false;
+  $("verdict").setAttribute("aria-disabled", "true");
+  $("locked").hidden = false;
   $("why").selectedIndex = $("suspect").selectedIndex = 0;
   $("caseHint").onclick = () => {
     session.auditClues++;
@@ -3533,11 +3589,14 @@ function measure() {
     td.textContent = fmt(n);
     tr.append(td);
   }
+  tr.classList.toggle("differs", target !== bug);
   $("observations").prepend(tr);
   observed ||= target !== bug;
+  $("verdict").setAttribute("aria-disabled", String(!observed));
+  $("locked").hidden = observed;
   $("advice").textContent = observed
-    ? "You have a counterexample. Use the recorded values."
-    : "Still tied. Try a finer sweep between " +
+    ? "A and B differ. Now answer in step 3."
+    : "A and B agree here. Try other distances, for example between " +
       (center - 0.12).toFixed(2) +
       " and " +
       (center + 0.18).toFixed(2) +
@@ -3547,7 +3606,7 @@ $("sample").onclick = measure;
 $("newTrial").onclick = newCase;
 $("verdict").onclick = () => {
   if (!observed) {
-    $("feedback").textContent = "Collect evidence of a disagreement first.";
+    $("feedback").textContent = "No evidence yet. Find a radius where A and B differ.";
     return;
   }
   const good =

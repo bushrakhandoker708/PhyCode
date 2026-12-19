@@ -32,13 +32,20 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
   const latest = student && problems.find(({ id }) => id === student.solved[student.solved.length - 1]);
   const starred = problems.filter(({ id }) => student?.starred.includes(id));
   const ready = student && problems.length > 0;
+  // Nothing done anywhere yet: show the way in, instead of a "welcome back".
+  const isNew = Boolean(student && lab && !lab.started && !draft && !student.solved.length);
+  const first = [
+    { title: "Try the Gravity Lab", text: "See how a program can look right and still be wrong. You can start without writing code.", href: "/gravity.html" },
+    { title: "Learn to code", text: "Short lessons in order, from your first loop.", href: "/dsa" },
+    ...(next ? [{ title: next.title, text: `A good first problem. ${next.difficulty}, ${next.category}.`, href: problemPath(next.id) }] : []),
+  ];
 
   return (
     <>
       <section className="grid gap-x-12 gap-y-12 pb-12 pt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:pb-16 lg:pt-12">
         <div className="flex flex-col justify-center [container-type:inline-size]">
           <h1 className="text-[min(5.5rem,16.4cqi)] leading-none">
-            Welcome back{name ? "," : "."}
+            {isNew ? "Welcome" : "Welcome back"}{name ? "," : "."}
             {name && (
               <>
                 {" "}
@@ -49,47 +56,71 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
             )}
           </h1>
 
-          <div className="mt-8 border-l-2 border-action pl-6" data-testid="next-step">
-            {studentFailed ? (
-              <p role="status" className="text-lg text-danger">
-                We could not load your progress. Refresh to see it.
-              </p>
-            ) : next ? (
-              <>
-                <p className="text-muted">{draft ? "Your code is waiting in" : solved.length ? "Next in your journal" : "A good first problem"}</p>
-                <p className="font-heading text-4xl leading-tight">{next.title}</p>
-                <p className="mt-1 text-muted">
-                  {next.difficulty}, {next.category}
-                </p>
-              </>
-            ) : ready && mission ? (
-              <>
-                <p className="text-muted">Every open problem is solved. Next, in the Gravity Lab</p>
-                <p className="font-heading text-4xl leading-tight">{mission.name}</p>
-                <p className="mt-1 text-muted">{mission.task}</p>
-              </>
-            ) : (
-              <p className="text-lg text-muted">{student ? "The roadmap has lessons for every level." : "Opening your journal…"}</p>
-            )}
-          </div>
+          {isNew ? (
+            <div className="mt-8" data-testid="next-step">
+              <p className="text-lg text-muted">New here? Follow these steps in order.</p>
+              <ol className="mt-4 space-y-3">
+                {first.map(({ title, text, href }, i) => (
+                  <li key={href}>
+                    <a href={href} className={`group flex items-center gap-5 rounded border p-4 transition-colors ${i ? "border-line hover:border-action" : "border-action bg-surface/80 hover:bg-elevated"}`}>
+                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg font-semibold ${i ? "border border-line text-muted" : "bg-action text-on-action"}`} aria-hidden="true">
+                        {i + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-heading text-2xl leading-tight group-hover:text-link">{title}</span>
+                        <span className="mt-1 block text-muted">{text}</span>
+                      </span>
+                      <span className={i ? "text-muted" : "font-semibold text-link"}>{i ? "→" : "Start"}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : (
+            <>
+              <div className="mt-8 border-l-2 border-action pl-6" data-testid="next-step">
+                {studentFailed ? (
+                  <p role="status" className="text-lg text-danger">
+                    We could not load your progress. Refresh to see it.
+                  </p>
+                ) : next ? (
+                  <>
+                    <p className="text-muted">{draft ? "Your code is waiting in" : solved.length ? "Next in your journal" : "A good first problem"}</p>
+                    <p className="font-heading text-4xl leading-tight">{next.title}</p>
+                    <p className="mt-1 text-muted">
+                      {next.difficulty}, {next.category}
+                    </p>
+                  </>
+                ) : ready && mission ? (
+                  <>
+                    <p className="text-muted">Every open problem is solved. Next, in the Gravity Lab</p>
+                    <p className="font-heading text-4xl leading-tight">{mission.name}</p>
+                    <p className="mt-1 text-muted">{mission.task}</p>
+                  </>
+                ) : (
+                  <p className="text-lg text-muted">{student ? "The roadmap has lessons for every level." : "Opening your journal…"}</p>
+                )}
+              </div>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            {next ? (
-              <Link className={primaryAction} href={problemPath(next.id)}>
-                {draft || solved.length ? "Continue" : "Start"}: {next.title}
-              </Link>
-            ) : (
-              ready &&
-              mission && (
-                <a className={primaryAction} href={mission.href}>
-                  Open {mission.name}
-                </a>
-              )
-            )}
-            <Link className={secondaryAction} href="/dsa">
-              DSA roadmap
-            </Link>
-          </div>
+              <div className="mt-8 flex flex-wrap gap-3">
+                {next ? (
+                  <Link className={primaryAction} href={problemPath(next.id)}>
+                    {draft || solved.length ? "Continue" : "Start"}: {next.title}
+                  </Link>
+                ) : (
+                  ready &&
+                  mission && (
+                    <a className={primaryAction} href={mission.href}>
+                      Open {mission.name}
+                    </a>
+                  )
+                )}
+                <Link className={secondaryAction} href="/dsa">
+                  DSA roadmap
+                </Link>
+              </div>
+            </>
+          )}
           {!name && student && (
             <p className="mt-5 text-muted">
               What should we call you?{" "}
@@ -112,7 +143,7 @@ const Dashboard: React.FC<DashboardProps> = ({ uid, name, problems, student, stu
             <div className="mt-6 flex items-center gap-6" data-testid="progress">
               <ProgressHead total={problems.length} done={solved.length} className="h-36 w-36 shrink-0" />
               <div>
-                <p className="font-heading text-5xl leading-none">
+                <p className="text-4xl font-semibold leading-none">
                   {solved.length} <span className="text-2xl text-muted">of {problems.length}</span>
                 </p>
                 <p className="mt-3 text-muted">{solved.length ? "Each gold seed is a problem you solved." : "Each seed turns gold when you solve a problem."}</p>

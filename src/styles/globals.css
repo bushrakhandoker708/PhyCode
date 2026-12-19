@@ -104,6 +104,19 @@
   .sheet {
     background: rgb(var(--surface) / 0.94);
   }
+  /* A lesson: its title stays on the left while the text moves. Lines stay short enough to read. */
+  @media (min-width: 1024px) {
+    .reading {
+      display: grid;
+      grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.6fr);
+      gap: 0 clamp(2rem, 4vw, 5rem);
+      align-content: start;
+    }
+  }
+  .reading p,
+  .reading li {
+    max-width: 75ch;
+  }
   /* Calm ground behind long text: the wall only just shows. */
   .page {
     background: rgb(var(--paper) / 0.8);

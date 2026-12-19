@@ -924,7 +924,7 @@ def _(a):
     try:
         b.go('/auth')
         b.page.get_by_role('button', name='See the mathematics in the flower').click()
-        assert b.page.evaluate(seeds) == 420
+        b.page.wait_for_function(f'{seeds} === 420', timeout=1500)  # at once, not after the 1.8 s growth
     finally: b.context.close()
 
 
@@ -983,7 +983,7 @@ def _(a):
     expect(a.page.locator('#account-menu')).to_have_count(0)
     expect(button).to_be_focused()
     button.click()
-    a.page.mouse.click(400, 500)
+    a.page.mouse.click(4, 500)  # the empty margin: the middle of the page holds links
     expect(a.page.locator('#account-menu')).to_have_count(0)
     button.click()
     a.page.locator('#account-menu').get_by_role('link', name='Settings').click()
@@ -997,6 +997,9 @@ def _(a):
     email, uid = new_user('journal')
     a.login(email)
     step = a.page.get_by_test_id('next-step')
+    expect(step).to_contain_text('New here? Follow these steps in order.')
+    expect(step.get_by_role('link')).to_have_count(3)
+    expect(step.get_by_role('link').first).to_have_attribute('href', '/gravity.html')
     expect(step).to_contain_text('A good first problem')
     expect(a.page.get_by_test_id('progress')).to_contain_text('0 of 2')
     expect(a.page.get_by_test_id('missions').get_by_text('Open', exact=True)).to_have_count(3)

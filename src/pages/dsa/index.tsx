@@ -180,7 +180,7 @@ export default function DsaRoadmap() {
       </Head>
       <Navbar />
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-12 sm:px-8 lg:px-12">
+      <div className="relative z-10 px-5 py-12 sm:px-10 xl:px-14">
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
             <h1 className="text-6xl leading-[0.95] md:text-8xl">DSA Mastery</h1>
@@ -257,7 +257,7 @@ export default function DsaRoadmap() {
                   </button>
                 </div>
               )}
-              <ol className="pt-4">
+              <ol className="items-start gap-x-14 pt-4 2xl:grid 2xl:grid-cols-2">
                 {shown.map((topic, index) => (
                   <TopicCard key={topic.id} topic={topic} number={topic.serial < 999 ? topic.serial : index + 1} offline={offline} />
                 ))}

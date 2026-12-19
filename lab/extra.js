@@ -262,17 +262,18 @@ function resetCoach() {
   $("ask").querySelector("button").disabled = false;
 }
 function debugTutor(err) {
-  const source = $("code").value;
+  // The runner refuses ^ with a general message. Say what is really wrong instead.
+  const caret = /\^/.test($("code").value) && /short arithmetic/.test(err);
   debugMessage = /ZeroDivision/.test(err)
     ? "A denominator reached zero. Evaluate it separately at the tested radius and check for a subtraction that cancels it."
-    : /\^/.test(source) ? "Python uses ** for powers. The ^ operator is bitwise XOR."
+    : caret ? "Python writes powers with **. The ^ sign means something else (bitwise XOR). For r squared, write r**2."
     : /NameError/.test(err) ? "Compare the undefined name with your function parameter. Python distinguishes r from R."
     : /Indent|Syntax/.test(err) ? "Check the colon after def gravity(r) and indent every line inside the function."
     : /Return a number/.test(err) ? "Trace each branch. A path without a return gives None."
     : "Try a single numeric return inside def gravity(r), then add one operation at a time.";
   $("diagnosis").textContent = "Python stopped before the comparison";
   $("hint").textContent = debugMessage;
-  $("message").textContent = err + " " + debugMessage;
+  $("message").textContent = caret ? debugMessage : err + " " + debugMessage;
 }
 function precise(x) { return Number(x.toPrecision(12)); }
 function measureText(t) {
@@ -441,7 +442,7 @@ function escapePreview() {
     s = escapeState(r, v);
   $("erv").textContent = r;
   $("evv").textContent = v;
-  $("estate").textContent = s.kind;
+  $("estate").textContent = s.kind + (s.energy < -1e-9 ? ": it falls back" : s.energy > 1e-9 ? ": it leaves, with speed to spare" : "");
   $("energy").textContent = "Specific energy " + fmt(s.energy);
   $("response").textContent = "";
   const result = orbit((x) => 1 / x ** 2, r, 1440, v),
@@ -497,6 +498,8 @@ function newCase() {
   half = caseNumber === 1 ? 0.05 : 0.025;
   $("clue").textContent = "";
   $("verdict").disabled = false;
+  $("verdict").setAttribute("aria-disabled", "true");
+  $("locked").hidden = false;
   $("why").selectedIndex = $("suspect").selectedIndex = 0;
   $("caseHint").onclick = () => {
     session.auditClues++;
@@ -531,11 +534,14 @@ function measure() {
     td.textContent = fmt(n);
     tr.append(td);
   }
+  tr.classList.toggle("differs", target !== bug);
   $("observations").prepend(tr);
   observed ||= target !== bug;
+  $("verdict").setAttribute("aria-disabled", String(!observed));
+  $("locked").hidden = observed;
   $("advice").textContent = observed
-    ? "You have a counterexample. Use the recorded values."
-    : "Still tied. Try a finer sweep between " +
+    ? "A and B differ. Now answer in step 3."
+    : "A and B agree here. Try other distances, for example between " +
       (center - 0.12).toFixed(2) +
       " and " +
       (center + 0.18).toFixed(2) +
@@ -545,7 +551,7 @@ $("sample").onclick = measure;
 $("newTrial").onclick = newCase;
 $("verdict").onclick = () => {
   if (!observed) {
-    $("feedback").textContent = "Collect evidence of a disagreement first.";
+    $("feedback").textContent = "No evidence yet. Find a radius where A and B differ.";
     return;
   }
   const good =

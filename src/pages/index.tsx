@@ -45,13 +45,13 @@ export default function Home() {
       </Head>
       <Navbar />
       <main className="overflow-x-clip">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        <div className="px-5 sm:px-10 xl:px-14">
           <VerifyEmailNotice />
           <Dashboard uid={user.uid} name={(student?.displayName || user.displayName || "").trim()} problems={library.data} student={student} studentFailed={studentFailed} />
         </div>
 
         <section className="border-t border-line" aria-labelledby="problems">
-          <div className="mx-auto max-w-[1440px] px-5 py-14 sm:px-8 lg:px-12 lg:py-20">
+          <div className="px-5 py-14 sm:px-10 xl:px-14 lg:py-20">
             <ProblemsTable library={library} solved={student?.solved ?? []} starred={student?.starred ?? []} />
           </div>
         </section>

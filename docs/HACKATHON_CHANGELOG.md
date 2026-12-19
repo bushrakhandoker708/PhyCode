@@ -18,6 +18,7 @@ Separates prior work from event work. Event entries are added only after 20 Dec 
 - 19 Dec 2026, fourth design pass: the wall of the site is now a painting the owner supplied, with a quieter copy for pages with much text. The flower was lit again and painted into it (`art/compose.py`). The generated wall and canvas noise are gone. Made with AI assistance.
 - 19 Dec 2026, fifth design pass: the account pages are one painting without a divider, with a larger flower, its stem leaving the picture, and new logout words. The flower has wilted tips, crinkled edges and a veined leaf. No change to signing in or out. Made with AI assistance.
 - 19 Dec 2026, heading font: Italiana (SIL Open Font License, Santiago Orozco) replaces Cormorant Garamond on the site and in the lab, at the owner's request. The file and its licence are in `lab/vendor`.
+- 19 Dec 2026, clearer pages at the owner's request: the site and the lab use the full width. The lab's missions are numbered, and Escape speed and AI audit are laid out as three steps. A student with no progress sees three first steps on the home page. Lessons keep their title beside the text. Three baseline repairs in the lab: `1 / r^2` now explains `**` instead of a general refusal, the hint for a constant result no longer asks whether `r` is used, and the audit answer shows that it needs evidence first. The physics, the faults and the checks are unchanged. Made with AI assistance. No competition features.
 
 ## Event (20–27 Dec 2026)
 _None yet._

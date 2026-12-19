@@ -11,7 +11,7 @@ export default function NotFound() {
         <title>Page not found - PhyCode</title>
       </Head>
       <Navbar />
-      <main className="mx-auto grid w-full max-w-[1440px] flex-1 items-center gap-6 px-5 py-12 sm:px-8 lg:px-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <main className="grid w-full flex-1 items-center gap-6 px-5 py-12 sm:px-10 xl:px-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div>
           <p className="font-mono text-sm text-muted">Error 404</p>
           <h1 className="mt-3 text-6xl leading-[0.95] sm:text-7xl xl:text-8xl">

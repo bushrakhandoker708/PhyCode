@@ -167,7 +167,7 @@ const hints = [
   [
     "Constant acceleration",
     "Changing distance has little effect on your result.",
-    "Does your return expression actually use r?",
+    "Work out your return line by hand at r = 2, one step at a time from left to right. Does the value change with r?",
   ],
   [
     "Inverse cube",
@@ -300,10 +300,10 @@ function run() {
   $("message").textContent = "Running Python…";
   $("primaryNext").disabled=true;
   const finish = (err) => {
+    $("message").textContent = "Completed.";
     if (err) { session.errors++; debugTutor(err); guideFlow(); }
     dispose();
     $("run").disabled = false;
-    $("message").textContent = err || "Completed.";
   };
   try {
     const bytes = Uint8Array.from(atob($("worker").textContent.trim()), (ch) =>

@@ -18,7 +18,7 @@ export function useLabBook(): LabBook | null {
     const runs = Number(session.runs) || 0;
     const missions = [
       { name: "Orbit lab", task: "Find the law that only works at one distance", href: "/gravity.html", done: !!(session.orbitPassed && session.transferCorrect) },
-      { name: "Escape", task: "Find the speed that never comes back", href: "/gravity.html#escape", done: !!session.escapeSolved },
+      { name: "Escape speed", task: "Find the speed that never comes back", href: "/gravity.html#escape", done: !!session.escapeSolved },
       { name: "AI audit", task: "Catch the answer that looks right", href: "/gravity.html#blind", done: !!session.auditSolved },
     ];
     setBook({ missions, runs, started: runs > 0 || missions.some(({ done }) => done) || !!session.escapeAttempts || !!session.auditAttempts });

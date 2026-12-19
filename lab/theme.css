@@ -889,10 +889,73 @@ h1,h2{font-feature-settings:"lnum"}
 h1 em{font-weight:500}
 textarea,pre,code,output,.reading strong,#data td{font-family:Plex,Consolas,monospace}
 h2{letter-spacing:-.008em}
-#blind label select,#escape label select{margin-left:10px}
+
 /* The legend uses the exact colours of the two drawn paths. */
 #playback .row b{color:#a6e06c}
 #playback .row i{color:#ffd18a}
-#suspect,#why{margin-left:10px}
+
 /* Italiana has one weight: no fake bold, and hairlines that stay visible when small. */
 header strong,.brand,h1,h2,h3,#duet h2{font-synthesis:none;-webkit-text-stroke:.4px}
+/* The whole width is used, with the same margins as the site. */
+main{width:calc(100% - 2*clamp(14px,4.1vw,56px))}
+#missions button span{opacity:.75;margin-right:4px}
+#missions button.done span{display:none}
+#editor code,.lead{max-width:80ch}
+.mission,#review{max-width:none;margin:0}
+.mission,#review,#review>section{box-shadow:none}
+.mission{background:none;border:0;padding:0}
+#escape,#blind{max-width:none;margin:0;padding:0}
+.mission h1,#review h1{margin:30px 0 8px}
+.lead,#review>p{font-size:17px;margin:0 0 22px;color:var(--ink)}
+#review>p{max-width:80ch}
+.steps{display:grid;gap:20px;grid-template-columns:minmax(300px,1fr) minmax(0,1.9fr)}
+.steps.three{grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr) minmax(280px,1fr)}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:24px;min-width:0}
+.step h2{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.step h2:not(:first-child){border-top:1px solid var(--line);margin-top:22px;padding-top:22px}
+.step h2 span{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--amber);color:var(--paper);font:700 15px DM;-webkit-text-stroke:0}
+.step label{display:block;font:600 15px DM;color:var(--ink);margin:14px 0 6px}
+.step .row label{margin:0}
+.step .row output{color:var(--amber);font-size:16px}
+.step p{font-size:15px}
+.step input,.step select,#suspect,#why,#blind select{width:100%;margin-left:0}
+.step select,#trial{min-height:44px;font-size:16px;padding:9px 12px}
+.step>button{width:100%;min-height:44px;margin-top:14px}
+#estate{font:400 26px/1.2 Italiana;-webkit-text-stroke:.4px;color:var(--heading)}
+#escapeChart{display:block;width:100%;height:min(62vh,640px)}
+#advice,#response,#feedback{color:var(--ink);min-height:1.5em}
+#blind table{width:100%;font-size:16px}
+#blind th,#blind td{padding:10px 8px;text-align:left;font-variant-numeric:tabular-nums}
+#blind td{border-top:1px solid var(--line);font-family:Plex,Consolas,monospace}
+#observations .differs td{color:var(--amber);font-weight:600;background:#e2b94314}
+#verdict[aria-disabled=true]{background:var(--elevated);color:var(--muted);cursor:not-allowed}
+#locked{border-left:3px solid var(--amber);padding-left:12px;color:var(--ink)}
+#review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
+#review>h1,#review>p{grid-column:1/-1}
+#review>section{margin:0;height:100%}
+@media(max-width:1020px){
+ .steps,.steps.three,#review{grid-template-columns:minmax(0,1fr)}
+ #review{gap:14px}
+ #escapeChart{height:auto}
+}
+@media(min-width:681px) and (max-width:1020px){
+ .steps.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .steps.three .step:nth-child(2){grid-row:span 2}
+}
+@media(max-width:680px){
+ .step{padding:17px}
+ .lead,#review>p{font-size:16px}
+}
+#ledger:has(#runList:empty),#ledger:has(#runList:not(:empty))+#noRuns{display:none}
+/* Italiana's 0 looks like the letter o. */
+#grade{font:600 24px/1.3 DM!important;-webkit-text-stroke:0}
+@media(min-width:1021px){
+ /* A tall window is filled too. */
+ .steps{min-height:calc(100vh - 300px)}
+ #lab article{min-height:calc(100vh - 270px)}
+ #lab article:has(#summaryLink:not([hidden])){min-height:0}
+}
+@media(max-width:680px){
+ #blind table{font-size:14px}
+ #blind th,#blind td{padding:9px 4px}
+}

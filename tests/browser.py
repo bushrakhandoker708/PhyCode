@@ -70,7 +70,8 @@ with sync_playwright() as driver:
                 assert 'Within' in p.inner_text('#response')
             if act=='blind':
                 p.click('#newTrial')
-                p.click('#verdict')
+                assert p.get_attribute('#verdict','aria-disabled') == 'true' and p.is_visible('#locked')
+                p.click('#verdict',force=True)
                 assert 'evidence' in p.inner_text('#feedback')
                 p.click('#caseHint')
                 p.fill('#trial',p.inner_text('#clue').split('of ')[1].split('. ')[0])

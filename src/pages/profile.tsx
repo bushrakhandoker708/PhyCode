@@ -19,7 +19,7 @@ import { useRequireUser } from "@/hooks/useRequireUser";
 import { describeAuthError } from "@/lib/authErrors";
 import type { DBProblem } from "@/utils/types/problem";
 
-const ROW = "grid gap-6 border-t border-line py-12 scroll-mt-24 md:grid-cols-[18rem_minmax(0,1fr)]";
+const ROW = "grid gap-6 border-t border-line py-12 scroll-mt-24 md:grid-cols-[14rem_minmax(0,1fr)]";
 
 const ProblemLinks: React.FC<{ ids: string[]; problems: DBProblem[]; empty: string }> = ({ ids, problems, empty }) =>
   ids.length === 0 ? (
@@ -104,9 +104,11 @@ export default function Profile() {
         <title>Profile - PhyCode</title>
       </Head>
       <Navbar />
-      <main className="mx-auto max-w-[1280px] px-5 pb-16 sm:px-8 lg:px-12">
-        <VerifyEmailNotice />
-        <header className="flex flex-wrap items-center gap-x-9 gap-y-6 py-14">
+      <main className="px-5 pb-16 sm:px-10 xl:grid xl:grid-cols-2 xl:gap-x-16 xl:px-14">
+        <div className="xl:col-span-2">
+          <VerifyEmailNotice />
+        </div>
+        <header className="flex flex-wrap items-center gap-x-9 gap-y-6 py-14 xl:col-span-2">
           <Avatar name={current || user.email || ""} className="h-24 w-24 text-4xl" />
           <div className="min-w-[min(100%,16rem)] flex-1 [container-type:inline-size]">
             <h1 className="text-5xl leading-none sm:text-7xl">{current ? <FittedName name={current} /> : "Your profile"}</h1>
