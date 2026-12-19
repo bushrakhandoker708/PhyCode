@@ -57,6 +57,8 @@ export function search(text: string, data: LearnData | null): Hit[] {
   };
   return [...FIXED, ...own]
     .map((hit) => ({ hit, score: points(hit) }))
+    // With equal words, a chapter explains more than a single equation.
+    .map(({ hit, score }) => ({ hit, score: score && score + (hit.kind === "Chapter" ? 2 : 0) }))
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 12)

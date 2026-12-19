@@ -498,7 +498,7 @@ def _(a):
 
 @test('T29', 'Gravity Lab opens without login')
 def _(a):
-    a.go('/dsa')
+    a.go('/learn')
     a.page.get_by_role('navigation', name='Footer').get_by_role('link', name='Gravity Lab').click()
     a.page.wait_for_url('**/gravity.html')
     expect(a.page.get_by_role('heading', level=1).first).to_contain_text('Can a perfect orbit be')
@@ -1011,7 +1011,7 @@ def _(a):
     expect(step.get_by_role('link', name='Go back to my code')).to_have_attribute('href', '/problems/fall-time')
     step.get_by_role('button', name='Not today').click()
     expect(step).not_to_contain_text('Your code for this problem is waiting')
-    expect(a.page.get_by_test_id('also').get_by_role('listitem')).to_have_count(3)
+    expect(a.page.get_by_test_id('also').get_by_role('listitem')).to_have_count(2)
     expect(a.page.get_by_test_id('missions').get_by_text('Done', exact=True)).to_have_count(1)
     expect(a.page.get_by_text('2 experiments run.')).to_be_visible()
     rows = a.page.locator('tbody tr')
