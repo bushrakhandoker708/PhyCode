@@ -1,22 +1,10 @@
 const fs = require("fs");
 const read = (name) => fs.readFileSync(__dirname + "/" + name, "utf8");
-const fonts = ["dm-sans", "fraunces", "italic"]
-  .map(
-    (file, i) =>
-      "@font-face{font-family:" +
-      (i ? "Fraunces" : "DM") +
-      ";font-style:" +
-      (i === 2 ? "italic" : "normal") +
-      ";font-weight:100 900;src:url(data:font/woff2;base64," +
-      fs
-        .readFileSync(__dirname + "/vendor/" + file + ".woff2")
-        .toString("base64") +
-      ') format("woff2")}',
-  )
-  .join("\n");
-const licenses = ["dm-sans", "fraunces"]
-  .map((f) => read("vendor/" + f + "-LICENSE"))
-  .join("\n");
+const fonts =
+  "@font-face{font-family:DM;font-weight:100 900;src:url(data:font/woff2;base64," +
+  fs.readFileSync(__dirname + "/vendor/dm-sans.woff2").toString("base64") +
+  ') format("woff2")}\n';
+const licenses = read("vendor/dm-sans-LICENSE");
 const worker = [
   read("vendor/skulpt.min.js"),
   "const forest=" + read("forest.json") + ";",

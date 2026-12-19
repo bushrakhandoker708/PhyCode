@@ -1,10 +1,16 @@
 :root {
-  --paper: #f7f4ee;
-  --ink: #231d31;
-  --muted: #635e6c;
-  --line: #ded9d3;
-  --flame: #c64221;
-  --violet: #5c439c;
+  /* The same colours as tailwind.config.js, so the lab and the site look like one product. */
+  --paper: #1a1a1e;
+  --surface: #26242d;
+  --elevated: #33313b;
+  --ink: #e8ecef;
+  --muted: #b4b8c2;
+  --line: #5a5866;
+  --amber: #fdc57b;
+  --amber-hover: #f4a261;
+  --accent: #5cc8cf;
+  --success: #5bdb92;
+  color-scheme: dark;
 }
 body {
   background: var(--paper);
@@ -24,6 +30,7 @@ header {
   gap: 20px;
 }
 header strong {
+  color: var(--amber);
   display: flex;
   align-items: center;
   gap: 9px;
@@ -49,21 +56,21 @@ header strong {
 button,
 select,
 #blind select {
-  background: white;
+  background: var(--elevated);
   color: var(--ink);
   border: 1px solid var(--line);
   font:
     600 14px DM,
     sans-serif;
-  border-radius: 10px;
+  border-radius: 8px;
   transition:
     background 0.16s,
     color 0.16s;
 }
 button:hover,
 select:hover {
-  background: #f2edf9;
-  border-color: #a293c7;
+  background: var(--elevated);
+  border-color: var(--accent);
 }
 button:disabled {
   opacity: 0.65;
@@ -72,49 +79,49 @@ button:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 input:focus-visible {
-  outline: 3px solid #dd8141;
+  outline: 3px solid var(--amber);
   outline-offset: 2px;
 }
 #missions button,
 #tabs button,
 #reset {
-  color: #514c5a;
+  color: var(--muted);
   background: transparent;
   border: 0;
 }
 #missions button[aria-current="true"],
 #tabs button[aria-current="true"] {
-  background: #29213e;
-  color: white;
+  background: var(--amber);
+  color: var(--paper);
   border-radius: 30px;
 }
-#missions button:hover,
+#missions button:not([aria-current="true"]):hover,
 #reset:hover {
-  background: #eae3dc;
-  color: #362749;
+  background: var(--elevated);
+  color: var(--ink);
 }
 #missions button.done:before {
-  color: #3caa84;
+  color: var(--success);
 }
 #reset {
-  border: 1px solid #d6cfcb;
+  border: 1px solid var(--line);
   border-radius: 24px;
 }
 #progress {
-  color: #60596a;
+  color: var(--muted);
   font: 600 13px DM;
 }
 h1,
 #lab h1 {
   font:
-    510 clamp(36px, 4.15vw, 62px) / 1.08 Fraunces,
-    serif;
-  letter-spacing: -0.052em;
+    700 clamp(36px, 4.15vw, 62px) / 1.08 DM,
+    sans-serif;
+  letter-spacing: -0.03em;
   margin: 32px 0 10px;
 }
 h1 em {
-  font-style: italic;
-  color: var(--flame);
+  font-style: normal;
+  color: var(--amber);
 }
 p,
 details,
@@ -135,11 +142,11 @@ article {
   margin-top: 23px;
 }
 section {
-  background: #fffefa;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 22px;
+  border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 5px 17px #40344606;
+  box-shadow: 0 5px 17px #00000040;
 }
 label,
 small,
@@ -147,13 +154,13 @@ output,
 code,
 #audit,
 #sampleInfo {
-  color: #554765;
+  color: var(--muted);
 }
 small,
 #editor label[for="code"] {
   font: 800 12px DM;
   letter-spacing: 1.6px;
-  color: var(--flame);
+  color: var(--amber);
 }
 h2 {
   font: 700 23px/1.15 DM;
@@ -162,17 +169,17 @@ h2 {
 }
 em,
 b {
-  color: var(--violet);
+  color: var(--accent);
 }
 i {
-  color: var(--flame);
+  color: var(--amber);
 }
 hr {
-  border-color: #e5dfda;
+  border-color: var(--line);
   margin: 16px 0;
 }
 summary {
-  color: var(--violet);
+  color: var(--accent);
   font-weight: 650;
 }
 #editor {
@@ -190,16 +197,16 @@ summary {
 #choices button {
   padding: 9px 0;
   font-size: 15px;
-  background: #f8f6f1;
+  background: var(--elevated);
 }
 #choices button[aria-pressed="true"] {
-  background: #ece3ff;
-  color: #503194;
-  border: 1px solid #8066b9;
+  background: #1f3b40;
+  color: var(--accent);
+  border: 1px solid var(--accent);
   opacity: 1;
 }
 #starter {
-  color: var(--violet);
+  color: var(--accent);
   border: 0;
   background: none;
   padding: 0;
@@ -209,17 +216,17 @@ summary {
   content: "↺  ";
 }
 #examples {
-  background: #f6f3ee;
+  background: var(--elevated);
   padding: 8px 10px;
-  color: #423b4a;
+  color: var(--ink);
 }
 #code {
   font:
     15px/1.65 Consolas,
     monospace;
-  background: #f2eefb;
-  color: #40287a;
-  border: 1px solid #e2d9f5;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
   padding: 12px 16px;
   height: 103px;
   margin: 0 0 8px;
@@ -230,13 +237,13 @@ label[for="radius"],
 }
 #rv {
   font-variant-numeric: tabular-nums;
-  color: var(--violet);
+  color: var(--accent);
 }
 input[type="range"] {
   margin: 10px 0 5px;
   height: 6px;
   border-radius: 5px;
-  accent-color: var(--violet);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 .go,
@@ -245,8 +252,8 @@ input[type="range"] {
 #sample,
 #continue,
 #launchPick {
-  background: var(--flame);
-  color: white;
+  background: var(--amber);
+  color: var(--paper);
   font-weight: 700;
   border: none;
   padding: 12px 18px;
@@ -257,19 +264,19 @@ input[type="range"] {
 #sample:hover,
 #continue:hover,
 #launchPick:hover {
-  background: #a73418;
+  background: var(--amber-hover);
 }
 .go:disabled {
-  background: #e9e5e0;
-  color: #77717b;
+  background: var(--elevated);
+  color: var(--muted);
   opacity: 1;
 }
 #run {
   font-size: 16px;
 }
 #run:disabled {
-  color: #91381e;
-  background: #ffdfcf;
+  color: var(--muted);
+  background: var(--elevated);
 }
 #message {
   font: 500 13px DM;
@@ -279,11 +286,11 @@ input[type="range"] {
 }
 #plot {
   grid-area: 1/1;
-  background: #19152f;
-  color: #f8f6ff;
+  background: var(--surface);
+  color: var(--ink);
   overflow: hidden;
   padding: 0 22px 15px;
-  border: none;
+  border: 1px solid var(--line);
   box-shadow: 0 8px 24px #27194317;
 }
 .stage {
@@ -323,35 +330,35 @@ input[type="range"] {
 }
 #plot output,
 #plot p {
-  color: #d1c9e6;
+  color: var(--muted);
 }
 #plot b {
-  color: #71e7ed;
+  color: var(--accent);
 }
 #plot i {
-  color: #ffd18a;
+  color: var(--amber);
 }
 #plot b,
 #plot i {
   font: 600 13px DM;
 }
 #plot input {
-  accent-color: #e0c2f8;
+  accent-color: var(--accent);
   margin: 16px 0;
 }
 #plot button,
 #plot select {
-  color: #fbf7ff;
-  border-color: #544967;
-  background: #302942;
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--elevated);
   font-size: 13px;
 }
 #plot button:hover,
 #plot select:hover {
-  background: #483965;
+  background: #45424f;
 }
 #plot hr {
-  border-color: #423951;
+  border-color: var(--line);
   margin: 12px 0;
 }
 #plot #metrics {
@@ -369,28 +376,28 @@ input[type="range"] {
   min-width: 0;
 }
 #coach > div + div {
-  border-left: 1px solid #ddd6e9;
+  border-left: 1px solid var(--line);
   padding-left: 26px;
 }
 #coach > div + div small {
-  color: var(--violet);
+  color: var(--accent);
 }
 #hint {
-  border-color: #9279be;
+  border-color: var(--accent);
 }
 #chat p,
 #goal {
-  background: #f1edf9;
-  color: #43375e;
+  background: var(--elevated);
+  color: var(--ink);
 }
 #goal {
-  border-color: #8067b4;
+  border-color: var(--accent);
 }
 #ask input,
 #trial {
-  background: white;
+  background: var(--paper);
   color: var(--ink);
-  border: 1px solid #d5cfe0;
+  border: 1px solid var(--line);
 }
 #lens {
   padding: 22px;
@@ -398,10 +405,10 @@ input[type="range"] {
 #map,
 #escapeChart {
   border-radius: 14px;
-  background: #19152f;
+  background: var(--paper);
 }
 #data thead {
-  background: #eee9f3;
+  background: var(--elevated);
 }
 #data td {
   border-bottom: 1px solid var(--line);
@@ -419,8 +426,8 @@ input[type="range"] {
   margin-top: 14px;
 }
 #escape code {
-  background: #ece7f9;
-  color: #443564;
+  background: var(--paper);
+  color: var(--ink);
   padding: 6px;
   display: inline-block;
 }
@@ -590,7 +597,7 @@ input[type="range"] {
   #editor .launch {
     position: sticky;
     bottom: 0;
-    background: #fffefa;
+    background: var(--surface);
     padding-bottom: 6px;
   }
   #lab #run {
@@ -612,7 +619,7 @@ input[type="range"] {
   padding: 14px 18px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: #fffefa;
+  background: var(--surface);
 }
 #data summary {
   padding-bottom: 6px;
@@ -620,7 +627,7 @@ input[type="range"] {
 #editor .stage {
   margin: -17px -17px 17px;
   overflow: hidden;
-  border-radius: 19px 19px 0 0;
+  border-radius: 15px 15px 0 0;
 }
 #editor .stage #space {
   height: 187px;
@@ -641,7 +648,7 @@ input[type="range"] {
   margin: 13px 0 0;
 }
 #goal {
-  color: #453e59;
+  color: var(--ink);
 }
 @media (min-width: 1021px) {
   #editor {
@@ -691,7 +698,7 @@ input[type="range"] {
   background: transparent;
   text-align: center;
   border: none;
-  color: #5b388e;
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
   width: 100%;
@@ -729,19 +736,19 @@ input[type="range"] {
   }
 }
 .coachActions {display:flex;flex-wrap:wrap;gap:8px}
-#challenge,#progressNote {background:#f5eff9;color:#412949;padding:12px 14px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+#challenge,#progressNote {background:var(--elevated);color:var(--ink);padding:12px 14px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
 #challenge button {margin:6px 5px 0 0}
 #chat p,#hint {overflow-wrap:anywhere;white-space:pre-wrap}
 #nativeOption {font-size:14px;line-height:1.5}
-#twins{order:0;width:100%;margin:9px 0;background:#ffda9d;color:#362039;border:0;font-weight:750}
-#twins:hover{background:#ffe7be}
-#duet{box-sizing:border-box;color:var(--ink);background:var(--paper);width:min(700px,96vw);padding:clamp(14px,3vw,26px);border:none;border-radius:22px;max-height:94dvh;overscroll-behavior:contain}
+#twins{order:0;width:100%;margin:9px 0;background:var(--amber);color:var(--paper);border:0;font-weight:750}
+#twins:hover{background:var(--amber-hover)}
+#duet{box-sizing:border-box;color:var(--ink);background:var(--paper);width:min(700px,96vw);padding:clamp(14px,3vw,26px);border:none;border-radius:16px;max-height:94dvh;overscroll-behavior:contain}
 #duet::backdrop{background:#180e29bb;backdrop-filter:blur(5px)}
-#duet h2{font:600 clamp(23px,4vw,34px) Fraunces;margin:5px 0 12px}
+#duet h2{font:700 clamp(23px,4vw,34px) DM;margin:5px 0 12px}
 #duetModes{display:flex;gap:6px;margin-bottom:12px}
 #duet button{padding:10px 13px}
-#duet button[aria-pressed=true]{background:#352649;color:white}
-#pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#554265;border-radius:15px;overflow:hidden;text-align:center}
+#duet button[aria-pressed=true]{background:var(--amber);color:var(--paper)}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:15px;overflow:hidden;text-align:center}
 #pair>div{background:radial-gradient(ellipse,#392551,#181325);padding:12px 0;min-width:0;color:#fff}
 #pair canvas{display:block;width:100%;max-height:31dvh;object-fit:contain}
 #pair output{font:600 clamp(12px,2vw,15px) DM;color:#adebe7}
@@ -750,7 +757,7 @@ input[type="range"] {
 #insight{margin:10px 0 4px;font-weight:600}
 #duetTime{width:100%}
 @media(max-width:680px){
- #editor .launch{position:sticky;bottom:0;z-index:3;box-shadow:0 -8px 9px #fffefaed;padding:6px 0}
+ #editor .launch{position:sticky;bottom:0;z-index:3;box-shadow:0 -8px 9px var(--surface);padding:6px 0}
  #editor .stage #space{height:130px}
  #lab h1{margin:12px 0 6px}
  #lab>p{margin-bottom:4px}
@@ -762,14 +769,14 @@ input[type="range"] {
  #duet button{font-size:13px;padding:10px}
 }
 #reasonOptions{display:flex;gap:8px;flex-wrap:wrap}
-#learning{color:#584779;font-size:14px}
+#learning{color:var(--muted);font-size:14px}
 #duetModes button{transition:none}
 #duetModes button:disabled{opacity:.65}
 #twins{order:-1}
-#plot #twins{background:#ffda9d;color:#362039;border:0}
-#plot #twins:hover{background:#ffe7be}
+#plot #twins{background:var(--amber);color:var(--paper);border:0}
+#plot #twins:hover{background:var(--amber-hover)}
 @media(max-width:680px){
- #editor .launch{box-shadow:0 -2px 3px #fffefa}
+ #editor .launch{box-shadow:0 -2px 3px var(--surface)}
  #editor #code{padding:10px 12px}
  #editor #examples{padding:7px 10px}
  #editor:focus-within #code:focus{scroll-margin-bottom:140px}
@@ -781,36 +788,36 @@ input[type="range"] {
 .intro{display:flex;justify-content:space-between;gap:18px;align-items:center;margin:24px 0 18px}
 #lab .intro h1{margin:0;font-size:clamp(34px,3.8vw,59px)}
 .intro p{margin:8px 0 0}
-#trail{display:flex;list-style:none;counter-reset:step;padding:0;gap:15px;color:#71697a;font:600 14px DM}
+#trail{display:flex;list-style:none;counter-reset:step;padding:0;gap:15px;color:var(--muted);font:600 14px DM}
 #trail li{display:flex;align-items:center;gap:6px;counter-increment:step}
-#trail li:before{content:counter(step);display:grid;place-items:center;border:1px solid #ccc3c0;border-radius:50%;width:26px;height:26px;font-size:13px}
-#trail [aria-current]{color:#a83215}
-#trail [aria-current]:before{background:#bc391b;color:white;border-color:transparent}
-#trail .complete:before{content:"✓";background:#d9ece5;color:#17624d;border-color:transparent}
+#trail li:before{content:counter(step);display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:26px;height:26px;font-size:13px}
+#trail [aria-current]{color:var(--amber)}
+#trail [aria-current]:before{background:var(--amber);color:var(--paper);border-color:transparent}
+#trail .complete:before{content:"✓";background:#1f3d30;color:var(--success);border-color:transparent}
 #plot{display:flex;flex-direction:column}
 #plot .stage{flex:1;min-height:300px;margin-bottom:0}
 #plot:not(.large):not(:fullscreen) #space{position:absolute;inset:0;width:100%;height:100%}
 #guideBox{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}
-#guideBox small{color:#ffcf90;letter-spacing:1.5px}
+#guideBox small{color:var(--amber);letter-spacing:1.5px}
 #guideBox small:before{content:none}
 #guideBox h2{margin:4px 0;font-size:clamp(19px,1.6vw,24px)}
 #guideBox p{font-size:14px;margin:0;max-width:46ch;overflow-wrap:anywhere}
 #nextButtons{display:grid;gap:5px;flex-shrink:0}
-#plot #primaryNext,#plot #twins{order:0;background:#ffda9d;color:#382039;border:0;margin:0;font:700 14px DM;padding:12px 16px}
-#plot #primaryNext:hover,#plot #twins:hover{background:#ffeac9}
-#plot #twins:has(+ #primaryNext:not([hidden])),#plot #tutorLink{background:#392f51;color:#f7f0ff;padding:9px 13px}
-#plot #tutorLink:hover{background:#524372}
-#playback{border-top:1px solid #443655;padding-top:12px}
+#plot #primaryNext,#plot #twins{order:0;background:var(--amber);color:var(--paper);border:0;margin:0;font:700 14px DM;padding:12px 16px}
+#plot #primaryNext:hover,#plot #twins:hover{background:var(--amber-hover)}
+#plot #twins:has(+ #primaryNext:not([hidden])),#plot #tutorLink{background:var(--elevated);color:var(--ink);padding:9px 13px}
+#plot #tutorLink:hover{background:#45424f}
+#playback{border-top:1px solid var(--line);padding-top:12px}
 #graphPanel{margin:12px 0 0}
-#graphPanel summary{color:#e2c9ff;font-size:14px}
+#graphPanel summary{color:var(--accent);font-size:14px}
 #traces{margin-top:10px}
 #coach.pending:not(.selected){display:none}
 #evidenceBox{overflow-wrap:anywhere}
 #difference{margin:5px 0 9px}
 .reading{display:grid;grid-template-columns:78px 1fr minmax(54px,auto);gap:10px;align-items:center;font:500 14px DM;margin:5px 0}
-.reading span{background:#ebe6df;height:9px;border-radius:5px}
-.reading i{display:block;border-radius:5px;height:100%;background:#7155ad}
-#actualBar{background:#da572e}
+.reading span{background:var(--elevated);height:9px;border-radius:5px}
+.reading i{display:block;border-radius:5px;height:100%;background:var(--accent)}
+#actualBar{background:var(--amber-hover)}
 .reading strong{text-align:right;font-variant-numeric:tabular-nums}
 #coach details,#editAgain{margin:12px 0}
 #editor:has(#summaryLink:not([hidden])) #code{max-height:124px}
