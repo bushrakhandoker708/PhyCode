@@ -1684,7 +1684,14 @@ def _(a):
     expect(last(a)).to_contain_text('1 / r * r')
     expect(last(a)).to_contain_text('আমার মনে আছে')
     tell(a, 'stop testing me')
-    tell(a, 'in english please')
+    tell(a, 'what is buoyancy at university level in english')
+    expect(last(a)).to_contain_text('True only if')
+    phi(a).get_by_text('Menu', exact=True).click()
+    expect(phi(a).get_by_label('Depth')).to_have_value('university')
+    phi(a).get_by_label('Depth').select_option('simple')
+    phi(a).get_by_text('Menu', exact=True).click()
+    tell(a, 'what is buoyancy')
+    expect(last(a)).not_to_contain_text('True only if')
 
 
 @test('T78', 'Drawings, calculations and tables in the talk, and every button stays with its own subject')

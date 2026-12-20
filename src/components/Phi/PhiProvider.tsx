@@ -8,13 +8,15 @@ import { dayOf } from "@/learn/schedule";
 import { dueCards, markHelped, openMistakes, useLearn } from "@/learn/store";
 import { actionById } from "@/phi/actions";
 import { notice, type Ask, type Context, type Own, type Reply } from "@/phi/brain";
-import { converse, NEW_TALK, type Talk } from "@/phi/talk";
+import { converse, NEW_TALK, type Depth, type Talk } from "@/phi/talk";
 import { t, type Lang, type T } from "@/phi/words";
 
 /** Holds what Phi sees and what was said. The panel and the small help buttons only draw this. */
 export interface Settings {
   /** "auto" answers in the language of the question. */
   language: Lang | "auto";
+  /** How deep the first answer goes. */
+  depth: Depth;
   size: "full" | "small" | "hidden";
   /** Phi may speak first, after a failed test. */
   speaksFirst: boolean;
@@ -23,7 +25,7 @@ export interface Settings {
   /** The AI model answers by itself when the lessons have nothing. Otherwise only after a press. */
   askAi: boolean;
 }
-const USUAL: Settings = { language: "auto", size: "full", speaksFirst: true, personal: true, askAi: false };
+const USUAL: Settings = { language: "auto", depth: "school", size: "full", speaksFirst: true, personal: true, askAi: false };
 
 export interface AiAnswer {
   text: string;
@@ -334,15 +336,14 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const { entries, state: before } = held.current.now;
       const text = words ?? ("text" in asked ? asked.text : "");
       const last = entries.filter((entry) => entry.from === "phi" && !entry.ai).pop();
-      const { reply, talk: after } = converse(asked, seenNow, ownNow, levelNow, before, last?.from === "phi" ? last.reply : null);
+      const { reply, talk: after } = converse(asked, seenNow, ownNow, levelNow, { ...before, depth: wish.depth }, last?.from === "phi" ? last.reply : null);
       const id = (serial.current += 2);
       write((old) => [...old, ...(text ? [{ id: id - 1, from: "student" as const, text: text.slice(0, 1000) }] : []), { id, from: "phi", reply }], after);
       open();
       // Somebody who writes Bengali, or asks for a language, gets it, whatever was chosen before.
-      if ((wish.language === "en" && after.tongue === "bn") || (wish.language === "bn" && after.asked === "en")) {
-        change({ language: "auto" });
-        write((old) => old, after);
-      }
+      const follows = (wish.language === "en" && after.tongue === "bn") || (wish.language === "bn" && after.asked === "en");
+      if (follows || after.depth !== wish.depth) change({ depth: after.depth, ...(follows ? { language: "auto" as const } : {}) });
+      if (follows) write((old) => old, after);
       if (reply.helps) markHelped(reply.helps);
       if (reply.level && seenNow.code?.mistake && reply.level > levelNow && reply.topic === "code") updateMistake(seenNow.code.mistake, { help: reply.level });
       if (reply.taught && ownNow) teach({ ...reply.taught, day: dayOf(new Date()) });
@@ -428,7 +429,7 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const response = await fetch("/api/phi", {
           method: "POST",
           headers: { "Content-Type": "application/json", ...(await signedIn()) },
-          body: JSON.stringify({ id, text: question.text, topic: local.reply.topic, language, equation: c.equation, concept: c.concept, claim: c.claim?.id, code: c.code?.text.slice(0, 2000), selection: c.selection, exam: Boolean(c.question?.exam && !c.question.answered) }),
+          body: JSON.stringify({ id, text: question.text, topic: local.reply.topic, language, depth: wish.depth, equation: c.equation, concept: c.concept, claim: c.claim?.id, code: c.code?.text.slice(0, 2000), selection: c.selection, exam: Boolean(c.question?.exam && !c.question.answered) }),
           signal: control.signal,
         });
         const body = await response.json();

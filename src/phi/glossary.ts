@@ -122,7 +122,7 @@ export const termById = (id: string) => TERMS.find((item) => item.id === id);
 
 // ---------- Spelling ----------
 const SUBJECTS =
-  "gravity gravitation gravitational orbit orbits satellite satellites planet planets velocity acceleration accelerate momentum collision kinetic energy density pressure buoyancy buoyant float floating sinking archimedes newton force vector vectors direction projectile trajectory parabola sine cosine radians degrees evidence hypothesis counterexample precedence brackets function functions equation equations formula physics python distance particle particles matter orbital third second photon escape numerical integration derivative recursion algorithm simulation weight friction temperature";
+  "trigonometry gravity gravitation gravitational orbit orbits satellite satellites planet planets velocity acceleration accelerate momentum collision kinetic energy density pressure buoyancy buoyant float floating sinking archimedes newton force vector vectors direction projectile trajectory parabola sine cosine radians degrees evidence hypothesis counterexample precedence brackets function functions equation equations formula physics python distance particle particles matter orbital third second photon escape numerical integration derivative recursion algorithm simulation weight friction temperature";
 const COMMANDS = "explain simple simply simpler understand difference between compare review mistake mistakes flashcard practice question quiz lesson trace debug wrong";
 export const KNOWN = new Set([...SUBJECTS.split(" "), ...COMMANDS.split(" "), ...TERMS.flatMap(({ names }) => names.flatMap((name) => name.split(/[^a-z]+/)))].filter((word) => word.length > 4));
 /** Correct words that look like a misspelt one. */

@@ -54,6 +54,9 @@ Get started in minutes!
 
 `firestore.rules` holds the database rules. They were published by hand on 19 December 2026. Nothing deploys them automatically.
 
+### Phi, the helper
+Phi works without any AI model: written explanations, a search over this project's own texts, and calculators. How it works, how to connect an AI model (Anthropic, OpenAI, Gemini, or free with Ollama), and its limits: [docs/PHI.md](docs/PHI.md).
+
 ## 🚀 Usage
 
 1. **Gravity Lab**: open `/gravity.html`. No sign-in needed.

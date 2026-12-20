@@ -17,7 +17,7 @@ export interface Passage {
   words: string;
 }
 
-const STOP = new Set("a an the is are was be been am do does did doing done i me my you your it its this that these those of to in on at for from with and or but if then so as by how what why when where which who whom can could would should will shall may might about into than there here just really also very much many some any get gets got have has had please tell explain mean means way let us we he she they them his her their not no yes one more".split(" "));
+const STOP = new Set("difference between a an the is are was be been am do does did doing done i me my you your it its this that these those of to in on at for from with and or but if then so as by how what why when where which who whom can could would should will shall may might about into than there here just really also very much many some any get gets got have has had please tell explain mean means way let us we he she they them his her their not no yes one more".split(" "));
 const BN_STOP = new Set("কি কী কেন কীভাবে কিভাবে কোন কোথায় এর এই ওই সেই যে যা তা আর ও এবং বা না হয় হবে হলে করে করো কর বলো বোঝাও দাও আমি আমার আমাকে তুমি তোমার একটা একটি মানে জন্য থেকে সঙ্গে সাথে কত আছে".split(" "));
 const SAME: Record<string, string> = { boat: "ship", astronaut: "astronaut", lorry: "truck", sea: "water", ocean: "water", pool: "water", stone: "rock", rock: "rock", heavier: "heavy", lighter: "light", quicker: "fast", faster: "fast", speed: "speed", fell: "fall", fallen: "fall", thrown: "throw", threw: "throw", broke: "broken", bent: "bend", bend: "bend", planet: "planet", satellite: "satellite", deeper: "deep", depth: "deep", weigh: "weight", colour: "color", coloured: "color", iron: "steel", earth: "earth", none: "none", goes: "go", going: "go", kg: "kg" };
 
@@ -27,7 +27,7 @@ const stem = (word: string) => {
 };
 const stemBn = (word: string) => (word.length > 3 ? word.replace(/(গুলোর|গুলো|টার|টা|ের|েই|তে|কে|য়ে|ে|র)$/, "") : word);
 export const tokens = (text: string) => [
-  ...(text.toLowerCase().match(/[a-z0-9]+(?:\.\d+)?|\^|\/\/|%/g) ?? []).filter((word) => !STOP.has(word)).map(stem),
+  ...(text.toLowerCase().replace(/(^|\s)\/\/(?=\s|$)/g, " integer division ").replace(/(^|\s)\/(?=\s|$)/g, " slash ").match(/[a-z0-9]+(?:\.\d+)?|\^|\/\/|%/g) ?? []).filter((word) => !STOP.has(word)).map(stem),
   ...(text.match(/[\u0980-\u09FF]+/g) ?? []).filter((word) => !BN_STOP.has(word)).map(stemBn),
 ];
 

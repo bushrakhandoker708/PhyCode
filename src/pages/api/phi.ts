@@ -47,7 +47,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const question: Question = {
     text, topic: subjectBy(word(body.topic, 60))?.key, language: body.language === "bn" || body.language === "both" ? body.language : "en",
-    equation: name(body.equation), concept: name(body.concept), claim: name(body.claim), code: word(body.code, 2000), selection: word(body.selection, 300),
+    depth: name(body.depth), equation: name(body.equation), concept: name(body.concept), claim: name(body.claim), code: word(body.code, 2000), selection: word(body.selection, 300),
   };
   if (tooLong(question)) return res.status(413).json({ error: "This question with its code is too long for the AI model. Send less code." });
   answered.forEach((entry, old) => now - entry.at > KEEP && answered.delete(old));

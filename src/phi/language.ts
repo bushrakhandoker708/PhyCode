@@ -52,7 +52,7 @@ const CHAT: Record<string, string> = { wat: "what", wht: "what", wut: "what", wh
 
 /** How a word sounds, roughly: “foton” and “photon” are the same. */
 const sound = (word: string) =>
-  word.replace(/ph/g, "f").replace(/que?$/, "k").replace(/ck|[cq]/g, "k").replace(/z/g, "s").replace(/^kn/, "n").replace(/(.)\1+/g, "$1").replace(/(?!^)[aeiouy]/g, "");
+  word.replace(/ph/g, "f").replace(/(sh[uoe]n|[st]ion)$/, "shn").replace(/que?$/, "k").replace(/c(?=[eiy])/g, "s").replace(/ck|[cq]/g, "k").replace(/z/g, "s").replace(/^kn/, "n").replace(/(.)\1+/g, "$1").replace(/(?!^)[aeiouy]/g, "");
 let sounds: Map<string, Set<string>> | null = null;
 const alike = (word: string) => {
   if (!sounds) {

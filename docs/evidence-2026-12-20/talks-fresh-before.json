@@ -1,0 +1,808 @@
+{
+ "totals": {
+  "split": "fresh",
+  "old": true,
+  "conversations": 40,
+  "right": 13,
+  "abstained": 14,
+  "wrong": 13,
+  "turns": 54,
+  "turnsRight": 19,
+  "averageMs": 0.57,
+  "p95Ms": 1.34
+ },
+ "groups": {
+  "spelling": {
+   "right": 2,
+   "abstained": 1,
+   "wrong": 0,
+   "turns": 3,
+   "turnsRight": 2
+  },
+  "definition": {
+   "right": 1,
+   "abstained": 0,
+   "wrong": 2,
+   "turns": 3,
+   "turnsRight": 1
+  },
+  "why": {
+   "right": 0,
+   "abstained": 3,
+   "wrong": 0,
+   "turns": 3,
+   "turnsRight": 0
+  },
+  "switch": {
+   "right": 1,
+   "abstained": 0,
+   "wrong": 2,
+   "turns": 9,
+   "turnsRight": 4
+  },
+  "follow": {
+   "right": 1,
+   "abstained": 2,
+   "wrong": 0,
+   "turns": 8,
+   "turnsRight": 4
+  },
+  "calculate": {
+   "right": 0,
+   "abstained": 2,
+   "wrong": 4,
+   "turns": 6,
+   "turnsRight": 0
+  },
+  "code": {
+   "right": 1,
+   "abstained": 1,
+   "wrong": 0,
+   "turns": 2,
+   "turnsRight": 1
+  },
+  "claim": {
+   "right": 1,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 1,
+   "turnsRight": 1
+  },
+  "way": {
+   "right": 1,
+   "abstained": 2,
+   "wrong": 0,
+   "turns": 3,
+   "turnsRight": 1
+  },
+  "romanised": {
+   "right": 0,
+   "abstained": 2,
+   "wrong": 0,
+   "turns": 2,
+   "turnsRight": 0
+  },
+  "bengali": {
+   "right": 0,
+   "abstained": 1,
+   "wrong": 1,
+   "turns": 2,
+   "turnsRight": 0
+  },
+  "mixed": {
+   "right": 0,
+   "abstained": 0,
+   "wrong": 1,
+   "turns": 3,
+   "turnsRight": 0
+  },
+  "unsupported": {
+   "right": 4,
+   "abstained": 0,
+   "wrong": 1,
+   "turns": 5,
+   "turnsRight": 4
+  },
+  "ambiguous": {
+   "right": 1,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 1,
+   "turnsRight": 1
+  },
+  "teach": {
+   "right": 0,
+   "abstained": 0,
+   "wrong": 2,
+   "turns": 3,
+   "turnsRight": 0
+  }
+ },
+ "rows": [
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "wat is reletivity",
+     "faults": [],
+     "intent": "term",
+     "say": "I read that as “wat is relativity”. Einstein's special relativity says that light in empty space has the same speed for everybody. So moving clocks run slow, an"
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "explan frikshun",
+     "faults": [
+      "topic none, wanted friction"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "wavelenght of light",
+     "faults": [],
+     "intent": "term",
+     "say": "I read that as “wavelength of light”. Wavelength is the distance from one crest of a wave to the next. This is a short entry from my word list. PhyCode has no e"
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "what's a vector",
+     "faults": [
+      "topic none, wanted vectors"
+     ],
+     "intent": "concept",
+     "say": "“Walk 5 steps” is not enough to find the treasure. “5 steps north” is. A vector is a size with a direction."
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "tell me about neutrinos",
+     "faults": [],
+     "intent": "term",
+     "say": "A neutrino is a very light particle without charge. Huge numbers from the Sun pass through you every second, and almost none of them touch anything. This is a s"
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "hello, what is pressure",
+     "faults": [
+      "topic none, wanted pressure"
+     ],
+     "intent": "greet",
+     "say": "I am Phi. I can look at your code, explain an equation, find a page, or let you teach me something."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "why does a helium balloon go up",
+     "faults": [
+      "topic none, wanted buoyancy,density"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "why do I feel lighter in a pool",
+     "faults": [
+      "topic none, wanted buoyancy"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "why do my ears hurt when I dive deep",
+     "faults": [
+      "topic none, wanted pressure"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "switch",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "let me teach you about energy",
+     "faults": [
+      "doing null, wanted teach"
+     ],
+     "intent": "lessons",
+     "say": "I have some wrong ideas, on purpose. Choose one and teach me. I will say what is clear and what is missing."
+    },
+    {
+     "says": "actually what is a photon",
+     "faults": [
+      "paused 0, wanted true"
+     ],
+     "intent": "term",
+     "say": "A photon is the smallest packet of light. It has no mass when at rest, and it always travels at the speed of light in empty space. This is a short entry from my"
+    },
+    {
+     "says": "go back to the lesson",
+     "faults": [
+      "topic none, wanted energy",
+      "doing null, wanted teach"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "switch",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "test me on momentum",
+     "faults": [],
+     "intent": "test",
+     "say": "Try this without help. The reason comes afterwards."
+    },
+    {
+     "says": "hold on, what is a vector",
+     "faults": [
+      "topic none, wanted vectors"
+     ],
+     "intent": "concept",
+     "say": "“Walk 5 steps” is not enough to find the treasure. “5 steps north” is. A vector is a size with a direction."
+    },
+    {
+     "says": "simpler please",
+     "faults": [
+      "topic none, wanted vectors"
+     ],
+     "intent": "unknown",
+     "say": "Explain what? Mark a sentence on the page, or name a subject such as gravity, density or kinetic energy."
+    }
+   ]
+  },
+  {
+   "group": "switch",
+   "where": "code",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is wrong with my code",
+     "faults": [],
+     "intent": "why",
+     "say": "Python reads your line as (1 / r) * r At r = 4 your code gives 1. The equation gives 0.0625. When r doubles, the right result falls to a quarter. Which part of "
+    },
+    {
+     "says": "what is a neutron",
+     "faults": [],
+     "intent": "term",
+     "say": "A neutron is a particle in the nucleus of an atom. It has no charge and is slightly heavier than a proton. This is a short entry from my word list. PhyCode has "
+    },
+    {
+     "says": "back to my code",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "follow",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "what is entropy",
+     "faults": [],
+     "intent": "term",
+     "say": "Entropy measures in how many ways the small parts can be arranged while the whole looks the same. In a closed system it does not go down. That is why milk mixes"
+    },
+    {
+     "says": "I still don't get it",
+     "faults": [
+      "topic none, wanted entropy"
+     ],
+     "intent": "unknown",
+     "say": "Explain what? Mark a sentence on the page, or name a subject such as gravity, density or kinetic energy."
+    },
+    {
+     "says": "put it in my notes",
+     "faults": [
+      "topic none, wanted entropy"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "follow",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is voltage",
+     "faults": [],
+     "intent": "term",
+     "say": "Voltage is the energy that each unit of charge gets between two points. 1 volt is 1 joule for each coulomb. This is a short entry from my word list. PhyCode has"
+    },
+    {
+     "says": "how is it different from current",
+     "faults": [],
+     "intent": "term",
+     "say": "An electric current is charge that flows, for example electrons in a wire. It is measured in amperes. Voltage drives it and resistance limits it: current = volt"
+    }
+   ]
+  },
+  {
+   "group": "follow",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "explain friction",
+     "faults": [],
+     "intent": "term",
+     "say": "Friction is the force between two touching surfaces that works against sliding. It turns energy of motion into heat. Without it you could not walk. This is a sh"
+    },
+    {
+     "says": "say that again but easier",
+     "faults": [
+      "topic none, wanted friction"
+     ],
+     "intent": "unknown",
+     "say": "Explain what? Mark a sentence on the page, or name a subject such as gravity, density or kinetic energy."
+    },
+    {
+     "says": "now with numbers",
+     "faults": [
+      "topic none, wanted friction"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "what force accelerates 1200 kg at 2.5 m/s²",
+     "faults": [
+      "does not say /3,?000/",
+      "no drawing, table or numbers"
+     ],
+     "intent": "concept",
+     "say": "Acceleration is how much the velocity changes each second. At 2 m/s², you gain 2 m/s with every second that passes."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "momentum of 70 kg at 5 m/s",
+     "faults": [
+      "does not say /350/",
+      "no drawing, table or numbers"
+     ],
+     "intent": "concept",
+     "say": "Momentum says how hard something is to stop: mass times velocity. A slow truck and a fast ball can be equally hard to stop."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "a car accelerates at 3 m/s^2 for 6 s, how fast is it",
+     "faults": [
+      "does not say /\\b18\\b/",
+      "no drawing, table or numbers"
+     ],
+     "intent": "concept",
+     "say": "Acceleration is how much the velocity changes each second. At 2 m/s², you gain 2 m/s with every second that passes."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "pressure at 20 m depth",
+     "faults": [
+      "does not say /196/",
+      "no drawing, table or numbers"
+     ],
+     "intent": "concept",
+     "say": "The water above you has weight, and you carry it. Twice as deep means twice as much water above you. The width of the pool does not matter."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "what is 2**10 - 24",
+     "faults": [
+      "does not say /1,?000/"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "how much do I weigh on the moon with 60 kg",
+     "faults": [
+      "does not say /97|98/",
+      "no drawing, table or numbers"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "code",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "what does % do in python",
+     "faults": [
+      "topic none, wanted expressions",
+      "does not say /left over/i"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "code",
+   "where": "code",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "why is my answer always the same",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "claim",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "my friend says a heavy stone falls faster",
+     "faults": [],
+     "intent": "claim",
+     "say": "I have an experiment for exactly this claim. I do not give you my verdict. You test it and decide."
+    }
+   ]
+  },
+  {
+   "group": "way",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "I am new here, where do I begin",
+     "faults": [
+      "ways , wanted /learn"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "way",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "where are my flashcards",
+     "faults": [],
+     "intent": "find",
+     "say": "I found this. Press it and I take you there."
+    }
+   ]
+  },
+  {
+   "group": "way",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "clear your memory",
+     "faults": [
+      "ways , wanted /phi"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "romanised",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "photon ki jinish",
+     "faults": [
+      "language undefined, wanted bn"
+     ],
+     "intent": "term",
+     "say": "A photon is the smallest packet of light. It has no mass when at rest, and it always travels at the speed of light in empty space. This is a short entry from my"
+    }
+   ]
+  },
+  {
+   "group": "romanised",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "pani te lohar jahaj keno dube na",
+     "faults": [
+      "topic none, wanted buoyancy",
+      "language undefined, wanted bn"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "bengali",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "চাপ কী?",
+     "faults": [
+      "language undefined, wanted bn"
+     ],
+     "intent": "concept",
+     "say": "The water above you has weight, and you carry it. Twice as deep means twice as much water above you. The width of the pool does not matter."
+    }
+   ]
+  },
+  {
+   "group": "bengali",
+   "where": "",
+   "outcome": "abstained",
+   "record": [
+    {
+     "says": "ঘর্ষণ কীভাবে কাজ করে?",
+     "faults": [
+      "language undefined, wanted bn"
+     ],
+     "intent": "term",
+     "say": "Friction is the force between two touching surfaces that works against sliding. It turns energy of motion into heat. Without it you could not walk. This is a sh"
+    }
+   ]
+  },
+  {
+   "group": "mixed",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "what is density",
+     "faults": [
+      "language undefined, wanted en"
+     ],
+     "intent": "concept",
+     "say": "Density says how tightly stuff is packed. Cut a block of wood in two: each half has half the mass and half the volume, so the density stays the same."
+    },
+    {
+     "says": "banglay bolo",
+     "faults": [
+      "topic none, wanted density",
+      "language undefined, wanted bn"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    },
+    {
+     "says": "in english again",
+     "faults": [
+      "topic none, wanted density",
+      "language undefined, wanted en"
+     ],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "who won the world cup",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "how do vaccines work",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "derive the schrodinger equation",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "write my essay about gravity waves and love",
+     "faults": [
+      "answers as concept, wanted an honest no"
+     ],
+     "intent": "concept",
+     "say": "Think of spray paint. Twice as far from the wall, the same paint covers four times the area, so each spot gets a quarter. Gravity thins out in the same way."
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what temperature does lead melt at",
+     "faults": [],
+     "intent": "term",
+     "say": "Temperature tells how strongly the small particles of a thing move about on average. Heat flows by itself from the hotter thing to the colder one. This is a sho"
+    }
+   ]
+  },
+  {
+   "group": "ambiguous",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "it does not make sense",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these."
+    }
+   ]
+  },
+  {
+   "group": "teach",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "can I teach you about pressure",
+     "faults": [
+      "topic none, wanted pressure",
+      "doing null, wanted teach"
+     ],
+     "intent": "lessons",
+     "say": "I have some wrong ideas, on purpose. Choose one and teach me. I will say what is clear and what is missing."
+    },
+    {
+     "says": "what is a quark",
+     "faults": [
+      "paused 0, wanted true"
+     ],
+     "intent": "term",
+     "say": "Quarks are the particles inside protons and neutrons. A proton holds two up quarks and one down quark. A quark has never been seen alone. This is a short entry "
+    }
+   ]
+  },
+  {
+   "group": "teach",
+   "where": "",
+   "outcome": "wrong",
+   "record": [
+    {
+     "says": "let me explain why ships float",
+     "faults": [
+      "topic none, wanted buoyancy"
+     ],
+     "intent": "teach",
+     "say": "Heavy things sink and light things float. That is why a stone sinks and a leaf does not. Explain it to me in words, with an equation or in Python. English, বাংল"
+    }
+   ]
+  }
+ ]
+}

@@ -35,6 +35,9 @@ const PhiAvatar: React.FC<{ mood?: Mood; className?: string }> = ({ mood = "idle
       <ellipse cx="32" cy="32" rx="28" ry="20.5" transform="rotate(-32 32 32)" pathLength={100} />
       <circle cx="55.7" cy="17.2" r="3" />
     </g>
+    {/* Seen only while Phi explains (a note in the margin) or investigates (a measuring scale). */}
+    <path className="phi-note" d="M40 45h13M40 49h9M36 37l4 8" pathLength={100} />
+    <path className="phi-scale" d="M12 50h40M12 50v-5M20 50v-3M28 50v-5M36 50v-3M44 50v-5M52 50v-3" pathLength={100} />
   </svg>
 );
 

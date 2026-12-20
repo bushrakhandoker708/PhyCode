@@ -31,6 +31,7 @@ const CLAIM_WORDS: [string, RegExp][] = [
   ["heavy-falls", /\bheav(y|ier)\b.{0,50}\b(fall|land|drop)\w*|ভারী.{0,20}পড়ে/],
   ["double-speed", /\b(doubl|twice)\w*.{0,40}\b(speed|fast)\b.{0,60}\b(energy|four|4)\b/],
   ["satellite-mass", /\bsatellites?\b.{0,80}\b(heav\w*|mass|same speed)/],
+  ["satellite-mass", /\b(heav\w*|mass)\b.{0,40}\bsatellites?\b/],
   ["inverse-square", /\b(gravity|pull)\b.{0,60}\b1 ?\/ ?r\b(?! ?(\^|\*|²))/],
 ];
 export const claimIn = (text: string) => CLAIM_WORDS.find(([, words]) => words.test(text))?.[0];

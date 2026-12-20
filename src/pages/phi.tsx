@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import LearnFrame, { PANEL, TEXT_LINK } from "@/components/Learn/LearnFrame";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
-import { LANGUAGES } from "@/components/Phi/PhiPanel";
+import { LANGUAGES, DEPTHS } from "@/components/Phi/PhiPanel";
 import { usePhiState, type Settings } from "@/components/Phi/PhiProvider";
 import { conceptById } from "@/learn/concepts";
 import { useLearn } from "@/learn/store";
@@ -98,6 +98,15 @@ export default function PhiPage() {
                 </label>
               ))}
               <p className="text-sm text-muted">The বাংলা text was not checked by a teacher yet. Equations, code and units stay the same. Some lesson text exists only in English.</p>
+            </fieldset>
+            <fieldset className="mt-5">
+              <legend className="font-semibold">How deep Phi answers</legend>
+              {DEPTHS.map(({ id, name, about }) => (
+                <label key={id} className={ROW}>
+                  <input type="radio" name="depth" className={BOX} checked={settings.depth === id} onChange={() => change({ depth: id })} />
+                  <span>{name} <span className="block text-sm text-muted">{about}</span></span>
+                </label>
+              ))}
             </fieldset>
             <fieldset className="mt-5">
               <legend className="font-semibold">Where Phi is</legend>

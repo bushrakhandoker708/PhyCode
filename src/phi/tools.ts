@@ -52,14 +52,14 @@ const UNITS: [RegExp, Kind, number][] = [
   [/^(kg\/m(³|\^3|\*\*3|3))/i, "density", 1], [/^(m³|m\^3|m\*\*3|cubic met(re|er)s?)/i, "volume", 1], [/^(litres?|liters?|l)\b/i, "volume", 0.001],
   [/^(kg|kilograms?|কেজি)(?![\w])/i, "mass", 1], [/^(g|grams?)\b/i, "mass", 0.001], [/^(tonnes?|tons?)\b/i, "mass", 1000],
   [/^(km|kilomet(re|er)s?|কিমি)(?![\w/])/i, "length", 1000], [/^(cm)\b/i, "length", 0.01], [/^(m|met(re|er)s?|মিটার)(?![\w/²³^])/i, "length", 1],
-  [/^(°|degrees?|deg|ডিগ্রি)/i, "angle", 1], [/^(s|sec|seconds?|সেকেন্ড)(?![\w])/i, "time", 1], [/^(min|minutes?)\b/i, "time", 60], [/^(n|newtons?|নিউটন)(?![\w])/i, "force", 1], [/^(planet )?(radii|radius)\b/i, "radii", 1],
+  [/^(°|degrees?|deg|ডিগ্রি)/i, "angle", 1], [/^(s|sec|seconds?|সেকেন্ড)(?![\w])/i, "time", 1], [/^(min|minutes?)\b/i, "time", 60], [/^(n|newtons?|নিউটন)(?![\w])/i, "force", 1], [/^((planet|earth)('s)? )?(radii|radius)\b/i, "radii", 1],
 ];
-/** Every number with a unit. “1,500 kg” and Bengali digits are read too. */
 /** “mass 5” and “m = 5” say what the number is, without a unit. The unit is then the usual one. */
 const CALLED: [RegExp, Kind][] = [
   [/(\bmass|\bm\s*=)\D{0,6}$/i, "mass"], [/(\bspeed|\bvelocity|\bv\s*=)\D{0,6}$/i, "speed"], [/(\bacceleration|\ba\s*=)\D{0,6}$/i, "acceleration"], [/(\bforce|\bF\s*=)\D{0,6}$/, "force"],
   [/(\bheight|\bdepth|\bh\s*=)\D{0,6}$/i, "length"], [/(\btime|\bt\s*=)\D{0,6}$/i, "time"], [/(\bvolume|\bV\s*=)\D{0,6}$/, "volume"], [/\bangle\D{0,6}$/i, "angle"],
 ];
+/** Every number with a unit. “1,500 kg” and Bengali digits are read too. */
 export function amountsIn(raw: string): Amount[] {
   const text = raw.replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit))).replace(/(\d),(?=\d{3}\b)/g, "$1");
   const out: Amount[] = [];
@@ -80,15 +80,15 @@ const filled = (equation: Equation, values: Env) => `${equation.left} = ${equati
 export function calculateEquation(id: string, given: Env): Result<Worked> {
   const equation = equationById(id);
   if (!equation) return no("I do not have that equation.", "এই সূত্র আমার কাছে নেই।");
-  const usual: Env = { g: 9.8, rho: 1000 };
+  const usual: Env = { g: 9.8, rho: 1000, ...(["velocity", "displacement"].includes(id) ? { u: 0 } : {}) };
   const values: Env = {};
   const assume: T[] = [];
   for (const v of equation.vars) {
     const x = given[v.id] ?? (v.id in usual ? usual[v.id] : undefined);
     if (x === undefined) return no(`I still need ${v.name.toLowerCase()} (${v.symbol}${v.unit ? `, in ${v.unit}` : ""}).`, `আরও দরকার: ${v.symbol}${v.unit ? ` (${v.unit})` : ""}।`);
     const signed = v.min < 0 || ["u", "a"].includes(v.id);
-    if (!fits(x, signed ? -1e12 : 0, 1e31) || (v.id === "r" && x <= 0) || (v.id === "angle" && x > 90)) return no(`${v.symbol} = ${show(x)} does not fit this equation.`, `${v.symbol} = ${show(x)} এই সূত্রে খাটে না।`);
-    if (given[v.id] === undefined) assume.push(v.id === "g" ? t("g = 9.8 m/s², on the ground of the Earth.", "g = 9.8 m/s², পৃথিবীর মাটিতে।") : t("The fluid is fresh water, 1000 kg/m³.", "তরলটা মিঠা পানি, 1000 kg/m³।"));
+    if (!fits(x, signed ? -1e12 : 0, 1e31) || (v.id === "r" && x <= 0) || (v.id === "angle" && x > 90)) return no(x < 0 ? `${v.name} cannot be negative, and here it is ${show(x)}. Please check the number.` : `${v.symbol} = ${show(x)} does not fit this equation.`, `${v.symbol} = ${show(x)} এই সূত্রে খাটে না।`);
+    if (given[v.id] === undefined) assume.push(v.id === "u" ? t("It starts from rest.", "শুরুতে স্থির ছিল।") : v.id === "g" ? t("g = 9.8 m/s², on the ground of the Earth.", "g = 9.8 m/s², পৃথিবীর মাটিতে।") : t("The fluid is fresh water, 1000 kg/m³.", "তরলটা মিঠা পানি, 1000 kg/m³।"));
     values[v.id] = x;
   }
   const value = valueOf(equation, values);
@@ -117,6 +117,19 @@ function assign(equation: Equation, amounts: Amount[]): Env | null {
     if (i >= 0) values[id] = left.splice(i, 1)[0].value;
   }
   return left.length ? null : values; // A number that has no place means that another question was asked.
+}
+
+export function forceFor(mass: number, gain: number): Result<Worked> {
+  if (!fits(mass, 0, 1e31)) return no("A mass cannot be negative. Please check the number.", "ভর ঋণাত্মক হতে পারে না। সংখ্যাটা দেখো।");
+  if (!fits(gain, -1e12, 1e12)) return no("This acceleration does not fit.", "এই ত্বরণ খাটে না।");
+  const value = mass * gain;
+  return {
+    ok: true,
+    value: {
+      tool: "calculate_equation", title: t("Newton's second law, for the force", "নিউটনের দ্বিতীয় সূত্র, বলের জন্য"), maths: ["F", "m * a"], given: [`m = ${show(mass)} kg`, `a = ${show(gain)} m/s²`], steps: [{ text: `${show(mass)} * ${show(gain)}`, value }], result: `F = ${show(value)} N`,
+      assume: [t("This is the total force. Friction and other forces are already counted in it.", "এটা মোট বল। ঘর্ষণ ও অন্য বল এর মধ্যেই ধরা।")], say: t(`The total force is ${show(value)} N.`, `মোট বল ${show(value)} N।`), concept: "newton", place: "equation:second-law", picture: { equation: "second-law", values: { F: value, m: mass } },
+    },
+  };
 }
 
 // ---------- Planets ----------
@@ -177,7 +190,12 @@ const read = (text: string): Node | null => {
 };
 /** The first piece of a sentence that is a calculation, such as 1 / r*r or 2**10. */
 export function expressionIn(raw: string): { text: string; node: Node } | null {
-  const text = raw.replace(/`/g, " ").replace(/[−–]/g, "-");
+  // A unit such as m/s^2 behind a number is not a calculation.
+  const text = raw.replace(/`/g, " ").replace(/[−–]/g, "-").replace(/(\d)(\s*)([A-Za-z][^\s,;?]*(?:\s?[*\/^]\s?[a-z]\w*(?:\^|\*\*)?\d?)*)/g, (all, digit: string, _gap: string, rest: string) => {
+    const unit = UNITS.find(([words]) => words.test(rest));
+    const name = unit ? unit[0].exec(rest)![0] : "";
+    return name.length > 1 && /[a-z]/i.test(name) ? `${digit} , ${rest.slice(name.length)}` : all;
+  });
   const number = String.raw`(?:\d+(?:\.\d+)?|\.\d+)`;
   const piece = String.raw`(?:\(*\s*(?:${number}|[A-Za-z])\s*\)*)`;
   const hit = new RegExp(String.raw`(?<![\w.=])${piece}(?:\s*(?:\*\*|\/\/|[-+*/%^])\s*${piece})+(?![\w.]|\s*=)`).exec(text);
@@ -261,13 +279,19 @@ export function calculate(text: string, concept?: string): Result<Worked> | null
     return orbit({ mass: planet.mass, radius: measured[0].value + (above ? planet.radius : 0) });
   }
   if (!measured.length) return null;
+  const only = (kind: Kind) => (measured.filter((amount) => amount.kind === kind).length === 1 ? measured.find((amount) => amount.kind === kind)!.value : undefined);
+  const [pushed, gained] = [only("mass"), only("acceleration")];
+  // Newton's second law the other way round.
+  if (measured.length === 2 && pushed !== undefined && gained !== undefined && /\b(force|push|pull|newtons?)\b|বল/.test(small)) return forceFor(pushed, gained);
   const wants = [
     ...EQUATIONS.filter((e) => e.concept === concept),
+    ...(/\b(how fast|speed|velocity)\b|বেগ|গতি/.test(small) ? EQUATIONS.filter(({ id }) => id === "velocity") : []),
+    ...(/\b(how far|distance|displacement)\b|কত দূর/.test(small) ? EQUATIONS.filter(({ id }) => id === "displacement") : []),
     ...(/\b(far|range|land|fly|throw|thrown)\b|কত দূর/.test(small) ? EQUATIONS.filter(({ id }) => id === "projectile") : []),
   ].filter((e, i, all) => all.indexOf(e) === i);
   for (const equation of wants.sort((a, b) => Number(b.id === "projectile") - Number(a.id === "projectile"))) {
     const values = assign(equation, measured);
-    if (values && (Object.keys(values).length === equation.vars.length || equation.vars.every(({ id }) => id in values || id === "g" || id === "rho"))) return calculateEquation(equation.id, values);
+    if (values && (Object.keys(values).length === equation.vars.length || equation.vars.every(({ id }) => id in values || id === "g" || id === "rho" || (id === "u" && measured.length > 1)))) return calculateEquation(equation.id, values);
   }
   return null;
 }

@@ -286,6 +286,23 @@ html:not([data-phi-wide]) .phi-picture svg[viewBox^="0 0 64"] {
 .phi[data-mood="thinking"] .phi-orbit {
   animation: phi-turn 1.8s linear infinite; /* Only while an answer is on its way. */
 }
+.phi-note,
+.phi-scale {
+  fill: none;
+  stroke: #f6e6a2;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  visibility: hidden;
+}
+.phi[data-mood="explaining"] .phi-note,
+.phi[data-mood="investigating"] .phi-scale {
+  visibility: visible;
+  animation: phi-draw 0.9s ease-out;
+}
+.phi[data-mood="thinking"] .phi-spiral {
+  animation: phi-draw 1.8s ease-in-out infinite;
+}
 .phi[data-mood="explaining"] .phi-halo {
   animation: phi-breathe 0.9s ease-out 2;
 }

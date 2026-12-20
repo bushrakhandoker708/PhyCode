@@ -85,7 +85,7 @@ const WANTS: [Want, RegExp][] = [
   ["test", /\b(test (me|my|on)|quiz|ask me|practi[cs]e question|check my understanding|give me a question)\b|প্রশ্ন করো|পরীক্ষা নাও|প্রশ্ন দাও/],
   ["confused", /\b(don'?t|do not|didn'?t|did not|can'?t|cannot) (really |quite )?(understand|get|follow)\b|\bconfus\w*|\blost me\b|\bmakes no sense\b|\bno idea\b|বুঝি না|বুঝিনি|বুঝতে পার(ছি|িনি|লাম) ?না|বুঝলাম না/],
   ["derive", /\b(deriv(e|ation|ed)|where does .{0,30} come from|prove the (formula|equation))\b|প্রতিপাদন|কোথা থেকে আসে/],
-  ["example", /\bexamples?\b|উদাহরণ/],
+  ["example", /\b(with|in|use|some) (real )?numbers\b|\bexamples?\b|উদাহরণ/],
   ["experiment", /\b(experiments?|simulations?|try it myself)\b|এক্সপেরিমেন্ট/],
   ["maths", /\b(equations?|formulas?|maths?|mathematics|mathematical|mathematically)\b|সূত্র(?!.*(প্রথম|দ্বিতীয়|তৃতীয়))|গণিত|সমীকরণ/],
   ["show", /\b(visuali[sz]e|picture|draw(ing)?|diagram|graph|plot|show (me|it)( that| this)?|can i see)\b|ছবি|দেখাও|আঁকো/],
@@ -93,8 +93,15 @@ const WANTS: [Want, RegExp][] = [
   ["more", /\b((tell|say|explain|know) (me )?more|more (detail|about|please)|in (more )?detail|go deeper|deeper|elaborate)\b|আরও|বিস্তারিত/],
   ["plain", /\b(simpl\w*|easier|easy|eli5|like i'?m (5|five|a child))\b|সহজ/],
 ];
+const DEPTH_WORDS: [Depth, RegExp][] = [
+  ["university", /\b(at|for|on) (a |the )?(university|college|undergraduate|degree)( level)?\b|\b(university|college|undergraduate) (level|depth)\b|বিশ্ববিদ্যালয়/],
+  ["research", /\b(research|phd|graduate) (level|depth)\b|\bat (a )?(research|phd) level\b|গবেষণা পর্যায়/],
+  ["school", /\b(at|for) (a |the )?(high )?school level\b|\b(high )?school (level|depth)\b|স্কুল পর্যায়/],
+  ["derivation", /\bderivation (level|depth|mode)\b/],
+  ["simple", /\b(beginner|very simple) (level|depth)\b|\bat (a )?beginner level\b/],
+];
 const wantIn = (text: string): Want | undefined => WANTS.find(([, words]) => words.test(text))?.[0];
-const LEAD = String.raw`^(?:(?:but|so|and|ok|okay|wait|actually|please|hey|phi|no|well|now|hmm|um|then|also|sorry|can you|could you)[,.!]?\s+)*`;
+const LEAD = String.raw`^(?:(?:hi|hello|hey|hold on|one moment|by the way|but|so|and|ok|okay|wait|actually|please|hey|phi|no|well|now|hmm|um|then|also|sorry|can you|could you)[,.!]?\s+)*`;
 const REQUEST = new RegExp(`${LEAD}(what|whats|why|how|when|where|who|which|explain|define|describe|tell me|show|give me|can|could|is|are|does|do|did|will|would|test me|quiz|make|save|draw|visuali|compare|open|take me|translate|say it|calculate|i (still )?(don't|do not|have|want|need)|stop|help)\\b`);
 const asksBn = /(কী|কি|কেন|কীভাবে|কিভাবে|কোথায়|কত|কোন|বোঝাও|বুঝাও|বলো|দেখাও)(?=[\s?।.!]|$)/;
 /** A question or a wish, not an explanation given to Phi. */
@@ -102,7 +109,7 @@ const isRequest = (text: string) => REQUEST.test(text) || /[?？]\s*$/.test(text
 const NOT_WORDS = new RegExp("[^\\p{L}\\p{M}\\p{N}*/^%.−-]+", "gu");
 const open = (text: string) => new RegExp(`${LEAD}(why|how|does|do|can|is|are|what (happens|keeps|makes|if|would)|if|when|which)\\b`).test(text) || /কেন|কীভাবে|কিভাবে/.test(text);
 
-const PLAIN_WORDS = "explain define describe tell show give simply simple simplest easier easy example examples equation equations formula formulas math maths mathematics derive derivation picture visualise visualize draw diagram graph test quiz understanding understand confused flashcard card note notes save make create translate bengali bangla english please again more detail details related experiment experiments common mistake wrong idea thing word words question practice still yes ok okay actually wait now about called meaning topic subject concept previous one another briefly quickly physics science school teach phi know want need learn see lesson compare difference between versus same step steps test tests".split(" ");
+const PLAIN_WORDS = "explain define describe tell show give simply simple simpler simplest easier easy example examples equation equations formula formulas math maths mathematics derive derivation picture visualise visualize draw diagram graph test quiz understanding understand confused flashcard card note notes save make create translate bengali bangla english please again more detail details related experiment experiments common mistake wrong idea thing word words question practice still yes ok okay actually wait now about called meaning topic subject concept previous one another briefly quickly physics science school turn into say said put still again numbers teach phi know want need learn see lesson compare difference between versus same step steps test tests".split(" ");
 const FILL = new Set([...PLAIN_WORDS, ...PLAIN_WORDS.flatMap((word) => tokens(word))]);
 /** Words that Phi has never seen. Two of them mean that the question is about something else. */
 const strangers = (text: string) => Array.from(new Set(text.toLowerCase().match(/[a-z]{4,}/g) ?? [])).filter((word) => !FILL.has(word) && !KNOWN.has(word) && tokens(word).length > 0 && !retrieve(word, { most: 1 }).length);
@@ -147,7 +154,6 @@ function aboutSubject(subject: Subject, way: Way, talk: Talk, intent: Intent): R
     bound(talk.tongue === "bn" ? L.en : L.bn, "translate", key), bound(L.card, "card", key), bound(L.note, "note", key), bound(L.related, "experiment", key), ...(teaches && subject.kind === "concept" ? [bound(L.teach, "teach", key)] : []),
   ];
   const base = { topic: key, options: [...left, ...place(subject).slice(0, 1)], extras, level: 3 } satisfies Partial<Reply>;
-  const deep = talk.depth === "university" || talk.depth === "derivation" || talk.depth === "research";
   switch (way) {
     case "plain":
       return say(intent, [subject.plain], base);
@@ -179,8 +185,18 @@ function aboutSubject(subject: Subject, way: Way, talk: Talk, intent: Intent): R
       const list = first.length ? first : subject.near.map((id) => subjectById(id)!).filter(Boolean).slice(0, 3);
       return say(intent, [t("I have explained this in every way that I have. Perhaps something before it is missing. Which of these is not clear yet?", "আমার জানা সব উপায়ে বুঝিয়েছি। হয়তো এর আগের কিছু বাদ আছে। এর মধ্যে কোনটা এখনো পরিষ্কার নয়?")], { ...base, mood: "awaiting", options: [...list.map((other) => bound(nameOf(other), "topic", other.key)), bound(L.test, "test", key)], stuck: true });
     }
-    default:
-      return say(intent, talk.depth === "simple" ? [subject.plain] : [subject.what], { ...base, maths: deep ? maths : undefined });
+    default: {
+      if (talk.depth === "simple") return say(intent, [subject.plain], base);
+      if (talk.depth === "school") return say(intent, [subject.what], base);
+      if (talk.depth === "derivation" && DERIVATIONS[key]) return { ...aboutSubject(subject, "derive", talk, intent), say: [subject.what, ...aboutSubject(subject, "derive", talk, intent).say] };
+      const limits = subject.equation?.assumptions.join(" ");
+      return say(intent, [
+        subject.what,
+        ...(limits ? [t(`True only if: ${limits}`, `শুধু তখনই সত্য: ${limits}`)] : []),
+        ...(talk.depth === "derivation" ? [t("I have no checked derivation for this.", "এর যাচাই করা প্রতিপাদন আমার কাছে নেই।")] : []),
+        ...(talk.depth === "research" ? [subject.wrong, t("My checked texts stop here. For open questions you need papers or a teacher, and I do not invent references.", "আমার যাচাই করা লেখা এখানেই শেষ। খোলা প্রশ্নের জন্য গবেষণাপত্র বা শিক্ষক দরকার। আমি সূত্র বানাই না।")] : []),
+      ], { ...base, maths, sources: talk.depth === "research" && subject.home ? [{ title: subject.home.title, href: subject.home.href }] : undefined });
+    }
   }
 }
 const nextWay = (subject: Subject, talk: Talk): Way => {
@@ -293,11 +309,12 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
     start({ kind: "quiz", name, key: subject.key, question: fresh.id });
     return finish(say("test", [intro], { mood: "awaiting", topic, quiz: fresh.id, level: 0 }));
   };
-  const teach = (lessonId?: string, said = ""): Answered => {
+  const teach = (lessonId?: string, said = "", about?: Subject): Answered => {
     const lesson = lessonById(lessonId ?? "");
     if (!lesson) {
       pause();
-      return finish(teachStart());
+      const list = teachStart();
+      return finish(about ? { ...list, say: [t(`I have no teaching exercise about ${about.name.en.toLowerCase()} yet. These I have:`, `${about.name.bn} নিয়ে শেখানোর অনুশীলন এখনো নেই। এগুলো আছে:`), ...list.say] } : list);
     }
     const key = `concept:${lesson.concept}` as Key;
     enter(key);
@@ -351,7 +368,7 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
       case "test": return quiz(topic);
       case "card": case "note": return card(topic, want);
       case "experiment": return experiment(topic);
-      case "teach": return teach(lessonFor(subject));
+      case "teach": return teach(lessonFor(subject), "", subject);
       case "translate": return tell(topic, topic === talk.topic ? (talk.way as Way) : "what", "translate");
       case "confused": return tell(topic, "auto", "confused");
       case "plain": return tell(topic, talk.tried[topic]?.includes("plain") ? "auto" : "plain", "plain");
@@ -401,7 +418,8 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
   const raw = asked.text.trim().slice(0, 2000);
   const roman = romanised(raw);
   const fixed = repair(roman.english);
-  const text = fixed.text.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim();
+  const plain = fixed.text.replace(/^\s*(hi|hello|hey)( phi| there)?[,.!]*\s+(?=\S+\s+\S+)/i, "").replace(/^(hold on|one moment|by the way|wait)[,.!]*\s+(?=\S)/i, "");
+  const text = plain.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim();
   const toBengali = /\bin (bengali|bangla)\b|বাংলায়|বাংলাতে/.test(text) || /\bin (bengali|bangla)\b/i.test(raw);
   const toEnglish = /\bin english\b|ইংরেজিতে|ইংরেজী/.test(text);
   if (toBengali || toEnglish) talk.asked = toBengali ? "bn" : "en";
@@ -416,6 +434,15 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
     if (!changed.length || !subject) return answer;
     return { ...answer, reply: { ...answer.reply, say: [t(`Did you mean ${subject.name.en}? Here is an explanation.`, `তুমি কি ${subject.name.bn} বোঝাতে চেয়েছ? এই নাও।`), ...answer.reply.say] } };
   };
+
+  // “at university level” stays until another depth is asked for.
+  const depth = DEPTH_WORDS.find(([, words]) => words.test(text))?.[0];
+  if (depth) {
+    talk.depth = depth;
+    const named = subjectsIn(text).filter(({ everyday }) => !everyday).sort((a, b) => b.size - a.size)as { subject: Subject }[];
+    const about: Topic | null = named.length ? named[0].subject.key : talk.topic;
+    return about && about !== "code" ? heard(tell(about, "what", "topic")) : finish(say("topic", [t("All right, I answer at that depth from now on. What is it about?", "ঠিক আছে, এখন থেকে এই গভীরতায় উত্তর দেব। কোন বিষয়?")], { mood: "awaiting" }));
+  }
 
   const found = subjectsIn(text);
   const clear = found.filter(({ everyday }) => !everyday);
@@ -514,7 +541,7 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
 
   // ---------- The page: code, places, plans, claims ----------
   const page = { hasCode: Boolean(c.code), equation: c.equation };
-  const routed = understand(fixed.text, page);
+  const routed = understand(plain, page);
   const pass = (intent: Intent, arg?: string, topic?: Topic): Answered => {
     const reply = respond({ intent, arg }, c, own, level, last);
     if (topic) enter(topic);
@@ -526,6 +553,7 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
   if (routed.intent === "mistakes" && !/\bcommon\b/.test(text)) return pass("mistakes");
   if (routed.intent === "evidence") return finish(respond({ intent: "evidence" }, { ...c, concept: c.concept ?? (talk.topic?.startsWith("concept:") ? (talk.topic.slice(8) as ConceptId) : undefined) }, own, level, last));
   if (routed.intent === "why" || (c.code && /^(so )?(what('?s| is) (wrong|the (bug|mistake|problem))|why is it wrong|is (it|this) right)\b|কী ভুল|ভুল কোথায়/.test(text))) return pass("why", undefined, "code");
+  if (c.code && !found.length && (/\bwhy\b.{0,20}\bmy (code|function|answer|result|output|number|graph|line)\b/.test(text) || /\b(i|my (code|function|answer|result|output)|it|this) (always |only |still |just |keeps? )*(get|gets|gives?|giving|returns?|shows?|prints?|is)\b/.test(text) && /\b(why|wrong|always|same|constant|\d)\b/.test(text))) return pass("why", undefined, "code");
   if (c.code && (routed.intent === "trace" || /^(please )?trace\b/.test(text))) return pass("trace", undefined, "code");
   if (routed.intent === "hint") return pass("hint", undefined, c.code ? "code" : undefined);
   if (/^(please |can you |could you )?(where|open|take me|go to|find|navigate|bring me)\b|^how (do|can) i (get|go|change|set|see|open|find)\b|কোথায়|খোলো|নিয়ে চলো/.test(text) && want !== "derive" && want !== "show") {
@@ -534,6 +562,15 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
       pause();
       return finish({ ...place, topic: clear[0]?.subject.key });
     }
+  }
+  // The student's own things and the pages, asked without the word “where”.
+  const way = /\b(all|every|list( of)?|the) (the )?(chapters|books|lessons)\b/.test(text) ? ["library"]
+    : /\b(delete|remove|clear|erase|see|what do) (you )?.{0,20}\b(you )?(remember|know about me|memory|history)\b/.test(text) ? ["phi"]
+    : !clear.length && /\b(where|what|something|how|anything)\b.{0,25}\b(start|begin)\b|\bi('?m| am) (new|a beginner)\b/.test(text) ? ["library", "gravity"] : null;
+  if (way) {
+    pause();
+    const pages: Record<string, Option> = { library: { label: t("Open the library", "লাইব্রেরি খোলো"), href: "/learn" }, phi: { label: t("What Phi remembers", "Phi কী মনে রাখে"), href: "/phi" }, gravity: bound(t("Begin with gravity", "মহাকর্ষ দিয়ে শুরু"), "topic", "concept:gravitation") };
+    return finish(say("find", [way[0] === "phi" ? t("You can see, change and delete all of it on this page.", "এই পাতায় সব দেখতে, বদলাতে ও মুছতে পারো।") : way.length > 1 ? t("The library begins with the easiest chapter. Or start right here with gravity.", "লাইব্রেরি সবচেয়ে সহজ অধ্যায় দিয়ে শুরু। অথবা এখানেই মহাকর্ষ দিয়ে শুরু করো।") : t("All books and chapters are in the library.", "সব বই ও অধ্যায় লাইব্রেরিতে আছে।")], { options: way.map((id) => pages[id]) }));
   }
   const claim = claimIn(text);
   if ((claim && !open(text)) || routed.intent === "claim") {
@@ -585,6 +622,12 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
     }
     const subject = [...named].sort((a, b) => b.size - a.size || a.at - b.at)[0]?.subject;
     const asksWhy = (open(text) || /\b(why|returns?)\b/.test(text)) && !want;
+    // “is it the same as energy” compares with the subject of the conversation.
+    if (subject && asIt.length === 1 && /\b(it|this|that)\b/.test(text) && /\b(same|different|differ|compared?|unlike|versus|vs)\b/.test(text) && talk.topic && talk.topic !== "code" && talk.topic !== subject.key) {
+      const first = subjectBy(talk.topic)!;
+      pause();
+      return heard(finish(comparison(first, subject)));
+    }
     // “which is heavier” after two subjects is about these two.
     const earlier = talk.before[talk.before.length - 1];
     if (!subject && /^(and )?which( one| of them| of these)?\b/.test(text) && talk.topic && talk.topic !== "code" && earlier && earlier !== "code") {
@@ -604,7 +647,10 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
     const about = here();
     const follow = want ?? (toBengali || toEnglish ? "translate" : undefined);
     if (!subject && follow && about && !unknown.length && (bare.length === 0 || follow === "confused" || follow === "translate")) return doWith(follow, about);
-    if (!subject && follow === "teach") return teach();
+    if (!subject && follow === "teach") {
+      const near = retrieve(text.replace(/.*\b(teach|explain|shekha\w*)( to)?( you)?\b/, ""), { most: 3 }).find(({ covers, passage }) => covers >= ENOUGH && passage.key && lessonFor(subjectBy(passage.key)));
+      return teach(near && lessonFor(subjectBy(near.passage.key!)));
+    }
     if (!subject && about && /\b(this|the) (equation|formula|page|chapter|experiment)\b|এই (সূত্র|পাতা)/.test(text) && ideaHere) return doWith(want ?? "maths", `concept:${ideaHere}`);
     if (!subject && about && !unknown.length && bare.length === 0 && /^(so |but |and )?(why|how|what)( is| does)?( that| this| it| so)?\s*[?!.]*$/.test(text) && talk.topic) return tell(about, "auto", "more");
 

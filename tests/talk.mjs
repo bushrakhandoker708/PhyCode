@@ -1,5 +1,5 @@
 // Runs the conversations of phi-talk.mjs against Phi.
-// node --experimental-strip-types tests/talk.mjs [tune|held] [--old] [--show] [--json file]
+// node --experimental-strip-types tests/talk.mjs [tune|held|fresh] [--old] [--show] [--json file]
 //   --old asks the answers without a conversation (brain.ts alone), as they were before 20 Dec 2026
 import fs from "node:fs";
 import vm from "node:vm";
@@ -15,7 +15,7 @@ import { questionById } from "../src/learn/questions.ts";
 import { CASES } from "./phi-talk.mjs";
 
 const args = process.argv.slice(2);
-const split = args.find((arg) => arg === "tune" || arg === "held") ?? "tune";
+const split = args.find((arg) => ["tune", "held", "fresh"].includes(arg)) ?? "tune";
 const old = args.includes("--old");
 
 const listeners = {};
@@ -46,7 +46,7 @@ function check(reply, talk, want) {
   const topic = reply.topic?.replace(/^(concept|term):/, "");
   const said = lines(reply);
   const named = (name) => new RegExp(`\\b${name.replace(/[^a-z ']/gi, "")}`, "i").test(said + reply.options.map(({ label }) => label.en).join(" "));
-  if (want.topic && !want.topic.map(idOf).some((id) => (old ? named(id) : topic === id) || reply.options.some(({ href }) => href?.endsWith(`/${id}`)))) faults.push(`topic ${topic ?? "none"}, wanted ${want.topic}`);
+  if (want.topic && !want.topic.map(idOf).some((id) => (old ? named(id) : topic === id) || (["find", "claim", "unknown"].includes(reply.intent) && reply.options.some(({ href }) => href?.endsWith(`/${id}`))))) faults.push(`topic ${topic ?? "none"}, wanted ${want.topic}`);
   if (want.say && !want.say.test(said)) faults.push(`does not say ${want.say}`);
   if (want.not && want.not.test(said)) faults.push(`says ${want.not}`);
   if (want.quiz) {

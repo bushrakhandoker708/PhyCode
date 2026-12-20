@@ -43,6 +43,11 @@ export const LANGUAGES: { id: Settings["language"]; name: string; about: string 
   { id: "auto", name: "Automatic", about: "Phi answers in the language you write" }, { id: "en", name: "English", about: "" }, { id: "bn", name: "বাংলা", about: "" }, { id: "both", name: "বাংলা + English", about: "" },
 ];
 
+export const DEPTHS: { id: Settings["depth"]; name: string; about: string }[] = [
+  { id: "simple", name: "Very simple", about: "Everyday words and a comparison" }, { id: "school", name: "School", about: "A short, exact answer" }, { id: "university", name: "University", about: "With the equation and what it assumes" },
+  { id: "derivation", name: "Derivation", about: "Where the equation comes from, if Phi has it" }, { id: "research", name: "Research", about: "With sources, limits and what Phi does not know" },
+];
+
 const CHIP = "min-h-[40px] rounded border border-[#8D824F] bg-surface px-3 py-1.5 text-left font-medium hover:border-link hover:text-link";
 const TOOL = "flex min-h-[40px] items-center rounded border border-transparent px-2 text-sm text-muted hover:border-line hover:text-link";
 const QUIET = "min-h-[44px] px-2 text-sm text-muted underline-offset-4 hover:text-link hover:underline";
@@ -497,6 +502,12 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
               {old.map(({ id, entries }) => (
                 <button key={id} type="button" className={`${TOOL} w-full truncate text-left`} onClick={choose(() => reopen(id))}>{titleOf(entries)}</button>
               ))}
+              <label className="flex min-h-[44px] items-center justify-between gap-2 px-2 text-sm text-muted">
+                Depth
+                <select value={settings.depth} onChange={(event) => change({ depth: event.target.value as Settings["depth"] })} className="min-h-[40px] rounded border border-[#8D824F] bg-surface px-2 text-ink">
+                  {DEPTHS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                </select>
+              </label>
               <Link href="/phi" className={TOOL}>Settings and memory</Link>
               <button type="button" className={`${TOOL} w-full text-left`} onClick={() => change({ size: "small" })}>Make Phi small</button>
               {(talk.length > 0 || old.length > 0) && <button type="button" className={`${TOOL} w-full text-left`} onClick={choose(forget)}>Delete all talks</button>}
