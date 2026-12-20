@@ -16,13 +16,13 @@ export default function LearnPage() {
     <LearnFrame title="Learn" lead="Pick a chapter. Each one has six short steps: learn, predict, experiment, code, verify and review." aside={<SearchBox />}>
       <ul className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {BOOKS.map((book) => (
-          <li key={book.id} className="flex flex-col border border-line bg-surface/70 p-6">
+          <li key={book.id} className="flex flex-col rounded-lg bg-surface/85 p-6 sm:p-8">
             <h2 className="text-3xl leading-tight">{book.title}</h2>
             <p className="mt-2 text-muted">{book.about}</p>
             {book.chapters.map((chapter) => {
               const done = data ? stepsDone(data, `${book.id}/${chapter.id}`) : 0;
               return (
-                <div key={chapter.id} className="mt-5 border-t border-line pt-5">
+                <div key={chapter.id} className="mt-7">
                   <h3 className="text-2xl">{chapter.title}</h3>
                   <p className="mt-1 text-lg">{chapter.question}</p>
                   <p className="mt-2 text-sm text-muted">
@@ -42,11 +42,11 @@ export default function LearnPage() {
       <section className="mt-16" aria-labelledby="map">
         <h2 id="map" className="text-4xl">What builds on what</h2>
         <p className="mt-2 max-w-prose text-muted">Stuck on something? Look at what it needs first. The status comes only from your own answers and mistakes in this browser.</p>
-        <ul className="mt-6 grid grid-cols-1 gap-x-10 sm:grid-cols-2 xl:grid-cols-4" data-testid="concepts">
+        <ul className="mt-6 grid grid-cols-1 gap-x-10 gap-y-4 sm:grid-cols-2 xl:grid-cols-4" data-testid="concepts">
           {CONCEPTS.map((concept) => {
             const state = data ? statusOf(data, concept.id) : null;
             return (
-              <li key={concept.id} className="border-t border-line">
+              <li key={concept.id}>
                 <Link href={concept.href} className="group block h-full py-4">
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="font-heading text-2xl group-hover:text-link">{concept.name}</span>

@@ -11,9 +11,9 @@ const QuestionCard: React.FC<{ question: Question; label?: string; onAnswer?: (r
   usePhiContext(useMemo(() => (quiet ? null : { question: { id: question.id, exam, answered } }), [question.id, exam, answered, quiet]));
   const right = chosen === question.right;
   return (
-    <section className="border border-line bg-surface/70 p-5 sm:p-6" data-testid="question" aria-label={label}>
-      <p className="text-sm font-medium text-link">{label}</p>
-      <p className="mt-2 text-lg leading-relaxed">{question.text}</p>
+    <section className="rounded-lg bg-surface/85 p-6 sm:p-8" data-testid="question" aria-label={label}>
+      <p className="font-medium text-link">{label}</p>
+      <p className="mt-2 text-xl leading-relaxed">{question.text}</p>
       {question.code && <pre className="night mt-3 overflow-x-auto rounded bg-paper p-4 font-mono">{question.code}</pre>}
       <div className="mt-4 grid gap-2">
         {question.options.map((option, i) => {
@@ -27,7 +27,7 @@ const QuestionCard: React.FC<{ question: Question; label?: string; onAnswer?: (r
                 setChosen(i);
                 onAnswer?.(i === question.right);
               }}
-              className={`flex min-h-[48px] items-center justify-between gap-4 rounded border border-[#8D824F] px-4 py-2 text-left enabled:hover:border-link enabled:hover:bg-elevated ${mark}`}
+              className={`flex min-h-[52px] items-center text-lg justify-between gap-4 rounded border border-[#8D824F] px-4 py-2 text-left enabled:hover:border-link enabled:hover:bg-elevated ${mark}`}
             >
               <span className={/[*/^=()]/.test(option) ? "font-mono" : ""}>{option}</span>
               {chosen !== null && i === question.right && <span className="text-sm text-success">Right</span>}

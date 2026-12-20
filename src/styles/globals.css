@@ -365,6 +365,38 @@ html:not([data-phi-wide]) .phi-picture svg[viewBox^="0 0 64"] {
   }
 }
 
+/* Learning pages: text that can be read for an hour. */
+.learn main {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+/* Reading mode keeps the text and the way on, and nothing else. */
+html[data-reading] .around,
+html[data-reading] [data-phi] {
+  display: none;
+}
+html[data-reading] .learn {
+  background: rgb(var(--paper));
+}
+html[data-reading] .learn main {
+  max-width: 50rem;
+  margin-inline: auto;
+  padding-top: 3rem;
+}
+html[data-reading] .lesson,
+html[data-reading] .lesson .grid {
+  display: block;
+}
+html[data-reading] .lesson .grid > * + * {
+  margin-top: 4rem;
+}
+html[data-reading][data-phi-open] body {
+  padding-right: 0;
+}
+html:not([data-phi-wide]) .phi-picture svg[viewBox^="0 0 96"] {
+  font-size: 34px;
+}
+
 /* Beside Phi a laptop has no room for two wide columns. */
 @media (min-width: 1350px) and (max-width: 1700px) {
   html[data-phi-open] main [class*="xl:grid-cols"] {

@@ -4,7 +4,10 @@ import { parse, type Node } from "@/learn/expr";
 /** Draws an expression as a real equation, in MathML. The drawing is made from the same text that is calculated, so they cannot differ. */
 const NAMES: Record<string, string> = { rho: "ρ", angle: "θ", pi: "π" };
 
-const symbol = (name: string) => h("mi", { key: name }, NAMES[name] ?? name);
+const symbol = (name: string) => {
+  const numbered = /^([A-Za-z])(\d)$/.exec(name);
+  return numbered ? h("msub", { key: name }, h("mi", null, numbered[1]), h("mn", null, numbered[2])) : h("mi", { key: name }, NAMES[name] ?? name);
+};
 const op = (text: string, key?: string) => h("mo", { key: key ?? text }, text);
 const row = (...children: React.ReactNode[]) => h("mrow", null, ...children);
 const inBrackets = (node: Node) => row(op("(", "o"), draw(node), op(")", "c"));

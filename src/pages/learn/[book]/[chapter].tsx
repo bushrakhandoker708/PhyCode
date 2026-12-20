@@ -78,6 +78,14 @@ export default function ChapterPage({ id }: { id: string }) {
   // A student may always go on. The tick only appears when the step was really done.
   const ready: Record<StepId, boolean> = { learn: true, predict: guess !== undefined, experiment: allVisited || finished("experiment"), code: finished("code"), verify: finished("verify") || Boolean(data?.claims[chapter.claim]), review: assessed || finished("review") };
   const missing: Record<StepId, string> = { learn: "", predict: "Choose an answer first.", experiment: "Visit every value in the list to finish this step.", code: "Repair the function to finish this step.", verify: "Reach a verdict and answer the last question to finish this step.", review: "Answer the questions to finish the chapter." };
+  const goals: Record<StepId, string> = {
+    learn: `Read until you can answer this: ${chapter.question}`,
+    predict: "Say what you expect, before you see it.",
+    experiment: chapter.experiment.task,
+    code: "Repair the function until it agrees with the equation.",
+    verify: "Decide whether the AI is right, and show the evidence.",
+    review: `Answer ${chapter.assessment.length} new questions alone.`,
+  };
   const leave = () => ready[step] && finishStep(key, step);
 
   return (
@@ -85,9 +93,11 @@ export default function ChapterPage({ id }: { id: string }) {
       title={chapter.title}
       lead={chapter.question}
       path={[{ name: "Learn", href: "/learn" }, { name: book.title, href: "/learn" }]}
+      goal={goals[step]}
+      reading={step === "learn"}
     >
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] xl:gap-12">
-        <div className="lg:sticky lg:top-28 lg:self-start">
+      <div className="lesson grid grid-cols-1 gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] xl:gap-12">
+        <div className="around lg:sticky lg:top-28 lg:self-start">
           <nav aria-label="Steps of this chapter">
             <ol className="flex flex-wrap gap-2 lg:block lg:space-y-1">
               {STEPS.map(({ id: s, name }, i) => (
@@ -103,7 +113,7 @@ export default function ChapterPage({ id }: { id: string }) {
               ))}
             </ol>
           </nav>
-          <div className="mt-8 hidden border-t border-line pt-5 lg:block">
+          <div className="mt-10 hidden lg:block">
             <NoteBox learn={learn} where={`${book.title}: ${chapter.title}`} href={chapterPath(book, chapter)} />
           </div>
         </div>
@@ -115,10 +125,10 @@ export default function ChapterPage({ id }: { id: string }) {
           <h2 className="mb-6 text-4xl">{STEPS[at].name}</h2>
 
           {step === "learn" && (
-            <div className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-              <div className="max-w-[72ch] text-lg leading-relaxed">
-                <section className={PANEL}>
-                  <h3 className="text-2xl">After this chapter you can</h3>
+            <div className="grid grid-cols-1 gap-14 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+              <div className="max-w-[68ch] text-xl leading-[1.75]">
+                <section>
+                  <h3 className="text-3xl">After this chapter you can</h3>
                   <ul className="mt-2 list-disc space-y-1 pl-5">
                     {chapter.goals.map((goal) => (
                       <li key={goal}>{goal}</li>
@@ -138,27 +148,27 @@ export default function ChapterPage({ id }: { id: string }) {
                   </p>
                 </section>
                 {chapter.sections.map(({ title, text, maths }) => (
-                  <section key={title} className="mt-10">
-                    <h3 className="text-3xl">{title}</h3>
+                  <section key={title} className="mt-14">
+                    <h3 className="text-4xl">{title}</h3>
                     {text.map((line) => (
-                      <p key={line} className="mt-3">
+                      <p key={line} className="mt-4">
                         {line}
                       </p>
                     ))}
                     {maths?.map(({ left, right, note }) => (
-                      <figure key={`${left}${right}`} className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-2 border-l-2 border-action pl-5">
-                        <span className="text-2xl">
+                      <figure key={`${left}${right}`} className="mt-7 rounded-lg bg-surface/85 px-6 py-6">
+                        <span className="text-4xl">
                           <Maths left={left} right={right} />
                         </span>
-                        {note && <figcaption className="text-base text-muted">{note}</figcaption>}
+                        {note && <figcaption className="mt-3 text-lg leading-relaxed text-muted">{note}</figcaption>}
                       </figure>
                     ))}
                   </section>
                 ))}
                 <PhiHelp className="mt-8" asks={[{ label: "Explain this simply", intent: "simple", arg: chapter.concept }, { label: "Test my understanding", intent: "test", arg: chapter.concept }, { label: "Let me teach Phi", intent: "lessons" }]} />
               </div>
-              <div className="space-y-6">
-                <section className={PANEL}>
+              <div className="space-y-12 text-lg leading-relaxed">
+                <section>
                   <h3 className="text-2xl">The letters</h3>
                   <dl className="mt-3 space-y-2">
                     <div className="flex justify-between gap-4">
@@ -184,7 +194,7 @@ export default function ChapterPage({ id }: { id: string }) {
                   </ul>
                 </section>
                 {chapter.examples.map(({ title, given, steps, answer: result }) => (
-                  <section key={title} className={PANEL}>
+                  <section key={title}>
                     <h3 className="text-2xl">Example: {title}</h3>
                     <p className="mt-2">{given}</p>
                     <details className="mt-2">
@@ -198,7 +208,7 @@ export default function ChapterPage({ id }: { id: string }) {
                     </details>
                   </section>
                 ))}
-                <section className={PANEL}>
+                <section>
                   <h3 className="text-2xl">Many people think</h3>
                   <dl className="mt-3 space-y-4">
                     {chapter.misconceptions.map(({ wrong, right }) => (
@@ -214,8 +224,8 @@ export default function ChapterPage({ id }: { id: string }) {
           )}
 
           {step === "predict" && (
-            <section className={`${PANEL} max-w-3xl`}>
-              <p className="text-xl leading-relaxed">{chapter.predict.text}</p>
+            <section className={`${PANEL} max-w-4xl`}>
+              <p className="text-2xl leading-relaxed">{chapter.predict.text}</p>
               <p className="mt-2 text-muted">A wrong guess is useful. You will test it in the next step.</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 {chapter.predict.options.map((option, i) => (
@@ -235,9 +245,9 @@ export default function ChapterPage({ id }: { id: string }) {
           {step === "experiment" && (
             <>
               <Explorer equation={equation} values={values} onChange={move}>
-                <div className="mt-6 border-t border-line pt-5">
-                  <p>{chapter.experiment.task}</p>
-                  <ul className="mt-3 space-y-1" data-testid="goals">
+                <div>
+                  <h3 className="text-3xl">Visit every value</h3>
+                  <ul className="mt-4 space-y-2 text-xl" data-testid="goals">
                     {chapter.experiment.goal.map(({ text }, i) => (
                       <li key={text} className={visited[i] ? "text-success" : ""}>
                         <span aria-hidden="true">{visited[i] ? "✓ " : "○ "}</span>
@@ -264,7 +274,7 @@ export default function ChapterPage({ id }: { id: string }) {
 
           {step === "code" && (
             <>
-              <p className="mb-6 max-w-prose text-lg">{chapter.code.intro}</p>
+              <p className="mb-8 max-w-prose text-xl leading-relaxed">{chapter.code.intro}</p>
               <Debugger equation={equation} start={chapter.code.start} learn={learn} place={`chapter:${key}`} onAgree={() => finishStep(key, "code")} />
             </>
           )}
@@ -343,7 +353,7 @@ export default function ChapterPage({ id }: { id: string }) {
             </div>
           )}
 
-          <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-line pt-6">
+          <div className="mt-14 flex flex-wrap items-center gap-4">
             {next ? (
               <Link href={`#${next.id}`} scroll={false} onClick={leave} className={primaryAction}>
                 {STEPS[at].next}

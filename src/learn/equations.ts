@@ -57,6 +57,17 @@ export const EQUATIONS: Equation[] = [
     points: [[1], [4], [2], [3], [1.5]], scene: "orbit",
   },
   {
+    id: "attraction", title: "The force between two masses", left: "F", result: "Pull on each mass", unit: "N", fn: "attraction", python: "G * m1 * m2 / r**2",
+    vars: [v("m1", "m₁", "First mass", "kg", 1e23, 1e25, 1e22, 5.97e24), v("m2", "m₂", "Second mass", "kg", 1e22, 5e24, 1e22, 7e22), v("r", "r", "Distance between the centres", "m", 2e8, 8e8, 1e6, 3.84e8)],
+    concept: "gravitation", keywords: "newton law of gravitation force two masses moon earth attract pull equal opposite third law",
+    about: "Every mass pulls on every other mass. The force grows with both masses and gets weaker with the square of the distance. Each of the two feels the same force.",
+    look: "Make one mass much larger. Both arrows grow by the same amount, because each mass pulls the other equally hard.",
+    assumptions: ["Both masses are perfect balls, or very small beside the distance.", "Distance is measured from centre to centre.", "Nothing else pulls on them."],
+    mistakes: ["Thinking that the larger mass pulls harder: the two forces are equal.", "Forgetting the square of the distance.", "Putting kilometres where the equation needs metres."],
+    example: { values: { m1: 5.97e24, m2: 7e22, r: 3.84e8 }, story: "The Earth and a moon of about the mass of ours. How hard do they pull on each other?" },
+    points: [[5.97e24, 7e22, 3.84e8], [1e24, 1e22, 4e8], [1e25, 1e24, 2e8], [2e24, 3e23, 8e8]], scene: "orbit",
+  },
+  {
     id: "orbital-speed", title: "Speed of a circular orbit", left: "v", result: "Orbital speed", unit: "m/s", fn: "orbital_speed", python: "sqrt(G * M / r)",
     vars: [v("M", "M", "Mass of the planet", "kg", 1e24, 1e25, 1e22, 5.97e24), v("r", "r", "Distance from the centre", "m", 6.4e6, 4.3e7, 1e5, 6.8e6)],
     concept: "orbits", keywords: "orbit satellite speed circular orbital mechanics space station mass collapse",
@@ -198,7 +209,8 @@ export function findEquation(text: string): Found {
     const symbols = [...ids, equation.left, ...(/\bG\b/.test(equation.python) ? ["G"] : [])];
     const read = (side: string): Node | null => {
       try {
-        return parse(side, symbols);
+        // Books write G M m / r². Here the two masses are m1 and m2.
+        return parse(equation.id === "attraction" ? side.replace(/M(?![12])/g, "m1 ").replace(/m(?![12])/g, "m2 ") : side, symbols);
       } catch {
         // The name of the result may differ. People write Ek or KE for the same energy.
         return sides.length === 2 && /^[A-Za-z]\w{0,3}$/.test(side) ? { k: "name", n: equation.left } : null;

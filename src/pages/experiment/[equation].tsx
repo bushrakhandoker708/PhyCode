@@ -3,18 +3,24 @@ import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import Explorer from "@/components/Learn/Explorer";
-import LearnFrame, { PANEL } from "@/components/Learn/LearnFrame";
+import LearnFrame from "@/components/Learn/LearnFrame";
 import NoteBox from "@/components/Learn/NoteBox";
 import QuestionCard from "@/components/Learn/QuestionCard";
 import PhiHelp from "@/components/Phi/PhiHelp";
 import { usePhiContext } from "@/components/Phi/PhiProvider";
 import { CHAPTERS, chapterPath } from "@/learn/chapters";
 import { CLAIMS } from "@/learn/claims";
-import { EQUATIONS, equationById, pythonFor, starts, valueOf } from "@/learn/equations";
+import { EQUATIONS, equationById, pythonFor, starts, valueOf, type Equation } from "@/learn/equations";
 import { describePoint } from "@/learn/diagnose";
 import { show } from "@/learn/expr";
 import { questionsOn } from "@/learn/questions";
 import { useLearn } from "@/learn/store";
+
+const goalFor = ({ result, vars }: Equation) => {
+  const list = vars.map(({ name }) => name.charAt(0).toLowerCase() + name.slice(1));
+  const said = list.length > 1 ? `${list.slice(0, -1).join(", ")} or ${list[list.length - 1]}` : list[0];
+  return `Find out what happens to the ${result.charAt(0).toLowerCase() + result.slice(1)} when you change the ${said}.`;
+};
 
 export default function EquationPage({ id }: { id: string }) {
   const equation = equationById(id)!;
@@ -38,33 +44,33 @@ export default function EquationPage({ id }: { id: string }) {
   const at = EQUATIONS.indexOf(equation);
   const next = EQUATIONS[(at + 1) % EQUATIONS.length];
   return (
-    <LearnFrame title={equation.title} lead={equation.about} path={[{ name: "Experiment", href: "/experiment" }]}>
+    <LearnFrame title={equation.title} lead={equation.about} path={[{ name: "Experiment", href: "/experiment" }]} goal={goalFor(equation)}>
       <Explorer equation={equation} values={values} onChange={setValues}>
-        <p className="mt-6 border-t border-line pt-5">
-          <strong>Try this. </strong>
-          {equation.look}
-        </p>
+        <h3 className="text-3xl">Try this</h3>
+        <p className="mt-3 text-xl leading-relaxed">{equation.look}</p>
         <PhiHelp className="mt-4" asks={[{ label: "Explain this simply", intent: "simple", arg: equation.concept }, { label: "Show me the evidence", intent: "evidence" }]} />
       </Explorer>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <section className={PANEL}>
-          <h2 className="text-2xl">True only if</h2>
-          <ul className="mt-3 list-disc space-y-1 pl-5">
+      <div className="mt-20 grid grid-cols-1 gap-x-16 gap-y-12 text-lg leading-relaxed lg:grid-cols-2">
+        <section>
+          <h2 className="text-3xl">True only if</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5">
             {equation.assumptions.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
-          <h2 className="mt-6 text-2xl">Easy mistakes</h2>
-          <ul className="mt-3 list-disc space-y-1 pl-5">
+        </section>
+        <section>
+          <h2 className="text-3xl">Easy mistakes</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5">
             {equation.mistakes.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
         </section>
-        <section className={PANEL}>
-          <h2 className="text-2xl">A worked example</h2>
-          <p className="mt-3 text-lg">{example.story}</p>
+        <section>
+          <h2 className="text-3xl">A worked example</h2>
+          <p className="mt-3">{example.story}</p>
           <p className="mt-3 font-mono">{describePoint(equation, equation.vars.map(({ id: v }) => example.values[v]))}</p>
           <p className="mt-3">
             {equation.left} = <strong className="font-mono text-lg">{show(valueOf(equation, example.values))}</strong> {equation.unit}
@@ -73,8 +79,8 @@ export default function EquationPage({ id }: { id: string }) {
             Put these numbers in the experiment
           </button>
         </section>
-        <section className={PANEL}>
-          <h2 className="text-2xl">In Python</h2>
+        <section>
+          <h2 className="text-3xl">In Python</h2>
           <pre className="night mt-3 overflow-x-auto rounded bg-paper p-4 font-mono">{pythonFor(equation)}</pre>
           <p className="mt-3 text-muted">Write it yourself, without looking. PhyCode tests it against the equation.</p>
           <Link href={`/practice/debug?model=${equation.id}`} className={`${primaryAction} mt-4`}>
@@ -83,11 +89,11 @@ export default function EquationPage({ id }: { id: string }) {
         </section>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="mt-16 grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <QuestionCard question={question} label="Check yourself" onAnswer={(right) => answer(question, right)} next={questions.length > 1 ? { text: "Try another question", go: () => setAsked(asked + 1) } : undefined} />
-        <div className="space-y-6">
-          <section className={PANEL}>
-            <h2 className="text-2xl">Where to go from here</h2>
+        <div className="space-y-8">
+          <section>
+            <h2 className="text-3xl">Where to go from here</h2>
             <ul className="mt-2">
               {chapter && (
                 <li>

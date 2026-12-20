@@ -14,7 +14,7 @@ const IntentPicker: React.FC<{ className?: string }> = ({ className = "" }) => (
   <ul className={`grid gap-3 ${className}`} data-testid="intents">
     {INTENTS.map(({ title, text, href }) => (
       <li key={href} className="grid">
-        <Link href={href} className="group flex items-center gap-4 rounded border border-line bg-surface/80 p-4 transition-colors hover:border-action hover:bg-elevated">
+        <Link href={href} className="group flex items-center gap-4 rounded-lg border border-transparent bg-surface/85 p-5 transition-colors hover:border-action hover:bg-elevated">
           <span className="min-w-0 flex-1">
             <span className="block font-heading text-2xl leading-tight group-hover:text-link">{title}</span>
             <span className="mt-1 block text-muted">{text}</span>

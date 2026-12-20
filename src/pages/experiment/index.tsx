@@ -47,9 +47,9 @@ export default function ExperimentPage() {
         <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
           {EQUATIONS.map((equation) => (
             <li key={equation.id}>
-              <Link href={`/experiment/${equation.id}`} className="group flex h-full min-h-[7.5rem] flex-col justify-between gap-4 rounded border border-line bg-paper/60 p-4 hover:border-action">
+              <Link href={`/experiment/${equation.id}`} className="group flex h-full min-h-[7.5rem] flex-col justify-between gap-4 rounded-lg bg-paper/70 p-5 hover:bg-elevated">
                 <span className="group-hover:text-link">{equation.title}</span>
-                <span className="text-2xl">
+                <span className="text-3xl">
                   <Maths left={equation.left} right={equation.python} />
                 </span>
               </Link>
@@ -63,7 +63,7 @@ export default function ExperimentPage() {
         <p className="mt-2 max-w-prose text-muted">Prepared examples of things an AI might say. Some are right, and some are not.</p>
         <ul className="mt-6 grid grid-cols-1 gap-x-10 md:grid-cols-2 xl:grid-cols-3">
           {CLAIMS.map(({ id, claim, title }) => (
-            <li key={id} className="border-t border-line">
+            <li key={id}>
               <Link href={`/experiment/claims/${id}`} className="group block py-5">
                 <span className="block text-sm text-link">
                   {title}
@@ -76,7 +76,7 @@ export default function ExperimentPage() {
         </ul>
       </section>
 
-      <section className="mt-14 border-t border-line pt-8">
+      <section className="mt-14">
         <h2 className="text-4xl">Gravity Lab</h2>
         <p className="mt-2 max-w-prose text-lg">Write the law of gravity in Python and watch the orbit it makes. Three missions.</p>
         <a href="/gravity.html" className={TEXT_LINK}>
