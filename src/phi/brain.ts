@@ -8,6 +8,7 @@ import { questionById, questionsOn } from "../learn/questions.ts";
 import { actionById, GO_ACTIONS } from "./actions.ts";
 import { termById, termIn, termsIn } from "./glossary.ts";
 import { conceptIn, understand, type Intent } from "./route.ts";
+import type { Worked } from "./tools.ts";
 import { canJudge, judge, lessonById, LESSONS, nextAsk, understood, type Judged } from "./teach.ts";
 import { IDEAS, onlyEnglish, OUTSIDE, RULES, t, type T } from "./words.ts";
 
@@ -73,7 +74,33 @@ export interface Reply {
   /** A question to answer here. */
   quiz?: string;
   taught?: { lesson: string; clear: string[]; missing: string[] };
+
+  // ---------- Added by the conversation (talk.ts) ----------
+  /** The subject of this answer. Its buttons carry the same key. */
+  topic?: string;
+  tongue?: "en" | "bn";
+  /** A calculation with its working. */
+  worked?: Worked;
+  table?: { head: T[]; rows: T[][] };
+  picture?: Picture;
+  /** Passages of PhyCode that this answer was taken from. */
+  sources?: { title: string; href: string | null }[];
+  /** A question on a physics word, by its id. */
+  termQuiz?: string;
+  /** Less important buttons. */
+  extras?: Option[];
+  /** Something to keep. The page saves it, and only when the student pressed a button or asked in words. */
+  keep?: { kind: "card"; id: string; front: string; back: string; concept?: ConceptId; href: string } | { kind: "note"; where: string; href: string; text: string };
+  /** A typed answer to a written question. */
+  answered?: { question: string; right: boolean };
 }
+/** Drawings are made by the page from this name and these numbers. Never from text of a model. */
+export type Picture =
+  | { kind: "equation"; equation: string; values: Env }
+  | { kind: "pair"; of: "electron" | "proton" | "atom" }
+  | { kind: "wave"; of: "wave" | "interference" | "doppler" }
+  | { kind: "decay" }
+  | { kind: "seeds"; seeds: number; angle: number };
 
 const L = {
   simple: t("Explain simply", "সহজ করে বলো"),
@@ -231,13 +258,13 @@ function aboutCause(text: string, c: Context): Reply {
   return reply("cause", "awaiting", "guide", [t("I cannot see the cause in that answer. I may have missed it.", "এই উত্তরে আমি কারণটা দেখতে পাচ্ছি না। আমারও ভুল হতে পারে।"), rule.ask], [ask(L.trace, "trace"), ask(L.hint, "hint"), act("see-reads")], { awaits: { kind: "cause" } });
 }
 
-function teachStart(id?: string): Reply {
+export function teachStart(id?: string): Reply {
   const lesson = lessonById(id ?? "");
   if (!lesson) return reply("lessons", "awaiting", "guide", [t("I have some wrong ideas, on purpose. Choose one and teach me. I will say what is clear and what is missing.", "ইচ্ছে করেই আমার মাথায় কিছু ভুল ধারণা আছে। একটা বেছে আমাকে শেখাও। কী পরিষ্কার আর কী বাদ গেছে, আমি বলব।")], LESSONS.map((item) => ask(item.title, "teach", item.id)));
   return reply("teach", "awaiting", "guide", [lesson.says, t("Explain it to me in words, with an equation or in Python. English, বাংলা or both.", "কথায়, সূত্রে বা পাইথনে বোঝাও। বাংলা, ইংরেজি বা দুটোই চলবে।")], [], { awaits: { kind: "teach", lesson: lesson.id, said: "" } });
 }
 
-function teachAnswer(id: string, before: string, text: string): Reply {
+export function teachAnswer(id: string, before: string, text: string): Reply {
   const lesson = lessonById(id);
   if (!lesson) return teachStart();
   const said = `${before}\n${text}`.trim().slice(-2000);

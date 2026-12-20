@@ -3,30 +3,56 @@ import React, { createContext, useCallback, useContext, useEffect, useId, useMem
 import { useAuth } from "@/components/Auth/AuthProvider";
 import { signedIn } from "@/lib/judge0";
 import { suggestions } from "@/learn/next";
+import { questionById } from "@/learn/questions";
 import { dayOf } from "@/learn/schedule";
 import { dueCards, markHelped, openMistakes, useLearn } from "@/learn/store";
 import { actionById } from "@/phi/actions";
-import { notice, respond, type Ask, type Context, type Own, type Reply } from "@/phi/brain";
+import { notice, type Ask, type Context, type Own, type Reply } from "@/phi/brain";
+import { converse, NEW_TALK, type Talk } from "@/phi/talk";
 import { t, type Lang, type T } from "@/phi/words";
 
 /** Holds what Phi sees and what was said. The panel and the small help buttons only draw this. */
 export interface Settings {
-  language: Lang;
+  /** "auto" answers in the language of the question. */
+  language: Lang | "auto";
   size: "full" | "small" | "hidden";
   /** Phi may speak first, after a failed test. */
   speaksFirst: boolean;
   /** Phi may use the student's own record and add to it. */
   personal: boolean;
+  /** The AI model answers by itself when the lessons have nothing. Otherwise only after a press. */
+  askAi: boolean;
 }
-const USUAL: Settings = { language: "en", size: "full", speaksFirst: true, personal: true };
+const USUAL: Settings = { language: "auto", size: "full", speaksFirst: true, personal: true, askAi: false };
 
-export type Entry = { id: number; from: "student"; text: string } | { id: number; from: "phi"; reply: Reply; ai?: { text: string; conflict: boolean; facts: string[] } };
+export interface AiAnswer {
+  text: string;
+  conflict: boolean;
+  facts: string[];
+  sources: { title: string; href: string | null }[];
+  model: string;
+}
+export type Entry = { id: number; from: "student"; text: string } | { id: number; from: "phi"; reply: Reply; ai?: AiAnswer; /** The failed AI request can be sent again. */ again?: number; vote?: "yes" | "no"; kept?: boolean; done?: boolean };
+/** One talk with everything that belongs to it, so an older one can be opened again where it stopped. */
+export interface Conversation {
+  id: number;
+  entries: Entry[];
+  state: Talk;
+}
+interface Shelf {
+  now: Conversation;
+  old: Conversation[];
+}
+const fresh = (asked?: Talk["asked"]): Conversation => ({ id: Date.now(), entries: [], state: { ...NEW_TALK, asked, tongue: asked ?? "en" } });
 type Part = keyof Omit<Context, "path" | "question">;
 export interface Usage {
   ready: boolean;
   role: "guest" | "student";
   left: number;
   resetAt: number;
+  /** The model runs on PhyCode's own computer, so no text goes to another company. */
+  local?: boolean;
+  model?: string;
 }
 
 interface Stable {
@@ -55,8 +81,16 @@ interface State extends Stable {
   hello: T | null;
   quietly: () => void;
   usage: Usage | null;
-  askAi: () => void;
-  thinking: boolean;
+  askAi: (entry: number) => void;
+  /** The answer that the AI model is working on. */
+  thinking: number | null;
+  stop: () => void;
+  state: Talk;
+  old: Conversation[];
+  begin: () => void;
+  reopen: (id: number) => void;
+  mark: (entry: number, part: { vote?: "yes" | "no"; kept?: boolean; done?: boolean }) => void;
+  keep: (entry: number) => void;
   online: boolean;
   answerQuiz: (entry: number) => void;
 }
@@ -101,18 +135,20 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const router = useRouter();
   const { user, loading } = useAuth();
   const learn = useLearn();
-  const { data, owner, updateMistake, teach } = learn;
+  const { data, owner, updateMistake, teach, addCards, saveNote, answer: record } = learn;
   const [settings, setSettings] = useState<Settings>(USUAL);
   const [ready, setReady] = useState(false);
   const [isOpen, setOpen] = useState(false);
-  const [talk, setTalk] = useState<Entry[]>([]);
+  const [shelf, setShelf] = useState<Shelf>(() => ({ now: fresh(), old: [] }));
+  const held = useRef(shelf);
   const [parts, setParts] = useState<Record<string, Partial<Context>>>({});
   const [selection, setSelection] = useState("");
   const [removed, setRemoved] = useState<Part[]>([]);
   const [leaving, setLeaving] = useState<State["leaving"]>(null);
   const [hello, setHello] = useState<T | null>(null);
   const [usage, setUsage] = useState<Usage | null>(null);
-  const [thinking, setThinking] = useState(false);
+  const [thinking, setThinking] = useState<number | null>(null);
+  const running = useRef<AbortController | null>(null);
   const [online, setOnline] = useState(true);
   const target = useRef<string | null>(null);
   const spoke = useRef({ at: 0, about: new Set<string>() });
@@ -129,28 +165,34 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setSelection("");
     }
     previous.current = owner;
-    setSettings({ ...USUAL, ...load(local, settingsKey(owner), {}) });
-    const old = load<Entry[]>(tab, talkKey(owner), []);
-    setTalk(Array.isArray(old) ? old : []);
+    running.current?.abort("left");
+    const own: Settings = { ...USUAL, ...load(local, settingsKey(owner), {}) };
+    setSettings(own);
+    const saved = load<Shelf | null>(tab, talkKey(owner), null);
+    held.current = saved?.now?.state && Array.isArray(saved.old) ? saved : { now: fresh(own.language === "bn" || own.language === "both" ? "bn" : undefined), old: [] };
+    setShelf(held.current);
     setReady(true);
   }, [owner, loading]);
-  const write = useCallback(
-    (edit: (old: Entry[]) => Entry[]) =>
-      setTalk((old) => {
-        const next = edit(old).slice(-40);
-        save(tab, talkKey(owner), next);
-        return next;
-      }),
+  /** Every change goes through here. The newest state is known at once, so two quick questions cannot lose each other. */
+  const put = useCallback(
+    (next: Shelf) => {
+      held.current = next;
+      save(tab, talkKey(owner), next);
+      setShelf(next);
+    },
     [owner]
   );
+  const write = useCallback((edit: (old: Entry[]) => Entry[], state?: Talk) => put({ ...held.current, now: { ...held.current.now, entries: edit(held.current.now.entries).slice(-60), state: state ?? held.current.now.state } }), [put]);
+  const talk = shelf.now.entries;
   const change = useCallback(
     (part: Partial<Settings>) => {
       const next = { ...settings, ...part };
       save(local, settingsKey(owner), next);
       setSettings(next);
       if (part.size && part.size !== "full") setOpen(false);
+      if (part.language) write((old) => old, { ...held.current.now.state, asked: part.language === "auto" ? undefined : part.language === "en" ? "en" : "bn" });
     },
-    [owner, settings]
+    [owner, settings, write]
   );
 
   const tell = useCallback((from: string, part: Partial<Context> | null) => {
@@ -219,8 +261,8 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const mistake = context.code?.mistake;
   const level = data?.mistakes.find(({ id }) => id === mistake)?.help ?? 0;
 
-  const now = useRef({ context, own, level, talk });
-  now.current = { context, own, level, talk };
+  const now = useRef({ context, own, level, settings, usage, online });
+  now.current = { context, own, level, settings, usage, online };
   const serial = useRef(Date.now());
 
   const point = useCallback((selector: string) => {
@@ -285,26 +327,58 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setOpen(true);
   }, []);
 
+  const asking = useRef<(entry: number) => void>(() => {});
   const ask = useCallback(
     (asked: Ask, words?: string) => {
-      const { context: seenNow, own: ownNow, level: levelNow, talk: before } = now.current;
+      const { context: seenNow, own: ownNow, level: levelNow, settings: wish, usage: allowed, online: connected } = now.current;
+      const { entries, state: before } = held.current.now;
       const text = words ?? ("text" in asked ? asked.text : "");
-      const last = before.filter((entry) => entry.from === "phi").pop();
-      const reply = respond(asked, seenNow, ownNow, levelNow, last?.from === "phi" ? last.reply : null);
+      const last = entries.filter((entry) => entry.from === "phi" && !entry.ai).pop();
+      const { reply, talk: after } = converse(asked, seenNow, ownNow, levelNow, before, last?.from === "phi" ? last.reply : null);
       const id = (serial.current += 2);
-      write((old) => [...old, ...(text ? [{ id: id - 1, from: "student" as const, text: text.slice(0, 1000) }] : []), { id, from: "phi", reply }]);
+      write((old) => [...old, ...(text ? [{ id: id - 1, from: "student" as const, text: text.slice(0, 1000) }] : []), { id, from: "phi", reply }], after);
       open();
+      // Somebody who writes Bengali, or asks for a language, gets it, whatever was chosen before.
+      if ((wish.language === "en" && after.tongue === "bn") || (wish.language === "bn" && after.asked === "en")) {
+        change({ language: "auto" });
+        write((old) => old, after);
+      }
       if (reply.helps) markHelped(reply.helps);
-      if (reply.level && seenNow.code?.mistake && reply.level > levelNow) updateMistake(seenNow.code.mistake, { help: reply.level });
+      if (reply.level && seenNow.code?.mistake && reply.level > levelNow && reply.topic === "code") updateMistake(seenNow.code.mistake, { help: reply.level });
       if (reply.taught && ownNow) teach({ ...reply.taught, day: dayOf(new Date()) });
+      const written = reply.answered && questionById(reply.answered.question);
+      if (written) record(written, reply.answered!.right);
       // Pointing on this page is part of the answer. On a smaller screen the panel would be in the way, so there it waits for a press.
       const shows = reply.act && actionById(reply.act)?.target;
       if (shows && window.matchMedia("(min-width: 1350px)").matches) requestAnimationFrame(() => point(shows));
+      if (wish.askAi && reply.stuck && allowed?.ready && allowed.left > 0 && connected && reply.intent !== "exam") asking.current(id);
     },
-    [write, open, updateMistake, teach, point]
+    [write, open, updateMistake, teach, point, change, record]
   );
 
-  const answerQuiz = useCallback((entry: number) => write((old) => old.map((item) => (item.id === entry && item.from === "phi" ? { ...item, reply: { ...item.reply, quiz: undefined } } : item))), [write]);
+  const mark: State["mark"] = useCallback((entry, part) => write((old) => old.map((item) => (item.id === entry && item.from === "phi" ? { ...item, ...part } : item))), [write]);
+  /** The question card under an answer was used, so nothing waits for a typed answer any more. */
+  const answerQuiz = useCallback((entry: number) => {
+    const { state } = held.current.now;
+    write((old) => old.map((item) => (item.id === entry && item.from === "phi" ? { ...item, done: true } : item)), state.doing?.kind === "quiz" ? { ...state, doing: null } : state);
+  }, [write]);
+  const keep = useCallback(
+    (entry: number) => {
+      const item = held.current.now.entries.find(({ id }) => id === entry);
+      const what = item?.from === "phi" && !item.kept ? item.reply.keep : undefined;
+      if (!what) return;
+      if (what.kind === "card") addCards([{ id: what.id, source: "own", concept: what.concept, href: what.href, from: "Phi", front: what.front, back: what.back }]);
+      else saveNote(what.where, what.href, what.text);
+      mark(entry, { kept: true });
+    },
+    [addCards, saveNote, mark]
+  );
+  const shelve = () => (held.current.now.entries.length ? [held.current.now, ...held.current.old].slice(0, 6) : held.current.old);
+  const begin = () => put({ now: fresh(settings.language === "bn" || settings.language === "both" ? "bn" : undefined), old: shelve() });
+  const reopen = (id: number) => {
+    const wanted = held.current.old.find((one) => one.id === id);
+    if (wanted) put({ now: wanted, old: shelve().filter((one) => one.id !== id) });
+  };
 
   // Phi speaks first only about a failed test, once for each mistake, and not more often than every three minutes.
   useEffect(() => {
@@ -321,7 +395,7 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [hello, context]);
 
   // Whether the AI model is there is only asked when the panel is open.
-  const wantsUsage = isOpen && !usage && online;
+  const wantsUsage = (isOpen || path === "/phi") && !usage && online;
   useEffect(() => {
     if (!wantsUsage) return;
     let live = true;
@@ -334,48 +408,74 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, [wantsUsage]);
 
-  const askAi = useCallback(async () => {
-    const { talk: before, context: c } = now.current;
-    const question = before.filter((entry) => entry.from === "student").pop();
-    if (!question || question.from !== "student" || thinking) return;
-    setThinking(true);
-    const id = `${question.id}-${Math.random().toString(36).slice(2, 10)}`;
-    let reply: Entry;
-    try {
-      const response = await fetch("/api/phi", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(await signedIn()) },
-        body: JSON.stringify({ id, text: question.text, language: settings.language, equation: c.equation, concept: c.concept, claim: c.claim?.id, code: c.code?.text.slice(0, 2000), selection: c.selection, exam: Boolean(c.question?.exam && !c.question.answered) }),
-        signal: AbortSignal.timeout(40_000),
-      });
-      const body = await response.json();
-      if (response.ok) {
-        setUsage((old) => old && { ...old, left: body.left, resetAt: body.resetAt });
-        reply = { id: ++serial.current, from: "phi", reply: { intent: "unknown", mood: "explaining", source: "ai", say: [], options: [] }, ai: { text: String(body.text), conflict: Boolean(body.conflict), facts: body.facts ?? [] } };
-      } else {
-        const daily = body.why === "day" || body.why === "budget";
-        if (daily) setUsage((old) => old && { ...old, left: 0, resetAt: body.retryAt });
-        const when = body.retryAt ? new Date(body.retryAt) : null;
-        const clock = when?.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-        const says = [
-          response.status !== 429 ? t(body.error, "AI মডেল এখন উত্তর দিতে পারেনি। আমার নিজের ব্যাখ্যা আর পরীক্ষা আগের মতোই চলবে।")
-          : daily ? t(body.error, "আজকের AI ব্যাখ্যা শেষ। তুমি এখনও পরীক্ষা করতে, সূত্র মেলাতে আর ভুলগুলো দেখতে পারো।")
-          : t(body.error, "একটু তাড়াতাড়ি হয়ে গেছে। একটু পরে আবার জিজ্ঞেস করো।"),
-          ...(response.status === 429 && clock ? [daily ? t(`You get new ones at ${clock}.`, `নতুন করে পাবে ${clock} এ।`) : t(`Try again in ${Math.max(1, Math.ceil((when!.getTime() - Date.now()) / 1000))} seconds.`, `${Math.max(1, Math.ceil((when!.getTime() - Date.now()) / 1000))} সেকেন্ড পরে চেষ্টা করো।`)] : []),
-        ];
-        reply = { id: ++serial.current, from: "phi", reply: { intent: "unknown", mood: response.status === 429 ? "limited" : "error", source: "offline", say: says, options: [{ label: actionById("experiment")!.what, act: "experiment" }, { label: actionById("my-code")!.what, act: "my-code" }, { label: actionById("my-mistakes")!.what, act: "my-mistakes" }] } };
+  const askAi = useCallback(
+    async (about: number) => {
+      const { context: c, settings: wish } = now.current;
+      const { id: conversation, entries } = held.current.now;
+      const at = entries.findIndex(({ id }) => id === about);
+      const question = entries.slice(0, at + 1).filter((entry) => entry.from === "student").pop();
+      const local = entries[at];
+      if (!question || question.from !== "student" || local?.from !== "phi" || running.current) return;
+      const control = new AbortController();
+      running.current = control;
+      setThinking(about);
+      const id = `${question.id}-${Math.random().toString(36).slice(2, 10)}`;
+      const language = wish.language === "auto" ? local.reply.tongue ?? "en" : wish.language;
+      const voice = { tongue: local.reply.tongue, topic: local.reply.topic };
+      let reply: Entry;
+      const timer = setTimeout(() => control.abort("slow"), 60_000);
+      try {
+        const response = await fetch("/api/phi", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(await signedIn()) },
+          body: JSON.stringify({ id, text: question.text, topic: local.reply.topic, language, equation: c.equation, concept: c.concept, claim: c.claim?.id, code: c.code?.text.slice(0, 2000), selection: c.selection, exam: Boolean(c.question?.exam && !c.question.answered) }),
+          signal: control.signal,
+        });
+        const body = await response.json();
+        if (response.ok) {
+          setUsage((old) => old && { ...old, left: body.left, resetAt: body.resetAt });
+          reply = { id: ++serial.current, from: "phi", reply: { intent: "unknown", mood: body.unsure ? "uncertain" : "explaining", source: "ai", say: [], options: [], ...voice }, ai: { text: String(body.text), conflict: Boolean(body.conflict), facts: body.facts ?? [], sources: body.sources ?? [], model: String(body.model ?? "") } };
+        } else {
+          const daily = body.why === "day" || body.why === "budget";
+          if (daily) setUsage((old) => old && { ...old, left: 0, resetAt: body.retryAt });
+          const when = body.retryAt ? new Date(body.retryAt) : null;
+          const clock = when?.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+          const wait = when ? Math.max(1, Math.ceil((when.getTime() - Date.now()) / 1000)) : 0;
+          const says = [
+            response.status !== 429 ? t(body.error, "AI মডেল এখন উত্তর দিতে পারেনি। আমার নিজের ব্যাখ্যা আর পরীক্ষা আগের মতোই চলবে।")
+            : daily ? t(body.error, "আজকের AI ব্যাখ্যা শেষ। তুমি এখনও পরীক্ষা করতে, সূত্র মেলাতে আর ভুলগুলো দেখতে পারো।")
+            : t(body.error, "একটু তাড়াতাড়ি হয়ে গেছে। একটু পরে আবার জিজ্ঞেস করো।"),
+            ...(response.status === 429 && clock ? [daily ? t(`You get new ones at ${clock}.`, `নতুন করে পাবে ${clock} এ।`) : t(`Try again in ${wait} seconds.`, `${wait} সেকেন্ড পরে চেষ্টা করো।`)] : []),
+          ];
+          reply = { id: ++serial.current, from: "phi", again: daily ? undefined : about, reply: { intent: "unknown", mood: response.status === 429 ? "limited" : "error", source: "offline", say: says, ...voice, options: [{ label: actionById("experiment")!.what, act: "experiment" }, { label: actionById("my-code")!.what, act: "my-code" }, { label: actionById("my-mistakes")!.what, act: "my-mistakes" }] } };
+        }
+      } catch {
+        const stopped = control.signal.aborted && control.signal.reason !== "slow";
+        reply = { id: ++serial.current, from: "phi", again: about, reply: { intent: "unknown", mood: stopped ? "idle" : "offline", source: "offline", ...voice, options: [], say: [stopped ? t("Stopped. The question may still count for today.", "থামালাম। প্রশ্নটা আজকের হিসাবে ধরা হতে পারে।") : t("The AI model cannot be reached now. My own explanations and the tests still work.", "AI মডেলের সঙ্গে এখন যোগাযোগ হচ্ছে না। আমার নিজের ব্যাখ্যা আর পরীক্ষা চলবে।")] } };
       }
-    } catch {
-      reply = { id: ++serial.current, from: "phi", reply: { intent: "unknown", mood: "offline", source: "offline", say: [t("The AI model cannot be reached now. My own explanations and the tests still work.", "AI মডেলের সঙ্গে এখন যোগাযোগ হচ্ছে না। আমার নিজের ব্যাখ্যা আর পরীক্ষা চলবে।")], options: [] } };
-    }
-    setThinking(false);
-    write((old) => [...old, reply]);
-  }, [settings.language, thinking, write]);
+      clearTimeout(timer);
+      if (running.current === control) running.current = null;
+      setThinking(null);
+      // The answer goes under its own question, also when the student has asked something else in the meantime. It never changes the topic.
+      const place = (one: Conversation): Conversation => {
+        const start = one.entries.findIndex(({ id: old }) => old === about);
+        if (one.id !== conversation || start < 0) return one;
+        const next = one.entries.findIndex((entry, i) => i > start && entry.from === "student");
+        const end = next < 0 ? one.entries.length : next;
+        return { ...one, entries: [...one.entries.slice(0, end), reply, ...one.entries.slice(end)] };
+      };
+      if (control.signal.reason !== "left") put({ now: place(held.current.now), old: held.current.old.map(place) });
+    },
+    [put]
+  );
+  asking.current = askAi;
 
   const stable = useMemo<Stable>(() => ({ tell, ask, open }), [tell, ask, open]);
   const state: State = {
-    ...stable, ready, isOpen, close: () => setOpen(false), settings, change, talk, context, seen, removed, act, leaving, hello, usage, thinking, online, askAi,
-    forget: () => write(() => []),
+    ...stable, ready, isOpen, close: () => setOpen(false), settings, change, talk, context, seen, removed, act, leaving, hello, usage, thinking, online, askAi, mark, keep, begin, reopen,
+    state: shelf.now.state, old: shelf.old,
+    stop: () => running.current?.abort("stopped"),
+    forget: () => put({ now: fresh(shelf.now.state.asked), old: [] }),
     toggle: (part) => setRemoved((old) => (old.includes(part) ? old.filter((item) => item !== part) : [...old, part])),
     // The yes to leaving goes past the question that asked for it.
     go: (href, then) => (context.unsaved && !leaving ? setLeaving({ href, target: then }) : go(href, then)),

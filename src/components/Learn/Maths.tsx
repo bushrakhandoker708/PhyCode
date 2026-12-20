@@ -48,7 +48,7 @@ const Maths: React.FC<{ left?: string; right: string | Node; block?: boolean; cl
   return h(
     "math",
     { display: block ? "block" : "inline", className },
-    left ? row(h(React.Fragment, { key: "l" }, symbol(left)), op("="), h(React.Fragment, { key: "r" }, draw(node))) : draw(node)
+    left ? row(h(React.Fragment, { key: "l" }, /^\w+$/.test(left) ? symbol(left) : draw(parse(left))), op("="), h(React.Fragment, { key: "r" }, draw(node))) : draw(node)
   );
 };
 

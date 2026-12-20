@@ -659,7 +659,7 @@ def _(a):
     expect(a.page.get_by_role('heading', level=1)).to_have_text('Graphs')
     a.context.set_offline(True)
     a.page.get_by_role('link', name='All topics').click()
-    expect(a.page.get_by_test_id('dsa-failure')).to_contain_text('You are offline')
+    expect(a.page.get_by_test_id('dsa-failure')).to_contain_text('Offline')
     a.context.set_offline(False)
     expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
 
@@ -1349,7 +1349,7 @@ def _(a):
     expect(last(a)).to_contain_text('At r = 4 your code gives 1. The equation gives 0.0625.')
     expect(last(a)).to_contain_text('You predicted “A quarter')
     expect(last(a)).to_contain_text('Which part of your line undoes the division?')
-    expect(last(a).get_by_test_id('phi-source')).to_have_text('Local scientific engine')
+    expect(last(a).get_by_test_id('phi-source')).to_have_text('Calculated by PhyCode')
     assert 'r**2' not in last(a).inner_text() and '(r*r)' not in last(a).inner_text().replace(' ', '')
     expect(a.page.get_by_test_id('reads')).to_have_class(re.compile('phi-point'))
     tell(a, 'the planet is too big')
@@ -1398,13 +1398,16 @@ def _(a):
     for box in seen.get_by_role('checkbox').all(): box.uncheck()
     expect(seen).to_contain_text('0 things')
     tell(a, 'explain this equation')
-    expect(last(a)).to_contain_text('I did not understand')
+    expect(last(a)).to_contain_text('Gravity')  # The talk is still about gravity.
+    phi(a).get_by_role('button', name='New conversation').click()
+    tell(a, 'explain this equation')
+    expect(last(a)).to_contain_text('What is it about?')
     a.page.evaluate("""() => { const node = [...document.querySelectorAll('main li')].find(n => /planet|distance/i.test(n.textContent)); const r = document.createRange(); r.selectNodeContents(node); const s = getSelection(); s.removeAllRanges(); s.addRange(r) }""")
     expect(seen).to_contain_text('Marked: “')
     tell(a, 'explain this simply')
     expect(last(a)).to_contain_text('I take this to be about')
     tell(a, 'expain antipartice')
-    expect(last(a)).to_contain_text('I read that as “explain antiparticle”')
+    expect(last(a)).to_contain_text('Did you mean antiparticle?')
     expect(last(a)).to_contain_text('positron')
 
 
@@ -1478,7 +1481,8 @@ def _(a):
     expect(phi(a)).not_to_contain_text('my secret question')
     assert 'my secret question' not in a.page.evaluate('() => JSON.stringify({...sessionStorage}) + JSON.stringify({...localStorage})')
     tell(a, 'hello')
-    phi(a).get_by_role('button', name='Clear this talk').click()
+    phi(a).get_by_text('Menu', exact=True).click()
+    phi(a).get_by_role('button', name='Delete all talks').click()
     expect(phi(a).get_by_test_id('phi-answer')).to_have_count(0)
 
 
@@ -1486,8 +1490,12 @@ def _(a):
 def _(a):
     a.go('/experiment/gravity')
     a.page.get_by_role('button', name='Open Phi').click()
-    tell(a, 'মহাকর্ষ কী?')  # Bengali typed into the English setting: both languages are shown.
-    expect(phi(a).get_by_label('Language')).to_have_value('both')
+    phi(a).get_by_label('Language').select_option('en')
+    tell(a, 'মহাকর্ষ কী?')  # Bengali typed into the English setting: from here Phi follows the student.
+    expect(phi(a).get_by_label('Language')).to_have_value('auto')
+    expect(last(a).locator('[lang=bn]').first).to_be_visible()
+    expect(last(a).locator('[lang=en]')).to_have_count(0)
+    phi(a).get_by_label('Language').select_option('both')
     expect(last(a).locator('[lang=bn]').first).to_be_visible()
     expect(last(a).locator('[lang=en]').first).to_be_visible()
     phi(a).get_by_label('Language').select_option('bn')
@@ -1585,8 +1593,9 @@ def _(a):
     a.context.set_offline(True)
     expect(phi(a).get_by_test_id('phi-usage')).to_contain_text('You are offline')
     tell(a, 'explain this simply')
-    expect(last(a).get_by_test_id('phi-source')).to_have_text('Offline guidance')
+    expect(last(a)).to_contain_text('planet')
     a.context.set_offline(False)
+    phi(a).get_by_text('Menu', exact=True).click()
     phi(a).get_by_role('button', name='Make Phi small').click()
     expect(a.page.get_by_role('button', name='Open Phi')).to_have_text('Φ')
     a.go('/phi')
@@ -1637,6 +1646,144 @@ def _(a):
     midnight = (int(time.time()) // 86400 + 1) * 86400
     assert status == 429 and body['why'] == 'day' and abs(body['retryAt'] / 1000 - midnight) < 2, body
     assert len(Model.asked) == 5
+
+
+def button(a, name): return last(a).get_by_role('button', name=name, exact=True)
+
+
+@test('T77', 'The talk that failed: spelling, a new subject in the middle of a lesson, and back with the progress kept')
+def _(a):
+    a.go('/login')
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'What can you do?')
+    expect(last(a)).to_contain_text('explain an equation')
+    tell(a, 'expain antipartice')
+    expect(last(a)).to_contain_text('Did you mean antiparticle?')
+    expect(last(a)).to_contain_text('same mass and the opposite charge')
+    tell(a, 'Let me teach you')
+    tell(a, 'Brackets in Python')
+    expect(last(a)).to_contain_text('1 / r * r')
+    tell(a, 'Python works from left to right')
+    expect(last(a)).to_contain_text('Verdict:')
+    tell(a, 'explain antiparticle')
+    expect(last(a)).to_contain_text('same mass and the opposite charge')
+    expect(phi(a).get_by_test_id('phi-topic')).to_contain_text('Antiparticle')
+    expect(phi(a).get_by_test_id('phi-topic')).to_contain_text('Waiting: Teach Phi')
+    tell(a, 'Explain simply')
+    expect(last(a)).to_contain_text('mirror twin')
+    expect(last(a)).not_to_contain_text('Python works')
+    tell(a, 'Test my understanding')
+    question = last(a).get_by_test_id('term-quiz')
+    expect(question).to_contain_text('antiparticle')
+    question.get_by_role('button', name='The mass').click()
+    expect(question).to_contain_text('Right')
+    tell(a, 'বাংলায় বুঝাও।')
+    expect(last(a).locator('[lang=bn]').first).to_be_visible()
+    expect(phi(a).get_by_test_id('phi-topic')).to_contain_text('প্রতিকণা')
+    tell(a, 'Return to my Python exercise')
+    expect(last(a)).to_contain_text('1 / r * r')
+    expect(last(a)).to_contain_text('আমার মনে আছে')
+    tell(a, 'stop testing me')
+    tell(a, 'in english please')
+
+
+@test('T78', 'Drawings, calculations and tables in the talk, and every button stays with its own subject')
+def _(a):
+    a.go('/learn')
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'Why does 1/r*r always give 1?')
+    expect(last(a)).to_contain_text('(1 / r) * r')
+    expect(last(a).get_by_test_id('phi-worked')).to_be_visible()
+    tell(a, 'Can you show me gravity?')
+    expect(last(a).get_by_role('button', name=re.compile('Gravity and distance'))).to_be_visible()
+    tell(a, 'visualise gravity')
+    expect(last(a).get_by_test_id('phi-picture').locator('svg')).to_have_count(2)
+    tell(a, 'what is an antiparticle')
+    button(a, 'Visualise it').click()
+    expect(last(a).get_by_role('img', name=re.compile('Positron'))).to_be_visible()
+    tell(a, 'what is the difference between mass and weight')
+    expect(last(a).get_by_test_id('phi-table')).to_contain_text('Wrong idea')
+    tell(a, 'escape velocity of earth')
+    expect(last(a).get_by_test_id('phi-worked')).to_contain_text('11.2 km/s')
+    tell(a, '<img src=x onerror=alert(1)> what is density')
+    assert phi(a).locator('img').count() == 0
+    tell(a, 'what is the capital of france')
+    expect(last(a)).not_to_contain_text('Paris')
+
+
+@test('T79', 'Keep a card and a note, a new talk, the earlier talk again, and a wide panel')
+def _(a):
+    a.go('/learn')
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'what is momentum')
+    tell(a, 'make a flashcard')
+    assert not (stored(a) or {}).get('cards')
+    last(a).get_by_role('button', name='Keep', exact=True).click()
+    expect(last(a).get_by_role('button', name='Kept')).to_be_disabled()
+    tell(a, 'save to notes')
+    last(a).get_by_role('button', name='Keep', exact=True).click()
+    until(lambda: stored(a)['notes'])
+    assert len(stored(a)['cards']) == 1 and 'momentum' in stored(a)['cards'][0]['front'] and 'omentum' in stored(a)['notes'][0]['where']
+    phi(a).get_by_role('button', name='New conversation').click()
+    expect(phi(a).get_by_test_id('phi-answer')).to_have_count(0)
+    tell(a, 'explain simply')
+    expect(last(a)).to_contain_text('What is it about?')
+    phi(a).get_by_text('Menu', exact=True).click()
+    phi(a).get_by_role('button', name='what is momentum').click()
+    expect(phi(a).get_by_test_id('phi-answer')).to_have_count(3)
+    tell(a, 'explain simply')
+    expect(phi(a).get_by_test_id('phi-topic')).to_contain_text('omentum')
+    last(a).get_by_role('button', name='Not helpful').click()
+    expect(phi(a).get_by_test_id('phi-answer')).to_have_count(5)
+    a.page.set_viewport_size({'width': 1440, 'height': 900})
+    narrow = phi(a).bounding_box()['width']
+    assert 380 <= narrow <= 480, narrow
+    phi(a).get_by_role('button', name='Make the panel wide').click()
+    assert phi(a).bounding_box()['width'] > 800
+    a.page.set_viewport_size({'width': 390, 'height': 780})
+    box = phi(a).bounding_box()
+    assert box['width'] == 390 and box['height'] > 550, box
+    assert a.page.evaluate('() => document.documentElement.scrollWidth - innerWidth') <= 0
+    a.go('/phi')
+    memory = a.page.get_by_test_id('phi-memory')
+    memory.get_by_role('button', name='Delete everything Phi remembers').click()
+    memory.get_by_role('button', name='Yes, delete all three lists').click()
+    expect(memory).to_contain_text('Empty.')
+    assert len(stored(a)['cards']) == 1
+
+
+@test('T80', 'A slow AI answer stays under its own question, shows only real sources, and can be stopped')
+def _(a):
+    Model.mode, Model.text = 'slow', 'They meet and turn into light [1]. Read [9] or https://evil.example/x and <b>more</b>.'
+    Model.asked.clear()
+    a.login(new_user('slow')[0], path='/learn')
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'what is an antiparticle')
+    last(a).get_by_role('button', name=re.compile('Ask the AI')).click()
+    phi(a).get_by_label('Your question or explanation').fill('what is momentum')
+    a.page.keyboard.press('Enter')
+    ai = phi(a).get_by_test_id('phi-answer').filter(has_text='turn into light')
+    expect(ai).to_be_visible()
+    expect(last(a)).to_contain_text('mass times velocity')
+    expect(phi(a).get_by_test_id('phi-topic')).to_contain_text('omentum')
+    expect(ai.get_by_test_id('phi-sources').locator('li')).to_have_count(1)
+    assert 'evil.example' not in ai.inner_text() and '[9]' not in ai.inner_text() and '<b>' not in ai.inner_text()
+    sent = json.dumps(Model.asked[0], ensure_ascii=False)
+    assert '<topic>Antiparticle</topic>' in sent and '[1] ' in sent
+    tell(a, 'explain simply')
+    expect(last(a)).not_to_contain_text('turn into light')
+    last(a).get_by_role('button', name=re.compile('Ask the AI')).click()
+    phi(a).get_by_role('button', name='Stop', exact=True).click()
+    expect(last(a)).to_contain_text('Stopped.')
+    Model.mode = 'ok'
+    for mode in ('down', 'refuse'):
+        Model.mode = mode
+        a.page.wait_for_timeout(1600)
+        last(a).get_by_role('button', name=re.compile('Try again|Ask the AI')).first.click()
+        expect(last(a)).to_contain_text('did not give an answer')
+    tell(a, 'what is density')
+    expect(last(a)).to_contain_text('volume')
+    Model.mode = 'ok'
 
 
 def main():

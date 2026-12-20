@@ -198,9 +198,25 @@
 @media (min-width: 700px) {
   .phi-panel {
     left: auto;
-    width: 25rem;
+    width: 26rem;
     border-left-width: 1px;
   }
+}
+@media (min-width: 900px) {
+  html[data-phi-wide] .phi-panel {
+    width: min(60rem, 72vw);
+    z-index: 70;
+  }
+}
+/* The lesson drawings are made for a wide page. In the narrow panel their letters must grow. */
+html:not([data-phi-wide]) .phi-picture svg[viewBox^="0 0 56"],
+html:not([data-phi-wide]) .phi-picture svg[viewBox^="0 0 64"] {
+  font-size: 23px;
+}
+/* Bengali letters are taller, and need a font that has them. */
+:lang(bn) {
+  font-family: "Noto Sans Bengali", "Nirmala UI", "Kohinoor Bangla", "Bangla Sangam MN", Vrinda, sans-serif;
+  line-height: 1.7;
 }
 /* From here the page has room to move aside. */
 @media (min-width: 1350px) {
@@ -210,7 +226,7 @@
     border-top-width: 0;
   }
   html[data-phi-open] body {
-    padding-right: 25rem;
+    padding-right: 26rem;
   }
   html[data-phi-open] nav[aria-label="Main"] > div,
   html[data-phi-open] nav[aria-label="Main"] > div > div {

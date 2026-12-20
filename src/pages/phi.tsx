@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import LearnFrame, { PANEL, TEXT_LINK } from "@/components/Learn/LearnFrame";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
+import { LANGUAGES } from "@/components/Phi/PhiPanel";
 import { usePhiState, type Settings } from "@/components/Phi/PhiProvider";
 import { conceptById } from "@/learn/concepts";
 import { useLearn } from "@/learn/store";
@@ -13,7 +14,6 @@ const SIZES: { id: Settings["size"]; name: string; about: string }[] = [
   { id: "small", name: "Small tab", about: "A narrow Φ at the edge of the page" },
   { id: "hidden", name: "Hidden", about: "Open Phi with “Ask Phi” at the bottom of a page, or with Alt+Shift+P" },
 ];
-const LANGUAGES: { id: Settings["language"]; name: string }[] = [{ id: "en", name: "English" }, { id: "bn", name: "বাংলা" }, { id: "both", name: "বাংলা, with English below it" }];
 const HELP = ["Alone", "One observation", "A guiding question", "The idea explained", "A last hint", "The whole line"];
 const ROW = "flex min-h-[44px] cursor-pointer items-start gap-3 py-2";
 const BOX = "mt-0.5 h-5 w-5 shrink-0 accent-link";
@@ -26,10 +26,17 @@ const Remove: React.FC<{ name: string; onClick: () => void }> = ({ name, onClick
 
 /** What Phi is, what it keeps, and how to change or delete it. */
 export default function PhiPage() {
-  const { ready, settings, change, talk, forget, ask, open, usage } = usePhiState();
+  const { ready, settings, change, talk, old, forget, ask, open, usage } = usePhiState();
+  const talks = old.length + (talk.length ? 1 : 0);
   const { data, forgetMistake, forgetTaught } = useLearn();
-  const [sure, setSure] = useState(false);
-  useEffect(() => setSure(false), [talk.length]);
+  const [sure, setSure] = useState<"talk" | "all" | null>(null);
+  useEffect(() => setSure(null), [talk.length]);
+  const forgetAll = () => {
+    data?.mistakes.forEach(({ id }) => forgetMistake(id));
+    data?.taught.forEach(({ lesson }) => forgetTaught(lesson));
+    forget();
+    setSure(null);
+  };
   const answers = data?.answers ?? [];
   const firsts = answers.filter(({ first }) => first);
   const helped = answers.filter((answer) => answer.helped);
@@ -69,10 +76,12 @@ export default function PhiPage() {
             <ul className="mt-3 list-disc space-y-2 pl-5">
               <li>Written lessons, fixed rules and PhyCode’s physics engine. They run in your browser, have no limit, and are not an AI.</li>
               <li>
-                {usage?.ready ? `An AI model, only when you press “Ask the AI model”. You have ${usage.left} left today.` : "An AI model can be connected for questions that the lessons do not cover. It is not connected now."}
+                {usage?.ready ? `An AI model (${usage.model}). You have ${usage.left} of ${usage.role === "guest" ? 5 : 30} left today, at most ${usage.role === "guest" ? 2 : 6} in a minute. New ones come at ${new Date(usage.resetAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.` : "An AI model can be connected for questions that the lessons do not cover. It is not connected now."}
               </li>
               <li>If the AI and the physics engine disagree, the engine is right, and you are told.</li>
-              <li>The AI gets your question, and the equation, code or text you see in the list on top of the panel. It never gets your name, email, notes or history.</li>
+              <li>
+                The AI gets your question, its topic, matching PhyCode texts, and the equation, code or text you see in the list on top of the panel. It never gets your name, email, notes or history.{usage?.ready && (usage.local ? " This AI runs on PhyCode’s own computer, so nothing goes to another company." : " Those go to the company that runs the AI.")}
+              </li>
             </ul>
             <p className="mt-4">Phi does not submit answers, delete anything or change your account. When it opens a page, you press the button.</p>
           </section>
@@ -82,10 +91,10 @@ export default function PhiPage() {
             <h2 className="text-3xl">Settings</h2>
             <fieldset className="mt-4">
               <legend className="font-semibold">Language</legend>
-              {LANGUAGES.map(({ id, name }) => (
+              {LANGUAGES.map(({ id, name, about }) => (
                 <label key={id} className={ROW}>
                   <input type="radio" name="language" className={BOX} checked={settings.language === id} onChange={() => change({ language: id })} />
-                  {name}
+                  <span>{name} {about && <span className="block text-sm text-muted">{about}</span>}</span>
                 </label>
               ))}
               <p className="text-sm text-muted">The বাংলা text was not checked by a teacher yet. Equations, code and units stay the same. Some lesson text exists only in English.</p>
@@ -107,6 +116,14 @@ export default function PhiPage() {
                 Phi may speak first <span className="block text-sm text-muted">Only after a failed test of your code, once for each mistake</span>
               </span>
             </label>
+            {usage?.ready && (
+              <label className={ROW}>
+                <input type="checkbox" className={BOX} checked={settings.askAi} onChange={() => change({ askAi: !settings.askAi })} />
+                <span>
+                  Ask the AI by itself <span className="block text-sm text-muted">When the lessons have no answer. Each time uses one of your {usage.role === "guest" ? 5 : 30} for today</span>
+                </span>
+              </label>
+            )}
             <label className={ROW}>
               <input type="checkbox" className={BOX} checked={settings.personal} onChange={() => change({ personal: !settings.personal })} />
               <span>
@@ -168,15 +185,23 @@ export default function PhiPage() {
                     );
                   })}
                 </ul>
-                <h3 className="mt-6 text-2xl">This talk</h3>
-                <p className="mt-2 text-muted">{talk.length ? `${talk.length} messages. They go away when you close this tab or log out.` : "Empty."}</p>
-                {talk.length > 0 && (
-                  <button type="button" className={`${secondaryAction} mt-3`} onClick={() => (sure ? forget() : setSure(true))}>
-                    {sure ? "Yes, delete the talk" : "Delete the talk"}
+                <h3 className="mt-6 text-2xl">Your talks</h3>
+                <p className="mt-2 text-muted">{talks ? `${talks} ${talks === 1 ? "talk" : "talks"}. They go away when you close this tab or log out.` : "Empty."}</p>
+                {talks > 0 && (
+                  <button type="button" className={`${secondaryAction} mt-3`} onClick={() => (sure === "talk" ? (forget(), setSure(null)) : setSure("talk"))}>
+                    {sure === "talk" ? "Yes, delete the talks" : "Delete the talks"}
                   </button>
                 )}
               </div>
             </div>
+            {(talks > 0 || data.mistakes.length > 0 || data.taught.length > 0) && (
+              <div className="mt-6 border-t border-line pt-4">
+                <button type="button" className={secondaryAction} onClick={() => (sure === "all" ? forgetAll() : setSure("all"))}>
+                  {sure === "all" ? "Yes, delete all three lists" : "Delete everything Phi remembers"}
+                </button>
+                <p className="mt-2 text-sm text-muted">Mistakes, what you taught Phi, and the talks. Your notes, cards, answers and chapters stay.</p>
+              </div>
+            )}
           </section>
         </div>
       )}

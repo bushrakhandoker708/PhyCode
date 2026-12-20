@@ -24,15 +24,15 @@ const GO: Action[] = [
   { id: "home", what: t("Open my start page", "আমার শুরুর পাতা খোলো"), href: "/", words: /\b(home|start page|dashboard)\b|হোম/ },
   { id: "learn", what: t("Open the books", "বইগুলো খোলো"), href: "/learn", words: /\b(books?|chapters?|lessons?|library)\b|বই|অধ্যায়/ },
   { id: "experiment", what: t("Open the experiments", "পরীক্ষাগুলো খোলো"), href: "/experiment", words: /\b(equations?|explorer)\b|সূত্র/ },
-  { id: "my-code", what: t("Check my code", "আমার কোড পরীক্ষা করো"), href: "/practice/debug", words: /\b(debugger|check (my )?code|code checker)\b/ },
+  { id: "my-code", what: t("Check my code", "আমার কোড পরীক্ষা করো"), href: "/practice/debug", words: /\b(debugger|check (my )?code|code checker|my code|test (a|my) function)\b/ },
   { id: "problems", what: t("Open the coding problems", "কোডিং সমস্যা খোলো"), href: "/practice", words: /\b(coding problems?|problems?|c\+\+)\b|সমস্যা/ },
   { id: "my-mistakes", what: t("Show my mistakes", "আমার ভুলগুলো দেখাও"), href: "/review", target: "#mistakes", words: /\b(mistakes?|errors?)\b|ভুল/ },
   { id: "my-cards", what: t("Show the cards that are due", "আজকের কার্ড দেখাও"), href: "/review", target: "#due", words: /\b(cards?|flashcards?)\b|কার্ড/ },
   { id: "my-session", what: t("Start a revision session", "রিভিশন শুরু করো"), href: "/review", target: "#session", words: /\b(revis\w+|exam|study session)\b|রিভিশন|পরীক্ষার প্রস্তুতি/ },
   { id: "my-notes", what: t("Show my notes", "আমার নোট দেখাও"), href: "/review", target: "[data-testid=notes]", words: /\b(notes?)\b|নোট/ },
   { id: "my-profile", what: t("Open my profile", "আমার প্রোফাইল খোলো"), href: "/profile", words: /\b(profile|account|my name|password)\b|প্রোফাইল/ },
-  { id: "phi", what: t("Open Phi's settings and memory", "ফাইয়ের সেটিংস ও স্মৃতি খোলো"), href: "/phi", words: /\b(settings?|memory|what do you know about me|remember)\b|সেটিংস|স্মৃতি/ },
-  { id: "orbit-lab", what: t("Open the Gravity Lab", "গ্র্যাভিটি ল্যাব খোলো"), href: "/gravity.html", words: /\b(gravity lab|orbit lab|simulat\w+|launch radius|launch)\b|সিমুলেশন/ },
+  { id: "phi", what: t("Open Phi's settings and memory", "ফাইয়ের সেটিংস ও স্মৃতি খোলো"), href: "/phi", words: /\b(settings?|languages?|forget|delete what you|memory|what do you know about me|remember)\b|সেটিংস|স্মৃতি/ },
+  { id: "orbit-lab", what: t("Open the Gravity Lab", "গ্র্যাভিটি ল্যাব খোলো"), href: "/gravity.html", words: /\b(gravity lab|orbit lab|lab|simulat\w+|launch radius|launch)\b|সিমুলেশন/ },
 ];
 
 const POINT: Action[] = [

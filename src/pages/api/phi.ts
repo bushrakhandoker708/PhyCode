@@ -1,7 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { callerOf, sameSite } from "@/lib/caller";
-import { askModel, factsFor, modelReady, worstCost, type Question } from "@/lib/phiModel";
+import { askModel, factsFor, modelInfo, modelReady, tooLong, worstCost, type Question } from "@/lib/phiModel";
 import { nextDay, quota, type Refusal } from "@/lib/quota";
+import { subjectBy } from "@/phi/registry";
 
 export const config = { api: { bodyParser: { sizeLimit: "16kb" } } };
 
@@ -35,7 +36,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const caller = await callerOf(req, res);
   if (!caller) return res.status(401).json({ error: "Your sign-in has ended. Sign in again." });
   const now = Date.now();
-  if (req.method === "GET") return res.status(200).json({ ready: modelReady, role: caller.role, left: modelReady ? quota().left(caller, "explain", now) : 0, resetAt: nextDay(now) });
+  if (req.method === "GET") return res.status(200).json({ ready: modelReady, role: caller.role, left: modelReady ? quota().left(caller, "explain", now) : 0, resetAt: nextDay(now), local: modelInfo?.local ?? false, model: modelInfo?.model });
 
   const body = (req.body && typeof req.body === "object" ? req.body : {}) as Record<string, unknown>;
   const text = word(body.text, 1000)?.trim();
@@ -45,9 +46,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!modelReady) return res.status(503).json({ error: "The AI model is switched off on this server.", off: true });
 
   const question: Question = {
-    text, language: body.language === "bn" || body.language === "both" ? body.language : "en",
+    text, topic: subjectBy(word(body.topic, 60))?.key, language: body.language === "bn" || body.language === "both" ? body.language : "en",
     equation: name(body.equation), concept: name(body.concept), claim: name(body.claim), code: word(body.code, 2000), selection: word(body.selection, 300),
   };
+  if (tooLong(question)) return res.status(413).json({ error: "This question with its code is too long for the AI model. Send less code." });
   answered.forEach((entry, old) => now - entry.at > KEEP && answered.delete(old));
   const same = `${caller.role}:${caller.id}:${id}`;
   let entry = answered.get(same);
@@ -61,7 +63,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const answer = await askModel(question);
       permit.settle({ dollars: answer.dollars ?? worstCost(question), counts: answer.ok });
       if (!answer.ok) return { status: 502, body: { error: "The AI model did not give an answer. This did not use up your allowance." } };
-      return { status: 200, body: { text: answer.text, conflict: answer.conflict, facts: factsFor(question).slice(0, 4), left: permit.left, resetAt: nextDay(now) } };
+      return { status: 200, body: { text: answer.text, conflict: answer.conflict, unsure: answer.unsure, sources: answer.sources, model: modelInfo?.model, facts: factsFor(question).slice(0, 4), left: permit.left, resetAt: nextDay(now) } };
     };
     entry = { at: now, result: work() };
     answered.set(same, entry);

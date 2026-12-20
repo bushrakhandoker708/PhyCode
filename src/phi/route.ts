@@ -7,9 +7,11 @@ import { IDEAS, OUTSIDE } from "./words.ts";
 /** Finds out what a typed question wants. Fixed patterns, English and Bengali, no AI. */
 export type Intent =
   | "greet" | "thanks" | "concept" | "simple" | "maths" | "trace" | "hint" | "why" | "test" | "equation" | "compare" | "claim" | "find" | "plan" | "mistakes" | "card" | "similar"
-  | "teach" | "lessons" | "explanation" | "cause" | "blocked" | "evidence" | "exam" | "term" | "outside" | "unknown" | "selection";
+  | "teach" | "lessons" | "explanation" | "cause" | "blocked" | "evidence" | "exam" | "term" | "outside" | "unknown" | "selection"
+  // Handled by the conversation (talk.ts), not by the page answers (brain.ts).
+  | "plain" | "example" | "more" | "wrong" | "derive" | "show" | "confused" | "translate" | "note" | "calculate" | "found" | "topic" | "resume" | "stop" | "again" | "mark" | "experiment";
 
-const nearestConcept = (text: string): { id: ConceptId; size: number } | undefined => {
+export const nearestConcept = (text: string): { id: ConceptId; size: number } | undefined => {
   let best: { id: ConceptId; size: number } | undefined;
   for (const { id } of CONCEPTS) {
     // The longer match is the more exact one: "kinetic energy" before "energy".
@@ -31,7 +33,7 @@ const CLAIM_WORDS: [string, RegExp][] = [
   ["satellite-mass", /\bsatellites?\b.{0,80}\b(heav\w*|mass|same speed)/],
   ["inverse-square", /\b(gravity|pull)\b.{0,60}\b1 ?\/ ?r\b(?! ?(\^|\*|²))/],
 ];
-const claimIn = (text: string) => CLAIM_WORDS.find(([, words]) => words.test(text))?.[0];
+export const claimIn = (text: string) => CLAIM_WORDS.find(([, words]) => words.test(text))?.[0];
 
 const minutesIn = (text: string) => {
   const latin = text.replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));

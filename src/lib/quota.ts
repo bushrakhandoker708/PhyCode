@@ -21,7 +21,7 @@ export interface Caller {
   address: string;
 }
 /** The most that AI answers may cost in one day for the whole site, in US dollars. */
-export const dailyDollars = (value = process.env.PHI_DAILY_USD) => {
+export const dailyDollars = (value = process.env.PHI_DAILY_BUDGET?.trim() || process.env.PHI_DAILY_USD) => {
   const dollars = Number(value?.trim() || 1);
   return Number.isFinite(dollars) && dollars >= 0 ? dollars : 1;
 };
