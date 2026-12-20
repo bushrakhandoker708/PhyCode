@@ -361,7 +361,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
     return what ? [{ part: part as Parameters<typeof toggle>[0], what }] : [];
   });
 
-  const waiting = !state.doing && state.paused[state.paused.length - 1];
+  const waiting = state.doing?.kind !== "teach" && state.paused[state.paused.length - 1];
   const topic = state.topic === "code" ? t("Your code", "তোমার কোড") : state.topic ? nameOf(subjectBy(state.topic)!) : null;
   const status = !online ? t("Offline. Phi's own help still works.", "অফলাইন। ফাইয়ের নিজের সহায়তা চলবে।")
     : usage?.ready && usage.left > 0 ? t(`AI connected, ${usage.left} left today`, `AI যুক্ত আছে, আজ আর ${usage.left} বার`)

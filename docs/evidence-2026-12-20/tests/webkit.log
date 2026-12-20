@@ -1,0 +1,113 @@
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-phycode", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m+  firestore:[22m[39m Firestore Emulator was started in standard edition.
+[32m[1m+  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mC:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/venv/Scripts/python.exe C:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/oldpw.py D:/others/Hackathon/PhysCode/PhyCode/tests/app.py[22m
+webkit 26.4, next start
+PASS T01 Home opens (0.7 s)
+PASS T02 Signed-out student reaches the welcome page, with no trap in Back (0.6 s)
+PASS T03 Sign-in opens on every page with a navbar (3.1 s)
+PASS T04 Empty and malformed fields are explained and not sent (2.3 s)
+PASS T05 Wrong password gives one clear message, the same as an unknown email (1.5 s)
+PASS T06 Login works: email trimmed, password exact, one request, stays on the page (1.6 s)
+[36m[1mi [22m[39m To verify the email address verify-1797733075495496800@example.com, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=1S-FqY7PQwjniTyDqIx-LlKSersdNqmuiBjfOZoznvtZVJG-CaoUTI&apiKey=fake-api-key&continueUrl=http%3A%2F%2Flocalhost%3A3100%2Fauth
+PASS T07 Login never sends verification email; Resend sends exactly one (3.5 s)
+PASS T08 Session survives refresh (1.6 s)
+PASS T09 Logout clears the screen and the session, also for the next student (3.3 s)
+PASS T10 Create account opens the form: no reload, no request, email kept, password dropped (1.3 s)
+[36m[1mi [22m[39m To verify the email address new-1797733090437312400@example.com, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=8R9wDjzDfyH2Nx-lDFm9ZrI9Gwh-YWEkyze-_6m4cQFr5JYrbvhsI4&apiKey=fake-api-key&continueUrl=http%3A%2F%2Flocalhost%3A3100%2Fauth
+PASS T11 Registration makes the account, the profile and one verification email (2.5 s)
+PASS T12 Registering an existing email explains it and changes nothing (1.4 s)
+[36m[1mi [22m[39m To verify the email address late-1797733102918925800@example.com, follow this link: http://127.0.0.1:9099/emulator/action?mode=verifyEmail&lang=en&oobCode=2mbiYlyGNTGPCc4DMtjrnGr9FNHwCS-YhNsKxRpDVvEyls6AIYXb1N&apiKey=fake-api-key&continueUrl=http%3A%2F%2Flocalhost%3A3100%2Fauth
+PASS T13 A sign-up that stopped half way is finished later, and progress is never replaced (4.6 s)
+PASS T14 Forgot password opens its form and leads back to login (1.5 s)
+[36m[1mi [22m[39m To reset the password for reset-1797733107645229400@example.com, follow this link: http://127.0.0.1:9099/emulator/action?mode=resetPassword&lang=en&oobCode=aWQR5Esso6JaSvhOr0AA6fGsE3B3Zcyca8ocqDdjepE2NyPMeN84gu&apiKey=fake-api-key&continueUrl=http%3A%2F%2Flocalhost%3A3100%2Fauth&newPassword=NEW_PASSWORD_HERE
+PASS T15 Password reset works to the end and does not reveal who has an account (5.2 s)
+PASS T16 Moving between the forms never reloads, and each form has its own address (1.9 s)
+PASS T17 A guest can sign in beside their code: Tab stays in the dialog, and closing it returns focus and scroll (2.0 s)
+PASS T18 /dsa opens (0.6 s)
+PASS T19 Old DSA addresses still work (1.2 s)
+PASS T20 DSA survives refresh and leaving and returning (1.9 s)
+PASS T21 Stored topics are shown, and damaged ones do not break the page (1.2 s)
+PASS T22 An empty roadmap says so, and the offline outline is labelled (1.5 s)
+PASS T23 A refused read is explained (0.7 s)
+PASS T24 A silent server ends in a clear message within 10 s (9.3 s)
+Task was destroyed but it is pending!
+task: <Task pending name='Task-587' coro=<Page._on_route() done, defined at C:\Users\User\AppData\Local\Temp\claude\s\529711427013\scratchpad\venv\Lib\site-packages\playwright\_impl\page.py:331> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:975, Task.task_wakeup()]> cb=[EventEmitter._call_handler.<locals>.on_done() at C:\Users\User\AppData\Local\Temp\claude\s\529711427013\scratchpad\venv\Lib\site-packages\playwright\_impl\event_emitter.py:104]>
+PASS T25 Retry recovers without a page refresh (9.6 s)
+PASS T26 An answer that arrives after the deadline is ignored (13.4 s)
+PASS T27 An article opens, survives damaged blocks, and links to its neighbour (1.2 s)
+PASS T28 An unknown article gives a real 404 with a way out (0.6 s)
+Task was destroyed but it is pending!
+task: <Task pending name='Task-614' coro=<Page._on_route() running at C:\Users\User\AppData\Local\Temp\claude\s\529711427013\scratchpad\venv\Lib\site-packages\playwright\_impl\page.py:348> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:975, Task.task_wakeup()]> cb=[EventEmitter._call_handler.<locals>.on_done() at C:\Users\User\AppData\Local\Temp\claude\s\529711427013\scratchpad\venv\Lib\site-packages\playwright\_impl\event_emitter.py:104]>
+PASS T29 Gravity Lab opens without login (0.9 s)
+PASS T30 Lab: predict, run the starter, see the counterexample (1.0 s)
+PASS T31 Lab progress and code survive refresh; Reset clears them (1.7 s)
+PASS T32 Lab leads back to PhyCode (0.9 s)
+PASS T33 A problem opens with its text, editor and cases; next and previous work (1.4 s)
+PASS T34 An unknown problem gives a real 404 (0.3 s)
+PASS T35 Run and Submit work, progress is saved once, votes work without a profile (9.8 s)
+PASS T36 Wrong code and a failing runner are told apart, and neither counts as solved (17.7 s)
+PASS T37 Without Firebase settings every page works or says what is missing (1.9 s)
+PASS T38 Offline is named, and the page recovers by itself (6.2 s)
+PASS T39 Back and Forward show the right pages (1.3 s)
+PASS T40 An unknown address gives a 404 page with working ways out (0.5 s)
+PASS T41 A normal tour leaves no console or page errors (42.2 s)
+PASS T42 Login works with the keyboard alone (10.6 s)
+Task was destroyed but it is pending!
+task: <Task pending name='Task-599' coro=<Page._on_route() running at C:\Users\User\AppData\Local\Temp\claude\s\529711427013\scratchpad\venv\Lib\site-packages\playwright\_impl\page.py:348> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at C:\Users\User\AppData\Local\Programs\Python\Python313\Lib\asyncio\tasks.py:975, Task.task_wakeup()]> cb=[EventEmitter._call_handler.<locals>.on_done() at C:\Users\User\AppData\Local\Temp\claude\s\529711427013\scratchpad\venv\Lib\site-packages\playwright\_impl\event_emitter.py:104]>
+PASS T43 No page scrolls sideways on five screen sizes, or at 125% and 200% zoom (65.4 s)
+PASS T44 Reduced motion stops the animations (4.7 s)
+PASS T45 Production build serves every route with the right status (0.3 s)
+PASS T46 The database rules keep each student apart and refuse invented votes (0.7 s)
+PASS T47 Paid code runs need an account, and neither a false address nor another site avoids the limit (1.5 s)
+[36m[1mi [22m[39m To reset the password for before-1797733357860646700@example.com, follow this link: http://127.0.0.1:9099/emulator/action?mode=resetPassword&lang=en&oobCode=nTJlZr89Dx1eYn_RXMmhaK-nC-qxj4iW0TMc2Vmzoe3v7-GQh47Fm8&apiKey=fake-api-key&continueUrl=http%3A%2F%2Flocalhost%3A3100%2Fauth&newPassword=NEW_PASSWORD_HERE
+PASS T48 A student can change their own name, and a failed save is not called saved (3.6 s)
+PASS T49 After sign-in only an address on this site is followed (5.5 s)
+PASS T50 Opening the log out address asks first (1.9 s)
+PASS T51 The opening flower shows its rule, follows the slider, and stands still for reduced motion (4.6 s)
+PASS T52 Every page font and picture loads from this site (1.1 s)
+PASS T53 Names from 2 to 50 characters fit, and no line ends with a lonely letter (7.8 s)
+PASS T54 The account menu works by keyboard and leads to each part of the profile (2.2 s)
+PASS T55 The home page shows only real progress, and the problem list can be searched (2.5 s)
+PASS T56 The orbit picture shows numbers that obey gravity (12.0 s)
+PASS T57 Journey: confused about gravity, wrong code, own repair, a card, and a new question alone (3.1 s)
+PASS T58 Journey: a whole chapter, with a wrong prediction that the experiment corrects (5.5 s)
+PASS T59 Journey: an equation from a book is recognised, and an unknown one is refused (2.0 s)
+PASS T60 Journey: a true AI claim needs evidence, and a false one needs one counterexample (3.3 s)
+PASS T61 Journey: revising for an exam, with dates that survive a refresh (4.8 s)
+PASS T62 Learning work stays with its student, and guest work moves only when they agree (4.7 s)
+PASS T63 Code that loops, imports or opens the page is stopped, and the page keeps working (4.7 s)
+PASS T64 Search answers the questions students really type (0.9 s)
+FAIL T65 Phi opens on every page with a button and with the keyboard, and gives the focus back (6.0 s)
+     ['page error: /127.0.0.1:8080/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-phycode%2Fdatabases%2F(default)&RID=rpc&SID=3n5jQkkOgjUO83DbCtG7IQ%3D%3D&AID=10&CI=1&TYPE=xmlhttp&zx=gyfwkhw97ae2&t=1 due to access control checks.', 'page error: /127.0.0.1:8080/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-phycode%2Fdatabases%2F(default)&RID=rpc&SID=Qh2f3HeAH6XBSeaDHHGTeQ%3D%3D&AID=9&CI=1&TYPE=xmlhttp&zx=ollphn7i2a0f&t=1 due to access control checks.']
+PASS T66 Journey with Phi: wrong code, the cause found, repaired, taught back, alone, and a card (3.7 s)
+PASS T67 Phi shows what it looks at, forgets what is taken away, and explains marked text (7.2 s)
+PASS T68 In an assessment Phi stays silent, and a hint elsewhere makes the answer practice (2.0 s)
+PASS T69 Phi finds places, asks before work is lost, and opens nothing that is not on its list (3.2 s)
+PASS T70 A talk continues on the next page, and no student sees the talk of another (3.3 s)
+PASS T71 Phi answers in Bengali, in both languages, and keeps equations as they are (1.7 s)
+PASS T72 The AI model is asked only by a press, is marked as AI, and the engine wins (1.9 s)
+PASS T73 The server counts AI questions: one at a time, per minute, once per question, and never in a test (3.3 s)
+PASS T74 Phi can be small or hidden, stays off the controls, rests, and works offline (13.9 s)
+PASS T75 Phi does not speak first when that is off, and its memory can be deleted (3.1 s)
+SKIP T76 A guest can use up the day over HTTP: five answers, then a refusal until midnight, also with cleared cookies (0.0 s)
+     SKIP: no browser is involved and it takes two minutes, so it runs once
+PASS T77 The talk that failed: spelling, a new subject in the middle of a lesson, and back with the progress kept (7.0 s)
+PASS T78 Drawings, calculations and tables in the talk, and every button stays with its own subject (1.5 s)
+PASS T79 Keep a card and a note, a new talk, the earlier talk again, and a wide panel (3.0 s)
+PASS T80 A slow AI answer stays under its own question, shows only real sources, and can be stopped (12.7 s)
+{'PASS': 78, 'FAIL': 1, 'SKIP': 1}
+Future exception was never retrieved
+future: <Future finished exception=Exception('Connection closed while reading from the driver')>
+Exception: Connection closed while reading from the driver
+[33m[1m! [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[33m[1m! [22m[39m Firestore Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mC:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/venv/Scripts/python.exe C:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/oldpw.py D:/others/Hackathon/PhysCode/PhyCode/tests/app.py[22m" exited with code 1

@@ -1675,6 +1675,7 @@ def _(a):
     tell(a, 'Test my understanding')
     question = last(a).get_by_test_id('term-quiz')
     expect(question).to_contain_text('antiparticle')
+    expect(phi(a).get_by_test_id('phi-topic')).to_contain_text('Waiting: Teach Phi')
     question.get_by_role('button', name='The mass').click()
     expect(question).to_contain_text('Right')
     tell(a, 'বাংলায় বুঝাও।')

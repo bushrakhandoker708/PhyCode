@@ -314,7 +314,7 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
     if (!lesson) {
       pause();
       const list = teachStart();
-      return finish(about ? { ...list, say: [t(`I have no teaching exercise about ${about.name.en.toLowerCase()} yet. These I have:`, `${about.name.bn} নিয়ে শেখানোর অনুশীলন এখনো নেই। এগুলো আছে:`), ...list.say] } : list);
+      return finish(about ? { ...list, say: [t(`I have no teaching exercise about ${about.name.en.toLowerCase()} yet. Here are wrong ideas that I do have. Choose one and teach me.`, `${about.name.bn} নিয়ে শেখানোর অনুশীলন এখনো নেই। যে ভুল ধারণাগুলো আমার আছে, সেগুলো এখানে। একটা বেছে আমাকে শেখাও।`)] } : list);
     }
     const key = `concept:${lesson.concept}` as Key;
     enter(key);
