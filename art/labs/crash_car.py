@@ -155,7 +155,14 @@ def shape(o, make):
     for i, pts in enumerate(states):
         k = o.shape_key_add(name=f"d{i + 1}")
         for c, p in zip(k.data, pts): p.x = min(p.x, NOSE - DEPTHS[i] - .004); p.z = max(p.z, .035); c.co = p
-def by_net(net, fix=None):
+glass = [tuple(p.vertices) for p in body.data.polygons if "Glass" in mats[p.material_index] and p.center.x > .2 and p.normal.x > 0 and p.normal.z > .3]
+glass = BVHTree.FromPolygons([v.co for v in body.data.vertices], glass)
+def off_glass(p):
+    """The bonnet lies against the windscreen and never goes through it."""
+    at, n, _, far = glass.find_nearest(p)
+    if far > .3 or (p - at).dot(n) >= .02 or (p - at - n * (p - at).dot(n)).length > .03: return p
+    return p + n * (.02 - (p - at).dot(n))
+def by_net(net, fix=None, clear=lambda p: p):
     def make(rest):
         got = [net.bind(p) for p in rest]; states = []
         for i, d in enumerate(DEPTHS):
@@ -163,7 +170,7 @@ def by_net(net, fix=None):
             for p, g in zip(rest, got):
                 q = net.move(g, i); w = fix(p) if fix else 1; q = p + (q - p) * w
                 if (q - p).length > 1.1: q = field(p, d)
-                pts.append(q)
+                pts.append(clear(q) if (q - p).length > .02 else q)
             states.append(pts)
         return states
     return make
@@ -179,7 +186,7 @@ def rigid(net, loose):
         return states
     return make
 step = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, (x - a) / (b - a))))
-shape(parts["bonnet"], by_net(nets["bonnet"], lambda p: step(p.x, 1.3, 1.56)))
+shape(parts["bonnet"], by_net(nets["bonnet"], lambda p: step(p.x, 1.3, 1.56), off_glass))
 shape(parts["bumper"], by_net(nets["bumper"]))
 for s in "lr": shape(parts["wing_" + s], by_net(nets["wing_" + s], lambda p: step(p.x, 1.1, 1.24))); shape(parts["lamp_" + s], rigid(nets["wing_" + s], .5 if s == "l" else .28))
 shape(parts["trim"], by_net(nets["bumper"])); shape(parts["inner"], by_field(field)); shape(parts["frame"], by_field(lambda p, d: field(p, d, .012, .07))); shape(parts["engine"], by_field(block(1.7)))

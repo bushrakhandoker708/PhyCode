@@ -9,6 +9,8 @@ src, out = sys.argv[sys.argv.index("--") + 1:][:2]
 NOSE = 2.335
 DEPTHS = [.12, .27, .43, .6, .8]
 FRAMES = 160
+# How high the bonnet stands. 0.8 gives the lower fold of car-crash-low.glb.
+RISE = 1.8
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=src)
 body = bpy.data.objects["body"]; me = body.data; me.transform(body.matrix_world); body.matrix_world.identity(); body.hide_render = True; mats = [m.name for m in me.materials]
 skin = [p for p in me.polygons if mats[p.material_index].startswith("Paint") and p.center.x > .9]
@@ -64,7 +66,7 @@ def guide(name, p, d):
     u = max(0, min(1, (p.x - NOSE + 1.15) / 1.15)); q = p.copy(); q.x -= d * u ** 1.6
     if name == "bonnet":
         k = max(0, min(1, (p.x - 1.5) / .72)); roof = 1 - abs(2 * k - 1) ** 1.3
-        run = .72; short = min(.97, d * .92 / run); q.z += roof * run / 2 * math.sqrt(max(0, 1 - (1 - short) ** 2)) * .8 * (1 + .1 * math.sin(p.y * 3 + 1))
+        run = .72; short = min(.97, d * .92 / run); q.z += roof * run / 2 * math.sqrt(max(0, 1 - (1 - short) ** 2)) * RISE * (1 + .1 * math.sin(p.y * 3 + 1))
         q.x += .05 * step(d, .1, .5) * roof
     elif name == "bumper": q.z -= .03 * step(d, 0, .4) * (1 if p.z < .35 else -.6)
     else: q.y += math.copysign(1, p.y) * d * .2 * math.sin(math.pi * max(0, min(1, (p.x - 1.2) / 1.0))) * step(p.z, .9, .6)

@@ -13,12 +13,14 @@ import { NOSE, openTrack, WHEEL } from "./track.ts";
  * Up to the touch, every place and speed is the run. After it, the folding, the blocks and the pieces are drawn for the eye.
  */
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+/** The bonnet folds up high. For the lower fold of before: "/labs/car-crash-low.glb". */
+const CAR = "/labs/car-crash.glb";
 /** The lane of the right answer. */
 const LANE = -2.9;
 
 export const brake: MakeWorld = async (stage, tell) => {
   const { scene } = stage;
-  const { whole, patches, body, car, wheels, lights, arrows, follow, block } = await openTrack(stage, tell, "/labs/car-crash.glb");
+  const { whole, patches, body, car, wheels, lights, arrows, follow, block } = await openTrack(stage, tell, CAR);
   stage.handles = [];
 
   // The wall. Its blocks stand side by side across the road, and the ones in the middle can be shoved.
