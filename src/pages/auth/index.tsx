@@ -9,6 +9,7 @@ import OrbitStage from "@/components/Brand/OrbitStage";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar/Navbar";
+import NextStep from "@/components/Problems/NextStep";
 
 const LAB = "/gravity.html";
 /** The welcome page for guests. */
@@ -37,6 +38,7 @@ const Welcome: React.FC = () => {
       </Head>
       <Navbar overArt />
       <main>
+        <NextStep />
         <Hero />
 
         <section id="start" className="scroll-mt-4 px-5 pt-12 sm:px-10 xl:px-14" aria-labelledby="start-title">
