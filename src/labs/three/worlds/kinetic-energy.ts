@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { CRUSH_FORCE, RUN_UP } from "../../physics.ts";
-import { Arrow, CORAL, dress, GOLD, painted, placed, randomFrom, repeat, SAGE, varied } from "../props.ts";
+import { Arrow, CORAL, dress, GOLD, materialsOf, painted, placed, randomFrom, repeat, SAGE, varied } from "../props.ts";
 import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
 
@@ -16,17 +16,19 @@ const depth = (joule: number) => joule / CRUSH_FORCE;
 
 export const kineticEnergy: MakeWorld = async (stage, tell) => {
   const { scene } = stage;
-  const [rig, hall, floor, box, shelves, crate, barrier] = await Promise.all([stage.model("/labs/crash.glb"), stage.model("/labs/hall.glb"), stage.surface("floor", 0.28, { metalness: 0, roughness: 0.62 }), stage.model("/labs/box.glb"), stage.model("/labs/shelves.glb"), stage.model("/labs/crate.glb"), stage.model("/labs/barrier.glb"), stage.light("/labs/hall.hdr", 0.42, 0.6)]);
+  const [rig, hall, floor, box, shelves, crate, barrier] = await Promise.all([stage.model("/labs/crash.glb"), stage.model("/labs/hall.glb"), stage.surface("floor", 0.28, { metalness: 0, roughness: 0.62 }), stage.model("/labs/box.glb"), stage.model("/labs/shelves.glb"), stage.model("/labs/crate.glb"), stage.model("/labs/barrier.glb"), stage.light("/labs/hall.hdr", 0.5, 0.6)]);
   await Promise.all([dress(stage, rig), dress(stage, hall)]);
   scene.background = new THREE.Color(0x15160f);
   scene.fog = new THREE.Fog(0x4b4a3c, 25, 90);
-  stage.exposure = 1.55;
+  stage.exposure = 1.25;
   stage.sun.intensity = 3.4;
   stage.sun.color.set(0xffedd2);
 
-  floor.color.setScalar(0.62);
+  floor.color.setRGB(0.56, 0.6, 0.64);
   varied(floor, { patches: 0.2 });
+  await Promise.all([stage.baked(floor, "/labs/crash-floor.webp", 22), ...materialsOf(hall).map((m) => stage.baked(m, "/labs/hall-light.webp", 0.4 * 22, true))]);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(72, 19).rotateX(-Math.PI / 2).translate(-20, 0, 0), floor);
+  ground.geometry.setAttribute("uv1", ground.geometry.attributes.uv.clone());
   ground.geometry.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 72, 0, 0, 19, 72, 19], 2));
   ground.receiveShadow = true;
   scene.add(ground, repeat(stage, hall, Array.from({ length: 11 }, (_, i) => placed(-54 + i * 6, 0, 0))));
@@ -94,8 +96,10 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
     const mesh = item as THREE.Mesh;
     if (!mesh.isMesh) return;
     const paint = stage.keep((mesh.material as THREE.MeshStandardMaterial).clone());
-    paint.envMapIntensity = 2.2;
-    paint.roughness = 0.42;
+    paint.color.set(0xb9bcbd);
+    paint.metalness = 0.55;
+    paint.roughness = 0.45;
+    paint.roughnessMap = null;
     paint.side = THREE.DoubleSide;
     paint.clippingPlanes = [cut];
     mesh.material = paint;
@@ -220,8 +224,8 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
       const done = t >= run.length;
       const start = -values.v * RUN_UP;
       const id = look!.camera === "auto" ? (t === 0 || (t < 0.12 && playing) ? "aim" : done || f.x > -0.9 ? "crash" : "follow") : look!.camera;
-      if (id === "aim") return { from: V(start - (upright ? 1.75 : 1.35), 1.72, upright ? 0.75 : 1.15), to: V(start + 0.5, upright ? 0.95 : 0.98, -0.02), fov: upright ? 58 : 46, grip: 4 };
-      if (id === "follow") return { from: V(f.x - 0.95, 1.5, upright ? 1.7 : 1.35), to: V(f.x + 0.35, 1.0, 0), fov: upright ? 56 : 46, grip: 14 };
+      if (id === "aim") return { from: V(start - (upright ? 1.9 : 1.6), 1.42, upright ? 0.7 : 1.05), to: V(start + 0.7, upright ? 1.0 : 1.12, -0.05), fov: upright ? 58 : 46, grip: 4 };
+      if (id === "follow") return { from: V(f.x - 1.15, 1.3, upright ? 1.7 : 1.3), to: V(f.x + 0.35, 1.08, 0), fov: upright ? 56 : 46, grip: 14 };
       // Close to the scale, and only as wide as what is known already.
       const wide = Math.max(0.34, f.crushed, ...[aim, expected, ...before.map((r) => r.result)].map((e) => (e ? depth(e) : 0)));
       const back = Math.max(0.95, stage.fit(wide + 0.5, 0.5, 40));
@@ -231,6 +235,9 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
     labels: (t) => {
       const { run, goal: aim, guess: expected, open } = look!;
       const list: Label[] = [];
+      // From far away the two marks are one spot, so they share one label.
+      const far = aim !== null && expected !== null && stage.camera.position.distanceTo(V(depth(aim), board.position.y, SCALE.z)) > 3;
+      if (far) return [{ id: "goal", text: `Target ${aim} J, your guess ${Number(expected!.toFixed(1))} J`, at: V(depth(aim!), board.position.y + 0.32, SCALE.z) }];
       if (aim !== null) list.push({ id: "goal", text: `Target ${aim} J`, at: V(depth(aim), board.position.y + 0.32, SCALE.z) });
       if (expected !== null) list.push({ id: "guess", text: `Your guess ${Number(expected.toFixed(1))} J`, at: V(guess.position.x, board.position.y + 0.22, SCALE.z), tone: "gold" });
       if (open && t >= run.length && run.result > 0) list.push({ id: "end", text: `${Number(run.result.toFixed(1))} J`, at: V(depth(run.result), board.position.y - 0.045, SCALE.z), tone: "gold" });

@@ -190,6 +190,19 @@ export class Stage {
     const [map, normalMap, arm] = await Promise.all([this.texture(`/labs/${name}-d.webp`, { colour: true, repeat }), this.texture(`/labs/${name}-n.webp`, { repeat }), this.texture(`/labs/${name}-r.webp`, { repeat })]);
     return this.keep(new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap: arm, aoMap: arm, metalnessMap: arm, metalness: 1, roughness: 1, ...more }));
   }
+  /** Light that was calculated in Blender, on the second map of a still thing. `model` is true for the maps of a GLB file. */
+  async baked(material: THREE.MeshStandardMaterial, url: string, strength: number, model = false) {
+    const map = await this.texture(url);
+    map.channel = 1;
+    if (model) {
+      map.wrapT = THREE.RepeatWrapping;
+      map.repeat.y = -1;
+      map.offset.y = 1;
+    }
+    material.lightMap = map;
+    material.lightMapIntensity = strength;
+    material.userData.baked = true;
+  }
   /** A model of its own for this stage, so that closing one stage never breaks another. */
   async model(url: string): Promise<THREE.Group> {
     const data = await once(url, async () => {

@@ -16,6 +16,8 @@ All files are stored here. Nothing is loaded from another site.
 | floor-*.webp | Poly Haven, Hangar Concrete Floor, https://polyhaven.com/a/hangar_concrete_floor | CC0 | saved as WebP |
 | box.glb, shelves.glb, crate.glb, barrier.glb | Poly Haven, Cardboard Box 01, Steel Frame Shelves 01, Wooden Crate 01, Concrete Road Barrier, https://polyhaven.com/a/cardboard_box_01 , https://polyhaven.com/a/steel_frame_shelves_01 , https://polyhaven.com/a/wooden_crate_01 , https://polyhaven.com/a/concrete_road_barrier | CC0 | fewer points, smaller pictures, compressed |
 | flood.glb | Poly Haven, Flood Lights, https://polyhaven.com/a/flood_lights | CC0 | compressed, smaller pictures |
+| car.glb | Khronos Group, Car Concept, https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept | CC BY 4.0 | logo and plate removed, new colours, fewer points, turned; made with art/labs/car.py |
+| crash-floor.webp, hall-light.webp | light calculated for PhyCode in Blender with art/labs/bake.py | PhyCode | |
 | launcher.glb, stand.glb, crash.glb, hall.glb, ball.glb | original models for PhyCode, made in Blender with art/labs/*.py | PhyCode | |
 
 Poly Haven licence: https://polyhaven.com/license . ambientCG licence: https://docs.ambientcg.com/license/ .

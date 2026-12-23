@@ -6,6 +6,8 @@ import type { Look, MakeWorld, Tell, World } from "@/labs/three/world";
 const WORLDS: Record<string, () => Promise<MakeWorld>> = {
   projectile: () => import("@/labs/three/worlds/projectile").then((m) => m.projectile),
   "kinetic-energy": () => import("@/labs/three/worlds/kinetic-energy").then((m) => m.kineticEnergy),
+  velocity: () => import("@/labs/three/worlds/track").then((m) => m.track),
+  displacement: () => import("@/labs/three/worlds/track").then((m) => m.track),
 };
 export const hasWorld = (id: string) => id in WORLDS;
 

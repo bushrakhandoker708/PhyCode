@@ -13,6 +13,7 @@ import type { Look } from "@/labs/three/world";
 import type { Equation } from "@/learn/equations";
 import { show, type Env } from "@/learn/expr";
 import Flat from "./Flat";
+import Scale from "./Scale";
 
 const View3D = dynamic(() => import("./View3D"), { ssr: false });
 const CodePanel = dynamic(() => import("./CodePanel"), { ssr: false });
@@ -146,7 +147,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   );
   const setMark = useCallback(
     (value: number) => {
-      setGuess(Math.round(Math.min(task.guess.max, Math.max(0, value)) / task.guess.step) * task.guess.step);
+      setGuess(Math.round(Math.min(task.guess.max, Math.max(task.guess.min ?? 0, value)) / task.guess.step) * task.guess.step);
       setAsking(false);
     },
     [task],
@@ -306,12 +307,13 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             {done && (
               <>
                 <strong className="text-2xl font-semibold">{said}.</strong>{" "}
-                {off !== null && (won ? <span className="text-success">On the target. </span> : <span>{Math.abs(off).toFixed(1)} {task.guess.unit} {off < 0 ? task.near : task.over}. </span>)}
-                {last?.guess != null && mode === "play" && <span className="text-muted">Your guess was {Math.abs(last.guess - last.result).toFixed(1)} {task.guess.unit} off. </span>}
+                {off !== null && (won ? <span className="text-success">On the target. </span> : <span>{Number(Math.abs(off).toFixed(1))} {task.guess.unit} {off < 0 ? task.near : task.over}. </span>)}
+                {last?.guess != null && mode === "play" && <span className="text-muted">Your guess was {Number(Math.abs(last.guess - last.result).toFixed(1))} {task.guess.unit} off. </span>}
                 {earlier && changed.length === 1 && <span className="text-muted">Last time, with {equation.vars.find((v) => v.id === changed[0])?.symbol} = {show(earlier.values[changed[0]])}: {earlier.result.toFixed(2)} {equation.unit}.</span>}
               </>
             )}
           </p>
+          {task.scale && view === "3d" && <Scale look={look} time={time} unit={task.guess.unit} name={equation.result} />}
           <dl className={`flex gap-4 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving || done ? "" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
             {[["Time", `${time.toFixed(2)} s`], ...f].map(([name, value]) => (
               <div key={name} className="text-right">
@@ -345,7 +347,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
               ))}
               {mode === "play" && (
                 <div className={`min-w-0 flex-1 ${tab === "guess" ? "" : "max-sm:hidden"}`}>
-                  <Dial id="lab-guess" name={task.guess.ask} unit={task.guess.unit} min={0} max={task.guess.max} step={task.guess.step} value={guess} onChange={setMark} gold disabled={playing || done} />
+                  <Dial id="lab-guess" name={task.guess.ask} unit={task.guess.unit} min={task.guess.min ?? 0} max={task.guess.max} step={task.guess.step} value={guess} onChange={setMark} gold disabled={playing || done} />
                 </div>
               )}
             </div>
@@ -362,6 +364,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             <Maths left={equation.left} right={equation.python} /> <span className="font-mono text-link" data-testid="value">= {show(Math.abs(run.result) < 1e-9 ? 0 : run.result)}</span> <span className="text-muted">{equation.unit}</span>
             {clock.pace > 1.05 && <span className="ml-4 text-muted">Shown {clock.pace.toFixed(1)}× faster than real time.</span>}
             {task.note && <span className="ml-4 text-base text-muted max-sm:hidden">{task.note}</span>}
+            {task.credit && <a href={task.credit.href} target="_blank" rel="noreferrer" className="pointer-events-auto ml-4 text-sm text-muted underline max-sm:ml-0 max-sm:block">{task.credit.text}</a>}
           </p>
         )}
       </div>

@@ -16,7 +16,7 @@ export interface Task {
   verb: string;
   cameras: { id: string; name: string }[];
   /** What the student guesses, for the current settings. */
-  guess: { ask: string; unit: string; max: number; step: number };
+  guess: { ask: string; unit: string; min?: number; max: number; step: number };
   /** The result in words, after the try. */
   tell: (run: Run) => string;
   near: string;
@@ -26,11 +26,19 @@ export interface Task {
   meters: (run: Run, t: number) => [string, string][];
   /** The result so far, for the scale in the 2D view. */
   gauge?: (run: Run, t: number) => number;
+  /** The result has no place in the world, so a small scale shows it. */
+  scale?: boolean;
+  /** Credit that a licence asks for, shown in Lab. */
+  credit?: { text: string; href: string };
   /** What is a drawing and what is calculated. Shown in the lab. */
   note?: string;
 }
 const DIRECTOR = { id: "auto", name: "Director" };
 const n = (x: number, places = 1) => x.toFixed(places);
+/** Without needless zeros, and with enough places for a small number: 288, 72.5, 0.125. */
+const short = (x: number) => String(Number(x.toFixed(Math.abs(x) < 10 ? 3 : 1)));
+
+const CAR = { text: "Car: Khronos Car Concept, CC BY 4.0, changed", href: "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" };
 
 export const TASKS: Record<string, Task> = {
   projectile: {
@@ -64,7 +72,7 @@ export const TASKS: Record<string, Task> = {
     verb: "Release",
     cameras: [DIRECTOR, { id: "aim", name: "Start" }, { id: "follow", name: "Beside the cart" }, { id: "crash", name: "Absorber" }],
     guess: { ask: "How much energy will it bring?", unit: "J", max: 3000, step: 4 },
-    tell: (run) => `It brought ${n(run.result, 1)} J`,
+    tell: (run) => `It brought ${short(run.result)} J`,
     near: "less than asked",
     over: "more than asked",
     code: "Write the kinetic energy of the cart. Your answer moves your mark on the energy scale. Then the crash shows if it is right.",
@@ -73,6 +81,51 @@ export const TASKS: Record<string, Task> = {
       return [["Speed now", `${n(f.vx)} m/s`], ["Energy given", `${n(f.given, 0)} J`], ["Crushed", `${n(f.crushed * 100)} cm`]];
     },
     gauge: (run, t) => run.at(t).given,
-    note: "The absorber pushes back with a steady 5,000 N, so its crushed depth is E ÷ 5,000 N. The shape of the folds is only drawn.",
+    note: "Crushed depth = E ÷ 5,000 N. The folds are only drawn.",
+  },
+  velocity: {
+    say: (goal) => `Drive exactly ${goal} m/s when 6 seconds are over.`,
+    goals: [17, 26, 8, 32, 11],
+    range: [2, 42],
+    within: 0.3,
+    tries: 3,
+    fixed: { t: 6 },
+    start: { u: 5, a: 1, t: 6 },
+    verb: "Drive",
+    cameras: [DIRECTOR, { id: "chase", name: "Behind" }, { id: "side", name: "Side" }, { id: "above", name: "Above" }],
+    guess: { ask: "What will the speed be?", unit: "m/s", min: -20, max: 45, step: 0.2 },
+    tell: (run) => `The car ends at ${n(run.result, 1)} m/s`,
+    near: "too slow",
+    over: "too fast",
+    code: "Write the final velocity of the car. Your answer moves your mark on the speed scale. Then the car drives, and you see if it is right.",
+    meters: (run, t) => {
+      const f = run.at(t);
+      return [["Velocity now", `${n(f.vx)} m/s`], ["Position", `${n(f.x)} m`]];
+    },
+    gauge: (run, t) => run.at(t).vx,
+    scale: true,
+    credit: CAR,
+  },
+  displacement: {
+    say: (goal) => (goal < 0 ? `After 5 seconds the car must be ${-goal} m behind the start.` : `After 5 seconds the car must be at the line, ${goal} m ahead.`),
+    goals: [45, 25, 70, -10, 90],
+    range: [-45, 145],
+    within: 1,
+    tries: 3,
+    fixed: { t: 5 },
+    start: { u: 4, a: 1, t: 5 },
+    verb: "Drive",
+    cameras: [DIRECTOR, { id: "chase", name: "Behind" }, { id: "side", name: "Side" }, { id: "above", name: "Above" }],
+    guess: { ask: "Where will it be?", unit: "m", min: -50, max: 150, step: 0.5 },
+    tell: (run) => `The car is at ${n(run.result, 2)} m`,
+    near: "before the line",
+    over: "past the line",
+    code: "Write the displacement of the car. Your answer moves your flag along the road. Then the car drives, and you see if it stands in the right place.",
+    meters: (run, t) => {
+      const f = run.at(t);
+      return [["Displacement", `${n(f.x)} m`], ["Distance driven", `${n(f.travelled)} m`], ["Velocity now", `${n(f.vx)} m/s`]];
+    },
+    gauge: (run, t) => run.at(t).x,
+    credit: CAR,
   },
 };

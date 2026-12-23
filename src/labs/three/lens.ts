@@ -194,6 +194,13 @@ export function aged(material: THREE.Material, wear: number) {
         #endif`,
       ),
     );
+    // Light from Blender takes the place of the lamps and of the room's own diffuse light. The mirror shine stays, dimmer in the dark places.
+    if (m.userData.baked)
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <lights_fragment_maps>",
+        THREE.ShaderChunk.lights_fragment_maps.replace("vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;", "vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapTexel.rgb * lightMapIntensity;").replace("iblIrradiance += getIBLIrradiance( geometryNormal );", "") +
+          "\nradiance *= clamp(dot(irradiance, vec3(0.25)), 0.05, 1.0);",
+      ).replace("#include <lights_fragment_end>", "reflectedLight.directDiffuse = vec3(0.0); reflectedLight.directSpecular = vec3(0.0);\n#include <lights_fragment_end>");
     if (!wear) return;
     shader.uniforms.tNoise = { value: noise() };
     shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWear;").replace(
@@ -220,6 +227,6 @@ export function aged(material: THREE.Material, wear: number) {
       )
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (dustW - 0.42) * ${(0.75 * wear).toFixed(3)}, 0.05, 1.0);`);
   };
-  m.customProgramCacheKey = () => `${key}|${wear.toFixed(3)}|${paint}|${seat}`;
+  m.customProgramCacheKey = () => `${key}|${wear.toFixed(3)}|${paint}|${seat}|${Boolean(m.userData.baked)}`;
   m.needsUpdate = true;
 }

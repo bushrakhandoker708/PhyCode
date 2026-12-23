@@ -13,6 +13,12 @@ export const SAGE = 0xbec892;
 
 export const randomFrom = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
+export const materialsOf = (root: THREE.Object3D) => {
+  const all = new Set<THREE.MeshStandardMaterial>();
+  root.traverse((part) => [(part as THREE.Mesh).material ?? []].flat().forEach((m) => all.add(m as THREE.MeshStandardMaterial)));
+  return Array.from(all);
+};
+
 /** Repeats one model many times with a single draw for each material. */
 export function repeat(stage: Stage, source: THREE.Object3D, places: THREE.Matrix4[], { shadow = false } = {}) {
   const group = new THREE.Group();
