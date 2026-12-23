@@ -112,6 +112,10 @@ export class Stage {
   private stuff = new Set<{ dispose: () => void }>();
   private undo: (() => void)[] = [];
   private lost = false;
+  /** Points for each screen point while things move, and whether the still picture is drawn with more. */
+  private ratio = 1;
+  private sharp = false;
+  private rest = 0;
   dead = false;
   /** The last measured frame times in milliseconds, for the performance check. */
   stats: { fps: number; slow: number; calls: number; triangles: number; quality?: Quality } = { fps: 0, slow: 0, calls: 0, triangles: 0 };
@@ -243,12 +247,15 @@ export class Stage {
     this.quality = quality;
     const { shadow, samples } = LEVELS[quality];
     const large = Math.min(window.innerWidth, window.innerHeight) >= 600;
-    const ratio = quality === "low" && large ? 0.8 : LEVELS[quality].ratio;
+    // A slow graphics chip draws about 670,000 points in time, whatever the size of the screen.
+    const ratio = quality === "low" && large ? Math.min(0.8, Math.sqrt(670000 / (window.innerWidth * window.innerHeight))) : LEVELS[quality].ratio;
     this.lens?.dispose();
     this.lens = quality === "low" && !large ? null : new Lens(this.renderer, samples || 2);
     // The film look without the lens.
     this.renderer.domElement.style.filter = this.lens ? "" : "contrast(1.14) saturate(1.08)";
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratio));
+    this.ratio = Math.min(window.devicePixelRatio || 1, ratio);
+    this.sharp = false;
+    this.renderer.setPixelRatio(this.ratio);
     if (this.sun.shadow.mapSize.x !== shadow) {
       this.sun.shadow.mapSize.setScalar(shadow);
       this.sun.shadow.map?.dispose();
@@ -385,8 +392,19 @@ export class Stage {
     this.frame = requestAnimationFrame(this.tick);
     if (!this.wanted || !this.visible || document.hidden || this.lost) {
       this.last = 0;
+      // A still picture is drawn once more with all the points of the screen. There is time for it now.
+      if (this.wanted || !this.visible || document.hidden || this.lost || this.sharp || !this.lens) return;
+      this.rest ||= now;
+      const full = Math.min(window.devicePixelRatio || 1, 1.5);
+      if (now - this.rest < 300 || full <= this.ratio) return;
+      this.points(full);
+      this.sharp = true;
+      this.render();
       return;
     }
+    this.rest = 0;
+    if (this.sharp) this.points(this.ratio);
+    this.sharp = false;
     const gap = this.last ? now - this.last : 16;
     if (this.last) this.measure(gap);
     this.last = now;
@@ -400,6 +418,10 @@ export class Stage {
     this.render();
     if (this.still.length) this.settle();
   };
+  private points(ratio: number) {
+    this.renderer.setPixelRatio(ratio);
+    this.lens?.setSize(Math.round(this.width * ratio), Math.round(this.height * ratio));
+  }
   private render() {
     if (this.lens) this.drawn = this.lens.render(this.scene, this.camera, this.camera.position.distanceTo(this.look), this.soft, this.exposure);
     else {

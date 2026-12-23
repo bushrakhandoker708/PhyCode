@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { CRUSH_FORCE, RUN_UP } from "../../physics.ts";
-import { Arrow, CORAL, dress, GOLD, materialsOf, painted, placed, randomFrom, repeat, SAGE, varied } from "../props.ts";
+import { Arrow, CORAL, dress, GOLD, materialsOf, painted, placed, repeat, shade, SAGE, varied } from "../props.ts";
 import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
 
@@ -16,7 +16,7 @@ const depth = (joule: number) => joule / CRUSH_FORCE;
 
 export const kineticEnergy: MakeWorld = async (stage, tell) => {
   const { scene } = stage;
-  const [rig, hall, floor, box, shelves, crate, barrier] = await Promise.all([stage.model("/labs/crash.glb"), stage.model("/labs/hall.glb"), stage.surface("floor", 0.28, { metalness: 0, roughness: 0.62 }), stage.model("/labs/box.glb"), stage.model("/labs/shelves.glb"), stage.model("/labs/crate.glb"), stage.model("/labs/barrier.glb"), stage.light("/labs/hall.hdr", 0.5, 0.6)]);
+  const [rig, hall, floor, workshop] = await Promise.all([stage.model("/labs/crash.glb"), stage.model("/labs/hall.glb"), stage.surface("floor", 0.28, { metalness: 0, roughness: 0.62 }), stage.model("/labs/workshop.glb"), stage.light("/labs/hall.hdr", 0.5, 0.6)]);
   await Promise.all([dress(stage, rig), dress(stage, hall)]);
   scene.background = new THREE.Color(0x15160f);
   scene.fog = new THREE.Fog(0x4b4a3c, 25, 90);
@@ -26,52 +26,24 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
 
   floor.color.setRGB(0.56, 0.6, 0.64);
   varied(floor, { patches: 0.2 });
-  await Promise.all([stage.baked(floor, "/labs/crash-floor.webp", 22), ...materialsOf(hall).map((m) => stage.baked(m, "/labs/hall-light.webp", 0.4 * 22, true))]);
+  await Promise.all([stage.baked(floor, "/labs/crash-floor.webp", 1.6 * 18), ...materialsOf(workshop).map((m) => stage.baked(m, "/labs/workshop-light.webp", 17, true)), ...materialsOf(hall).map((m) => stage.baked(m, "/labs/hall-light.webp", 0.4 * 18, true))]);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(72, 19).rotateX(-Math.PI / 2).translate(-20, 0, 0), floor);
   ground.geometry.setAttribute("uv1", ground.geometry.attributes.uv.clone());
   ground.geometry.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 72, 0, 0, 19, 72, 19], 2));
   ground.receiveShadow = true;
   scene.add(ground, repeat(stage, hall, Array.from({ length: 11 }, (_, i) => placed(-54 + i * 6, 0, 0))));
-  const wall = stage.keep(new THREE.MeshStandardMaterial({ color: 0xa3a292, roughness: 0.7 }));
-  for (const x of [-54, 12]) {
-    const end = new THREE.Mesh(new THREE.BoxGeometry(0.2, 8, 19), wall);
-    end.position.set(x, 4, 0);
-    end.receiveShadow = true;
-    scene.add(end);
+  for (const m of materialsOf(rig)) {
+    // Brushed bar, not floor plate.
+    if (m.name === "aluminium" || m.name === "steel") Object.assign(m, { roughnessMap: null, roughness: m.name === "steel" ? 0.34 : 0.44 });
   }
-  const yellow = stage.keep(new THREE.MeshStandardMaterial({ color: 0xd3a02a, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
-  for (const side of [-1, 1]) {
-    const line = new THREE.Mesh(new THREE.PlaneGeometry(60, 0.09).rotateX(-Math.PI / 2), yellow);
-    line.position.set(-20, 0.004, side * 1.15);
-    line.receiveShadow = true;
-    scene.add(line);
+  for (const m of materialsOf(workshop)) {
+    // The scans bring their own wear.
+    m.userData.wear = m.name.startsWith("set_") ? 0.5 : 0;
+    if (m.name === "end_wall") varied(m, { patches: 0.1 });
+    if (m.name === "Barrel_01") m.color.setRGB(0.62, 0.5, 0.48);
   }
-
-  // Stores along the walls: shelves with boxes, crates and barriers. They stand still, so each kind is one draw.
-  const sized = (model: THREE.Object3D, height: number) => {
-    const bounds = new THREE.Box3().setFromObject(model);
-    const size = height / (bounds.max.y - bounds.min.y);
-    const middle = bounds.getCenter(V(0, 0, 0));
-    const holder = new THREE.Group();
-    model.scale.multiplyScalar(size);
-    model.position.set(-middle.x * size, -bounds.min.y * size, -middle.z * size);
-    holder.add(model);
-    return holder;
-  };
-  const random = randomFrom(21);
-  const spots = { shelf: [] as THREE.Matrix4[], box: [] as THREE.Matrix4[], crate: [] as THREE.Matrix4[], barrier: [] as THREE.Matrix4[] };
-  for (let x = -46; x < 9; x += 3.1) {
-    if (random() < 0.62) spots.shelf.push(placed(x, 0, -8.1, 0));
-    else {
-      spots.crate.push(placed(x, 0, -7.6 + random() * 0.4, random() * 0.6));
-      if (random() < 0.6) spots.crate.push(placed(x + 0.1, 0.8, -7.6, random() * 0.6));
-      spots.box.push(placed(x + 1.15, 0, -7.5, random()), placed(x + 1.2, 0.42, -7.55, random()));
-    }
-    if (random() < 0.35) spots.box.push(placed(x + 0.4, 0, -6.6 + random() * 0.5, random() * 2));
-    if (random() < 0.4) spots.crate.push(placed(x, 0, 7.4 + random() * 0.6, random() * 0.5));
-  }
-  for (let i = 0; i < 4; i++) spots.barrier.push(placed(4.4, 0, -3.3 + i * 2.1, Math.PI / 2));
-  scene.add(repeat(stage, sized(shelves, 2.3), spots.shelf), repeat(stage, sized(box, 0.42), spots.box), repeat(stage, sized(crate, 0.8), spots.crate), repeat(stage, sized(barrier, 0.85), spots.barrier));
+  // Everything that stands still was placed and lit in Blender: art/labs/workshop.py.
+  scene.add(workshop);
 
   const part = (name: string) => rig.getObjectByName(name)!;
   const [track, cart, comb, crumple, five, one] = ["track", "cart", "absorber", "crumple", "plate_5", "plate_1"].map(part);
@@ -81,6 +53,11 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
   const gate = part("gate");
   gate.position.x = -0.75;
   cart.position.y = RAIL;
+
+  // The dark under the cart, on the bed between the rails.
+  const under = shade(stage, 0.62, 0.36, 0.75);
+  under.position.y = RAIL - 0.078;
+  scene.add(under);
 
   // Weights on the deck, at their true size.
   const pile = { five: [] as THREE.Object3D[], one: [] as THREE.Object3D[] };
@@ -202,6 +179,7 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
       if (!look) return false;
       const f = look.run.at(t);
       cart.position.x = f.x;
+      under.position.x = f.x - 0.27;
       for (const wheel of ["wheel_front", "wheel_back"]) cart.getObjectByName(wheel)!.rotation.z = -f.x / 0.034;
       const folded = Math.min(f.crushed / 3, COMB - f.crushed);
       cut.constant = -(f.crushed + folded);
@@ -224,7 +202,7 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
       const done = t >= run.length;
       const start = -values.v * RUN_UP;
       const id = look!.camera === "auto" ? (t === 0 || (t < 0.12 && playing) ? "aim" : done || f.x > -0.9 ? "crash" : "follow") : look!.camera;
-      if (id === "aim") return { from: V(start - (upright ? 1.9 : 1.6), 1.42, upright ? 0.7 : 1.05), to: V(start + 0.7, upright ? 1.0 : 1.12, -0.05), fov: upright ? 58 : 46, grip: 4 };
+      if (id === "aim") return { from: V(start - (upright ? 1.45 : 1.12), 1.2, upright ? 0.52 : 0.72), to: V(start + 0.7, upright ? 0.98 : 1.03, -0.12), fov: upright ? 58 : 46, grip: 4 };
       if (id === "follow") return { from: V(f.x - 1.15, 1.3, upright ? 1.7 : 1.3), to: V(f.x + 0.35, 1.08, 0), fov: upright ? 56 : 46, grip: 14 };
       // Close to the scale, and only as wide as what is known already.
       const wide = Math.max(0.34, f.crushed, ...[aim, expected, ...before.map((r) => r.result)].map((e) => (e ? depth(e) : 0)));

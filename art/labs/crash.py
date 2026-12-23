@@ -29,8 +29,8 @@ def rig():
         box("tick", (.0016 if i % 10 else .003, L, .001), (-i * .01, -.243 + (.0175 - L / 2), TOP - .0755), dark, t, bevel=0)
     # The cart: a light frame of one kilogram. Its nose is the origin.
     c = empty("cart")
-    for s in (-1, 1): box("side", (.5, .022, .04), (-.27, s * .125, .075), alu, c, bevel=.004)
-    for x in (-.05, -.27, -.49): box("cross", (.03, .24, .03), (x, 0, .075), alu, c, bevel=.004)
+    for s in (-1, 1): box("side", (.5, .022, .04), (-.27, s * .106, .075), alu, c, bevel=.004)
+    for x in (-.05, -.27, -.49): box("cross", (.03, .2, .03), (x, 0, .075), alu, c, bevel=.004)
     box("deck", (.36, .23, .006), (-.28, 0, .098), dark, c, bevel=.002)
     box("nose", (.03, .29, .1), (-.022, 0, .09), gold, c, bevel=.008); box("pad", (.008, .25, .07), (-.004, 0, .09), dark, c, bevel=.003)
     for s in (-1, 1): cyl("pin", .006, .2, (-.28 + s * .09, 0, .2), steel, parent=c, seg=16); 
@@ -39,10 +39,11 @@ def rig():
     for i in range(5): box("stripe", (.0012, .022, .085), (.0005 - .022 - .0165, -.11 + i * .055, .09), dark, c, rot=(.5, 0, 0), bevel=0)
     for n, x in (("wheel_front", -.1), ("wheel_back", -.44)):
         w = empty(n, (x, 0, .034), c)
-        cyl("axle", .006, .33, (0, 0, 0), steel, 'y', w, 16)
+        cyl("axle", .006, .375, (0, 0, 0), steel, 'y', w, 16)
+        for s in (-1, 1): box("bearing", (.05, .024, .052), (x, s * .106, .042), dark, c, bevel=.005)
         for s in (-1, 1):
-            lathe("rim", [(.012, -.014), (.028, -.014), (.034, -.012), (.034, .008), (.041, .01), (.041, .014), (.03, .016), (.012, .012)], (0, s * .16, 0), steel, 'y' if s < 0 else (-math.pi / 2, 0, 0), w, 40, True)
-            for a in range(0, 360, 60): cyl("hole", .0055, .031, (.021 * math.cos(math.radians(a)), s * .16, .021 * math.sin(math.radians(a))), dark, 'y', w, 12, bevel=0)
+            lathe("rim", [(.012, -.02), (.028, -.024), (.0335, -.021), (.034, .0225), (.042, .0245), (.042, .0285), (.03, .03), (.012, .02)], (0, s * .16, 0), steel, 'y' if s > 0 else (-math.pi / 2, 0, 0), w, 48, True)
+            for a in range(0, 360, 60): cyl("hole", .0055, .0465, (.021 * math.cos(math.radians(a)), s * .16, .021 * math.sin(math.radians(a))), dark, 'y', w, 12, bevel=0)
     # Plates of 5 kg and 1 kg in steel, at their true size for 7,850 kg/m3.
     for n, L, W, H, m in (("plate_5", .26, .2, .01225, steel), ("plate_1", .15, .1, .0085, gold)):
         q = empty(n)

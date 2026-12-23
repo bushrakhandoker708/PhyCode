@@ -314,7 +314,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             )}
           </p>
           {task.scale && view === "3d" && <Scale look={look} time={time} unit={task.guess.unit} name={equation.result} />}
-          <dl className={`flex gap-4 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving || done ? "" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
+          <dl className={`flex gap-4 max-sm:-mr-16 max-sm:gap-3 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving || done ? "" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
             {[["Time", `${time.toFixed(2)} s`], ...f].map(([name, value]) => (
               <div key={name} className="text-right">
                 <dt className="font-sans text-xs text-muted">{name}</dt>

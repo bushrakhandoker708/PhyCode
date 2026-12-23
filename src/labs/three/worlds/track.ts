@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Run } from "../../physics.ts";
-import { Arrow, blades, CORAL, dress, GOLD, materialsOf, openSky, painted, placed, randomFrom, repeat, SAGE, treeLine, turf, varied } from "../props.ts";
+import { Arrow, blades, CORAL, dress, GOLD, materialsOf, openSky, painted, placed, randomFrom, repeat, SAGE, shade, treeLine, turf, varied } from "../props.ts";
 import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
 
@@ -138,6 +138,9 @@ export const track: MakeWorld = async (stage, tell) => {
     m.envMapIntensity = 1.15;
     if (m.name === "Glass") Object.assign(m, { transmission: 0, transparent: true, opacity: 0.55, roughness: 0.03, metalness: 0 }), m.color.set(0x0b0e0c), (m.envMapIntensity = 1.8);
     if (m.name.startsWith("Paint 1")) m.color.set(0x6d6f68), (m.metalness = 0.55), (m.roughness = 0.34);
+    // The lower panels are nearly black in the file. Real dark plastic still shows its shape.
+    if (m.name.startsWith("Paint 2")) m.color.set(0x262928), (m.metalness = 0.1), (m.roughness = 0.5);
+    if (m.name === "Material_2" || m.name === "Mechanical") m.color.set(0x1d1f1f), (m.roughness = 0.75);
     if (m.name.startsWith("Interior 3")) m.color.set(0x4a3520);
     if (m.name === "Brake") m.color.set(0x8d6a1c);
     if (m.name === "Brakelight") lights.push(m);
@@ -147,6 +150,15 @@ export const track: MakeWorld = async (stage, tell) => {
   const whole = new THREE.Group();
   whole.add(car);
   car.position.x = -NOSE;
+  const under = shade(stage, 4.7, 2.3, 0.78);
+  under.position.set(-NOSE, 0.016, 0);
+  whole.add(under);
+  for (const x of [1.4, -1.4])
+    for (const z of [0.98, -0.98]) {
+      const patch = shade(stage, 0.62, 0.42, 0.85);
+      patch.position.set(x - NOSE, 0.018, z);
+      whole.add(patch);
+    }
   scene.add(whole);
 
   // Where the car should be, and where the student expects it.
@@ -246,7 +258,7 @@ export const track: MakeWorld = async (stage, tell) => {
       const done = t >= run.length;
       const x = f.x - NOSE;
       const id = look!.camera === "auto" ? (t === 0 || (t < 0.1 && playing) ? "front" : done ? "end" : "chase") : look!.camera;
-      if (id === "front") return { from: V(x - 6.6, upright ? 2.0 : 1.35, upright ? 3.4 : 4.6), to: V(x + 1.5, 0.75, -0.4), fov: upright ? 50 : 38, soft: 1, grip: 4 };
+      if (id === "front") return { from: V(x - (upright ? 7.6 : 6.6), upright ? 2.1 : 1.35, upright ? 3.6 : 4.6), to: V(x + (upright ? 0.9 : 1.5), 0.75, -0.4), fov: upright ? 52 : 38, soft: 1, grip: 4 };
       if (id === "chase") return { from: V(x - (f.vx < -0.5 ? -8 : 8), 1.9, upright ? 1.8 : 3.4), to: V(x + (f.vx < -0.5 ? -3 : 3), 0.8, 0), fov: upright ? 54 : 42, grip: 9 };
       if (id === "above") {
         const wide = spatial() ? Math.max(20, f.x, aim ?? 0, expected ?? 0) : 24;
@@ -260,7 +272,7 @@ export const track: MakeWorld = async (stage, tell) => {
         const back = Math.max(7.5, stage.fit(miss + (upright ? 11 : 6), 3, 38));
         return { from: V(middle + back * 0.3, 1.1 + back * 0.24, back * 0.95), to: V(middle, 0.6, 0), fov: 38, soft: 1, grip: 2.6 };
       }
-      return { from: V(x + 1.6, 1.25, upright ? 8.6 : 6.4), to: V(x + 0.2, 0.75, 0), fov: 38, soft: 1.5, grip: id === "side" ? 9 : 2.6 };
+      return { from: V(x + 1.6, upright ? 2.2 : 1.25, Math.max(6.4, stage.fit(6.4, 1.6, 38))), to: V(x + 0.2, 0.75, 0), fov: 38, soft: 1.5, grip: id === "side" ? 9 : 2.6 };
     },
     labels: (t) => {
       const { run, goal: aim, guess: expected, open } = look!;

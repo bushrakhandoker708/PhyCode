@@ -17,10 +17,16 @@ for o in meshes:
     n = o.name
     if any(k in n for k in ("License", "Emblem")): bpy.data.objects.remove(o); continue
     w = names[o] if "BrakePad" not in n else None
-    r = .06 if "Wipers" in n and "Base" not in n else .12 if "BrakePad" in n else .3 if "Rim" in n else .3 if n.startswith(("Interior", "BodyHoodInterior", "Engine", "BodyHoodTop")) else .55
-    if len(o.data.polygons) > 400: q = o.modifiers.new("d", 'DECIMATE'); q.ratio = r
+    r = .06 if "Wipers" in n and "Base" not in n else .12 if "BrakePad" in n else .3 if "Rim" in n else .14 if n.startswith(("Interior", "BodyHoodInterior", "Engine")) else 1
+    if r < 1 and len(o.data.polygons) > 400: q = o.modifiers.new("d", 'DECIMATE'); q.ratio = r
     groups.setdefault(w, []).append(o)
-low = 0
+# The licence leaves the logos out, and the tyre walls carry one: plain rubber instead.
+for m in bpy.data.materials:
+    if m.name == "Tireside":
+        b = m.node_tree.nodes["Principled BSDF"]
+        for k in ("Base Color", "Emission Color"):
+            for l in list(b.inputs[k].links): m.node_tree.links.remove(l)
+        b.inputs["Base Color"].default_value = (.012, .012, .013, 1); b.inputs["Roughness"].default_value = .75
 for w, items in groups.items():
     for x in bpy.context.selected_objects: x.select_set(False)
     for o in items: o.select_set(True)

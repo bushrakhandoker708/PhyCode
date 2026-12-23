@@ -318,3 +318,21 @@ export class Arrow {
     this.group.visible = false;
   }
 }
+
+/** The soft dark where something nearly touches the ground, darkest in the middle. The live shadow alone leaves things floating. */
+export function shade(stage: Stage, length: number, width: number, strength: number) {
+  const [w, h] = [128, 64];
+  const data = new Uint8Array(w * h * 4);
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      const edge = (u: number, soft: number) => Math.min(1, Math.max(0, (1 - Math.abs(u * 2 - 1)) / soft));
+      const k = edge((i + 0.5) / w, 0.4) * edge((j + 0.5) / h, 0.6);
+      data[(j * w + i) * 4 + 3] = 255 * strength * k * k * (3 - 2 * k);
+    }
+  const map = stage.keep(new THREE.DataTexture(data, w, h));
+  map.magFilter = map.minFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(length, width).rotateX(-Math.PI / 2), stage.keep(new THREE.MeshBasicMaterial({ map, color: 0x000000, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 })));
+  mesh.renderOrder = 1;
+  return mesh;
+}
