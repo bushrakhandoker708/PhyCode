@@ -1,0 +1,122 @@
+import type { Problem, TestCase, Value } from "./catalog.ts";
+import { followUpFor } from "./followups.ts";
+
+/**
+ * The Mistake Laboratory's record of one problem the learner got wrong and later repaired.
+ * Everything here comes from the learner's own submissions in this browser. Nothing is invented:
+ * a cause is stored only when the check proved it; otherwise it stays null and the page says "not sure why".
+ */
+export interface CodeMistake {
+  /** The problem that was got wrong. */
+  id: string;
+  /** When the first wrong submission was made (ms since 1970). */
+  at: number;
+  /** What the check saw, in plain words: an error, a returned value, or a replay's outcome. */
+  what: string;
+  /** A cause only when the evidence proves it. */
+  cause: string | null;
+  /** The first failing test, so the replay can be played again. */
+  test?: { args: TestCase["args"]; object?: number; got: Value | null; expected: Value };
+  /** Submissions up to and including the one that solved it, and whether a hint or the solution was opened first. */
+  tries?: number;
+  helped?: boolean;
+  repairedAt?: number;
+  /** Each time the follow-up challenge was solved later: when, and whether without hints or the solution. */
+  reviews: { at: number; alone: boolean }[];
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+/** A starting schedule to try out, not a proven best one: the follow-up comes back after 1, then 3, 7 and 14 days. */
+export const SCHEDULE_DAYS = [1, 3, 7, 14];
+
+/** How many reviews were passed without help. */
+export const passedAlone = (m: CodeMistake) => m.reviews.filter((r) => r.alone).length;
+
+/** When the follow-up is next due, or null when the record is not repaired yet or every review is done. */
+export function nextDue(m: CodeMistake): number | null {
+  if (!m.repairedAt) return null;
+  const passed = passedAlone(m);
+  if (passed >= SCHEDULE_DAYS.length) return null;
+  const last = m.reviews[m.reviews.length - 1];
+  // A review solved with help does not move the schedule on; the same step comes back after a day.
+  if (last && !last.alone) return last.at + DAY;
+  return (last?.at ?? m.repairedAt) + SCHEDULE_DAYS[passed] * DAY;
+}
+
+export const isDue = (m: CodeMistake, now = Date.now()) => {
+  const due = nextDue(m);
+  return due !== null && due <= now;
+};
+
+/** Whole days from now until a time, rounded up; 0 means today or earlier. */
+export const daysUntil = (t: number, now = Date.now()) => Math.max(0, Math.ceil((t - now) / DAY));
+
+/** The ratio of every wrong number to the right one, when it is the same for all of them. A fact, not a guess at a cause. */
+function sameRatio(cases: { got: unknown; expected: Value }[]): number | null {
+  const ratios = cases
+    .filter((c) => typeof c.got === "number" && typeof c.expected === "number" && c.expected !== 0)
+    .map((c) => (c.got as number) / (c.expected as number));
+  if (ratios.length < 2 || ratios.length !== cases.length) return null;
+  const r = ratios[0];
+  if (Math.abs(r - 1) < 1e-9 || !ratios.every((x) => Math.abs(x - r) <= 1e-9 * Math.max(1, Math.abs(r)))) return null;
+  return r;
+}
+const nice = (r: number) => (Math.abs(r - Math.round(r)) < 1e-9 ? String(Math.round(r)) : Math.abs(1 / r - Math.round(1 / r)) < 1e-9 ? `1/${Math.round(1 / r)} of` : r.toPrecision(3));
+
+/**
+ * The record of a first wrong submission. `story` is the replay's own sentence when one was computed (the braking problem),
+ * `error` the interpreter's plain explanation, and `constant` whether code analysis showed the inputs are never used.
+ */
+export function recordOf(
+  p: Problem,
+  failing: { test: TestCase; got?: unknown; error?: string }[],
+  expected: (t: TestCase) => Value,
+  extra: { story?: string; error?: string; constant?: boolean; at: number },
+): CodeMistake {
+  const first = failing[0];
+  const exp = first ? expected(first.test) : 0;
+  let what: string;
+  let cause: string | null = null;
+  if (extra.error) {
+    what = "Python stopped with an error before returning an answer.";
+    cause = extra.error;
+  } else if (extra.story) {
+    what = extra.story;
+  } else if (first) {
+    what = `On one test the function returned ${show(first.got)}; the right answer was ${show(exp)}.`;
+  } else what = "A test did not pass.";
+  if (!extra.error) {
+    if (extra.constant) cause = "The function returned a fixed number and never used its inputs.";
+    else {
+      const r = sameRatio(failing.map((c) => ({ got: c.got, expected: expected(c.test) })));
+      if (r !== null) cause = `Every wrong answer was exactly ${nice(r)} times the right one, so one factor in the formula is off.`;
+    }
+  }
+  return {
+    id: p.id,
+    at: extra.at,
+    what,
+    cause,
+    test: first ? { args: first.test.args, object: first.test.object, got: typeof first.got === "number" || Array.isArray(first.got) ? (first.got as Value) : null, expected: exp } : undefined,
+    reviews: [],
+  };
+}
+
+function show(v: unknown): string {
+  if (v === null || v === undefined) return "nothing (None)";
+  if (typeof v === "number") return Number.isInteger(v) ? String(v) : String(Number(v.toPrecision(6)));
+  return JSON.stringify(v);
+}
+
+/** Only problems with a follow-up challenge get a record, because only they can come back as something new. */
+export const remembers = (p: Problem) => !p.followUpOf && Boolean(followUpFor(p.id));
+
+/** The argument names of the signature, zipped with a test's numbers, for the 3D world that plays it. */
+export const inputsOf = (p: Problem, t: { args: TestCase["args"] }) => {
+  const names =
+    /\((.*)\)/
+      .exec(p.signature)?.[1]
+      .split(",")
+      .map((n) => n.trim()) ?? [];
+  return Object.fromEntries(names.map((n, i) => [n, t.args[i]]).filter(([, v]) => typeof v === "number")) as Record<string, number>;
+};

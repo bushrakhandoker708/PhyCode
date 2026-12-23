@@ -58,9 +58,12 @@ export interface Problem {
   world?: string;
   /** The Laboratory experiment for the same physics, at /experiment/<lab>. */
   lab?: string;
+  /** A follow-up challenge of the Mistake Laboratory: the problems whose idea it revisits. */
+  followUpOf?: string[];
 }
 
 import { ALGORITHMS } from "./algorithms.ts";
+import { FOLLOWUPS } from "./followups.ts";
 
 const G = 9.81;
 const REACTION = 0.7;
@@ -375,7 +378,7 @@ const BASE: Problem[] = [
 
 /** The ten, in the order of the progression, then the problems kept off the list. */
 const ORDER = ["kinetic-energy", "latest-brake", "fastest-athlete", "escape-from-earth", "clear-the-wall", "detect-collision", "satellite-rescue", "flooded-station", "fuel-planning", "billiard-line"];
-const ALL = [...BASE, ...ALGORITHMS];
+const ALL = [...BASE, ...ALGORITHMS, ...FOLLOWUPS];
 export const PROBLEMS: Problem[] = [...ORDER.map((id) => ALL.find((p) => p.id === id)!), ...ALL.filter((p) => !ORDER.includes(p.id)).map((p) => ({ ...p, unlisted: true }))];
 /** The ten on the list. */
 export const LISTED = PROBLEMS.filter((p) => !p.unlisted);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/components/Auth/AuthProvider";
+import type { CodeMistake } from "./mistakes";
 
 /**
  * What a learner has done on the problems: solved ids, the last draft of each, and the problem they opened last.
@@ -15,6 +16,8 @@ export interface ProblemsData {
   /** Problems where a hint or the solution was opened, and problems first solved with neither. */
   helped?: Record<string, boolean>;
   alone?: Record<string, boolean>;
+  /** The Mistake Laboratory: problems got wrong first, what the check saw, and their later follow-ups. */
+  mistakes?: Record<string, CodeMistake>;
 }
 const EMPTY: ProblemsData = { solved: [], code: {}, tries: {}, solvedOn: {} };
 const key = (owner: string) => `phycode-problems-v1:${owner}`;

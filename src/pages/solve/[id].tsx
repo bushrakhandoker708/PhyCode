@@ -25,6 +25,7 @@ import {
   type Value,
 } from "@/problems/catalog";
 import { explainError, NO_RETURN, type Explained } from "@/problems/explain";
+import { inputsOf, recordOf, remembers } from "@/problems/mistakes";
 import { LEADS } from "@/problems/leads";
 import { useProblems } from "@/problems/store";
 import { usePhi } from "@/components/Phi/PhiProvider";
@@ -125,19 +126,6 @@ type Outcome = {
 };
 
 const args = (t: TestCase) => t.args.map((a) => show(a)).join(", ");
-/** The argument names of the signature, zipped with a test's numbers, for the world that plays it. */
-const inputsOf = (p: Problem, t: TestCase) => {
-  const names =
-    /\((.*)\)/
-      .exec(p.signature)?.[1]
-      .split(",")
-      .map((n) => n.trim()) ?? [];
-  return Object.fromEntries(
-    names
-      .map((n, i) => [n, t.args[i]])
-      .filter(([, v]) => typeof v === "number"),
-  ) as Record<string, number>;
-};
 /** The starter with an empty indented line ready to type on, just above its return. */
 function withGap(starter: string) {
   const lines = starter.split("\n");
@@ -175,7 +163,8 @@ export default function SolvePage() {
       </LearnFrame>
     );
   if (!p) return null;
-  return <Solve key={p.id} p={p} />;
+  // ?fresh=1 starts from the empty starter, for a review of a follow-up already solved once.
+  return <Solve key={p.id} p={p} fresh={router.query.fresh === "1"} />;
 }
 
 /** Wide screens get the two-pane workspace; narrow ones one pane at a time. Only one is drawn, so there is one editor. */
@@ -287,7 +276,7 @@ type Left = "problem" | "hints" | "solution";
 type Bottom = "tests" | "result" | "world";
 type Phone = "problem" | "code" | "result" | "replay";
 
-function Solve({ p }: { p: Problem }) {
+function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
   const { data, change, ready, solved } = useProblems();
   const start = useMemo(() => withGap(p.starter), [p.starter]);
   const [source, setSource] = useState(start.text);
@@ -301,6 +290,10 @@ function Solve({ p }: { p: Problem }) {
   const [phone, setPhone] = useState<Phone>("problem");
   const [big, setBig] = useState(false);
   const [askSolution, setAskSolution] = useState(false);
+  /** Submissions and help on this visit only: a follow-up keeps its hints closed until the first try. */
+  const [visitTries, setVisitTries] = useState(0);
+  const [usedHelp, setUsedHelp] = useState(false);
+  const closedHelp = Boolean(p.followUpOf) && visitTries === 0;
   const [copied, setCopied] = useState(false);
   /** The learner asked to watch, so the replay starts without a second press. */
   const [autoPlay, setAutoPlay] = useState(false);
@@ -322,10 +315,10 @@ function Solve({ p }: { p: Problem }) {
   // The saved draft, once the learner's own copy is read; and this problem becomes the one to continue.
   useEffect(() => {
     if (!ready || loaded) return;
-    setSource(data.code[p.id] ?? start.text);
+    setSource(fresh ? start.text : (data.code[p.id] ?? start.text));
     setLoaded(true);
     change((d) => ({ ...d, last: p.id }));
-    if (!data.code[p.id])
+    if (fresh || !data.code[p.id])
       requestAnimationFrame(() =>
         view.current?.dispatch({
           selection: EditorSelection.cursor(
@@ -333,7 +326,7 @@ function Solve({ p }: { p: Problem }) {
           ),
         }),
       );
-  }, [ready, loaded, data.code, p, change, start]);
+  }, [ready, loaded, data.code, p, change, start, fresh]);
   useEffect(() => {
     if (!loaded) return;
     const timer = setTimeout(
@@ -398,6 +391,33 @@ function Solve({ p }: { p: Problem }) {
     const failed = out.cases.find((c) => !c.ok);
     const all = !out.error && out.cases.length === cases.length && !failed;
     const tries = (data.tries?.[p.id] ?? 0) + (kind === "submit" ? 1 : 0);
+    if (kind === "submit") setVisitTries((n) => n + 1);
+    const now = Date.now();
+    // The Mistake Laboratory remembers the first wrong submission of a problem that has a follow-up.
+    if (
+      kind === "submit" &&
+      !all &&
+      remembers(p) &&
+      !data.solved.includes(p.id) &&
+      !data.mistakes?.[p.id]
+    ) {
+      const wrong = out.cases.filter((c) => !c.ok);
+      const errorText = out.error ?? wrong.find((c) => c.error)?.error;
+      const errorLine = out.error ? out.line : wrong.find((c) => c.error)?.line;
+      const story =
+        wrong[0] && !wrong[0].error
+          ? brakeStory(p, wrong[0].test, wrong[0].got)
+          : null;
+      const record = recordOf(p, wrong, p.expected, {
+        at: now,
+        story: story ? story.head.join(" ") : undefined,
+        error: errorText
+          ? explainError(source, errorText, errorLine).say
+          : undefined,
+        constant: ignoresInputs(source, p),
+      });
+      change((d) => ({ ...d, mistakes: { ...d.mistakes, [p.id]: record } }));
+    }
     if (kind === "submit" && all) {
       const already = data.solved.includes(p.id);
       const seed = LISTED.findIndex((q) => q.id === p.id);
@@ -419,6 +439,27 @@ function Solve({ p }: { p: Problem }) {
         alone: { ...d.alone, [p.id]: d.alone?.[p.id] ?? !d.helped?.[p.id] },
       }));
       track("code_repaired", `problem-${p.id}`);
+      change((d) => {
+        const mistakes = { ...d.mistakes };
+        const own = mistakes[p.id];
+        if (own && !own.repairedAt)
+          mistakes[p.id] = {
+            ...own,
+            repairedAt: now,
+            tries,
+            helped: Boolean(d.helped?.[p.id]),
+          };
+        // Solving a follow-up is a review of every repaired mistake it revisits, done alone only if no help was opened on this visit.
+        for (const id of p.followUpOf ?? []) {
+          const m = mistakes[id];
+          if (m?.repairedAt)
+            mistakes[id] = {
+              ...m,
+              reviews: [...m.reviews, { at: now, alone: !usedHelp }],
+            };
+        }
+        return { ...d, mistakes };
+      });
     } else if (kind === "submit") {
       change((d) => ({ ...d, tries: { ...d.tries, [p.id]: tries } }));
       track("incorrect_attempt", `problem-${p.id}-${tries}`);
@@ -582,6 +623,7 @@ function Solve({ p }: { p: Problem }) {
           className={secondaryAction}
           onClick={() => {
             setHints(hints + 1);
+            setUsedHelp(true);
             change((d) => ({ ...d, helped: { ...d.helped, [p.id]: true } }));
             track("hint_requested", `problem-${p.id}-${hints + 1}`);
           }}
@@ -628,6 +670,7 @@ function Solve({ p }: { p: Problem }) {
             className={secondaryAction}
             onClick={() => {
               setAskSolution(true);
+              setUsedHelp(true);
               change((d) => ({ ...d, helped: { ...d.helped, [p.id]: true } }));
             }}
           >
@@ -731,6 +774,7 @@ function Solve({ p }: { p: Problem }) {
                   className={secondaryAction}
                   onClick={() => {
                     setLeft("hints");
+                    setUsedHelp(true);
                     setPhone("problem");
                     setHints(Math.max(1, hints));
                     change((d) => ({
@@ -982,12 +1026,20 @@ function Solve({ p }: { p: Problem }) {
       indentWithTab
     />
   );
+  const closedNote = (
+    <p className="text-lg" data-testid="problem-closed-help">
+      This is a follow-up challenge: it checks what you remember. Hints and the
+      solution open after your first submission.
+    </p>
+  );
   const leftBody =
     left === "problem"
       ? problemPane
-      : left === "hints"
-        ? hintsPane
-        : solutionPane;
+      : closedHelp
+        ? closedNote
+        : left === "hints"
+          ? hintsPane
+          : solutionPane;
   const bottomBody =
     bottom === "tests"
       ? testsPane
@@ -1189,13 +1241,13 @@ function Solve({ p }: { p: Problem }) {
                   <summary className="min-h-[44px] cursor-pointer py-2 text-lg font-semibold">
                     Hints
                   </summary>
-                  {hintsPane}
+                  {closedHelp ? closedNote : hintsPane}
                 </details>
                 <details className="rounded border border-line p-3">
                   <summary className="min-h-[44px] cursor-pointer py-2 text-lg font-semibold">
                     Solution
                   </summary>
-                  {solutionPane}
+                  {closedHelp ? closedNote : solutionPane}
                 </details>
               </div>
             )}
