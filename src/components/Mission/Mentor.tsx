@@ -10,7 +10,7 @@ import { KIND_NAMES, type Finding } from "@/mission/escape";
 export interface MentorReply {
   action: string;
   text: string;
-  mode: "model" | "written";
+  mode: "model" | "chosen" | "written";
   model?: string;
   ms?: number;
 }
@@ -92,7 +92,7 @@ const Mentor: React.FC<{
         <div className="mt-4 rounded bg-paper p-4" data-testid="mentor-reply">
           <p className="text-lg leading-relaxed">{reply.text}</p>
           <p className="mt-2 text-sm text-muted">
-            {reply.mode === "model" ? `Written by ${reply.model} on this computer${reply.ms ? ` in ${(reply.ms / 1000).toFixed(1)} s` : ""}. The numbers come from your run, not from the model.` : "Phi's written guidance. No AI model answered."}
+            {reply.mode === "model" ? `Written by ${reply.model} on this computer${reply.ms ? ` in ${(reply.ms / 1000).toFixed(1)} s` : ""}. The numbers come from your run, not from the model.` : reply.mode === "chosen" ? `${reply.model} chose this step from your words. The words are Phi's written guidance, because the model's own reply broke a rule.` : "Phi's written guidance. No AI model answered."}
           </p>
         </div>
       )}

@@ -90,25 +90,40 @@ export function promptFor(finding: string, evidence: string, text: string): stri
   ].join("\n");
 }
 
-/** Reads the model's answer. Anything outside the rules gives null, and the written step is used instead. */
-export function parseReply(raw: string, finding: string, known = ""): { action: ActionId; reply: string } | null {
+/** The shape the model must answer in, for providers that can enforce it. The step must be one this run allows. */
+export const schemaFor = (finding: string) => ({
+  type: "object",
+  properties: { action: { type: "string", enum: allowedFor(finding) }, reply: { type: "string" } },
+  required: ["action", "reply"],
+});
+
+/**
+ * Reads the model's answer in two parts that are judged apart: the teaching step it chose, and the words it wrote.
+ * A step outside the allowed list gives no step. Words that break a rule give no words, and the written step is shown instead.
+ */
+export function readReply(raw: string, finding: string, known = ""): { action: ActionId | null; reply: string | null } {
+  const none = { action: null, reply: null };
   const match = /\{[\s\S]*\}/.exec(raw);
-  if (!match) return null;
+  if (!match) return none;
   let data: unknown;
   try {
     data = JSON.parse(match[0]);
   } catch {
-    return null;
+    return none;
   }
   const { action, reply } = (data ?? {}) as { action?: unknown; reply?: unknown };
-  if (typeof action !== "string" || typeof reply !== "string") return null;
-  if (!allowedFor(finding).includes(action as ActionId)) return null;
-  const text = reply.trim();
-  if (!text || text.length > 420) return null;
-  // No code and no HTML in a reply.
-  if (/```|<\/?[a-z]|\bdef |\bwhile\b[^.?!]*:|\b(low|high|mid)\s*=\s*[\w(]/i.test(text)) return null;
-  // Every number with a decimal point or of three digits or more must come from the run or the student.
-  const numbers = text.match(/\d+\.\d+|\d{3,}/g) ?? [];
-  if (numbers.some((n) => !known.includes(n))) return null;
-  return { action: action as ActionId, reply: text };
+  const step = typeof action === "string" && allowedFor(finding).includes(action as ActionId) ? (action as ActionId) : null;
+  const text = typeof reply === "string" ? reply.trim() : "";
+  const fine =
+    text.length > 0 && text.length <= 420 &&
+    // No code and no HTML in a reply.
+    !/```|<\/?[a-z]|\bdef |\bwhile\b[^.?!]*:|\b(low|high|mid)\s*=\s*[\w(]/i.test(text) &&
+    // Every number with a decimal point or of three digits or more must come from the run or the student.
+    (text.match(/\d+\.\d+|\d{3,}/g) ?? []).every((n) => known.includes(n));
+  return { action: step, reply: step && fine ? text : null };
+}
+/** Both parts, or nothing. */
+export function parseReply(raw: string, finding: string, known = ""): { action: ActionId; reply: string } | null {
+  const { action, reply } = readReply(raw, finding, known);
+  return action && reply ? { action, reply } : null;
 }

@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { callerOf, sameSite } from "@/lib/caller";
 import { costOf, settingsFrom, speak, worstTokens } from "@/lib/phiProviders";
 import { quota } from "@/lib/quota";
-import { ACTIONS, allowedFor, lexical, parseReply, promptFor, RULES } from "@/mission/mentor";
+import { ACTIONS, lexical, promptFor, readReply, RULES, schemaFor } from "@/mission/mentor";
 
 export const config = { api: { bodyParser: { sizeLimit: "8kb" } } };
 
@@ -41,10 +41,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!permit.ok) return res.status(200).json({ ...written(), limited: permit.why });
   const started = Date.now();
   try {
-    const said = await speak(settings, RULES, prompt);
+    const said = await speak(settings, RULES, prompt, undefined, schemaFor(finding));
     permit.settle({ dollars: said ? costOf(settings, said.tokensIn, said.tokensOut) : 0, counts: Boolean(said) });
-    const parsed = said && !said.refused ? parseReply(said.text, finding, `${evidence} ${words}`) : null;
-    if (!parsed || !allowedFor(finding).includes(parsed.action)) return res.status(200).json({ ...written(), modelFailed: true });
+    const parsed = said && !said.refused ? readReply(said.text, finding, `${evidence} ${words}`) : { action: null, reply: null };
+    if (!parsed.action) return res.status(200).json({ ...written(), modelFailed: true });
+    // The model's choice stands even when its words broke a rule; then the written words of that step are shown.
+    if (!parsed.reply) return res.status(200).json({ action: parsed.action, text: ACTIONS[parsed.action].written, mode: "chosen", model: settings.model, ms: Date.now() - started });
     return res.status(200).json({ action: parsed.action, text: parsed.reply, mode: "model", model: settings.model, ms: Date.now() - started });
   } catch (error) {
     permit.settle({ dollars: 0, counts: false });
