@@ -1,0 +1,189 @@
+// Mission tests: the physics, the student's search running in the real mission worker, and the diagnosis.
+// Run with: node --no-warnings --experimental-strip-types tests/mission.mjs
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+import { lexical, parseReply } from "../src/mission/mentor.ts";
+import { CASES, FN, judge, PLANETS, SAMPLE, scanCount, STARTER, threshold, TRANSFER, TRANSFER_FN, escapes, escapeSpeed, climb } from "../src/mission/escape.ts";
+
+const listeners = {};
+// Skulpt looks for setImmediate on self before it makes its own.
+const self = { postMessage: ({ id, result }) => listeners[id]?.(result), setImmediate, clearImmediate };
+vm.runInContext(fs.readFileSync(new URL("../public/mission-worker.js", import.meta.url), "utf8"), vm.createContext({ self, setTimeout, clearTimeout, setImmediate, console, Date }));
+let serial = 0;
+const run = (source, cases = CASES, fn = FN, maxCalls) =>
+  new Promise((done) => {
+    const id = ++serial;
+    listeners[id] = (result) => done(JSON.parse(JSON.stringify(result)));
+    self.onmessage({ data: { id, source, fn, cases, maxCalls } });
+  });
+
+let count = 0;
+const test = async (name, body) => {
+  await body();
+  count++;
+  console.log("ok", name);
+};
+
+await test("escape speeds match the formula and an independent simulation", () => {
+  assert.ok(Math.abs(escapeSpeed(PLANETS.earth) - 11.186) < 0.001);
+  // The step-by-step climb without air must agree with the energy rule.
+  for (const id of ["earth", "mars", "moon"]) {
+    const v = escapeSpeed(PLANETS[id]);
+    assert.equal(climb(PLANETS[id], v * 0.999).escapes, false, id);
+    assert.equal(climb(PLANETS[id], v * 1.001).escapes, true, id);
+  }
+});
+
+await test("the air planet has one threshold: escaping never stops as the speed grows", () => {
+  const vela = PLANETS.vela;
+  let flips = 0;
+  let before = false;
+  for (let v = 5; v <= 40; v += 0.01) {
+    const now = escapes(vela, v);
+    if (now !== before) flips++;
+    before = now;
+  }
+  assert.equal(flips, 1);
+  assert.ok(threshold(vela) > escapeSpeed(vela) + 1, "air must make escape harder than the formula without air");
+});
+
+const fixtures = {
+  sample: [SAMPLE, true, null],
+  starter: [STARTER, false, "no-search"],
+  early: [
+    `def ${FN}(low, high, epsilon):
+    while high - low > epsilon:
+        mid = (low + high) / 2
+        if escapes(mid):
+            return mid
+        low = mid
+    return high`,
+    false,
+    "first-success",
+  ],
+  returnsLow: [SAMPLE.replace("return high", "return low"), false, "returns-failing-speed"],
+  wrongWay: [SAMPLE.replace("high = mid", "TMP").replace("low = mid", "high = mid").replace("TMP", "low = mid"), false, "wrong-way"],
+  scan: [
+    `def ${FN}(low, high, epsilon):
+    v = low
+    while not escapes(v):
+        v = v + epsilon
+    return v`,
+    false,
+    "slow-search",
+  ],
+  forever: [
+    `def ${FN}(low, high, epsilon):
+    while high - low > epsilon:
+        mid = (low + high) / 2
+    return high`,
+    false,
+    "never-stops",
+  ],
+  typo: [SAMPLE.replace("if escapes(mid):", "if escapes(midd):"), false, "name"],
+};
+
+for (const [name, [source, passes, finding]] of Object.entries(fixtures)) {
+  await test(`fixture ${name}`, async () => {
+    const result = await run(source);
+    const verdict = judge(result, CASES);
+    assert.equal(verdict.passed, passes, JSON.stringify(verdict.findings));
+    if (finding) assert.equal(verdict.findings[0]?.id, finding, JSON.stringify(verdict.findings.map((f) => f.id)));
+  });
+}
+
+await test("the slow scan gives right answers but spends far more simulations", async () => {
+  const verdict = judge(await run(fixtures.scan[0]), CASES);
+  assert.equal(verdict.correct, true);
+  assert.equal(verdict.efficient, false);
+  const scan = scanCount(PLANETS.earth, 1, 20, 0.01);
+  assert.ok(scan.calls > 1000 && verdict.rows[0].calls === scan.calls, `${scan.calls} vs ${verdict.rows[0].calls}`);
+});
+
+await test("the trace records lines, variables and every simulation", async () => {
+  const { results } = await run(SAMPLE);
+  const earth = results[0];
+  assert.equal(earth.calls.length, 11);
+  assert.ok(earth.states.length > 30);
+  const withMid = earth.states.find((s) => typeof s.vars.mid === "number");
+  assert.ok(withMid && "low" in withMid.vars && "high" in withMid.vars);
+  // Every recorded call points at the line where escapes() is called.
+  for (const call of earth.calls) assert.equal(earth.states[call.state].line, 5);
+  // Each call's result is the real physics.
+  for (const call of earth.calls) assert.equal(call.ok, escapes(PLANETS.earth, call.v));
+  assert.equal(results[1].states.length, 0, "only the first case is traced");
+});
+
+await test("the transfer problem uses the planet with air", async () => {
+  const source = SAMPLE.replace(FN, TRANSFER_FN);
+  const verdict = judge(await run(source, TRANSFER, TRANSFER_FN), TRANSFER);
+  assert.equal(verdict.passed, true, JSON.stringify(verdict.findings));
+  assert.ok(Math.abs(verdict.rows[0].result - threshold(PLANETS.vela)) <= 0.01);
+});
+
+await test("the worker refuses what a search does not need", async () => {
+  for (const bad of [
+    `import os\ndef ${FN}(low, high, epsilon):\n    return high`,
+    `def ${FN}(low, high, epsilon):\n    return eval("1")`,
+    `def ${FN}(low, high, epsilon):\n    return high.__class__`,
+    `def ${FN}(low, high, epsilon):\n    print(low)\n    return high`,
+    `def ${FN}(low, high, epsilon):\n    return (lambda: high)()`,
+    `def ${FN}(low, high, epsilon):\n    return open`,
+    "x".repeat(2600),
+  ]) {
+    const result = await run(bad);
+    assert.ok("error" in result, bad.slice(0, 50));
+  }
+});
+
+await test("a search that calls escapes() too often is stopped", async () => {
+  const verdict = judge(await run(fixtures.scan[0], CASES, FN, 50), CASES);
+  assert.equal(verdict.findings[0].id, "never-stops");
+});
+
+await test("the mentor keeps the model inside its rules", () => {
+  const ok = (action, reply) => JSON.stringify({ action, reply });
+  assert.equal(parseReply(ok("stopping", "Which end do you return when the loop ends, low or high?"), "returns-failing-speed")?.action, "stopping");
+  assert.equal(parseReply(ok("cost", "Try it?"), "first-success"), null, "an action that is not allowed for the finding");
+  assert.equal(parseReply(ok("interval", "Write high = mid after a True."), "wrong-way"), null, "code is never sent");
+  assert.equal(parseReply(ok("interval", "Use def search(): ..."), "wrong-way"), null);
+  assert.equal(parseReply(ok("objective", "The answer is 11.186 km/s, right?"), "first-success", "tested 10.5 and 15.25"), null, "no number that the run did not give");
+  assert.equal(parseReply(ok("objective", "You tested 15.25 km/s. Could a slower one escape?"), "first-success", "tested 10.5 and 15.25")?.action, "objective");
+  assert.equal(parseReply("not json", "first-success"), null);
+  assert.equal(lexical("idk", "first-success"), "clarify");
+  assert.equal(lexical("a heavier rocket needs more", "first-success"), "energy");
+});
+
+
+// Mission 00: the sunflower.
+const seedsMod = await import("../src/mission/sunflower.ts");
+{
+  const { SAMPLE: SEED_SAMPLE, CASES: SEED_CASES, FN: SEED_FN, judgeSeeds, closestGap, seeds, TRANSFER_FN: GAP_FN, TRANSFER_CASES, TRANSFER_EXTRA } = seedsMod;
+  const variants = {
+    sample: [SEED_SAMPLE, null],
+    rounded: [SEED_SAMPLE.replace("angle = math.pi * (3 - math.sqrt(5))", "angle = math.radians(137.5)"), "rounded-angle"],
+    degrees: [SEED_SAMPLE.replace("angle = math.pi * (3 - math.sqrt(5))", "angle = 137.50776405003785"), "degrees-as-radians"],
+    linear: [SEED_SAMPLE.replace("radius = c * math.sqrt(i)", "radius = c * i"), "linear-radius"],
+    swapped: [SEED_SAMPLE.replace("points.append((x, y))", "points.append((y, x))"), "swapped"],
+    fromOne: [SEED_SAMPLE.replace("for i in range(n):", "for i in range(1, n + 1):"), "from-one"],
+    short: [SEED_SAMPLE.replace("for i in range(n):", "for i in range(n - 1):"), "count"],
+  };
+  for (const [name, [source, finding]] of Object.entries(variants)) {
+    await test(`sunflower ${name}`, async () => {
+      const verdict = judgeSeeds(await run(source, SEED_CASES, SEED_FN));
+      assert.equal(verdict.passed, finding === null, JSON.stringify(verdict.findings));
+      if (finding) assert.equal(verdict.findings[0].id, finding);
+    });
+  }
+  await test("closest gap in Python matches the reference on every pattern", async () => {
+    const source = `import math\ndef ${GAP_FN}(points):\n    best = 1e18\n    for i in range(len(points)):\n        for j in range(i + 1, len(points)):\n            d = math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1])\n            if d < best:\n                best = d\n    return best\n`;
+    const result = await run(source, [...TRANSFER_CASES, ...TRANSFER_EXTRA], GAP_FN);
+    assert.ok(!result.error, result.error);
+    result.results.forEach((item, i) => assert.ok(Math.abs(item.result - closestGap(item.args[0])) < 1e-9, `case ${i}`));
+    assert.equal(result.results[4].result, 0.5);
+    // The golden angle packs the seeds more evenly than 90°.
+    assert.ok(closestGap(seeds(120, 4)) > closestGap(seeds(120, 4, Math.PI / 2)));
+  });
+}
+console.log(`${count} mission checks in all`);

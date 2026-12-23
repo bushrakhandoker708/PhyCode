@@ -1,0 +1,103 @@
+import React, { useState } from "react";
+import { secondaryAction } from "@/components/Feedback/StatusPanel";
+import PhiAvatar from "@/components/Phi/PhiAvatar";
+import { KIND_NAMES, type Finding } from "@/mission/escape";
+
+/**
+ * Phi beside a failed run. It starts with what the run showed and one question, and gives more only when asked.
+ * Each option is a real action: a hint, a smaller example, the replay, or nothing at all.
+ */
+export interface MentorReply {
+  action: string;
+  text: string;
+  mode: "model" | "written";
+  model?: string;
+  ms?: number;
+}
+
+const Mentor: React.FC<{
+  finding: Finding;
+  onHint: () => void;
+  onSmaller: () => void;
+  onReplay: () => void;
+  onExplain: (text: string) => Promise<MentorReply | null>;
+  hintShown: boolean;
+}> = ({ finding, onHint, onSmaller, onReplay, onExplain, hintShown }) => {
+  const [alone, setAlone] = useState(false);
+  const [text, setText] = useState("");
+  const [reply, setReply] = useState<MentorReply | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (alone)
+    return (
+      <p className="text-lg text-muted">
+        Phi is waiting. Run your code again when you are ready.{" "}
+        <button type="button" className="font-semibold text-link underline" onClick={() => setAlone(false)}>
+          Show Phi again
+        </button>
+      </p>
+    );
+  return (
+    <aside className="rounded-lg bg-elevated/90 p-6 sm:p-8" aria-label="Phi about this run" data-testid="mentor">
+      <div className="flex items-start gap-4">
+        <PhiAvatar className="h-14 w-14 shrink-0" />
+        <div className="space-y-3">
+          <p className="inline-block rounded bg-paper px-3 py-1 text-base font-semibold" data-testid="mentor-kind">
+            {KIND_NAMES[finding.kind]}
+          </p>
+          <h3 className="text-2xl font-semibold">{finding.title}</h3>
+          <p className="text-lg leading-relaxed">{finding.evidence}</p>
+          <p className="text-lg font-semibold leading-relaxed">{finding.question}</p>
+          {hintShown && (
+            <p className="rounded bg-paper p-4 text-lg" data-testid="mentor-hint">
+              Hint: {finding.hint}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button type="button" className={secondaryAction} onClick={onReplay}>
+          Watch my run
+        </button>
+        <button type="button" className={secondaryAction} onClick={onSmaller}>
+          Show me a smaller example
+        </button>
+        {!hintShown && (
+          <button type="button" className={secondaryAction} onClick={onHint}>
+            Give me a hint
+          </button>
+        )}
+        <button type="button" className={secondaryAction} onClick={() => setAlone(true)}>
+          Let me try alone
+        </button>
+      </div>
+      <form
+        className="mt-6 space-y-3"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          if (!text.trim() || busy) return;
+          setBusy(true);
+          setReply(await onExplain(text.trim()));
+          setBusy(false);
+        }}
+      >
+        <label htmlFor="explain" className="block text-lg font-semibold">
+          Or tell Phi what you were thinking, in any language
+        </label>
+        <textarea id="explain" value={text} onChange={(e) => setText(e.target.value)} maxLength={400} rows={2} className="w-full rounded bg-paper p-3 text-lg" placeholder="I returned mid because…" />
+        <button type="submit" className={secondaryAction} disabled={busy || !text.trim()}>
+          {busy ? "Phi is reading…" : "Send to Phi"}
+        </button>
+      </form>
+      {reply && (
+        <div className="mt-4 rounded bg-paper p-4" data-testid="mentor-reply">
+          <p className="text-lg leading-relaxed">{reply.text}</p>
+          <p className="mt-2 text-sm text-muted">
+            {reply.mode === "model" ? `Written by ${reply.model} on this computer${reply.ms ? ` in ${(reply.ms / 1000).toFixed(1)} s` : ""}. The numbers come from your run, not from the model.` : "Phi's written guidance. No AI model answered."}
+          </p>
+        </div>
+      )}
+    </aside>
+  );
+};
+
+export default Mentor;

@@ -1,0 +1,114 @@
+/**
+ * Phi as a mentor in a mission. The run gives the facts; the student's own words decide the next teaching step.
+ * The model may only choose one of these actions and write two short sentences around it. It never computes a number,
+ * never writes the solution, and an answer that breaks the rules is replaced by Phi's written step for the same action.
+ */
+export const ACTIONS = {
+  energy: {
+    name: "Look at the energy",
+    when: "The student's words show a physics idea that is wrong or missing: thinking mass, direction or fuel after launch decides escape, or that a rocket slows forever without turning back.",
+    written: "Replay one launch below the escape speed and one above it, and watch the sign of the total energy. Does a rocket with negative energy ever stop coming back?",
+  },
+  objective: {
+    name: "Slowest, not just any",
+    when: "The student knows a speed that works but thinks that finding one success is enough, or returned the first speed that escaped.",
+    written: "A speed that escapes is only an upper end. Which single test could show that a slower speed also escapes?",
+  },
+  interval: {
+    name: "Which end moves",
+    when: "The student is unsure or wrong about how low and high change after a test: what a True or a False says about where the answer is.",
+    written: "After escapes(mid) is True, the answer is mid or slower, so high moves to mid. After False, low moves to mid. Follow one pass with low = 10 and high = 12.",
+  },
+  stopping: {
+    name: "When to stop",
+    when: "The student is unsure when the loop should end, how epsilon is used, or which end to return.",
+    written: "Keep going while high − low is larger than epsilon. At the end, return the end that is known to escape.",
+  },
+  cost: {
+    name: "Right but expensive",
+    when: "The student's answer is right but uses many simulations, or the student wants to test every speed.",
+    written: "Each test is a whole launch. If 10 fails and 12 escapes, which one test removes half of the speeds that are left?",
+  },
+  clarify: {
+    name: "Ask one question",
+    when: "The words are too short, a guess, off the topic, or do not say enough to choose. Ask one short question instead of guessing.",
+    written: "Tell me in one sentence: after your code finds a speed that escapes, what does it do next?",
+  },
+} as const;
+export type ActionId = keyof typeof ACTIONS;
+export const ACTION_IDS = Object.keys(ACTIONS) as ActionId[];
+
+/** What each run finding allows. Physics and clarifying are always allowed: words can show more than code. */
+export const ALLOWED: Record<string, ActionId[]> = {
+  "first-success": ["objective", "energy", "interval", "clarify"],
+  "wrong-way": ["interval", "energy", "objective", "clarify"],
+  "wrong-speed": ["interval", "stopping", "energy", "clarify"],
+  "returns-failing-speed": ["stopping", "interval", "energy", "clarify"],
+  "stops-early": ["stopping", "interval", "objective", "clarify"],
+  "slow-search": ["cost", "energy", "clarify"],
+  "no-search": ["cost", "interval", "objective", "energy", "clarify"],
+  "never-stops": ["interval", "stopping", "clarify"],
+  name: ["clarify", "interval"],
+  "python-error": ["clarify", "interval", "stopping"],
+};
+export const allowedFor = (finding: string): ActionId[] => ALLOWED[finding] ?? ["clarify"];
+
+/**
+ * The comparison without a model: words matched against short lists, in English, Bengali and Banglish.
+ * It is the baseline that the model must beat on unseen explanations.
+ */
+const WORDS: Record<Exclude<ActionId, "clarify">, RegExp> = {
+  energy: /\b(mass|heav|weigh|light(er)?|fuel|engine|direction|angle|gravity (always )?wins|slow(s)? (down )?forever|ভর|ভারী|জ্বালানি|দিক|vor|bhari|jalani)/i,
+  objective: /\b(found (one|a speed)|any (speed|success)|first (one|speed|success)|it works|works so|returned (it|mid)|good enough|একটা পেয়েছি|কাজ করে|kaj kore|peyechi|ekta)/i,
+  interval: /\b(low|high|which (side|end)|move|update|swap|half|left|right|বাম|ডান|নিচ|উপর|kon dik|kon pash)/i,
+  stopping: /\b(stop|end|epsilon|precise|precision|loop condition|when to finish|থামব|কোথায় থাম|thamb|kothay tham)/i,
+  cost: /\b(every speed|each speed|all speeds|one by one|slow|too many|faster way|efficient|time limit|প্রতিটা|সবগুলো|ekta ekta|shob)/i,
+};
+export function lexical(text: string, finding: string): ActionId {
+  const allowed = allowedFor(finding);
+  const words = text.trim();
+  if (words.split(/\s+/).length < 3 || /\b(guess|don'?t know|no idea|জানি না|jani na)\b/i.test(words)) return "clarify";
+  for (const id of allowed) if (id !== "clarify" && WORDS[id].test(words)) return id;
+  return allowed[0];
+}
+
+export const RULES = `You are Phi, a calm physics and programming mentor inside a learning mission.
+A student wrote a binary search for the slowest launch speed that escapes a planet. Their code was run and failed a test.
+You get: the run's finding (facts from the real run), the teaching actions you may choose from, and the student's own words.
+Choose the ONE action that fits what the student's words show. The words matter more than the finding: if the words show a physics misunderstanding, choose energy even when the code bug is about the search. If the words are too short or unclear, choose clarify.
+Then write a reply of at most two short sentences that a 16-year-old understands, in the same language as the student (English, Bengali, or Bengali written in Latin letters).
+Rules: never write code, never give the final speed or any number that is not in the finding, never say the answer is correct, end with a question.
+Answer with JSON only: {"action": "<one allowed id>", "reply": "<your two sentences>"}`;
+
+export function promptFor(finding: string, evidence: string, text: string): string {
+  const allowed = allowedFor(finding);
+  return [
+    `Finding: ${finding}. ${evidence}`,
+    "Allowed actions:",
+    ...allowed.map((id) => `- ${id}: ${ACTIONS[id].when}`),
+    `Student's words: """${text}"""`,
+  ].join("\n");
+}
+
+/** Reads the model's answer. Anything outside the rules gives null, and the written step is used instead. */
+export function parseReply(raw: string, finding: string, known = ""): { action: ActionId; reply: string } | null {
+  const match = /\{[\s\S]*\}/.exec(raw);
+  if (!match) return null;
+  let data: unknown;
+  try {
+    data = JSON.parse(match[0]);
+  } catch {
+    return null;
+  }
+  const { action, reply } = (data ?? {}) as { action?: unknown; reply?: unknown };
+  if (typeof action !== "string" || typeof reply !== "string") return null;
+  if (!allowedFor(finding).includes(action as ActionId)) return null;
+  const text = reply.trim();
+  if (!text || text.length > 420) return null;
+  // No code and no HTML in a reply.
+  if (/```|<\/?[a-z]|\bdef |\bwhile\b[^.?!]*:|\b(low|high|mid)\s*=\s*[\w(]/i.test(text)) return null;
+  // Every number with a decimal point or of three digits or more must come from the run or the student.
+  const numbers = text.match(/\d+\.\d+|\d{3,}/g) ?? [];
+  if (numbers.some((n) => !known.includes(n))) return null;
+  return { action: action as ActionId, reply: text };
+}
