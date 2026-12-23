@@ -282,6 +282,11 @@ const EarthFlight3D: React.FC<{
             const physical = m as unknown as { specularIntensity?: number; specularColor?: import("three").Color };
             if (physical.specularColor) physical.specularColor.setScalar(Math.min(1, physical.specularColor.r));
             if (typeof physical.specularIntensity === "number") physical.specularIntensity = Math.min(physical.specularIntensity, 0.5);
+            // The two body pictures are baked with streaks that looked like cracks. A plain white body reads better at this size.
+            if (m.map) {
+              m.map = null;
+              m.color.set(0xe9e6df);
+            }
             m.transparent = false;
             m.opacity = 1;
             m.depthWrite = true;
