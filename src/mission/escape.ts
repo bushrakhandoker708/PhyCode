@@ -19,7 +19,7 @@ export const escapes = physics.escapes as (planet: Planet, v: number) => boolean
 export const escapeSpeed = physics.escapeSpeed as (planet: Planet) => number;
 export const energy = physics.energy as (planet: Planet, v: number) => number;
 export const halvings = physics.halvings as (low: number, high: number, epsilon: number) => number;
-export const flight = physics.flight as (planet: Planet, v: number, degrees?: number, far?: number) => { points: [number, number][]; outcome: "falls" | "returns" | "escapes"; bound: boolean; hours: number };
+export const flight = physics.flight as (planet: Planet, v: number, degrees?: number, far?: number) => { points: [number, number][]; times: number[]; outcome: "falls" | "returns" | "escapes"; bound: boolean; hours: number };
 export const climb = physics.climb as (planet: Planet, v: number) => { escapes: boolean; heights: number[]; top: number };
 
 /** The slowest speed that escapes, found by the reference search: 60 halvings, far finer than any test needs. */

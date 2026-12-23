@@ -4,7 +4,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { python } from "@codemirror/lang-python";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import LearnFrame, { PANEL, TEXT_LINK } from "@/components/Learn/LearnFrame";
+import Maths from "@/components/Learn/Maths";
 import DualVisualiser from "@/components/Mission/DualVisualiser";
+import FlightView from "@/components/Flight/FlightView";
 import LaunchScene, { OUTCOME_WORDS, type Launch } from "@/components/Mission/LaunchScene";
 import Mentor, { type MentorReply } from "@/components/Mission/Mentor";
 import SearchLine, { round } from "@/components/Mission/SearchLine";
@@ -23,6 +25,8 @@ const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, 
 const EXTENSIONS = [python()];
 const MISSION = "escape-from-earth";
 const STAGES = ["Discover", "Understand the physics", "Discover the algorithm", "Implement", "Visualise", "Transfer"] as const;
+/** Short names for the stage bar. */
+const SHORT = ["Launch", "Physics", "Search", "Code", "Replay", "New world"] as const;
 const EARTH = PLANETS.earth;
 const ANSWER = threshold(EARTH);
 
@@ -67,11 +71,19 @@ function Discover({ data, change }: { data: MissionData; change: (p: Partial<Mis
   const [v, setV] = useState(8);
   const [degrees, setDegrees] = useState(90);
   const [launch, setLaunch] = useState<Launch | null>(null);
+  // The result is kept and told only when the flight on screen ends, so it never spoils the launch.
+  const [landed, setLanded] = useState<Launch | null>(null);
   const fire = () => {
     const now = { v, degrees };
     track("simulation_started", "escape");
+    setLanded(null);
     setLaunch(now);
-    change((d) => ({ launches: [...d.launches, { ...now, outcome: flight(EARTH, v, degrees).outcome }].slice(-40) }));
+  };
+  const land = () => {
+    if (!launch || landed === launch) return;
+    const item = launch;
+    setLanded(item);
+    change((d) => ({ launches: [...d.launches, { ...item, outcome: flight(EARTH, item.v, item.degrees).outcome }].slice(-40) }));
   };
   const escaped = data.launches.filter(({ outcome }) => outcome === "escapes").map((l) => l.v);
   const fell = data.launches.filter(({ outcome }) => outcome !== "escapes").map((l) => l.v);
@@ -79,27 +91,29 @@ function Discover({ data, change }: { data: MissionData; change: (p: Partial<Mis
   const high = escaped.length ? Math.min(...escaped) : null;
   const angles = new Set(data.launches.filter(({ outcome }) => outcome === "escapes").map(({ degrees: d }) => d)).size;
   const ready = fell.length > 0 && escaped.length > 0 && data.launches.length >= 5;
-  const last = launch ? flight(EARTH, launch.v, launch.degrees).outcome : null;
+  const last = launch && landed === launch ? flight(EARTH, launch.v, launch.degrees).outcome : null;
   return (
     <>
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,1fr)]">
-      <LaunchScene planet={EARTH} launch={launch} earlier={data.launches.slice(-8, launch ? -1 : undefined)} />
+      {/* Space fills the width of the page; one mission-control bar sits under it, so no path crosses a control. */}
+      <section className="-mx-5 overflow-hidden bg-[#05070b] text-[#efe4bf] sm:-mx-10 xl:-mx-14" aria-label="Launch pad">
+        <div className="h-[58svh] min-h-[340px] sm:h-[min(70svh,760px)] sm:min-h-[420px]">
+          <FlightView planet={EARTH} launch={launch} earlier={data.launches.slice(-8, launch && landed === launch ? -1 : undefined)} fill onLanded={land} />
+        </div>
+        <div className="grid items-center gap-x-6 gap-y-2 border-t border-[#efe4bf]/10 px-4 pb-4 pt-3 max-sm:pr-20 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-10 xl:px-14" data-testid="mission-control">
+          <label htmlFor="slide-speed" className="flex items-baseline gap-3 sm:block">
+            <span className="text-xs uppercase tracking-[0.2em] text-[#e2b943]">Launch speed</span>
+            <output className="block whitespace-nowrap font-mono text-3xl sm:text-4xl" data-testid="launch-speed">{v.toFixed(1)} km/s</output>
+          </label>
+          <input id="slide-speed" type="range" min={2} max={16} step={0.1} value={v} onChange={(e) => setV(Number(e.target.value))} className="mc-range w-full" style={{ ["--fill" as string]: `${((v - 2) / 14) * 100}%` }} aria-label="Launch speed in km/s" />
+          <button type="button" className="min-h-[52px] min-w-[9rem] rounded-full bg-[#e2b943] px-8 text-xl font-semibold text-[#1d1a0e] shadow-[0_0_24px_rgba(226,185,67,0.35)] hover:bg-[#efc95a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#efe4bf]" onClick={fire} data-testid="launch">
+            Launch
+          </button>
+          <p className="min-h-[1.75rem] text-lg sm:col-span-3" role="status" data-testid="launch-outcome">
+            {last === "escapes" ? `${launch!.v.toFixed(1)} km/s escapes Earth.` : last ? `${launch!.v.toFixed(1)} km/s ${OUTCOME_WORDS[last as keyof typeof OUTCOME_WORDS]}.` : launch ? `Launched at ${launch.v.toFixed(1)} km/s…` : "Still on the ground. Move the speed and launch."}
+          </p>
+        </div>
+      </section>
       <div className="space-y-5">
-      <div className="flex flex-wrap items-end gap-6">
-        <label className="min-w-[14rem] flex-1">
-          <span className="flex items-baseline justify-between">
-            <span className="text-lg text-muted">Launch speed</span>
-            <output className="font-mono text-4xl" data-testid="launch-speed">{v.toFixed(1)} km/s</output>
-          </span>
-          <input id="slide-speed" type="range" min={2} max={16} step={0.1} value={v} onChange={(e) => setV(Number(e.target.value))} className="mt-1 h-11 w-full" aria-label="Launch speed in km/s" />
-        </label>
-        <button type="button" className={`${ready ? secondaryAction : primaryAction} min-w-[9rem] text-xl`} onClick={fire} data-testid="launch">
-          Launch
-        </button>
-      </div>
-      <p className="min-h-[2rem] text-2xl" role="status" data-testid="launch-outcome">
-        {last === "escapes" ? `${launch!.v.toFixed(1)} km/s escapes Earth.` : last ? `${launch!.v.toFixed(1)} km/s ${OUTCOME_WORDS[last as keyof typeof OUTCOME_WORDS]}.` : "Still on the ground. Move the speed and launch."}
-      </p>
       {escaped.length > 0 && <h3 className="text-3xl text-link">Can you find the lowest speed that escapes Earth?</h3>}
       {low !== null && high !== null && low < high && (
         <p className="text-xl" data-testid="launch-gap">
@@ -107,7 +121,6 @@ function Discover({ data, change }: { data: MissionData; change: (p: Partial<Mis
           {data.launches.length >= 6 && " Guessing takes many launches. Try the middle of the gap each time: that is binary search."}
         </p>
       )}
-      </div>
       </div>
       {angles >= 2 && <p className="text-lg text-muted">Escaped at {angles} different directions: the direction does not decide it, the speed does.</p>}
       {data.launches.length > 0 && (
@@ -169,71 +182,243 @@ function Prediction({ onDone }: { onDone: (p: { choice: string; why: string }) =
   );
 }
 
-/* 02: energy, and why the mass cancels. */
-function Understand({ data, change }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void }) {
-  const [v, setV] = useState(9);
-  const [planet, setPlanet] = useState<PlanetId>("earth");
-  const e = energy(EARTH, v);
+/* 02: two rockets, one five times heavier. Guess, launch both, then see why the mass cancels. */
+const ROCKETS = [
+  { name: "A", mass: 1000 },
+  { name: "B", mass: 5000 },
+] as const;
+const kg = (n: number) => `${n.toLocaleString("en-GB")} kg`;
+const signed = (n: number, digits = 1) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(digits)}`;
+
+/** Kinetic, potential and net energy per kilogram on one axis with zero in the middle. */
+const EnergyAxis: React.FC<{ v: number }> = ({ v }) => {
   const kinetic = (v * v) / 2;
-  const well = EARTH.mu / EARTH.radius;
+  const potential = -EARTH.mu / EARTH.radius;
+  const net = kinetic + potential;
+  const span = Math.max(80, Math.ceil(Math.max(kinetic, -potential) / 20) * 20);
+  const x = (e: number) => 50 + (e / span) * 50;
+  const bar = (from: number, to: number) => ({ left: `${Math.min(x(from), x(to))}%`, width: `${Math.abs(x(to) - x(from))}%` });
+  return (
+    <figure className="space-y-2" data-testid="energy-axis">
+      <div className="relative h-24 rounded-lg bg-paper/70">
+        <div className="absolute inset-y-2 w-px bg-ink/60" style={{ left: "50%" }} aria-hidden="true" />
+        <div className="absolute top-3 h-6 rounded-sm bg-link" style={bar(0, kinetic)} aria-hidden="true" />
+        <div className="absolute top-10 h-6 rounded-sm bg-[#F4A684]" style={bar(potential, 0)} aria-hidden="true" />
+        <div className="absolute top-1 h-[5.5rem] w-1 -translate-x-1/2 rounded bg-[#efe4bf] shadow-[0_0_8px_rgba(239,228,191,0.8)]" style={{ left: `${x(net)}%` }} aria-hidden="true" />
+        <span className="absolute bottom-0.5 left-1 font-mono text-xs text-muted">−{span}</span>
+        <span className="absolute bottom-0.5 -translate-x-1/2 font-mono text-xs text-muted" style={{ left: "50%" }}>0</span>
+        <span className="absolute bottom-0.5 right-1 font-mono text-xs text-muted">+{span} MJ/kg</span>
+      </div>
+      <figcaption className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-base">
+        <span className="whitespace-nowrap"><span className="text-link">■</span> kinetic {signed(kinetic)} MJ/kg</span>
+        <span className="whitespace-nowrap"><span className="text-[#F4A684]">■</span> potential {signed(potential)} MJ/kg</span>
+        <span className="whitespace-nowrap font-semibold">▮ net {signed(net)} MJ/kg</span>
+      </figcaption>
+    </figure>
+  );
+};
+
+function Understand({ data, change }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void }) {
+  const [guess, setGuess] = useState<string>();
+  const [v, setV] = useState(12);
+  const [launch, setLaunch] = useState<Launch | null>(null);
+  const [landed, setLanded] = useState(false);
+  const [trials, setTrials] = useState<number[]>([]);
+  const [why, setWhy] = useState(false);
+  const [free, setFree] = useState(false);
+  const [mine, setMine] = useState([
+    { mass: 1000, v: 12 },
+    { mass: 5000, v: 12 },
+  ]);
+  const [unused, setUnused] = useState<string>();
+  const shown = free ? mine : ROCKETS.map((r) => ({ mass: r.mass, v }));
+  const speeds = shown.map((r) => r.v);
+  const outcomes = speeds.map((s) => flight(EARTH, s, 45).outcome);
+  const fire = () => {
+    setLanded(false);
+    setLaunch({ v: speeds[0], degrees: 45 });
+  };
+  const land = () => {
+    setLanded(true);
+    if (!free) setTrials((t) => (t.includes(v) ? t : [...t, v]));
+  };
+  const word = (o: string) => (o === "escapes" ? "escapes" : "falls back");
+  const right = (() => {
+    const e = escapes(EARTH, v);
+    return guess === (e ? "both" : "neither");
+  })();
+  const sameSpeed = speeds[0] === speeds[1];
   return (
     <>
-      <div className="lesson grid gap-10 lg:grid-cols-2">
-        <div className="space-y-5 text-xl leading-[1.75]">
-          <p>A rocket that moves has kinetic energy. A rocket deep in Earth&apos;s gravity has negative potential energy: it would need energy to climb out. For a rocket of mass m at distance r from Earth&apos;s centre:</p>
-          <p className="rounded bg-surface/85 p-5 text-center font-mono text-2xl sm:text-3xl">E = ½ m v² − G M m ⁄ r</p>
-          <p>Far from Earth the potential energy is zero. So if E is zero or more at launch, the rocket still has energy left when gravity has done all it can. It never stops climbing.</p>
-          <p className="rounded bg-surface/85 p-5 text-center font-mono text-2xl sm:text-3xl">½ m v² = G M m ⁄ R &nbsp;⇒&nbsp; v = √(2 G M ⁄ R)</p>
-          <p>The mass m is on both sides, so it cancels. A heavy rocket needs more fuel to reach the speed, but the speed itself is the same.</p>
-        </div>
-        <div className={`${PANEL} space-y-5`}>
-          <label className="block">
-            <span className="text-lg text-muted">Launch speed</span>
-            <output className="block text-4xl font-semibold">{v.toFixed(1)} km/s</output>
-            <input type="range" min={3} max={16} step={0.1} value={v} onChange={(event) => setV(Number(event.target.value))} className="h-11 w-full" aria-label="Launch speed for the energy bars" />
-          </label>
-          <div className="space-y-3 text-lg" data-testid="energy-bars">
-            <Bar name="Kinetic energy per kg" value={kinetic} max={130} colour="bg-link" />
-            <Bar name="Energy needed to climb out per kg" value={well} max={130} colour="bg-[#F4A684]" />
-            <p className={`text-xl font-semibold ${e >= 0 ? "text-accent" : ""}`}>
-              Total: {e >= 0 ? "+" : "−"}
-              {Math.abs(e).toFixed(1)} MJ per kg, so the rocket {e >= 0 ? "escapes" : "comes back"}.
-            </p>
+      <section className="-mx-5 overflow-hidden bg-[#05070b] text-[#efe4bf] sm:-mx-10 xl:-mx-14" aria-label="Two rockets">
+        <div className="relative h-[52svh] min-h-[320px] sm:h-[min(62svh,680px)]">
+          <FlightView planet={EARTH} launch={launch} earlier={launch && !sameSpeed ? [{ v: speeds[1], degrees: 45 }] : []} fill onLanded={land} label={launch ? `Rocket A, ${kg(shown[0].mass)}, and rocket B, ${kg(shown[1].mass)}, launched at ${speeds[0]} and ${speeds[1]} km/s.` : undefined} />
+          <div className="pointer-events-none absolute left-3 top-28 max-w-[60%] space-y-1 text-base max-sm:hidden" data-testid="twin-labels">
+            {shown.map((r, i) => (
+              <p key={i} className="whitespace-nowrap rounded bg-black/55 px-2 py-1 font-mono">
+                {ROCKETS[i].name} · {kg(r.mass)} · {r.v.toFixed(1)} km/s
+              </p>
+            ))}
+            {launch && sameSpeed && <p className="rounded bg-black/55 px-2 py-1 text-[#e2b943]">Same speed, same path: B flies exactly on top of A.</p>}
+            {launch && !sameSpeed && <p className="rounded bg-black/55 px-2 py-1 text-[#e2b943]">The faint line is B&apos;s path.</p>}
           </div>
-          <label className="block">
-            <span className="text-lg text-muted">Escape speed on another world</span>
-            <select value={planet} onChange={(event) => setPlanet(event.target.value as PlanetId)} className="mt-2 min-h-[46px] w-full rounded bg-paper px-3 text-lg">
-              {(["earth", "moon", "mars", "jupiter"] as PlanetId[]).map((id) => (
-                <option key={id} value={id}>
-                  {PLANETS[id].name}
-                </option>
-              ))}
-            </select>
-            <span className="mt-2 block text-3xl font-semibold" data-testid="planet-escape">
-              {escapeSpeed(PLANETS[planet]).toFixed(2)} km/s
-            </span>
-          </label>
         </div>
-      </div>
-      <div className={`${PANEL} max-w-3xl space-y-4`}>
-        <Choice
-          name="mass"
-          legend="A rocket twice as heavy is launched from Earth. What escape speed does it need?"
-          value={data.massAnswer}
-          onChange={(massAnswer) => change({ massAnswer })}
-          options={[
-            ["double", "About 22.4 km/s, twice as fast"],
-            ["same", "The same, about 11.2 km/s"],
-            ["half", "About 5.6 km/s, half as fast"],
-          ]}
-        />
-        {data.massAnswer && (
-          <p className="text-lg" data-testid="mass-feedback">
-            {data.massAnswer === "same" ? "Right. The mass is in both energies, so it cancels." : "Not quite. Look at the second formula: m appears on both sides and cancels, so the speed does not depend on the rocket's mass."}
+        <div className="space-y-3 border-t border-[#efe4bf]/10 px-4 py-4 max-sm:pr-20 sm:px-10 xl:px-14" data-testid="twin-control">
+          <p className="font-mono text-sm sm:hidden">
+            {shown.map((r, i) => `${ROCKETS[i].name} ${kg(r.mass)} · ${r.v.toFixed(1)} km/s`).join("  |  ")}
+            {launch && sameSpeed && <span className="block font-sans text-[#e2b943]">Same speed, same path: B flies on top of A.</span>}
           </p>
-        )}
-      </div>
-      <Next ready={data.massAnswer === "same"} onNext={() => change((d) => ({ stage: 3, done: addDone(d.done, 2) }))} why="Answer the question about the heavier rocket." />
+          {!free ? (
+            <>
+              <fieldset>
+                <legend className="text-xl sm:text-2xl">One rocket is five times heavier. Both launch at {v} km/s. Which escapes?</legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {[["a", "A (1,000 kg)"], ["b", "B (5,000 kg)"], ["both", "Both"], ["neither", "Neither"]].map(([id, text]) => (
+                    <label key={id} className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-full border px-4 ${guess === id ? "border-[#e2b943] bg-[#e2b943]/20" : "border-[#efe4bf]/30"}`}>
+                      <input type="radio" name="twin-guess" value={id} checked={guess === id} onChange={() => { setGuess(id); setLaunch(null); setLanded(false); }} className="sr-only" />
+                      {text}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-sm uppercase tracking-[0.2em] text-[#e2b943]">Speed for both</span>
+                {[9, 12].map((s) => (
+                  <button key={s} type="button" aria-pressed={v === s} onClick={() => { setV(s); setLaunch(null); setLanded(false); }} className={`min-h-[44px] rounded-full border px-4 font-mono ${v === s ? "border-[#e2b943] bg-[#e2b943]/20" : "border-[#efe4bf]/30"}`}>
+                    {s} km/s
+                  </button>
+                ))}
+                <button type="button" disabled={!guess} onClick={fire} className="min-h-[52px] rounded-full bg-[#e2b943] px-8 text-lg font-semibold text-[#1d1a0e] disabled:opacity-40" data-testid="twin-launch">
+                  Launch both
+                </button>
+                {!guess && <span className="text-sm text-[#c8c19e]">Guess first.</span>}
+              </div>
+            </>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {mine.map((r, i) => (
+                <fieldset key={i} className="space-y-1">
+                  <legend className="font-semibold">Rocket {ROCKETS[i].name}</legend>
+                  <label className="block text-sm">
+                    mass <span className="font-mono">{kg(r.mass)}</span>
+                    <input type="range" min={100} max={20000} step={100} value={r.mass} onChange={(e) => setMine((m) => m.map((x, j) => (j === i ? { ...x, mass: Number(e.target.value) } : x)))} className="mc-range w-full" style={{ ["--fill" as string]: `${(r.mass / 20000) * 100}%` }} aria-label={`Mass of rocket ${ROCKETS[i].name} in kg`} />
+                  </label>
+                  <label className="block text-sm">
+                    speed <span className="font-mono">{r.v.toFixed(1)} km/s</span>
+                    <input type="range" min={4} max={16} step={0.1} value={r.v} onChange={(e) => setMine((m) => m.map((x, j) => (j === i ? { ...x, v: Number(e.target.value) } : x)))} className="mc-range w-full" style={{ ["--fill" as string]: `${((r.v - 4) / 12) * 100}%` }} aria-label={`Speed of rocket ${ROCKETS[i].name} in km/s`} />
+                  </label>
+                </fieldset>
+              ))}
+              <button type="button" onClick={fire} className="min-h-[52px] rounded-full bg-[#e2b943] px-8 text-lg font-semibold text-[#1d1a0e] sm:col-span-2 sm:justify-self-start">
+                Launch both
+              </button>
+            </div>
+          )}
+          <p className="min-h-[1.75rem] text-lg" role="status" data-testid="twin-result">
+            {!launch ? "" : !landed ? "Both launched…" : `A ${word(outcomes[0])}, B ${word(outcomes[1])}.${!free ? (right ? " Your guess was right." : " Not what you guessed. Look at the energy below.") : ""}`}
+          </p>
+        </div>
+      </section>
+
+      {landed && (
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div className={`${PANEL} space-y-4`}>
+            <h3 className="text-2xl">Energy for each kilogram, at {speeds[0].toFixed(1)} km/s</h3>
+            <EnergyAxis v={speeds[0]} />
+            <p className="text-lg">The net is {energy(EARTH, speeds[0]) >= 0 ? "zero or more, so nothing pulls the rocket all the way back" : "below zero, so gravity wins and the rocket comes back"}.</p>
+            <h4 className="pt-2 text-xl">The whole rocket</h4>
+            <ul className="space-y-1 font-mono text-base" data-testid="total-energy">
+              {shown.map((r, i) => (
+                <li key={i} className="whitespace-nowrap">
+                  {ROCKETS[i].name}: {signed((energy(EARTH, r.v) * r.mass) / 1000, 0)} GJ ({kg(r.mass)} × {signed(energy(EARTH, r.v))} MJ/kg)
+                </li>
+              ))}
+            </ul>
+            <p className="text-lg">{!free || mine[0].v === mine[1].v ? "The heavier rocket has more energy in total, and needs more in total, by the same factor. Per kilogram they are equal, and that decides the path." : "Different speeds give different energy per kilogram, so the paths differ. The masses still do not matter."}</p>
+          </div>
+          <div className={`${PANEL} space-y-4`}>
+            <h3 className="text-2xl">Why the mass does not matter</h3>
+            {!why ? (
+              <button type="button" className={secondaryAction} onClick={() => setWhy(true)} data-testid="show-why">
+                Show the maths
+              </button>
+            ) : (
+              <ol className="space-y-4 text-lg" data-testid="mass-cancels">
+                <li>
+                  <p className="text-muted">Escape needs the total energy to be at least zero:</p>
+                  <Maths left="1/2*m*v**2 - G*M*m/R" right="0" block className="text-2xl" />
+                </li>
+                <li>
+                  <p className="text-muted">Every term has the mass m in it. Take it out:</p>
+                  <Maths left="m*(1/2*v**2 - G*M/R)" right="0" block className="text-2xl" />
+                </li>
+                <li>
+                  <p className="text-muted">A rocket has some mass, so m is not zero. Divide by it, and it is gone:</p>
+                  <Maths left="1/2*v**2" right="G*M/R" block className="text-2xl" />
+                </li>
+                <li>
+                  <p className="text-muted">So the escape speed is the same for every mass:</p>
+                  <Maths left="v" right="sqrt(2*G*M/R)" block className="text-2xl" />
+                  <p className="font-mono">= {escapeSpeed(EARTH).toFixed(2)} km/s for Earth</p>
+                </li>
+                <li className="text-base text-muted">In words: a heavier rocket needs more energy to climb out, but it has the same amount more kinetic energy at the same speed. The mass divides out.</li>
+              </ol>
+            )}
+            <details className="text-base">
+              <summary className="cursor-pointer text-link">More: what these terms mean</summary>
+              <div className="mt-2 space-y-2">
+                <p>½mv² is the kinetic energy, the energy of moving. −GMm/r is the potential energy in Earth&apos;s gravity: negative, because energy is needed to climb out to where it is zero. G is the gravitational constant, M is Earth&apos;s mass and R is its radius.</p>
+                <p>This model has one push and then only gravity: no air and no engine after launch. With air, a heavier rocket of the same shape does lose less speed, which is a different question.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {trials.length > 0 && (
+        <div className={`${PANEL} max-w-3xl space-y-4`}>
+          <Choice
+            name="mass"
+            legend="New question: a rocket twice as heavy is launched from Earth. What escape speed does it need?"
+            value={data.massAnswer}
+            onChange={(massAnswer) => change({ massAnswer })}
+            options={[
+              ["double", "About 22.4 km/s, twice as fast"],
+              ["same", "The same, about 11.2 km/s"],
+              ["half", "About 5.6 km/s, half as fast"],
+            ]}
+          />
+          {data.massAnswer && (
+            <p className="text-lg" data-testid="mass-feedback">
+              {data.massAnswer === "same" ? "Right. The mass is in both energies, so it cancels." : "Not quite. Launch A and B again at the same speed and watch the paths: they are one line."}
+            </p>
+          )}
+          {!free && (
+            <button type="button" className={`${TEXT_LINK} text-lg`} onClick={() => { setFree(true); setLaunch(null); setLanded(false); }}>
+              Now change each rocket&apos;s mass and speed yourself
+            </button>
+          )}
+        </div>
+      )}
+
+      {data.massAnswer === "same" && (
+        <div className={`${PANEL} max-w-3xl space-y-4`} data-testid="unused-parameter">
+          <p className="text-xl">A student wrote this check. One of its inputs is never needed. Which one?</p>
+          <pre className="overflow-x-auto rounded bg-paper p-4 font-mono text-base leading-7">{`def escapes(speed, rocket_mass):
+    energy = speed ** 2 / 2 - MU / R
+    return energy >= 0`}</pre>
+          <div className="flex flex-wrap gap-2">
+            {[["speed", "speed"], ["rocket_mass", "rocket_mass"]].map(([id, text]) => (
+              <button key={id} type="button" aria-pressed={unused === id} onClick={() => setUnused(id)} className={`min-h-[44px] rounded-full border px-4 font-mono ${unused === id ? "border-action bg-action/20" : "border-line"}`}>
+                {text}
+              </button>
+            ))}
+          </div>
+          {unused && <p className="text-lg">{unused === "rocket_mass" ? "Yes. The energy per kilogram needs only the speed, so rocket_mass can go." : "Speed is used in the energy line. Look for the input that no line reads."}</p>}
+          {unused === "rocket_mass" && <p className="text-2xl text-link">If you did not know the formula, could you find the slowest escape using only launches that say yes or no?</p>}
+        </div>
+      )}
+      <Next ready={data.massAnswer === "same" && trials.length > 0} onNext={() => change((d) => ({ stage: 3, done: addDone(d.done, 2) }))} why="Guess, launch both rockets, then answer the new question." label="Find it with yes or no" />
     </>
   );
 }
@@ -380,7 +565,7 @@ const Results: React.FC<{ verdict: Verdict; hide?: boolean }> = ({ verdict, hide
   </div>
 );
 
-function Implement({ data, change, onReplay }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string) => void }) {
+function Implement({ data, change, onReplay }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[]) => void }) {
   const [source, setSource] = useState(data.code ?? STARTER);
   const { running, run, go } = useRunner(FN, CASES);
   const [hint, setHint] = useState(false);
@@ -458,7 +643,7 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
               </p>
               <Results verdict={run.verdict} />
               {run.traced?.calls && (
-                <button type="button" className={secondaryAction} onClick={() => onReplay(run.traced!, run.source)}>
+                <button type="button" className={secondaryAction} onClick={() => onReplay(run.traced!, run.source, run.verdict.findings)}>
                   Replay the Earth test in space and as a search
                 </button>
               )}
@@ -473,7 +658,7 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
                 setHint(true);
                 change((d) => ({ help: Math.max(d.help, 2) }));
               }}
-              onReplay={() => run?.traced && onReplay(run.traced, run.source)}
+              onReplay={() => run?.traced && onReplay(run.traced, run.source, run.verdict.findings)}
               onSmaller={async () => {
                 const small = await runMission(source, FN, [{ planet: "earth", args: [10, 12, 0.5] }]);
                 setSmaller("results" in small && small.results[0].calls ? small.results[0].calls : []);
@@ -514,14 +699,14 @@ async function askMentor(text: string, finding: Finding, source: string): Promis
   }
 }
 
-function Visualise({ replay, data, change }: { replay: { run: CaseResult; source: string } | null; data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void }) {
+function Visualise({ replay, data, change }: { replay: { run: CaseResult; source: string; findings?: Finding[] } | null; data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void }) {
   const [sample, setSample] = useState<{ run: CaseResult; source: string } | null>(null);
   const shown = replay ?? sample;
   return (
     <>
       <p className="max-w-4xl text-xl leading-[1.75]">Every launch your code asked for, replayed twice: as rockets around Earth and as the gap that your search closes. Step through it, line by line.</p>
       {shown ? (
-        <DualVisualiser source={shown.source} run={shown.run} answer={ANSWER} />
+        <DualVisualiser source={shown.source} run={shown.run} answer={ANSWER} findings={replay?.findings} />
       ) : (
         <div className={`${PANEL} space-y-4`}>
           <p className="text-xl">Run your code in step 4 first, then press the replay button there.</p>
@@ -682,7 +867,7 @@ function downloadReport(data: MissionData) {
 
 export default function EscapeFromEarth() {
   const { data, change, reset, ready } = useMission(MISSION);
-  const [replay, setReplay] = useState<{ run: CaseResult; source: string } | null>(null);
+  const [replay, setReplay] = useState<{ run: CaseResult; source: string; findings?: Finding[] } | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const stage = data.stage;
   const go = (n: number) => {
@@ -721,7 +906,9 @@ export default function EscapeFromEarth() {
                   aria-current={stage === n ? "step" : undefined}
                   className={`min-h-[44px] rounded px-2 ${stage === n ? "font-semibold text-link underline decoration-action decoration-2 underline-offset-8" : open ? "hover:text-link" : "text-muted/60"}`}
                 >
-                  {name}
+                  <span className="mr-1 font-mono text-sm text-muted">{n}</span>
+                  {SHORT[i]}
+                  <span className="sr-only">: {name}</span>
                   {data.done.includes(n) && <span className="ml-1" aria-label="done">✓</span>}
                 </button>
               </li>
@@ -740,8 +927,8 @@ export default function EscapeFromEarth() {
             <Implement
               data={data}
               change={change}
-              onReplay={(run, source) => {
-                setReplay({ run, source });
+              onReplay={(run, source, findings) => {
+                setReplay({ run, source, findings });
                 change((d) => ({ stage: 5, done: addDone(d.done, 4) }));
               }}
             />

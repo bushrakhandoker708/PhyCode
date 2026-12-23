@@ -19,6 +19,14 @@ export default function About() {
       <p>
         <Link href="/privacy" className={TEXT_LINK}>Privacy</Link> · <Link href="/terms" className={TEXT_LINK}>Terms</Link> · <Link href="/ai-limitations" className={TEXT_LINK}>What the AI can and cannot do</Link>
       </p>
+      <h2 id="credits">Pictures and models</h2>
+      <p>
+        Earth&apos;s day, night and cloud maps and the star field are by{" "}
+        <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, under{" "}
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The cloud map was made greyscale and smaller. The rocket is NASA&apos;s{" "}
+        <a href="https://science.nasa.gov/3d-resources/explorer-jupiter-c-rocket/">Explorer Jupiter-C model</a> by Michael D. Carbajal, saved again without compression. It is an illustration: the mission&apos;s physics does not model that rocket&apos;s real performance. NASA does not endorse PhyCode. 3D drawing uses{" "}
+        <a href="https://threejs.org/">three.js</a> (MIT licence).
+      </p>
     </Policy>
   );
 }

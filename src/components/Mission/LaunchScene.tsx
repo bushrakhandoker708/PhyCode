@@ -24,19 +24,27 @@ const path = (points: [number, number][], upTo = points.length) =>
     .map(([x, y], i) => `${i ? "L" : "M"}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`)
     .join("");
 
-const LaunchScene: React.FC<{ planet: Planet; launch: Launch | null; earlier?: Launch[]; animate?: boolean; label?: string; testId?: string }> = ({ planet, launch, earlier = [], animate = true, label, testId = "launch-scene" }) => {
+const LaunchScene: React.FC<{ planet: Planet; launch: Launch | null; earlier?: Launch[]; animate?: boolean; label?: string; testId?: string; onLanded?: (outcome: "falls" | "returns" | "escapes") => void }> = ({ planet, launch, earlier = [], animate = true, label, testId = "launch-scene", onLanded }) => {
   const now = useMemo(() => (launch ? flight(planet, launch.v, launch.degrees) : null), [planet, launch]);
   const ghosts = useMemo(() => earlier.slice(-8).map((item) => ({ ...item, ...flight(planet, item.v, item.degrees) })), [planet, earlier]);
   const [shown, setShown] = useState(1);
   const frame = useRef(0);
+  const landRef = useRef(onLanded);
+  landRef.current = onLanded;
   useEffect(() => {
     if (!now) return;
-    if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setShown(1);
+    if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(1);
+      landRef.current?.(now.outcome);
+      return;
+    }
     const start = performance.now();
+    setShown(0);
     const tick = (time: number) => {
       const part = Math.min(1, (time - start) / 1600);
       setShown(part);
       if (part < 1) frame.current = requestAnimationFrame(tick);
+      else landRef.current?.(now.outcome);
     };
     frame.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame.current);
@@ -44,7 +52,7 @@ const LaunchScene: React.FC<{ planet: Planet; launch: Launch | null; earlier?: L
   const r = sx(1) - sx(0);
   const tip = now ? now.points[Math.min(now.points.length - 1, Math.floor(shown * (now.points.length - 1)))] : null;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="night w-full select-none rounded-lg bg-paper font-sans text-[21px] max-sm:text-[28px]" role="img" aria-label={label ?? (now ? `A launch at ${launch!.v} km/s ${OUTCOME_WORDS[now.outcome]}.` : `${planet.name} before a launch.`)} data-testid={testId}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="night w-full select-none rounded-lg bg-paper font-sans text-[21px] max-sm:text-[28px]" role="img" aria-label={label ?? (now ? (shown < 1 ? `A launch at ${launch!.v} km/s, in flight.` : `A launch at ${launch!.v} km/s ${OUTCOME_WORDS[now.outcome]}.`) : `${planet.name} before a launch.`)} data-testid={testId}>
       <defs>
         <radialGradient id="planet-light" cx="35%" cy="30%" r="80%">
           <stop offset="0" stopColor={planet.colour} stopOpacity="1" />

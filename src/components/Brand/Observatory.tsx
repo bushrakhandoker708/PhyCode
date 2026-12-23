@@ -2,7 +2,8 @@ import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import FittedName from "@/components/Brand/FittedName";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
-import LaunchScene, { type Launch } from "@/components/Mission/LaunchScene";
+import FlightView from "@/components/Flight/FlightView";
+import { type Launch } from "@/components/Mission/LaunchScene";
 import { guessedToday, mysteryOf } from "@/learn/daily";
 import { dueCards, useLearn } from "@/learn/store";
 import { flight, PLANETS } from "@/mission/escape";
@@ -79,7 +80,7 @@ export default function Observatory({ name }: { name: string }) {
       </div>
 
       <div>
-        <LaunchScene planet={EARTH} launch={launch} earlier={tries.slice(0, -1)} label="Your launch from Earth" testId="observatory-scene" />
+        <FlightView planet={EARTH} launch={launch} earlier={tries.slice(0, -1)} label="Your launch from Earth" testId="observatory-scene" />
         <div className="mt-5 flex flex-wrap items-center gap-5">
           <label className="min-w-[14rem] flex-1">
             <span className="flex items-baseline justify-between">

@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import { PANEL } from "@/components/Learn/LearnFrame";
-import { halvings, PLANETS, scanCount, type CaseResult, type State } from "@/mission/escape";
+import { halvings, KIND_NAMES, PLANETS, scanCount, type CaseResult, type Finding, type State } from "@/mission/escape";
+import EnergyGraph from "./EnergyGraph";
+import FlightView from "@/components/Flight/FlightView";
 import LaunchScene from "./LaunchScene";
 import SearchLine, { round } from "./SearchLine";
 
@@ -11,7 +13,7 @@ import SearchLine, { round } from "./SearchLine";
  */
 const BUTTON = `${secondaryAction} !min-h-[46px] !px-4`;
 
-const DualVisualiser: React.FC<{ source: string; run: CaseResult; answer: number; degrees?: number }> = ({ source, run, answer, degrees = 45 }) => {
+const DualVisualiser: React.FC<{ source: string; run: CaseResult; answer: number; degrees?: number; findings?: Finding[] }> = ({ source, run, answer, degrees = 45, findings }) => {
   const planet = PLANETS[run.planet];
   const calls = useMemo(() => run.calls ?? [], [run.calls]);
   // Without a line trace, each simulation is one step.
@@ -23,6 +25,9 @@ const DualVisualiser: React.FC<{ source: string; run: CaseResult; answer: number
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(4);
+  // Three ways to look at the same recorded step. Switching keeps the step, the playback and every view in place.
+  const [mode, setMode] = useState<"cinematic" | "scientific" | "algorithmic">("algorithmic");
+  const show = (m: typeof mode) => (mode === m ? "" : "hidden");
   useEffect(() => {
     setAt(0);
     setPlaying(false);
@@ -51,15 +56,32 @@ const DualVisualiser: React.FC<{ source: string; run: CaseResult; answer: number
 
   return (
     <section aria-label="Your run, replayed in space and as a search" className="space-y-6" data-testid="dual-visualiser">
-      <div className="grid gap-6 xl:grid-cols-2">
-        <figure className="space-y-3">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="How to look at your run" data-testid="dual-modes">
+        {([
+          ["cinematic", "Cinematic", "the launch in space"],
+          ["scientific", "Scientific", "graph, path and assumptions"],
+          ["algorithmic", "Algorithmic", "your code and the search"],
+        ] as const).map(([id, name, what]) => (
+          <button key={id} type="button" role="tab" aria-selected={mode === id} onClick={() => setMode(id)} className={`min-h-[44px] rounded-full border px-4 text-left ${mode === id ? "border-action bg-action text-onAction" : "border-line hover:border-action"}`}>
+            <span className="font-semibold">{name}</span>
+            <span className="ml-2 text-sm opacity-80 max-sm:hidden">{what}</span>
+          </button>
+        ))}
+      </div>
+      <p className="text-lg" data-testid="dual-now">
+        Step {Math.min(at, last) + 1} of {states.length} · line {state?.line ?? "–"} · simulation {done}
+        {latest ? ` · ${round(latest.v)} km/s ${latest.ok ? "escapes" : "does not escape"}` : ""}
+        {low !== undefined && high !== undefined ? ` · gap ${round(low)} to ${round(high)}` : ""}
+      </p>
+      <div className="space-y-6">
+        <figure className={`space-y-3 ${show("cinematic")}`}>
           <figcaption className="text-xl font-semibold">The physical world</figcaption>
-          <LaunchScene planet={planet} launch={latest ? { v: latest.v, degrees } : null} earlier={probes.slice(0, -1).map(({ v }) => ({ v, degrees }))} animate={!playing || speed <= 2} testId="dual-launch" />
+          <FlightView planet={planet} launch={latest ? { v: latest.v, degrees } : null} earlier={probes.slice(0, -1).map(({ v }) => ({ v, degrees }))} animate={!playing || speed <= 2} testId="dual-launch" />
           <p className="text-muted">
             {latest ? `Simulation ${done}: a launch at ${round(latest.v)} km/s ${latest.ok ? "escapes" : "does not escape"}.` : "No simulation has run yet at this step."}
           </p>
         </figure>
-        <figure className="space-y-3">
+        <figure className={`space-y-3 ${show("algorithmic")}`}>
           <figcaption className="text-xl font-semibold">The algorithm</figcaption>
           <SearchLine from={from} to={to} probes={probes} current={latest?.v ?? null} mid={num("mid")} low={low} high={high} answer={finished ? answer : null} testId="dual-search" />
           <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-lg sm:grid-cols-4" data-testid="dual-counts">
@@ -83,6 +105,40 @@ const DualVisualiser: React.FC<{ source: string; run: CaseResult; answer: number
             </div>
           </dl>
         </figure>
+      </div>
+
+      <div className={`grid gap-6 xl:grid-cols-2 ${show("scientific")}`}>
+        {!planet.air && (
+          <div>
+            <h3 className="mb-2 text-xl font-semibold">The physics, as a graph</h3>
+            <EnergyGraph planet={planet} probes={probes} testId="dual-graph" />
+          </div>
+        )}
+        <div className="space-y-3">
+          <h3 className="text-xl font-semibold">Every path so far</h3>
+          <LaunchScene planet={planet} launch={latest ? { v: latest.v, degrees } : null} earlier={probes.slice(0, -1).map(({ v }) => ({ v, degrees }))} animate={false} testId="dual-paths" />
+          <p className="text-base text-muted">Assumptions: one push at launch, then only {planet.name}&apos;s gravity. {planet.air ? "Air slows the rocket." : "No air."} No engine after launch, nothing else in space. Escape is decided by energy, not by leaving the picture.</p>
+        </div>
+      </div>
+      <div className="grid gap-6 xl:grid-cols-2">
+        <div className={PANEL} data-testid="dual-diagnosis" aria-live="polite">
+          <h3 className="text-xl font-semibold">Phi reads this run</h3>
+          {!findings ? (
+            <p className="mt-2 text-muted">Run your code in step 4 to get a reading of your own run.</p>
+          ) : !finished ? (
+            <p className="mt-2 text-muted">Phi reads the run when the replay reaches the end, so you can watch it first.</p>
+          ) : findings.length === 0 ? (
+            <p className="mt-2">Every test right, within the halving budget. Nothing to fix in this run.</p>
+          ) : (
+            <div className="mt-2 space-y-2">
+              <p className="text-sm text-muted">{KIND_NAMES[findings[0].kind]}</p>
+              <p className="text-lg font-semibold">{findings[0].title}</p>
+              <p>{findings[0].evidence}</p>
+              <p className="text-link">{findings[0].question}</p>
+              {findings.length > 1 && <p className="text-sm text-muted">And {findings.length - 1} more in step 4.</p>}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3" role="group" aria-label="Replay controls">
@@ -117,7 +173,7 @@ const DualVisualiser: React.FC<{ source: string; run: CaseResult; answer: number
       </div>
       <input type="range" min={0} max={last} value={Math.min(at, last)} onChange={(e) => setAt(Number(e.target.value))} className="w-full" aria-label="Recorded step" />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(16rem,1fr)]">
+      <div className={`grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(16rem,1fr)] ${show("algorithmic")}`}>
         <div className={PANEL}>
           <h3 className="mb-3 text-xl font-semibold">Your code, line by line</h3>
           <pre className="overflow-x-auto font-mono text-[15px] leading-7 sm:text-base" data-testid="dual-code">
@@ -145,7 +201,7 @@ const DualVisualiser: React.FC<{ source: string; run: CaseResult; answer: number
         </div>
       </div>
 
-      <div className={PANEL} data-testid="compare">
+      <div className={`${PANEL} ${show("algorithmic")}`} data-testid="compare">
         <h3 className="text-xl font-semibold">How much work each way takes</h3>
         <p className="mt-1 text-muted">
           Same planet, same range from {from} to {to} km/s, same precision of {epsilon} km/s. Every simulation is one whole launch.

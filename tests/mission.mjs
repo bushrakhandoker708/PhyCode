@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { lexical, parseReply } from "../src/mission/mentor.ts";
-import { CASES, FN, judge, PLANETS, SAMPLE, scanCount, STARTER, threshold, TRANSFER, TRANSFER_FN, escapes, escapeSpeed, climb } from "../src/mission/escape.ts";
+import { CASES, FN, judge, PLANETS, SAMPLE, scanCount, STARTER, threshold, TRANSFER, TRANSFER_FN, escapes, escapeSpeed, climb, flight } from "../src/mission/escape.ts";
 
 const listeners = {};
 // Skulpt looks for setImmediate on self before it makes its own.
@@ -260,6 +260,18 @@ const seedsMod = await import("../src/mission/sunflower.ts");
     assert.equal(none.missing.length, 2);
     assert.ok(readProblem("A pendulum swings with a period of 2 s").outside);
     assert.ok(readProblem("thrown at 20 m/s at 30° with air resistance").outside);
+  });
+  await test("exactly the escape speed escapes, one step below does not, on every planet without air", () => {
+    for (const p of Object.values(PLANETS).filter((p) => !p.air)) {
+      const f = new Float64Array([escapeSpeed(p)]);
+      const u = new BigUint64Array(f.buffer);
+      const b = u[0];
+      for (const d of [-1n, 0n, 1n]) {
+        u[0] = b + d;
+        assert.equal(escapes(p, f[0]), d >= 0n, `${p.name} ${d}`);
+        assert.equal(flight(p, f[0]).bound, d < 0n, `${p.name} ${d}`);
+      }
+    }
   });
   await test("your own problem: practice uses new numbers and the challenge answers are the formula", () => {
     const q = practiceFrom({ speed: 30, angle: 45 }, 1);

@@ -18,6 +18,8 @@ export function escapeSpeed(planet) {
 
 /** Energy per kilogram just after launch, in km²/s². Zero or more means the rocket never comes back. */
 export function energy(planet, v) {
+  // The square root in escapeSpeed is rounded, and its square can land a hair below the threshold. Exactly that speed is zero energy.
+  if (Math.abs(v) === escapeSpeed(planet)) return 0;
   return (v * v) / 2 - planet.mu / planet.radius;
 }
 
@@ -61,6 +63,7 @@ export function escapes(planet, v) {
  * The path of a launch at an angle above the ground, for the drawing. Positions are in planet radii,
  * with the planet's centre at (0, 0) and the launch site at (0, 1).
  * The outcome comes from the energy, not from how far the drawing goes.
+ * `times` gives the real time in seconds at each point, so a replay can move at the true pace (sped up).
  */
 export function flight(planet, v, degrees = 45, far = 7) {
   const unit = Math.sqrt(planet.mu / planet.radius);
@@ -68,6 +71,8 @@ export function flight(planet, v, degrees = 45, far = 7) {
   let x = 0, y = 1;
   let vx = (v / unit) * Math.cos(angle), vy = (v / unit) * Math.sin(angle);
   const points = [[x, y]];
+  const seconds = planet.radius / unit;
+  const times = [0];
   const bound = energy(planet, v) < 0;
   let t = 0;
   for (let i = 0; i < 60000; i++) {
@@ -80,17 +85,19 @@ export function flight(planet, v, degrees = 45, far = 7) {
     const r2 = Math.hypot(x, y);
     vx += (dt / 2) * (-x / (r2 * r2 * r2)); vy += (dt / 2) * (-y / (r2 * r2 * r2));
     t += dt;
-    if (i % 4 === 0) points.push([x, y]);
+    if (i % 4 === 0) (points.push([x, y]), times.push(t * seconds));
     if (r2 < 1 && t > 0.01) {
       points.push([x / r2, y / r2]);
-      return { points, outcome: "falls", bound, hours: (t * planet.radius) / unit / 3600 };
+      times.push(t * seconds);
+      return { points, times, outcome: "falls", bound, hours: (t * planet.radius) / unit / 3600 };
     }
     if (r2 > far) {
       points.push([x, y]);
-      return { points, outcome: bound ? "returns" : "escapes", bound, hours: (t * planet.radius) / unit / 3600 };
+      times.push(t * seconds);
+      return { points, times, outcome: bound ? "returns" : "escapes", bound, hours: (t * planet.radius) / unit / 3600 };
     }
   }
-  return { points, outcome: bound ? "returns" : "escapes", bound, hours: (t * planet.radius) / unit / 3600 };
+  return { points, times, outcome: bound ? "returns" : "escapes", bound, hours: (t * planet.radius) / unit / 3600 };
 }
 
 /** How many tests a search that halves the gap needs to make the gap no wider than epsilon. */

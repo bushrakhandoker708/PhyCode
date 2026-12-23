@@ -414,3 +414,28 @@ html:not([data-phi-wide]) .phi-picture svg[viewBox^="0 0 96"] {
 }
 .pop { animation: pop 0.45s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+
+/* The mission-control slider: a gold track that fills to the value, and a large ivory handle. */
+.mc-range { -webkit-appearance: none; appearance: none; height: 44px; background: transparent; cursor: pointer; }
+.mc-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, #e2b943 var(--fill, 50%), rgba(239, 228, 191, 0.18) var(--fill, 50%)); }
+.mc-range::-moz-range-track { height: 6px; border-radius: 999px; background: rgba(239, 228, 191, 0.18); }
+.mc-range::-moz-range-progress { height: 6px; border-radius: 999px; background: #e2b943; }
+.mc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: #efe4bf; border: 3px solid #e2b943; box-shadow: 0 0 0 6px rgba(226, 185, 67, 0.15); }
+.mc-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #efe4bf; border: 3px solid #e2b943; }
+.mc-range:focus-visible { outline: 2px solid #efe4bf; outline-offset: 4px; border-radius: 8px; }
+
+/* Phi on a phone: a sheet with rounded corners and a handle. */
+@media (max-width: 699px) {
+  .phi-panel { border-radius: 1.25rem 1.25rem 0 0; box-shadow: 0 -18px 40px -20px rgb(0 0 0 / 0.8); }
+}
+.phi-dots { display: inline-flex; gap: 4px; }
+.phi-dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: phi-dot 1s infinite ease-in-out; }
+.phi-dots i:nth-child(2) { animation-delay: 0.15s; }
+.phi-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes phi-dot { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.phi-bubble { animation: phi-in 0.25s ease-out; }
+@keyframes phi-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .phi-dots i, .phi-bubble { animation: none; } }
+
+/* Equations need a font with maths tables, or a square root does not grow to cover a fraction (Chrome). */
+math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math, serif; }
