@@ -990,6 +990,14 @@ export default function EscapeFromEarth() {
     top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   useEffect(() => track("first_mission_started", "escape"), []);
+  // ?step=code opens the Python step straight away (the home page links here after its own launches).
+  // Earlier steps are not marked done: only the step shown changes, once, and the learner can go back.
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (!ready || demo || jumped.current || router.query.step !== "code") return;
+    jumped.current = true;
+    if (stage < 4) change({ stage: 4 });
+  }, [ready, demo, router.query.step, stage, change]);
   useEffect(() => {
     top.current?.scrollIntoView({ block: "start" });
     // Only when the stage changes.
