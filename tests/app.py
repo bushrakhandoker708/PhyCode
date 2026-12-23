@@ -2061,6 +2061,23 @@ def _(a):
     a.page.unroute('**/models/**')
 
 
+@test('T90', 'With the rules still live on 19 Dec, a problem report is not lost in silence: the visitor is told and can download it')
+def _(a):
+    set_rules((ROOT / 'tests/emulator/live-rules-2026-12-19.rules').read_text(encoding='utf-8'))
+    try:
+        a.go('/mission/escape-from-earth')
+        a.page.get_by_test_id('report-problem').first.click()
+        a.page.locator('textarea').last.fill('Testing what happens when the site cannot save.')
+        a.page.get_by_role('button', name='Send report').click()
+        expect(a.page.get_by_test_id('report-done')).to_contain_text('cannot save answers yet', timeout=30000)
+        with a.page.expect_download() as got:
+            a.page.get_by_role('button', name='Download my answers').click()
+        saved = json.loads(Path(got.value.path()).read_text(encoding='utf-8'))
+        assert saved['answers'][-1]['text'] == 'Testing what happens when the site cannot save.', saved
+        assert 'email' not in json.dumps(saved).lower()
+    finally: set_rules(RULES)
+
+
 @test('T88', 'A chapter opened from search starts at its title, a new step moves to its content, and the menu names work as addresses')
 def _(a):
     a.go('/search?q=float')

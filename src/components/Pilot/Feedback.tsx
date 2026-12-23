@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import Dialog from "@/components/Modals/Dialog";
-import { sendFeedback, sendProblem, track, type MissionFeedback } from "@/pilot/store";
+import { downloadMyAnswers, sendFeedback, sendProblem, track, type MissionFeedback } from "@/pilot/store";
 
 const field = "mt-1 block w-full rounded border border-line bg-paper/70 p-3 text-base text-ink placeholder-muted";
 const SENT: Record<string, string> = {
   sent: "Thank you. Your answers were sent.",
   kept: "No connection right now. Your answers are kept in this browser and will be sent the next time PhyCode is online.",
-  refused: "The server did not accept this. It may have been sent already.",
+  refused: "This site cannot save answers yet. Yours are kept in this browser. Download them and send the file to the person who invited you.",
   off: "This copy of PhyCode has no database, so nothing could be sent. Your answers were not stored.",
 };
 
@@ -49,7 +49,17 @@ export function MissionFeedbackForm({ mission }: { mission: string }) {
     setState(result);
     setBusy(false);
   };
-  if (state === "sent" || state === "kept") return <p role="status" className="rounded border border-line p-4" data-testid="feedback-done">{SENT[state]}</p>;
+  if (state === "sent" || state === "kept" || state === "refused")
+    return (
+      <div role="status" className="rounded border border-line p-4" data-testid="feedback-done">
+        <p>{SENT[state]}</p>
+        {state === "refused" && (
+          <button type="button" className={`${secondaryAction} mt-3`} onClick={downloadMyAnswers}>
+            Download my answers
+          </button>
+        )}
+      </div>
+    );
   return (
     <form onSubmit={submit} className="rounded border border-line p-5" data-testid="feedback-form" aria-labelledby="feedback-title">
       <h3 id="feedback-title" className="text-2xl">Tell us how it went</h3>
@@ -117,7 +127,7 @@ export function ReportProblem({ className }: { className?: string }) {
   const [busy, setBusy] = useState(false);
   const close = () => {
     setOpen(false);
-    if (state === "sent" || state === "kept") {
+    if (state === "sent" || state === "kept" || state === "refused") {
       setText("");
       setState("");
     }
@@ -139,9 +149,14 @@ export function ReportProblem({ className }: { className?: string }) {
           <form onSubmit={submit} className="p-6">
             <h2 id="report-title" className="text-3xl">Report a problem</h2>
             <p className="mt-2 text-sm text-muted">We receive the category, your words and the address of this page. Not your code, not your talk with Phi, not your name.</p>
-            {state === "sent" || state === "kept" ? (
+            {state === "sent" || state === "kept" || state === "refused" ? (
               <>
                 <p role="status" className="mt-5" data-testid="report-done">{SENT[state]}</p>
+                {state === "refused" && (
+                  <button type="button" className={`${secondaryAction} mt-3`} onClick={downloadMyAnswers}>
+                    Download my answers
+                  </button>
+                )}
                 <button type="button" className={`${secondaryAction} mt-5`} onClick={close}>Close</button>
               </>
             ) : (

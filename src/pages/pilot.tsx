@@ -10,7 +10,7 @@ import { editorTheme } from "@/components/Workspace/Playground/editorTheme";
 import { runMission } from "@/mission/run";
 import { CASES, FN, judgeFluid, STARTER, type FluidRun } from "@/pilot/fluid";
 import { POST, PRE, type Question } from "@/pilot/questions";
-import { consents, forgetParticipant, NO_CONSENT, saveConsents, sendStage, track, type Consents } from "@/pilot/store";
+import { consents, downloadMyAnswers, forgetParticipant, NO_CONSENT, saveConsents, sendStage, track, type Consents } from "@/pilot/store";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-64 rounded bg-surface" /> });
 const EXTENSIONS = [python()];
@@ -271,6 +271,15 @@ export default function Pilot() {
                 <MissionFeedbackForm mission="pilot" />
               </div>
             </section>
+          )}
+          {!progress.solo && (
+            <p className="max-w-3xl text-lg">
+              Your answers are also kept in this browser.{" "}
+              <button type="button" className="font-semibold text-link underline" onClick={downloadMyAnswers} data-testid="download-answers">
+                Download my answers
+              </button>{" "}
+              if the person who invited you asked for the file. It holds a random id, not your name.
+            </p>
           )}
           <p>
             <button type="button" className="text-muted underline" onClick={leave}>
