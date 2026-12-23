@@ -66,6 +66,9 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
   useEffect(() => () => sound.current?.dispose(), []);
   const pilot = useRef<Pilot | null>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const middle = useRef<HTMLDivElement>(null);
+  // A new result starts at its first line.
+  useEffect(() => void middle.current?.scrollTo(0, 0), [shown, flying]);
   const [height, setHeight] = useState(330);
 
   useEffect(() => {
@@ -197,12 +200,12 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
           </div>
         </div>
       ) : (
-        <div ref={panel} className="absolute inset-x-0 bottom-0 max-h-[66%] overflow-y-auto border-line bg-paper/85 px-4 pb-2 pt-3 backdrop-blur-md max-lg:border-t sm:p-6 lg:inset-y-0 lg:right-auto lg:flex lg:max-h-none lg:w-[440px] lg:flex-col lg:border-r lg:[justify-content:safe_center] lg:[&>*]:shrink-0">
+        <div ref={panel} className="absolute inset-x-0 bottom-0 flex max-h-[66%] flex-col border-line bg-paper/85 px-4 pb-3 pt-3 backdrop-blur-md max-lg:border-t sm:p-6 lg:inset-y-0 lg:right-auto lg:max-h-none lg:w-[440px] lg:justify-center lg:border-r">
           <h1 id="hero" className="font-heading text-xl leading-tight lg:text-3xl">{free ? "Free play" : "Find the slowest launch that escapes Earth"}</h1>
           <p className="mt-1 text-muted max-lg:text-sm">{free ? "Launch as often as you like. Nothing is counted." : `You have ${START.launches} launches. Get within ${START.within} km/s.`}</p>
 
           {!free && (
-            <div className="sticky -top-3 z-10 -mx-4 mt-2 bg-paper px-4 py-2 sm:-top-6 sm:-mx-6 sm:px-6 lg:mt-3" data-testid="hunt">
+            <div className="mt-2 pb-2 lg:mt-3" data-testid="hunt">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="font-mono text-lg" data-testid="hunt-range">
                   {speed(low)} to {speed(high)} km/s
@@ -220,7 +223,9 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
             </div>
           )}
 
-          <div className="mt-3 min-h-[3.5rem] lg:mt-4 lg:min-h-[5.5rem]" role="status" data-testid="observatory-outcome">
+          {/* Only the middle scrolls: the range above and the launch below always stay in view. */}
+          <div ref={middle} className="-mx-2 min-h-0 shrink overflow-y-auto px-2" data-testid="hunt-middle">
+          <div className="mt-1 min-h-[3.5rem] lg:mt-2 lg:min-h-[5.5rem]" role="status" data-testid="observatory-outcome">
             {flying !== null ? (
               <>
                 <p className="text-lg">Launched at {speed(flying)} km/s…</p>
@@ -269,35 +274,6 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
             </p>
           )}
 
-          {finished ? (
-            <div className="mt-2" data-testid="hunt-end">
-              <p className="text-lg leading-snug">
-                {won ? `You found it: ${speed(high)} km/s escapes and ${speed(low)} km/s does not. It took ${hunt.shots.length} launches.` : `No launches left. The range is still ${speed(widthOf([low, high]))} km/s wide. Next time, ask: which speed splits what is left into two equal parts?`}
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                {won && <Link href="/mission/escape-from-earth?step=code" className={primaryAction} data-testid="hunt-code">Now write it in Python →</Link>}
-                <button type="button" className={won ? secondaryAction : primaryAction} onClick={restart} data-testid="hunt-again">{won ? "Play again" : "Try again"}</button>
-              </div>
-            </div>
-          ) : (
-            <div>
-              <label htmlFor="observatory-speed" className="flex items-baseline justify-between gap-3">
-                <span className="text-muted">Launch speed</span>
-                <output className="font-mono text-2xl">{speed(v)} km/s</output>
-              </label>
-              <input id="observatory-speed" type="range" min={START.low} max={START.high} step={0.1} value={v} disabled={flying !== null} onChange={(e) => setV(Number(e.target.value))} className="mc-range w-full" style={{ ["--fill" as string]: `${(v / START.high) * 100}%` }} aria-valuetext={`${speed(v)} kilometres per second`} data-testid="observatory-speed" />
-              <div className="mt-1 flex items-center gap-2">
-                <button type="button" className={secondaryAction} disabled={flying !== null} onClick={() => setV((x) => Math.max(START.low, Math.round(x * 10 - 1) / 10))} aria-label="0.1 km/s slower">−</button>
-                <button type="button" className={secondaryAction} disabled={flying !== null} onClick={() => setV((x) => Math.min(START.high, Math.round(x * 10 + 1) / 10))} aria-label="0.1 km/s faster">+</button>
-                {flying !== null ? (
-                  <button type="button" className={`${secondaryAction} flex-1`} onClick={() => pilot.current?.skip()} data-testid="hunt-skip">Skip to the result</button>
-                ) : (
-                  <button type="button" className={`${primaryAction} flex-1`} onClick={launch} disabled={!two && !ready} data-testid="observatory-launch">Launch</button>
-                )}
-              </div>
-            </div>
-          )}
-
           <div className="mt-2 flex flex-wrap items-center gap-x-2 text-sm lg:mt-3">
             <div className="flex rounded border border-line" role="group" aria-label="View">
               {([[false, "Cinematic"], [true, "Scientific"]] as const).map(([value, title]) => (
@@ -322,6 +298,36 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
             </div>
             <p className="px-2 pb-2 leading-relaxed">Heights, speeds and times come from the law of gravity. All the speed is given in one push at the ground, so no engine burns on the way. Air, the turning Earth, the Moon and fuel are left out. The rocket near the ground and the light that marks it far away are drawn much too large. Flight time runs faster, as shown. The sound is made up, and it fades with the air.</p>
           </details>
+          </div>
+
+          {finished ? (
+            <div className="mt-1 shrink-0 border-t border-line pt-3" data-testid="hunt-end">
+              <p className="text-lg leading-snug">
+                {won ? `You found it: ${speed(high)} km/s escapes and ${speed(low)} km/s does not. It took ${hunt.shots.length} launches.` : `No launches left. The range is still ${speed(widthOf([low, high]))} km/s wide. Next time, ask: which speed splits what is left into two equal parts?`}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 max-lg:pr-16">
+                {won && <Link href="/mission/escape-from-earth?step=code" className={primaryAction} data-testid="hunt-code">Now write it in Python →</Link>}
+                <button type="button" className={won ? secondaryAction : primaryAction} onClick={restart} data-testid="hunt-again">{won ? "Play again" : "Try again"}</button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-1 shrink-0 border-t border-line pt-2">
+              <label htmlFor="observatory-speed" className="flex items-baseline justify-between gap-3">
+                <span className="text-muted">Launch speed</span>
+                <output className="font-mono text-2xl">{speed(v)} km/s</output>
+              </label>
+              <input id="observatory-speed" type="range" min={START.low} max={START.high} step={0.1} value={v} disabled={flying !== null} onChange={(e) => setV(Number(e.target.value))} className="mc-range w-full" style={{ ["--fill" as string]: `${(v / START.high) * 100}%` }} aria-valuetext={`${speed(v)} kilometres per second`} data-testid="observatory-speed" />
+              <div className="mt-1 flex items-center gap-2 max-lg:pr-16">
+                <button type="button" className={secondaryAction} disabled={flying !== null} onClick={() => setV((x) => Math.max(START.low, Math.round(x * 10 - 1) / 10))} aria-label="0.1 km/s slower">−</button>
+                <button type="button" className={secondaryAction} disabled={flying !== null} onClick={() => setV((x) => Math.min(START.high, Math.round(x * 10 + 1) / 10))} aria-label="0.1 km/s faster">+</button>
+                {flying !== null ? (
+                  <button type="button" className={`${secondaryAction} flex-1`} onClick={() => pilot.current?.skip()} data-testid="hunt-skip">Skip to the result</button>
+                ) : (
+                  <button type="button" className={`${primaryAction} flex-1`} onClick={launch} disabled={!two && !ready} data-testid="observatory-launch">Launch</button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       )}
     </section>
