@@ -200,16 +200,16 @@ function EnergyCompare({ id }: { id: number }) {
   return (
     <div className={`${PANEL} space-y-4`} id="energy-compare" data-testid="energy-compare">
       <h3 className="text-2xl">Two launches, either side of {edge.toFixed(2)} km/s</h3>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {pair.map((v) => (
-          <figure key={v} className="space-y-2">
-            <LaunchScene planet={EARTH} launch={{ v, degrees: 45, id: id + v }} label={`${v} km/s`} testId={`compare-${v}`} />
-            <figcaption className="text-lg">
-              <span className="font-mono">{v} km/s</span>: {OUTCOME_WORDS[flight(EARTH, v, 45).outcome]}. Total energy {signed(energy(EARTH, v))} MJ/kg.
-            </figcaption>
-          </figure>
-        ))}
+      <div className="overflow-hidden rounded-lg bg-[#05070b]">
+        <FlightView planet={EARTH} launch={{ v: pair[1], degrees: 45, id }} earlier={[{ v: pair[0], degrees: 45 }]} label={`Launches at ${pair[0]} and ${pair[1]} km/s.`} testId="compare-scene" />
       </div>
+      <ul className="space-y-1 text-lg">
+        {pair.map((v) => (
+          <li key={v}>
+            <span className="font-mono">{v} km/s</span>: {OUTCOME_WORDS[flight(EARTH, v, 45).outcome]}. Total energy {signed(energy(EARTH, v))} MJ/kg.
+          </li>
+        ))}
+      </ul>
       <p className="text-lg">Below zero, gravity always brings the rocket back. At zero or above it never does. Which of these two speeds does your code return, and which should it?</p>
     </div>
   );
