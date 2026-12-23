@@ -7,6 +7,7 @@ import { canDraw } from "@/labs/draw";
 import { runOf } from "@/labs/physics";
 import type { Look } from "@/labs/three/world";
 import Flat from "./Flat";
+import { useSound } from "./useSound";
 
 const View3D = dynamic(() => import("./View3D"), { ssr: false });
 const FLAT = "phycode-scene-2d";
@@ -48,6 +49,10 @@ const Player: React.FC<{ staged: NonNullable<ReturnType<typeof stageCase>> }> = 
   const box = useRef<HTMLDivElement>(null);
   const turn = useRef<{ straighten: () => void; nudge: (yaw: number, pitch: number, zoom?: number) => void } | null>(null);
   const run = useMemo(() => runOf(staged.id, staged.values), [staged]);
+  const sound = useSound(staged.id, clock, run);
+  const { wake } = sound;
+  // The press that opened this counts as leave to make sound.
+  useEffect(() => wake(), [wake]);
   const look: Look = useMemo(
     () => ({ values: staged.values, run, guess: staged.guess, pair: [null, null], goal: staged.goal, within: 0, before: [], open: done, arrows: false, camera: "auto", names: staged.names }),
     [staged, run, done],
@@ -89,6 +94,7 @@ const Player: React.FC<{ staged: NonNullable<ReturnType<typeof stageCase>> }> = 
       <div className="flex flex-wrap gap-3">
         <button type="button" className={secondaryAction} disabled={playing} onClick={() => (setDone(false), clock.play(staged.from))}>Play again</button>
         <button type="button" className={secondaryAction} onClick={() => setFlat(!flat)}>{flat ? "3D" : "2D"}</button>
+        {sound.has && <button type="button" className={secondaryAction} aria-pressed={!sound.on} onClick={sound.toggle}>{sound.on ? "Mute" : "Sound on"}</button>}
       </div>
     </div>
   );

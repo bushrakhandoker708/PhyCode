@@ -34,6 +34,7 @@ All files are stored here. Nothing is loaded from another site.
 | caustics.webp | calculated for PhyCode from light rays bent by small waves | PhyCode, CC0 | |
 | parquet-*.webp | Poly Haven, Herringbone Parquet, https://polyhaven.com/a/herringbone_parquet | CC0 | smaller |
 | club-light.webp, club-floor.webp, club-cloth.webp, club.hdr | light calculated for PhyCode in Blender with art/labs/club.py | PhyCode | |
+| sound/*.wav | "100 CC0 metal and wood SFX" by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 | nine of the sounds, cut and saved as mono WAV. Rolling and echo are calculated in src/labs/sound.ts |
 | launcher.glb, stand.glb, crash.glb, hall.glb, ball.glb | original models for PhyCode, made in Blender with art/labs/*.py | PhyCode | |
 
 Poly Haven licence: https://polyhaven.com/license . ambientCG licence: https://docs.ambientcg.com/license/ .

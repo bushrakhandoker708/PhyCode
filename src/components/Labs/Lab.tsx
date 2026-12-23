@@ -1,4 +1,4 @@
-import { ArrowLeft, Box, ChevronDown, Square } from "lucide-react";
+import { ArrowLeft, Box, ChevronDown, Square, Volume2, VolumeX } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -7,6 +7,7 @@ import { snap } from "@/components/Learn/scenes/kit";
 import Maths from "@/components/Learn/Maths";
 import { Clock } from "@/labs/clock";
 import { canDraw } from "@/labs/draw";
+import { useSound } from "./useSound";
 import { runOf } from "@/labs/physics";
 import { changedBetween, useLab, type Mode } from "@/labs/session";
 import { dialsOf, JOINED, TASKS } from "@/labs/tasks";
@@ -100,6 +101,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
     return given;
   }, [mode, goal, coded, given, task]);
   const run = useMemo(() => runOf(equation.id, values), [equation.id, values]);
+  const sound = useSound(equation.id, clock, run);
   const last = record.tries[record.tries.length - 1];
   const older = done ? record.tries.slice(0, -1) : record.tries;
   // Only the student's own code puts a mark in the world. A bet has no exact number.
@@ -189,6 +191,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
     first.current = given;
   }, [given, step, dials, task]);
   const start = () => {
+    sound.wake();
     if (playing) return clock.pause();
     if (time > 0 && time < run.length) return clock.play();
     // A bet comes before the answer. One tap on it starts the run.
@@ -323,6 +326,11 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             ))}
           </div>
           {able && <button type="button" className={QUIET} onClick={() => flat(view === "3d")}>{view === "3d" ? <Square className="h-4 w-4 max-sm:hidden" aria-hidden="true" /> : <Box className="h-4 w-4 max-sm:hidden" aria-hidden="true" />}{view === "3d" ? "2D" : "3D"}</button>}
+          {sound.has && (
+            <button type="button" className={QUIET} aria-pressed={!sound.on} aria-label="Mute" title={sound.on ? "Mute" : "Sound on"} onClick={sound.toggle} data-testid="mute">
+              {sound.on ? <Volume2 className="h-5 w-5" aria-hidden="true" /> : <VolumeX className="h-5 w-5" aria-hidden="true" />}
+            </button>
+          )}
           <button type="button" className={QUIET} aria-expanded={more} onClick={() => setMore(!more)}>More<ChevronDown className="h-4 w-4 max-sm:hidden" aria-hidden="true" /></button>
           {more && (
             <div className="absolute right-0 top-full z-20 mt-1 flex w-56 flex-col rounded bg-surface p-1 shadow-lg max-sm:left-0 max-sm:right-auto" onKeyDown={(event) => event.key === "Escape" && setMore(false)}>
