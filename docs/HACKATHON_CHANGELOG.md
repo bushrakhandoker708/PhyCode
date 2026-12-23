@@ -39,6 +39,11 @@ The window opened on 20 Dec 2026 at 17:00 UK. The commits of 20 Dec at 01:46 to 
   - The owner's skills on branch `phycode-claude-skills` (`.claude/skills`) were followed; their physics checker failed 4 of 47 on the last pushed code and passes 47 of 47 now.
   - Assets: Solar System Scope maps (CC BY 4.0; cloud map made greyscale and smaller); the NASA rocket re-exported without Draco compression by `art/rocket.py`. Credits on the About page and in `public/flight/CREDITS.md`. Made with AI assistance (Claude), directed and reviewed by the owner.
 
+- 23 Dec, `0f9bd2b`: fixes from the outside audit. A speed just below escape no longer passes; flight paths end at the ground with rising times; runs Python did not finish are not judged as the student's mistake; a failed replay no longer completes the code step; edited code is marked out of date; Phi answers before offering a claim and follows "how do I fix it".
+- 23 Dec, `38487c9`, `82af1dd`: the rocket drew as cracked slivers (about half of the model's faces pointed inwards). Its tube, taper and nose were remodelled in Blender (`art/rocket-body.py`); NASA's fins and details are kept. Stars fade out behind the bright air.
+- 23 Dec, `51b72a3`, `28f574e`, `e6df19e`, `1aff241`, `60e76cb`: Phi Diagnose in the browser and in the mission, approved by the owner as an experimental feature. Parity with Python on 114 cases, the two-student demo, labels for who chose the step and who wrote the words, and a question instead of a guess for one or two words.
+- 23 Dec, `7dc67da`, `3d83755`: two-rocket results come only from what flew; repeating a launch flies again; and the items still missing from the owner's own patch (Next opens the run's replay, a replay alone cannot pass the code step, the new planet step hides old verdicts, starting again clears the replay).
+
 No real students have used the event features yet.
 
 ## AI-assisted development disclosure
