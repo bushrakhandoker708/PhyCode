@@ -11,6 +11,8 @@
     "test:learn": "node --no-warnings --experimental-strip-types tests/learn.mjs && node --no-warnings --experimental-strip-types tests/phi.mjs",
     "build:lab": "node lab/build.cjs",
     "test:mission": "node --no-warnings --experimental-strip-types tests/mission.mjs",
+    "test:diagnose": "node --no-warnings --experimental-strip-types tests/diagnose-parity.mjs",
+    "train:diagnose": "python -I tests/diagnose/export.py && node --no-warnings --experimental-strip-types tests/diagnose-parity.mjs",
     "test:limits": "node tests/limits.cjs && node tests/quota.cjs && node --no-warnings --experimental-strip-types tests/providers.mjs",
     "test:talk": "node --no-warnings --experimental-strip-types tests/talk.mjs",
     "test:app": "firebase emulators:exec --project demo-phycode --config tests/emulator/firebase.json \"python tests/app.py\""

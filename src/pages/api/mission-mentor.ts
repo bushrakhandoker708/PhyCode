@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { callerOf, sameSite } from "@/lib/caller";
 import { costOf, settingsFrom, speak, worstTokens } from "@/lib/phiProviders";
 import { quota } from "@/lib/quota";
-import { ACTIONS, lexical, promptFor, readReply, RULES, schemaFor } from "@/mission/mentor";
+import { ACTIONS, allowedFor, lexical, promptFor, readReply, RULES, schemaFor, type ActionId } from "@/mission/mentor";
 
 export const config = { api: { bodyParser: { sizeLimit: "8kb" } } };
 
@@ -28,26 +28,30 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const finding = typeof body.finding === "string" && /^[\w-]{1,40}$/.test(body.finding) ? body.finding : "";
   const evidence = text(body.evidence, 600).replace(/[<>]/g, "");
   if (!words || !finding) return res.status(400).json({ error: "Write what you were thinking, in up to 400 characters." });
+  // The step Phi Diagnose chose in the browser, if any. It only counts when the run allows it.
+  const step = typeof body.step === "string" && allowedFor(finding).includes(body.step as ActionId) ? (body.step as ActionId) : undefined;
+  const chosenBy = step ? ("diagnose" as const) : ("words" as const);
 
   const written = () => {
-    const action = lexical(words, finding);
-    return { action, text: ACTIONS[action].written, mode: "written" as const };
+    const action = step ?? lexical(words, finding);
+    return { action, text: ACTIONS[action].written, mode: "written" as const, chosenBy };
   };
   if (!chosen.ok) return res.status(200).json(written());
   const { settings } = chosen;
-  const prompt = promptFor(finding, evidence, words);
+  const prompt = promptFor(finding, evidence, words, step);
   const now = Date.now();
   const permit = quota().reserve(caller, "explain", costOf(settings, worstTokens(RULES, prompt), settings.maxOut), now);
   if (!permit.ok) return res.status(200).json({ ...written(), limited: permit.why });
   const started = Date.now();
   try {
-    const said = await speak(settings, RULES, prompt, undefined, schemaFor(finding));
+    const said = await speak(settings, RULES, prompt, undefined, schemaFor(finding, step));
     permit.settle({ dollars: said ? costOf(settings, said.tokensIn, said.tokensOut) : 0, counts: Boolean(said) });
     const parsed = said && !said.refused ? readReply(said.text, finding, `${evidence} ${words}`) : { action: null, reply: null };
     if (!parsed.action) return res.status(200).json({ ...written(), modelFailed: true });
     // The model's choice stands even when its words broke a rule; then the written words of that step are shown.
-    if (!parsed.reply) return res.status(200).json({ action: parsed.action, text: ACTIONS[parsed.action].written, mode: "chosen", model: settings.model, ms: Date.now() - started });
-    return res.status(200).json({ action: parsed.action, text: parsed.reply, mode: "model", model: settings.model, ms: Date.now() - started });
+    const by = step ? chosenBy : ("model" as const);
+    if (!parsed.reply) return res.status(200).json({ action: parsed.action, text: ACTIONS[parsed.action].written, mode: "chosen", chosenBy: by, model: settings.model, ms: Date.now() - started });
+    return res.status(200).json({ action: parsed.action, text: parsed.reply, mode: "model", chosenBy: by, model: settings.model, ms: Date.now() - started });
   } catch (error) {
     permit.settle({ dollars: 0, counts: false });
     console.error("The mission mentor could not reach the model:", (error as Error).name);

@@ -80,8 +80,9 @@ Then write a reply of at most two short sentences that a 16-year-old understands
 Rules: never write code, never give the final speed or any number that is not in the finding, never say the answer is correct, end with a question.
 Answer with JSON only: {"action": "<one allowed id>", "reply": "<your two sentences>"}`;
 
-export function promptFor(finding: string, evidence: string, text: string): string {
-  const allowed = allowedFor(finding);
+/** With `only`, the step is already chosen (by Phi Diagnose) and the model only writes the words for it. */
+export function promptFor(finding: string, evidence: string, text: string, only?: ActionId): string {
+  const allowed = only ? [only] : allowedFor(finding);
   return [
     `Finding: ${finding}. ${evidence}`,
     "Allowed actions:",
@@ -91,9 +92,9 @@ export function promptFor(finding: string, evidence: string, text: string): stri
 }
 
 /** The shape the model must answer in, for providers that can enforce it. The step must be one this run allows. */
-export const schemaFor = (finding: string) => ({
+export const schemaFor = (finding: string, only?: ActionId) => ({
   type: "object",
-  properties: { action: { type: "string", enum: allowedFor(finding) }, reply: { type: "string" } },
+  properties: { action: { type: "string", enum: only ? [only] : allowedFor(finding) }, reply: { type: "string" } },
   required: ["action", "reply"],
 });
 
