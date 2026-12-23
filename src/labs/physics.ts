@@ -29,7 +29,7 @@ export interface Run {
   /** Moments worth stopping at. */
   marks: { name: string; t: number }[];
   /** A part that is too quick to see is played slower from this moment on. The page says how much. */
-  short?: { from: number; rate: number };
+  short?: { from: number; rate: number; again?: number };
 }
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -249,7 +249,7 @@ const MAKERS: Record<string, Maker> = {
         return { t, x: s > 0 ? crushed : v * (t - RUN_UP), y: 0, vx: now, vy: 0, crushed, energy: left, given: energy - left };
       },
       // The last ten centimetres and the crash take 2.6 seconds on the screen.
-      short: v > 0 ? { from: Math.max(0, RUN_UP - 0.1 / v), rate: Math.min(1, (Math.min(RUN_UP, 0.1 / v) + stopping) / 2.6) } : undefined,
+      short: v > 0 ? { from: Math.max(0, RUN_UP - 0.1 / v), rate: Math.min(1, (Math.min(RUN_UP, 0.1 / v) + stopping) / 2.6), again: 1.3 } : undefined,
       marks: v > 0 ? [{ name: "Touches the absorber", t: RUN_UP }] : [],
     };
   },

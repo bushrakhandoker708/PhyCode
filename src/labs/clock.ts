@@ -1,3 +1,10 @@
+export interface Short {
+  from: number;
+  rate: number;
+  /** Shown once at its true speed first, and this many seconds later again slowly, as in crash-test films. */
+  again?: number;
+}
+
 /** The time of a run. One clock drives the 3D world, the 2D drawing and the numbers, so switching the view never loses the moment. */
 export class Clock {
   time = 0;
@@ -7,7 +14,10 @@ export class Clock {
   pace = 1;
   slow = false;
   /** The part from `from` on is shown at `rate`, for things that are too quick to see. */
-  short: { from: number; rate: number } | null = null;
+  short: Short | null = null;
+  /** The quick part was shown at its true speed, and now comes again slowly. */
+  replay = false;
+  private hold = 0;
   private frame = 0;
   private last = 0;
   private listeners = new Set<(clock: Clock) => void>();
@@ -25,7 +35,7 @@ export class Clock {
     this.listeners.forEach((f) => f(this));
   }
   /** A new run. Very long ones are played faster so that nobody waits; the page says so. */
-  set(length: number, short: { from: number; rate: number } | null = null) {
+  set(length: number, short: Short | null = null) {
     this.stop();
     this.short = short;
     this.length = length;
@@ -42,16 +52,30 @@ export class Clock {
       return;
     }
     this.playing = true;
+    this.replay = false;
+    this.hold = 0;
+    const again = this.short?.again && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? this.short.again : 0;
     this.last = performance.now();
     const step = (now: number) => {
       // A tab that slept must not jump to the end.
       const dt = Math.min(0.1, (now - this.last) / 1000);
       this.last = now;
       const { short } = this;
-      const quick = !short || this.time < short.from;
+      if (this.hold > 0) {
+        this.hold -= dt;
+        if (this.hold <= 0) (this.time = short!.from), (this.replay = true);
+        this.frame = requestAnimationFrame(step);
+        return this.tell();
+      }
+      const quick = !short || this.time < short.from || (again > 0 && !this.replay);
       const next = this.time + dt * this.pace * (this.slow ? 0.2 : 1) * (quick ? 1 : short!.rate);
       // One step never jumps over the start of the quick part.
-      this.time = Math.min(this.length, quick && short ? Math.min(short.from, next) : next);
+      this.time = Math.min(this.length, quick && short && !again ? Math.min(short.from, next) : next);
+      if (this.time >= this.length && again && !this.replay) {
+        this.hold = again;
+        this.frame = requestAnimationFrame(step);
+        return this.tell();
+      }
       if (this.time >= this.length) this.playing = false;
       else this.frame = requestAnimationFrame(step);
       this.tell();

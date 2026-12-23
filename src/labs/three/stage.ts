@@ -93,6 +93,8 @@ export class Stage {
   private soft = 0;
   private still: THREE.Object3D[] = [];
   private sway = 0;
+  /** A knock that the camera stand feels, from 0 to 1. It dies away by itself. */
+  jolt = 0;
   private clock = 0;
   readonly reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   quality: Quality;
@@ -358,6 +360,12 @@ export class Stage {
       this.camera.rotateX(this.sway * 0.0022 * (Math.sin(t * 1.7) + 0.6 * Math.sin(t * 3.9 + 1)));
       this.camera.rotateY(this.sway * 0.0026 * (Math.sin(t * 1.3 + 2) + 0.5 * Math.sin(t * 3.1)));
     }
+    if (this.jolt > 0.004 && !this.reduced) {
+      const t = this.clock * 60;
+      this.camera.rotateX(this.jolt * 0.011 * Math.sin(t * 1.9));
+      this.camera.rotateY(this.jolt * 0.006 * Math.sin(t * 1.3 + 1));
+      this.jolt *= Math.exp(-dt * 6);
+    } else this.jolt = 0;
     if (Math.abs(this.camera.fov - fov) > 0.01) {
       this.camera.fov += (fov - this.camera.fov) * k;
       this.camera.updateProjectionMatrix();
@@ -427,7 +435,7 @@ export class Stage {
     this.clock += dt;
     this.sway = this.reduced ? 0 : Math.max(0, Math.min(1, this.sway + (more ? dt * 2 : -dt * 3)));
     const moving = this.place(dt);
-    if (more || moving || this.sway > 0) this.wanted = true;
+    if (more || moving || this.sway > 0 || this.jolt > 0) this.wanted = true;
     this.render();
     if (this.still.length) this.settle();
   };

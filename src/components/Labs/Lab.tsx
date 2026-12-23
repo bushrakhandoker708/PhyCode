@@ -388,7 +388,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
       <div ref={bar} className={`z-10 pointer-events-none absolute bottom-0 left-0 bg-gradient-to-t from-paper via-paper/90 to-transparent [&_button]:pointer-events-auto [&_input]:pointer-events-auto  pb-4 pl-4 pr-[5.5rem] pt-8 sm:pl-6 ${mode === "code" ? "right-0 max-sm:hidden sm:right-[27rem]" : "right-0"}`}>
         <div className="mb-2 flex min-h-[2rem] flex-wrap items-end justify-between gap-x-8 gap-y-1">
           <p role="status" className="max-w-3xl text-lg max-sm:-mr-16 max-sm:text-base max-sm:leading-snug" data-testid="outcome">
-            {playing && run.short && time >= run.short.from && run.short.rate < 0.67 && <span className="text-muted">Slowed down {Math.round(1 / run.short.rate)} times</span>}
+            {playing && run.short && time >= run.short.from && run.short.rate < 0.67 && (!run.short.again || clock.replay) && <span className="text-muted">{clock.replay ? "Again, slowed down" : "Slowed down"} {Math.round(1 / run.short.rate)} times</span>}
             {said && !done && <span className="text-muted">{said}</span>}
             {done && mode !== "play" && <strong className="text-2xl font-semibold max-sm:text-lg">{said}.</strong>}
             {done && mode === "play" && (

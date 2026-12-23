@@ -3,6 +3,7 @@ import { CRUSH_FORCE, RUN_UP } from "../../physics.ts";
 import { Arrow, CORAL, dress, GOLD, materialsOf, painted, placed, repeat, shade, SAGE } from "../props.ts";
 import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
+import { Debris } from "./debris.ts";
 import { hall } from "./hall.ts";
 
 /**
@@ -112,6 +113,12 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
   const arrows = { v: new Arrow(stage, CORAL, 0.012), f: new Arrow(stage, GOLD, 0.012) };
   scene.add(arrows.v.group, arrows.f.group);
 
+  // What a hit does besides the crushing: only for the eye. The depth and the energy come from the run.
+  const debris = new Debris(stage, RAIL - 0.07);
+  let hit = { age: -1, power: 0 };
+  let last = 0;
+  const plates = () => [...pile.five, ...pile.one].filter((p) => p.visible);
+
   let look: Look | null = null;
   let from = { m: 0, v: 0, way: "" };
   stage.handles = [
@@ -141,8 +148,8 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
       look = next;
       const load = Math.round(next.values.m) - 1;
       const [fives, ones] = [Math.floor(load / 5), load % 5];
-      pile.five.forEach((p, i) => ((p.visible = i < fives), p.position.set(-0.28, 0.101 + i * 0.01235, 0)));
-      pile.one.forEach((p, i) => ((p.visible = i < ones), p.position.set(-0.28, 0.101 + fives * 0.01235 + i * 0.0086, 0)));
+      pile.five.forEach((p, i) => ((p.visible = i < fives), p.position.set(-0.28, (p.userData.y = 0.101 + i * 0.01235), 0)));
+      pile.one.forEach((p, i) => ((p.visible = i < ones), p.position.set(-0.28, (p.userData.y = 0.101 + fives * 0.01235 + i * 0.0086), 0)));
       goal.visible = band.visible = next.goal !== null;
       goal.position.x = band.position.x = depth(next.goal ?? 0);
       band.scale.x = Math.max(0.004, depth(next.within) * 2);
@@ -154,7 +161,7 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
         if (next.before[i]) mark.position.x = depth(next.before[i].result);
       });
     },
-    frame: (t, playing) => {
+    frame: (t, playing, dt) => {
       if (!look) return false;
       const f = look.run.at(t);
       cart.position.x = f.x;
@@ -170,9 +177,52 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
         if (f.crushed > 0) arrows.f.set(V(f.x, RAIL + 0.24, 0), V(-0.4, 0, 0));
         else arrows.f.hide();
       } else Object.values(arrows).forEach((a) => a.hide());
+      // The rails have joints, and a light cart rattles more than a heavy one.
+      const { m, v } = look.values;
+      const light = 1 / Math.sqrt(m);
+      const rolling = playing && f.crushed === 0 && !stage.reduced ? Math.min(1, v / 10) * light : 0;
+      const beat = f.x * 38;
+      cart.position.y = RAIL + rolling * 0.0022 * Math.abs(Math.sin(beat) * Math.sin(beat * 0.37));
+      cart.rotation.z = rolling * 0.0035 * Math.sin(beat * 0.61);
+      // From the touch on, the effects have a time of their own: true speed at first, slow in the replay.
+      const touched = f.crushed > 0;
+      if (!touched || t < last - 1e-6) {
+        if (hit.age >= 0) debris.clear();
+        hit = { age: -1, power: 0 };
+      }
+      if (touched && hit.age < 0) {
+        hit = { age: 0, power: Math.min(1, Math.sqrt(look.run.result / 3000)) };
+        if (playing && !stage.reduced) {
+          debris.burst(hit.power, v);
+          stage.jolt = hit.power;
+        } else hit.age = 9;
+      }
+      last = t;
+      let busy = false;
+      if (hit.age >= 0 && hit.age < 4) {
+        const rate = playing && t < look.run.length && look.run.short ? Math.max(0.12, Math.min(1, look.run.short.rate * 8)) : 1;
+        hit.age += dt * rate;
+        busy = debris.step(dt * rate, f.crushed) || hit.age < 1.4;
+        // The tail lifts and drops back, a little each time.
+        const lift = hit.power * 0.055 * light * 2;
+        cart.rotation.z -= Math.max(0, lift * Math.exp(-hit.age * 5) * Math.abs(Math.sin(hit.age * 13)));
+      }
+      // Loose plates hop and land again, the top ones higher.
+      const loose = plates();
+      loose.forEach((p, i) => {
+        const up = hit.age < 0 || hit.age >= 4 ? 0 : hit.power * (0.25 + (0.75 * (i + 1)) / loose.length) * 0.85;
+        const flight = (2 * up) / 9.81;
+        const first = Math.max(0, up * hit.age - 4.905 * hit.age ** 2);
+        const second = hit.age - flight > 0 ? Math.max(0, up * 0.3 * (hit.age - flight) - 4.905 * (hit.age - flight) ** 2) : 0;
+        p.position.y = p.userData.y + (hit.age < 0 ? rolling * 0.0012 * Math.abs(Math.sin(beat * 0.9 + i)) : first + second);
+        p.rotation.x = flight > 0 && hit.age < flight ? 0.05 * hit.power * Math.sin((hit.age / flight) * Math.PI) * (i % 2 ? 1 : -1) : 0;
+      });
+      // The folded sheet buckles in waves as it is pushed together.
+      crumple.scale.y = 1 + 0.035 * Math.sin(f.crushed * 210) * Math.min(1, f.crushed * 40);
+      crumple.scale.z = 1 + 0.03 * Math.sin(f.crushed * 170 + 1) * Math.min(1, f.crushed * 40);
       const near = stage.camera.position.x < -3;
       stage.aimSun(V(-0.45, 1, 0.62).normalize(), V(near ? f.x : 0.2, 0.8, 0), near ? 3.4 : 2.4);
-      return playing;
+      return playing || busy;
     },
     shot: (t, playing): Shot => {
       const { run, values, goal: aim, guess: expected, before } = look!;
@@ -198,6 +248,7 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
       if (far) return [{ id: "goal", text: `Target ${aim} J, your guess ${Number(expected!.toFixed(1))} J`, at: V(depth(aim!), board.position.y + 0.32, SCALE.z) }];
       if (aim !== null) list.push({ id: "goal", text: `Target ${aim} J`, at: V(depth(aim), board.position.y + 0.32, SCALE.z) });
       if (expected !== null) list.push({ id: "guess", text: `Your guess ${Number(expected.toFixed(1))} J`, at: V(guess.position.x, board.position.y + 0.22, SCALE.z), tone: "gold" });
+      if (look!.arrows && hit.age >= 0 && hit.age < 4) list.push({ id: "bits", text: "Dust and bits: only for the look", at: V(run.at(t).crushed ?? 0, RAIL + 0.5, 0), tone: "faint" });
       if (open && t >= run.length && run.result > 0) list.push({ id: "end", text: `${Number(run.result.toFixed(1))} J`, at: V(depth(run.result), board.position.y - 0.045, SCALE.z), tone: "gold" });
       return list;
     },

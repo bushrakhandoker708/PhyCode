@@ -42,10 +42,10 @@ export default function ExperimentPage() {
 
       <h2 className="mt-14 text-4xl">All experiments</h2>
       <ul className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3" data-testid="worlds">
-        {[...JOINED, ...EQUATIONS.map(({ id }) => id).filter((id) => !JOINED.includes(id))].map((id) => (
+        {JOINED.map((id) => (
           <li key={id}>
             <Link href={`/experiment/${id}`} className="group block h-full overflow-hidden rounded-lg bg-surface/85 hover:bg-elevated">
-              {JOINED.includes(id) && <Image src={`/labs/cards/${id}.webp`} alt="" width={1200} height={600} className="aspect-[2/1] w-full object-cover" unoptimized />}
+              <Image src={`/labs/cards/${id}.webp`} alt="" width={1200} height={600} className="aspect-[2/1] w-full object-cover" unoptimized />
               <span className="block p-5">
                 <span className="block font-heading text-2xl leading-snug group-hover:text-link sm:text-3xl">{WORDS[id]?.card ?? equationById(id)!.title}</span>
                 <span className="mt-1 flex justify-between gap-4 text-muted">
@@ -54,6 +54,15 @@ export default function ExperimentPage() {
                 </span>
               </span>
             </Link>
+          </li>
+        ))}
+      </ul>
+
+      <h2 className="mt-12 text-3xl">In 2D for now</h2>
+      <ul className="mt-4 flex flex-wrap gap-x-10 gap-y-3 text-lg">
+        {EQUATIONS.filter(({ id }) => !JOINED.includes(id)).map(({ id, title }) => (
+          <li key={id}>
+            <Link href={`/experiment/${id}`} className="inline-flex min-h-[44px] items-center text-link underline underline-offset-4">{WORDS[id]?.card ?? title}</Link>
           </li>
         ))}
       </ul>
