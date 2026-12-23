@@ -1,0 +1,105 @@
+import React, { useEffect, useRef, useState } from "react";
+import type { Clock } from "@/labs/clock";
+import { firstQuality, Stage, type Insets } from "@/labs/three/stage";
+import type { Look, MakeWorld, Tell, World } from "@/labs/three/world";
+
+const WORLDS: Record<string, () => Promise<MakeWorld>> = {
+  projectile: () => import("@/labs/three/worlds/projectile").then((m) => m.projectile),
+};
+export const hasWorld = (id: string) => id in WORLDS;
+
+const TONES = { gold: "bg-paper/85 text-link", plain: "bg-paper/85 text-ink", faint: "bg-paper/60 text-muted" };
+
+/** Opens one world on a canvas and closes it again. All numbers come from outside. */
+const View3D: React.FC<{ id: string; look: Look; clock: Clock; tell: Tell; insets: Insets; onFail: () => void; turn: React.MutableRefObject<{ straighten: () => void; nudge: (yaw: number, pitch: number, zoom?: number) => void } | null> }> = ({ id, look, clock, tell, insets, onFail, turn }) => {
+  const host = useRef<HTMLDivElement>(null);
+  const tags = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const open = useRef<{ stage: Stage; world: World } | null>(null);
+  const live = useRef({ look, tell, insets, onFail });
+  live.current = { look, tell, insets, onFail };
+
+  useEffect(() => {
+    const element = host.current;
+    if (!element) return;
+    let gone = false;
+    let stage: Stage | null = null;
+    setReady(false);
+    const fail = (error?: unknown) => {
+      if (gone) return;
+      if (error) console.warn("The 3D world could not open, so the 2D view is shown.", error);
+      live.current.onFail();
+    };
+    const work = async () => {
+      stage = new Stage(element, firstQuality(), () => fail());
+      const s = stage;
+      const world = await (await WORLDS[id]())(s, { change: (a, b) => live.current.tell.change(a, b), guess: (a) => live.current.tell.guess(a), goal: (a) => live.current.tell.goal(a) });
+      if (gone) return;
+      world.set(live.current.look);
+      s.setInsets(live.current.insets);
+      s.shot = () => world.shot(clock.time, clock.playing);
+      const drawTags = () => {
+        const box = tags.current;
+        if (!box) return;
+        const list = world.labels(clock.time, clock.playing);
+        while (box.children.length < list.length) box.appendChild(document.createElement("span"));
+        Array.from(box.children).forEach((child, i) => {
+          const tag = child as HTMLElement;
+          const label = list[i];
+          const at = label && s.project(label.at);
+          tag.hidden = !at;
+          if (!at) return;
+          tag.className = `absolute left-0 top-0 whitespace-nowrap rounded px-2 py-0.5 font-mono text-sm ${TONES[label.tone ?? "plain"]}`;
+          if (tag.textContent !== label.text) tag.textContent = label.text;
+          // A label near the edge moves inwards, so that it can be read. One that is far outside is left out.
+          const half = tag.offsetWidth / 2 + 6;
+          if (at.x < -40 || at.x > box.clientWidth + 40) return void (tag.hidden = true);
+          const x = Math.min(box.clientWidth - half, Math.max(half, at.x));
+          // It stays under the heading and above the controls.
+          const { top, bottom } = live.current.insets;
+          if (at.y > box.clientHeight - bottom + 30) return void (tag.hidden = true);
+          tag.style.transform = `translate(${x.toFixed(1)}px, ${Math.max(top + 14, at.y).toFixed(1)}px) translate(-50%, -100%)`;
+        });
+      };
+      s.onFrame = (dt) => {
+        const more = world.frame(clock.time, clock.playing, dt);
+        requestAnimationFrame(drawTags);
+        return more;
+      };
+      await s.warm();
+      if (gone) return;
+      open.current = { stage: s, world };
+      turn.current = s;
+      // For measurements in the tests.
+      (window as unknown as { phycodeLab?: Stage }).phycodeLab = s;
+      setReady(true);
+    };
+    work().catch(fail);
+    const stopListening = clock.listen(() => stage?.draw());
+    return () => {
+      gone = true;
+      stopListening();
+      open.current = null;
+      turn.current = null;
+      stage?.dispose();
+      delete (window as unknown as { phycodeLab?: Stage }).phycodeLab;
+    };
+  }, [id, clock, turn]);
+
+  useEffect(() => {
+    if (!open.current) return;
+    open.current.world.set(look);
+    open.current.stage.draw();
+  }, [look, ready]);
+  useEffect(() => open.current?.stage.setInsets(insets), [insets, ready]);
+
+  return (
+    <div className="absolute inset-0" data-testid="view-3d" data-ready={ready}>
+      <div ref={host} className={`absolute inset-0 transition-opacity duration-500 ${ready ? "" : "opacity-0"}`} />
+      <div ref={tags} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true" />
+      {!ready && <p className="absolute inset-0 grid place-items-center text-lg text-muted" role="status">Opening the world…</p>}
+    </div>
+  );
+};
+
+export default View3D;

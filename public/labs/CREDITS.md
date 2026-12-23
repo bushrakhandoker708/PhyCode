@@ -1,0 +1,20 @@
+# Credits for the laboratory worlds
+
+All files are stored here. Nothing is loaded from another site.
+
+| File | Source | Licence | Changed |
+|---|---|---|---|
+| sky.webp, sky-small.webp, sky.hdr | Poly Haven, Kloofendal 48d Partly Cloudy (Pure Sky), https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 | made smaller, lower part cut off |
+| hall.hdr | Poly Haven, Empty Warehouse 01, https://polyhaven.com/a/empty_warehouse_01 | CC0 | made smaller |
+| dusk.hdr | Poly Haven, Industrial Sunset 02, https://polyhaven.com/a/industrial_sunset_02 | CC0 | made smaller |
+| grass-*.webp | ambientCG, Grass004, https://ambientcg.com/a/Grass004 | CC0 | saved as WebP, roughness packed |
+| concrete-*.webp | Poly Haven, Brushed Concrete, https://polyhaven.com/a/brushed_concrete | CC0 | saved as WebP, colour made paler |
+| asphalt-*.webp | Poly Haven, Asphalt 02, https://polyhaven.com/a/asphalt_02 | CC0 | saved as WebP |
+| rubber-*.webp | Poly Haven, Rubberized Track, https://polyhaven.com/a/rubberized_track | CC0 | saved as WebP, made smaller |
+| steel-*.webp | Poly Haven, Metal Plate, https://polyhaven.com/a/metal_plate | CC0 | saved as WebP, made smaller |
+| trees.webp | rendered from Poly Haven, Tree Small 02 and Island Tree 02, https://polyhaven.com/a/tree_small_02 , https://polyhaven.com/a/island_tree_02 | CC0 | pictures made with art/labs/trees.py |
+| flood.glb | Poly Haven, Flood Lights, https://polyhaven.com/a/flood_lights | CC0 | compressed, smaller pictures |
+| target.glb | the owner's PhyCode 3D Labs pack, original model | PhyCode | compressed |
+| launcher.glb, stand.glb, crash.glb, hall.glb, ball.glb | original models for PhyCode, made in Blender with art/labs/*.py | PhyCode | |
+
+Poly Haven licence: https://polyhaven.com/license . ambientCG licence: https://docs.ambientcg.com/license/ .

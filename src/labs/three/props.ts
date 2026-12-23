@@ -1,0 +1,256 @@
+import * as THREE from "three";
+import { Line2 } from "three/examples/jsm/lines/Line2.js";
+import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
+import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
+import { LEVELS, type Stage } from "./stage.ts";
+
+/** Things that several worlds share: ground, sky, grass, lines, arrows, painted numbers. */
+export const GOLD = 0xe2b943;
+export const PALE = 0xf6e6a2;
+export const CORAL = 0xf4a684;
+export const SAGE = 0xbec892;
+
+export const randomFrom = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+/** Repeats one model many times with a single draw for each material. */
+export function repeat(stage: Stage, source: THREE.Object3D, places: THREE.Matrix4[], { shadow = false } = {}) {
+  const group = new THREE.Group();
+  source.updateMatrixWorld(true);
+  source.traverse((part) => {
+    const mesh = part as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const many = new THREE.InstancedMesh(mesh.geometry, mesh.material, places.length);
+    places.forEach((place, i) => many.setMatrixAt(i, place.clone().multiply(mesh.matrixWorld)));
+    many.castShadow = shadow;
+    many.receiveShadow = shadow;
+    many.computeBoundingSphere();
+    stage.keep(many);
+    group.add(many);
+  });
+  return group;
+}
+export const placed = (x: number, y: number, z: number, turn = 0, size = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn), new THREE.Vector3(size, size, size));
+
+/** Gives the parts of our own models their fine surface. The parts are found by the name of their material. */
+export async function dress(stage: Stage, root: THREE.Object3D) {
+  const found = new Map<string, THREE.MeshStandardMaterial>();
+  root.traverse((part) => {
+    for (const m of [(part as THREE.Mesh).material ?? []].flat() as THREE.MeshStandardMaterial[]) found.set(m.uuid, m);
+  });
+  const [cd, cn, sn, sr] = await Promise.all([stage.texture("/labs/concrete-d.webp", { colour: true, repeat: 0.45 }), stage.texture("/labs/concrete-n.webp", { repeat: 0.45 }), stage.texture("/labs/steel-n.webp", { repeat: 1.7 }), stage.texture("/labs/steel-r.webp", { repeat: 1.7 })]);
+  for (const m of Array.from(found.values())) {
+    if (m.name === "concrete") {
+      m.map = cd;
+      m.normalMap = cn;
+      m.color.multiplyScalar(1.5);
+    } else if (["steel", "aluminium", "foil"].includes(m.name)) {
+      m.roughnessMap = sr;
+      m.roughness = m.name === "steel" ? 0.75 : 0.95;
+    } else if (m.name.startsWith("paint") || m.name === "steel_paint") {
+      m.normalMap = sn;
+      m.normalScale.setScalar(0.12);
+    }
+    m.needsUpdate = true;
+  }
+}
+
+/** The sky photograph on a dome, and the sun where the photograph has it. Returns the direction to the sun. */
+export async function openSky(stage: Stage, azimuth: number) {
+  const inPicture = 0.094 * Math.PI * 2;
+  const turn = inPicture - azimuth;
+  const small = stage.quality === "low";
+  const [map] = await Promise.all([stage.texture(small ? "/labs/sky-small.webp" : "/labs/sky.webp", { colour: true }), stage.light("/labs/sky.hdr", 0.75, turn)]);
+  map.wrapS = THREE.RepeatWrapping;
+  map.repeat.x = -1;
+  map.anisotropy = 1;
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(3200, 64, 24, 0, Math.PI * 2, 0, (Math.PI * 1100) / 2048), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }));
+  dome.rotation.y = turn;
+  dome.renderOrder = -10;
+  dome.frustumCulled = false;
+  stage.scene.add(dome);
+  stage.scene.fog = new THREE.Fog(0xb9c6d2, 160, 1500);
+  const height = (Math.PI / 180) * 47;
+  return { sun: new THREE.Vector3(Math.cos(azimuth) * Math.cos(height), Math.sin(height), Math.sin(azimuth) * Math.cos(height)), dome };
+}
+
+/**
+ * Hides the repeats of a ground texture: large soft patches of light and dark, and mown stripes for grass.
+ * Only the colour changes.
+ */
+export function varied(material: THREE.MeshStandardMaterial, { stripes = 0, patches = 0.22, tint = new THREE.Color(1, 1, 1) } = {}) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.tint = { value: tint };
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vGround;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 vGround; uniform vec3 tint;
+        float hashG(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float softG(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hashG(i), hashG(i + vec2(1, 0)), f.x), mix(hashG(i + vec2(0, 1)), hashG(i + vec2(1, 1)), f.x), f.y); }`,
+      )
+      .replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        {
+          // A second, turned and larger copy of the same picture breaks the grid.
+          #ifdef USE_MAP
+            vec2 other = mat2(0.8, -0.6, 0.6, 0.8) * vMapUv * 0.37;
+            diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, other).rgb, 0.45);
+          #endif
+          float n = softG(vGround.xz * 0.11) * 0.6 + softG(vGround.xz * 0.53) * 0.4;
+          diffuseColor.rgb *= tint * (1.0 + (n - 0.5) * 2.0 * ${patches.toFixed(3)});
+          ${stripes ? `float s = smoothstep(-0.12, 0.12, sin(vGround.x * ${(Math.PI / stripes).toFixed(5)})); diffuseColor.rgb *= mix(0.86, 1.1, s) * step(abs(vGround.z), 30.0) + step(30.0, abs(vGround.z));` : ""}
+        }`,
+      );
+  };
+  return material;
+}
+
+/** Short blades of grass in a patch. They are only worth drawing near the camera. */
+export function blades(stage: Stage, width: number, depth: number, thick: number, keepOut?: (x: number, z: number) => boolean) {
+  // The patch thins out and gets shorter towards its edge, so that no border shows.
+  const random = randomFrom(11);
+  const count = Math.round(width * depth * thick * LEVELS[stage.quality].detail);
+  const shape = new THREE.BufferGeometry();
+  const points: number[] = [];
+  const shades: number[] = [];
+  for (let i = 0; i < 5; i++) {
+    const a = random() * Math.PI * 2;
+    const [bx, bz] = [(random() - 0.5) * 0.05, (random() - 0.5) * 0.05];
+    const [dx, dz] = [Math.cos(a) * 0.0032, Math.sin(a) * 0.0032];
+    const h = 0.02 + random() * 0.022;
+    const [lx, lz] = [(random() - 0.5) * 0.03, (random() - 0.5) * 0.03];
+    points.push(bx - dx, 0, bz - dz, bx + dx, 0, bz + dz, bx + lx, h, bz + lz);
+    shades.push(0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 1.15, 1.15, 1.05);
+  }
+  shape.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
+  shape.setAttribute("color", new THREE.Float32BufferAttribute(shades, 3));
+  // Blades take the light of the ground they stand on.
+  shape.setAttribute("normal", new THREE.Float32BufferAttribute(points.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  const paint = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 });
+  // Both faces of a blade are lit like the ground. Otherwise every second blade is black.
+  paint.onBeforeCompile = (shader) => void (shader.fragmentShader = shader.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal = normalize(vNormal);"));
+  const mesh = new THREE.InstancedMesh(shape, paint, count);
+  const at = new THREE.Matrix4();
+  const colour = new THREE.Color();
+  let n = 0;
+  for (let i = 0; i < count; i++) {
+    const [x, z] = [(random() - 0.5) * width, (random() - 0.5) * depth];
+    if (keepOut?.(x, z)) continue;
+    const edge = 1 - Math.hypot(x / (width / 2), z / (depth / 2));
+    if (edge < random() * 0.5) continue;
+    const s = (0.75 + random() * 0.7) * Math.min(1, 0.35 + edge * 1.6);
+    at.makeRotationY(random() * 6.28).scale(new THREE.Vector3(s, s, s)).setPosition(x, 0, z);
+    mesh.setMatrixAt(n, at);
+    mesh.setColorAt(n++, colour.setHSL(0.2 + random() * 0.07, 0.4 + random() * 0.2, 0.17 + random() * 0.12));
+  }
+  mesh.count = n;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  return stage.keep(mesh);
+}
+
+/** Far trees: pictures of real tree models that always face the camera. */
+export async function treeLine(stage: Stage, places: [number, number][]) {
+  const map = await stage.texture("/labs/trees.webp", { colour: true });
+  const shape = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+  const material = stage.keep(new THREE.MeshStandardMaterial({ map, alphaTest: 0.35, roughness: 1, side: THREE.DoubleSide, envMapIntensity: 0.9 }));
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute float kind;")
+      .replace("#include <uv_vertex>", "#include <uv_vertex>\nvMapUv = vec2((uv.x + kind) * 0.25, uv.y);")
+      .replace("#include <beginnormal_vertex>", "vec3 objectNormal = vec3(0.0, 1.0, 0.0);")
+      .replace("#include <project_vertex>", `vec4 foot = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float big = length(instanceMatrix[1].xyz);
+        vec3 toEye = cameraPosition - (modelMatrix * foot).xyz; vec2 flat2 = normalize(toEye.xz);
+        vec4 mvPosition = viewMatrix * vec4((modelMatrix * foot).xyz + vec3(flat2.y * position.x, position.y, -flat2.x * position.x) * big, 1.0); gl_Position = projectionMatrix * mvPosition;`);
+  };
+  const random = randomFrom(5);
+  const mesh = new THREE.InstancedMesh(shape, material, places.length);
+  shape.setAttribute("kind", new THREE.InstancedBufferAttribute(new Float32Array(places.map(() => Math.floor(random() * 4))), 1));
+  const colour = new THREE.Color();
+  places.forEach(([x, z], i) => {
+    mesh.setMatrixAt(i, placed(x, -0.2, z, 0, 9 + random() * 8));
+    mesh.setColorAt(i, colour.setHSL(0.24, 0.25, 0.62 + random() * 0.3));
+  });
+  mesh.frustumCulled = false;
+  return stage.keep(mesh);
+}
+
+/** Words on a small picture, for signs and for paint on the ground. */
+export function painted(stage: Stage, words: string, { ink = "#f2efe2", ground = "", size = 128, wide = 2 } = {}) {
+  const canvas = document.createElement("canvas");
+  canvas.width = size * wide;
+  canvas.height = size;
+  const pen = canvas.getContext("2d")!;
+  if (ground) {
+    pen.fillStyle = ground;
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  pen.fillStyle = ink;
+  pen.font = `600 ${size * 0.72}px "DM Sans", system-ui, sans-serif`;
+  pen.textAlign = "center";
+  pen.textBaseline = "middle";
+  pen.fillText(words, canvas.width / 2, size * 0.54, canvas.width * 0.94);
+  const map = stage.keep(new THREE.CanvasTexture(canvas));
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  return map;
+}
+
+/** A path in the air, with the same width on the screen near and far. */
+export class Trail {
+  readonly line: Line2;
+  private material: LineMaterial;
+  private parts: number;
+  constructor(private stage: Stage, colour: number, width = 3, opacity = 1, parts = 96) {
+    this.parts = parts;
+    this.material = new LineMaterial({ color: colour, linewidth: width, transparent: opacity < 1, opacity });
+    this.material.fog = false;
+    this.line = new Line2(new LineGeometry(), this.material);
+    this.line.frustumCulled = false;
+    this.line.visible = false;
+    stage.keep(this.material);
+  }
+  draw(point: (part: number) => THREE.Vector3) {
+    const all: number[] = [];
+    for (let i = 0; i <= this.parts; i++) all.push(...point(i / this.parts).toArray());
+    this.line.geometry.dispose();
+    this.line.geometry = this.stage.keep(new LineGeometry());
+    this.line.geometry.setPositions(all);
+    this.line.visible = true;
+  }
+  hide() {
+    this.line.visible = false;
+  }
+}
+
+/** A measured arrow: its length is the number times one fixed scale. */
+export class Arrow {
+  readonly group = new THREE.Group();
+  private shaft: THREE.Mesh;
+  private head: THREE.Mesh;
+  constructor(stage: Stage, colour: number, private thick = 0.03) {
+    const paint = stage.keep(new THREE.MeshBasicMaterial({ color: colour, toneMapped: false, fog: false }));
+    this.shaft = new THREE.Mesh(stage.keep(new THREE.CylinderGeometry(1, 1, 1, 14)), paint);
+    this.head = new THREE.Mesh(stage.keep(new THREE.ConeGeometry(1, 1, 20)), paint);
+    this.group.add(this.shaft, this.head);
+    this.group.visible = false;
+  }
+  set(from: THREE.Vector3, along: THREE.Vector3, size = 1) {
+    const length = along.length();
+    this.group.visible = length > 1e-3;
+    if (!this.group.visible) return;
+    const r = this.thick * size;
+    const tip = Math.min(length * 0.45, r * 7);
+    this.group.position.copy(from);
+    this.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), along.clone().normalize());
+    this.shaft.scale.set(r, Math.max(1e-4, length - tip), r);
+    this.shaft.position.y = (length - tip) / 2;
+    this.head.scale.set(r * 2.6, tip, r * 2.6);
+    this.head.position.y = length - tip / 2;
+  }
+  hide() {
+    this.group.visible = false;
+  }
+}
