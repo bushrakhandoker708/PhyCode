@@ -1,0 +1,86 @@
+// The investigation on the home page. node --no-warnings --experimental-strip-types tests/hunt.mjs
+import assert from "node:assert/strict";
+import { escapes, flight, PLANETS } from "../src/mission/escape.ts";
+import { climbOf, EMPTY, fire, found, halvedInARow, leftOf, lesson, over, rangeOf, restore, START, story, useful, widthOf } from "../src/mission/hunt.ts";
+const EARTH = PLANETS.earth;
+let count = 0;
+const test = (name, body) => {
+  try {
+    body();
+    count++;
+  } catch (error) {
+    console.log("FAIL", name, "\n ", error.message);
+    process.exitCode = 1;
+  }
+};
+const middle = (hunt) => { const [a, b] = rangeOf(hunt); return Math.floor(((a + b) / 2) * 10 + 1e-9) / 10; };
+
+test("Halving finds the speed within eight launches, and small steps from below do not", () => {
+  let hunt = EMPTY;
+  while (!over(hunt)) hunt = fire(hunt, middle(hunt));
+  assert.ok(found(hunt) && hunt.shots.length <= START.launches, JSON.stringify(rangeOf(hunt)));
+  const [low, high] = rangeOf(hunt);
+  assert.ok(!escapes(EARTH, low) && escapes(EARTH, high) && widthOf([low, high]) === 0.1);
+  assert.ok(halvedInARow(hunt) >= 5);
+  let steps = EMPTY;
+  for (let v = 1; !over(steps); v++) steps = fire(steps, v);
+  assert.ok(!found(steps) && leftOf(steps) === 0 && halvedInARow(steps) === 0);
+});
+test("Halving is enough for any answer in the range, not only for the Earth", () => {
+  for (let answer = 1; answer <= 200; answer++) {
+    let [low, high, n] = [0, 200, 0];
+    while (high - low > 1) (n++, Math.floor((low + high) / 2) >= answer ? (high = Math.floor((low + high) / 2)) : (low = Math.floor((low + high) / 2)));
+    assert.ok(n <= START.launches, String(answer));
+  }
+});
+test("The open range always holds the answer and never grows, and a useless launch says so", () => {
+  let hunt = EMPTY;
+  for (const v of [8, 6, 14, 15, 11.1, 11.2]) {
+    const old = rangeOf(hunt);
+    const tells = useful(hunt, v);
+    hunt = fire(hunt, v);
+    const now = rangeOf(hunt);
+    assert.ok(now[0] >= old[0] && now[1] <= old[1] && !escapes(EARTH, now[0]) && escapes(EARTH, now[1]));
+    assert.equal(tells, widthOf(now) < widthOf(old), String(v));
+    assert.equal(/nothing new/.test(lesson(hunt)), !tells, String(v));
+  }
+  assert.ok(found(hunt));
+  assert.equal(fire(hunt, 5), hunt);
+});
+test("The exact climb agrees with the small-step flight of the mission", () => {
+  for (const v of [1, 4, 8, 10, 10.9, 11.1, 11.2, 12, 16, 20]) {
+    const c = climbOf(v);
+    const f = flight(EARTH, v, 90, 9);
+    assert.equal(c.bound, f.bound, String(v));
+    f.points.forEach(([x, y], i) => {
+      const h = (Math.hypot(x, y) - 1) * EARTH.radius;
+      const { h: got, u } = c.at(f.times[i]);
+      // The steps lose up to a second on a flight of hours.
+      assert.ok(Math.abs(got - h) < 2 + h * 2e-3 + Math.abs(u) * f.times[i] * 5e-5, `${v} km/s at ${f.times[i]} s: ${got} and ${h}`);
+    });
+    if (f.outcome === "falls") {
+      const top = (Math.max(...f.points.map(([x, y]) => Math.hypot(x, y))) - 1) * EARTH.radius;
+      assert.ok(Math.abs(top - c.top) < 2 + c.top * 2e-3 && Math.abs(f.times.at(-1) - c.backTime) < 3 + c.backTime * 2e-3, String(v));
+    }
+  }
+});
+test("Energy is kept on the whole way, and the words are the numbers", () => {
+  for (const v of [3, 8, 11.1, 11.2, 15]) {
+    const c = climbOf(v);
+    const e = v * v / 2 - EARTH.mu / EARTH.radius;
+    for (const t of [1, 60, 900, 5000, 40000]) {
+      if (t > c.backTime) continue;
+      const { h, u } = c.at(t);
+      assert.ok(Math.abs(u * u / 2 - EARTH.mu / (EARTH.radius + h) - e) < 1e-6 * Math.abs(EARTH.mu / EARTH.radius), `${v} ${t}`);
+    }
+  }
+  assert.match(story(8), /falls back\. It climbs 6,670 km and stops after/);
+  assert.match(story(11.1), /further than the Moon/);
+  assert.match(story(12), /escapes.*never stops/);
+});
+test("A saved investigation is played again, and a broken one is not taken", () => {
+  assert.deepEqual(rangeOf(restore({ speeds: [8, 14] })), [8, 14]);
+  for (const bad of [null, {}, { speeds: ["8"] }, { speeds: [99] }, { speeds: 3 }]) assert.equal(restore(bad), EMPTY);
+  assert.ok(restore({ speeds: Array(30).fill(5) }).shots.length <= START.launches);
+});
+console.log(`${count} investigation checks passed`);

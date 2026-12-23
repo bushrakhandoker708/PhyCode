@@ -19,7 +19,7 @@ const BALL = "varying vec2 vUv; varying vec3 vN; varying vec3 vP; void main() { 
 type Kind = "earth" | "mars" | "moon";
 
 /** A planet from pictures taken in space. The Earth also has clouds with their shadows, a shining sea, city lights and air. */
-async function planet(stage: Stage, kind: Kind, SUN: THREE.Vector3) {
+export async function planet(stage: Stage, kind: Kind, SUN: THREE.Vector3) {
   const small = stage.quality === "low" || window.innerWidth < 900 ? "-small" : "";
   const files = kind === "earth" ? [`earth${small}`, `earth-sky${small}`, "earth-night"] : [kind === "mars" ? `mars${small}` : "moon"];
   const [day, sky, night] = await Promise.all(files.map((name, i) => stage.texture(`/labs/${name}.webp`, { colour: i !== 1 })));
@@ -118,7 +118,7 @@ async function planet(stage: Stage, kind: Kind, SUN: THREE.Vector3) {
 }
 
 /** Stars, the sun, and the light that the planet throws back on a spacecraft. */
-async function space(stage: Stage, glow: number, SUN: THREE.Vector3) {
+export async function space(stage: Stage, glow: number, SUN: THREE.Vector3) {
   const { scene } = stage;
   const stars = await stage.texture(`/labs/stars${window.innerWidth < 900 ? "-small" : ""}.webp`, { colour: true });
   stars.mapping = THREE.EquirectangularReflectionMapping;
