@@ -50,7 +50,7 @@ export async function planet(stage: Stage, kind: Kind, SUN: THREE.Vector3) {
           vec3 ground = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, 0.72); ground = mix(pow(ground, vec3(1.12)), vec3(0.012, 0.045, 0.105) + ground * 0.16, water);
           ground *= 1.0 - 0.55 * smoothstep(0.1, 0.8, above) * (1.0 - thick);
           vec3 H = normalize(sun + E); float nh = max(dot(N, H), 0.0);
-          float shine = (pow(nh, 160.0) * 0.32 + pow(nh, 22.0) * 0.05) * water * (1.0 - thick);
+          float shine = (pow(nh, 160.0) * 0.1 + pow(nh, 22.0) * 0.035) * water * (1.0 - thick);
           // Clouds are bright towards the sun and dark on their far side.
           float relief = clamp(1.0 + (cloud - above) * 1.6, 0.55, 1.35);
           vec3 day3 = mix(ground * light, vec3(0.86, 0.88, 0.92) * light * relief * 0.92, thick * 0.94) + light * shine;

@@ -1,22 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { EscapeWorld, Mark, Moment, Phase } from "@/labs/three/escape";
-import { firstQuality, Stage, type Insets } from "@/labs/three/stage";
+import { chooseQuality, firstQuality, Stage, type Insets, type Quality } from "@/labs/three/stage";
 
 export interface Pilot {
-  play: (v: number, quick: boolean) => void;
+  play: (v: number, quick: boolean, last: number | null) => void;
   skip: () => void;
+  quality: (quality: Quality | null) => void;
 }
 const TONES = { gold: "bg-paper/50 text-link", plain: "bg-paper/50 text-ink", faint: "text-muted" };
 
 /** The Earth of the home page on a canvas. What is shown is decided outside. */
-const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; insets: Insets; pilot: React.MutableRefObject<Pilot | null>; onMoment: (m: Moment) => void; onEnd: () => void; onReady: () => void; onFail: () => void }> = (props) => {
+const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; science: boolean; insets: Insets; pilot: React.MutableRefObject<Pilot | null>; onMoment: (m: Moment) => void; onEnd: () => void; onReady: () => void; onFail: () => void }> = (props) => {
   const host = useRef<HTMLDivElement>(null);
   const tags = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const open = useRef<{ stage: Stage; world: EscapeWorld } | null>(null);
   const live = useRef(props);
   live.current = props;
-  const { phase, marks, insets, pilot } = props;
+  const { phase, marks, science, insets, pilot } = props;
 
   useEffect(() => {
     const element = host.current;
@@ -34,7 +35,7 @@ const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; insets: Insets; pilot
       const { escapeWorld } = await import("@/labs/three/escape");
       const world = await escapeWorld(s, { moment: (m) => live.current.onMoment(m), end: () => live.current.onEnd() });
       if (gone) return;
-      world.set(live.current.phase, live.current.marks);
+      world.set(live.current.phase, live.current.marks, live.current.science);
       s.setInsets(live.current.insets);
       s.shot = world.shot;
       const drawTags = () => {
@@ -66,7 +67,7 @@ const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; insets: Insets; pilot
       await s.warm();
       if (gone) return;
       open.current = { stage: s, world };
-      pilot.current = world;
+      pilot.current = { play: world.play, skip: world.skip, quality: (quality) => (chooseQuality(quality), s.setQuality(quality ?? firstQuality()), s.draw()) };
       // For measurements in the tests.
       (window as unknown as { phycodeLab?: Stage }).phycodeLab = s;
       setReady(true);
@@ -81,7 +82,7 @@ const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; insets: Insets; pilot
       delete (window as unknown as { phycodeLab?: Stage }).phycodeLab;
     };
   }, [pilot]);
-  useEffect(() => open.current?.world.set(phase, marks), [phase, marks, ready]);
+  useEffect(() => open.current?.world.set(phase, marks, science), [phase, marks, science, ready]);
   useEffect(() => open.current?.stage.setInsets(insets), [insets, ready]);
 
   return (

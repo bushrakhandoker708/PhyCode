@@ -1,7 +1,7 @@
 // The investigation on the home page. node --no-warnings --experimental-strip-types tests/hunt.mjs
 import assert from "node:assert/strict";
 import { escapes, flight, PLANETS } from "../src/mission/escape.ts";
-import { climbOf, EMPTY, fire, found, halvedInARow, leftOf, lesson, over, rangeOf, restore, START, story, useful, widthOf } from "../src/mission/hunt.ts";
+import { climbOf, EMPTY, fire, found, halvedInARow, leftOf, lesson, moments, over, pullAt, rangeOf, restore, speedAt, START, story, useful, widthOf } from "../src/mission/hunt.ts";
 const EARTH = PLANETS.earth;
 let count = 0;
 const test = (name, body) => {
@@ -82,5 +82,18 @@ test("A saved investigation is played again, and a broken one is not taken", () 
   assert.deepEqual(rangeOf(restore({ speeds: [8, 14] })), [8, 14]);
   for (const bad of [null, {}, { speeds: ["8"] }, { speeds: [99] }, { speeds: 3 }]) assert.equal(restore(bad), EMPTY);
   assert.ok(restore({ speeds: Array(30).fill(5) }).shots.length <= START.launches);
+});
+test("The explanation of a launch agrees with its flight, and does not give the answer away", () => {
+  assert.ok(Math.abs(pullAt(0) - 9.82) < 0.01);
+  for (const v of [0.5, 3, 8, 11, 11.1, 11.2, 14, 20]) {
+    const c = climbOf(v);
+    for (const part of [0.1, 0.4, 0.9]) {
+      const m = c.at((c.bound ? c.topTime : 40000) * part);
+      assert.ok(Math.abs(speedAt(v, m.h) - m.u) < 1e-3, `${v} at ${m.h}`);
+    }
+    const list = moments(v);
+    assert.ok(list.every((m, i) => i === 0 || (m.u < list[i - 1].u && m.g < list[i - 1].g)));
+    assert.equal(list[3].u === 0, c.bound);
+  }
 });
 console.log(`${count} investigation checks passed`);

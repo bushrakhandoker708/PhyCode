@@ -126,6 +126,22 @@ export const span = (seconds: number) => {
   if (seconds < 129600) return `${Number((seconds / 3600).toFixed(1))} hours`;
   return `${Number((seconds / 86400).toFixed(1))} days`;
 };
+/** The speed that is left at a height, in km/s, and the pull of the Earth there, in m/s². Both without disclosing the answer. */
+export const speedAt = (v: number, km: number) => Math.sqrt(Math.max(0, v * v - 2 * EARTH.mu * (1 / EARTH.radius - 1 / (EARTH.radius + km))));
+export const pullAt = (km: number) => (EARTH.mu / (EARTH.radius + km) ** 2) * 1000;
+/** Some moments of the way up: the ground, two heights between, and the highest point or a place far away. */
+export function moments(v: number): { h: number; u: number; g: number }[] {
+  const { bound, top } = climbOf(v);
+  const heights = bound ? [0, top / 4, top / 2, top] : [0, 1000, 10000, 100000];
+  return heights.map((h) => ({ h, u: bound && h === top ? 0 : speedAt(v, h), g: pullAt(h) }));
+}
+/** Why it came back, or why it did not. */
+export function why(v: number): string {
+  const c = climbOf(v);
+  if (v <= 0) return "Without a push, gravity holds it on the ground.";
+  if (!c.bound) return "Gravity slows it all the way, but gravity also gets weaker with the height. This launch was fast enough: some speed is always left.";
+  return `Gravity slowed it all the way up, until no speed was left. At ${whole(c.top)} km gravity still pulls with ${pullAt(c.top).toPrecision(2)} m/s², so the spacecraft falls back.`;
+}
 const MOON = 384400 - EARTH.radius;
 /** What a launch did, in one or two plain sentences. */
 export function story(v: number): string {

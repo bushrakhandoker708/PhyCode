@@ -1,6 +1,6 @@
 import * as THREE from "three";
-import { climbOf, type Climb } from "../../mission/hunt.ts";
-import { GOLD, PALE, Trail } from "./props.ts";
+import { climbOf, pullAt, type Climb } from "../../mission/hunt.ts";
+import { Arrow, CORAL, GOLD, PALE, Trail } from "./props.ts";
 import type { Shot, Stage } from "./stage.ts";
 import { planet, space } from "./worlds/space.ts";
 
@@ -37,9 +37,11 @@ export interface Tag {
   tone: "gold" | "plain" | "faint";
 }
 export interface EscapeWorld {
-  set: (phase: Phase, marks: Mark[]) => void;
+  /** `science` adds the arrows of speed and gravity. */
+  set: (phase: Phase, marks: Mark[], science: boolean) => void;
   /** `quick` starts from further away: the first launch has shown the ground already. */
-  play: (v: number, quick: boolean) => void;
+  /** `last` is the launch before: it flies along as a pale light, from the same moment. */
+  play: (v: number, quick: boolean, last: number | null) => void;
   skip: () => void;
   frame: (dt: number) => boolean;
   shot: () => Shot;
@@ -102,6 +104,10 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
     return sprite;
   };
   const marker = light(new THREE.Color(2.4, 1.9, 1));
+  const ghost = light(new THREE.Color(0.75, 0.85, 0.95));
+  const speedArrow = new Arrow(stage, GOLD);
+  const pullArrow = new Arrow(stage, CORAL);
+  scene.add(speedArrow.group, pullArrow.group);
   const push = light(new THREE.Color(5, 2.9, 1.2));
   const trail = new Trail(stage, GOLD, 2.5, 0.9, 2);
   const guide = new Trail(stage, PALE, 1.2, 0.22, 2);
@@ -116,6 +122,11 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   let phase: Phase = "rest";
   let marks: Mark[] = [];
   let climb: Climb | null = null;
+  let before: Climb | null = null;
+  let science = false;
+  /** Square to the flight, to the right of the picture. */
+  const BESIDE = V(UP.y, -UP.x, 0);
+  const tip = { speed: V(0, 0, 0), pull: V(0, 0, 0) };
   let t = 0;
   let now: Moment = { h: 0, u: 0, pace: 0 };
   let highest = 0;
@@ -156,8 +167,9 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   };
 
   return {
-    set: (next, list) => {
+    set: (next, list, more) => {
       marks = list;
+      science = more;
       if (next === "rest" || next === "aim") {
         if (next !== phase || next === "aim") {
           climb = null;
@@ -168,8 +180,9 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       if (phase !== "fly") phase = next;
       stage.draw();
     },
-    play: (v, quick) => {
+    play: (v, quick, last) => {
       climb = climbOf(v);
+      before = last !== null && last > 0 && last !== v ? climbOf(last) : null;
       t = 0;
       highest = 0;
       fast = quick ? 1.5 : 1;
@@ -203,6 +216,22 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       marker.visible = h < EDGE;
       marker.scale.setScalar(0.034);
       (marker.material as THREE.SpriteMaterial).opacity = 1 - model;
+      const other = phase === "fly" && before ? km(before.at(t).h) : -1;
+      ghost.visible = other >= 0 && other < EDGE;
+      if (ghost.visible) ghost.position.copy(at(other)).addScaledVector(BESIDE, -0.02 * reach);
+      ghost.scale.setScalar(0.024);
+      // The arrows grow with the picture, so that they always read the same: full speed is one fixed length on the screen.
+      const wide = reach * 0.22;
+      const drawn = science && (phase === "fly" || phase === "aim") && h < EDGE;
+      const foot = place.clone().addScaledVector(BESIDE, 0.1 * reach);
+      const rise = UP.clone().multiplyScalar((now.u / 11) * reach * 0.34);
+      const pull = UP.clone().multiplyScalar(-(pullAt(now.h) / 9.82) * reach * 0.3);
+      if (drawn && phase === "fly") speedArrow.set(foot, rise, wide);
+      else speedArrow.group.visible = false;
+      if (drawn) pullArrow.set(foot.clone().addScaledVector(BESIDE, 0.045 * reach), pull, wide);
+      else pullArrow.group.visible = false;
+      tip.speed.copy(foot).add(rise);
+      tip.pull.copy(foot).addScaledVector(BESIDE, 0.045 * reach).add(pull);
       push.position.copy(at(0));
       push.visible = glow > 0.01;
       push.scale.setScalar(0.05 + 0.13 * glow);
@@ -210,7 +239,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       const top = phase === "done" && climb ? Math.min(EDGE, highest) : h;
       if (top > 0.001) trail.draw((k) => at(k * top));
       else trail.hide();
-      if (phase === "rest" || phase === "aim") guide.draw((k) => at(0.03 + k * 9));
+      if ((phase === "rest" && !stage.upright) || phase === "aim") guide.draw((k) => at(0.03 + k * 9));
       else guide.hide();
       dots.forEach((dot, i) => {
         const m = marks[i];
@@ -236,9 +265,12 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       const list: Tag[] = [];
       const h = km(now.h);
       if (phase === "fly" || phase === "done") {
-        if (h < EDGE) list.push({ id: "craft", text: phase === "done" ? "" : "Your spacecraft", at: at(h).addScaledVector(UP, 0.03 * reach), tone: "gold" });
+        if (h < EDGE && !speedArrow.group.visible) list.push({ id: "craft", text: phase === "done" ? "" : "Your spacecraft", at: at(h).addScaledVector(UP, 0.03 * reach), tone: "gold" });
         if (phase === "done" && climb && km(climb.top) < EDGE) list.push({ id: "top", text: `Highest point: ${Number(climb.top.toPrecision(3)).toLocaleString("en")} km`, at: at(highest).addScaledVector(UP, 0.03 * reach), tone: "gold" });
       }
+      if (speedArrow.group.visible) list.push({ id: "speed", text: `Speed ${Math.abs(now.u).toFixed(1)} km/s`, at: tip.speed, tone: "gold" });
+      if (pullArrow.group.visible) list.push({ id: "pull", text: `Gravity ${pullAt(now.h).toFixed(1)} m/s²`, at: tip.pull, tone: "plain" });
+      if (ghost.visible && before) list.push({ id: "ghost", text: `Last launch: ${before.v.toFixed(1)} km/s`, at: ghost.position, tone: "faint" });
       const mine = phase === "done" ? climb?.v : undefined;
       for (const m of marks) if (km(m.top) < EDGE && m.v !== mine && phase !== "rest") list.push({ id: `m${m.v}`, text: `${m.v.toFixed(1)} km/s`, at: at(km(m.top)), tone: "faint" });
       return list.filter((x) => x.text);

@@ -27,8 +27,26 @@ export const webglWorks = () => {
     return false;
   }
 };
+const CHOICE = "phycode-picture";
+/** The picture quality somebody chose, for every 3D view. Without a choice the frame times decide. */
+export const chosenQuality = (): Quality | null => {
+  try {
+    const kept = localStorage.getItem(CHOICE);
+    return kept && kept in LEVELS ? (kept as Quality) : null;
+  } catch {
+    return null;
+  }
+};
+export const chooseQuality = (quality: Quality | null) => {
+  try {
+    if (quality) localStorage.setItem(CHOICE, quality);
+    else localStorage.removeItem(CHOICE);
+  } catch {}
+};
 /** Where to start. The frame times then decide. */
 export const firstQuality = (): Quality => {
+  const chosen = chosenQuality();
+  if (chosen) return chosen;
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
   const cores = navigator.hardwareConcurrency || 4;
   const gl = document.createElement("canvas").getContext("webgl2");
@@ -280,7 +298,7 @@ export class Stage {
     this.stats = { fps: Math.round(1000 / middle), slow: Math.round(sorted[42]), ...this.drawn, quality: this.quality };
     this.times = [];
     const next = DOWN[this.quality];
-    if (middle > 24 && next) this.setQuality(next);
+    if (middle > 24 && next && !chosenQuality()) this.setQuality(next);
   }
 
   // Camera

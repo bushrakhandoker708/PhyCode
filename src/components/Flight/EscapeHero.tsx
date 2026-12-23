@@ -3,7 +3,9 @@ import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import type { Mark, Moment, Phase } from "@/labs/three/escape";
-import { climbOf, found, halvedInARow, leftOf, lesson, over, rangeOf, span, START, story, widthOf, type Hunt } from "@/mission/hunt";
+import { LaunchSound } from "@/labs/launchSound";
+import { climbOf, found, halvedInARow, leftOf, lesson, moments, over, rangeOf, span, START, story, why, widthOf, type Hunt } from "@/mission/hunt";
+import Energy from "./Energy";
 import EscapeFlat from "./EscapeFlat";
 import type { Pilot } from "./EscapeScene";
 
@@ -11,6 +13,13 @@ const EscapeScene = dynamic(() => import("./EscapeScene"), { ssr: false });
 const NONE = { left: 0, right: 0, top: 0, bottom: 0 };
 const SMALL = "inline-flex min-h-[44px] items-center px-2 text-muted underline-offset-4 hover:text-link hover:underline";
 const FLAT = "phycode-scene-2d";
+const SCIENCE = "phycode-science-view";
+const PICTURES = [["", "Automatic"], ["high", "High"], ["medium", "Medium"], ["low", "Low"]] as const;
+const keep = (name: string, value: string) => {
+  try {
+    localStorage.setItem(name, value);
+  } catch {}
+};
 const speed = (v: number) => v.toFixed(1);
 
 /** The range that is still open, on a line from 0 to 20 km/s. */
@@ -41,6 +50,13 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
   const [flat, setFlat] = useState(false);
   const [broken, setBroken] = useState(false);
   const [wide, setWide] = useState(true);
+  const [science, setScience] = useState(false);
+  const [loud, setLoud] = useState(false);
+  const [picture, setPicture] = useState("");
+  /** Watching a launch again counts for nothing. */
+  const again2 = useRef(false);
+  const sound = useRef<LaunchSound | null>(null);
+  useEffect(() => () => sound.current?.dispose(), []);
   const pilot = useRef<Pilot | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(330);
@@ -48,6 +64,8 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
   useEffect(() => {
     try {
       setFlat(localStorage.getItem(FLAT) === "1");
+      setScience(localStorage.getItem(SCIENCE) === "1");
+      setPicture(localStorage.getItem("phycode-picture") ?? "");
     } catch {}
     const query = window.matchMedia("(min-width: 1024px)");
     const tell = () => setWide(query.matches);
@@ -76,6 +94,8 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
       setFlying(null);
       setMoment(null);
       setShown(at);
+      sound.current?.end(!climbOf(at).bound);
+      if (again2.current) return void (again2.current = false);
       if (free) setTries((t) => [...t.slice(-7), { v: at, top: climbOf(at).top }]);
       else shoot(at);
     },
@@ -87,9 +107,29 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
     const at = Math.round(v * 10) / 10;
     setShown(null);
     if (two || at <= 0 || !pilot.current) return land(at);
-    setFlying(at);
-    pilot.current.play(at, marks.length > 0);
+    fly(at);
   };
+  const fly = (at: number) => {
+    const last = marks.filter((m) => m.v !== at).at(-1);
+    setShown(null);
+    setFlying(at);
+    sound.current?.launch(at);
+    pilot.current?.play(at, marks.length > 0, last ? last.v : null);
+  };
+  const replay = () => {
+    if (shown === null || two || !pilot.current) return;
+    again2.current = true;
+    fly(shown);
+  };
+  const hear = () => {
+    sound.current ??= new LaunchSound();
+    sound.current.turn(!loud);
+    setLoud(!loud);
+  };
+  const tellMoment = useCallback((m: Moment) => {
+    setMoment(m);
+    sound.current?.height(m.h, Math.abs(m.u));
+  }, []);
   const fail = useCallback(() => setBroken(true), []);
   // The drawing broke in the middle of a flight: its result still counts.
   useEffect(() => {
@@ -124,7 +164,7 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
           <EscapeFlat marks={open ? marks : []} last={shown === null ? null : { v: shown, top: climbOf(shown).top }} />
         </div>
       ) : (
-        <EscapeScene phase={phase} marks={marks} insets={insets} pilot={pilot} onMoment={setMoment} onEnd={() => flying !== null && land(flying)} onReady={() => setReady(true)} onFail={fail} />
+        <EscapeScene phase={phase} marks={marks} science={science} insets={insets} pilot={pilot} onMoment={tellMoment} onEnd={() => flying !== null && land(flying)} onReady={() => setReady(true)} onFail={fail} />
       )}
 
       {!open ? (
@@ -145,12 +185,12 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
           </div>
         </div>
       ) : (
-        <div ref={panel} className="absolute inset-x-0 bottom-0 max-h-[72%] overflow-y-auto border-line bg-paper/85 p-4 backdrop-blur-md max-lg:border-t sm:p-6 lg:inset-y-0 lg:right-auto lg:flex lg:max-h-none lg:w-[440px] lg:flex-col lg:border-r lg:[justify-content:safe_center] lg:[&>*]:shrink-0">
-          <h1 id="hero" className="font-heading text-2xl leading-tight lg:text-3xl">{free ? "Free play" : "Find the slowest launch that escapes Earth"}</h1>
-          <p className="mt-1 text-muted">{free ? "Launch as often as you like. Nothing is counted." : `You have ${START.launches} launches. Get within ${START.within} km/s.`}</p>
+        <div ref={panel} className="absolute inset-x-0 bottom-0 max-h-[66%] overflow-y-auto border-line bg-paper/85 px-4 pb-2 pt-3 backdrop-blur-md max-lg:border-t sm:p-6 lg:inset-y-0 lg:right-auto lg:flex lg:max-h-none lg:w-[440px] lg:flex-col lg:border-r lg:[justify-content:safe_center] lg:[&>*]:shrink-0">
+          <h1 id="hero" className="font-heading text-xl leading-tight lg:text-3xl">{free ? "Free play" : "Find the slowest launch that escapes Earth"}</h1>
+          <p className="mt-1 text-muted max-lg:text-sm">{free ? "Launch as often as you like. Nothing is counted." : `You have ${START.launches} launches. Get within ${START.within} km/s.`}</p>
 
           {!free && (
-            <div className="mt-4" data-testid="hunt">
+            <div className="mt-2 lg:mt-4" data-testid="hunt">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="font-mono text-lg" data-testid="hunt-range">
                   {speed(low)} to {speed(high)} km/s
@@ -160,7 +200,7 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
                 </p>
               </div>
               <Range hunt={hunt} />
-              <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
+              <dl className="mt-3 hidden lg:grid grid-cols-3 gap-2 text-sm">
                 <div><dt className="text-muted">Fastest that fell back</dt><dd className="font-mono text-base">{failed ? speed(low) : "none yet"}</dd></div>
                 <div><dt className="text-muted">Slowest that escaped</dt><dd className="font-mono text-base">{escaped ? speed(high) : "none yet"}</dd></div>
                 <div><dt className="text-muted">Still open</dt><dd className="font-mono text-base" data-testid="hunt-open">{speed(widthOf([low, high]))} km/s</dd></div>
@@ -168,7 +208,7 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
             </div>
           )}
 
-          <div className="mt-4 min-h-[5.5rem]" role="status" data-testid="observatory-outcome">
+          <div className="mt-3 min-h-[3.5rem] lg:mt-4 lg:min-h-[5.5rem]" role="status" data-testid="observatory-outcome">
             {flying !== null ? (
               <>
                 <p className="text-lg">Launched at {speed(flying)} km/s…</p>
@@ -181,16 +221,40 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
               </>
             ) : shown !== null ? (
               <>
-                <p className="text-lg leading-snug">{story(shown)}</p>
-                {!free && <p className="mt-2 leading-snug text-link">{lesson(hunt)}</p>}
+                <p className="text-lg leading-snug max-lg:text-base">{story(shown)}</p>
+                {!free && <p className="mt-1 leading-snug text-link lg:mt-2">{lesson(hunt)}</p>}
               </>
             ) : (
               <p className="text-lg leading-snug">{hunt.shots.length && !free ? "Your earlier launches are kept. Choose the next speed." : "Choose a speed, then launch straight up. One push, then only gravity."}</p>
             )}
           </div>
 
+          {flying !== null && science && wide && <div className="mb-3"><Energy v={flying} h={moment?.h ?? 0} /></div>}
+          {shown !== null && shown > 0 && (
+            <div className="mb-2 flex flex-wrap items-start gap-x-3">
+              {!two && <button type="button" className={SMALL} onClick={replay} data-testid="hunt-replay">Watch again</button>}
+              <details className="min-w-0 open:basis-full" data-testid="hunt-why">
+                <summary className="flex min-h-[44px] cursor-pointer items-center px-2 text-muted hover:text-link">{climbOf(shown).bound ? "Why did it come back?" : "Why did it not come back?"}</summary>
+                <div className="space-y-3 px-2 pb-3">
+                  <p className="leading-snug">{why(shown)}</p>
+                  <table className="w-full text-sm">
+                    <thead><tr className="text-left text-muted"><th scope="col" className="font-normal">Height</th><th scope="col" className="font-normal">Speed left</th><th scope="col" className="font-normal">Gravity</th></tr></thead>
+                    <tbody className="font-mono">
+                      {moments(shown).map((m) => (
+                        <tr key={m.h} className="border-t border-line"><td className="py-0.5">{m.h ? `${Number(m.h.toPrecision(3)).toLocaleString("en")} km` : "ground"}</td><td>{m.u.toFixed(1)} km/s</td><td>{m.g < 0.1 ? m.g.toFixed(3) : m.g.toFixed(1)} m/s²</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <Energy v={shown} h={null} />
+                </div>
+              </details>
+            </div>
+          )}
+
           {!free && !won && halved >= 2 && flying === null && (
-            <p className="mb-3 border-l-2 border-action pl-3 leading-snug" data-testid="hunt-halving">You&apos;ve started eliminating half the remaining possibilities. Computer scientists call this binary search.</p>
+            <p className="my-3 border-l-2 border-action pl-3 leading-snug" data-testid="hunt-halving">You&apos;ve started eliminating half the remaining possibilities. Computer scientists call this binary search.
+              {science && <code className="mt-2 block whitespace-pre font-mono text-sm text-muted">{`low, high = ${speed(low)}, ${speed(high)}\nspeed = (low + high) / 2   # ${((low + high) / 2).toFixed(2)}`}</code>}
+            </p>
           )}
 
           {finished ? (
@@ -222,14 +286,29 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 text-sm">
-            <button type="button" className={SMALL} disabled={flying !== null} onClick={() => switchTo(!free)} data-testid="hunt-free">{free ? "Back to the investigation" : "Free play"}</button>
-            {!broken && <button type="button" className={SMALL} onClick={toggle} data-testid="hunt-flat">{flat ? "Show in 3D" : "Show in 2D"}</button>}
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 text-sm lg:mt-3">
+            <div className="flex rounded border border-line" role="group" aria-label="View">
+              {([[false, "Cinematic"], [true, "Scientific"]] as const).map(([value, title]) => (
+                <button key={title} type="button" className="min-h-[44px] px-3 text-muted hover:text-link aria-pressed:bg-elevated aria-pressed:text-link" aria-pressed={science === value} onClick={() => { setScience(value); keep(SCIENCE, value ? "1" : "0"); }} data-testid={`view-${title.toLowerCase()}`}>{title}</button>
+              ))}
+            </div>
+            <button type="button" className={SMALL} aria-pressed={loud} onClick={hear} data-testid="hunt-sound">{loud ? "Mute" : "Sound on"}</button>
             <button type="button" className={SMALL} disabled={flying !== null} onClick={() => { setOpen(false); setShown(null); }}>Close</button>
           </div>
-          <details className="text-sm text-muted">
-            <summary className="flex min-h-[44px] cursor-pointer items-center px-2">What is true here, and what is not?</summary>
-            <p className="px-2 pb-2 leading-relaxed">Heights, speeds and times come from the law of gravity. All the speed is given in one push at the ground, so no engine burns on the way. Air, the turning Earth, the Moon and fuel are left out. The rocket near the ground and the light that marks it far away are drawn much too large. Flight time runs faster, as shown.</p>
+          <details className="text-sm text-muted" data-testid="hunt-more">
+            <summary className="flex min-h-[44px] cursor-pointer items-center px-2">Free play, picture, and what is true here</summary>
+            <div className="flex flex-wrap items-center gap-x-3">
+              <button type="button" className={SMALL} disabled={flying !== null} onClick={() => switchTo(!free)} data-testid="hunt-free">{free ? "Back to the investigation" : "Free play"}</button>
+              {!broken && <button type="button" className={SMALL} onClick={toggle} data-testid="hunt-flat">{flat ? "Show in 3D" : "Show in 2D"}</button>}
+              {!two && (
+                <label className="flex min-h-[44px] items-center gap-2 px-2">Picture
+                  <select className="min-h-[36px] rounded border border-line bg-surface px-2 text-ink" value={picture} onChange={(e) => { setPicture(e.target.value); pilot.current?.quality((e.target.value || null) as "high" | "medium" | "low" | null); }} data-testid="hunt-picture">
+                    {PICTURES.map(([value, title]) => <option key={value} value={value}>{title}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
+            <p className="px-2 pb-2 leading-relaxed">Heights, speeds and times come from the law of gravity. All the speed is given in one push at the ground, so no engine burns on the way. Air, the turning Earth, the Moon and fuel are left out. The rocket near the ground and the light that marks it far away are drawn much too large. Flight time runs faster, as shown. The sound is made up, and it fades with the air.</p>
           </details>
         </div>
       )}
