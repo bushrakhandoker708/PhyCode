@@ -485,7 +485,8 @@ const EarthFlight3D: React.FC<{
 
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         let visible = true;
-        const seen = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting));
+        // Several changes can arrive at once (mounted off screen, then scrolled into view): the last one is the current state.
+        const seen = new IntersectionObserver((entries) => (visible = entries[entries.length - 1].isIntersecting));
         seen.observe(element);
 
         let last = performance.now();
