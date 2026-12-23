@@ -29,10 +29,17 @@ export interface CaseProps {
   expected: number;
   /** Opens at once, for a page that has a button of its own. */
   autoOpen?: boolean;
+  /** Fills its parent, which needs a height: the picture takes about 70%, the numbers and the explanation stand beside it. */
+  fill?: boolean;
+  /** Shown at the top of the column beside a filling picture. */
+  side?: React.ReactNode;
 }
 
+/** From this width on, a filling player puts the numbers beside the picture. */
+const BESIDE_FROM = 760;
+
 /** Plays one test of a coding problem that was already checked, with the student's answer beside the right one. It judges nothing. */
-const CaseWorld: React.FC<CaseProps> = ({ world, inputs, answer, expected, autoOpen = false }) => {
+const CaseWorld: React.FC<CaseProps> = ({ world, inputs, answer, expected, autoOpen = false, fill = false, side }) => {
   const [open, setOpen] = useState(autoOpen);
   // NaN and infinity become null in JSON, so the answer is written out.
   const key = JSON.stringify([world, inputs, String(answer), expected]);
@@ -43,14 +50,14 @@ const CaseWorld: React.FC<CaseProps> = ({ world, inputs, answer, expected, autoO
   const none = "cannot" in staged;
   const scene = none ? staged.right : staged;
   return (
-    <div className="space-y-3">
+    <div className={fill ? "flex h-full min-h-0 flex-col gap-3" : "space-y-3"}>
       {none && <p data-testid="case-cannot">{staged.cannot}</p>}
       {scene && !open && (
         <button type="button" className={none ? secondaryAction : primaryAction} onClick={() => setOpen(true)} data-testid="case-open">
           {none ? "Watch the right answer" : "Watch what your code does"}
         </button>
       )}
-      {scene && open && <Player key={key} staged={scene} />}
+      {scene && open && <Player key={key} staged={scene} fill={fill} side={side} />}
     </div>
   );
 };
@@ -69,17 +76,17 @@ const Table: React.FC<{ table: NonNullable<Staged["table"]>; small?: boolean }> 
     <p className="font-semibold">{table.title}</p>
     <p className={small ? "leading-snug" : ""}>{table.why}</p>
     <table className="mt-1 w-full">
-      <thead><tr className="text-left text-muted"><th scope="col" className="font-normal"><span className="sr-only">Measure</span></th><th scope="col" className="pr-3 font-normal">Your code</th><th scope="col" className="font-normal text-link">Right answer</th></tr></thead>
+      <thead><tr className="text-left text-muted"><th scope="col" className="font-normal"><span className="sr-only">Measure</span></th><th scope="col" className="pr-2 font-normal">Your code</th><th scope="col" className="font-normal text-link">Right answer</th></tr></thead>
       <tbody>
         {table.rows.map(({ name, yours, right }) => (
-          <tr key={name} className="border-t border-line"><th scope="row" className="whitespace-nowrap py-0.5 pr-3 text-left font-normal text-muted">{name}</th><td className="whitespace-nowrap pr-3 font-mono">{yours}</td><td className="whitespace-nowrap font-mono text-link">{right}</td></tr>
+          <tr key={name} className="border-t border-line"><th scope="row" className="py-0.5 pr-2 text-left font-normal text-muted">{name}</th><td className="whitespace-nowrap pr-2 font-mono">{yours}</td><td className="whitespace-nowrap font-mono text-link">{right}</td></tr>
         ))}
       </tbody>
     </table>
   </div>
 );
 
-const Player: React.FC<{ staged: Staged }> = ({ staged }) => {
+const Player: React.FC<{ staged: Staged; fill: boolean; side?: React.ReactNode }> = ({ staged, fill, side }) => {
   const { other, table } = staged;
   const [view, setView] = useState<View>(other ? "both" : "mine");
   // The right answer can also be watched alone, as the only car.
@@ -93,6 +100,15 @@ const Player: React.FC<{ staged: Staged }> = ({ staged }) => {
   const [frozen, setFrozen] = useState(false);
   const [flat, setFlat] = useState(() => localStorage.getItem(FLAT) === "yes" || !canDraw());
   const box = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(0);
+  useEffect(() => {
+    if (!fill || !root.current) return;
+    const watch = new ResizeObserver(([entry]) => setRoom(entry.contentRect.width));
+    watch.observe(root.current);
+    return () => watch.disconnect();
+  }, [fill]);
+  const beside = fill && room >= BESIDE_FROM;
   const turn = useRef<{ straighten: () => void; nudge: (yaw: number, pitch: number, zoom?: number) => void } | null>(null);
   const sound = useSound(staged.id, clock, run);
   const { wake } = sound;
@@ -147,21 +163,19 @@ const Player: React.FC<{ staged: Staged }> = ({ staged }) => {
   const numbers: [string, string][] = [["Time", `${Math.max(0, time).toFixed(2)} s`], ...staged.read(run, time)];
   const wide = (box.current?.clientWidth ?? 0) > 620;
   const replaying = playing && !frozen && run.short && time >= run.short.from && time < (run.short.to ?? Infinity) && clock.replay;
-  return (
-    <div data-testid="case-world" data-done={done} data-view={view} data-frozen={frozen} className="space-y-3">
-      <p className="text-lg font-semibold" data-testid="case-tell">{staged.tell}</p>
-      <div ref={box} className="night relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-paper sm:aspect-video">
-        {flat ? staged.id === "latest-brake" ? <BrakeFlat run={run as BrakeRun} other={look.other ?? null} time={time} gold={Boolean(alone)} /> : <Flat look={look} time={time} /> : <View3D id={staged.id} look={look} clock={clock} tell={TELL} insets={frozen && table && !alone && wide ? BESIDE : NONE} onFail={() => setFlat(true)} turn={turn} />}
+  const picture = (
+    <>
+      <div ref={box} className={`night relative w-full overflow-hidden rounded-lg bg-paper ${beside ? "min-h-0 flex-1" : "aspect-[4/3] sm:aspect-video"}`}>
+        {flat ? staged.id === "latest-brake" ? <BrakeFlat run={run as BrakeRun} other={look.other ?? null} time={time} gold={Boolean(alone)} /> : <Flat look={look} time={time} /> : <View3D id={staged.id} look={look} clock={clock} tell={TELL} insets={frozen && table && !alone && wide && !beside ? BESIDE : NONE} onFail={() => setFlat(true)} turn={turn} />}
         {replaying && <p className="absolute left-3 top-3 rounded bg-paper/80 px-2 py-1 text-sm">Again, slowed down {Math.round(1 / run.short!.rate)} times</p>}
-        <Numbers items={numbers} className="absolute right-2 top-2 max-w-[72%] justify-end rounded bg-paper/75 px-3 py-1.5 text-sm max-sm:hidden" />
-        {frozen && table && !alone && (
+        {!beside && <Numbers items={numbers} className="absolute right-2 top-2 max-w-[72%] justify-end rounded bg-paper/75 px-3 py-1.5 text-sm max-sm:hidden" />}
+        {frozen && table && !alone && !beside && (
           <div className="absolute rounded bg-paper/90 p-3 max-sm:inset-x-2 max-sm:top-2 sm:bottom-3 sm:left-3 sm:w-[21rem]" data-testid="case-freeze">
             <div className="max-sm:hidden"><Table table={table} small /></div>
             <p className="text-sm sm:hidden">{table.why}</p>
           </div>
         )}
       </div>
-      <Numbers items={numbers} className="sm:hidden" id="case-numbers-below" />
       <input type="range" aria-label="Moment of the run" className="h-11 w-full cursor-pointer accent-link" min={staged.from} max={run.length} step={(run.length - staged.from) / 500 || 1} value={time} onChange={(event) => clock.seek(Number(event.target.value))} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className={`${SMALL} min-w-[8.5rem]`} onClick={press} data-testid="case-play">
@@ -181,7 +195,11 @@ const Player: React.FC<{ staged: Staged }> = ({ staged }) => {
         </div>
         )}
       </div>
-      {(done || clock.replay) && table && !alone && <div className="rounded bg-surface p-4" data-testid="case-table"><Table table={table} /></div>}
+    </>
+  );
+  const about = (
+    <>
+      {(done || clock.replay) && table && !alone && <div className={`rounded bg-surface ${beside ? "p-3" : "p-4"}`} data-testid="case-table"><Table table={table} small={beside} /></div>}
       {staged.id === "latest-brake" && (
         <details className="text-base">
           <summary className="min-h-[44px] cursor-pointer py-2 font-semibold">Graphs</summary>
@@ -194,6 +212,20 @@ const Player: React.FC<{ staged: Staged }> = ({ staged }) => {
         {[...staged.note, staged.drawn].map((line) => <p key={line} className="mt-2 text-muted">{line}</p>)}
       </details>
       {staged.note.length > 0 && <p className="text-base text-muted">{staged.note[0]}</p>}
+    </>
+  );
+  const tell = <p className="text-lg font-semibold" data-testid="case-tell">{staged.tell}</p>;
+  // One tree for both shapes, so that a change of width does not open the world again.
+  return (
+    <div ref={root} data-testid="case-world" data-done={done} data-view={view} data-frozen={frozen} data-beside={beside} className={beside ? "flex min-h-0 flex-1 gap-4" : fill ? "min-h-0 flex-1 space-y-3 overflow-y-auto" : "space-y-3"}>
+      {!beside && tell}
+      <div key="picture" className={beside ? "flex min-h-0 min-w-0 flex-[7] flex-col gap-2" : "space-y-3"}>{picture}</div>
+      <div key="about" className={beside ? "min-h-0 min-w-0 flex-[3] space-y-3 overflow-y-auto pr-1" : "space-y-3"}>
+        {beside && tell}
+        {fill && side}
+        <Numbers items={numbers} className={beside ? "" : "sm:hidden"} id={beside ? "case-numbers" : "case-numbers-below"} />
+        {about}
+      </div>
     </div>
   );
 };

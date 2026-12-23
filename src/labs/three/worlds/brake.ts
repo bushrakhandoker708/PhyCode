@@ -327,7 +327,7 @@ export const brake: MakeWorld = async (stage, tell) => {
         const middle = run.barrier + 0.9 - wide / 2;
         // Two cars side by side are seen from higher up.
         // The hit itself is seen from the side. Then the camera rises, to show the other car stopping.
-        if (look!.other && !(run.touch && t < run.touch.t + 0.4)) return { from: V(middle - back * 0.42, 1.8 + back * 0.26, back * 0.98), to: V(middle - 0.3, 0.45, LANE / 2), fov: 42, grip: 3 };
+        if (look!.other && !(run.touch && t < run.touch.t + 0.4)) return { from: V(middle - back * 0.78, 1.6 + back * 0.72, back * 0.5), to: V(middle - 0.8, 0.5, LANE / 2 - 0.1), fov: 42, grip: 3 };
         return { from: V(middle - back * 0.12, 0.85 + back * 0.08, back), to: V(middle, 0.62, 0), fov: 38, soft: 1, grip: 7 };
       }
       if (id === "side") return { from: V(x + 1.4, 1.3, Math.max(6.6, stage.fit(6.8, 1.8, 38))), to: V(x + 0.2, 0.75, 0), fov: 38, grip: 10 };
@@ -337,13 +337,14 @@ export const brake: MakeWorld = async (stage, tell) => {
     labels: (t: number) => {
       const run = of();
       const list: Label[] = [];
-      list.push({ id: "wall", text: `Barrier ${Number(run.barrier.toFixed(1))} m`, at: V(run.barrier, 1.35, 0) });
       const { other } = look!;
       if (other && ghost.visible) list.push({ id: "right", text: "Right answer", at: V(ghost.position.x - NOSE, 1.45, LANE), tone: "gold" });
       if (other && ghost.visible && !(run.touch && t >= run.touch.t)) list.push({ id: "mine", text: "Your code", at: V(run.at(t).x - NOSE, 1.45, 0) });
       if (run.touch && t >= run.touch.t) {
         list.push({ id: "hit", text: `Hit at ${(run.touch.v * 3.6).toFixed(1)} km/h`, at: V(run.barrier - NOSE, 1.75, 0), tone: "gold" });
       } else if (t >= run.length && -run.over > 0.05) list.push({ id: "gap", text: `${(-run.over).toFixed(1)} m left`, at: V(run.barrier + run.over / 2, 0.35, 1.6), tone: "gold" });
+      // Last, so that it is the one that makes room.
+      list.push({ id: "wall", text: `Barrier ${Number(run.barrier.toFixed(1))} m`, at: V(run.barrier, 1.35, 0) });
       return list;
     },
   };

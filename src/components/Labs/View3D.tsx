@@ -54,13 +54,14 @@ const View3D: React.FC<{ id: string; look: Look; clock: Clock; tell: Tell; inset
         if (!box) return;
         const list = world.labels(clock.time, clock.playing);
         while (box.children.length < list.length) box.appendChild(document.createElement("span"));
+        const placed: { x: number; y: number; half: number; high: number }[] = [];
         Array.from(box.children).forEach((child, i) => {
           const tag = child as HTMLElement;
           const label = list[i];
           const at = label && s.project(label.at);
           tag.hidden = !at;
           if (!at) return;
-          tag.className = `absolute left-0 top-0 whitespace-nowrap rounded-sm px-1.5 font-mono text-xs [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] ${TONES[label.tone ?? "plain"]}`;
+          tag.className = `absolute left-0 top-0 whitespace-nowrap rounded-sm px-1.5 py-0.5 font-mono font-semibold ${box.clientWidth >= 1000 ? "text-xl" : box.clientWidth >= 560 ? "text-base" : "text-sm"} [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] ${TONES[label.tone ?? "plain"]}`;
           const text = at.x < 0 ? `‹ ${label.text}` : at.x > box.clientWidth ? `${label.text} ›` : label.text;
           if (tag.textContent !== text) tag.textContent = text;
           // A label near the edge moves inwards, so that it can be read. One that is far outside is left out, and an arrow shows the side.
@@ -70,7 +71,12 @@ const View3D: React.FC<{ id: string; look: Look; clock: Clock; tell: Tell; inset
           // It stays under the heading and above the controls.
           const { top, bottom } = live.current.insets;
           if (at.y > box.clientHeight - bottom + 30) return void (tag.hidden = true);
-          tag.style.transform = `translate(${x.toFixed(1)}px, ${Math.max(top + 14, at.y).toFixed(1)}px) translate(-50%, -100%)`;
+          // Two labels never cover each other: the later one moves above.
+          const high = tag.offsetHeight;
+          let y = Math.max(top + 14, at.y);
+          for (const other of [...placed].sort((a, b) => b.y - a.y)) if (Math.abs(other.x - x) < other.half + half - 8 && y > other.y - other.high - 2 && y - high < other.y + 2) y = other.y - other.high - 3;
+          placed.push({ x, y, half, high });
+          tag.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
         });
       };
       s.onFrame = (dt) => {
