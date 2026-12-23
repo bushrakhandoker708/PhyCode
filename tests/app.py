@@ -682,14 +682,14 @@ def _(a):
 
 @test('T40', 'An unknown address gives a 404 page with working ways out')
 def _(a):
-    for path in ('/nowhere', '/dsa/nowhere', '/problems'):
+    for path in ('/nowhere', '/dsa/nowhere', '/problems/nowhere/deeper'):
         assert a.go(path).status == 404, path
     expect(a.page.get_by_role('heading', level=1)).to_have_text('Lost in orbit.')
     for name in ('Return home', 'DSA roadmap', 'Explore the laboratory'):
         expect(a.page.get_by_role('main').get_by_role('link', name=name)).to_be_visible()
 
 
-TOUR = ['/auth', '/learn', '/learn/gravitation/inverse-square', '/learn/mechanics/projectiles#experiment', '/learn/fluids/buoyancy#review', '/experiment', '/experiment/displacement', '/experiment/claims/best-angle', '/practice', '/practice/debug', '/review', '/search?q=orbit', '/login', '/register', '/forgot-password', '/logout', '/dsa', '/dsa/article/arrays/basics', '/problems/sum-two', '/dsa/topic/introduction/whyDsa', '/dsa/topic/introduction/setup',
+TOUR = ['/auth', '/problems', '/solve/kinetic-energy', '/learn', '/learn/gravitation/inverse-square', '/learn/mechanics/projectiles#experiment', '/learn/fluids/buoyancy#review', '/experiment', '/experiment/displacement', '/experiment/claims/best-angle', '/practice', '/practice/debug', '/review', '/search?q=orbit', '/login', '/register', '/forgot-password', '/logout', '/dsa', '/dsa/article/arrays/basics', '/problems/sum-two', '/dsa/topic/introduction/whyDsa', '/dsa/topic/introduction/setup',
         '/dsa/topic/introduction/problemSolvingApproach', '/dsa/topic/Basic-Syntax-and-fundamentals/inputOutput',
         '/dsa/topic/Basic-Syntax-and-fundamentals/ifElseConditionals', '/gravity.html']
 
