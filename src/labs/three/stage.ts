@@ -1,11 +1,21 @@
 import * as THREE from "three";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { GLTFLoader, type GLTFParser } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { aged, Lens } from "./lens.ts";
 import * as meshopt from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 // The file exports it by name, but its types point to a package path that this project's module setting cannot follow.
 const { MeshoptDecoder } = meshopt as unknown as { MeshoptDecoder: Parameters<GLTFLoader["setMeshoptDecoder"]>[0] };
+/**
+ * Leaving a page stops its pictures half way, and the loader reports each one as an error. So a failed picture waits a second first:
+ * by then a page that is left is gone, and a page that stays still gets the error.
+ */
+const patient = (parser: GLTFParser) => {
+  const { textureLoader } = parser;
+  const load = textureLoader.load.bind(textureLoader);
+  textureLoader.load = ((url: string, done: never, progress: never, fail?: (error: unknown) => void) => load(url, done, progress, (error) => setTimeout(() => fail?.(error), 1000))) as typeof textureLoader.load;
+  return { name: "PHYCODE_patient" };
+};
 
 /**
  * The shared base of every laboratory world: renderer, light, camera, loading, quality and clean-up.
@@ -238,7 +248,7 @@ export class Stage {
       if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
       return answer.arrayBuffer();
     });
-    const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(data.slice(0), "");
+    const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(patient).parseAsync(data.slice(0), "");
     scene.traverse((part) => {
       const mesh = part as THREE.Mesh;
       if (!mesh.isMesh) return;
