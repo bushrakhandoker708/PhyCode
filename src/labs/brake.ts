@@ -64,7 +64,7 @@ export const brakeRun = ({ v, D, a, wait }: { v: number; D: number; a: number; w
     },
     marks: [{ name: "Decides to brake", t: wait }, { name: "Brakes start", t: bite }, ...(touch ? [{ name: "Touches the barrier", t: touch.t }] : [{ name: "Stops", t: end }])].filter((m) => m.t <= end + 1e-9),
     // First at its true speed. Then again from the touch: it stands still there, and goes on slowly until the car has left the wall.
-    short: touch ? { from: touch.t, rate: 0.09, to: touch.t + slowPart(touch.v), again: 0.5, freeze: 3 } : undefined,
+    short: touch ? { from: touch.t, rate: 0.06, to: touch.t + slowPart(touch.v), again: 0.5, freeze: 3 } : undefined,
   };
 };
 const slowPart = (v: number) => (v > 0 ? crushOf(v).stop + 0.16 : 0.1);

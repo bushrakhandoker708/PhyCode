@@ -104,7 +104,7 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
   const [slow, setSlow] = useState(false);
   const [done, setDone] = useState(false);
   const [frozen, setFrozen] = useState(false);
-  const [flat, setFlat] = useState(() => localStorage.getItem(FLAT) === "yes" || !canDraw());
+  const [flat, setFlat] = useState(() => typeof window !== "undefined" && (localStorage.getItem(FLAT) === "yes" || !canDraw()));
   const box = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState(0);

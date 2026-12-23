@@ -33,13 +33,15 @@ export class Debris {
   private puffs: { sprite: THREE.Sprite; v: THREE.Vector3; age: number; size: number; live: boolean }[] = [];
 
   /** `size` makes all pieces larger, and they still fall as real ones do. `bed` is the height of the plate between the rails, where the pieces come to rest. */
-  constructor(stage: Stage, private bed: number, private size = 1, narrow = 0.2, colour = 0xc4c7c9) {
+  constructor(stage: Stage, private bed: number, private size = 1, narrow = 0.2, colour = 0xc4c7c9, mix?: number[]) {
     this.narrow = narrow;
     this.group.scale.setScalar(size);
     stage.scene.add(this.group);
     const foil = stage.keep(new THREE.MeshStandardMaterial({ color: colour, metalness: 0.85, roughness: 0.38, side: THREE.DoubleSide }));
     this.flakes = stage.keep(new THREE.InstancedMesh(stage.keep(new THREE.PlaneGeometry(0.016, 0.009)), foil, FLAKES));
     this.flakes.frustumCulled = false;
+    // Pieces of plastic, paint and lamp glass.
+    if (mix) for (let i = 0; i < FLAKES; i++) this.flakes.setColorAt(i, new THREE.Color(mix[i % mix.length]));
     this.flakes.castShadow = true;
     const map = stage.keep(cloud());
     for (let i = 0; i < PUFFS; i++) {

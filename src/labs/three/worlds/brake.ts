@@ -4,8 +4,8 @@ import { crushOf, wreck } from "../../crash.ts";
 import { painted } from "../props.ts";
 import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
-import { crumple } from "./crumple.ts";
 import { Debris } from "./debris.ts";
+import { panels } from "./panels.ts";
 import { NOSE, openTrack, WHEEL } from "./track.ts";
 
 /**
@@ -18,7 +18,7 @@ const LANE = -2.9;
 
 export const brake: MakeWorld = async (stage, tell) => {
   const { scene } = stage;
-  const { whole, patches, body, car, wheels, lights, arrows, follow, block } = await openTrack(stage, tell);
+  const { whole, patches, body, car, wheels, lights, arrows, follow, block } = await openTrack(stage, tell, "/labs/car-crash.glb");
   stage.handles = [];
 
   // The wall. Its blocks stand side by side across the road, and the ones in the middle can be shoved.
@@ -132,23 +132,44 @@ export const brake: MakeWorld = async (stage, tell) => {
     return mark;
   });
 
-  // The car of the right answer: a clear golden shell that casts no shadow. It is copied before the folding is prepared.
-  const hidden = stage.keep(new THREE.MeshBasicMaterial({ colorWrite: false }));
-  const glass = stage.keep(
-    new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      depthFunc: THREE.LessEqualDepth,
-      vertexShader: "varying vec3 vN; varying vec3 vE; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vE = -p.xyz; gl_Position = projectionMatrix * p; }",
-      fragmentShader: `varying vec3 vN; varying vec3 vE;
-        void main() {
-          float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vE))), 1.8);
-          gl_FragColor = vec4(mix(vec3(0.34, 0.19, 0.012), vec3(1.0, 0.62, 0.09), rim), 0.34 + 0.6 * rim);
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`,
-    }),
-  );
+  // The car of the right answer: clear golden glass with a bright outline and wheels that can be read. It casts no shadow.
+  // Only its outer skin is drawn: what is inside would make it look like a solid block.
+  const veil = (kind: "depth" | "skin" | "wheel" | "edge") =>
+    stage.keep(
+      new THREE.ShaderMaterial({
+        transparent: kind !== "depth",
+        depthWrite: kind === "depth",
+        colorWrite: kind !== "depth",
+        side: kind === "edge" ? THREE.BackSide : THREE.DoubleSide,
+        polygonOffset: kind === "depth",
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
+        vertexShader: `varying vec3 vN; varying vec3 vE;
+          void main() {
+            vec4 p = modelViewMatrix * vec4(position, 1.0);
+            vN = normalize(normalMatrix * normal);
+            ${kind === "edge" ? "p.xyz += vN * clamp(-p.z * 0.0016, 0.005, 0.03);" : ""}
+            vE = -p.xyz;
+            gl_Position = projectionMatrix * p;
+          }`,
+        fragmentShader: `varying vec3 vN; varying vec3 vE;
+          void main() {
+            vec3 n = normalize(vN);
+            float rim = pow(1.0 - abs(dot(n, normalize(vE))), 2.4);
+            float sky = 0.5 + 0.5 * n.y;
+            ${
+              kind === "edge"
+                ? "gl_FragColor = vec4(1.0, 0.66, 0.16, 0.95);"
+                : kind === "wheel"
+                  ? "gl_FragColor = vec4(mix(vec3(0.10, 0.055, 0.004), vec3(1.0, 0.64, 0.14), clamp(rim + 0.35 * sky, 0.0, 1.0)), 0.82);"
+                  : "gl_FragColor = vec4(mix(vec3(0.5, 0.29, 0.03), vec3(1.0, 0.68, 0.18), rim), 0.13 + 0.13 * sky + 0.62 * rim);"
+            }
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }`,
+      }),
+    );
+  const [depth, skin, tyre, edge] = [veil("depth"), veil("skin"), veil("wheel"), veil("edge")];
   const ghost = new THREE.Group();
   const twin = car.clone();
   const shells: THREE.Mesh[] = [];
@@ -156,14 +177,26 @@ export const brake: MakeWorld = async (stage, tell) => {
     const mesh = part as THREE.Mesh;
     if (mesh.isMesh) shells.push(mesh);
   });
+  const isWheel = (mesh: THREE.Object3D | null): boolean => Boolean(mesh && (mesh.name.startsWith("wheel_") || isWheel(mesh.parent)));
   for (const mesh of shells) {
-    const first = mesh.clone(false);
-    first.material = hidden;
-    first.renderOrder = 3;
-    mesh.material = glass;
+    const name = (mesh.material as THREE.Material).name;
+    const round = isWheel(mesh);
+    if (!round && !/^(Paint|Glass|Headlight|Brakelight|Mirror)/.test(name)) {
+      mesh.visible = false;
+      continue;
+    }
+    const layer = (material: THREE.Material, order: number) => {
+      const one = mesh.clone(false);
+      one.material = material;
+      one.renderOrder = order;
+      one.castShadow = one.receiveShadow = false;
+      mesh.parent!.add(one);
+    };
+    layer(depth, 3);
+    if (/^(Paint 1|Glass|Tiretread)/.test(name)) layer(edge, 5);
+    mesh.material = round ? tyre : skin;
     mesh.renderOrder = 4;
-    mesh.castShadow = mesh.receiveShadow = first.castShadow = first.receiveShadow = false;
-    mesh.parent!.add(first);
+    mesh.castShadow = mesh.receiveShadow = false;
   }
   const twinWheels = [1, 2, 3, 4].map((i) => twin.getObjectByName(`wheel_${i}`)!);
   const twinBody = twin.getObjectByName("body")!;
@@ -172,7 +205,7 @@ export const brake: MakeWorld = async (stage, tell) => {
   scene.add(ghost);
 
   whole.position.set(0, 0, 0);
-  const push = crumple(whole, body, (thing) => stage.keep(thing));
+  const push = panels(car);
   // The air bags behind the windscreen.
   const cloth = stage.keep(new THREE.MeshStandardMaterial({ color: 0xb9b6ac, roughness: 0.95 }));
   const bags = [-0.36, 0.36].map((z) => {
@@ -182,7 +215,7 @@ export const brake: MakeWorld = async (stage, tell) => {
     car.add(bag);
     return bag;
   });
-  const debris = new Debris(stage, 0.002, 2.6, 9, 0x2b2d2d);
+  const debris = new Debris(stage, 0.002, 2.6, 9, 0xffffff, [0x141516, 0x141516, 0x3c4a50, 0xb9c4c8, 0xc77a1c]);
   const rest = wheels.map((w) => w.position.clone());
   const front = wheels.map((w) => {
     whole.updateMatrixWorld(true);
@@ -225,16 +258,18 @@ export const brake: MakeWorld = async (stage, tell) => {
       const w = wreck(hit, since);
       // The blocks give way a little, and the car stays against them while it folds.
       const shove = (z: number, s: number) => Math.max(0, 1 - Math.abs(z) / (block.long * 1.5)) * power * power * 0.16 * (1 - Math.exp(-Math.max(0, s) * 14));
-      push(w.fold, w.peak);
+      push(w.fold);
       whole.position.x = f.x + w.on + shove(0, Math.min(since, crushOf(hit).stop));
       const s = Math.max(0, Math.min(since, 0.05));
       const rolled = -(f.x + hit * (s - (s * s) / 0.1)) / WHEEL;
       const hard = f.a < 0 ? -f.a : 0;
       // The bumper and the metal in front of the wheels are gone first. Only then is the axle pushed back.
-      const pushed = Math.max(0, w.fold - 0.42);
+      const pushed = Math.max(0, w.fold - 0.45) * 0.4;
       wheels.forEach((wheel, i) => {
         wheel.rotation.z = rolled;
         wheel.position.x = rest[i].x - (front[i] ? pushed : 0);
+        // It stays on its axle, a little out of line.
+        wheel.rotation.y = front[i] ? pushed * (rest[i].z > 0 ? 0.9 : -0.5) : 0;
       });
       // Under braking the nose goes down. When the car stands, it rocks back once.
       const g = run.values.a;
@@ -318,6 +353,16 @@ export const brake: MakeWorld = async (stage, tell) => {
       const id = look!.camera;
       const start = t === 0 || (t < 0.1 && playing);
       if (id === "auto" && start && !look!.other) return { from: V(x - (upright ? 8.6 : 7.4), upright ? 2.6 : 1.9, upright ? 2.6 : 3.6), to: V(x + 6, 0.8, -0.3), fov: upright ? 54 : 40, grip: 4 };
+      // A hit is seen by one camera that does not move until the picture has come to rest, as in a real crash test.
+      if (id === "auto" && run.touch && left < 24 && t < run.touch.t + 0.7) {
+        const back = Math.max(upright ? 6 : 4.9, stage.fit(upright ? 4.2 : 4.9, 2, 34));
+        return { from: V(run.barrier - (upright ? 1.5 : 2.5), 1.25, back), to: V(run.barrier - (upright ? 1.5 : 1.75), 0.62, 0), fov: 34, grip: 9 };
+      }
+      // Then it goes round to the front and looks over the wall, at what the hit did.
+      if (id === "auto" && run.touch && !look!.other && t >= run.touch.t + 0.7) {
+        const back = upright ? 1.25 : 1;
+        return { from: V(run.barrier + 1.1 * back, 1.15 + 1.25 * back, 3.5 * back), to: V(run.barrier - 1.35, 0.55, 0), fov: 38, grip: 1.6 };
+      }
       const close = left < Math.max(7, f.vx * 0.45) || t >= run.length;
       if (id === "auto" && close && left < 45) {
         // A fixed camera beside the wall, as at a crash test. It stands back far enough for the gap that is left.
@@ -327,7 +372,7 @@ export const brake: MakeWorld = async (stage, tell) => {
         const middle = run.barrier + 0.9 - wide / 2;
         // Two cars side by side are seen from higher up.
         // The hit itself is seen from the side. Then the camera rises, to show the other car stopping.
-        if (look!.other && !(run.touch && t < run.touch.t + 0.4)) return { from: V(middle - back * 0.78, 1.6 + back * 0.72, back * 0.5), to: V(middle - 0.8, 0.5, LANE / 2 - 0.1), fov: 42, grip: 3 };
+        if (look!.other && !(run.touch && t < run.touch.t + 0.7)) return { from: V(middle - back * 0.78, 1.6 + back * 0.72, back * 0.5), to: V(middle - 0.8, 0.5, LANE / 2 - 0.1), fov: 42, grip: 3 };
         return { from: V(middle - back * 0.12, 0.85 + back * 0.08, back), to: V(middle, 0.62, 0), fov: 38, soft: 1, grip: 7 };
       }
       if (id === "side") return { from: V(x + 1.4, 1.3, Math.max(6.6, stage.fit(6.8, 1.8, 38))), to: V(x + 0.2, 0.75, 0), fov: 38, grip: 10 };

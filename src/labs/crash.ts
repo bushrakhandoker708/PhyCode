@@ -5,17 +5,18 @@
  * - Front of the car shorter by 579 mm (2012 Toyota Camry, at rest after the test, 56 km/h into a flat wall, NHTSA report
  *   NCAP-MGA-2012-030), 603 mm (2005 Corolla), 622 mm (2019 Lexus ES), 438 to 447 mm (2022 Subaru WRX, 2025 Nissan Murano).
  * - The car leaves the wall again after 65 to 115 ms (Tesla Model Y 65, Camry 88, Honda CR-V 92, Hyundai Sonata 115).
- * - The whole change of speed is 67 to 70 km/h for a hit at 56 km/h, so it comes back at about a fifth of its speed.
+ * - The whole change of speed is 67 to 70 km/h for a hit at 56 km/h, so it comes back at up to a fifth of its speed.
+ *   Drawn calmer here, at about an eighth, so that the eye stays on the hit and not on the car rolling away.
  * - From the 1,000 pictures a second of the Camry test: the bonnet begins to buckle after about 28 ms and stands as one roof-shaped
  *   fold after about 45 ms, with its hinge at the windscreen; the front wheel stays upright in its arch and stops turning after about
  *   50 ms; the rear wheels leave the ground, highest near 150 ms, and are down again before 280 ms; the cabin keeps its shape.
  *
  * Reports: https://nrd-static.nhtsa.dot.gov/reports/vehdb/ . No picture, film or sound of a test is used in this project.
  */
-export const RETURN = 0.2;
+export const RETURN = 0.13;
 /** The most that is ever drawn, in metres. Faster hits look the same. */
-export const DEEPEST = 0.95;
-const FALL = 6.5;
+export const DEEPEST = 0.74;
+const FALL = 7.5;
 
 export interface Wreck {
   /** How far the front is pushed in now, in metres. */
@@ -39,8 +40,8 @@ export const crushOf = (v: number) => {
 export function wreck(v: number, s: number): Wreck {
   const { deep, stop } = crushOf(v);
   if (s <= 0 || v <= 0) return { fold: 0, on: 0, dip: 0, roll: 1, peak: 0, bags: 0 };
-  // The metal springs back by about a tenth, and that pushes the car away from the wall.
-  const spring = deep * 0.1;
+  // The metal springs back a little, and that pushes the car away from the wall.
+  const spring = deep * 0.06;
   const back = v * RETURN;
   const loose = (2 * spring) / back;
   let fold: number;
@@ -60,7 +61,7 @@ export function wreck(v: number, s: number): Wreck {
   return {
     fold,
     on,
-    dip: hard * hard * (0.075 * lift + settle),
+    dip: hard * hard * (0.034 * lift + settle),
     roll: Math.max(0, 1 - s / 0.05),
     peak: Math.min(1, deep / 0.7) * Math.min(1, Math.max(0, (s - 0.012) / 0.04)) ** 0.7,
     bags: v > 7 ? Math.min(1, Math.max(0, (s - 0.018) / 0.03)) * (1 - 0.25 * Math.min(1, Math.max(0, (s - 0.12) / 0.5))) : 0,

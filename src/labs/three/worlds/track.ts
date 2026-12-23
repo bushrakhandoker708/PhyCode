@@ -13,13 +13,13 @@ export const NOSE = 2.335;
 export const WHEEL = 0.386;
 
 /** The place, the car and the world that drives it. Another world can use the place and the car for itself. */
-export const openTrack = async (stage: Stage, tell: Tell) => {
+export const openTrack = async (stage: Stage, tell: Tell, carFile = "/labs/car.glb") => {
   const { scene } = stage;
   const [{ sun, dome }, grass, asphalt, car, stand, barrier, flood] = await Promise.all([
     openSky(stage, THREE.MathUtils.degToRad(62)),
     stage.surface("grass", 0.5, { metalness: 0 }),
     stage.surface("asphalt", 0.3, { metalness: 0 }),
-    stage.model("/labs/car.glb"),
+    stage.model(carFile),
     stage.model("/labs/stand.glb"),
     stage.model("/labs/barrier.glb"),
     stage.model("/labs/flood.glb"),
@@ -30,8 +30,8 @@ export const openTrack = async (stage: Stage, tell: Tell) => {
     if (m.name === "seat_gold") m.color.set(0x8d7443);
   }
   stage.sun.intensity = 6.2;
-  stage.sun.color.set(0xffd9a3);
-  stage.exposure = 1.6;
+  stage.sun.color.set(0xffe4c0);
+  stage.exposure = 1.34;
 
   const flat = (width: number, depth: number, material: THREE.Material, x: number, y: number, z: number) => {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), material);
@@ -142,11 +142,13 @@ export const openTrack = async (stage: Stage, tell: Tell) => {
     m.userData.wear = 0.12;
     m.envMapIntensity = 1.15;
     if (m.name === "Glass") Object.assign(m, { transmission: 0, transparent: true, opacity: 0.55, roughness: 0.03, metalness: 0 }), m.color.set(0x0b0e0c), (m.envMapIntensity = 1.8);
-    if (m.name.startsWith("Paint 1")) m.color.set(0x6d6f68), (m.metalness = 0.55), (m.roughness = 0.34);
+    if (m.name.startsWith("Paint 1")) m.color.set(0x3c4a50), (m.metalness = 0.5), (m.roughness = 0.3);
     // The lower panels are nearly black in the file. Real dark plastic still shows its shape.
-    if (m.name.startsWith("Paint 2")) m.color.set(0x262928), (m.metalness = 0.1), (m.roughness = 0.5);
+    if (m.name.startsWith("Paint 2")) m.color.set(0x262928), (m.metalness = 0), (m.roughness = 0.5);
     if (m.name === "Material_2" || m.name === "Mechanical") m.color.set(0x1d1f1f), (m.roughness = 0.75);
     if (m.name.startsWith("Interior 3")) m.color.set(0x4a3520);
+    // Rubber does not shine, and the dust that everything else carries would make it brown.
+    if (m.name.startsWith("Tire")) m.color.set(0x111112), (m.roughness = 0.95), (m.envMapIntensity = 0.5), (m.userData.wear = 0);
     if (m.name === "Brake") m.color.set(0x8d6a1c);
     if (m.name === "Brakelight") lights.push(m);
     if (m.name === "Headlight") m.emissiveIntensity = 1.5;
