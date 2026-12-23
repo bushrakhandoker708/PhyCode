@@ -1,5 +1,6 @@
 import { valueOf } from "../learn/equations.ts";
 import { show as plain, type Env } from "../learn/expr.ts";
+import { twin } from "./compare.ts";
 import type { Run } from "./physics.ts";
 import { dialsOf, FIRST_PULL, labEquation, TASKS } from "./tasks.ts";
 
@@ -47,7 +48,9 @@ export const LESSONS: Record<string, Lesson> = {
     what: "the energy",
     share: true,
     then: ({ values: { m, v } }) => {
-      const [m2, v2] = m * 4 <= 60 ? [m * 4, v / 2] : [m / 4, v * 2];
+      const other = twin({ m, v });
+      if (!other) return "Which other cart would bring the same energy? And does it have the same momentum too?";
+      const { m: m2, v: v2 } = other;
       return `A cart of ${n(m2)} kg at ${n(v2)} m/s brings the same energy. Does it have the same momentum too?`;
     },
     next: "momentum",

@@ -17,12 +17,14 @@ import type { Insets } from "@/labs/three/stage";
 import type { Look } from "@/labs/three/world";
 import type { Equation } from "@/learn/equations";
 import { show, type Env } from "@/learn/expr";
+import { carts, nameOf } from "@/labs/compare";
 import Flat from "./Flat";
 import Result from "./Result";
 import Scale from "./Scale";
 
 const View3D = dynamic(() => import("./View3D"), { ssr: false });
 const CodePanel = dynamic(() => import("./CodePanel"), { ssr: false });
+const Compare = dynamic(() => import("./Compare"), { ssr: false });
 const FLAT = "phycode-scene-2d";
 const COACH = "phycode-labs-shown";
 const MODES: { id: Mode; name: string }[] = [{ id: "play", name: "Challenge" }, { id: "lab", name: "Free play" }, { id: "code", name: "Code" }];
@@ -78,6 +80,8 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   const [more, setMore] = useState(false);
   const [view, setView] = useState<"unknown" | "3d" | "2d">("unknown");
   const [able, setAble] = useState(true);
+  /** The two carts that are compared. Only the crash laboratory has this. */
+  const [pair, setPair] = useState<{ list: Env[]; first: [number, number] } | null>(null);
   const [camera, setCamera] = useState("auto");
   const [arrows, setArrows] = useState(false);
   const [tab, setTab] = useState(dials.find((v) => !(v.id in task.fixed))!.id);
@@ -242,6 +246,14 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
     } catch {}
     setView(on ? "2d" : "3d");
   };
+  const tried = useMemo(() => (equation.id === "kinetic-energy" ? carts(record) : []), [equation.id, record]);
+  /** The last cart against the one of the same energy, or against the try before. */
+  const compare = (energy: boolean) => {
+    if (tried.length < 2) return;
+    clock.pause();
+    setMore(false);
+    setPair({ list: tried, first: [0, energy ? tried.length - 1 : 1] });
+  };
   const share = async () => {
     const url = `${window.location.origin}${window.location.pathname}?goal=${goal ?? task.goals[0]}`;
     const text = `${task.say(goal ?? task.goals[0])} Can you do it in ${task.tries} tries?`;
@@ -300,7 +312,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
       }}
       tabIndex={0}
     >
-      {view === "3d" && <View3D id={equation.id} look={look} clock={clock} tell={tell} insets={insets} onFail={() => (setAble(false), setView("2d"))} turn={turn} />}
+      {view === "3d" && !pair && <View3D id={equation.id} look={look} clock={clock} tell={tell} insets={insets} onFail={() => (setAble(false), setView("2d"))} turn={turn} />}
       {view === "2d" && (
         <div className="absolute inset-x-0" style={{ top: insets.top, bottom: insets.bottom, right: insets.right }}>
           <Flat look={look} time={time} />
@@ -316,7 +328,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
           {mode === "play" && goal !== null && (
             <>
               <p className="font-heading text-2xl leading-tight sm:text-4xl" data-testid="challenge">{task.say(goal).replace(/(\d) /g, "$1\u00a0")}</p>
-              <p className="mt-1 text-base sm:text-lg">{words.why}</p>
+              {!done && <p className="mt-1 text-base sm:text-lg">{words.why}</p>}
             </>
           )}
         </div>
@@ -344,11 +356,14 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
               )}
               {view === "3d" && mode !== "play" && <button type="button" className={ITEM} aria-pressed={arrows} onClick={() => setArrows(!arrows)}>{arrows ? "Hide the arrows" : "Show the arrows"}</button>}
               {mode === "play" && <button type="button" className={ITEM} onClick={() => (setMore(false), void share())}>Share this challenge</button>}
+              {tried.length > 1 && <button type="button" className={ITEM} onClick={() => compare(false)}>Compare two runs</button>}
               <button type="button" className={ITEM} onClick={() => { choose("play"); again(); setStep(1); }}>Show me how</button>
             </div>
           )}
         </div>
       </div>
+
+      {pair && <Compare list={pair.list} first={pair.first} flat={view === "2d"} onClose={() => setPair(null)} />}
 
       {/* The first visit: the scene is darker, and only the control of this step is bright. */}
       {step > 0 && !asking && <div className="pointer-events-none absolute inset-0 bg-paper/45" aria-hidden="true" />}
@@ -401,6 +416,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             won={Boolean(won)}
             fair={fair}
             end={words.ends[where + 1]}
+            compare={tried.length > 1 && (won || (earlier && nameOf(earlier.values) !== nameOf(run.values))) ? () => compare(Boolean(won)) : undefined}
             guess={bet === null ? null : { right: bet === where, text: bets?.[bet + 1] ?? "" }}
             before={earlier?.mode === "play" && changed.length === 1 && fair ? `Before, with ${show(earlier.values[changed[0]])} ${dials.find((v) => v.id === changed[0])?.unit}: ${words.read(runOf(equation.id, earlier.values))}.` : null}
           />

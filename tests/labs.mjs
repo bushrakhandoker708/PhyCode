@@ -7,6 +7,7 @@ import { CRUSH_FORCE, hasRun, EARTH, orbit, REACH, RISE, SINK, runOf } from "../
 import { dialsOf, JOINED, labEquation, TASKS } from "../src/labs/tasks.ts";
 import { offer, SHELF, surprise, unfinished } from "../src/labs/shelf.ts";
 import { existsSync } from "node:fs";
+import { answer, carts, change, momentumRow, pairOf, rowsOf, sameMomentum, together, twin } from "../src/labs/compare.ts";
 import { EQUATIONS, valueOf } from "../src/learn/equations.ts";
 import { codeOf, feedback, LESSONS, reach, SOLVE } from "../src/labs/feedback.ts";
 import { brakeRun } from "../src/labs/brake.ts";
@@ -343,5 +344,32 @@ test("The laboratory offers the experiment that was left open, and remembers a w
   assert.deepEqual(offer([{ ...tried, won: [288] }]), { id: "velocity", kind: "next" });
   // Free play has no target, so it leaves nothing open.
   assert.equal(unfinished({ ...tried, tries: [{ ...tried.tries[0], mode: "lab", goal: null }] }), null);
+});
+test("Two carts of equal energy crush equally deep, and the one with twice the momentum needs twice as long", () => {
+  const [a, b] = pairOf({ m: 4, v: 12 }, { m: 16, v: 6 });
+  assert.deepEqual(rowsOf(a, b), [
+    { name: "Mass", a: "4 kg", b: "16 kg" },
+    { name: "Speed", a: "12 m/s", b: "6 m/s" },
+    { name: "Energy", a: "288 J", b: "288 J" },
+    { name: "Crushed", a: "5.76 cm", b: "5.76 cm" },
+    { name: "Time to stop", a: "9.6 ms", b: "19.2 ms" },
+  ]);
+  assert.deepEqual(momentumRow(a, b), { name: "Momentum", a: "48 kg m/s", b: "96 kg m/s" });
+  assert.equal(sameMomentum(a, b), false);
+  assert.match(answer(a, b), /second cart needs twice as long/);
+  near(a.at(a.length).crushed, b.at(b.length).crushed);
+  // The first pair of the brief: twice the speed, four times the energy.
+  assert.match(change(...pairOf({ m: 4, v: 6 }, { m: 4, v: 12 })), /twice the speed: 2 × 2 = 4, so 4 times the energy/);
+  // One clock: both touch at the same moment, and it lasts until the slower stop.
+  const { length, short } = together(a, b);
+  assert.equal(length, b.length);
+  assert.ok(short.from < 1.6 && a.at(1.6).crushed === 0 && b.at(1.6).crushed === 0 && a.at(1.601).crushed > 0 && b.at(1.601).crushed > 0);
+  const { min, max } = dialsOf("kinetic-energy").find((d) => d.id === "m");
+  for (let m = min; m <= max; m++) for (let v = 0.5; v <= 20; v += 0.5) {
+    const other = twin({ m, v });
+    if (other) near(runOf("kinetic-energy", other).result, runOf("kinetic-energy", { m, v }).result);
+  }
+  const tries = [{ m: 4, v: 6 }, { m: 4, v: 12 }, { m: 4, v: 12 }].map((values) => ({ values }));
+  assert.deepEqual(carts({ tries }), [{ m: 4, v: 12 }, { m: 4, v: 6 }, { m: 16, v: 6 }]);
 });
 console.log(`${count} laboratory checks passed`);

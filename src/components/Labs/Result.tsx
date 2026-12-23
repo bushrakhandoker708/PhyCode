@@ -5,7 +5,7 @@ import type { Run } from "@/labs/physics";
 import { equationById } from "@/learn/equations";
 
 /** What a finished challenge run teaches: the numbers, a question, and hints for those who ask. The guess is judged by itself. */
-const Result: React.FC<{ box: React.RefObject<HTMLDivElement>; id: string; run: Run; goal: number; won: boolean; fair: boolean; end: string; guess: { right: boolean; text: string } | null; before: string | null }> = ({ box, id, run, goal, won, fair, end, guess, before }) => {
+const Result: React.FC<{ box: React.RefObject<HTMLDivElement>; id: string; run: Run; goal: number; won: boolean; fair: boolean; end: string; guess: { right: boolean; text: string } | null; before: string | null; compare?: () => void }> = ({ box, id, run, goal, won, fair, end, guess, before, compare }) => {
   const [open, setOpen] = useState(0);
   const f = feedback(id, run, goal);
   const lesson = LESSONS[id];
@@ -20,12 +20,13 @@ const Result: React.FC<{ box: React.RefObject<HTMLDivElement>; id: string; run: 
       {guess && <p className={`mt-2 ${guess.right ? "text-success" : "text-muted"}`} data-testid="guess">{guess.right ? "✓ You predicted this." : `You predicted “${guess.text}”.`}</p>}
       {before && <p className="mt-1 text-base text-muted max-sm:hidden">{before}</p>}
       {won ? (
-        <p className="mt-3" data-testid="then">{lesson.then(run)} <Link href={`/experiment/${lesson.next}`} className="whitespace-nowrap text-link underline underline-offset-4">{equationById(lesson.next)?.title} →</Link></p>
+        <div className="mt-3" data-testid="then">{lesson.then(run)} {compare && <button type="button" onClick={compare} className="mt-2 mr-4 min-h-[44px] rounded bg-elevated px-4 font-semibold hover:text-link" data-testid="compare-open">Watch both side by side</button>}<Link href={`/experiment/${lesson.next}`} className="whitespace-nowrap text-link underline underline-offset-4">{equationById(lesson.next)?.title} →</Link></div>
       ) : (
         <>
           <p className="mt-3">{fair ? f.ask : "Start again and change only one."}</p>
           {open > 0 && <p className="mt-2 border-l-2 border-action pl-3" data-testid="hint">{f.hints[open - 1]}</p>}
           {open < f.hints.length && <button type="button" onClick={() => setOpen(open + 1)} className="mt-1 min-h-[44px] text-link underline underline-offset-4" data-testid="more-hint">{open === 0 ? "Show me a hint" : open === f.hints.length - 1 ? "Show me the answer" : "One more hint"}</button>}
+          {compare && <button type="button" onClick={compare} className="mt-1 ml-5 min-h-[44px] text-link underline underline-offset-4" data-testid="compare-open">Compare with the try before</button>}
         </>
       )}
     </div>
