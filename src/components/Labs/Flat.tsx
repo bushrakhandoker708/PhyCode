@@ -1,7 +1,7 @@
 import React from "react";
 import type { Look } from "@/labs/three/world";
 import { niceStep } from "@/components/Learn/scenes/kit";
-import type { Run } from "@/labs/physics";
+import { BALL, BEAT, type Run } from "@/labs/physics";
 import { TASKS } from "@/labs/tasks";
 import { equationById } from "@/learn/equations";
 import { show } from "@/learn/expr";
@@ -26,9 +26,10 @@ const Line: React.FC<{ look: Look; time: number }> = ({ look, time }) => {
   const [low, high] = [round(Math.min(0, ...known)), round(Math.max(0, ...known)) || 1];
   const step = niceStep(high - low, 6);
   const gx = (x: number) => 70 + ((x - low) / (high - low)) * (W - 140);
-  const from = Math.min(0, run.at(0).x);
   const f = run.at(time);
-  const far = Math.max(from + 10, f.x + 2, ...(open ? [run.at(run.length).x + 2] : []));
+  const two = "x2" in f;
+  const from = two ? -1.42 : Math.min(0, run.at(0).x);
+  const far = two ? 1.42 : Math.max(from + 10, f.x + 2, ...(open ? [run.at(run.length).x + 2] : []));
   const px = (x: number) => 70 + ((x - from) / (far - from)) * (W - 140);
   const axis = niceStep(far - from, 7);
   return (
@@ -37,8 +38,18 @@ const Line: React.FC<{ look: Look; time: number }> = ({ look, time }) => {
       {Array.from({ length: Math.floor((far - from) / axis) + 1 }, (_, i) => Math.ceil(from / axis) * axis + i * axis).filter((x) => x <= far).map((x) => (
         <g key={x}><line x1={px(x)} x2={px(x)} y1="170" y2="182" stroke={MUTED} /><text x={px(x)} y="212" textAnchor="middle" fill={MUTED}>{Number(x.toPrecision(6))} m</text></g>
       ))}
-      <rect x={px(f.x) - 60} y="120" width="60" height="40" rx="5" fill={INK} />
-      <circle cx={px(f.x) - 46} cy="162" r="9" fill={MUTED} /><circle cx={px(f.x) - 14} cy="162" r="9" fill={MUTED} />
+      {two ? (
+        <>
+          <circle cx={px(f.x)} cy={168 - px(BALL) + px(0)} r={px(BALL) - px(0)} fill={INK} />
+          <circle cx={px(f.x2)} cy={168 - px(BALL) + px(0)} r={px(BALL) - px(0)} fill="#C2553F" />
+          {look.pair.map((g, i) => g !== null && <path key={i} d={`M${px((i ? f.x2 - f.x > 0 ? BALL : -BALL : f.x2 - f.x > 0 ? -BALL : BALL) + g * BEAT)} 140l-9 -${i ? 34 : 18}h18z`} fill={i ? "#C2553F" : GOLD} />)}
+        </>
+      ) : (
+        <>
+          <rect x={px(f.x) - 60} y="120" width="60" height="40" rx="5" fill={INK} />
+          <circle cx={px(f.x) - 46} cy="162" r="9" fill={MUTED} /><circle cx={px(f.x) - 14} cy="162" r="9" fill={MUTED} />
+        </>
+      )}
       <text x="70" y="290" fill={INK}>{equation.result}, {equation.unit}</text>
       <rect x={gx(low)} y="330" width={W - 140} height="34" rx="4" fill={MUTED} opacity="0.2" />
       {goal !== null && <rect x={gx(goal - within)} y="318" width={Math.max(6, gx(goal + within) - gx(goal - within))} height="58" fill="#F4A684" />}

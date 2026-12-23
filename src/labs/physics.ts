@@ -44,6 +44,13 @@ export const RUN_UP = 1.6;
 export const PULL_TIME = 2;
 export const PULL_ROOM = 14;
 
+/** Billiard balls of one size. A heavier one is made of a heavier material. */
+export const BALL = 0.03075;
+/** From the middle of the table to where a ball touches the cushion. */
+export const REACH = 1.42 - BALL;
+/** The rings on the cloth show where the balls are this long after the hit. */
+export const BEAT = 0.25;
+
 type Maker = (v: Env, result: number) => Omit<Run, "id" | "values" | "result">;
 
 const line: Maker = ({ u, a, t: end }) => {
@@ -75,6 +82,29 @@ const MAKERS: Record<string, Maker> = {
         return { t, x: vx * t, y: Math.max(0, up * t - (g * t * t) / 2), vx, vy, speed: Math.hypot(vx, vy) };
       },
       marks: [{ name: "Highest point", t: up / g }],
+    };
+  },
+  momentum: ({ m, v, m2 = 0.2, u2 = 0, e = 1 }) => {
+    // They touch at x = 0. The white ball comes from the side that lets it reach the red one.
+    const side = v === u2 ? -Math.sign(v || 1) : Math.sign(u2 - v);
+    const fast = Math.max(Math.abs(v), Math.abs(u2));
+    const meet = v !== u2;
+    const hit = fast ? Math.min(1.2, 1.1 / fast) : 1.2;
+    const total = m * v + m2 * u2;
+    const after = meet ? [(total - m2 * e * (v - u2)) / (m + m2), (total + m * e * (v - u2)) / (m + m2)] : [v, u2];
+    const start = [side * BALL, -side * BALL];
+    // The model ends where a ball reaches the cushion, at the latest 1.6 s after the hit.
+    const rest = Math.min(1.6, ...after.map((w, i) => (w ? (REACH - Math.sign(w) * start[i]) / Math.abs(w) : Infinity)));
+    return {
+      length: hit + rest,
+      at: (time) => {
+        const t = clamp(time, 0, hit + rest);
+        const s = t - hit;
+        const [a, b] = s > 0 ? after : [v, u2];
+        return { t, x: start[0] + a * s, y: 0, vx: a, vy: 0, x2: start[1] + b * s, v2: b, p1: m * a, p2: m2 * b, hit, w1: after[0], w2: after[1] };
+      },
+      short: meet && rest < 1.4 ? { from: Math.max(0, hit - 0.02), rate: Math.max(0.2, rest / 1.4) } : undefined,
+      marks: meet ? [{ name: "Hit", t: hit }] : [],
     };
   },
   "second-law": ({ F }, a) => {

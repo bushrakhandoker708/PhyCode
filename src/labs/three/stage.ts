@@ -306,8 +306,17 @@ export class Stage {
   }
   /** The distance from which a thing of this width and height fits in the free part. */
   fit(width: number, height: number, fov = 42) {
-    const half = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * this.tall;
-    return Math.max(height / 2 / half, width / 2 / (half * this.room)) * 1.08;
+    const half = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+    const free = Math.max(0.2, (this.width - this.insets.left - this.insets.right) / this.height);
+    return Math.max(height / 2 / (half * this.tall), width / 2 / (half * free)) * 1.08;
+  }
+  /** The same inside a room: no further away than `most`. Past that the lens gets wider, and past that only a share of the width is seen. */
+  inside(width: number, height: number, most: number, fov = 42, widest = 60) {
+    const need = this.fit(width, height, fov);
+    const back = Math.min(need, most);
+    const half = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * (need / back);
+    const limit = Math.tan(THREE.MathUtils.degToRad(widest / 2));
+    return { back, fov: THREE.MathUtils.radToDeg(Math.atan(Math.min(half, limit))) * 2, share: Math.min(1, limit / half) };
   }
   /** Jump to the next shot in place of gliding to it. */
   cutNow() {

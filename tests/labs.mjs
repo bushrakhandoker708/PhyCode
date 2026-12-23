@@ -1,8 +1,8 @@
 // Checks the physics state behind the laboratory worlds. node --no-warnings --experimental-strip-types tests/labs.mjs
 import assert from "node:assert/strict";
-import { CRUSH_FORCE, hasRun, runOf } from "../src/labs/physics.ts";
-import { TASKS } from "../src/labs/tasks.ts";
-import { EQUATIONS, equationById, valueOf } from "../src/learn/equations.ts";
+import { CRUSH_FORCE, hasRun, REACH, runOf } from "../src/labs/physics.ts";
+import { dialsOf, labEquation, TASKS } from "../src/labs/tasks.ts";
+import { EQUATIONS, valueOf } from "../src/learn/equations.ts";
 
 let count = 0;
 const test = (name, body) => {
@@ -30,12 +30,25 @@ test("The numbers of the brief", () => {
 });
 test("The motion ends where the equation says, at every corner of the sliders", () => {
   for (const equation of EQUATIONS.filter(({ id }) => hasRun(id)))
-    for (const values of corners(equation)) {
+    for (const values of corners({ vars: dialsOf(equation.id) })) {
       const run = runOf(equation.id, values);
       const end = run.at(run.length);
       assert.ok(Object.values(end).every(Number.isFinite), `${equation.id} ${JSON.stringify(values)}`);
       assert.equal(run.result, valueOf(equation, values));
       if (equation.id === "projectile") near(end.x, run.result, 1e-9), near(end.y, 0, 1e-9);
+      if (equation.id === "momentum") {
+        const { m, v, m2, u2, e } = values;
+        const energy = (a, b) => (m * a * a + m2 * b * b) / 2;
+        near(m * end.vx + m2 * end.v2, run.result + m2 * u2, 1e-9);
+        if (v !== u2) near(end.v2 - end.vx, e * (v - u2));
+        assert.ok(energy(end.vx, end.v2) <= energy(v, u2) + 1e-9, "a hit makes no energy");
+        if (e === 1) near(energy(end.vx, end.v2), energy(v, u2));
+        for (let i = 0; i <= 60; i++) {
+          const f = run.at((run.length * i) / 60);
+          assert.ok(Math.abs(f.x) <= REACH + 1e-9 && Math.abs(f.x2) <= REACH + 1e-9, `on the table ${JSON.stringify(values)}`);
+          assert.ok(Math.abs(f.x - f.x2) >= 0.0615 - 1e-9, "the balls never overlap");
+        }
+      }
       if (equation.id === "second-law") near(end.vx, run.result * run.length), near(end.x, (run.result * run.length ** 2) / 2);
       if (equation.id === "velocity") near(end.vx, run.result);
       if (equation.id === "displacement") near(end.x, run.result);
@@ -43,7 +56,7 @@ test("The motion ends where the equation says, at every corner of the sliders", 
     }
 });
 test("Speed is the slope of the path, and a moment is always the same", () => {
-  for (const [id, values] of [["projectile", { v: 23, angle: 62, g: 9.8 }], ["velocity", { u: 12, a: -3, t: 8 }], ["kinetic-energy", { m: 20, v: 11 }], ["second-law", { F: 60, m: 20 }]]) {
+  for (const [id, values] of [["projectile", { v: 23, angle: 62, g: 9.8 }], ["velocity", { u: 12, a: -3, t: 8 }], ["kinetic-energy", { m: 20, v: 11 }], ["second-law", { F: 60, m: 20 }], ["momentum", { m: 0.3, v: 1.5, m2: 0.2, u2: -0.5, e: 0.8 }]]) {
     const run = runOf(id, values);
     for (let i = 1; i < 40; i++) {
       const t = (run.length * i) / 40;
@@ -69,9 +82,15 @@ test("Distance travelled is not displacement when the car turns round", () => {
   near(f.x, 0);
   near(f.travelled, 18);
 });
+test("Equal balls that lose no energy swap their speeds, and soft ones go on together", () => {
+  const swap = runOf("momentum", { m: 0.2, v: 1.5, m2: 0.2, u2: 0, e: 1 });
+  near(swap.at(swap.length).vx, 0), near(swap.at(swap.length).v2, 1.5);
+  const stick = runOf("momentum", { m: 0.3, v: 2, m2: 0.2, u2: 0, e: 0 });
+  near(stick.at(stick.length).vx, 1.2), near(stick.at(stick.length).v2, 1.2);
+});
 test("Every goal can be reached with the sliders, and no start already solves the first one", () => {
   for (const [id, task] of Object.entries(TASKS)) {
-    const equation = equationById(id);
+    const equation = labEquation(id);
     const free = equation.vars.filter((v) => !(v.id in task.fixed));
     for (const goal of task.goals) {
       let ways = 0;

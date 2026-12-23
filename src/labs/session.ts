@@ -12,6 +12,7 @@ export interface Try {
   values: Env;
   /** What the student expected before the run, in the unit of the result. */
   guess: number | null;
+  guess2?: number | null;
   /** From the equation. */
   result: number;
   goal: number | null;
@@ -63,11 +64,11 @@ export function useLab(owner: string, id: string) {
     () => ({
       record,
       patch: (part: Partial<LabRecord>) => change((now) => ({ ...now, ...part })),
-      add: (values: Env, guess: number | null, goal: number | null, within: number, mode: Mode) =>
+      add: (values: Env, guess: number | null, goal: number | null, within: number, mode: Mode, guess2: number | null = null) =>
         change((now) => {
           const result = valueOf(equationById(id)!, values);
-          const hit = goal === null ? null : Math.abs(result - goal) <= within;
-          return { ...now, tries: [...now.tries, { values, guess, result, goal, hit, mode, day: dayOf(new Date()) }].slice(-40), won: hit && !now.won.includes(goal!) ? [...now.won, goal!] : now.won };
+          const hit = goal === null ? null : Math.abs(result - goal) <= within + 1e-9;
+          return { ...now, tries: [...now.tries, { values, guess, ...(guess2 === null ? {} : { guess2 }), result, goal, hit, mode, day: dayOf(new Date()) }].slice(-40), won: hit && !now.won.includes(goal!) ? [...now.won, goal!] : now.won };
         }),
     }),
     [record, change, id],

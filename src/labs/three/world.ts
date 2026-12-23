@@ -9,6 +9,8 @@ export interface Look {
   run: Run;
   /** What the student expects, in the unit of the result. */
   guess: number | null;
+  /** What the student expects of each body, where a world asks for two. */
+  pair: [number | null, number | null];
   /** What the challenge asks for. */
   goal: number | null;
   /** How close is close enough. */
@@ -37,6 +39,7 @@ export interface World {
 export interface Tell {
   change: (id: string, value: number) => void;
   guess: (value: number) => void;
+  guess2: (value: number) => void;
   goal: (value: number) => void;
 }
 export type MakeWorld = (stage: Stage, tell: Tell) => Promise<World>;

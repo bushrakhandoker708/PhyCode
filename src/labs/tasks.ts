@@ -1,6 +1,18 @@
 import type { Env } from "../learn/expr.ts";
+import { equationById, type Equation, type Variable } from "../learn/equations.ts";
 import type { Run } from "./physics.ts";
 
+export interface Guess {
+  ask: string;
+  unit: string;
+  min?: number;
+  max: number;
+  step: number;
+  /** One word for the small screen, and for the answer. */
+  name?: string;
+  /** What is guessed, when it is not the result of the equation. */
+  of?: (run: Run) => number;
+}
 /** The short challenge of each world. The answer is never written here: a try is judged with the result of its run. */
 export interface Task {
   /** One line. */
@@ -16,7 +28,13 @@ export interface Task {
   verb: string;
   cameras: { id: string; name: string }[];
   /** What the student guesses, for the current settings. */
-  guess: { ask: string; unit: string; min?: number; max: number; step: number };
+  guess: Guess;
+  /** A second thing to guess. */
+  guess2?: Guess;
+  /** Other sizes for the variables of the equation, where the world needs them. */
+  vars?: Variable[];
+  /** What the world has beyond the equation. */
+  more?: Variable[];
   /** The result in words, after the try. */
   tell: (run: Run) => string;
   near: string;
@@ -82,6 +100,44 @@ export const TASKS: Record<string, Task> = {
     },
     gauge: (run, t) => run.at(t).given,
     note: "Crushed depth = E ÷ 5,000 N. The folds are only drawn.",
+  },
+  momentum: {
+    say: (goal) => `Send the white ball in with ${goal} kg m/s of momentum.`,
+    goals: [0.3, 0.6, -0.4, 1.2, 0.9, -0.75],
+    range: [-2.5, 2.5],
+    within: 0.005,
+    tries: 3,
+    fixed: { m2: 0.2, u2: 0, e: 1 },
+    start: { m: 0.2, v: 1, m2: 0.2, u2: 0, e: 1 },
+    vars: [
+      { id: "m", symbol: "m", name: "White ball", unit: "kg", min: 0.1, max: 0.9, step: 0.05, start: 0.2 },
+      { id: "v", symbol: "v", name: "Its velocity", unit: "m/s", min: -3, max: 3, step: 0.1, start: 1 },
+    ],
+    more: [
+      { id: "m2", symbol: "m₂", name: "Red ball", unit: "kg", min: 0.1, max: 0.9, step: 0.05, start: 0.2 },
+      { id: "u2", symbol: "v₂", name: "Red velocity", unit: "m/s", min: -2, max: 2, step: 0.1, start: 0 },
+      { id: "e", symbol: "e", name: "Bounce", unit: "", min: 0, max: 1, step: 0.05, start: 1 },
+    ],
+    verb: "Shoot",
+    cameras: [DIRECTOR, { id: "aim", name: "Cue" }, { id: "side", name: "Side" }, { id: "above", name: "Above" }],
+    guess: { ask: "White after the hit?", unit: "m/s", min: -3, max: 5, step: 0.1, name: "White", of: (run) => run.at(run.length).vx },
+    guess2: { ask: "Red after the hit?", unit: "m/s", min: -5, max: 5, step: 0.1, name: "Red", of: (run) => run.at(run.length).v2 },
+    tell: (run) => {
+      const f = run.at(run.length);
+      return `White ${short(f.vx)} m/s, red ${short(f.v2)} m/s`;
+    },
+    near: "too little",
+    over: "too much",
+    code: "Write the momentum of the white ball. Your answer moves your mark on the scale. Then the hit shows how the two balls share it.",
+    meters: (run, t) => {
+      // At rest the page does not work the momentum out for the student.
+      const f = run.at(t);
+      const p = (x: number) => (t > 0 ? n(Math.abs(x) < 5e-4 ? 0 : x, 2) : "?");
+      return [["White", p(f.p1)], ["Red", p(f.p2)], ["Together", `${p(f.p1 + f.p2)} kg·m/s`]];
+    },
+    gauge: (run, t) => (t > 0 ? run.result : 0),
+    scale: true,
+    note: "Bounce 1 loses no energy. No friction and no spin in this model.",
   },
   "second-law": {
     say: (goal) => `The winch pulls with 60 N. Load the platform so that it speeds up at ${goal} m/s².`,
@@ -153,3 +209,12 @@ export const TASKS: Record<string, Task> = {
     credit: CAR,
   },
 };
+
+/** The equation as its world uses it. */
+export const labEquation = (id: string): Equation => {
+  const equation = equationById(id)!;
+  const vars = TASKS[id]?.vars;
+  return vars ? { ...equation, vars, points: equation.points.map(([m, v]) => [m / 10, v]) } : equation;
+};
+/** All sliders of a world: those of the equation, then its own. */
+export const dialsOf = (id: string): Variable[] => [...labEquation(id).vars, ...(TASKS[id]?.more ?? [])];

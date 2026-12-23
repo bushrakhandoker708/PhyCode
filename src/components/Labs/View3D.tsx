@@ -6,6 +6,7 @@ import type { Look, MakeWorld, Tell, World } from "@/labs/three/world";
 const WORLDS: Record<string, () => Promise<MakeWorld>> = {
   projectile: () => import("@/labs/three/worlds/projectile").then((m) => m.projectile),
   "kinetic-energy": () => import("@/labs/three/worlds/kinetic-energy").then((m) => m.kineticEnergy),
+  momentum: () => import("@/labs/three/worlds/billiards").then((m) => m.billiards),
   "second-law": () => import("@/labs/three/worlds/second-law").then((m) => m.secondLaw),
   velocity: () => import("@/labs/three/worlds/track").then((m) => m.track),
   displacement: () => import("@/labs/three/worlds/track").then((m) => m.track),
@@ -37,7 +38,7 @@ const View3D: React.FC<{ id: string; look: Look; clock: Clock; tell: Tell; inset
     const work = async () => {
       stage = new Stage(element, firstQuality(), () => fail());
       const s = stage;
-      const world = await (await WORLDS[id]())(s, { change: (a, b) => live.current.tell.change(a, b), guess: (a) => live.current.tell.guess(a), goal: (a) => live.current.tell.goal(a) });
+      const world = await (await WORLDS[id]())(s, { change: (a, b) => live.current.tell.change(a, b), guess: (a) => live.current.tell.guess(a), guess2: (a) => live.current.tell.guess2(a), goal: (a) => live.current.tell.goal(a) });
       if (gone) return;
       world.set(live.current.look);
       s.setInsets(live.current.insets);

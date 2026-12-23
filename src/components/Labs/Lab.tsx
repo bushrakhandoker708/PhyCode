@@ -7,7 +7,7 @@ import Maths from "@/components/Learn/Maths";
 import { Clock } from "@/labs/clock";
 import { runOf } from "@/labs/physics";
 import { changedBetween, useLab, type Mode } from "@/labs/session";
-import { TASKS } from "@/labs/tasks";
+import { dialsOf, TASKS, type Guess } from "@/labs/tasks";
 import type { Insets } from "@/labs/three/stage";
 import type { Look } from "@/labs/three/world";
 import type { Equation } from "@/learn/equations";
@@ -27,6 +27,7 @@ const canDraw = () => {
     return false;
   }
 };
+const rounded = ({ min = 0, max, step }: Guess, value: number) => Number((Math.round(Math.min(max, Math.max(min, value)) / step) * step).toPrecision(8));
 const useBrowserLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** One slider in the control bar. */
@@ -57,6 +58,7 @@ const Dial: React.FC<{ id: string; name: string; unit: string; min: number; max:
  */
 const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) => void; owner: string; onTry?: () => void }> = ({ equation, values, onChange, owner, onTry }) => {
   const task = TASKS[equation.id];
+  const dials = useMemo(() => dialsOf(equation.id), [equation.id]);
   const router = useRouter();
   const { record, patch, add } = useLab(owner, equation.id);
   const { mode } = record;
@@ -65,13 +67,14 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
   const [guess, setGuess] = useState<number | null>(null);
+  const [guess2, setGuess2] = useState<number | null>(null);
   const [coded, setCoded] = useState<number | null>(null);
   const [asking, setAsking] = useState(false);
   const [view, setView] = useState<"unknown" | "3d" | "2d">("unknown");
   const [able, setAble] = useState(true);
   const [camera, setCamera] = useState("auto");
   const [arrows, setArrows] = useState(false);
-  const [tab, setTab] = useState(equation.vars.find((v) => !(v.id in task.fixed))!.id);
+  const [tab, setTab] = useState(dials.find((v) => !(v.id in task.fixed))!.id);
   const [said, setSaid] = useState("");
   /** The run that was finished and can be shown and judged. */
   const [done, setDone] = useState(false);
@@ -90,7 +93,9 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   const since = mine.length ? ((mine.length - 1) % task.tries) + 1 : 0;
   const last = record.tries[record.tries.length - 1];
   const older = done ? record.tries.slice(0, -1) : record.tries;
-  const marker = mode === "code" ? coded : guess;
+  // A mark on the scale of the result. Where a world asks for something else, only the code gives one.
+  const marker = mode === "code" ? coded : task.guess.of ? null : guess;
+  const pair: [number | null, number | null] = [mode === "play" ? guess : null, mode === "play" ? guess2 : null];
   const won = done && last?.hit;
 
   useEffect(() => {
@@ -115,7 +120,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   finish.current = () => {
     if (done) return;
     setDone(true);
-    add(values, marker, goal, task.within, mode);
+    add(values, mode === "code" ? coded : guess, goal, task.within, mode, mode === "play" ? guess2 : null);
     setSaid(task.tell(run));
     onTry?.();
   };
@@ -142,27 +147,35 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
     (id: string, value: number) => {
       // What the challenge holds still cannot be dragged in the scene either.
       if (mode === "play" && id in task.fixed) return;
-      const next = snap(equation, id, value);
+      const next = snap({ ...equation, vars: dials }, id, value);
       if (next !== values[id]) onChange({ ...values, [id]: next });
     },
-    [equation, values, onChange, mode, task],
+    [equation, dials, values, onChange, mode, task],
   );
   const setMark = useCallback(
     (value: number) => {
-      setGuess(Math.round(Math.min(task.guess.max, Math.max(task.guess.min ?? 0, value)) / task.guess.step) * task.guess.step);
+      setGuess(rounded(task.guess, value));
       setAsking(false);
     },
     [task],
   );
-  const tell = useMemo(() => ({ change, guess: (x: number) => mode !== "code" && !playing && setMark(x), goal: () => {} }), [change, setMark, mode, playing]);
+  const setMark2 = useCallback(
+    (value: number) => {
+      setGuess2(rounded(task.guess2!, value));
+      setAsking(false);
+    },
+    [task],
+  );
+  const tell = useMemo(() => ({ change, guess: (x: number) => mode !== "code" && !playing && setMark(x), guess2: (x: number) => mode !== "code" && !playing && setMark2(x), goal: () => {} }), [change, setMark, setMark2, mode, playing]);
   const start = () => {
     if (playing) return clock.pause();
     if (time > 0 && time < run.length) return clock.play();
     // A guess comes before the answer.
-    if (mode === "play" && guess === null && !done) {
+    const open = guess === null ? "guess" : task.guess2 && guess2 === null ? "guess2" : null;
+    if (mode === "play" && open && !done) {
       setAsking(true);
-      setTab("guess");
-      document.getElementById("lab-guess")?.focus();
+      setTab(open);
+      document.getElementById(`lab-${open}`)?.focus();
       return;
     }
     clock.play(0);
@@ -177,6 +190,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
     const at = task.goals.indexOf(goal ?? -1);
     patch({ goal: task.goals[(at + 1) % task.goals.length] });
     setGuess(null);
+    setGuess2(null);
     again();
   };
   const choose = (to: Mode) => {
@@ -206,6 +220,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
       values,
       run,
       guess: marker,
+      pair,
       goal,
       within: task.within,
       before: older.slice(-3).reverse().map((t) => runOf(equation.id, t.values)),
@@ -214,12 +229,13 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
       camera,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [values, run, marker, goal, task, record.tries, done, mode, arrows, camera, equation.id],
+    [values, run, marker, ...pair, goal, task, record.tries, done, mode, arrows, camera, equation.id],
   );
-  const vars = equation.vars.filter((v) => mode !== "play" || !(v.id in task.fixed));
+  const vars = (mode === "code" ? equation.vars : dials).filter((v) => mode !== "play" || !(v.id in task.fixed));
   const off = done && last ? (goal !== null ? last.result - goal : null) : null;
   const earlier = done && last ? record.tries[record.tries.length - 2] : undefined;
   const changed = earlier && last ? changedBetween(earlier, last) : [];
+  const offBy = (ask: Guess, value: number) => `${ask.name ? `${ask.name.toLowerCase()} ` : ""}${Number(Math.abs(value - (ask.of ? ask.of(run) : run.result)).toFixed(2))} ${ask.unit}`;
   const f = task.meters(run, time);
   const moving = playing || (time > 0 && time < run.length);
   const button = playing ? "Pause" : moving ? "Go on" : done ? (mode === "play" && !won ? "Try again" : "Watch again") : task.verb;
@@ -303,19 +319,19 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
       <div ref={bar} className={`pointer-events-none absolute bottom-0 left-0 bg-gradient-to-t from-paper via-paper/90 to-transparent [&_button]:pointer-events-auto [&_input]:pointer-events-auto  pb-4 pl-4 pr-[5.5rem] pt-8 sm:pl-6 ${mode === "code" ? "right-0 max-sm:hidden sm:right-[27rem]" : "right-0"}`}>
         <div className="mb-2 flex min-h-[2rem] flex-wrap items-end justify-between gap-x-8 gap-y-1">
           <p role="status" className="text-lg" data-testid="outcome">
-            {asking && !done && <span className="text-link">Guess first. {task.guess.ask}</span>}
-            {playing && run.short && time >= run.short.from && run.short.rate < 0.9 && <span className="text-muted">Slowed down {Math.round(1 / run.short.rate)} times</span>}
+            {asking && !done && <span className="text-link">Guess first. {(guess === null ? task.guess : task.guess2 ?? task.guess).ask}</span>}
+            {playing && run.short && time >= run.short.from && run.short.rate < 0.67 && <span className="text-muted">Slowed down {Math.round(1 / run.short.rate)} times</span>}
             {said && !done && <span className="text-muted">{said}</span>}
             {done && (
               <>
                 <strong className="text-2xl font-semibold">{said}.</strong>{" "}
-                {off !== null && (won ? <span className="text-success">On the target. </span> : <span>{Number(Math.abs(off).toFixed(1))} {task.guess.unit} {off < 0 ? task.near : task.over}. </span>)}
-                {last?.guess != null && mode === "play" && <span className="text-muted">Your guess was {Number(Math.abs(last.guess - last.result).toFixed(1))} {task.guess.unit} off. </span>}
-                {earlier && changed.length === 1 && <span className="text-muted">Last time, with {equation.vars.find((v) => v.id === changed[0])?.symbol} = {show(earlier.values[changed[0]])}: {earlier.result.toFixed(2)} {equation.unit}.</span>}
+                {off !== null && (won ? <span className="text-success">On the target. </span> : <span>{Number(Math.abs(off).toFixed(2))} {equation.unit} {off < 0 ? task.near : task.over}. </span>)}
+                {last?.guess != null && mode === "play" && <span className="text-muted">{task.guess2 && last.guess2 != null ? `Your guesses: ${offBy(task.guess, last.guess)} off, ${offBy(task.guess2, last.guess2)} off.` : `Your guess was ${offBy(task.guess, last.guess)} off.`} </span>}
+                {earlier && changed.length === 1 && <span className="text-muted">Last time, with {dials.find((v) => v.id === changed[0])?.symbol} = {show(earlier.values[changed[0]])}: {earlier.result.toFixed(2)} {equation.unit}.</span>}
               </>
             )}
           </p>
-          {task.scale && view === "3d" && <Scale look={look} time={time} unit={task.guess.unit} name={equation.result} />}
+          {task.scale && view === "3d" && <Scale look={look} time={time} unit={equation.unit} name={equation.result} />}
           <dl className={`flex gap-4 max-sm:-mr-16 max-sm:gap-3 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving || done ? "" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
             {[["Time", `${time.toFixed(2)} s`], ...f].map(([name, value]) => (
               <div key={name} className="text-right">
@@ -335,7 +351,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
           {/* On a phone one dial at a time, chosen above it. */}
           <div className={`min-w-0 flex-1 ${moving ? "max-sm:hidden" : ""}`}>
             <div className="mb-1 flex gap-1 sm:hidden" role="group" aria-label="What to change">
-              {[...vars.map(({ id, symbol }) => ({ id, name: symbol })), ...(mode === "play" ? [{ id: "guess", name: "Guess" }] : [])].map(({ id, name }) => (
+              {[...vars.map(({ id, symbol }) => ({ id, name: symbol })), ...(mode === "play" ? [{ id: "guess", name: task.guess.name ?? "Guess" }, ...(task.guess2 ? [{ id: "guess2", name: task.guess2.name ?? "Guess" }] : [])] : [])].map(({ id, name }) => (
                 <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`min-h-[40px] flex-1 rounded px-3 font-semibold ${tab === id ? "bg-elevated text-link" : "bg-paper/60 text-muted"}`}>
                   {name}
                 </button>
@@ -350,6 +366,11 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
               {mode === "play" && (
                 <div className={`min-w-0 flex-1 ${tab === "guess" ? "" : "max-sm:hidden"}`}>
                   <Dial id="lab-guess" name={task.guess.ask} unit={task.guess.unit} min={task.guess.min ?? 0} max={task.guess.max} step={task.guess.step} value={guess} onChange={setMark} gold disabled={playing || done} />
+                </div>
+              )}
+              {mode === "play" && task.guess2 && (
+                <div className={`min-w-0 flex-1 ${tab === "guess2" ? "" : "max-sm:hidden"}`}>
+                  <Dial id="lab-guess2" name={task.guess2.ask} unit={task.guess2.unit} min={task.guess2.min ?? 0} max={task.guess2.max} step={task.guess2.step} value={guess2} onChange={setMark2} gold disabled={playing || done} />
                 </div>
               )}
             </div>

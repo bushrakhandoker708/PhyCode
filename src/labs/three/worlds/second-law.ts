@@ -129,12 +129,9 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
       if (id === "above") return { from: V(f.x - 0.6, stage.fit(3, 2.4, 42) + 0.6, 0.5), to: V(f.x - 0.1, 0, 0), fov: 42, grip: 6 };
       // From the side, wide enough for the whole row of marks. The wall is near, so a long row gets a wider lens, and past that only its end. A phone shows the platform and the last marks.
       const wide = upright ? 2.3 : Math.max(2.4, f.x + 1.8);
-      const need = Math.max(3, stage.fit(wide, 1.2, 42));
-      const back = Math.min(need, ROOM);
-      const half = Math.tan(THREE.MathUtils.degToRad(21)) * (need / back);
-      const most = Math.tan(THREE.MathUtils.degToRad(30));
-      const at = f.x + 0.4 - (wide / 2) * Math.min(1, most / half);
-      return { from: V(at - back * 0.25, 0.7 + back * 0.32, back * 0.92), to: V(at, 0.35, 0), fov: THREE.MathUtils.radToDeg(Math.atan(Math.min(half, most))) * 2, soft: 1, grip: 3 };
+      const { back, fov, share } = stage.inside(wide, 1.2, ROOM);
+      const at = f.x + 0.4 - (wide / 2) * share;
+      return { from: V(at - back * 0.25, 0.7 + back * 0.32, back * 0.92), to: V(at, 0.35, 0), fov, soft: 1, grip: 3 };
     },
     labels: () => {
       const { values, run, arrows: on, open } = look!;

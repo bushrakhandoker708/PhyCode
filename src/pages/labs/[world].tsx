@@ -3,13 +3,12 @@ import Head from "next/head";
 import React, { useState } from "react";
 import Lab from "@/components/Labs/Lab";
 import Navbar from "@/components/Navbar/Navbar";
-import { TASKS } from "@/labs/tasks";
-import { equationById } from "@/learn/equations";
+import { labEquation, TASKS } from "@/labs/tasks";
 import { useLearn } from "@/learn/store";
 
 /** Workshop page for one 3D world, until it is joined to its experiment page. */
 export default function LabPage({ id }: { id: string }) {
-  const equation = equationById(id)!;
+  const equation = labEquation(id);
   const { owner } = useLearn();
   const [values, setValues] = useState(TASKS[id].start);
   return (
