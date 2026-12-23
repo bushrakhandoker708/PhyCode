@@ -2,7 +2,7 @@
 
 Baseline maintenance, done 19 December 2026, before the ForgeHacks build window. No competition features are in this work.
 
-Baseline commit: `f1f748d`. Baseline replayed with Chrome against `next dev` on 19 December, before any change below.
+Baseline commit: `d73b698`. Baseline replayed with Chrome against `next dev` on 19 December, before any change below.
 
 ## Baseline replay of the recording
 

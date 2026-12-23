@@ -6,7 +6,7 @@ Work of 20 December 2026, between 01:45 and morning, local time. This is before 
 
 ## 1. The talk that failed
 
-Left: Phi of 19 December (commit `033b6ac`), run again from history. Right: Phi now.
+Left: Phi of 19 December (commit `f0c0162`), run again from history. Right: Phi now.
 
 | You say | Before | Now |
 |---|---|---|
@@ -109,7 +109,7 @@ Everything that is not AI has no limit. When the day, the budget, the network or
 
 ## 8. Browsers
 
-All 80 tests of the whole website ran in each browser, on commit `2fa68ea`.
+All 80 tests of the whole website ran in each browser, on commit `cd2479d`.
 
 | Browser | Passed | Failed | Left out |
 |---|---|---|---|

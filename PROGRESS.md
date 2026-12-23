@@ -9,7 +9,7 @@
 
 ## Git baseline
 - Upstream history: github.com/Bushraabir/PhyCode `master` @ `8feff7c` (preserved).
-- Branch: `forgehacks-dec-2026`. Pre-event baseline commit: `610a95a81262add8e673e576de868bcfcab7b734` (author email = GitHub noreply). Planning docs committed separately on top, also pre-event.
+- Branch: `forgehacks-dec-2026`. Pre-event baseline commit: `17b99f8e6770009e0a27fa3aa346dccdedbca220` (author email = GitHub noreply). Planning docs committed separately on top, also pre-event.
 - `public/gravity.html` SHA-256 `74ba83c049f2269789e6b80a8a81659d53e1f19f603441f151e175cf8c82ab30`.
 - Not pushed.
 

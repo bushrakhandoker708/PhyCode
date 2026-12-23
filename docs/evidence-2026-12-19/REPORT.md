@@ -1,6 +1,6 @@
 # PhyCode: evidence report, 19 December 2026
 
-All results were measured on the owner's computer on this day, on local commit `033b6ac`. Nothing was pushed, deployed or bought. No paid service was called. No real student took part, so this report makes no claim about learning.
+All results were measured on the owner's computer on this day, on local commit `f0c0162`. Nothing was pushed, deployed or bought. No paid service was called. No real student took part, so this report makes no claim about learning.
 
 **Correction.** An earlier message said that Phi supports 19 programming mistakes. That was wrong. The set has 19 test programs: 14 with a mistake, 4 correct ones, and 1 that Phi does not recognise. Section 3 has the true list.
 
@@ -135,7 +135,7 @@ These limits protect the AI route, which is off, and the paid C++ runs. Everythi
 
 ## 6. Browser tests
 
-One build of local commit `033b6ac`, three browser engines, 76 journeys each. Logs: [tests](tests).
+One build of local commit `f0c0162`, three browser engines, 76 journeys each. Logs: [tests](tests).
 
 | Browser | Passed | Failed | Skipped |
 |---|---|---|---|
@@ -167,7 +167,7 @@ In Firefox all 11 passed. In WebKit 10 passed, and T65 failed.
 
 ## 7. The 200 + 200 boundary benchmark
 
-Files unchanged: `docs/pre-event-evidence/boundary-200/cases.json`, SHA-256 `b87874074b0ca9c9d526d10ee82a3e314914ff313e026d1b23501ae47b185aef`, frozen in commit `4059865`.
+Files unchanged: `docs/pre-event-evidence/boundary-200/cases.json`, SHA-256 `b87874074b0ca9c9d526d10ee82a3e314914ff313e026d1b23501ae47b185aef`, frozen in commit `968d7d1`.
 
 ```
 node docs/pre-event-evidence/boundary-200/run.cjs
