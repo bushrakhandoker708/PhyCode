@@ -1,0 +1,4 @@
+cases.json sha256 b87874074b0ca9c9d526d10ee82a3e314914ff313e026d1b23501ae47b185aef
+decimal   200 of 200
+fraction  0 of 200
+product   0 of 200

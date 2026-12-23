@@ -1,144 +1,92 @@
+import type { GetStaticPaths, GetStaticProps } from "next";
+import { doc, getDocFromServer } from "firebase/firestore";
+import Head from "next/head";
+import { useRouter } from "next/router";
+import StatusPanel from "@/components/Feedback/StatusPanel";
 import Topbar from "@/components/Topbar/Topbar";
+import type { Problem } from "@/components/Workspace/Playground";
 import Workspace from "@/components/Workspace/Playground/Workspace";
-import useHasMounted from "@/hooks/useHasMounted";
-import React from "react";
-import { collection, getDocs, doc, getDoc } from "firebase/firestore";
 import { firestore } from "@/firebase/firebase";
+import { withDeadline } from "@/lib/deadline";
 
-// Define the Problem type based on Firestore data structure, aligned with Workspace.tsx
-type Problem = {
-  id: string;
-  title: string;
-  difficulty: string;
-  category: string;
-  constraints: string;
-  dislikes: number;
-  examples: Array<{
-    id: string;
-    inputText: string;
-    outputText: string;
-    explanation?: string;
-    img?: string;
-  }>;
-  handlerFunction: string;
-  likes: number;
-  link: string;
-  order: number;
-  problemStatement: string;
-  starterCode: string;
-  starterFunctionName: string;
-  dsaTag?: string[];
-  phyTag?: string[];
-};
+type Props = { problem: Problem } | { problem: null; reason: "not-configured" | "unavailable" };
 
-type ProblemPageProps = {
-  problem: Problem;
-};
-
-const ProblemPage: React.FC<ProblemPageProps> = ({ problem }) => {
-  const hasMounted = useHasMounted();
-  
-  if (!hasMounted) return null;
-  
+export default function ProblemPage(props: Props) {
+  const router = useRouter();
+  if (!props.problem)
+    return (
+      <div className="min-h-screen text-ink">
+        <Head>
+          <title>Problem unavailable - PhyCode</title>
+        </Head>
+        <Topbar />
+        <main className="px-4 py-16">
+          <StatusPanel tone="error" title="Unable to load this problem" onRetry={() => router.replace(router.asPath)} testId="problem-failure">
+            <p>{props.reason === "not-configured" ? "This copy of PhyCode has no working database settings." : "We could not reach the exercise library. Please retry."}</p>
+          </StatusPanel>
+        </main>
+      </div>
+    );
   return (
-    <div className="flex flex-col h-screen bg-slateBlack text-softSilver">
-      <Topbar problemPage />
-      <Workspace problem={problem} />
+    <div className="flex min-h-screen flex-col text-ink lg:h-screen">
+      <Head>
+        <title>{`${props.problem.title} - PhyCode`}</title>
+      </Head>
+      <Topbar problemPage order={props.problem.order} />
+      <Workspace key={props.problem.id} problem={props.problem} />
     </div>
   );
-};
-
-export default ProblemPage;
-
-export async function getStaticPaths() {
-  const problemsRef = collection(firestore, "problems");
-  const querySnapshot = await getDocs(problemsRef);
-  
-  const paths = querySnapshot.docs.map((doc) => ({
-    params: { pid: doc.id },
-  }));
-  
-  return {
-    paths,
-    fallback: "blocking", // Use 'blocking' to handle new problems added after build
-  };
 }
 
-export async function getStaticProps({ params }: { params: { pid: string } }) {
-  const { pid } = params;
-  
-  const problemRef = doc(firestore, "problems", pid);
-  const problemSnap = await getDoc(problemRef);
-  
-  if (!problemSnap.exists()) {
-    return {
-      notFound: true,
-    };
+// Problems are read when first opened, so a build never needs the database.
+export const getStaticPaths: GetStaticPaths = async () => ({ paths: [], fallback: "blocking" });
+
+const word = (value: unknown) => (typeof value === "string" ? value : "");
+const words = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
+// Text typed into the Firebase console stores line breaks as the two characters "\n".
+const breaks = (value: unknown) => word(value).replace(/\\n/g, "\n").trim();
+
+export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
+  const pid = String(params?.pid ?? "");
+  if (!firestore) return { props: { problem: null, reason: "not-configured" }, revalidate: 5 };
+  let data;
+  try {
+    data = (await withDeadline(getDocFromServer(doc(firestore, "problems", pid)), 9000)).data();
+  } catch (error) {
+    console.error(`Problem load failed: ${String((error as { code?: unknown })?.code ?? "unknown")}`);
+    return { props: { problem: null, reason: "unavailable" }, revalidate: 5 };
   }
-  
-  const problemData = problemSnap.data();
-  
-  // Helper function to format text with proper line breaks - removed HTML strong tags
-  const formatProblemStatement = (text: string): string => {
-    if (!text) return "";
-    
-    return text
-      // Convert \n\n to double line breaks for paragraphs
-      .replace(/\\n\\n/g, '\n\n')
-      // Convert single \n to single line breaks
-      .replace(/\\n/g, '\n')
-      // Keep ** formatting as is for markdown-style bold (don't convert to HTML)
-      // The rendering component should handle ** formatting
-      // Clean up any extra whitespace
-      .trim();
-  };
-  
-  // Helper function to format constraints text
-  const formatConstraints = (text: string): string => {
-    if (!text) return "";
-    
-    return text
-      // Handle comma-separated constraints by adding line breaks
-      .split(',')
-      .map(constraint => constraint.trim())
-      .join('\n')
-      // Convert \n to proper line breaks
-      .replace(/\\n/g, '\n')
-      .trim();
-  };
-  
-  // Transform examples.id from string to number if needed
-  const examples = Array.isArray(problemData.examples)
-    ? problemData.examples.map((example: any, index: number) => ({
-        ...example,
-        id: example.id || `ex-${index + 1}`, // Keep string format for consistency
-      }))
-    : [];
-  
-  const problem: Problem = {
-    id: problemSnap.id,
-    title: problemData.title || "Untitled Problem",
-    difficulty: problemData.difficulty || "Unknown",
-    category: problemData.category || "Unknown",
-    constraints: formatConstraints(problemData.constraints || ""),
-    dislikes: problemData.dislikes || 0,
-    examples,
-    handlerFunction: problemData.handlerFunction || "",
-    likes: problemData.likes || 0,
-    link: problemData.link || "",
-    order: problemData.order || 0,
-    problemStatement: formatProblemStatement(problemData.problemStatement || ""),
-    starterCode: formatProblemStatement(problemData.starterCode || ""),
-    starterFunctionName: problemData.starterFunctionName || "",
-    dsaTag: problemData.dsaTag || [],
-    phyTag: problemData.phyTag || [],
-  };
-  
+  if (!data) return { notFound: true, revalidate: 60 };
+
+  const examples = (Array.isArray(data.examples) ? data.examples : [])
+    .filter((item) => item && typeof item === "object")
+    .map((item, index) => ({
+      id: String(item.id ?? `ex-${index + 1}`),
+      inputText: breaks(item.inputText),
+      outputText: breaks(item.outputText),
+      explanation: breaks(item.explanation),
+      img: word(item.img),
+    }));
   return {
     props: {
-      problem,
+      problem: {
+        id: pid,
+        title: word(data.title) || "Untitled problem",
+        difficulty: word(data.difficulty) || "Unknown",
+        category: word(data.category) || "Other",
+        // One rule per line. A comma inside brackets or a number, such as "1,000", is not a break.
+        constraints: breaks(data.constraints).replace(/,\s+(?![^([]*[)\]])/g, "\n"),
+        likes: Number(data.likes) || 0,
+        dislikes: Number(data.dislikes) || 0,
+        order: Number(data.order) || 0,
+        examples,
+        problemStatement: breaks(data.problemStatement),
+        // "\n" inside a C++ string must survive, so only a program stored on one line is changed.
+        starterCode: word(data.starterCode).includes("\n") ? word(data.starterCode) : breaks(data.starterCode),
+        dsaTag: words(data.dsaTag),
+        phyTag: words(data.phyTag),
+      },
     },
-    // Optionally add revalidation for ISR
-    revalidate: 60, // Revalidate every 60 seconds
+    revalidate: 60,
   };
-}
+};

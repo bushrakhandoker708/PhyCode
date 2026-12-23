@@ -1,181 +1,59 @@
-import { authModalState } from "@/atoms/authModalAtom";
-import { auth, firestore } from "@/firebase/firebase";
-import { useEffect, useState } from "react";
-import { useSetRecoilState } from "recoil";
-import { useCreateUserWithEmailAndPassword } from "react-firebase-hooks/auth";
-import { useRouter } from "next/navigation";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import React, { useState } from "react";
 import { toast } from "react-toastify";
-import { sendEmailVerification, updateProfile } from "firebase/auth";
-import React from "react";
+import { signUp } from "@/firebase/authActions";
+import { useBusy } from "@/hooks/useBusy";
+import { describeAuthError } from "@/lib/authErrors";
+import { emailProblem, Field, FormNotice, nameProblem, SubmitButton, TextButton, type Notice } from "./fields";
+import type { AuthFormProps } from "./AuthForm";
 
-type SignupProps = {};
+const Signup: React.FC<AuthFormProps> = ({ email, setEmail, show, done, titleId, Heading }) => {
+  const [displayName, setDisplayName] = useState("");
+  const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState<{ email?: string; displayName?: string; password?: string }>({});
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const { busy, start, stop } = useBusy();
 
-const Signup: React.FC<SignupProps> = () => {
-  const setAuthModalState = useSetRecoilState(authModalState);
-  const router = useRouter();
-
-  const [inputs, setInputs] = useState({
-    email: "",
-    displayName: "",
-    password: "",
-  });
-
-  const [createUserWithEmailAndPassword, userCredential, loading, error] =
-    useCreateUserWithEmailAndPassword(auth);
-
-  const handleClick = () => {
-    setAuthModalState((prev) => ({ ...prev, type: "login" }));
-  };
-
-  const handleChangeInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setInputs((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
-
-  const handleRegister = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const { email, displayName, password } = inputs;
-
-    if (!email || !password || !displayName) {
-      toast.error("Please fill all fields", {
-        position: "top-center",
-        autoClose: 3000,
-        theme: "dark",
-      });
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const name = displayName.trim();
+    const found = {
+      email: emailProblem(email),
+      displayName: nameProblem(name),
+      password: password.length < 8 ? "Use at least 8 characters." : undefined,
+    };
+    setErrors(found);
+    setNotice(null);
+    const first = (["email", "displayName", "password"] as const).find((id) => found[id]);
+    if (first) {
+      document.getElementById(first)?.focus();
       return;
     }
-
-    const toastId = toast.loading("Creating your account", {
-      position: "top-center",
-    });
-
+    if (!start()) return;
     try {
-      // Create user with Firebase Auth
-      const userCredential = await createUserWithEmailAndPassword(email, password);
-      const user = userCredential?.user;
-
-      if (!user) {
-        throw new Error("Failed to create user account");
-      }
-
-      // Update display name
-      await updateProfile(user, {
-        displayName: displayName,
-      });
-
-      // Send email verification
-      const actionCodeSettings = {
-        url: `${window.location.origin}/`,
-        handleCodeInApp: true,
-      };
-
-      await sendEmailVerification(user, actionCodeSettings);
-
-      // Store user in Firestore
-      const userData = {
-        uid: user.uid,
-        email: user.email,
-        displayName: displayName,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        likedProblems: [],
-        dislikedProblems: [],
-        solvedProblems: [],
-        starredProblems: [],
-      };
-
-      await setDoc(doc(firestore, "users", user.uid), userData);
-
-      toast.update(toastId, {
-        render: "Account created! Verification email sent.",
-        type: "success",
-        isLoading: false,
-        autoClose: 3000,
-        theme: "dark",
-      });
-
-      router.push("/");
-    } catch (err: any) {
-      toast.update(toastId, {
-        render: err.message || "An error occurred during signup",
-        type: "error",
-        isLoading: false,
-        autoClose: 3000,
-        theme: "dark",
-      });
+      const { profileSaved, emailSent } = await signUp(email, name, password);
+      toast.success(emailSent ? "Account created. Check your inbox to verify your email." : "Account created.");
+      if (!emailSent) toast.warn("We could not send the verification email. You can send it again from the home page.");
+      if (!profileSaved) toast.warn("Your profile is not saved yet. We will try again the next time you open PhyCode.");
+      done();
+    } catch (error) {
+      const { message, kind } = describeAuthError(error);
+      setNotice({ kind, text: message });
+      stop();
     }
   };
 
-  useEffect(() => {
-    if (error) {
-      toast.error(error.message, {
-        position: "top-center",
-        autoClose: 3000,
-        theme: "dark",
-      });
-    }
-  }, [error]);
-
   return (
-    <form className="space-y-6 px-6 pb-4 font-sans" onSubmit={handleRegister}>
-      <h3 className="text-xl font-medium text-softSilver">Register to PhyCode</h3>
-
-      <div>
-        <label htmlFor="email" className="text-sm font-medium block mb-2 text-softSilver">
-          Email
-        </label>
-        <input
-          onChange={handleChangeInput}
-          type="email"
-          name="email"
-          id="email"
-          className="border-2 outline-none sm:text-sm rounded-lg focus:ring-tealBlue focus:border-tealBlue block w-full p-2.5 bg-charcoalBlack border-gray-700 placeholder-gray-400 text-softSilver"
-          placeholder="name@gmail.com"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="displayName" className="text-sm font-medium block mb-2 text-softSilver">
-          Username
-        </label>
-        <input
-          onChange={handleChangeInput}
-          type="text"
-          name="displayName"
-          id="displayName"
-          className="border-2 outline-none sm:text-sm rounded-lg focus:ring-tealBlue focus:border-tealBlue block w-full p-2.5 bg-charcoalBlack border-gray-700 placeholder-gray-400 text-softSilver"
-          placeholder="Username"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="password" className="text-sm font-medium block mb-2 text-softSilver">
-          Password
-        </label>
-        <input
-          onChange={handleChangeInput}
-          type="password"
-          name="password"
-          id="password"
-          className="border-2 outline-none sm:text-sm rounded-lg focus:ring-tealBlue focus:border-tealBlue block w-full p-2.5 bg-charcoalBlack border-gray-700 placeholder-gray-400 text-softSilver"
-          placeholder="*******"
-        />
-      </div>
-
-      <button
-        type="submit"
-        className="w-full text-slateBlack font-medium rounded-lg text-sm px-5 py-2.5 text-center bg-goldenAmber hover:bg-tealBlue hover:text-white transition-colors duration-300 focus:ring-4 focus:ring-tealBlue"
-        disabled={loading}
-      >
-        {loading ? "Registering..." : "Register"}
-      </button>
-
-      <div className="text-sm font-medium text-softSilver">
-        Already have an account?{' '}
-        <a href="#" className="text-tealBlue hover:underline" onClick={handleClick}>
-          Log In
-        </a>
-      </div>
+    <form className="space-y-5" onSubmit={submit} noValidate>
+      <Heading id={titleId} className="pr-10 text-5xl leading-none">Begin your first experiment.</Heading>
+      <p className="!mt-3 text-muted">Create a PhyCode account. It keeps your solved problems.</p>
+      <Field label="Email" id="email" type="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
+      <Field label="Display name" id="displayName" type="text" autoComplete="nickname" value={displayName} onChange={(e) => setDisplayName(e.target.value)} error={errors.displayName} />
+      <Field label="Password" id="password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} hint="At least 8 characters." />
+      <FormNotice notice={notice} />
+      <SubmitButton busy={busy} busyText="Creating your account…">Create account</SubmitButton>
+      <p className="text-sm">
+        Already have an account? <TextButton onClick={() => show("login")}>Log in</TextButton>
+      </p>
     </form>
   );
 };

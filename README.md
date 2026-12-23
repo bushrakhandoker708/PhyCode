@@ -1,5 +1,7 @@
 # PhyCode: Physics Meets DSA 🚀
 
+**Start here** · [Orbit lab, demo and setup](PRE-EVENT.md) · Open public/gravity.html directly for an offline exercise.
+
 ![PhyCode Banner](https://github.com/Bushraabir/PhyCode/blob/master/public/Phycode.png) 
 
 [![GitHub stars](https://img.shields.io/github/stars/Bushraabir/PhyCode?style=social)](https://github.com/Bushraabir/PhyCode/stargazers)
@@ -14,18 +16,15 @@ PhyCode is an innovative LeetCode-style platform that fuses **Physics concepts**
 
 - **Build Logic**: Sharpen your problem-solving skills by applying physics principles to coding challenges.
 - **Code Forces**: Tackle problems inspired by real-world physics simulations, forces, and dynamics.
-- **Simulate Reality**: Use code to model physical phenomena, from projectile motion to quantum mechanics.
+- **Simulate Reality**: Use code to model gravity and orbits.
 
 Perfect for preparing for coding interviews, learning physics through code, or just having fun with interdisciplinary challenges!
 
 ## 🔥 Why PhyCode? (Features)
 
-- **Physics-Infused Problems**: Solve DSA problems with a twist – incorporate gravity, momentum, waves, and more!
-- **Interactive Simulations**: Visualize your solutions with built-in physics engines (coming soon).
-- **Difficulty Levels**: From beginner (Newton's Laws) to advanced (Relativity and Quantum Computing).
-- **Community Contributions**: Submit your own physics-DSA problems and solutions.
-- **Leaderboard & Progress Tracking**: Compete with others and track your coding journey.
-- **Multi-Language Support**: Code in Python, JavaScript, C++, and more.
+- **Guided Gravity Lab**: predict what an orbit will do, write `gravity(r)` in Python, and compare it with a reference. It works offline and needs no account.
+- **DSA lessons**: a topic roadmap, five built-in lessons, and articles stored in Firebase.
+- **Coding workspace**: C++ problems run through Judge0, with saved progress. This needs Firebase and Judge0 keys.
 
 ## 🛠️ Installation
 
@@ -39,41 +38,30 @@ Get started in minutes!
    ```
    cd PhyCode
    ```
-3. Install dependencies (assuming Node.js or Python backend – customize based on your stack):
+3. Install dependencies:
    ```
-   npm install  # For JavaScript-based setup
-   # OR
-   pip install -r requirements.txt  # For Python-based setup
+   npm ci
    ```
-4. Run the application:
+4. Copy `.env.example` to `.env.local` and fill it in. Without it the Gravity Lab and the local lessons still work, and the other pages say what is missing.
+5. Start the app, then open http://localhost:3000. Restart it after any change to `.env.local`.
    ```
-   npm start  # or python app.py
+   npm run dev
    ```
+
+### Tests
+
+`npm run test:app` runs 56 checks on a production build. It uses the Firebase emulator and a stand-in for Judge0, so it touches no live data and costs nothing. It needs Java, the Firebase CLI and Playwright for Python. `BROWSER=firefox` or `BROWSER=webkit` picks another browser.
+
+`firestore.rules` holds the database rules. They were published by hand on 19 December 2026. Nothing deploys them automatically.
+
+### Phi, the helper
+Phi works without any AI model: written explanations, a search over this project's own texts, and calculators. How it works, how to connect an AI model (Anthropic, OpenAI, Gemini, or free with Ollama), and its limits: [docs/PHI.md](docs/PHI.md).
 
 ## 🚀 Usage
 
-1. **Sign Up/Login**: Create an account to save your progress.
-2. **Browse Problems**: Filter by physics topic (e.g., Mechanics, Electromagnetism) or DSA category (e.g., Graphs, Dynamic Programming).
-3. **Solve & Submit**: Write your code in the integrated editor and test against physics-based test cases.
-4. **Simulate**: See your code come to life with visual simulations.
-
-Example Problem: *Projectile Motion Path* – Use arrays and loops to simulate a ball's trajectory under gravity.
-
-```python
-# Sample Solution
-def projectile_motion(v0, theta, g=9.8):
-    import math
-    trajectory = []
-    t = 0
-    while True:
-        x = v0 * math.cos(theta) * t
-        y = v0 * math.sin(theta) * t - 0.5 * g * t**2
-        if y < 0:
-            break
-        trajectory.append((x, y))
-        t += 0.1
-    return trajectory
-```
+1. **Gravity Lab**: open `/gravity.html`. No sign-in needed.
+2. **Lessons**: open `/dsa`.
+3. **Problems**: sign in, open a problem, then use Run or Submit. C++ is the only language here.
 
 ## 📊 Tech Stack
 

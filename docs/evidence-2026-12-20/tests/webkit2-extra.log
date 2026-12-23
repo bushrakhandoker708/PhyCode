@@ -1,0 +1,22 @@
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-phycode", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m+  firestore:[22m[39m Firestore Emulator was started in standard edition.
+[32m[1m+  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mC:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/venv/Scripts/python.exe C:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/oldpw.py D:/others/Hackathon/PhysCode/PhyCode/tests/app.py[22m
+webkit 26.4, next start
+FAIL T65 Phi opens on every page with a button and with the keyboard, and gives the focus back (6.0 s)
+     ['console: [2026-12-20T02:35:19.966Z]  @firebase/firestore: Firestore (10.14.1): Could not reach Cloud Firestore backend. Connection failed 1 times. Most recent error: FirebaseError: [code=unavailable]: The operation could not be completed\nThis typically indicates that your device does not have a healthy Internet connection at the moment. The client will operate in offline mode until it is able to successfully connect to the backend. http://localhost:3100/_next/static/chunks/pages/_app-06a961959795a222.js', 'page error: /127.0.0.1:8080/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-phycode%2Fdatabases%2F(default)&RID=rpc&SID=8S_l19oU7AdxSMIG5bDcTA%3D%3D&AID=9&CI=1&TYPE=xmlhttp&zx=1zs1i1tz7riq&t=1 due to access control checks.']
+PASS T77 The talk that failed: spelling, a new subject in the middle of a lesson, and back with the progress kept (2.1 s)
+FAIL T99 Phi opens on every page with a button and with the keyboard, and gives the focus back (8.5 s)
+     ['page error: /127.0.0.1:8080/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-phycode%2Fdatabases%2F(default)&RID=rpc&SID=BBghsEqFFhaNjHyiiXO04g%3D%3D&AID=10&CI=1&TYPE=xmlhttp&zx=o7wzlvr6o218&t=1 due to access control checks.', 'page error: /127.0.0.1:8080/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-phycode%2Fdatabases%2F(default)&RID=rpc&SID=9dgJrD0vIJ1iKf24XrWfNQ%3D%3D&AID=9&CI=1&TYPE=xmlhttp&zx=vifbkbc9p0vy&t=1 due to access control checks.']
+{'PASS': 1, 'FAIL': 2, 'SKIP': 0}
+[33m[1m! [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[33m[1m! [22m[39m Firestore Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mC:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/venv/Scripts/python.exe C:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/oldpw.py D:/others/Hackathon/PhysCode/PhyCode/tests/app.py[22m" exited with code 1

@@ -1,4 +1,408 @@
+/*
+ * Italiana speaks, DM Sans explains, IBM Plex Mono measures.
+ * The lab bundles the same files. Their licences are beside them.
+ */
+@font-face {
+  font-family: "Italiana";
+  src: url("../../lab/vendor/italiana.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("../../lab/vendor/dm-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../../lab/vendor/plex-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../../lab/vendor/plex-mono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  /*
+   * Botanical Academia. The owner chose these colours from a photo of a sunflower:
+   * olive shadow 16160B, botanical olive 252514, moss 353620, weathered olive 464A32,
+   * sage 66694B, aged linen ADA783, parchment EFE4BF, sunflower E2B943, lit gold F1D875,
+   * ochre A96719. The others are mixed from them.
+   */
+  :root {
+    --paper: 22 22 11;
+    --surface: 37 37 20;
+    --elevated: 53 54 32;
+    --line: 90 94 64;
+    --ink: 239 228 191;
+    --muted: 200 193 158;
+    --heading: 239 228 191;
+    --link: 226 185 67;
+    --action: 226 185 67;
+    --action-hover: 241 216 117;
+    --on-action: 22 22 11;
+    --accent: 190 200 146;
+    --amber: 232 172 98;
+    --success: 178 200 132;
+    --danger: 244 166 132;
+    color-scheme: dark;
+  }
+  /* The deepest shade, for code and drawings. */
+  .night {
+    --paper: 22 22 11;
+    --surface: 30 30 16;
+    --elevated: 46 47 27;
+    --line: 80 84 56;
+  }
+  html {
+    background: rgb(var(--paper));
+  }
+  body {
+    @apply font-sans text-ink;
+    font-variant-numeric: lining-nums;
+  }
+  /*
+   * The wall behind every page: the owner's painting, in a quieter copy (art/compose.py).
+   * Each kind of page shows another part of it, and --shade holds back some more light.
+   */
+  .wall {
+    --shade: 0;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(rgb(var(--paper) / var(--shade)) 0 0),
+      url("/art/wall-quiet.webp") 100% 0 / cover,
+      rgb(var(--paper));
+  }
+  /* The full light, where the words stand on the dark side. A phone has no dark side. */
+  @media (min-width: 1024px) {
+    .wall[data-light="gallery"] {
+      background-image: linear-gradient(90deg, rgb(var(--paper) / 0.3), transparent 50%), url("/art/wall.webp");
+    }
+  }
+  .wall[data-light="profile"] {
+    background-size: auto, max(160vw, 284vh) auto, auto;
+    background-position: 0 0, 55% 35%, 0 0;
+  }
+  .wall[data-light="reading"] {
+    --shade: 0.4;
+  }
+  .wall[data-light="code"] {
+    --shade: 0.72;
+  }
+  /* A raised sheet. */
+  .sheet {
+    background: rgb(var(--surface) / 0.985);
+  }
+  /* A lesson: its title stays on the left while the text moves. Lines stay short enough to read. */
+  @media (min-width: 1024px) {
+    .reading {
+      display: grid;
+      grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.6fr);
+      gap: 0 clamp(2rem, 4vw, 5rem);
+      align-content: start;
+    }
+  }
+  .reading p,
+  .reading li {
+    max-width: 75ch;
+  }
+  /* Calm ground behind long text: the wall only just shows. */
+  .page {
+    background: rgb(var(--paper) / 0.8);
+  }
+  /* Italiana has one weight. The browser must not fake a bold or an italic. */
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-heading {
+    font-synthesis: none;
+    letter-spacing: 0.01em;
+    -webkit-text-stroke: 0.4px; /* Keeps the hairlines visible at small sizes. Too little to see at large ones. */
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  h1 em {
+    @apply text-link;
+    font-style: normal; /* Italiana has no italic: the gold carries the emphasis. */
+  }
+  /* Every interactive element shows the same focus ring. */
+  :focus-visible {
+    outline: 3px solid rgb(var(--link));
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: rgb(var(--link));
+    color: rgb(var(--on-action));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.Toastify {
+  --toastify-font-family: inherit;
+  --toastify-color-dark: rgb(var(--elevated));
+  --toastify-text-color-dark: rgb(var(--ink));
+  --toastify-icon-color-success: rgb(var(--success));
+  --toastify-icon-color-warning: rgb(var(--amber));
+  --toastify-icon-color-error: rgb(var(--danger));
+  --toastify-color-progress-success: rgb(var(--action));
+  --toastify-color-progress-warning: rgb(var(--amber));
+  --toastify-color-progress-error: rgb(var(--danger));
+}
+
+/* Bar between the problem and the editor. */
+.gutter-horizontal {
+  cursor: col-resize;
+  background: rgb(var(--line));
+}
+
+/*
+ * Phi. The panel stands beside the page on a wide screen and lies under it on a phone, so it never hides a control for good.
+ * The page ends a little lower, so its last button can always be scrolled clear of Phi.
+ */
+.phi-panel {
+  position: fixed;
+  z-index: 60;
+  inset: auto 0 0 0;
+  height: min(78dvh, 40rem);
+  border-top-width: 1px;
+  background: rgb(var(--surface));
+}
+@media (min-width: 700px) {
+  .phi-panel {
+    left: auto;
+    width: 26rem;
+    border-left-width: 1px;
+  }
+}
+@media (min-width: 900px) {
+  html[data-phi-wide] .phi-panel {
+    width: min(60rem, 72vw);
+    z-index: 70;
+  }
+}
+/* The lesson drawings are made for a wide page. In the narrow panel their letters must grow. */
+html:not([data-phi-wide]) .phi-picture svg[viewBox^="0 0 56"],
+html:not([data-phi-wide]) .phi-picture svg[viewBox^="0 0 64"] {
+  font-size: 23px;
+}
+/* Bengali letters are taller, and need a font that has them. */
+:lang(bn) {
+  font-family: "Noto Sans Bengali", "Nirmala UI", "Kohinoor Bangla", "Bangla Sangam MN", Vrinda, sans-serif;
+  line-height: 1.7;
+}
+/* From here the page has room to move aside. */
+@media (min-width: 1350px) {
+  .phi-panel {
+    top: 0;
+    height: auto;
+    border-top-width: 0;
+  }
+  html[data-phi-open] body {
+    padding-right: 26rem;
+  }
+  html[data-phi-open] nav[aria-label="Main"] > div,
+  html[data-phi-open] nav[aria-label="Main"] > div > div {
+    gap: 1.25rem;
+  }
+  html[data-phi-open] nav[aria-label="Main"] a {
+    white-space: nowrap;
+  }
+}
+.phi-point {
+  outline: 3px solid rgb(var(--link));
+  outline-offset: 8px;
+  animation: phi-point 0.7s ease-out 2;
+}
+@keyframes phi-point {
+  from {
+    outline-color: rgb(var(--link) / 0);
+    outline-offset: 22px;
+  }
+}
+
+.phi-orbit,
+.phi-seeds,
+.phi-halo {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.phi-ground {
+  fill: #1e1e10;
+  stroke: rgb(var(--line));
+}
+.phi-seeds {
+  fill: #a3ad78;
+}
+.phi-spiral {
+  fill: none;
+  stroke: rgb(var(--phi, var(--link)));
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+}
+.phi-core {
+  fill: #f6e6a2;
+}
+.phi-halo {
+  fill: rgb(var(--phi, var(--link)) / 0.35);
+}
+.phi-orbit ellipse {
+  fill: none;
+  stroke: #8d824f;
+  stroke-width: 1;
+}
+.phi-orbit circle {
+  fill: rgb(var(--phi, var(--link)));
+}
+/* Each state looks different while it rests, and moves only when it begins. */
+.phi[data-mood="thinking"] .phi-orbit {
+  animation: phi-turn 1.8s linear infinite; /* Only while an answer is on its way. */
+}
+.phi-note,
+.phi-scale {
+  fill: none;
+  stroke: #f6e6a2;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  visibility: hidden;
+}
+.phi[data-mood="explaining"] .phi-note,
+.phi[data-mood="investigating"] .phi-scale {
+  visibility: visible;
+  animation: phi-draw 0.9s ease-out;
+}
+.phi[data-mood="thinking"] .phi-spiral {
+  animation: phi-draw 1.8s ease-in-out infinite;
+}
+.phi[data-mood="explaining"] .phi-halo {
+  animation: phi-breathe 0.9s ease-out 2;
+}
+.phi[data-mood="investigating"] .phi-spiral {
+  animation: phi-draw 1.2s ease-out;
+}
+.phi[data-mood="awaiting"] .phi-seeds {
+  fill: #66694b;
+}
+.phi[data-mood="awaiting"] .phi-halo {
+  animation: phi-breathe 1.4s ease-in-out 3;
+}
+.phi[data-mood="discovery"] {
+  --phi: 241 216 117;
+}
+.phi[data-mood="discovery"] .phi-seeds {
+  fill: #f1d875;
+  animation: phi-bloom 0.9s ease-out;
+}
+.phi[data-mood="uncertain"] .phi-spiral {
+  stroke-dasharray: 3 4;
+}
+.phi[data-mood="error"],
+.phi[data-mood="limited"] {
+  --phi: 232 172 98;
+}
+.phi[data-mood="limited"] .phi-spiral {
+  stroke-dasharray: 55 100;
+}
+.phi[data-mood="offline"] {
+  --phi: 141 130 79;
+}
+.phi[data-mood="offline"] .phi-core,
+.phi[data-mood="offline"] .phi-seeds {
+  fill: #66694b;
+}
+.phi[data-mood="revision"] .phi-orbit ellipse {
+  stroke: rgb(var(--link));
+  stroke-width: 2.6;
+  stroke-dasharray: 1.4 6.93; /* Twelve marks, like a year. */
+}
+@keyframes phi-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes phi-breathe {
+  50% {
+    transform: scale(1.5);
+  }
+}
+@keyframes phi-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes phi-bloom {
+  from {
+    transform: scale(0.5) rotate(-40deg);
+  }
+}
+
+/* Learning pages: text that can be read for an hour. */
+.learn main {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+/* Reading mode keeps the text and the way on, and nothing else. */
+html[data-reading] .around,
+html[data-reading] [data-phi] {
+  display: none;
+}
+html[data-reading] .learn {
+  background: rgb(var(--paper));
+}
+html[data-reading] .learn main {
+  max-width: 50rem;
+  margin-inline: auto;
+  padding-top: 3rem;
+}
+html[data-reading] .lesson,
+html[data-reading] .lesson .grid {
+  display: block;
+}
+html[data-reading] .lesson .grid > * + * {
+  margin-top: 4rem;
+}
+html[data-reading][data-phi-open] body {
+  padding-right: 0;
+}
+html:not([data-phi-wide]) .phi-picture svg[viewBox^="0 0 96"] {
+  font-size: 34px;
+}
+
+/* Beside Phi a laptop has no room for two wide columns. */
+@media (min-width: 1350px) and (max-width: 1700px) {
+  html[data-phi-open] main [class*="xl:grid-cols"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-phi-open] main [class*="xl:sticky"] {
+    position: static;
+  }
+}

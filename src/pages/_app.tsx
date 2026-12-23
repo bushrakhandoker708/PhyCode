@@ -5,8 +5,28 @@ import { RecoilRoot } from "recoil";          // State management
 import { ToastContainer } from "react-toastify"; // Toast notifications
 import "react-toastify/dist/ReactToastify.css";  // Toast styles
 import React from "react";
+import { MotionConfig } from "framer-motion";
+import { AuthProvider } from "@/components/Auth/AuthProvider";
+import ErrorBoundary from "@/components/Feedback/ErrorBoundary";
+import AuthModal from "@/components/Modals/AuthModal";
+import PhiDock from "@/components/Phi/PhiPanel";
+import { PhiProvider } from "@/components/Phi/PhiProvider";
 
-export default function App({ Component, pageProps }: AppProps) {
+/** Each kind of page has its own light on the wall (globals.css). */
+const lightFor = (path: string) =>
+  path === "/" || path === "/auth"
+    ? "desk"
+    : path === "/404" || path === "/500"
+      ? "gallery"
+      : path.startsWith("/profile")
+        ? "profile"
+        : /^\/(problems|practice)/.test(path)
+          ? "code"
+          : /^\/(dsa|learn|review|search)/.test(path)
+            ? "reading"
+            : "desk";
+
+export default function App({ Component, pageProps, router }: AppProps) {
   return (
     <RecoilRoot>
       {/* SEO and Head Metadata */}
@@ -20,7 +40,7 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         {/* Favicon */}
-        <link rel="icon" href="/favicon.png" />
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
 
         {/* Open Graph / Social Sharing */}
         <meta property="og:title" content="PhyCode - Physics meets Coding" />
@@ -38,8 +58,8 @@ export default function App({ Component, pageProps }: AppProps) {
 
       {/* Toast Notification Container */}
       <ToastContainer 
-        position="top-right"
-        autoClose={3000}
+        position="top-center"
+        autoClose={5000}
         hideProgressBar={false}
         newestOnTop={false}
         closeOnClick
@@ -47,11 +67,22 @@ export default function App({ Component, pageProps }: AppProps) {
         pauseOnFocusLoss
         draggable
         pauseOnHover
-        theme="light"
+        theme="dark"
       />
 
-      {/* Render the page component */}
-      <Component {...pageProps} />
+      <div className="wall" data-light={lightFor(router.pathname)} aria-hidden="true" />
+
+      <MotionConfig reducedMotion="user">
+        <AuthProvider>
+          <PhiProvider>
+            <ErrorBoundary resetKey={router.asPath}>
+              <Component {...pageProps} />
+            </ErrorBoundary>
+            <PhiDock />
+          </PhiProvider>
+          <AuthModal />
+        </AuthProvider>
+      </MotionConfig>
     </RecoilRoot>
   );
 }

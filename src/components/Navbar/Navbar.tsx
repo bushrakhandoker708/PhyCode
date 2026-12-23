@@ -1,154 +1,105 @@
-import React, { useState, useEffect } from 'react';
-import { useSetRecoilState } from 'recoil';
-import { authModalState } from '@/atoms/authModalAtom';
-import { Menu, X } from 'lucide-react';
+import Link from "next/link";
+import { useRouter } from "next/router";
+import React, { useEffect, useState } from "react";
+import { useAuth } from "@/components/Auth/AuthProvider";
+import Logo from "@/components/Brand/Logo";
+import { primaryAction } from "@/components/Feedback/StatusPanel";
+import { withNext } from "@/lib/nextPath";
+import ProfileMenu from "./ProfileMenu";
 
-const Navbar = () => {
+const LINK = "inline-flex min-h-[44px] items-center border-b-2 border-transparent font-medium text-ink transition-colors hover:text-link";
+
+const PAGES: { href: string; name: string; also?: string[] }[] = [
+  { href: "/", name: "Home" },
+  { href: "/learn", name: "Learn" },
+  { href: "/experiment", name: "Experiment" },
+  { href: "/practice", name: "Practice", also: ["/dsa", "/problems"] },
+  { href: "/review", name: "Review" },
+];
+
+/** `overArt` lays the menu over the opening picture instead of on its own bar. */
+const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const setAuthModalState = useSetRecoilState(authModalState);
-  const openLoginModal = () => {
-    setAuthModalState({ isOpen: true, type: 'login' });
-  };
-  const opensignupModal = () => {
-    setAuthModalState({ isOpen: true, type: 'register' });
-  };
+  const { user } = useAuth();
+  const { asPath, pathname } = useRouter();
+
+  // The server does not know the part after ? or #, so the way back is filled in after the first drawing.
+  const [here, setHere] = useState(pathname);
+  useEffect(() => {
+    setIsMenuOpen(false);
+    setHere(asPath);
+  }, [asPath]);
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setIsMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isMenuOpen]);
+
+  const path = asPath.split(/[?#]/)[0];
+  const active = (href: string, also: string[] = []) => (href === "/" ? path === "/" || path === "/auth" : [href, ...also].some((start) => path === start || path.startsWith(`${start}/`)));
+  const pages = (
+    <>
+      {PAGES.map(({ href, name, also }) => (
+        <Link key={href} href={href} aria-current={active(href, also) ? "page" : undefined} className={`${LINK} ${active(href, also) ? "!border-action" : ""}`}>
+          {name}
+        </Link>
+      ))}
+      <Link href="/search" aria-current={active("/search") ? "page" : undefined} className={`${LINK} lg:ml-auto lg:!gap-2`}>
+        <svg viewBox="0 0 20 20" className="h-5 w-5 max-lg:hidden" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" />
+          <path d="M13 13l5 5" />
+        </svg>
+        Search
+      </Link>
+    </>
+  );
+  const guest = (
+    <>
+      <Link href={withNext("/login", here)} className={LINK}>
+        Sign In
+      </Link>
+      <Link href={withNext("/register", here)} className={primaryAction}>
+        Sign Up
+      </Link>
+    </>
+  );
 
   return (
-    <nav
-      className="sticky top-0 w-full z-50 bg-slateBlack bg-opacity-75 border-b border-deepPlum shadow-lg"
-    >
-      <div className="max-w-full mx-auto px-4 sm:px-6 lg:px-8 sticky">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center">
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="md:hidden text-goldenAmber hover:text-tealBlue transition-colors"
-            >
-              {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-            <h1 className="text-xl font-bold text-goldenAmber ml-4 md:ml-0">PhyCode</h1>
+    <nav aria-label="Main" className={`z-50 w-full ${overArt ? `absolute inset-x-0 top-0 ${isMenuOpen ? "sheet" : ""}` : "sheet sticky top-0 border-b border-line"}`}>
+      <div className="flex min-h-[80px] items-center justify-between gap-4 px-5 sm:px-10 lg:gap-12 xl:px-14">
+        <Link href="/" className="inline-flex min-h-[44px] items-center">
+          <Logo />
+        </Link>
+        <div className="hidden flex-1 items-center gap-9 lg:flex">{pages}</div>
+        {user ? (
+          <div className="max-lg:ml-auto">
+            <ProfileMenu user={user} />
           </div>
-          {/* Right Side Menu (All Desktop Links) */}
-          <div className="hidden md:flex items-center gap-6">
-            <a
-              href="/"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              Home
-            </a>
-            <a
-              href="/dsa/dsaHome"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              DSA Roadmap
-            </a>
-            <a
-              href="/features"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              Features
-            </a>
-            <a
-              href="/community"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              Community
-            </a>
-            <a
-              onClick={openLoginModal}
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              Sign In
-            </a>
-            <a
-              onClick={opensignupModal}
-              className="relative bg-gradient-to-r from-deepPlum to-goldenAmber hover:from-goldenAmber hover:to-deepPlum text-slateBlack font-bold py-2 px-6 rounded-full shadow-md hover:shadow-lg transition-all duration-600 transform hover:-translate-y-1"
-            >
-              Sign Up
-            </a>
-          </div>
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden text-softSilver hover:text-tealBlue focus:outline-none"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle Menu"
-          >
-            <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d={isMenuOpen ? 'M6 18L18 6M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'}
-              />
-            </svg>
-          </button>
-        </div>
+        ) : (
+          <div className="hidden items-center gap-6 lg:flex">{guest}</div>
+        )}
+        <button
+          type="button"
+          className="flex h-11 w-11 items-center justify-center rounded text-ink hover:text-link lg:hidden"
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
+        >
+          <svg className="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d={isMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
+          </svg>
+        </button>
       </div>
-      {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="md:hidden bg-slateBlack/95 backdrop-blur-xl shadow-lg animate-slideInDown">
-          <div className="flex flex-col items-center gap-4 py-6">
-            <a
-              href="/"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Home
-            </a>
-            <a
-              href="/dsa/dsaHome"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              DSA Roadmap
-            </a>
-            <a
-              href="/features"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Features
-            </a>
-            <a
-              href="/community"
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Community
-            </a>
-            <a
-              onClick={() => { openLoginModal(); setIsMenuOpen(false); }}
-              className="text-softSilver hover:text-goldenAmber transition-colors duration-300 text-lg font-medium"
-            >
-              Sign In
-            </a>
-            <a
-              onClick={() => { opensignupModal(); setIsMenuOpen(false); }}
-              className="relative bg-gradient-to-r from-deepPlum to-goldenAmber hover:from-goldenAmber hover:to-deepPlum text-slateBlack font-bold py-2 px-6 rounded-full shadow-md hover:shadow-lg transition-all duration-600 transform hover:-translate-y-1.5"
-            >
-              Sign Up
-            </a>
-          </div>
+        <div id="mobile-menu" className="flex flex-col items-start gap-2 border-t border-line px-4 py-5 text-lg sm:px-6 lg:hidden">
+          {pages}
+          {!user && guest}
         </div>
       )}
-      {/* Custom Slide Animation */}
-      <style jsx>{`
-        @keyframes slideInDown {
-          from {
-            transform: translateY(-100%);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
-        }
-        .animate-slideInDown {
-          animation: slideInDown 0.5s ease-out forwards;
-        }
-      `}</style>
     </nav>
   );
 };
+
 export default Navbar;

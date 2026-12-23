@@ -1,108 +1,87 @@
-import { auth } from "@/firebase/firebase";
 import Link from "next/link";
-import React from "react";
-import { useAuthState } from "react-firebase-hooks/auth";
-import Logout from "../Buttons/Logout";
-import { useSetRecoilState } from "recoil";
-import { authModalState } from "@/atoms/authModalAtom";
-import Image from "next/image";
-import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { BsList } from "react-icons/bs";
-import Timer from "../Timer/Timer";
 import { useRouter } from "next/router";
-import { problems } from "@/utils/problems";
-import { Problem } from "@/utils/types/problem";
+import React from "react";
+import { collection, getDocs, limit, orderBy, query, where } from "firebase/firestore";
+import { BsList } from "react-icons/bs";
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { toast } from "react-toastify";
+import { useAuth } from "@/components/Auth/AuthProvider";
+import Logo, { OrbitMark } from "@/components/Brand/Logo";
+import { primaryAction } from "@/components/Feedback/StatusPanel";
+import { firestore } from "@/firebase/firebase";
+import { useBusy } from "@/hooks/useBusy";
+import { withDeadline } from "@/lib/deadline";
+import { withNext } from "@/lib/nextPath";
+import ProfileMenu from "../Navbar/ProfileMenu";
+import Timer from "../Timer/Timer";
 
 type TopbarProps = {
   problemPage?: boolean;
+  /** Position of the open problem, used for the previous and next buttons. */
+  order?: number;
 };
 
-const Topbar: React.FC<TopbarProps> = ({ problemPage }) => {
-  const [user] = useAuthState(auth);
-  const setAuthModalState = useSetRecoilState(authModalState);
+const ARROW = "flex h-9 w-9 items-center justify-center rounded bg-elevated text-ink hover:text-link disabled:opacity-50";
+
+const Topbar: React.FC<TopbarProps> = ({ problemPage, order = 0 }) => {
+  const { user, loading } = useAuth();
   const router = useRouter();
+  const { busy: moving, start, stop } = useBusy();
 
-  const handleProblemChange = (isForward: boolean) => {
-    const { order } = problems[router.query.pid as string] as Problem;
-    const direction = isForward ? 1 : -1;
-    const nextProblemOrder = order + direction;
-    const nextProblemKey = Object.keys(problems).find(
-      (key) => problems[key].order === nextProblemOrder
-    );
-
-    if (isForward && !nextProblemKey) {
-      const firstProblemKey = Object.keys(problems).find(
-        (key) => problems[key].order === 1
-      );
-      router.push(`/problems/${firstProblemKey}`);
-    } else if (!isForward && !nextProblemKey) {
-      const lastProblemKey = Object.keys(problems).find(
-        (key) => problems[key].order === Object.keys(problems).length
-      );
-      router.push(`/problems/${lastProblemKey}`);
-    } else {
-      router.push(`/problems/${nextProblemKey}`);
+  // Asks the live list, so the buttons follow the problems that really exist.
+  const move = async (forward: boolean) => {
+    if (!firestore || !start()) return;
+    const list = collection(firestore, "problems");
+    const sort = orderBy("order", forward ? "asc" : "desc");
+    try {
+      let found = await withDeadline(getDocs(query(list, where("order", forward ? ">" : "<", order), sort, limit(1))), 8000);
+      if (found.empty) found = await withDeadline(getDocs(query(list, sort, limit(1))), 8000);
+      if (!found.empty) await router.push(`/problems/${found.docs[0].id}`);
+    } catch {
+      toast.error("We could not load the next problem. Please try again.");
+    } finally {
+      stop();
     }
   };
 
   return (
-    <nav className="relative flex h-[50px] w-full shrink-0 items-center px-5 bg-charcoalBlack text-softSilver font-sans">
-      <div
-        className={`flex w-full items-center justify-between ${!problemPage ? "max-w-[1200px] mx-auto" : ""}`}
-      >
-        <Link href="/" className="h-[22px] flex-1">
-          <p className="text-lg font-heading text-goldenAmber">PhyCode</p>
+    <nav aria-label="Main" className="relative flex min-h-16 w-full shrink-0 items-center sheet border-b border-line px-4 text-ink sm:px-6 lg:px-8">
+      {/* Equal side columns keep the arrows still when the account area fills in. */}
+      <div className={`w-full items-center gap-2 ${problemPage ? "grid grid-cols-[1fr_auto_1fr]" : "flex justify-between"}`}>
+        <Link href="/" className="inline-flex min-h-[44px] items-center justify-self-start text-heading" aria-label="PhyCode home">
+          <span className="hidden sm:block">
+            <Logo />
+          </span>
+          <OrbitMark className="h-9 w-9 sm:hidden" />
         </Link>
 
         {problemPage && (
-          <div className="flex items-center gap-4 flex-1 justify-center">
-            <div
-              className="flex items-center justify-center rounded bg-deepPlum hover:bg-slateBlack h-8 w-8 cursor-pointer text-softSilver"
-              onClick={() => handleProblemChange(false)}
-            >
-              <FaChevronLeft />
-            </div>
-            <Link
-              href="/"
-              className="flex items-center gap-2 font-medium max-w-[170px] text-softSilver hover:text-goldenAmber cursor-pointer"
-            >
-              <BsList />
-              <p>Problem List</p>
+          <div className="flex items-center gap-2 sm:gap-4">
+            <button type="button" className={ARROW} onClick={() => move(false)} disabled={moving} aria-label="Previous problem">
+              <FaChevronLeft aria-hidden="true" />
+            </button>
+            <Link href="/" className="flex min-h-[44px] items-center gap-2 font-medium hover:text-link" aria-label="Problem list">
+              <BsList aria-hidden="true" />
+              <span className="hidden sm:inline">Problem List</span>
             </Link>
-            <div
-              className="flex items-center justify-center rounded bg-deepPlum hover:bg-slateBlack h-8 w-8 cursor-pointer text-softSilver"
-              onClick={() => handleProblemChange(true)}
-            >
-              <FaChevronRight />
-            </div>
+            <button type="button" className={ARROW} onClick={() => move(true)} disabled={moving} aria-label="Next problem">
+              <FaChevronRight aria-hidden="true" />
+            </button>
           </div>
         )}
 
-        <div className="flex items-center space-x-4 flex-1 justify-end">
-          {!user && (
-            <Link
-              href="/auth"
-              onClick={() =>
-                setAuthModalState((prev) => ({ ...prev, isOpen: true, type: "login" }))
-              }
-            >
-              <button className="bg-tealBlue hover:bg-goldenAmber text-white py-1 px-3 cursor-pointer rounded shadow-md">
-                Sign In
-              </button>
+        <div className="flex items-center gap-2 justify-self-end sm:gap-4">
+          {!user && !loading && (
+            <Link href={withNext("/login", router.asPath)} className={primaryAction}>
+              Sign In
             </Link>
           )}
-          {user && problemPage && <Timer />}
-          {user && (
-            <div className="cursor-pointer group relative">
-              <Image src="/avatar.png" alt="Avatar" width={30} height={30} className="rounded-full" />
-              <div
-                className="absolute top-10 left-2/4 -translate-x-2/4 bg-charcoalBlack text-goldenAmber p-2 rounded shadow-lg z-40 group-hover:scale-100 scale-0 transition-all duration-300 ease-in-out"
-              >
-                <p className="text-sm">{user.email}</p>
-              </div>
+          {user && problemPage && (
+            <div className="hidden sm:block">
+              <Timer />
             </div>
           )}
-          {user && <Logout />}
+          {user && <ProfileMenu user={user} />}
         </div>
       </div>
     </nav>

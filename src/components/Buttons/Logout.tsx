@@ -1,40 +1,33 @@
-import { auth } from "../../firebase/firebase";
 import React from "react";
-import { useSignOut } from "react-firebase-hooks/auth";
-import { useRouter } from "next/navigation";
+import { useRouter } from "next/router";
 import { toast } from "react-toastify";
+import { useBusy } from "@/hooks/useBusy";
+import { logOut } from "@/firebase/authActions";
 
-const Logout: React.FC = () => {
-  const [signOut, loading, error] = useSignOut(auth);
+const Logout: React.FC<{ className?: string }> = ({ className }) => {
   const router = useRouter();
+  const { busy, start, stop } = useBusy();
 
   const handleLogout = async () => {
+    if (!start()) return;
     try {
-      const success = await signOut();
-      if (success) {
-        toast.success("Logged out successfully", {
-          position: "top-center",
-          autoClose: 3000,
-          theme: "dark",
-        });
-        router.push("/");
-      }
-    } catch (err: any) {
-      toast.error(err.message || "Failed to log out", {
-        position: "top-center",
-        autoClose: 3000,
-        theme: "dark",
-      });
+      await logOut();
+      if (router.pathname !== "/logout") await router.push("/logout");
+    } catch {
+      toast.error("We could not log you out. Please try again.");
+    } finally {
+      stop();
     }
   };
 
   return (
     <button
+      type="button"
       onClick={handleLogout}
-      disabled={loading}
-      className="px-3 py-1.5 bg-crimsonRed text-softSilver text-sm font-medium rounded-lg hover:bg-tealBlue transition focus:outline-none"
+      disabled={busy}
+      className={className ?? "min-h-[36px] rounded-lg border border-line bg-elevated px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-danger hover:text-danger"}
     >
-      {loading ? "Logging out..." : "Log Out"}
+      {busy ? "Logging out…" : "Log out"}
     </button>
   );
 };

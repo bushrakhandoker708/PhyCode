@@ -1,0 +1,18 @@
+{
+  gain: 0.06,
+  expo: 0.05,
+  forest: { correct: 6955, abstained: 45, wrong: 0 },
+  direct: { correct: 6955, abstained: 45, wrong: 0 }
+}
+{
+  gain: 0.12,
+  expo: 0.1,
+  forest: { correct: 4958, abstained: 2042, wrong: 0 },
+  direct: { correct: 4958, abstained: 2042, wrong: 0 }
+}
+{
+  piecewiseCases: 60,
+  unanimousInverseSquare: 60,
+  literalCaught: 60,
+  ratioCaught: 0
+}

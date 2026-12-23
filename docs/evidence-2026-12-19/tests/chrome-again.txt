@@ -1,0 +1,17 @@
+i  emulators: Starting emulators: auth, firestore
+i  emulators: Detected demo project ID "demo-phycode", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: C:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/venv/Scripts/python.exe C:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/oldpw.py D:/others/Hackathon/PhysCode/PhyCode/tests/app.py
+chromium 148.0.7778.96, next start
+PASS T39 Back and Forward show the right pages (1.2 s)
+PASS T66 Journey with Phi: wrong code, the cause found, repaired, taught back, alone, and a card (2.6 s)
+{'PASS': 2, 'FAIL': 0, 'SKIP': 0}
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

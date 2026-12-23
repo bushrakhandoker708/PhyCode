@@ -1,0 +1,23 @@
+ok   endless loop       1907 ms, longest pause 54 ms: TimeLimitError: Program exceeded run time limit. on line 3 Try a single numeric return inside def gravity(r), then add one operation at a time.
+ok   endless recursion  181 ms, longest pause 47 ms: RecursionError: Maximum call stack size exceeded on line 2 Try a single numeric return inside def gravity(r), then add one operation at a time.
+ok   memory growth      3324 ms, longest pause 45 ms: TimeLimitError: Program exceeded run time limit. on line 4 Try a single numeric return inside def gravity(r), then add one operation at a time.
+ok   import             95 ms, longest pause 52 ms: Error: Use a short arithmetic function without imports, strings or external calls. Try a single numeric return inside def gravity(r), then add one ope
+ok   dunder             83 ms, longest pause 47 ms: Error: Use a short arithmetic function without imports, strings or external calls. Try a single numeric return inside def gravity(r), then add one ope
+ok   open               85 ms, longest pause 46 ms: Error: Use a short arithmetic function without imports, strings or external calls. Try a single numeric return inside def gravity(r), then add one ope
+ok   syntax error       96 ms, longest pause 50 ms: SyntaxError: bad input on line 2 Check the colon after def gravity(r) and indent every line inside the function.
+ok   bad indent         86 ms, longest pause 47 ms: SyntaxError: bad input on line 2 Check the colon after def gravity(r) and indent every line inside the function.
+ok   no function        97 ms, longest pause 50 ms: Error: Define gravity(r) and return a number. Try a single numeric return inside def gravity(r), then add one operation at a time.
+ok   wrong name         89 ms, longest pause 44 ms: Error: Define gravity(r) and return a number. Try a single numeric return inside def gravity(r), then add one operation at a time.
+ok   wrong arguments    94 ms, longest pause 46 ms: TypeError: gravity() takes 0 positional arguments but 1 was  given at <unknown> Try a single numeric return inside def gravity(r), then add one operat
+ok   unknown name       89 ms, longest pause 44 ms: NameError: name 'G' is not defined on line 2 Compare the undefined name with your function parameter. Python distinguishes r from R.
+ok   returns nothing    103 ms, longest pause 47 ms: Error: Return a number for every radius. Trace each branch. A path without a return gives None.
+ok   returns a bool     92 ms, longest pause 45 ms: Error: Return a number for every radius. Trace each branch. A path without a return gives None.
+ok   returns a tuple    85 ms, longest pause 43 ms: Error: Return a number for every radius. Trace each branch. A path without a return gives None.
+ok   divide by zero     94 ms, longest pause 47 ms: ZeroDivisionError: integer division or modulo by zero on line 2 A denominator reached zero. Evaluate it separately at the tested radius and check for 
+ok   too large          95 ms, longest pause 45 ms: Error: Use finite acceleration with magnitude at most 1000. Try a single numeric return inside def gravity(r), then add one operation at a time.
+ok   overflow           97 ms, longest pause 45 ms: OverflowError: Numerical result out of range on line 2 Try a single numeric return inside def gravity(r), then add one operation at a time.
+ok   empty              90 ms, longest pause 45 ms: Error: Define gravity(r) and return a number. Try a single numeric return inside def gravity(r), then add one operation at a time.
+ok   too long           81 ms, longest pause 45 ms: Error: Keep the function under 1,800 characters. Remove extra lines or comments. Try a single numeric return inside def gravity(r), then add one opera
+ok   complex            87 ms, longest pause 43 ms: ValueError: negative number cannot be raised to a fractional power on line 2 Try a single numeric return inside def gravity(r), then add one operation
+recovers afterwards: 773 distances tested.
+22 of 22 passed

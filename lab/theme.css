@@ -1,0 +1,961 @@
+:root {
+  /* The same colours as tailwind.config.js, so the lab and the site look like one product. */
+  --paper: #16160b;
+  --surface: #252514;
+  --elevated: #353620;
+  --ink: #efe4bf;
+  --muted: #c8c19e;
+  --line: #5a5e40;
+  --amber: #e2b943;
+  --amber-hover: #f1d875;
+  --accent: #bec892;
+  --success: #b2c884;
+  --heading: #efe4bf;
+  color-scheme: dark;
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    15px/1.48 DM,
+    Arial,
+    sans-serif;
+}
+main {
+  width: min(1320px, 92%);
+  margin: auto;
+}
+header {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 20px;
+}
+header strong {
+  color: var(--amber);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--heading);
+  font: 400 30px/1 Italiana;
+  letter-spacing: 0.01em;
+}
+#home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font: 600 15px DM, sans-serif;
+  white-space: nowrap;
+}
+#home[hidden] {
+  display: none;
+}
+#missions {
+  flex: 1;
+  margin: 0 0 0 4%;
+  gap: 6px;
+}
+button,
+select,
+#blind select {
+  background: var(--elevated);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font:
+    600 14px DM,
+    sans-serif;
+  border-radius: 8px;
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+button:hover,
+select:hover {
+  background: var(--elevated);
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.65;
+}
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+#missions button,
+#tabs button,
+#reset {
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+}
+#missions button[aria-current="true"],
+#tabs button[aria-current="true"] {
+  background: var(--amber);
+  color: var(--paper);
+  border-radius: 30px;
+}
+#missions button:not([aria-current="true"]):hover,
+#reset:hover {
+  background: var(--elevated);
+  color: var(--ink);
+}
+#missions button.done:before {
+  color: var(--success);
+}
+#reset {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+#progress {
+  color: var(--muted);
+  font: 600 13px DM;
+}
+h1,
+#lab h1 {
+  font:
+    400 clamp(40px, 4.5vw, 68px) / 1 Italiana,
+    serif;
+  color: var(--heading);
+  letter-spacing: 0;
+  margin: 32px 0 10px;
+}
+h1 em {
+  font-style: normal;
+  color: var(--amber);
+}
+p,
+details,
+footer,
+#review p {
+  color: var(--muted);
+}
+p {
+  margin: 6px 0 14px;
+}
+#lab > p {
+  font-size: 16px;
+}
+article {
+  grid-template-columns: minmax(0, 1.76fr) minmax(366px, 1fr);
+  gap: 20px;
+  align-items: start;
+  margin-top: 23px;
+}
+section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 24px;
+  box-shadow: 0 5px 17px #00000040;
+}
+label,
+small,
+output,
+code,
+#audit,
+#sampleInfo {
+  color: var(--muted);
+}
+small,
+#editor label[for="code"] {
+  font: 800 12px DM;
+  letter-spacing: 1.6px;
+  color: var(--amber);
+}
+h2 {
+  color: var(--heading);
+  font: 400 28px/1.1 Italiana;
+  letter-spacing: 0.01em;
+  margin: 9px 0 5px;
+}
+em,
+b {
+  color: var(--accent);
+}
+i {
+  color: var(--amber);
+}
+hr {
+  border-color: var(--line);
+  margin: 16px 0;
+}
+summary {
+  color: var(--accent);
+  font-weight: 650;
+}
+#editor {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 22px 24px;
+}
+#editor p {
+  font-size: 14px;
+  margin: 5px 0 10px;
+}
+#choices {
+  gap: 8px;
+}
+#choices button {
+  padding: 9px 0;
+  font-size: 15px;
+  background: var(--elevated);
+}
+#choices button[aria-pressed="true"] {
+  background: #3d4129;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  opacity: 1;
+}
+#starter {
+  color: var(--accent);
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 13px;
+}
+#starter:before {
+  content: "↺  ";
+}
+#examples {
+  background: var(--elevated);
+  padding: 8px 10px;
+  color: var(--ink);
+}
+#code {
+  font:
+    15px/1.65 Consolas,
+    monospace;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 12px 16px;
+  height: 103px;
+  margin: 0 0 8px;
+}
+label[for="radius"],
+#rv {
+  font: 650 14px DM;
+}
+#rv {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+input[type="range"] {
+  margin: 10px 0 5px;
+  height: 6px;
+  border-radius: 5px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.go,
+#probe,
+#lock,
+#sample,
+#continue,
+#launchPick {
+  background: var(--amber);
+  color: var(--paper);
+  font-weight: 700;
+  border: none;
+  padding: 12px 18px;
+}
+.go:hover,
+#probe:hover,
+#lock:hover,
+#sample:hover,
+#continue:hover,
+#launchPick:hover {
+  background: var(--amber-hover);
+}
+.go:disabled {
+  background: var(--elevated);
+  color: var(--muted);
+  opacity: 1;
+}
+#run {
+  font-size: 16px;
+}
+#run:disabled {
+  color: var(--muted);
+  background: var(--elevated);
+}
+#message {
+  font: 500 13px DM;
+  color: var(--muted);
+  margin-top: 7px;
+  text-align: center;
+}
+#plot {
+  grid-area: 1/1;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+  padding: 0 22px 15px;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px #25211217;
+}
+.stage {
+  position: relative;
+  margin: 0 -22px 12px;
+}
+.stage > .row {
+  position: absolute;
+  left: 23px;
+  right: 23px;
+  top: 18px;
+  z-index: 1;
+  pointer-events: none;
+}
+#plot small {
+  color: #f3eedc;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+#plot small:before {
+  content: "✧ ";
+  color: #ffbc87;
+  font-size: 19px;
+  vertical-align: middle;
+}
+#plot #status {
+  border: 1px solid #dbca9440;
+  border-radius: 20px;
+  background: #211d1285;
+  padding: 6px 11px;
+  font: 500 12px DM;
+  color: #eae0c0;
+}
+#space {
+  height: clamp(345px, 46vh, 480px);
+  aspect-ratio: auto;
+}
+#plot output,
+#plot p {
+  color: var(--muted);
+}
+#plot b {
+  color: var(--accent);
+}
+#plot i {
+  color: var(--amber);
+}
+#plot b,
+#plot i {
+  font: 600 13px DM;
+}
+#plot input {
+  accent-color: var(--accent);
+  margin: 16px 0;
+}
+#plot button,
+#plot select {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--elevated);
+  font-size: 13px;
+}
+#plot button:hover,
+#plot select:hover {
+  background: #46432a;
+}
+#plot hr {
+  border-color: var(--line);
+  margin: 12px 0;
+}
+#plot #metrics {
+  font: 500 13px DM;
+  display: block;
+}
+#coach {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1.76fr 1fr;
+  gap: 32px;
+  padding: 23px 26px;
+}
+#coach > div {
+  min-width: 0;
+}
+#coach > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 26px;
+}
+#coach > div + div small {
+  color: var(--accent);
+}
+#hint {
+  border-color: var(--accent);
+}
+#chat p,
+#goal {
+  background: var(--elevated);
+  color: var(--ink);
+}
+#goal {
+  border-color: var(--accent);
+}
+#ask input,
+#trial {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+#lens {
+  padding: 22px;
+}
+#map,
+#escapeChart {
+  border-radius: 4px;
+  background: var(--paper);
+}
+#data thead {
+  background: var(--elevated);
+}
+#data td {
+  border-bottom: 1px solid var(--line);
+}
+#review #grade {
+  line-height: 1.2;
+}
+#escape,
+#blind {
+  margin-top: 24px;
+  padding: 30px;
+}
+#escape h1,
+#blind h1 {
+  margin-top: 14px;
+}
+#escape code {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 6px;
+  display: inline-block;
+}
+#options {
+  gap: 10px;
+}
+#options button {
+  flex: 1;
+}
+@media (min-width: 681px) and (max-height: 900px) {
+  header {
+    padding: 11px 0;
+  }
+  #lab h1 {
+    margin-top: 19px;
+    font-size: clamp(36px, 4vw, 49px);
+  }
+  article {
+    margin-top: 17px;
+  }
+  #editor {
+    padding: 17px 21px;
+  }
+  #editor hr {
+    margin: 12px 0;
+  }
+  #code {
+    height: 88px;
+  }
+  #space {
+    height: 350px;
+  }
+}
+@media (min-width: 681px) and (max-width: 1000px) {
+  main {
+    width: 96%;
+  }
+  article {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+    gap: 12px;
+  }
+  #editor {
+    padding: 16px;
+  }
+  #missions {
+    margin: 0;
+    gap: 1px;
+  }
+  #missions button {
+    padding: 9px;
+  }
+  header {
+    gap: 10px;
+  }
+  #progress {
+    display: none;
+  }
+  #plot {
+    padding-inline: 14px;
+  }
+  .stage {
+    margin-inline: -14px;
+  }
+  #plot button,
+  #plot select {
+    padding: 8px;
+  }
+}
+@media (max-width: 680px) {
+  header {
+    padding: 10px 0;
+    gap: 9px;
+  }
+  header strong {
+    font-size: 22px;
+  }
+  header svg {
+    width: 33px;
+    height: 33px;
+  }
+  #missions {
+    order: 3;
+    display: flex;
+    margin: 0;
+    width: 100%;
+    flex-basis: 100%;
+    gap: 0;
+  }
+  #missions button {
+    padding: 9px 4px;
+    font-size: 13px;
+  }
+  #progress {
+    display: none;
+  }
+  #tabs {
+    background: var(--paper);
+    border: 0;
+    gap: 3px;
+    margin: 4px 0;
+    padding: 8px 0;
+  }
+  #tabs button {
+    border: 1px solid var(--line);
+  }
+  #lab h1 {
+    font-size: 35px;
+    margin: 20px 0 10px;
+  }
+  #lab > p {
+    font-size: 14px;
+  }
+  article {
+    grid-template-columns: 100%;
+    margin: 0;
+  }
+  #editor,
+  #plot,
+  #coach {
+    grid-area: auto;
+  }
+  #editor,
+  #coach,
+  #escape,
+  #blind {
+    padding: 17px;
+  }
+  #plot {
+    padding-inline: 14px;
+  }
+  #coach.selected {
+    display: block;
+  }
+  #coach > div + div {
+    border: 0;
+    border-top: 1px solid var(--line);
+    padding: 16px 0 0;
+    margin-top: 15px;
+  }
+  .stage {
+    margin-inline: -14px;
+  }
+  #space {
+    height: 325px;
+  }
+  .stage > .row {
+    top: 9px;
+    left: 14px;
+    right: 14px;
+  }
+  #plot button,
+  #plot select {
+    padding: 9px 7px;
+  }
+  #code {
+    font-size: 16px;
+  }
+  #choices button {
+    padding: 12px 0;
+  }
+  #traces .row {
+    gap: 3px;
+  }
+  #message {
+    font-size: 13px;
+  }
+  #editor .launch {
+    position: sticky;
+    bottom: 0;
+    background: var(--surface);
+    padding-bottom: 6px;
+  }
+  #lab #run {
+    position: static;
+  }
+}
+#run::before {
+  content: "";
+  display: inline-block;
+  border-block: 6px solid transparent;
+  border-left: 10px solid currentColor;
+  margin-right: 9px;
+}
+#editor .launch {
+  position: static;
+}
+#data,
+#lab > details {
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+#data summary {
+  padding-bottom: 6px;
+}
+#editor .stage {
+  margin: -17px -17px 17px;
+  overflow: hidden;
+  border-radius: 3px 3px 0 0;
+}
+#editor .stage #space {
+  height: 187px;
+}
+#editor .stage .row {
+  display: none;
+}
+#editor .stage::after {
+  content: "Launch preview";
+  position: absolute;
+  bottom: 9px;
+  left: 12px;
+  font: 500 11px DM;
+  color: #f5f1e2;
+}
+#editor #radius {
+  height: 12px;
+  margin: 13px 0 0;
+}
+#goal {
+  color: var(--ink);
+}
+@media (min-width: 1021px) {
+  #editor {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #editor #code {
+    flex: 1;
+    min-height: 88px;
+    max-height: 200px;
+  }
+}
+@media (max-width: 680px) {
+  #editor #radius {
+    height: 18px;
+  }
+  #tabs {
+    margin: 0;
+  }
+  #space {
+    height: min(90vw, 350px);
+  }
+  #coach #exam {
+    width: 100%;
+  }
+  #editor #code {
+    height: 96px;
+  }
+  #lab h1 {
+    font-size: clamp(28px, 8.8vw, 37px);
+    max-width: 330px;
+    text-wrap: balance;
+  }
+  #editor p {
+    font-size: 14px;
+  }
+  #tabs button {
+    font-size: 14px;
+  }
+  #missions button {
+    font-size: clamp(11px, 3.5vw, 14px);
+  }
+}
+#summaryLink {
+  background: transparent;
+  text-align: center;
+  border: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  width: 100%;
+  padding: 4px;
+  margin-top: 4px;
+}
+#editor hr {
+  width: 100%;
+}
+#editor:has(#summaryLink:not([hidden])) {
+  justify-content: flex-start;
+  gap: 6px;
+}
+#editor:has(#summaryLink:not([hidden])) #code {
+  max-height: 255px;
+}
+#plot {
+  align-self: stretch;
+}
+#plot:not(:fullscreen):not(.large):has(#traces[hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+#plot:not(:fullscreen):not(.large) .stage {
+  flex: 1;
+}
+@media (max-width: 680px) {
+  article #plot:not(.selected):has(#traces[hidden]) {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  article > section:not(.selected) {
+    display: none !important;
+  }
+}
+.coachActions {display:flex;flex-wrap:wrap;gap:8px}
+#challenge,#progressNote {background:var(--elevated);color:var(--ink);padding:12px 14px;border-radius: 4px;margin:12px 0;overflow-wrap:anywhere}
+#challenge button {margin:6px 5px 0 0}
+#chat p,#hint {overflow-wrap:anywhere;white-space:pre-wrap}
+#nativeOption {font-size:14px;line-height:1.5}
+#twins{order:0;width:100%;margin:9px 0;background:var(--amber);color:var(--paper);border:0;font-weight:750}
+#twins:hover{background:var(--amber-hover)}
+#duet{box-sizing:border-box;color:var(--ink);background:var(--paper);width:min(700px,96vw);padding:clamp(14px,3vw,26px);border:none;border-radius: 4px;max-height:94dvh;overscroll-behavior:contain}
+#duet::backdrop{background:#16130abb;backdrop-filter:blur(5px)}
+#duet h2{font:400 clamp(28px,4.4vw,42px)/1.05 Italiana;margin:5px 0 12px}
+#duetModes{display:flex;gap:6px;margin-bottom:12px}
+#duet button{padding:10px 13px}
+#duet button[aria-pressed=true]{background:var(--amber);color:var(--paper)}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius: 4px;overflow:hidden;text-align:center}
+#pair>div{background:radial-gradient(ellipse,#342e1d,#18160f);padding:12px 0;min-width:0;color:#fff}
+#pair canvas{display:block;width:100%;max-height:31dvh;object-fit:contain}
+#pair output{font:600 clamp(12px,2vw,15px) DM;color:#dae3ca}
+#duet .row{display:flex;justify-content:space-between;align-items:center;gap:5px;margin:6px 0;font-size:14px}
+#duet .caption{font-size:13px;color:var(--muted);margin:4px 0 12px}
+#insight{margin:10px 0 4px;font-weight:600}
+#duetTime{width:100%}
+@media(max-width:680px){
+ #editor .launch{position:sticky;bottom:0;z-index:3;box-shadow:0 -8px 9px var(--surface);padding:6px 0}
+ #editor .stage #space{height:130px}
+ #lab h1{margin:12px 0 6px}
+ #lab>p{margin-bottom:4px}
+ #editor hr{margin:10px 0}
+ #editor #code{height:78px}
+ #editor p{margin:6px 0}
+ #editor .stage{margin-bottom:12px}
+ #editor textarea,#editor select{scroll-margin-bottom:115px}
+ #duet button{font-size:13px;padding:10px}
+}
+#reasonOptions{display:flex;gap:8px;flex-wrap:wrap}
+#learning{color:var(--muted);font-size:14px}
+#duetModes button{transition:none}
+#duetModes button:disabled{opacity:.65}
+#twins{order:-1}
+#plot #twins{background:var(--amber);color:var(--paper);border:0}
+#plot #twins:hover{background:var(--amber-hover)}
+@media(max-width:680px){
+ #editor .launch{box-shadow:0 -2px 3px var(--surface)}
+ #editor #code{padding:10px 12px}
+ #editor #examples{padding:7px 10px}
+ #editor:focus-within #code:focus{scroll-margin-bottom:140px}
+}
+@media(max-width:680px) and (max-height:785px){
+ #editor .stage{display:none}
+ #editor .launch{position:static}
+}
+.intro{display:flex;justify-content:space-between;gap:18px;align-items:center;margin:24px 0 18px}
+#lab .intro h1{margin:0;font-size:clamp(34px,3.8vw,59px)}
+.intro p{margin:8px 0 0}
+#trail{display:flex;list-style:none;counter-reset:step;padding:0;gap:15px;color:var(--muted);font:600 14px DM}
+#trail li{display:flex;align-items:center;gap:6px;counter-increment:step}
+#trail li:before{content:counter(step);display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:26px;height:26px;font-size:13px}
+#trail [aria-current]{color:var(--amber)}
+#trail [aria-current]:before{background:var(--amber);color:var(--paper);border-color:transparent}
+#trail .complete:before{content:"✓";background:#2c3418;color:var(--success);border-color:transparent}
+#plot{display:flex;flex-direction:column}
+#plot .stage{flex:1;min-height:300px;margin-bottom:0}
+#plot:not(.large):not(:fullscreen) #space{position:absolute;inset:0;width:100%;height:100%}
+#guideBox{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}
+#guideBox small{color:var(--amber);letter-spacing:1.5px}
+#guideBox small:before{content:none}
+#guideBox h2{margin:4px 0;font-size:clamp(19px,1.6vw,24px)}
+#guideBox p{font-size:14px;margin:0;max-width:46ch;overflow-wrap:anywhere}
+#nextButtons{display:grid;gap:5px;flex-shrink:0}
+#plot #primaryNext,#plot #twins{order:0;background:var(--amber);color:var(--paper);border:0;margin:0;font:700 14px DM;padding:12px 16px}
+#plot #primaryNext:hover,#plot #twins:hover{background:var(--amber-hover)}
+#plot #twins:has(+ #primaryNext:not([hidden])),#plot #tutorLink{background:var(--elevated);color:var(--ink);padding:9px 13px}
+#plot #tutorLink:hover{background:#46432a}
+#playback{border-top:1px solid var(--line);padding-top:12px}
+#graphPanel{margin:12px 0 0}
+#graphPanel summary{color:var(--accent);font-size:14px}
+#traces{margin-top:10px}
+#coach.pending:not(.selected){display:none}
+#evidenceBox{overflow-wrap:anywhere}
+#difference{margin:5px 0 9px}
+.reading{display:grid;grid-template-columns:78px 1fr minmax(54px,auto);gap:10px;align-items:center;font:500 14px DM;margin:5px 0}
+.reading span{background:var(--elevated);height:9px;border-radius:5px}
+.reading i{display:block;border-radius:5px;height:100%;background:var(--accent)}
+#actualBar{background:var(--amber-hover)}
+.reading strong{text-align:right;font-variant-numeric:tabular-nums}
+#coach details,#editAgain{margin:12px 0}
+#editor:has(#summaryLink:not([hidden])) #code{max-height:124px}
+#editor:has(#summaryLink:not([hidden])) hr{margin:7px 0}
+#editor #code{max-height:140px}
+#coach,#editor,#plot{scroll-margin-top:60px}
+#editor #run,#choices button,#guideBox button{transition:none}
+#escape .pair,#blind .pair{margin-top:20px}
+#escape h2,#blind h2{margin-bottom:16px}
+@media(max-width:1160px){
+ .intro{display:block}
+ #trail{margin:12px 0 0}
+ #guideBox{display:block}
+ #nextButtons{display:flex;flex-wrap:wrap;margin-top:10px}
+ #plot #twins{width:auto}
+}
+@media(min-width:681px) and (max-width:940px){
+ #plot .stage{min-height:255px}
+ #guideBox{padding:10px 0}
+ #plot #nextButtons button{padding:9px;font-size:13px}
+}
+@media(max-width:680px){
+ .intro{margin:12px 0 3px}
+ #lab .intro h1{font-size:clamp(27px,8.4vw,36px);max-width:none}
+ .intro p{display:none}
+ #trail{justify-content:space-between;gap:3px;font-size:12px;margin:9px 0 4px}
+ #trail li{gap:4px}
+ #trail li:before{width:19px;height:19px;font-size:11px}
+ #editor #code{height:82px}
+ #plot .stage{flex:none;min-height:0;height:min(76vw,320px)}
+ #nextButtons{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr))}
+ #plot #nextButtons button{padding:10px 6px;font-size:13px}
+ #guideBox{padding:12px 0}
+ #guideBox p{font-size:13px}
+ #coach.selected{display:flex;flex-direction:column-reverse;gap:14px}
+ #coach>div+div{margin:0;padding:0;border:0}
+ #coach>div:first-child{border-top:1px solid var(--line);padding-top:16px}
+ #editor .launch{position:static}
+ #editor .stage #space{height:116px}
+ #editor p{margin:4px 0}
+ #editor h2{font-size:21px}
+ #editor .stage{margin-bottom:10px}
+}
+@media(max-width:680px){
+ #plot:not(:fullscreen):not(.large) .stage{flex:0 0 min(76vw,320px);min-height:min(76vw,320px)}
+ #editor #radius{margin:5px 0 0;height:14px}
+ #editor .launch{padding:0;margin-top:6px}
+ #editor #code{margin-bottom:3px;height:74px}
+ #editor .stage #space{height:108px}
+ #editor .stage{margin-bottom:8px}
+ #lab:has(#editor.selected) #lens,#lab:has(#editor.selected) #data{display:none}
+}
+#plot:has(#graphPanel[open]) .stage{min-height:clamp(310px,43vh,450px)}
+#plot:has(#graphPanel[open]){align-self:start}
+#editor:has(#summaryLink:not([hidden])){align-self:start}
+#plot:not(:has(#graphPanel[open])){align-self:stretch}
+#guideBox p{line-height:1.4}
+/* The painted wall of the site, in its quiet copy (art/compose.py). */
+html{background:var(--paper)}
+body{background:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#16160b59 0 0),url(WALL) 100% 0/cover,#16160b}
+button,select,#blind select,.panel,canvas{border-radius:3px}
+#missions button[aria-current="true"],#tabs button[aria-current="true"],#reset{border-radius:3px}
+h1,h2{font-feature-settings:"lnum"}
+h1 em{font-weight:500}
+textarea,pre,code,output,.reading strong,#data td{font-family:Plex,Consolas,monospace}
+h2{letter-spacing:-.008em}
+
+/* The legend uses the exact colours of the two drawn paths. */
+#playback .row b{color:#a6e06c}
+#playback .row i{color:#ffd18a}
+
+/* Italiana has one weight: no fake bold, and hairlines that stay visible when small. */
+header strong,.brand,h1,h2,h3,#duet h2{font-synthesis:none;-webkit-text-stroke:.4px}
+/* The whole width is used, with the same margins as the site. */
+main{width:calc(100% - 2*clamp(14px,4.1vw,56px))}
+#missions button span{opacity:.75;margin-right:4px}
+#missions button.done span{display:none}
+#editor code,.lead{max-width:80ch}
+.mission,#review{max-width:none;margin:0}
+.mission,#review,#review>section{box-shadow:none}
+.mission{background:none;border:0;padding:0}
+#escape,#blind{max-width:none;margin:0;padding:0}
+.mission h1,#review h1{margin:30px 0 8px}
+.lead,#review>p{font-size:17px;margin:0 0 22px;color:var(--ink)}
+#review>p{max-width:80ch}
+.steps{display:grid;gap:20px;grid-template-columns:minmax(300px,1fr) minmax(0,1.9fr)}
+.steps.three{grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr) minmax(280px,1fr)}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:24px;min-width:0}
+.step h2{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.step h2:not(:first-child){border-top:1px solid var(--line);margin-top:22px;padding-top:22px}
+.step h2 span{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--amber);color:var(--paper);font:700 15px DM;-webkit-text-stroke:0}
+.step label{display:block;font:600 15px DM;color:var(--ink);margin:14px 0 6px}
+.step .row label{margin:0}
+.step .row output{color:var(--amber);font-size:16px}
+.step p{font-size:15px}
+.step input,.step select,#suspect,#why,#blind select{width:100%;margin-left:0}
+.step select,#trial{min-height:44px;font-size:16px;padding:9px 12px}
+.step>button{width:100%;min-height:44px;margin-top:14px}
+#estate{font:400 26px/1.2 Italiana;-webkit-text-stroke:.4px;color:var(--heading)}
+#escapeChart{display:block;width:100%;height:min(62vh,640px)}
+#advice,#response,#feedback{color:var(--ink);min-height:1.5em}
+#blind table{width:100%;font-size:16px}
+#blind th,#blind td{padding:10px 8px;text-align:left;font-variant-numeric:tabular-nums}
+#blind td{border-top:1px solid var(--line);font-family:Plex,Consolas,monospace}
+#observations .differs td{color:var(--amber);font-weight:600;background:#e2b94314}
+#verdict[aria-disabled=true]{background:var(--elevated);color:var(--muted);cursor:not-allowed}
+#locked{border-left:3px solid var(--amber);padding-left:12px;color:var(--ink)}
+#review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;align-items:start}
+#review>h1,#review>p{grid-column:1/-1}
+#review>section{margin:0;height:100%}
+@media(max-width:1020px){
+ .steps,.steps.three,#review{grid-template-columns:minmax(0,1fr)}
+ #review{gap:14px}
+ #escapeChart{height:auto}
+}
+@media(min-width:681px) and (max-width:1020px){
+ .steps.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .steps.three .step:nth-child(2){grid-row:span 2}
+}
+@media(max-width:680px){
+ .step{padding:17px}
+ .lead,#review>p{font-size:16px}
+}
+#ledger:has(#runList:empty),#ledger:has(#runList:not(:empty))+#noRuns{display:none}
+/* Italiana's 0 looks like the letter o. */
+#grade{font:600 24px/1.3 DM!important;-webkit-text-stroke:0}
+@media(min-width:1021px){
+ /* A tall window is filled too. */
+ .steps{min-height:calc(100vh - 300px)}
+ #lab article{min-height:calc(100vh - 270px)}
+ #lab article:has(#summaryLink:not([hidden])){min-height:0}
+}
+@media(max-width:680px){
+ #blind table{font-size:14px}
+ #blind th,#blind td{padding:9px 4px}
+}

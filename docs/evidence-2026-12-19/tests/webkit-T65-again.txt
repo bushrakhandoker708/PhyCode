@@ -1,0 +1,19 @@
+i  emulators: Starting emulators: auth, firestore
+i  emulators: Detected demo project ID "demo-phycode", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: C:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/venv/Scripts/python.exe C:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/oldpw.py D:/others/Hackathon/PhysCode/PhyCode/tests/app.py
+webkit 26.4, next start
+FAIL T65 Phi opens on every page with a button and with the keyboard, and gives the focus back (6.1 s)
+     ['console: [2026-12-19T22:19:29.969Z]  @firebase/firestore: Firestore (10.14.1): Could not reach Cloud Firestore backend. Connection failed 1 times. Most recent error: FirebaseError: [code=unavailable]: The operation could not be completed\nThis typically indicates that your device does not have a healthy Internet connection at the moment. The client will operate in offline mode until it is able to successfully connect to the backend. http://localhost:3100/_next/static/chunks/pages/_app-4310e6e034a1b9e8.js', 'page error: /127.0.0.1:8080/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fdemo-phycode%2Fdatabases%2F(default)&RID=rpc&SID=LK7kfEH5SST9QbMjhhPH0Q%3D%3D&AID=9&CI=1&TYPE=xmlhttp&zx=uu3xbgjrvtod&t=1 due to access control checks.']
+{'PASS': 0, 'FAIL': 1, 'SKIP': 0}
+!  Script exited unsuccessfully (code 1)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  auth: Stopping Authentication Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+Error: Script "C:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/venv/Scripts/python.exe C:/Users/User/AppData/Local/Temp/claude/s/529711427013/scratchpad/oldpw.py D:/others/Hackathon/PhysCode/PhyCode/tests/app.py" exited with code 1

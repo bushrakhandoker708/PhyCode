@@ -1,197 +1,65 @@
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
-import { GetServerSideProps } from 'next';
-import { collection, getDocs, query as firebaseQuery, where, orderBy } from 'firebase/firestore';
-import { firestore } from '@/firebase/firebase';
-import DynamicArticlePage from '@/components/dsaArticle/Article';
+import type { GetServerSideProps } from "next";
+import Head from "next/head";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { useState } from "react";
+import ArticleView from "@/components/dsaArticle/Article";
+import StatusPanel, { secondaryAction } from "@/components/Feedback/StatusPanel";
+import Navbar from "@/components/Navbar/Navbar";
+import { withDeadline } from "@/lib/deadline";
+import { loadArticle, LOCAL_LESSONS, type ArticleResult } from "@/lib/topics";
 
-interface ArticlePageProps {
-  articleData: any;
-  prevTopic: any;
-  nextTopic: any;
-}
+type Props = { result: ArticleResult } | { result: null; reason: "not-configured" | "unavailable" };
 
-export default function ArticlePage({ articleData, prevTopic, nextTopic }: ArticlePageProps) {
+export default function ArticlePage(props: Props) {
   const router = useRouter();
+  const [busy, setBusy] = useState(false);
 
-  if (router.isFallback) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-charcoalBlack via-slateBlack to-deepPlum/20 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-16 h-16 border-4 border-tealBlue/30 border-t-tealBlue rounded-full animate-spin mx-auto mb-6"></div>
-          <h2 className="text-2xl font-heading font-bold text-goldenAmber mb-2">Loading Article</h2>
-          <p className="text-lg text-softSilver/70">Preparing your content...</p>
-        </div>
-      </div>
-    );
-  }
+  if (props.result) return <ArticleView key={props.result.article.slug} {...props.result} />;
 
-  if (!articleData) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-charcoalBlack via-slateBlack to-deepPlum/20 flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-heading font-bold text-crimsonRed mb-2">Article Not Found</h2>
-          <p className="text-lg text-softSilver/70">The requested article could not be found.</p>
-          <button 
-            onClick={() => router.push('/dsa')}
-            className="mt-6 px-6 py-3 bg-gradient-to-r from-tealBlue to-goldenAmber text-charcoalBlack font-semibold rounded-xl"
-          >
-            Back to DSA Home
-          </button>
-        </div>
-      </div>
-    );
-  }
-
+  const retry = async () => {
+    setBusy(true);
+    await router.replace(router.asPath);
+    setBusy(false);
+  };
   return (
-    <DynamicArticlePage 
-      articleData={articleData}
-      prevTopic={prevTopic}
-      nextTopic={nextTopic}
-    />
+    <div className="min-h-screen text-ink">
+      <Head>
+        <title>Article unavailable - PhyCode</title>
+      </Head>
+      <Navbar />
+      <main className="px-4 py-16">
+        <StatusPanel tone="error" title="Unable to load this article" onRetry={busy ? undefined : retry} testId="article-failure">
+          <p>
+            {busy
+              ? "Trying again…"
+              : props.reason === "not-configured"
+              ? "This copy of PhyCode has no working database settings."
+              : "The server did not answer in time, or refused the request. Please retry."}
+          </p>
+        </StatusPanel>
+        <p className="mx-auto mt-4 max-w-xl">
+          <Link href="/dsa" className={secondaryAction}>
+            Back to the roadmap
+          </Link>
+        </p>
+      </main>
+    </div>
   );
 }
 
-export const getServerSideProps: GetServerSideProps = async (context) => {
-  const { slug } = context.params!;
-  const slugArray = Array.isArray(slug) ? slug : [slug];
-  const fullSlug = slugArray.join('/');
-
+export const getServerSideProps: GetServerSideProps<Props> = async ({ params, res }) => {
+  const slug = ([] as string[]).concat(params?.slug ?? []).join("/");
+  const local = LOCAL_LESSONS[slug];
   try {
-    // First, try to find the article in subtopics
-    const topicsRef = collection(firestore, 'topics');
-    const topicsSnapshot = await getDocs(firebaseQuery(topicsRef, orderBy('serial', 'asc')));
-    
-    let articleData = null;
-    let allItems = [];
-    
-    // Process all topics and build a flat list for navigation
-    topicsSnapshot.forEach((doc) => {
-      const topicData = doc.data();
-      allItems.push({
-        slug: topicData.slug,
-        title: topicData.title,
-        serial: topicData.serial
-      });
-      
-      // Check subtopics
-      if (topicData.subtopics && Array.isArray(topicData.subtopics)) {
-        topicData.subtopics.forEach((subtopic: any) => {
-          allItems.push({
-            slug: subtopic.slug,
-            title: subtopic.title,
-            serial: topicData.serial + 0.1
-          });
-          
-          // If this matches our slug, prepare article data
-          if (subtopic.slug === fullSlug) {
-            articleData = {
-              title: subtopic.title,
-              slug: subtopic.slug,
-              githubPath: subtopic.githubPath || '',
-              youtubePath: subtopic.youtubePath || '',
-              content: subtopic.content || []
-            };
-          }
-          
-          // Check files within subtopics
-          if (subtopic.files && Array.isArray(subtopic.files)) {
-            subtopic.files.forEach((file: any) => {
-              allItems.push({
-                slug: file.slug,
-                title: file.title,
-                serial: topicData.serial + 0.2
-              });
-              
-              if (file.slug === fullSlug) {
-                articleData = {
-                  title: file.title,
-                  slug: file.slug,
-                  githubPath: file.githubPath || '',
-                  youtubePath: file.youtubePath || '',
-                  content: file.content || []
-                };
-              }
-            });
-          }
-          
-          // Check subsubtopics
-          if (subtopic.subsubtopics && Array.isArray(subtopic.subsubtopics)) {
-            subtopic.subsubtopics.forEach((subsubtopic: any) => {
-              allItems.push({
-                slug: subsubtopic.slug,
-                title: subsubtopic.title,
-                serial: topicData.serial + 0.15
-              });
-              
-              if (subsubtopic.slug === fullSlug) {
-                articleData = {
-                  title: subsubtopic.title,
-                  slug: subsubtopic.slug,
-                  githubPath: subsubtopic.githubPath || '',
-                  youtubePath: subsubtopic.youtubePath || '',
-                  content: subsubtopic.content || []
-                };
-              }
-              
-              // Check files within subsubtopics
-              if (subsubtopic.files && Array.isArray(subsubtopic.files)) {
-                subsubtopic.files.forEach((file: any) => {
-                  allItems.push({
-                    slug: file.slug,
-                    title: file.title,
-                    serial: topicData.serial + 0.25
-                  });
-                  
-                  if (file.slug === fullSlug) {
-                    articleData = {
-                      title: file.title,
-                      slug: file.slug,
-                      githubPath: file.githubPath || '',
-                      youtubePath: file.youtubePath || '',
-                      content: file.content || []
-                    };
-                  }
-                });
-              }
-            });
-          }
-        });
-      }
-    });
-
-    // Sort items by serial for navigation
-    allItems.sort((a, b) => a.serial - b.serial);
-    
-    // Find prev and next topics
-    let prevTopic = null;
-    let nextTopic = null;
-    
-    if (articleData) {
-      const currentIndex = allItems.findIndex(item => item.slug === fullSlug);
-      if (currentIndex > 0) {
-        prevTopic = allItems[currentIndex - 1];
-      }
-      if (currentIndex < allItems.length - 1) {
-        nextTopic = allItems[currentIndex + 1];
-      }
-    }
-
-    return {
-      props: {
-        articleData,
-        prevTopic,
-        nextTopic,
-      },
-    };
+    const result = await withDeadline(loadArticle(slug), 9000);
+    if (local && !result?.article.hasContent) return { redirect: { destination: local, permanent: false } };
+    return result ? { props: { result: JSON.parse(JSON.stringify(result)) } } : { notFound: true };
   } catch (error) {
-    console.error('Error fetching article:', error);
-    return {
-      props: {
-        articleData: null,
-        prevTopic: null,
-        nextTopic: null,
-      },
-    };
+    if (local) return { redirect: { destination: local, permanent: false } };
+    const code = String((error as { code?: unknown })?.code ?? "unknown");
+    console.error(`Article load failed: ${code}`);
+    res.statusCode = 503;
+    return { props: { result: null, reason: code === "not-configured" ? "not-configured" : "unavailable" } };
   }
 };

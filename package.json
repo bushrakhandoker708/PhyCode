@@ -6,7 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:gravity": "node tests/gravity.cjs",
+    "test:learn": "node --no-warnings --experimental-strip-types tests/learn.mjs && node --no-warnings --experimental-strip-types tests/phi.mjs",
+    "build:lab": "node lab/build.cjs",
+    "test:limits": "node tests/limits.cjs && node tests/quota.cjs && node --no-warnings --experimental-strip-types tests/providers.mjs",
+    "test:talk": "node --no-warnings --experimental-strip-types tests/talk.mjs",
+    "test:app": "firebase emulators:exec --project demo-phycode --config tests/emulator/firebase.json \"python tests/app.py\""
   },
   "dependencies": {
     "@codemirror/lang-cpp": "^6.0.3",
@@ -14,14 +20,15 @@
     "@codemirror/lang-javascript": "^6.2.4",
     "@codemirror/lang-python": "^6.2.1",
     "@heroicons/react": "^2.1.5",
+    "@lezer/highlight": "^1.2.5",
     "@uiw/codemirror-theme-vscode": "^4.24.2",
     "@uiw/react-codemirror": "^4.25.1",
     "chart.js": "^4.5.0",
     "firebase": "^10.14.1",
-    "framer": "^2.4.1",
+    "framer-motion": "^12.23.12",
+    "isomorphic-dompurify": "^2.26.0",
     "lucide-react": "^0.539.0",
-    "motion": "^12.23.12",
-    "next": "14.2.15",
+    "next": "15.5.31",
     "postcss": "^8.4.47",
     "react": "18.3.0",
     "react-chartjs-2": "^5.3.0",
@@ -29,7 +36,6 @@
     "react-dom": "18.3.0",
     "react-firebase-hooks": "^5.1.1",
     "react-icons": "^5.3.0",
-    "react-router-dom": "^7.7.1",
     "react-split": "^2.0.14",
     "react-toastify": "^10.0.5",
     "react-type-animation": "^3.2.0",
@@ -39,18 +45,23 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.1.0",
-    "@tailwindcss/postcss": "^4.0.0-alpha.20",
     "@types/node": "^20.16.11",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.0",
     "autoprefixer": "^10.4.20",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "14.2.15",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "15.5.31",
+    "jsdom": "^26.1.0",
     "tailwindcss": "^3.4.13",
     "typescript": "^5.6.3"
   },
   "overrides": {
     "react": "18.3.0",
-    "react-dom": "18.3.0"
+    "react-dom": "18.3.0",
+    "undici": "^6.29.2",
+    "@grpc/grpc-js": "^1.13.6",
+    "next": {
+      "postcss": "$postcss"
+    }
   }
 }

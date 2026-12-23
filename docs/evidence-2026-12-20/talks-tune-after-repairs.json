@@ -1,0 +1,1932 @@
+{
+ "totals": {
+  "split": "tune",
+  "old": false,
+  "conversations": 106,
+  "right": 106,
+  "abstained": 0,
+  "wrong": 0,
+  "turns": 155,
+  "turnsRight": 155,
+  "averageMs": 0.55,
+  "p95Ms": 1.48
+ },
+ "groups": {
+  "owner": {
+   "right": 3,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 11,
+   "turnsRight": 11
+  },
+  "spelling": {
+   "right": 15,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 15,
+   "turnsRight": 15
+  },
+  "definition": {
+   "right": 12,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 12,
+   "turnsRight": 12
+  },
+  "why": {
+   "right": 12,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 12,
+   "turnsRight": 12
+  },
+  "romanised": {
+   "right": 8,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 10,
+   "turnsRight": 10
+  },
+  "bengali": {
+   "right": 5,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 5,
+   "turnsRight": 5
+  },
+  "mixed": {
+   "right": 3,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 5,
+   "turnsRight": 5
+  },
+  "switch": {
+   "right": 7,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 25,
+   "turnsRight": 25
+  },
+  "follow": {
+   "right": 5,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 19,
+   "turnsRight": 19
+  },
+  "calculate": {
+   "right": 9,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 9,
+   "turnsRight": 9
+  },
+  "code": {
+   "right": 2,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 4,
+   "turnsRight": 4
+  },
+  "claim": {
+   "right": 3,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 3,
+   "turnsRight": 3
+  },
+  "ambiguous": {
+   "right": 6,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 6,
+   "turnsRight": 6
+  },
+  "unsupported": {
+   "right": 8,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 8,
+   "turnsRight": 8
+  },
+  "way": {
+   "right": 6,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 6,
+   "turnsRight": 6
+  },
+  "teach": {
+   "right": 2,
+   "abstained": 0,
+   "wrong": 0,
+   "turns": 5,
+   "turnsRight": 5
+  }
+ },
+ "rows": [
+  {
+   "group": "owner",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "What can you do?",
+     "faults": [],
+     "intent": "greet",
+     "say": "I am Phi. I can look at your code, explain an equation, find a page, or let you teach me something."
+    },
+    {
+     "says": "expain antipartice",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:antiparticle",
+     "say": "Did you mean antiparticle? Here is an explanation. Every kind of particle has a partner with the same mass and the opposite charge: its antiparticle. The partne"
+    },
+    {
+     "says": "Let me teach you",
+     "faults": [],
+     "intent": "lessons",
+     "say": "I have no teaching exercise about antiparticle yet. These I have: I have some wrong ideas, on purpose. Choose one and teach me. I will say what is clear and wha"
+    },
+    {
+     "says": "Brackets in Python",
+     "faults": [],
+     "intent": "teach",
+     "topic": "concept:expressions",
+     "say": "In Python I write 1 / r * r for one over r squared. It has an r times r in it, so it must be right. Is it? Explain it to me in words, with an equation or in Pyt"
+    },
+    {
+     "says": "explain antiparticle",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:antiparticle",
+     "say": "Every kind of particle has a partner with the same mass and the opposite charge: its antiparticle. The partner of the electron is the positron. When the two mee"
+    },
+    {
+     "says": "Explain simply",
+     "faults": [],
+     "intent": "plain",
+     "topic": "term:antiparticle",
+     "say": "Think of a mirror twin. It weighs exactly the same, but its charge is swapped: plus becomes minus."
+    },
+    {
+     "says": "Test my understanding",
+     "faults": [],
+     "intent": "test",
+     "topic": "term:antiparticle",
+     "say": "Try this without help. The reason comes afterwards."
+    },
+    {
+     "says": "বাংলায় বুঝাও।",
+     "faults": [],
+     "intent": "translate",
+     "topic": "term:antiparticle",
+     "say": "Think of a mirror twin. It weighs exactly the same, but its charge is swapped: plus becomes minus."
+    },
+    {
+     "says": "Return to my Python exercise",
+     "faults": [],
+     "intent": "teach",
+     "topic": "concept:expressions",
+     "say": "In Python I write 1 / r * r for one over r squared. It has an r times r in it, so it must be right. Is it? Explain it to me in words, with an equation or in Pyt"
+    }
+   ]
+  },
+  {
+   "group": "owner",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "Why does 1/r*r always give 1?",
+     "faults": [],
+     "intent": "calculate",
+     "topic": "concept:expressions",
+     "say": "Python works from left to right, so it reads the line as (1 / r) * r. The division is undone again: the result is 1 for every r that is not zero."
+    }
+   ]
+  },
+  {
+   "group": "owner",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "Can you show me gravity?",
+     "faults": [],
+     "intent": "show",
+     "topic": "concept:gravitation",
+     "say": "A drawing of gravity and distance, made with the numbers below."
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is gravitaion",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:gravitation",
+     "say": "Did you mean gravity and distance? Here is an explanation. Gravity is the pull between all things that have mass. It gets weaker with the square of the distance"
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "newtons thrid law",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:newton's third law",
+     "say": "Did you mean newton's third law? Here is an explanation. Newton's third law: when one thing pushes another, the other pushes back with an equal force in the opp"
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "whats bouyancy",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:buoyancy",
+     "say": "Did you mean floating and sinking? Here is an explanation. Buoyancy is the upward push of a fluid. It is as large as the weight of the fluid that the thing push"
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "why orbital spreed changes",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:orbits",
+     "say": "Closer to the planet gravity is stronger, so a satellite must move faster to stay on its circle. Farther out it is slower: the speed follows one over the square"
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "explain quantam physics",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:quantum mechanics",
+     "say": "Did you mean quantum mechanics? Here is an explanation. Quantum physics describes very small things such as atoms. There, energy often comes in fixed steps, and"
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "how dose blackhole work",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:black hole",
+     "say": "A black hole is a place where so much mass sits in so little space that not even light can leave it. From far away it pulls like any other object of the same ma"
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "code",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "why my cod not working",
+     "faults": [],
+     "intent": "why",
+     "topic": "code",
+     "say": "Python reads your line as (1 / r) * r At r = 4 your code gives 1. The equation gives 0.0625. When r doubles, the right result falls to a quarter. Which part of "
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "wat is momentem",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:momentum",
+     "say": "Did you mean momentum? Here is an explanation. Momentum is mass times velocity. It says how hard something is to stop, and it has a direction."
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "explain presure in water",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:pressure",
+     "say": "Did you mean pressure under water? Here is an explanation. Pressure is force on each unit of area. In water it grows with depth, because more water lies above y"
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is refracton",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:refraction",
+     "say": "Did you mean refraction? Here is an explanation. Refraction is the bending of light when it enters another material at an angle, because it has another speed th"
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "kinetc energy formula",
+     "faults": [],
+     "intent": "maths",
+     "topic": "concept:energy",
+     "say": "Did you mean kinetic energy? Here is an explanation. Kinetic energy is the energy of motion. It grows with the square of the speed, so speed matters more than m"
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "wht is an elecron",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:electron",
+     "say": "Did you mean electron? Here is an explanation. An electron is a tiny particle with a negative charge. Electrons fill the outer part of every atom. Electrons tha"
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "tell me about nutrinos",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:neutrino",
+     "say": "Did you mean neutrino? Here is an explanation. A neutrino is a very light particle without charge. Huge numbers from the Sun pass through you every second, and "
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "projectle motion",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:projectiles",
+     "say": "Did you mean throws? Here is an explanation. A projectile is a thrown thing that only gravity acts on. Its path is two motions at once: steady sideways, and up "
+    }
+   ]
+  },
+  {
+   "group": "spelling",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "define frequancy",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:frequency",
+     "say": "Did you mean frequency? Here is an explanation. Frequency is how many times something repeats in one second. Its unit is the hertz, Hz."
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is a proton",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:proton",
+     "say": "A proton is a particle in the nucleus of an atom, with a positive charge. The number of protons decides which element the atom is. One proton is hydrogen."
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is friction",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:friction",
+     "say": "Friction is the force between two touching surfaces that works against sliding. It turns energy of motion into heat. Without it you could not walk."
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "explain inertia",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:inertia",
+     "say": "Inertia means that a thing keeps its velocity until a force changes it. More mass means more inertia."
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is a light year",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:light year",
+     "say": "A light-year is a distance, not a time: how far light travels in one year, about 9.5 million million km."
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is temperature",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:temperature",
+     "say": "Temperature tells how strongly the small particles of a thing move about on average. Heat flows by itself from the hotter thing to the colder one."
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is density",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:density",
+     "say": "Density is the mass packed into each unit of volume: mass divided by volume."
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what's newton's third law",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:newton's third law",
+     "say": "Newton's third law: when one thing pushes another, the other pushes back with an equal force in the opposite direction. The two forces act on different things."
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is newton's second law",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:newton",
+     "say": "A force is a push or a pull. Newton's second law says what it does: acceleration is the total force divided by the mass, a = F / m."
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is potential energy",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:potential energy",
+     "say": "Potential energy is energy stored by position. A thing of mass m lifted by a height h near the ground gains m × g × h. When it falls, this becomes kinetic energ"
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is the photoelectric effect",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:photoelectric effect",
+     "say": "In the photoelectric effect, light knocks electrons out of a metal. It only works when each photon has enough energy, so the colour decides, not the brightness."
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is a half life",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:half-life",
+     "say": "The half-life is the time after which half of a radioactive material has decayed. After two half-lives a quarter is left, after three an eighth. You cannot say "
+    }
+   ]
+  },
+  {
+   "group": "definition",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "explain the doppler effect",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:doppler effect",
+     "say": "The Doppler effect is the change of frequency when a source of waves and you move towards or away from each other. Coming closer the pitch is higher, going away"
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "why do astronauts float in the space station",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:orbits",
+     "say": "Astronauts float because they and their station fall together all the time. Almost 90% of the Earth's gravity is still there. They miss the ground because they "
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "does the moon fall towards earth",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:orbits",
+     "say": "The Moon does fall towards the Earth, all the time. It also moves sideways at about 1 km/s, so it falls round the Earth and never reaches it."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "why do my ears hurt when I dive deep",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:pressure",
+     "say": "More water lies above you, and its weight presses on your eardrums. Every metre adds about 9,800 Pa."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "how can a ship made of steel float",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:buoyancy",
+     "say": "A ship is hollow. It pushes aside water that weighs as much as the whole ship, and that water pushes back. A solid lump of steel moves too little water, so it s"
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what does rho mean",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:density",
+     "say": "ρ (rho) is the sign for density: mass divided by volume, in kg/m³. In Python we write rho."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "why is ^ not working in python",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:expressions",
+     "say": "In Python ^ is not a power. It compares bits, so 5 ^ 2 is 7. Write 5**2 to get 25."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "how do I write a square root in python",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:expressions",
+     "say": "Write from math import sqrt, and then sqrt(x). Or raise to a half: x**0.5."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "if I double my speed how much longer do I need to stop",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:energy",
+     "say": "Double the speed means four times the kinetic energy, because the speed is squared. With the same brakes the car needs about four times the distance to stop."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "does a heavy rock hit the ground before a light one",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:gravitation",
+     "say": "Without air both land together. The heavier stone is pulled harder, but it is also harder to speed up, and the two cancel. In air, a feather is held back."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "my function returns None",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:functions",
+     "say": "The function has no return, or the return is in a branch that was not reached. Write return in front of the result."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "why does sin give me a strange number",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:trigonometry",
+     "say": "Python's sin and cos read the angle in radians. For degrees write sin(radians(30))."
+    }
+   ]
+  },
+  {
+   "group": "why",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what keeps planets going around the sun",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:orbits",
+     "say": "The Sun's gravity bends their path inwards, and nothing in empty space slows them down. No force pushes them forwards."
+    }
+   ]
+  },
+  {
+   "group": "romanised",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "gravity ta bujhao",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:gravitation",
+     "say": "Gravity is the pull between all things that have mass. It gets weaker with the square of the distance between their centres: twice as far, a quarter of the pull"
+    }
+   ]
+  },
+  {
+   "group": "romanised",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "antiparticle ki?",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:antiparticle",
+     "say": "Every kind of particle has a partner with the same mass and the opposite charge: its antiparticle. The partner of the electron is the positron. When the two mee"
+    }
+   ]
+  },
+  {
+   "group": "romanised",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "Gravity ta easy kore bujhao.",
+     "faults": [],
+     "intent": "plain",
+     "topic": "concept:gravitation",
+     "say": "Think of spray paint. Twice as far from the wall, the same paint covers four times the area, so each spot gets a quarter. Gravity thins out in the same way."
+    }
+   ]
+  },
+  {
+   "group": "romanised",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "momentum mane ki",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:momentum",
+     "say": "Momentum is mass times velocity. It says how hard something is to stop, and it has a direction."
+    }
+   ]
+  },
+  {
+   "group": "romanised",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "nouka keno bhashe",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:buoyancy",
+     "say": "A ship is hollow. It pushes aside water that weighs as much as the whole ship, and that water pushes back. A solid lump of steel moves too little water, so it s"
+    }
+   ]
+  },
+  {
+   "group": "romanised",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "blackhole ki jinish",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:black hole",
+     "say": "A black hole is a place where so much mass sits in so little space that not even light can leave it. From far away it pulls like any other object of the same ma"
+    }
+   ]
+  },
+  {
+   "group": "romanised",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "explain density",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:density",
+     "say": "Density is the mass packed into each unit of volume: mass divided by volume."
+    },
+    {
+     "says": "ami bujhi nai",
+     "faults": [],
+     "intent": "confused",
+     "topic": "concept:density",
+     "say": "Density says how tightly stuff is packed. Cut a block of wood in two: each half has half the mass and half the volume, so the density stays the same."
+    },
+    {
+     "says": "ektu easy kore bolo",
+     "faults": [],
+     "intent": "plain",
+     "topic": "concept:density",
+     "say": "Water has 1000 kg/m³, ice about 917 and steel about 7850."
+    }
+   ]
+  },
+  {
+   "group": "romanised",
+   "where": "gravity",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "Equation ta derive kore dekhao.",
+     "faults": [],
+     "intent": "derive",
+     "topic": "concept:gravitation",
+     "say": "Where the equation for gravity and distance comes from, in 4 steps."
+    }
+   ]
+  },
+  {
+   "group": "bengali",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "প্রতিকণা কী?",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:antiparticle",
+     "say": "Every kind of particle has a partner with the same mass and the opposite charge: its antiparticle. The partner of the electron is the positron. When the two mee"
+    }
+   ]
+  },
+  {
+   "group": "bengali",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "মহাকর্ষ সহজ করে বোঝাও",
+     "faults": [],
+     "intent": "plain",
+     "topic": "concept:gravitation",
+     "say": "Think of spray paint. Twice as far from the wall, the same paint covers four times the area, so each spot gets a quarter. Gravity thins out in the same way."
+    }
+   ]
+  },
+  {
+   "group": "bengali",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "চাপ কেন গভীরে বাড়ে?",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:pressure",
+     "say": "The pressure of water grows with depth, so the lowest part is pushed hardest. That is why a dam is thickest at its foot."
+    }
+   ]
+  },
+  {
+   "group": "bengali",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "ঘনত্ব মানে কী",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:density",
+     "say": "Density is the mass packed into each unit of volume: mass divided by volume."
+    }
+   ]
+  },
+  {
+   "group": "bengali",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "ভরবেগ কী",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:momentum",
+     "say": "Momentum is mass times velocity. It says how hard something is to stop, and it has a direction."
+    }
+   ]
+  },
+  {
+   "group": "mixed",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is buoyancy",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:buoyancy",
+     "say": "Buoyancy is the upward push of a fluid. It is as large as the weight of the fluid that the thing pushes aside."
+    },
+    {
+     "says": "explain in bengali",
+     "faults": [],
+     "intent": "translate",
+     "topic": "concept:buoyancy",
+     "say": "Buoyancy is the upward push of a fluid. It is as large as the weight of the fluid that the thing pushes aside."
+    },
+    {
+     "says": "now in english please",
+     "faults": [],
+     "intent": "translate",
+     "topic": "concept:buoyancy",
+     "say": "Buoyancy is the upward push of a fluid. It is as large as the weight of the fluid that the thing pushes aside."
+    }
+   ]
+  },
+  {
+   "group": "mixed",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "Why eta emon hocche?",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I am not sure what you mean. What is it about?"
+    }
+   ]
+  },
+  {
+   "group": "mixed",
+   "where": "gravity",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "Ami calculation ta bujhi nai.",
+     "faults": [],
+     "intent": "confused",
+     "topic": "concept:gravitation",
+     "say": "Think of spray paint. Twice as far from the wall, the same paint covers four times the area, so each spot gets a quarter. Gravity thins out in the same way."
+    }
+   ]
+  },
+  {
+   "group": "switch",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "explain momentum",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:momentum",
+     "say": "Momentum is mass times velocity. It says how hard something is to stop, and it has a direction."
+    },
+    {
+     "says": "what is a neutrino",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:neutrino",
+     "say": "A neutrino is a very light particle without charge. Huge numbers from the Sun pass through you every second, and almost none of them touch anything."
+    },
+    {
+     "says": "explain simply",
+     "faults": [],
+     "intent": "plain",
+     "topic": "term:neutrino",
+     "say": "A ghost among particles: it is there, but it hardly ever touches anything."
+    },
+    {
+     "says": "back to the previous topic",
+     "faults": [],
+     "intent": "topic",
+     "topic": "concept:momentum",
+     "say": "Momentum is mass times velocity. It says how hard something is to stop, and it has a direction."
+    }
+   ]
+  },
+  {
+   "group": "switch",
+   "where": "code",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "why is my code wrong",
+     "faults": [],
+     "intent": "why",
+     "topic": "code",
+     "say": "Python reads your line as (1 / r) * r At r = 4 your code gives 1. The equation gives 0.0625. When r doubles, the right result falls to a quarter. Which part of "
+    },
+    {
+     "says": "what is a black hole",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:black hole",
+     "say": "A black hole is a place where so much mass sits in so little space that not even light can leave it. From far away it pulls like any other object of the same ma"
+    },
+    {
+     "says": "explain simply",
+     "faults": [],
+     "intent": "plain",
+     "topic": "term:black hole",
+     "say": "Throw a ball up: it comes back. Throw it faster: it goes higher. At a black hole even light is not fast enough to get away."
+    },
+    {
+     "says": "go back to my code",
+     "faults": [],
+     "intent": "why",
+     "topic": "code",
+     "say": "Back to your code. Python reads your line as (1 / r) * r At r = 4 your code gives 1. The equation gives 0.0625. When r doubles, the right result falls to a quar"
+    }
+   ]
+  },
+  {
+   "group": "switch",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "let me teach you gravity",
+     "faults": [],
+     "intent": "teach",
+     "topic": "concept:gravitation",
+     "say": "I worked it out: gravity gets weaker with distance, so the pull at distance r is 1 / r. At r = 1 it is exactly right. Teach me if I am wrong. Explain it to me i"
+    },
+    {
+     "says": "why do boats float?",
+     "faults": [],
+     "intent": "found",
+     "topic": "concept:buoyancy",
+     "say": "A ship is hollow. It pushes aside water that weighs as much as the whole ship, and that water pushes back. A solid lump of steel moves too little water, so it s"
+    },
+    {
+     "says": "continue",
+     "faults": [],
+     "intent": "teach",
+     "topic": "concept:gravitation",
+     "say": "I worked it out: gravity gets weaker with distance, so the pull at distance r is 1 / r. At r = 1 it is exactly right. Teach me if I am wrong. Explain it to me i"
+    },
+    {
+     "says": "it is 1/r^2 because it spreads over a sphere",
+     "faults": [],
+     "intent": "explanation",
+     "topic": "concept:gravitation",
+     "say": "Verdict: correct. Now I see it. You made this clear: the relationship, the formula, the reason. To make it even stronger: Which distance would you test, and wha"
+    }
+   ]
+  },
+  {
+   "group": "switch",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "let me teach you gravity",
+     "faults": [],
+     "intent": "teach",
+     "topic": "concept:gravitation",
+     "say": "I worked it out: gravity gets weaker with distance, so the pull at distance r is 1 / r. At r = 1 it is exactly right. Teach me if I am wrong. Explain it to me i"
+    },
+    {
+     "says": "stop",
+     "faults": [],
+     "intent": "stop",
+     "say": "Stopped. Nothing is waiting any more. What would you like to know?"
+    },
+    {
+     "says": "what is sound",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:sound",
+     "say": "Sound is a wave of pressure in air, water or solids. In air at 20 °C it travels at about 343 m/s. In empty space there is no sound."
+    }
+   ]
+  },
+  {
+   "group": "switch",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "test me on momentum",
+     "faults": [],
+     "intent": "test",
+     "topic": "concept:momentum",
+     "say": "Try this without help. The reason comes afterwards."
+    },
+    {
+     "says": "I have another question",
+     "faults": [],
+     "intent": "topic",
+     "say": "Ask it. What you were doing waits for you."
+    },
+    {
+     "says": "what is density",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:density",
+     "say": "Density is the mass packed into each unit of volume: mass divided by volume."
+    },
+    {
+     "says": "continue the quiz",
+     "faults": [],
+     "intent": "resume",
+     "topic": "concept:momentum",
+     "say": "Here is your question again."
+    }
+   ]
+  },
+  {
+   "group": "switch",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "explain density",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:density",
+     "say": "Density is the mass packed into each unit of volume: mass divided by volume."
+    },
+    {
+     "says": "change topic",
+     "faults": [],
+     "intent": "topic",
+     "say": "Gladly. What would you like to look at?"
+    },
+    {
+     "says": "pressure",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:pressure",
+     "say": "Pressure is force on each unit of area. In water it grows with depth, because more water lies above you."
+    }
+   ]
+  },
+  {
+   "group": "switch",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "explain orbits",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:orbits",
+     "say": "An orbit is a fall that never lands. Gravity pulls the satellite inwards, and its sideways speed carries it round."
+    },
+    {
+     "says": "forget that question",
+     "faults": [],
+     "intent": "topic",
+     "say": "Forgotten. What comes next?"
+    },
+    {
+     "says": "explain simply",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I am not sure what you mean. What is it about?"
+    }
+   ]
+  },
+  {
+   "group": "follow",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is kinetic energy",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:energy",
+     "say": "Kinetic energy is the energy of motion: half the mass times the speed squared. Energy is what lets things do work."
+    },
+    {
+     "says": "show me the equation",
+     "faults": [],
+     "intent": "maths",
+     "topic": "concept:energy",
+     "say": "Kinetic energy is the energy of motion. It grows with the square of the speed, so speed matters more than mass. True only if: The speed is far below the speed o"
+    },
+    {
+     "says": "give an example",
+     "faults": [],
+     "intent": "example",
+     "topic": "concept:energy",
+     "say": "A 4 kg ball at 6 m/s: 1/2 × 4 × 36 = 72 J."
+    },
+    {
+     "says": "test me",
+     "faults": [],
+     "intent": "test",
+     "topic": "concept:energy",
+     "say": "Try this without help. The reason comes afterwards."
+    }
+   ]
+  },
+  {
+   "group": "follow",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is an antiparticle",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:antiparticle",
+     "say": "Every kind of particle has a partner with the same mass and the opposite charge: its antiparticle. The partner of the electron is the positron. When the two mee"
+    },
+    {
+     "says": "show me",
+     "faults": [],
+     "intent": "show",
+     "topic": "term:antiparticle",
+     "say": "Antiparticle in one drawing."
+    },
+    {
+     "says": "give me an example",
+     "faults": [],
+     "intent": "example",
+     "topic": "term:antiparticle",
+     "say": "The electron has charge −1, its antiparticle the positron has +1. The neutron has no charge, but it still has an antiparticle: its quarks are swapped for antiqu"
+    },
+    {
+     "says": "make a flashcard",
+     "faults": [],
+     "intent": "card",
+     "topic": "term:antiparticle",
+     "say": "This is the card. Press “Keep” and it goes into your revision."
+    },
+    {
+     "says": "save to notes",
+     "faults": [],
+     "intent": "note",
+     "topic": "term:antiparticle",
+     "say": "This is the note. Press “Keep” and it goes into your notes."
+    }
+   ]
+  },
+  {
+   "group": "follow",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "explain pressure",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:pressure",
+     "say": "Pressure is force on each unit of area. In water it grows with depth, because more water lies above you."
+    },
+    {
+     "says": "I don't understand",
+     "faults": [],
+     "intent": "confused",
+     "topic": "concept:pressure",
+     "say": "The water above you has weight, and you carry it. Twice as deep means twice as much water above you. The width of the pool does not matter."
+    },
+    {
+     "says": "I still don't understand",
+     "faults": [],
+     "intent": "confused",
+     "topic": "concept:pressure",
+     "say": "At 3 m depth in water: 1000 × 9.8 × 3 = 29,400 Pa more than at the surface."
+    },
+    {
+     "says": "still confused",
+     "faults": [],
+     "intent": "confused",
+     "topic": "concept:pressure",
+     "say": "A drawing of pressure under water, made with the numbers below."
+    }
+   ]
+  },
+  {
+   "group": "follow",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "explain buoyancy",
+     "faults": [],
+     "intent": "concept",
+     "topic": "concept:buoyancy",
+     "say": "Buoyancy is the upward push of a fluid. It is as large as the weight of the fluid that the thing pushes aside."
+    },
+    {
+     "says": "visualise this",
+     "faults": [],
+     "intent": "show",
+     "topic": "concept:buoyancy",
+     "say": "A drawing of floating and sinking, made with the numbers below."
+    },
+    {
+     "says": "show me a related experiment",
+     "faults": [],
+     "intent": "experiment",
+     "topic": "concept:buoyancy",
+     "say": "You can test it yourself here."
+    }
+   ]
+  },
+  {
+   "group": "follow",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is escape velocity",
+     "faults": [],
+     "intent": "term",
+     "topic": "term:escape velocity",
+     "say": "Escape velocity is the speed you need to leave a planet for good without pushing any more. From the surface of the Earth it is about 11.2 km/s, without air."
+    },
+    {
+     "says": "show the maths",
+     "faults": [],
+     "intent": "maths",
+     "topic": "term:escape velocity",
+     "say": "From the Moon it is about 2.4 km/s, from the Earth about 11.2 km/s."
+    },
+    {
+     "says": "more detail",
+     "faults": [],
+     "intent": "more",
+     "topic": "term:escape velocity",
+     "say": "Where the equation for escape velocity comes from, in 4 steps."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is the kinetic energy of 2 kg at 3 m/s",
+     "faults": [],
+     "intent": "calculate",
+     "topic": "concept:energy",
+     "say": "Kinetic energy: 9 J."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "pressure at 10 m depth in water",
+     "faults": [],
+     "intent": "calculate",
+     "topic": "concept:pressure",
+     "say": "Extra pressure: 98000 Pa."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "how far does a ball fly at 20 m/s and 45 degrees",
+     "faults": [],
+     "intent": "calculate",
+     "topic": "concept:projectiles",
+     "say": "Range on flat ground: 40.816 m."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "escape velocity of earth",
+     "faults": [],
+     "intent": "calculate",
+     "topic": "term:escape velocity",
+     "say": "To leave the Earth for good you need about 11.2 km/s. Your own mass does not matter."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "gravity at 2 radii",
+     "faults": [],
+     "intent": "calculate",
+     "topic": "concept:gravitation",
+     "say": "Pull of gravity: 0.25 × pull at r = 1."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "momentum of 1500 kg at 20 m/s",
+     "faults": [],
+     "intent": "calculate",
+     "topic": "concept:momentum",
+     "say": "Momentum: 30000 kg·m/s."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is 1/4*4 in python",
+     "faults": [],
+     "intent": "calculate",
+     "topic": "concept:expressions",
+     "say": "Python gives 1. It reads the line as (1 / 4) * 4."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "calculate 2**10",
+     "faults": [],
+     "intent": "calculate",
+     "topic": "concept:expressions",
+     "say": "Python gives 1024."
+    }
+   ]
+  },
+  {
+   "group": "calculate",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is 1/0",
+     "faults": [],
+     "intent": "calculate",
+     "topic": "concept:expressions",
+     "say": "Python stops here, because you cannot divide by zero: ZeroDivisionError."
+    }
+   ]
+  },
+  {
+   "group": "code",
+   "where": "code",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is wrong",
+     "faults": [],
+     "intent": "why",
+     "topic": "code",
+     "say": "Python reads your line as (1 / r) * r At r = 4 your code gives 1. The equation gives 0.0625. When r doubles, the right result falls to a quarter. Which part of "
+    },
+    {
+     "says": "trace it",
+     "faults": [],
+     "intent": "trace",
+     "topic": "code",
+     "say": "This is what Python did at r = 4, one step at a time. Below it is what the equation asks for. Which part of your line undoes the division?"
+    },
+    {
+     "says": "give me a hint",
+     "faults": [],
+     "intent": "hint",
+     "topic": "code",
+     "say": "At r = 4 your code gives 1. The equation gives 0.0625."
+    }
+   ]
+  },
+  {
+   "group": "code",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "my code is wrong",
+     "faults": [],
+     "intent": "why",
+     "topic": "code",
+     "say": "Open the code checker and paste your function there. Then I can test it against the physics."
+    }
+   ]
+  },
+  {
+   "group": "claim",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "heavy things fall faster",
+     "faults": [],
+     "intent": "claim",
+     "topic": "concept:newton",
+     "say": "I have an experiment for exactly this claim. I do not give you my verdict. You test it and decide."
+    }
+   ]
+  },
+  {
+   "group": "claim",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "my teacher says heavier things fall quicker",
+     "faults": [],
+     "intent": "claim",
+     "topic": "concept:newton",
+     "say": "I have an experiment for exactly this claim. I do not give you my verdict. You test it and decide."
+    }
+   ]
+  },
+  {
+   "group": "claim",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "a perfect circle proves my gravity is right",
+     "faults": [],
+     "intent": "claim",
+     "topic": "concept:gravitation",
+     "say": "I have an experiment for exactly this claim. I do not give you my verdict. You test it and decide."
+    }
+   ]
+  },
+  {
+   "group": "ambiguous",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "test",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I am not sure what you mean. What is it about?"
+    }
+   ]
+  },
+  {
+   "group": "ambiguous",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what about it",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I am not sure what you mean. What is it about?"
+    }
+   ]
+  },
+  {
+   "group": "ambiguous",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "and this?",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I am not sure what you mean. What is it about?"
+    }
+   ]
+  },
+  {
+   "group": "ambiguous",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "explain",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I am not sure what you mean. What is it about?"
+    }
+   ]
+  },
+  {
+   "group": "ambiguous",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is charge and mass",
+     "faults": [],
+     "intent": "compare",
+     "topic": "term:electric charge",
+     "say": "Electric charge and mass are not the same. Electric charge: Electric charge is a property of particles. It is positive or negative. Equal signs push each other "
+    }
+   ]
+  },
+  {
+   "group": "ambiguous",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "is momentum the same as energy",
+     "faults": [],
+     "intent": "compare",
+     "topic": "concept:momentum",
+     "say": "Momentum and kinetic energy are not the same. Momentum: Momentum is mass times velocity. It says how hard something is to stop, and it has a direction. Kinetic "
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "how many moons does jupiter have",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I have nothing checked on that, and I do not want to guess."
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "who won the world cup",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I have nothing checked on that, and I do not want to guess."
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "derive the schrodinger equation",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I have nothing checked on that, and I do not want to guess."
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "write a program that sorts a list",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I have nothing checked that answers this, and I do not want to guess. Is it one of these?"
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is the gravity of the situation in politics",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I have nothing checked on that, and I do not want to guess."
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "what is the capital of france",
+     "faults": [],
+     "intent": "outside",
+     "say": "PhyCode has no checked material on that, and I do not want to guess. I know motion, forces, gravity, orbits, throws, energy, momentum, density, pressure, floati"
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "asdf qwer zxcv",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I have nothing checked on that, and I do not want to guess."
+    }
+   ]
+  },
+  {
+   "group": "unsupported",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "solve x^2 - 4 = 0",
+     "faults": [],
+     "intent": "unknown",
+     "say": "I have nothing checked on that, and I do not want to guess."
+    }
+   ]
+  },
+  {
+   "group": "way",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "where are my flashcards",
+     "faults": [],
+     "intent": "find",
+     "say": "I found this. Press it and I take you there."
+    }
+   ]
+  },
+  {
+   "group": "way",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "take me to the lab",
+     "faults": [],
+     "intent": "find",
+     "say": "I found this. Press it and I take you there."
+    }
+   ]
+  },
+  {
+   "group": "way",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "open the gravity chapter",
+     "faults": [],
+     "intent": "find",
+     "topic": "concept:gravitation",
+     "say": "I found this. Press it and I take you there."
+    }
+   ]
+  },
+  {
+   "group": "way",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "where can I check my code",
+     "faults": [],
+     "intent": "find",
+     "say": "I found this. Press it and I take you there."
+    }
+   ]
+  },
+  {
+   "group": "way",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "how do I change the language",
+     "faults": [],
+     "intent": "find",
+     "say": "I found this. Press it and I take you there."
+    }
+   ]
+  },
+  {
+   "group": "way",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "I have 15 minutes",
+     "faults": [],
+     "intent": "plan",
+     "say": "I am not using your learning record, so this is the same start for everybody. One chapter takes 15 to 20 minutes."
+    }
+   ]
+  },
+  {
+   "group": "teach",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "let me teach you gravity",
+     "faults": [],
+     "intent": "teach",
+     "topic": "concept:gravitation",
+     "say": "I worked it out: gravity gets weaker with distance, so the pull at distance r is 1 / r. At r = 1 it is exactly right. Teach me if I am wrong. Explain it to me i"
+    },
+    {
+     "says": "gravity gets weaker",
+     "faults": [],
+     "intent": "explanation",
+     "topic": "concept:gravitation",
+     "say": "Verdict: partially correct. Some parts are missing. What should I write in place of 1 / r?"
+    },
+    {
+     "says": "it becomes a quarter because the area is four times larger, g = 1/r^2",
+     "faults": [],
+     "intent": "explanation",
+     "topic": "concept:gravitation",
+     "say": "Verdict: correct. Now I see it. You made this clear: the relationship, the formula, the reason. To make it even stronger: Which distance would you test, and wha"
+    }
+   ]
+  },
+  {
+   "group": "teach",
+   "where": "",
+   "outcome": "right",
+   "record": [
+    {
+     "says": "let me teach you gravity",
+     "faults": [],
+     "intent": "teach",
+     "topic": "concept:gravitation",
+     "say": "I worked it out: gravity gets weaker with distance, so the pull at distance r is 1 / r. At r = 1 it is exactly right. Teach me if I am wrong. Explain it to me i"
+    },
+    {
+     "says": "bananas are yellow",
+     "faults": [],
+     "intent": "explanation",
+     "topic": "concept:gravitation",
+     "say": "Verdict: not enough evidence. I cannot judge this. I look for certain ideas and found none of them, which may be my fault. Try other words, a number or an equat"
+    }
+   ]
+  }
+ ]
+}

@@ -3,6 +3,12 @@ const path = require('path');
 
 const nextConfig = {
   reactStrictMode: true,
+  // The tests build into their own folder, so they never touch a running dev server.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
+  async redirects() {
+    // /dsa is the address of the roadmap. Old links keep working.
+    return [{ source: '/dsa/dsaHome', destination: '/dsa', permanent: false }];
+  },
   transpilePackages: ['react', 'react-dom'],
   webpack: (config, { isServer }) => {
     // Add @ alias support
@@ -17,9 +23,6 @@ const nextConfig = {
     }
 
     return config;
-  },
-  experimental: {
-    esmExternals: 'loose',
   },
 };
 

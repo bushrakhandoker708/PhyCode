@@ -1,16 +1,16 @@
 import { atom } from "recoil";
 
+export type AuthFormName = "login" | "register" | "forgotPassword";
+
 export interface AuthModalState {
   isOpen: boolean;
-  type: "login" | "register" | "forgotPassword";
+  type: AuthFormName;
 }
-
-const defaultModalState: AuthModalState = {
-  isOpen: false,
-  type: "login",
-};
 
 export const authModalState = atom<AuthModalState>({
   key: "authModalState",
-  default: defaultModalState,
+  default: { isOpen: false, type: "login" },
 });
+
+/** Kept in memory while the student moves between the forms. Passwords are never kept. */
+export const authEmailState = atom<string>({ key: "authEmailState", default: "" });

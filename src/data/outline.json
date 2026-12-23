@@ -1,0 +1,724 @@
+[
+ {
+  "title": "Introduction & Setup",
+  "slug": "introduction",
+  "children": [
+   {
+    "title": "Why DSA Matters",
+    "slug": "topic/introduction/whyDsa"
+   },
+   {
+    "title": "Problem Solving Approach",
+    "slug": "topic/introduction/problemSolvingApproach"
+   }
+  ],
+  "difficulty": "Beginner",
+  "estHours": 2,
+  "blurb": "Why DSA matters, tools, environment setup and first steps.",
+  "serial": 1
+ },
+ {
+  "title": "Basic Programming Syntax",
+  "slug": "basic-syntax",
+  "children": [
+   {
+    "title": "Input and Output",
+    "slug": "topic/basic-syntax/input-output",
+    "children": [
+     {
+      "title": "Basic Input",
+      "slug": "basic-input"
+     },
+     {
+      "title": "Advanced Input",
+      "slug": "advanced-input"
+     }
+    ]
+   },
+   {
+    "title": "Conditional Statements",
+    "slug": "topic/basic-syntax/conditionals",
+    "children": [
+     {
+      "title": "If Else Basics",
+      "slug": "if-else-basic"
+     },
+     {
+      "title": "Switch Statements",
+      "slug": "switch-statements"
+     }
+    ]
+   }
+  ],
+  "difficulty": "Beginner",
+  "estHours": 2,
+  "blurb": "User Input, Conditions and basic programming constructs",
+  "serial": 2
+ },
+ {
+  "title": "Patterns and Nested Loops",
+  "slug": "patterns",
+  "children": [
+   {
+    "title": "Square Patterns",
+    "slug": "patterns/square",
+    "children": [
+     {
+      "title": "Basic Square",
+      "slug": "patterns/square/basic",
+      "children": [
+       {
+        "title": "Square Pattern I",
+        "slug": "square-1"
+       },
+       {
+        "title": "Square Pattern II",
+        "slug": "square-2"
+       }
+      ]
+     },
+     {
+      "title": "Hollow Square",
+      "slug": "patterns/square/hollow",
+      "children": [
+       {
+        "title": "Hollow Square Pattern",
+        "slug": "hollow-square"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Triangle Patterns",
+    "slug": "patterns/triangle",
+    "children": [
+     {
+      "title": "Right Triangle",
+      "slug": "patterns/triangle/right",
+      "children": [
+       {
+        "title": "Triangle Pattern I",
+        "slug": "triangle-1"
+       },
+       {
+        "title": "Triangle Pattern II",
+        "slug": "triangle-2"
+       },
+       {
+        "title": "Triangle Pattern III",
+        "slug": "triangle-3"
+       }
+      ]
+     },
+     {
+      "title": "Reverse Triangle",
+      "slug": "patterns/triangle/reverse",
+      "children": [
+       {
+        "title": "Reverse Triangle",
+        "slug": "reverse-triangle"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Advanced Patterns",
+    "slug": "patterns/advanced",
+    "children": [
+     {
+      "title": "Floyd's Triangle",
+      "slug": "floyds-triangle"
+     },
+     {
+      "title": "Pyramid Pattern",
+      "slug": "pyramid"
+     },
+     {
+      "title": "Diamond Pattern",
+      "slug": "diamond"
+     },
+     {
+      "title": "Butterfly Pattern",
+      "slug": "butterfly"
+     }
+    ]
+   }
+  ],
+  "difficulty": "Beginner",
+  "estHours": 4,
+  "blurb": "Practice patterns with nested loops",
+  "serial": 3
+ },
+ {
+  "title": "Basic Functions",
+  "slug": "functions",
+  "children": [
+   {
+    "title": "Function Basics",
+    "slug": "functions/basics",
+    "children": [
+     {
+      "title": "Sum of n numbers",
+      "slug": "sum-n"
+     },
+     {
+      "title": "Factorial",
+      "slug": "factorial"
+     },
+     {
+      "title": "Minimum of two",
+      "slug": "min-two"
+     }
+    ]
+   },
+   {
+    "title": "Advanced Functions",
+    "slug": "functions/advanced",
+    "children": [
+     {
+      "title": "Pass by Value",
+      "slug": "pass-by-value"
+     },
+     {
+      "title": "Sum of digits",
+      "slug": "sum-digits"
+     },
+     {
+      "title": "nCr Combination",
+      "slug": "ncr"
+     }
+    ]
+   },
+   {
+    "title": "Mathematical Functions",
+    "slug": "functions/math",
+    "children": [
+     {
+      "title": "Prime Check",
+      "slug": "prime-check"
+     },
+     {
+      "title": "Prime Numbers up to N",
+      "slug": "primes-upto-n"
+     },
+     {
+      "title": "Fibonacci",
+      "slug": "fibonacci"
+     }
+    ]
+   }
+  ],
+  "difficulty": "Beginner",
+  "estHours": 4,
+  "blurb": "Learn function basics and mathematical computations",
+  "serial": 4
+ },
+ {
+  "title": "Complexity Analysis",
+  "slug": "complexity-analysis",
+  "children": [
+   {
+    "title": "Big-O Notation",
+    "slug": "complexity-analysis/big-o"
+   },
+   {
+    "title": "Amortized Analysis",
+    "slug": "complexity-analysis/amortized"
+   },
+   {
+    "title": "Common Complexity Patterns",
+    "slug": "complexity-analysis/patterns"
+   },
+   {
+    "title": "Space Complexity",
+    "slug": "complexity-analysis/space"
+   }
+  ],
+  "difficulty": "Beginner",
+  "estHours": 4,
+  "blurb": "Big-O, amortized analysis, and common complexity patterns.",
+  "serial": 5
+ },
+ {
+  "title": "Arrays",
+  "slug": "arrays",
+  "children": [
+   {
+    "title": "Two Pointers Technique",
+    "slug": "arrays/two-pointers"
+   },
+   {
+    "title": "Sliding Window",
+    "slug": "arrays/sliding-window"
+   },
+   {
+    "title": "Array Partitioning",
+    "slug": "arrays/partitioning"
+   },
+   {
+    "title": "In-place Operations",
+    "slug": "arrays/in-place"
+   }
+  ],
+  "difficulty": "Beginner",
+  "estHours": 8,
+  "blurb": "Two pointers, sliding windows, partitioning, in-place tricks.",
+  "serial": 6
+ },
+ {
+  "title": "Strings",
+  "slug": "strings",
+  "children": [
+   {
+    "title": "String Parsing",
+    "slug": "strings/parsing"
+   },
+   {
+    "title": "Pattern Matching",
+    "slug": "strings/pattern-matching"
+   },
+   {
+    "title": "KMP Algorithm",
+    "slug": "strings/kmp"
+   },
+   {
+    "title": "Rolling Hash",
+    "slug": "strings/rolling-hash"
+   }
+  ],
+  "difficulty": "Beginner",
+  "estHours": 8,
+  "blurb": "Parsing, pattern search, KMP, rolling hash basics.",
+  "serial": 7
+ },
+ {
+  "title": "Linked Lists",
+  "slug": "linked-list",
+  "children": [
+   {
+    "title": "Pointer Manipulation",
+    "slug": "linked-list/pointers"
+   },
+   {
+    "title": "List Reversal",
+    "slug": "linked-list/reversal"
+   },
+   {
+    "title": "Cycle Detection",
+    "slug": "linked-list/cycle-detection"
+   },
+   {
+    "title": "Merge Operations",
+    "slug": "linked-list/merge"
+   }
+  ],
+  "difficulty": "Beginner",
+  "estHours": 6,
+  "blurb": "Pointers, reversal, cycle detection and common patterns.",
+  "serial": 8
+ },
+ {
+  "title": "Stacks & Queues",
+  "slug": "stacks-queues",
+  "children": [
+   {
+    "title": "Basic Stack Operations",
+    "slug": "stacks-queues/basic-stack"
+   },
+   {
+    "title": "Monotonic Stack",
+    "slug": "stacks-queues/monotonic"
+   },
+   {
+    "title": "Queue Implementation",
+    "slug": "stacks-queues/queue"
+   },
+   {
+    "title": "Deque Applications",
+    "slug": "stacks-queues/deque"
+   }
+  ],
+  "difficulty": "Beginner",
+  "estHours": 4,
+  "blurb": "Monotonic stacks, deque tricks and use cases.",
+  "serial": 9
+ },
+ {
+  "title": "Recursion & Backtracking",
+  "slug": "recursion-backtracking",
+  "children": [
+   {
+    "title": "Recursive Thinking",
+    "slug": "recursion-backtracking/recursive-thinking"
+   },
+   {
+    "title": "Tree Recursion",
+    "slug": "recursion-backtracking/tree-recursion"
+   },
+   {
+    "title": "Pruning Techniques",
+    "slug": "recursion-backtracking/pruning"
+   },
+   {
+    "title": "Combinatorial Problems",
+    "slug": "recursion-backtracking/combinatorial"
+   }
+  ],
+  "difficulty": "Intermediate",
+  "estHours": 10,
+  "blurb": "Tree recursion, pruning, and combinatorial backtracking.",
+  "serial": 10
+ },
+ {
+  "title": "Sorting & Searching",
+  "slug": "sorting-searching",
+  "children": [
+   {
+    "title": "Basic Sorting Algorithms",
+    "slug": "sorting-searching/basic-sorting"
+   },
+   {
+    "title": "Advanced Sorting",
+    "slug": "sorting-searching/advanced-sorting"
+   },
+   {
+    "title": "Binary Search",
+    "slug": "sorting-searching/binary-search",
+    "children": [
+     {
+      "title": "1D Binary Search",
+      "slug": "sorting-searching/binary-search/1d",
+      "children": [
+       {
+        "title": "Basic Binary Search",
+        "slug": "basic-binary-search"
+       },
+       {
+        "title": "First Occurrence",
+        "slug": "first-occurrence"
+       },
+       {
+        "title": "Last Occurrence",
+        "slug": "last-occurrence"
+       }
+      ]
+     },
+     {
+      "title": "2D Binary Search",
+      "slug": "sorting-searching/binary-search/2d",
+      "children": [
+       {
+        "title": "Search in 2D Matrix",
+        "slug": "search-2d-matrix"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Search Patterns",
+    "slug": "sorting-searching/search-patterns"
+   }
+  ],
+  "difficulty": "Intermediate",
+  "estHours": 6,
+  "blurb": "Divide & conquer sorts and binary search patterns.",
+  "serial": 11
+ },
+ {
+  "title": "Hashing & Maps",
+  "slug": "hashing",
+  "children": [
+   {
+    "title": "Hash Table Basics",
+    "slug": "hashing/basics"
+   },
+   {
+    "title": "Collision Resolution",
+    "slug": "hashing/collision"
+   },
+   {
+    "title": "Frequency Patterns",
+    "slug": "hashing/frequency"
+   },
+   {
+    "title": "Hash Functions",
+    "slug": "hashing/functions"
+   }
+  ],
+  "difficulty": "Intermediate",
+  "estHours": 6,
+  "blurb": "Hashmaps, collision ideas, frequency trick patterns.",
+  "serial": 12
+ },
+ {
+  "title": "Trees (Binary Trees)",
+  "slug": "binary-trees",
+  "children": [
+   {
+    "title": "Tree Traversals",
+    "slug": "binary-trees/traversals"
+   },
+   {
+    "title": "Tree Recursion",
+    "slug": "binary-trees/recursion"
+   },
+   {
+    "title": "DFS & BFS",
+    "slug": "binary-trees/dfs-bfs"
+   },
+   {
+    "title": "Tree Properties",
+    "slug": "binary-trees/properties"
+   }
+  ],
+  "difficulty": "Intermediate",
+  "estHours": 10,
+  "blurb": "Traversals, recursion, iterative DFS/BFS and properties.",
+  "serial": 13
+ },
+ {
+  "title": "Binary Search Trees",
+  "slug": "bst",
+  "children": [
+   {
+    "title": "BST Operations",
+    "slug": "bst/operations"
+   },
+   {
+    "title": "Tree Balancing",
+    "slug": "bst/balancing"
+   },
+   {
+    "title": "Order Statistics",
+    "slug": "bst/order-statistics"
+   },
+   {
+    "title": "AVL Trees",
+    "slug": "bst/avl"
+   }
+  ],
+  "difficulty": "Intermediate",
+  "estHours": 6,
+  "blurb": "BST operations, balancing ideas and order statistics.",
+  "serial": 14
+ },
+ {
+  "title": "Heaps & Priority Queues",
+  "slug": "heaps",
+  "children": [
+   {
+    "title": "Heap Implementation",
+    "slug": "heaps/implementation"
+   },
+   {
+    "title": "Priority Queue Applications",
+    "slug": "heaps/priority-queue"
+   },
+   {
+    "title": "K-way Merge",
+    "slug": "heaps/k-way-merge"
+   },
+   {
+    "title": "Heap Sort",
+    "slug": "heaps/heap-sort"
+   }
+  ],
+  "difficulty": "Intermediate",
+  "estHours": 5,
+  "blurb": "K-way merge, sliding-window maxima, scheduling problems.",
+  "serial": 15
+ },
+ {
+  "title": "Graphs",
+  "slug": "graphs",
+  "children": [
+   {
+    "title": "Graph Representation",
+    "slug": "graphs/representation"
+   },
+   {
+    "title": "DFS & BFS",
+    "slug": "graphs/dfs-bfs"
+   },
+   {
+    "title": "Shortest Paths",
+    "slug": "graphs/shortest-paths"
+   },
+   {
+    "title": "Topological Sort",
+    "slug": "graphs/topological-sort"
+   },
+   {
+    "title": "Connected Components",
+    "slug": "graphs/components"
+   }
+  ],
+  "difficulty": "Advanced",
+  "estHours": 18,
+  "blurb": "BFS, DFS, shortest paths, components, topological sort.",
+  "serial": 16
+ },
+ {
+  "title": "Dynamic Programming",
+  "slug": "dynamic-programming",
+  "children": [
+   {
+    "title": "DP Fundamentals",
+    "slug": "dynamic-programming/fundamentals"
+   },
+   {
+    "title": "Knapsack Problems",
+    "slug": "dynamic-programming/knapsack"
+   },
+   {
+    "title": "LIS Variations",
+    "slug": "dynamic-programming/lis"
+   },
+   {
+    "title": "DP on Trees",
+    "slug": "dynamic-programming/trees"
+   },
+   {
+    "title": "Bitmask DP",
+    "slug": "dynamic-programming/bitmask"
+   }
+  ],
+  "difficulty": "Advanced",
+  "estHours": 24,
+  "blurb": "Patterns: knapsack, LIS, DP on trees and bitmask DP.",
+  "serial": 17
+ },
+ {
+  "title": "Greedy Algorithms",
+  "slug": "greedy-algorithms",
+  "children": [
+   {
+    "title": "Greedy Strategy",
+    "slug": "greedy-algorithms/strategy"
+   },
+   {
+    "title": "Interval Problems",
+    "slug": "greedy-algorithms/intervals"
+   },
+   {
+    "title": "Scheduling Problems",
+    "slug": "greedy-algorithms/scheduling"
+   },
+   {
+    "title": "Proof Techniques",
+    "slug": "greedy-algorithms/proofs"
+   }
+  ],
+  "difficulty": "Intermediate",
+  "estHours": 6,
+  "blurb": "Greedy-choice property, interval problems, scheduling.",
+  "serial": 18
+ },
+ {
+  "title": "Backtracking",
+  "slug": "backtracking",
+  "children": [
+   {
+    "title": "Backtracking Template",
+    "slug": "backtracking/template"
+   },
+   {
+    "title": "Pruning Strategies",
+    "slug": "backtracking/pruning"
+   },
+   {
+    "title": "Constraint Satisfaction",
+    "slug": "backtracking/constraints"
+   },
+   {
+    "title": "Search Optimization",
+    "slug": "backtracking/optimization"
+   }
+  ],
+  "difficulty": "Advanced",
+  "estHours": 10,
+  "blurb": "Advanced pruning, constraint solving, and search optimization.",
+  "serial": 19
+ },
+ {
+  "title": "Tries & Advanced Strings",
+  "slug": "tries",
+  "children": [
+   {
+    "title": "Trie Implementation",
+    "slug": "tries/implementation"
+   },
+   {
+    "title": "Prefix Operations",
+    "slug": "tries/prefix"
+   },
+   {
+    "title": "Aho-Corasick Algorithm",
+    "slug": "tries/aho-corasick"
+   },
+   {
+    "title": "Autocomplete Systems",
+    "slug": "tries/autocomplete"
+   }
+  ],
+  "difficulty": "Advanced",
+  "estHours": 8,
+  "blurb": "Prefix trees, Aho-Corasick and autocomplete techniques.",
+  "serial": 20
+ },
+ {
+  "title": "Segment Trees & Fenwick",
+  "slug": "segment-tree-fenwick",
+  "children": [
+   {
+    "title": "Segment Tree Basics",
+    "slug": "segment-tree-fenwick/segment-tree"
+   },
+   {
+    "title": "Lazy Propagation",
+    "slug": "segment-tree-fenwick/lazy-propagation"
+   },
+   {
+    "title": "Fenwick Tree (BIT)",
+    "slug": "segment-tree-fenwick/fenwick"
+   },
+   {
+    "title": "Range Update Queries",
+    "slug": "segment-tree-fenwick/range-updates"
+   }
+  ],
+  "difficulty": "Advanced",
+  "estHours": 12,
+  "blurb": "Range queries, lazy propagation, BIT for fast updates.",
+  "serial": 21
+ },
+ {
+  "title": "Bit Manipulation & Number Theory",
+  "slug": "bit-number-theory",
+  "children": [
+   {
+    "title": "Bit Operations",
+    "slug": "bit-number-theory/bit-operations"
+   },
+   {
+    "title": "Bit Manipulation Tricks",
+    "slug": "bit-number-theory/tricks"
+   },
+   {
+    "title": "Modular Arithmetic",
+    "slug": "bit-number-theory/modular"
+   },
+   {
+    "title": "Prime Numbers & GCD",
+    "slug": "bit-number-theory/primes-gcd"
+   }
+  ],
+  "difficulty": "Advanced",
+  "estHours": 8,
+  "blurb": "Bit hacks, modular arithmetic, SPF, gcd, primes.",
+  "serial": 22
+ }
+]

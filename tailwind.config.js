@@ -1,29 +1,36 @@
+// Colours are named by job and defined as variables in src/styles/globals.css.
+// Inside an element with the class "night" the same names give the dark set.
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    "./app/**/*.{js,ts,jsx,tsx}",
-    "./pages/**/*.{js,ts,jsx,tsx}",
-    "./components/**/*.{js,ts,jsx,tsx}",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ["./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
+    // Corners of a printed page, not of a soft card.
+    borderRadius: { none: "0", DEFAULT: "2px", md: "2px", lg: "3px", xl: "3px", "2xl": "4px", full: "9999px" },
     extend: {
       colors: {
-        slateBlack: '#33313B',       // Used as base background color
-        deepPlum: '#62374E',         // Used for creative/dsa sections
-        tealBlue: '#007880',         // For highlights and buttons
-        goldenAmber: '#FDC57B',      // CTA buttons and hover accents
-        charcoalBlack: '#1A1A1E',    // True dark background
-        softSilver: '#E8ECEF',       // Light contrast text on dark
-        emeraldGreen: '#2ECC71',     // Success messages and highlights
-        crimsonRed: '#E63946',       // Errors
-        softOrange: '#F4A261',       // Warnings and alerts
+        paper: token("paper"), // page
+        surface: token("surface"), // raised sheet
+        elevated: token("elevated"), // quiet fill
+        line: token("line"),
+        ink: token("ink"),
+        muted: token("muted"),
+        heading: token("heading"),
+        link: token("link"),
+        action: token("action"), // the main action
+        actionHover: token("action-hover"),
+        onAction: token("on-action"),
+        accent: token("accent"), // measurements
+        amber: token("amber"),
+        success: token("success"),
+        danger: token("danger"),
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        heading: ['Poppins', 'sans-serif'],
+        sans: ["DM Sans", "Noto Sans Bengali", "Nirmala UI", "Kohinoor Bangla", "Bangla Sangam MN", "system-ui", "sans-serif"],
+        heading: ["Italiana", "Georgia", "serif"],
+        mono: ["IBM Plex Mono", "Consolas", "ui-monospace", "monospace"],
       },
-      
     },
   },
   plugins: [],
