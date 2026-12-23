@@ -1886,6 +1886,35 @@ def _(a):
     assert not a.problems, a.problems
 
 
+@test('T83', 'Only the owner sees the pilot dashboard; a guest and a student see why not; legal pages and the problem report are in the footer')
+def _(a):
+    me = 'c' * 24
+    put(f'pilot/{me}-pre', {'participant': me, 'stage': 'pre', 'env': 'test', 'answers': {'pre-monotonic': 0, 'pre-interval': 1}})
+    try:
+        a.go('/admin/pilot')
+        expect(a.page.get_by_test_id('dashboard-state')).to_contain_text('Sign in')
+        email, uid = new_user('student')
+        a.login(email)
+        # Leaving a page while the new account's profile is still being saved makes Firestore log a lost connection.
+        a.page.wait_for_timeout(1500)
+        a.go('/admin/pilot')
+        expect(a.page.get_by_test_id('dashboard-state')).to_contain_text('only for the PhyCode owner')
+        put(f'admins/{uid}', {'by': 'console'})
+        a.go('/admin/pilot')
+        a.page.get_by_test_id('dashboard').locator('select').select_option('test')
+        expect(a.page.get_by_test_id('dashboard')).to_contain_text('Before-test: 1 people, mean 2.0 of 4')
+        a.page.wait_for_timeout(500)
+        for path in ('/about', '/privacy', '/terms', '/ai-limitations'):
+            assert a.go(path).status == 200, path
+        footer = a.page.locator('footer').last
+        for name in ('About', 'Privacy', 'Terms', 'Learning challenge'):
+            expect(footer.get_by_role('link', name=name, exact=True)).to_be_visible()
+        expect(footer.get_by_test_id('report-problem')).to_be_visible()
+        assert not a.problems, a.problems
+    finally:
+        for c in ('pilot', 'admins'): clear(c)
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     start_judge0()

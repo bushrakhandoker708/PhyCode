@@ -212,6 +212,13 @@ const seedsMod = await import("../src/mission/sunflower.ts");
     const broken = judgeFluid(await fluidRun(`def ${FLUID_FN}(densities):\n    return densities[99999]\n`));
     assert.ok(!broken.correct && /stopped/.test(broken.message), broken.message);
   });
+  await test("csv cells never start a formula and keep quotes", async () => {
+    const { csvCell } = await import("../src/pilot/csv.ts");
+    assert.equal(csvCell("=HYPERLINK(\"x\")"), `"'=HYPERLINK(""x"")"`);
+    for (const start of ["+", "-", "@", "\t"]) assert.ok(csvCell(`${start}1`).startsWith(`"'`));
+    assert.equal(csvCell("plain"), `"plain"`);
+    assert.equal(csvCell(undefined), `""`);
+  });
   await test("pre and post tests: four ideas each, scored from keys", () => {
     assert.deepEqual(PRE.map((q) => q.idea), POST.map((q) => q.idea));
     assert.equal(scoreOf(PRE, Object.fromEntries(PRE.map((q) => [q.id, q.right]))), 4);
