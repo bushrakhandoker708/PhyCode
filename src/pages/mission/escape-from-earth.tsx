@@ -328,7 +328,7 @@ function Understand({ data, change }: { data: MissionData; change: (p: Partial<M
       </section>
 
       {landed && (
-        <div className="grid gap-8 lg:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">
           <div className={`${PANEL} space-y-4`}>
             <h3 className="text-2xl">Energy for each kilogram, at {speeds[0].toFixed(1)} km/s</h3>
             <EnergyAxis v={speeds[0]} />
@@ -628,7 +628,7 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
         </p>
         <p className="text-lg text-muted">Your code runs in this browser only. It is tested on Earth, Mars, the Moon and Jupiter.</p>
       </div>
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           <div className="overflow-hidden rounded-lg">
             <CodeMirror value={source} onChange={setSource} theme={editorTheme} extensions={EXTENSIONS} minHeight="300px" style={{ fontSize: 17 }} aria-label="Python code" basicSetup={{ foldGutter: false, autocompletion: false }} />
@@ -796,7 +796,7 @@ function Transfer({ data, change }: { data: MissionData; change: (p: Partial<Mis
   const first = data.transfer[0];
   return (
     <>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="max-w-3xl space-y-4 text-xl leading-[1.75]">
           <p>
             Vela is a made-up planet with air. The formula √(2GM/R) gives {escapeSpeed(vela).toFixed(2)} km/s, but that ignores the air, which slows the rocket on its way up. Now escapes(v) runs a launch through the air in small steps of time. No short formula gives the answer.
