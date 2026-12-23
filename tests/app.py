@@ -2078,6 +2078,48 @@ def _(a):
     finally: set_rules(RULES)
 
 
+@test('T91', 'Accounts: a guest draft is kept as it is typed, moves to a new account at sign-in, is never silently overwritten, and the next person sees none of it')
+def _(a):
+    KEY = 'phycode-mission-v1:escape-from-earth:'
+    editor = a.page.locator('.cm-content').first
+    def type_code(text):
+        editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+        a.page.keyboard.insert_text(text)
+    # 1. A guest types a draft; it is saved without pressing Run.
+    a.go('/auth')
+    a.page.evaluate(f"localStorage.setItem('{KEY}guest', JSON.stringify({{ stage: 4, done: [1, 2, 3] }}))")
+    a.go('/mission/escape-from-earth')
+    type_code('# guest draft\n')
+    until(lambda: 'guest draft' in (a.page.evaluate(f"localStorage.getItem('{KEY}guest')") or ''))
+    # 2. Signing in to a new account takes the guest's work with it.
+    first, uid = new_user('first')
+    a.login(first)
+    a.go('/mission/escape-from-earth')
+    expect(a.page.locator('.cm-content').first).to_contain_text('guest draft')
+    expect(a.page.get_by_test_id('guest-choice')).to_have_count(0)
+    assert a.page.evaluate(f"localStorage.getItem('{KEY}guest')") is None
+    # 3. After sign-out the guest starts clean: the account's draft is not on screen.
+    a.logout()
+    a.go('/mission/escape-from-earth')
+    expect(a.page.get_by_text('guest draft')).to_have_count(0)
+    # 4. Guest progress again, then the same account: both have progress, so the student chooses.
+    a.page.evaluate(f"localStorage.setItem('{KEY}guest', JSON.stringify({{ stage: 2, done: [1], launches: [{{ v: 9, degrees: 90, outcome: 'falls back' }}] }}))")
+    a.login(first)
+    a.go('/mission/escape-from-earth')
+    choice = a.page.get_by_test_id('guest-choice')
+    expect(choice).to_contain_text('step 2')
+    choice.get_by_role('button', name="Keep my account's progress").click()
+    expect(choice).to_have_count(0)
+    expect(a.page.locator('.cm-content').first).to_contain_text('guest draft')
+    # 5. Another account on the same browser sees nothing of the first.
+    a.logout()
+    second, _ = new_user('second')
+    a.login(second)
+    a.go('/mission/escape-from-earth')
+    expect(a.page.get_by_text('guest draft')).to_have_count(0)
+    assert not a.problems, a.problems
+
+
 @test('T88', 'A chapter opened from search starts at its title, a new step moves to its content, and the menu names work as addresses')
 def _(a):
     a.go('/search?q=float')

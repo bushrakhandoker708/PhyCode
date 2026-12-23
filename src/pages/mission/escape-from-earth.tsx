@@ -582,6 +582,13 @@ const Results: React.FC<{ verdict: Verdict; hide?: boolean }> = ({ verdict, hide
 
 function Implement({ data, change, onReplay, onExperiment }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[], correct: boolean) => void; onExperiment: () => void }) {
   const [source, setSource] = useState(data.code ?? STARTER);
+  // The draft is kept as the student types, so a closed tab or a sign-in loses nothing.
+  useEffect(() => {
+    if (source === (data.code ?? STARTER)) return;
+    const timer = setTimeout(() => change({ code: source }), 800);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source]);
   const { running, run, go } = useRunner(FN, CASES);
   const [hint, setHint] = useState(false);
   const [smaller, setSmaller] = useState<{ v: number; ok: boolean }[] | null>(null);
@@ -775,6 +782,12 @@ function Visualise({ replay, data, change }: { replay: { run: CaseResult; source
 /* 06: a planet with air, no formula and no Phi. */
 function Transfer({ data, change }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void }) {
   const [source, setSource] = useState(data.transferCode ?? TRANSFER_STARTER);
+  useEffect(() => {
+    if (source === (data.transferCode ?? TRANSFER_STARTER)) return;
+    const timer = setTimeout(() => change({ transferCode: source }), 800);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source]);
   const { running, run: previous, go } = useRunner(TRANSFER_FN, TRANSFER);
   // A result belongs to the code that was run. Once the code changes, the old verdict is not shown as this code's.
   const run = !running && previous?.source === source ? previous : null;
@@ -914,7 +927,7 @@ function downloadReport(data: MissionData) {
 }
 
 export default function EscapeFromEarth() {
-  const { data, change, reset, ready } = useMission(MISSION);
+  const { data, change, reset, ready, owner, guest, chooseGuest } = useMission(MISSION);
   const [replay, setReplay] = useState<{ run: CaseResult; source: string; findings?: Finding[] } | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const stage = data.stage;
@@ -964,10 +977,21 @@ export default function EscapeFromEarth() {
           })}
         </ol>
       </nav>
+      {ready && guest && (
+        <div role="alert" className="mb-6 max-w-3xl rounded border border-action p-4" data-testid="guest-choice">
+          <p className="text-lg">
+            Before you signed in, you got to step {guest.stage} of this mission as a guest. Your account already has its own progress (step {data.stage}). Which one should this account keep? The other is removed.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button type="button" className={primaryAction} onClick={() => chooseGuest(false)}>Keep my account&apos;s progress</button>
+            <button type="button" className={secondaryAction} onClick={() => chooseGuest(true)}>Use the guest progress</button>
+          </div>
+        </div>
+      )}
       {!ready ? (
         <p className="text-xl text-muted">Loading your mission…</p>
       ) : (
-        <Stage n={stage} title={STAGES[stage - 1]}>
+        <Stage key={`${owner}:${guest ? 1 : 0}`} n={stage} title={STAGES[stage - 1]}>
           {stage === 1 && <Discover data={data} change={change} />}
           {stage === 2 && <Understand data={data} change={change} />}
           {stage === 3 && <DiscoverAlgorithm data={data} change={change} />}
