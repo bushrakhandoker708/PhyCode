@@ -708,7 +708,9 @@ function Solve({ p }: { p: Problem }) {
           <>
             {story && (
               <div className="space-y-1" data-testid="problem-story">
-                <p className="text-2xl font-semibold leading-tight">{story.head[0]}</p>
+                <p className="text-2xl font-semibold leading-tight">
+                  {story.head[0]}
+                </p>
                 <p className="text-lg">{story.head.slice(1).join(" ")}</p>
               </div>
             )}
@@ -815,7 +817,11 @@ function Solve({ p }: { p: Problem }) {
   const worldPane = stage ? (
     <div
       className={
-        big ? "fixed inset-0 z-50 overflow-auto bg-surface p-4 sm:p-8" : ""
+        big
+          ? "fixed inset-0 z-50 flex flex-col bg-surface p-4 sm:p-8"
+          : wide
+            ? "flex h-full min-h-0 flex-col"
+            : ""
       }
       data-testid="problem-world"
     >
@@ -841,16 +847,8 @@ function Solve({ p }: { p: Problem }) {
           {big ? "Smaller" : "Full size"}
         </button>
       </div>
-      <div
-        className="mx-auto"
-        style={{
-          maxWidth: big
-            ? "calc((100dvh - 330px) * 16 / 9)"
-            : wide
-              ? "max(360px, calc((100dvh - 360px) * 16 / 9))"
-              : "100%",
-        }}
-      >
+      {/* Wide screens: the picture fills the height left, with its timeline and buttons always in view. */}
+      <div className={wide || big ? "min-h-0 flex-1" : ""}>
         <CaseWorld
           key={JSON.stringify([scene.test.args, String(scene.answer)])}
           world={p.world!}
@@ -858,6 +856,8 @@ function Solve({ p }: { p: Problem }) {
           answer={scene.answer}
           expected={p.expected(scene.test) as number}
           autoOpen={autoPlay}
+          fill={wide || big ? "picture" : undefined}
+          table={false}
         />
       </div>
     </div>
@@ -1101,7 +1101,7 @@ function Solve({ p }: { p: Problem }) {
               />
             )}
             {debugging ? (
-              <div className="min-h-0 overflow-y-auto p-4">{worldPane}</div>
+              <div className="min-h-0 p-4">{worldPane}</div>
             ) : (
               <div
                 className="flex min-h-0 flex-col"
