@@ -477,6 +477,13 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
     Object.assign(talk, { ...NEW_TALK, tongue: talk.tongue, asked: talk.asked, depth: talk.depth, before: [], paused: [], tried: {}, quizzes: [] });
     return finish(say("again", [t("A fresh start. Your notes, cards and progress are untouched. What would you like to know?", "নতুন শুরু। তোমার নোট, কার্ড আর অগ্রগতি আগের মতোই আছে। কী জানতে চাও?")], { mood: "idle", options: start4(talk, ideaHere) }));
   }
+  // "How do I fix it?" on a page with code is about that code: give the next hint, never a dictionary match on "fixed".
+  if (c.code?.report && /\b(fix|repair|correct|solve|mend)\b.*\b(it|this|that|my code|the code|code|function|line|mistake|error|bug)\b|^\s*(how (do|can|should) i |what should i )?(fix|repair|correct|change)\b|ঠিক কর/.test(text)) {
+    enter("code");
+    pause();
+    const reply = respond({ intent: "hint" }, c, own, Math.max(level, last?.intent === "hint" ? last.level ?? 0 : 0), last);
+    return finish({ ...reply, topic: "code" });
+  }
   const back = /\b(return|resume|continue|go back|back|carry on|go on)\b|ফিরে যা|চালিয়ে যাও|আবার শুরু/.test(text);
   if (back) {
     if (/\bcode\b|কোড/.test(text) && !/exercise|lesson/.test(text) && c.code) {

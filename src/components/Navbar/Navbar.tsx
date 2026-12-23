@@ -55,10 +55,10 @@ const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
   );
   const guest = (
     <>
-      <Link href={withNext("/login", here)} className={LINK}>
+      <Link href={withNext("/login", here)} className={`${LINK} whitespace-nowrap`}>
         Sign In
       </Link>
-      <Link href={withNext("/register", here)} className={primaryAction}>
+      <Link href={withNext("/register", here)} className={`${primaryAction} whitespace-nowrap`}>
         Sign Up
       </Link>
     </>

@@ -7,7 +7,14 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   async redirects() {
     // /dsa is the address of the roadmap. Old links keep working.
-    return [{ source: '/dsa/dsaHome', destination: '/dsa', permanent: false }];
+    return [
+      { source: '/dsa/dsaHome', destination: '/dsa', permanent: false },
+      // The menu names match these addresses too.
+      { source: '/journal', destination: '/review', permanent: false },
+      { source: '/missions', destination: '/practice', permanent: false },
+      { source: '/laboratory', destination: '/experiment', permanent: false },
+      { source: '/discover', destination: '/', permanent: false },
+    ];
   },
   transpilePackages: ['react', 'react-dom'],
   webpack: (config, { isServer }) => {

@@ -2024,6 +2024,22 @@ def _(a):
     expect(a.page.get_by_test_id('mystery-result')).to_be_visible(timeout=20000)
 
 
+@test('T88', 'A chapter opened from search starts at its title, a new step moves to its content, and the menu names work as addresses')
+def _(a):
+    a.go('/search?q=float')
+    a.page.get_by_role('link', name=re.compile('Why things float')).first.click()
+    expect(a.page).to_have_url(re.compile('/learn/fluids/buoyancy$'), timeout=60000)
+    expect(a.page.locator('h1')).to_be_visible()
+    a.page.wait_for_timeout(800)
+    assert a.page.evaluate('scrollY') == 0, a.page.evaluate('scrollY')
+    a.page.locator('a[href$="#code"]').first.click()
+    a.page.wait_for_timeout(800)
+    assert a.page.evaluate('scrollY') > 0
+    for name, page in (('/journal', '/review'), ('/missions', '/practice'), ('/laboratory', '/experiment')):
+        a.go(name)
+        expect(a.page).to_have_url(re.compile(page + '$'))
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     start_judge0()

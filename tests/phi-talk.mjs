@@ -105,6 +105,9 @@ export const CASES = [
   // Code
   ["tune", "code", "code", ["what is wrong", { say: /\(1 \/ r\)/ }], ["trace it", { picture: true }], ["give me a hint", { say: /./ }]],
   ["tune", "code", "", ["my code is wrong", { go: "/practice/debug" }]],
+  // 23 Dec walk: "how do I fix it?" gave a quantum physics answer ("fixed steps"), the same each time.
+  ["tune", "code", "code", ["how do I fix it?", { say: /0\.0625/, not: /quantum/i }], ["how do I fix it?", { say: /undoes|division/i, not: /quantum/i }]],
+  ["tune", "code", "", ["fix it", { not: /quantum/i }]],
   ["held", "code", "code", ["why do I always get 1", { say: /\(1 \/ r\)|0\.0625|left/ }]],
   ["held", "code", "code", ["explain line by line", { picture: true }], ["what should I change", { say: /./, not: /1 ?\/ ?\(r ?\* ?r\)|r ?\*\* ?2/ }]],
   ["held", "code", "", ["what is the difference between / and // in python", { topic: ["expressions"], say: /whole|decimal|round/i }]],

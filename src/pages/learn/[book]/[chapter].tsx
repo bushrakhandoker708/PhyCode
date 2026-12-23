@@ -33,7 +33,7 @@ export default function ChapterPage({ id }: { id: string }) {
   const [seen, setSeen] = useState<boolean[]>([]);
   const [results, setResults] = useState<Record<string, boolean>>({});
   const top = useRef<HTMLDivElement>(null);
-  const moved = useRef(false);
+  const shownStep = useRef<string | null>(null);
 
   useEffect(() => setStep(stepIn(asPath)), [asPath]);
   useEffect(() => {
@@ -44,9 +44,13 @@ export default function ChapterPage({ id }: { id: string }) {
   const at = STEPS.findIndex((item) => item.id === step);
   useEffect(() => {
     visit({ href: chapterPath(book, chapter, step), title: chapter.title, detail: `${book.title}, step ${at + 1} of ${STEPS.length}: ${STEPS[at].name}` });
-    if (moved.current) top.current?.focus({ preventScroll: true });
-    if (moved.current) top.current?.scrollIntoView({ block: "start" });
-    moved.current = true;
+    // Move to the content only when the student changes step, not when the chapter first opens.
+    const here = `${chapterPath(book, chapter, "learn")}:${step}`;
+    if (shownStep.current && shownStep.current.split(":")[0] === here.split(":")[0] && shownStep.current !== here) {
+      top.current?.focus({ preventScroll: true });
+      top.current?.scrollIntoView({ block: "start" });
+    }
+    shownStep.current = here;
   }, [book, chapter, step, at, visit]);
 
   const finished = (s: StepId) => Boolean(data?.steps[key]?.includes(s));
