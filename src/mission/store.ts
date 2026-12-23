@@ -55,17 +55,18 @@ const save = (mission: string, owner: string, data: MissionData) => {
  * When both have progress, nothing is overwritten: the student chooses which to keep (see `guest` and `chooseGuest`).
  * Signing out or switching account loads that person's own progress; nothing of the previous person stays on screen.
  */
-export function useMission(mission: string) {
+export function useMission(mission: string, demo?: Partial<MissionData>) {
   const { user, loading } = useAuth();
-  const owner = user?.uid ?? "guest";
+  // The guided demo keeps its example progress apart, so it never touches the student's own.
+  const owner = demo ? "demo" : user?.uid ?? "guest";
   const [data, setData] = useState<MissionData>(EMPTY);
   const [ready, setReady] = useState(false);
   const [guest, setGuest] = useState<MissionData | null>(null);
   useEffect(() => {
     if (loading) return;
     setReady(false);
-    let mine = load(mission, owner);
-    const before = owner === "guest" ? null : load(mission, "guest");
+    let mine = load(mission, owner) ?? (demo ? { ...EMPTY, ...demo } : null);
+    const before = owner === "guest" || owner === "demo" ? null : load(mission, "guest");
     setGuest(null);
     if (before && started(before)) {
       if (!started(mine)) {
@@ -79,6 +80,8 @@ export function useMission(mission: string) {
     }
     setData(mine ?? EMPTY);
     setReady(true);
+    // The demo's example progress is fixed for the page's life.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mission, owner, loading]);
   const change = useCallback(
     (part: Partial<MissionData> | ((now: MissionData) => Partial<MissionData>)) =>
@@ -93,7 +96,8 @@ export function useMission(mission: string) {
     try {
       localStorage.removeItem(key(mission, owner));
     } catch {}
-    setData(EMPTY);
+    setData(demo ? { ...EMPTY, ...demo } : EMPTY);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mission, owner]);
   /** The student's choice when both the guest and the account had progress. The other copy is removed. */
   const chooseGuest = useCallback(

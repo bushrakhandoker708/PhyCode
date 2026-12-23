@@ -52,7 +52,9 @@ const Mentor: React.FC<{
   onSense?: (choice: string) => void;
   /** Opens the two-rocket experiment, the visual step for a physics idea. */
   onExperiment?: () => void;
-}> = ({ finding, onHint, onSmaller, onReplay, onExplain, hintShown, onSense, onExperiment }) => {
+  /** Guided demo only: example reasons that fill the box. The student still sends them, and Phi Diagnose reads them like any words. */
+  examples?: { label: string; text: string }[];
+}> = ({ finding, onHint, onSmaller, onReplay, onExplain, hintShown, onSense, onExperiment, examples }) => {
   const [ready, setReady] = useState<boolean | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -119,6 +121,16 @@ const Mentor: React.FC<{
         <p className="text-sm text-muted" data-testid="diagnose-status">
           {ready === null ? "Loading Phi Diagnose…" : ready ? "Phi Diagnose · On-device AI · Experimental misconception detection" : "Phi Diagnose could not load. Phi gives written guidance instead of a diagnosis."}
         </p>
+        {examples && (
+          <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="example-reasons">
+            <span className="text-muted">Example reasons:</span>
+            {examples.map((example) => (
+              <button key={example.label} type="button" className="min-h-[40px] rounded-full border border-line px-3 hover:border-action" onClick={() => setText(example.text)}>
+                {example.label}
+              </button>
+            ))}
+          </div>
+        )}
         <textarea ref={field} id="explain" value={text} onChange={(e) => setText(e.target.value)} maxLength={400} rows={2} className="w-full rounded bg-paper p-3 text-lg" placeholder="I returned mid because…" />
         <button type="submit" className={secondaryAction} disabled={busy || !text.trim()}>
           {busy ? "Phi is reading…" : "Send to Phi"}

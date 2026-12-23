@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useRouter } from "next/router";
 import dynamic from "next/dynamic";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { python } from "@codemirror/lang-python";
@@ -603,7 +604,7 @@ const Results: React.FC<{ verdict: Verdict; hide?: boolean }> = ({ verdict, hide
   </div>
 );
 
-function Implement({ data, change, onReplay }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[], correct: boolean) => void }) {
+function Implement({ data, change, onReplay, examples }: { examples?: { label: string; text: string }[]; data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[], correct: boolean) => void }) {
   const [source, setSource] = useState(data.code ?? STARTER);
   // The draft is kept as the student types, so a closed tab or a sign-in loses nothing.
   useEffect(() => {
@@ -717,6 +718,7 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
                 change((d) => ({ help: Math.max(d.help, 2) }));
               }}
               onReplay={() => run?.traced && onReplay(run.traced, run.source, run.verdict.findings, run.verdict.correct)}
+              examples={examples}
               onExperiment={() => {
                 setCompare(Date.now());
                 setTimeout(() => document.getElementById("energy-compare")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
@@ -960,8 +962,26 @@ function downloadReport(data: MissionData) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * The guided demo: open to everyone, clearly labelled, kept apart from the student's own progress.
+ * Only the starting point is an example (steps 1 to 3 done, a search that returns the wrong end). The tests, Phi Diagnose,
+ * the replay and the new planet all run for real on whatever the visitor does next.
+ */
+const DEMO: Partial<MissionData> = {
+  stage: 4,
+  done: [1, 2, 3],
+  launches: [{ v: 10, degrees: 90, outcome: "falls" }, { v: 12, degrees: 90, outcome: "escapes" }],
+  code: `def ${FN}(low, high, epsilon):\n    while high - low > epsilon:\n        mid = (low + high) / 2\n        if escapes(mid):\n            high = mid\n        else:\n            low = mid\n    return low\n`,
+};
+const DEMO_REASONS = [
+  { label: "Student A", text: "When high minus low got smaller than epsilon I stopped and returned low, because it was the closest." },
+  { label: "Student B", text: "Gravity always pulls things back, so I thought the lower speed was the safe answer." },
+];
+
 export default function EscapeFromEarth() {
-  const { data, change, reset, ready, owner, guest, chooseGuest } = useMission(MISSION);
+  const router = useRouter();
+  const demo = router.isReady && router.query.demo === "1";
+  const { data, change, reset, ready, owner, guest, chooseGuest } = useMission(MISSION, demo ? DEMO : undefined);
   const [replay, setReplay] = useState<{ run: CaseResult; source: string; findings?: Finding[] } | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const stage = data.stage;
@@ -1011,6 +1031,17 @@ export default function EscapeFromEarth() {
           })}
         </ol>
       </nav>
+      {demo && (
+        <div role="note" className="mb-6 max-w-4xl rounded border border-action p-4 text-lg" data-testid="demo-banner">
+          <p>
+            <strong>Guided demo, with example progress.</strong> Steps 1 to 3 are marked done and the code is an example search that returns the wrong end of the gap. Press <em>Run the tests</em>, then tell Phi why, in your own words or with an example reason. The tests, Phi Diagnose and the replay are real, the same as for everyone. Your own progress is kept apart.
+          </p>
+          <p className="mt-2 flex flex-wrap gap-4 text-base">
+            <button type="button" className={TEXT_LINK} onClick={() => { reset(); setReplay(null); }}>Start the demo again</button>
+            <Link href="/mission/escape-from-earth" className={TEXT_LINK}>Leave the demo and start the mission from the beginning</Link>
+          </p>
+        </div>
+      )}
       {ready && guest && (
         <div role="alert" className="mb-6 max-w-3xl rounded border border-action p-4" data-testid="guest-choice">
           <p className="text-lg">
@@ -1033,6 +1064,7 @@ export default function EscapeFromEarth() {
             <Implement
               data={data}
               change={change}
+              examples={demo ? DEMO_REASONS : undefined}
               onReplay={(run, source, findings, correct) => {
                 setReplay({ run, source, findings });
                 // Watching the replay of a wrong run is investigating, not solving: the code step stays open.
