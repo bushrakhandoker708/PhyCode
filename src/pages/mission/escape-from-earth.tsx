@@ -198,13 +198,13 @@ function EnergyCompare({ id }: { id: number }) {
   const pair = [Math.floor(edge * 10) / 10 - 0.2, Math.ceil(edge * 10) / 10 + 0.2].map((v) => Number(v.toFixed(1)));
   return (
     <div className={`${PANEL} space-y-4`} id="energy-compare" data-testid="energy-compare">
-      <h3 className="text-2xl">Two launches, either side of {round(edge)} km/s</h3>
+      <h3 className="text-2xl">Two launches, either side of {edge.toFixed(2)} km/s</h3>
       <div className="grid gap-4 sm:grid-cols-2">
         {pair.map((v) => (
           <figure key={v} className="space-y-2">
-            <LaunchScene planet={EARTH} launch={{ v, degrees: 90, id: id + v }} label={`${v} km/s`} testId={`compare-${v}`} />
+            <LaunchScene planet={EARTH} launch={{ v, degrees: 45, id: id + v }} label={`${v} km/s`} testId={`compare-${v}`} />
             <figcaption className="text-lg">
-              <span className="font-mono">{v} km/s</span>: {OUTCOME_WORDS[flight(EARTH, v, 90).outcome]}. Total energy {signed(energy(EARTH, v))} MJ/kg.
+              <span className="font-mono">{v} km/s</span>: {OUTCOME_WORDS[flight(EARTH, v, 45).outcome]}. Total energy {signed(energy(EARTH, v))} MJ/kg.
             </figcaption>
           </figure>
         ))}
