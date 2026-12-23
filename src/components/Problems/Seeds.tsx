@@ -11,18 +11,19 @@ const Seeds: React.FC<{ lit: boolean[]; fresh?: number; size?: number; label?: s
   const reduced = useReducedMotion();
   const count = lit.filter(Boolean).length;
   return (
-    <svg viewBox="-50 -50 100 100" width={size} height={size} role="img" aria-label={label ?? `${count} of ${lit.length} seeds: one for each solved problem`}>
-      <circle r="47" className="fill-[rgb(60_50_20/0.5)]" />
+    <svg viewBox="-72 -72 144 144" overflow="visible" width={size} height={size} role="img" aria-label={label ?? `${count} of ${lit.length} seeds: one for each solved problem`}>
+      <circle r="47" className="fill-[rgb(60_50_20/0.5)] stroke-[#e8b923]/40" strokeWidth="1" />
+      {Array.from({ length: 21 }, (_, k) => <ellipse key={k} cx="0" cy="-58" rx="7" ry="13" transform={`rotate(${k * (360 / 21)})`} className="fill-[#e8b923]/25" />)}
       {lit.map((on, i) => {
         const r = 11 * Math.sqrt(i + 0.6);
         const x = r * Math.cos(i * GOLDEN);
         const y = r * Math.sin(i * GOLDEN);
         const grow = i === fresh && !reduced;
         return (
-          <circle key={i} cx={x} cy={y} r={on ? 6.5 : 4} className={on ? "fill-[#e8b923]" : "fill-[rgb(120_110_70/0.6)]"} style={grow ? { transformOrigin: `${x}px ${y}px`, animation: "seed-grow 1.2s ease-out" } : undefined} />
+          <circle key={i} cx={x} cy={y} r={on ? 6.5 : 4} className={on ? "fill-[#e8b923]" : "fill-[rgb(120_110_70/0.6)]"} style={grow ? { transformBox: "fill-box", transformOrigin: "center", animation: "seed-settle 1.6s cubic-bezier(.2,.8,.3,1) both", filter: "drop-shadow(0 0 3px #f5d061)" } : on ? { filter: "drop-shadow(0 0 1.5px #f5d06199)" } : undefined} />
         );
       })}
-      <style>{"@keyframes seed-grow { 0% { transform: scale(0); opacity: 0 } 60% { transform: scale(1.6); opacity: 1 } 100% { transform: scale(1) } }"}</style>
+      <style>{"@keyframes seed-settle { 0% { transform: translate(0, -70px) scale(2.2); opacity: 0 } 55% { transform: translate(0, 4px) scale(1.25); opacity: 1 } 75% { transform: translate(0, -2px) scale(1.4) } 100% { transform: none } }"}</style>
     </svg>
   );
 };

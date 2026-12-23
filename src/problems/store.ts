@@ -12,6 +12,9 @@ export interface ProblemsData {
   /** Submissions made, per problem, and the submission that first solved it. */
   tries?: Record<string, number>;
   solvedOn?: Record<string, number>;
+  /** Problems where a hint or the solution was opened, and problems first solved with neither. */
+  helped?: Record<string, boolean>;
+  alone?: Record<string, boolean>;
 }
 const EMPTY: ProblemsData = { solved: [], code: {}, tries: {}, solvedOn: {} };
 const key = (owner: string) => `phycode-problems-v1:${owner}`;

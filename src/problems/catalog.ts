@@ -282,7 +282,7 @@ const BASE: Problem[] = [
     id: "latest-brake",
     lab: "second-law",
     title: "Emergency braking: the last safe moment",
-    situation: "A deer is on the road ahead. How long can the driver wait before braking?",
+    situation: "A barrier blocks the road ahead. How long can the driver wait before braking?",
     difficulty: "Easy",
     idea: "Conditions",
     physics: "Uniform motion during the reaction time, then steady deceleration: stopping distance v² / (2a).",

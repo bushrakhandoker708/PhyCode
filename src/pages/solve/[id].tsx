@@ -27,10 +27,12 @@ import {
 import { explainError, NO_RETURN, type Explained } from "@/problems/explain";
 import { LEADS } from "@/problems/leads";
 import { useProblems } from "@/problems/store";
+import { usePhi } from "@/components/Phi/PhiProvider";
 import { track } from "@/pilot/store";
 import CaseWorld from "@/components/Labs/CaseWorld";
 import { canStage } from "@/labs/cases";
 import Seeds from "@/components/Problems/Seeds";
+import { brakeRun } from "@/labs/brake";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), {
   ssr: false,
@@ -113,7 +115,13 @@ type Outcome = {
   line?: number;
   source: string;
   total: number;
-  win?: { tries: number; first: boolean; fixedError: boolean; seed: number };
+  win?: {
+    tries: number;
+    first: boolean;
+    fixedError: boolean;
+    seed: number;
+    alone: boolean;
+  };
 };
 
 const args = (t: TestCase) => t.args.map((a) => show(a)).join(", ");
@@ -183,6 +191,98 @@ function useWide() {
   return wide;
 }
 
+/** The learner's own pane sizes, in percent, kept in this browser. */
+function useSplit() {
+  const [split, set] = useState({ left: 42, top: 45 });
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("phycode-solve-split") ?? "null",
+      );
+      if (
+        saved &&
+        typeof saved.left === "number" &&
+        typeof saved.top === "number"
+      )
+        set(saved);
+    } catch {}
+  }, []);
+  // Saved only when the learner moves a border, so a first visit writes nothing.
+  const setSplit = (
+    change: (v: { left: number; top: number }) => { left: number; top: number },
+  ) =>
+    set((v) => {
+      const next = change(v);
+      localStorage.setItem("phycode-solve-split", JSON.stringify(next));
+      return next;
+    });
+  return [split, setSplit] as const;
+}
+
+/** A pane border that can be dragged, or moved with the arrow keys. */
+function Divider({
+  axis,
+  value,
+  min,
+  max,
+  label,
+  onChange,
+}: {
+  axis: "x" | "y";
+  value: number;
+  min: number;
+  max: number;
+  label: string;
+  onChange: (v: number) => void;
+}) {
+  const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v)));
+  const drag = (event: React.PointerEvent<HTMLDivElement>) => {
+    const parent = event.currentTarget.parentElement!.getBoundingClientRect();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const move = (e: PointerEvent) =>
+      onChange(
+        clamp(
+          axis === "x"
+            ? ((e.clientX - parent.left) / parent.width) * 100
+            : ((e.clientY - parent.top) / parent.height) * 100,
+        ),
+      );
+    const up = () => (
+      window.removeEventListener("pointermove", move),
+      window.removeEventListener("pointerup", up)
+    );
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  return (
+    <div
+      role="separator"
+      tabIndex={0}
+      aria-orientation={axis === "x" ? "vertical" : "horizontal"}
+      aria-valuenow={value}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-label={label}
+      onPointerDown={drag}
+      onKeyDown={(e) => {
+        const step = e.shiftKey ? 10 : 3;
+        if (e.key === (axis === "x" ? "ArrowLeft" : "ArrowUp"))
+          onChange(clamp(value - step));
+        else if (e.key === (axis === "x" ? "ArrowRight" : "ArrowDown"))
+          onChange(clamp(value + step));
+        else return;
+        e.preventDefault();
+      }}
+      className={`group flex touch-none items-center justify-center bg-line/40 hover:bg-action/40 focus-visible:bg-action/60 focus-visible:outline-none ${axis === "x" ? "cursor-col-resize" : "cursor-row-resize"}`}
+      data-testid={`divider-${axis}`}
+    >
+      <span
+        className={`rounded-full bg-muted/70 group-hover:bg-action ${axis === "x" ? "h-10 w-1" : "h-1 w-10"}`}
+      />
+    </div>
+  );
+}
+
 type Left = "problem" | "hints" | "solution";
 type Bottom = "tests" | "result" | "world";
 type Phone = "problem" | "code" | "result";
@@ -204,6 +304,8 @@ function Solve({ p }: { p: Problem }) {
   const [copied, setCopied] = useState(false);
   const view = useRef<EditorView | null>(null);
   const wide = useWide();
+  const [split, setSplit] = useSplit();
+  const phi = usePhi();
   const index = LISTED.indexOf(p);
   const prev = index > 0 ? LISTED[index - 1] : undefined;
   const after =
@@ -303,12 +405,15 @@ function Solve({ p }: { p: Problem }) {
           outcome?.error || outcome?.cases.some((c) => c.error),
         ),
         seed: already ? -1 : seed,
+        // On your own only when the record shows no hint and no solution opened before the first solve.
+        alone: data.alone?.[p.id] ?? !data.helped?.[p.id],
       };
       change((d) => ({
         ...d,
         solved: d.solved.includes(p.id) ? d.solved : [...d.solved, p.id],
         tries: { ...d.tries, [p.id]: tries },
         solvedOn: { ...d.solvedOn, [p.id]: d.solvedOn?.[p.id] ?? tries },
+        alone: { ...d.alone, [p.id]: d.alone?.[p.id] ?? !d.helped?.[p.id] },
       }));
       track("code_repaired", `problem-${p.id}`);
     } else if (kind === "submit") {
@@ -330,6 +435,26 @@ function Solve({ p }: { p: Problem }) {
     });
   };
 
+  /** "Watch" means watch: open the 3D tab and start the player, without a second button press. */
+  const watch = () => {
+    setBottom("world");
+    // The player mounts after the tab changes; press its own open button as soon as it is there.
+    let tries = 0;
+    const press = () => {
+      const scope = document.querySelector('[data-testid="problem-world"]');
+      if (
+        scope?.querySelector('[data-testid="case-world"]') ||
+        (scope?.querySelector('[data-testid="case-cannot"]') &&
+          !scope.querySelector('[data-testid="case-open"]'))
+      )
+        return;
+      scope
+        ?.querySelector<HTMLButtonElement>('[data-testid="case-open"]')
+        ?.click();
+      if (++tries < 30) setTimeout(press, 150);
+    };
+    setTimeout(press, 50);
+  };
   const failing = outcome?.cases.filter((c) => !c.ok) ?? [];
   const first = failing[Math.min(pick, failing.length - 1)];
   const passed = Boolean(
@@ -462,6 +587,7 @@ function Solve({ p }: { p: Problem }) {
           className={secondaryAction}
           onClick={() => {
             setHints(hints + 1);
+            change((d) => ({ ...d, helped: { ...d.helped, [p.id]: true } }));
             track("hint_requested", `problem-${p.id}-${hints + 1}`);
           }}
         >
@@ -505,7 +631,10 @@ function Solve({ p }: { p: Problem }) {
           <button
             type="button"
             className={secondaryAction}
-            onClick={() => setAskSolution(true)}
+            onClick={() => {
+              setAskSolution(true);
+              change((d) => ({ ...d, helped: { ...d.helped, [p.id]: true } }));
+            }}
           >
             Show the solution anyway
           </button>
@@ -555,7 +684,8 @@ function Solve({ p }: { p: Problem }) {
             next={next}
             stage={stage}
             copied={copied}
-            onWatch={() => setBottom("world")}
+            onWatch={watch}
+            total={outcome.total}
             onShare={async () => {
               const url = `${location.origin}/solve/${p.id}`;
               try {
@@ -584,6 +714,35 @@ function Solve({ p }: { p: Problem }) {
             <p className="text-xl font-semibold" data-testid="problem-score">
               {outcome.total - failing.length} of {outcome.total} tests pass.
             </p>
+            <div className="flex flex-wrap gap-3">
+              {yellow === "watch" && (
+                <button
+                  type="button"
+                  className={primaryAction}
+                  onClick={watch}
+                  data-testid="problem-watch"
+                >
+                  ▶ Watch why your solution failed
+                </button>
+              )}
+              {hints < allHints.length && (
+                <button
+                  type="button"
+                  className={secondaryAction}
+                  onClick={() => {
+                    setLeft("hints");
+                    setPhone("problem");
+                    setHints(Math.max(1, hints));
+                    change((d) => ({
+                      ...d,
+                      helped: { ...d.helped, [p.id]: true },
+                    }));
+                  }}
+                >
+                  {hints ? "See your hints" : "Get a hint"}
+                </button>
+              )}
+            </div>
             {failing.length > 1 && (
               <div
                 role="group"
@@ -630,36 +789,17 @@ function Solve({ p }: { p: Problem }) {
                     : ""}
                   .{first.calls ? ` It used ${first.calls} experiments.` : ""}
                 </p>
+                <Explain
+                  p={p}
+                  test={first.test}
+                  got={first.got}
+                  source={outcome.source}
+                />
                 {(first.got === null || first.got === undefined) && (
                   <p className="text-lg">{NO_RETURN}</p>
                 )}
               </>
             )}
-            <div className="flex flex-wrap gap-3">
-              {yellow === "watch" && (
-                <button
-                  type="button"
-                  className={primaryAction}
-                  onClick={() => setBottom("world")}
-                  data-testid="problem-watch"
-                >
-                  Watch this test happen
-                </button>
-              )}
-              {hints < allHints.length && (
-                <button
-                  type="button"
-                  className={secondaryAction}
-                  onClick={() => {
-                    setLeft("hints");
-                    setPhone("problem");
-                    setHints(Math.max(1, hints));
-                  }}
-                >
-                  {hints ? "See your hints" : "Get a hint"}
-                </button>
-              )}
-            </div>
           </>
         )
       )}
@@ -673,28 +813,17 @@ function Solve({ p }: { p: Problem }) {
       }
       data-testid="problem-world"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-lg">
-          {scene.mine ? (
-            <>
-              The failed test{" "}
-              <span className="font-mono">
-                {p.fn}({args(scene.test)})
-              </span>
-              , with your answer beside the right one.
-            </>
-          ) : passed ? (
-            <>Your code works. Here is Example 1 with the right answer.</>
-          ) : (
-            <>
-              Example 1 with the right answer. After a failed test, the failed
-              case plays here.
-            </>
-          )}
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <p className="text-base text-muted">
+          {scene.mine
+            ? "The failed test, with your answer beside the right one."
+            : passed
+              ? "Your code works. Example 1 with the right answer."
+              : "Example 1 with the right answer. A failed test will play here."}
         </p>
         <button
           type="button"
-          className={`${secondaryAction} !min-h-[44px]`}
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 px-2 font-semibold hover:text-link"
           onClick={() => setBig(!big)}
           aria-pressed={big}
         >
@@ -702,17 +831,26 @@ function Solve({ p }: { p: Problem }) {
             <Minimize2 size={18} aria-hidden="true" />
           ) : (
             <Maximize2 size={18} aria-hidden="true" />
-          )}{" "}
+          )}
           {big ? "Smaller" : "Full size"}
         </button>
       </div>
-      <CaseWorld
-        key={JSON.stringify([scene.test.args, String(scene.answer)])}
-        world={p.world!}
-        inputs={inputsOf(p, scene.test)}
-        answer={scene.answer}
-        expected={p.expected(scene.test) as number}
-      />
+      <div
+        className="mx-auto"
+        style={{
+          maxWidth: big
+            ? "calc((100dvh - 330px) * 16 / 9)"
+            : "max(320px, calc((100dvh - 570px) * 16 / 9))",
+        }}
+      >
+        <CaseWorld
+          key={JSON.stringify([scene.test.args, String(scene.answer)])}
+          world={p.world!}
+          inputs={inputsOf(p, scene.test)}
+          answer={scene.answer}
+          expected={p.expected(scene.test) as number}
+        />
+      </div>
     </div>
   ) : (
     <div className="space-y-3 text-lg">
@@ -765,14 +903,24 @@ function Solve({ p }: { p: Problem }) {
           data-testid={`tab-${t}`}
         >
           {t === "tests"
-            ? "Tests"
+            ? "Test cases"
             : t === "result"
-              ? "Result"
+              ? "Results"
               : stage
-                ? "▶ 3D"
-                : "3D"}
+                ? "▶ Visual replay"
+                : "Visual replay"}
         </button>
       ))}
+      {bottom === "world" && wide && (
+        <button
+          type="button"
+          className="ml-auto min-h-[44px] px-3 font-semibold underline decoration-action underline-offset-4"
+          onClick={() => setBottom(outcome ? "result" : "tests")}
+          data-testid="show-code"
+        >
+          Show the code
+        </button>
+      )}
     </div>
   );
   const editor = (
@@ -810,7 +958,9 @@ function Solve({ p }: { p: Problem }) {
       <Head>
         <title>{`${p.title} - PhyCode problems`}</title>
       </Head>
-      <div className="around shrink-0">
+      <div
+        className={`around shrink-0 ${bottom === "world" && wide ? "[@media(max-height:820px)]:hidden" : ""}`}
+      >
         <Navbar />
       </div>
       <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-3 py-1.5 sm:px-5">
@@ -830,6 +980,19 @@ function Solve({ p }: { p: Problem }) {
           {p.difficulty} · {p.idea}
           {isSolved && <span className="text-link"> · Solved</span>}
         </span>
+        <button
+          type="button"
+          onClick={phi.open}
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded px-2 font-semibold hover:text-link"
+          aria-label="Ask Phi, learning companion"
+          title="Phi (Alt+Shift+P)"
+          data-testid="solve-phi"
+        >
+          <span aria-hidden="true" className="font-heading text-xl text-link">
+            Φ
+          </span>{" "}
+          Phi
+        </button>
         <span className="flex items-center">
           {prev ? (
             <Link
@@ -857,21 +1020,54 @@ function Solve({ p }: { p: Problem }) {
 
       {/* Wide screens: problem on the left, code above results on the right, each pane scrolling by itself. */}
       {wide ? (
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-          <section
-            aria-label="The problem"
-            className="flex min-h-0 flex-col border-r border-line"
-          >
+        <div
+          className="grid min-h-0 flex-1"
+          style={{
+            gridTemplateColumns: `minmax(0,${split.left}fr) 10px minmax(0,${100 - split.left}fr)`,
+          }}
+        >
+          <section aria-label="The problem" className="flex min-h-0 flex-col">
             {leftTabs}
-            <div className="min-h-0 flex-1 overflow-y-auto p-5 pb-24">{leftBody}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-5 pb-24">
+              {leftBody}
+            </div>
           </section>
+          <Divider
+            axis="x"
+            value={split.left}
+            min={25}
+            max={65}
+            label="Resize the problem and code panes"
+            onChange={(left) => setSplit((v) => ({ ...v, left }))}
+          />
           <section
             aria-label="Your code and its results"
-            className="grid min-h-0 grid-rows-[minmax(0,1fr)_minmax(0,1fr)]"
+            className="grid min-h-0"
+            style={{
+              gridTemplateRows:
+                bottom === "world"
+                  ? "minmax(0,1fr)"
+                  : `minmax(0,${split.top}fr) 10px minmax(0,${100 - split.top}fr)`,
+            }}
           >
-            <div className="min-h-0 overflow-hidden border-b border-line">
+            {/* The 3D scene takes the whole right side; the editor stays mounted, so the code and cursor are kept. */}
+            <div
+              className={
+                bottom === "world" ? "hidden" : "min-h-0 overflow-hidden"
+              }
+            >
               {editor}
             </div>
+            {bottom !== "world" && (
+              <Divider
+                axis="y"
+                value={split.top}
+                min={20}
+                max={80}
+                label="Resize the code and results panes"
+                onChange={(top) => setSplit((v) => ({ ...v, top }))}
+              />
+            )}
             <div
               className="flex min-h-0 flex-col"
               aria-live="polite"
@@ -901,7 +1097,11 @@ function Solve({ p }: { p: Problem }) {
                 className={tabClass(phone === t)}
                 onClick={() => setPhone(t)}
               >
-                {t === "problem" ? "Problem" : t === "code" ? "Code" : "Result"}
+                {t === "problem"
+                  ? "Problem"
+                  : t === "code"
+                    ? "Code"
+                    : "Results"}
               </button>
             ))}
           </div>
@@ -939,6 +1139,7 @@ function Win({
   copied,
   onWatch,
   onShare,
+  total,
 }: {
   p: Problem;
   win: NonNullable<Outcome["win"]>;
@@ -949,33 +1150,41 @@ function Win({
   copied: boolean;
   onWatch: () => void;
   onShare: () => void;
+  total: number;
 }) {
-  const line = win.first
-    ? "Solved on the first try."
-    : win.fixedError
-      ? `You fixed the Python error and solved it on try ${win.tries}.`
-      : `Solved on try ${win.tries}, after ${win.tries - 1} that did not pass.`;
+  const attempt = win.first
+    ? "on the first attempt"
+    : `on attempt ${win.tries}`;
   return (
     <div
-      className="grid items-center gap-4 sm:grid-cols-[auto_1fr]"
+      className="grid items-center gap-5 sm:grid-cols-[auto_1fr]"
       data-testid="problem-win"
     >
       <Seeds
         lit={seeds}
         fresh={win.seed >= 0 ? win.seed : undefined}
-        size={104}
+        size={150}
       />
       <div className="space-y-2">
-        <p className="text-2xl font-semibold text-link">
-          Accepted: every test passes.
+        <p className="text-sm font-semibold uppercase tracking-wider text-link">
+          {win.seed >= 0 ? "Discovery unlocked" : "Solved again"}
         </p>
-        <p className="text-lg">
-          {line}{" "}
-          {win.seed >= 0
-            ? `A new seed on your sunflower: ${count} of ${seeds.length}.`
-            : `Your sunflower has ${count} of ${seeds.length} seeds.`}
-        </p>
-        {LEADS[p.id] && <p className="text-lg text-ink/90">{LEADS[p.id]}</p>}
+        <p className="font-heading text-2xl">{p.title}</p>
+        <ul className="space-y-0.5 text-lg">
+          <li>
+            ✓ {total} of {total} tests passed
+          </li>
+          <li data-testid="problem-attempts">
+            ✓ Solved {win.alone ? "on your own, " : ""}
+            {attempt}
+            {win.fixedError && !win.first
+              ? ", after fixing a Python error"
+              : ""}
+          </li>
+          <li>
+            🌻 {count} of {seeds.length} seeds on your sunflower
+          </li>
+        </ul>
         <div className="flex flex-wrap items-center gap-3 pt-1">
           {next ? (
             <Link
@@ -983,7 +1192,7 @@ function Win({
               className={primaryAction}
               data-testid="problem-next"
             >
-              Next problem: {next.title}
+              Continue to {next.title} →
             </Link>
           ) : (
             <Link href="/problems" className={primaryAction}>
@@ -991,8 +1200,13 @@ function Win({
             </Link>
           )}
           {stage && (
-            <button type="button" className={secondaryAction} onClick={onWatch}>
-              Watch your code work
+            <button
+              type="button"
+              className={secondaryAction}
+              onClick={onWatch}
+              data-testid="problem-watch-win"
+            >
+              ▶ Watch your solution work
             </button>
           )}
           <button
@@ -1003,7 +1217,120 @@ function Win({
             {copied ? "Link copied" : "Share this problem"}
           </button>
         </div>
+        <p className="text-base">
+          <strong>What you used:</strong> {p.idea}
+          {p.physics ? `. ${p.physics}` : "."}
+        </p>
+        {LEADS[p.id] && <p className="text-base text-ink/90">{LEADS[p.id]}</p>}
       </div>
+    </div>
+  );
+}
+
+/**
+ * True only when the code itself shows it: every return gives a plain number and no argument name is used anywhere in the body.
+ * Anything less certain says nothing.
+ */
+function ignoresInputs(source: string, p: Problem) {
+  const names =
+    /\((.*)\)/
+      .exec(p.signature)?.[1]
+      .split(",")
+      .map((n) => n.trim())
+      .filter(Boolean) ?? [];
+  const lines = source.replace(/\r/g, "").split("\n");
+  const at = lines.findIndex((l) =>
+    new RegExp(`^def\\s+${p.fn}\\s*\\(`).test(l),
+  );
+  if (at < 0 || !names.length) return false;
+  const body = lines
+    .slice(at + 1)
+    .filter((l) => /^\s/.test(l) || !l.trim())
+    .map((l) => l.replace(/#.*/, ""));
+  const returns = body.filter((l) => /^\s*return\b/.test(l));
+  if (
+    !returns.length ||
+    !returns.every((l) => /^\s*return\s+-?\d+(\.\d+)?\s*$/.test(l))
+  )
+    return false;
+  return !names.some((n) => body.some((l) => new RegExp(`\\b${n}\\b`).test(l)));
+}
+
+const km = (ms: number) => `${(ms * 3.6).toFixed(1)} km/h`;
+const m = (x: number) => `${Math.round(x * 10) / 10} m`;
+
+/** What went wrong in numbers, from the same braking model the replay drives. Only for the braking problem and a time it can show. */
+function Explain({
+  p,
+  test,
+  got,
+  source,
+}: {
+  p: Problem;
+  test: TestCase;
+  got: unknown;
+  source: string;
+}) {
+  const constant = ignoresInputs(source, p);
+  const note = constant ? (
+    <p className="text-lg" data-testid="problem-constant">
+      Your function returns {show(got)} whatever the inputs are: it never uses{" "}
+      {(/\((.*)\)/.exec(p.signature)?.[1] ?? "")
+        .split(",")
+        .map((n) => n.trim())
+        .join(", ")}
+      .
+    </p>
+  ) : null;
+  const expected = p.expected(test);
+  if (
+    p.world !== "latest-brake" ||
+    typeof got !== "number" ||
+    typeof expected !== "number" ||
+    got < 0 ||
+    expected < 0
+  )
+    return note;
+  const [v, D, a] = test.args as number[];
+  const mine = brakeRun({ v, D, a, wait: got });
+  const right = brakeRun({ v, D, a, wait: expected });
+  const gap = got - expected;
+  const rows: [string, string, string][] = [
+    ["Decision time", `${got.toFixed(2)} s`, `${expected.toFixed(2)} s`],
+    ["Braking begins", m(v * mine.bite), m(v * right.bite)],
+    ["Stops at, on an empty road", m(mine.stop), m(right.stop)],
+    [
+      "Speed at the barrier",
+      mine.touch ? km(mine.touch.v) : "0 km/h, stops before it",
+      right.touch ? km(right.touch.v) : "0 km/h",
+    ],
+  ];
+  return (
+    <div className="space-y-2" data-testid="problem-explain">
+      {note}
+      <p className="text-lg font-semibold">
+        {gap > 0
+          ? `Your algorithm waited ${gap.toFixed(2)} seconds too long.${mine.over > 0 ? ` The car needed another ${m(mine.over)} to stop: that is where it would stop on an empty road, past the barrier.` : ""}`
+          : `Your algorithm decided ${(-gap).toFixed(2)} seconds earlier than it had to. That is safe, but it is not the latest safe moment.`}
+      </p>
+      <table className="w-full max-w-xl text-left text-base">
+        <thead>
+          <tr className="border-b border-line">
+            <th className="py-1 pr-3 font-semibold">Measurement</th>
+            <th className="py-1 pr-3 font-semibold">Your code</th>
+            <th className="py-1 font-semibold">Reference</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([name, a1, b1]) => (
+            <tr key={name} className="border-b border-line/50">
+              <td className="py-1 pr-3">{name}</td>
+              <td className="py-1 pr-3 font-mono">{a1}</td>
+              <td className="py-1 font-mono">{b1}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
