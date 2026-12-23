@@ -9,8 +9,11 @@ export interface ProblemsData {
   solved: string[];
   code: Record<string, string>;
   last?: string;
+  /** Submissions made, per problem, and the submission that first solved it. */
+  tries?: Record<string, number>;
+  solvedOn?: Record<string, number>;
 }
-const EMPTY: ProblemsData = { solved: [], code: {} };
+const EMPTY: ProblemsData = { solved: [], code: {}, tries: {}, solvedOn: {} };
 const key = (owner: string) => `phycode-problems-v1:${owner}`;
 
 function read(owner: string): ProblemsData {
