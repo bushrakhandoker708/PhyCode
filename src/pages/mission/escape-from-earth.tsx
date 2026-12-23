@@ -22,6 +22,7 @@ import { useMission, type MissionData } from "@/mission/store";
 import { MissionFeedbackForm, ReportProblem } from "@/components/Pilot/Feedback";
 import { track } from "@/pilot/store";
 import { useLearn } from "@/learn/store";
+import { useProblems } from "@/problems/store";
 import { nextChallenge, practiceFor } from "@/mission/practice";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-64 rounded bg-surface" /> });
@@ -627,6 +628,7 @@ function Implement({ data, change, onReplay, examples }: { examples?: { label: s
     const cards = practiceFor(id).slice(0, all ? undefined : 1);
     learn.addCards(cards.map((card, i) => ({ id: `mission-escape:${id}:${i}`, source: "mistake" as const, href: "/mission/escape-from-earth", from: `Escape from Earth: ${title}`, front: card.front, back: card.back })));
   };
+  const { change: changeProblems } = useProblems();
   const submit = async () => {
     change({ code: source });
     const { verdict, result } = await go(source);
@@ -644,6 +646,20 @@ function Implement({ data, change, onReplay, examples }: { examples?: { label: s
     }
     else if (data.attempts.some((a) => !a.correct)) track("code_repaired", "escape");
     change((d) => ({ attempts: [...d.attempts, { at: new Date().toISOString(), correct: verdict.correct, efficient: verdict.efficient, calls, findings: verdict.findings.map(({ id }) => id), help: d.help }].slice(-30) }));
+    // The Mistake Laboratory remembers the first wrong search and its repair, with the checker's own finding as the cause.
+    const now = Date.now();
+    const finding = verdict.findings.find((f) => f.id !== "slow-search");
+    if (!verdict.correct && !data.attempts.some((a) => a.correct))
+      changeProblems((d) =>
+        d.mistakes?.["escape-from-earth"]
+          ? d
+          : { ...d, mistakes: { ...d.mistakes, "escape-from-earth": { id: "escape-from-earth", at: now, what: "The search did not return a right escape speed for every planet.", cause: finding ? `The checker found: ${finding.title.replace(/\.$/, "")}.` : null, reviews: [] } } },
+      );
+    if (verdict.correct)
+      changeProblems((d) => {
+        const m = d.mistakes?.["escape-from-earth"];
+        return m && !m.repairedAt ? { ...d, mistakes: { ...d.mistakes, "escape-from-earth": { ...m, repairedAt: now, tries: n, helped: data.help > 0 } } } : d;
+      });
   };
   /** When set, two launches either side of the escape speed play here, without leaving the code. */
   const [compare, setCompare] = useState(0);

@@ -45,7 +45,7 @@ function Record({ m, now }: { m: CodeMistake; now: number }) {
       </div>
       <div className="flex flex-wrap gap-3">
         {!m.repairedAt && (
-          <Link href={`/solve/${p.id}`} className={primaryAction}>
+          <Link href={p.mission?.href ?? `/solve/${p.id}`} className={primaryAction}>
             Repair it
           </Link>
         )}
