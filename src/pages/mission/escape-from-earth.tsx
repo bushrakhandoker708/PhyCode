@@ -706,7 +706,7 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
           )}
         </div>
       </div>
-      <Next ready={Boolean(run?.verdict.correct) && !stale} onNext={() => change((d) => ({ stage: 5, done: addDone(d.done, 4) }))} why="Make every planet right. A slow but correct search may go on; the replay shows why it is slow." />
+      <Next ready={Boolean(run?.verdict.correct) && !stale} onNext={() => (run?.traced ? onReplay(run.traced, run.source, run.verdict.findings, run.verdict.correct) : change((d) => ({ stage: 5, done: addDone(d.done, 4) })))} why="Make every planet right. A slow but correct search may go on; the replay shows why it is slow." />
     </>
   );
 }
@@ -762,7 +762,12 @@ function Visualise({ replay, data, change }: { replay: { run: CaseResult; source
           </button>
         </div>
       )}
-      <Next ready={Boolean(shown) || data.done.includes(5)} onNext={() => change((d) => ({ stage: 6, done: addDone(d.done, 5) }))} why="Watch a replay first." />
+      {!data.done.includes(4) && (
+        <button type="button" className={secondaryAction} onClick={() => change({ stage: 4 })}>
+          Back to Code to repair my search
+        </button>
+      )}
+      <Next ready={data.done.includes(4) && (Boolean(shown) || data.done.includes(5))} onNext={() => change((d) => ({ stage: 6, done: addDone(d.done, 5) }))} why={data.done.includes(4) ? "Watch a replay first." : "Make your search right in step 4 first. Watching a replay does not complete it."} />
     </>
   );
 }
@@ -770,7 +775,9 @@ function Visualise({ replay, data, change }: { replay: { run: CaseResult; source
 /* 06: a planet with air, no formula and no Phi. */
 function Transfer({ data, change }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void }) {
   const [source, setSource] = useState(data.transferCode ?? TRANSFER_STARTER);
-  const { running, run, go } = useRunner(TRANSFER_FN, TRANSFER);
+  const { running, run: previous, go } = useRunner(TRANSFER_FN, TRANSFER);
+  // A result belongs to the code that was run. Once the code changes, the old verdict is not shown as this code's.
+  const run = !running && previous?.source === source ? previous : null;
   const answered = data.transfer.some(({ correct }) => correct);
   // Phi stays out of this step until it is solved.
   usePhiContext(useMemo(() => ({ question: { id: "mission-escape-transfer", exam: true, answered } }), [answered]));
@@ -988,7 +995,11 @@ export default function EscapeFromEarth() {
           The experiment: gravity and distance
         </Link>
         <ReportProblem className="text-muted underline" />
-        <button type="button" className="ml-auto text-muted underline" onClick={() => confirm("Start the mission again? Your launches, code and results in this browser are removed.") && reset()}>
+        <button type="button" className="ml-auto text-muted underline" onClick={() => {
+            if (!confirm("Start the mission again? Your launches, code and results in this browser are removed.")) return;
+            setReplay(null);
+            reset();
+          }}>
           Start the mission again
         </button>
       </footer>
