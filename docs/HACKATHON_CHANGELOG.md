@@ -23,7 +23,18 @@ Separates prior work from event work. Event entries are added only after 20 Dec 
 - 20 Dec 2026, 01:45 to early morning, before the event began: Phi rebuilt around a conversation manager after it failed a real talk (it kept asking about Python brackets when asked about antiparticles). Topic memory, spelling repair, Bengali in both scripts, search with sources, calculators, drawings, depth choice, earlier talks, a memory page, and a gateway for four AI providers that is switched off. Local commits `aaa6237` and later. Measured in `docs/evidence-2026-12-20/REPORT.md`. Made with AI assistance. Prior work.
 
 ## Event (20–27 Dec 2026)
-_None yet._
+The window opened on 20 Dec 2026 at 17:00 UK. The commits of 20 Dec at 01:46 to 02:47 UTC (`aaa6237`, `cd2479d`, `7d7fad9`, `43604cf`) came before it and are prior work above. Dates are the real commit times (UTC). Made with AI assistance, directed and reviewed by the owner.
+
+- 23 Dec, `de72b3d`: Your own motion. A typed equation becomes graphs, a motion, step-by-step derivatives and Python that is checked against the graphs. Begun in the working tree on 20 Dec and finished and committed on 23 Dec, so part of it may come from before the window.
+- 23 Dec, `b299562`: commit ids in the docs updated after the owner asked to remove the assistant's co-author lines from the commit messages. Commit dates and files were not changed.
+- 23 Dec, `53d5318`: 24 held-out mentor cases (48 turns) frozen before the first run. Written by the developer with AI help, not by students.
+- 23 Dec, `0e9fe32`: 500 new boundary cases in five families, frozen before the repaired checker was measured.
+- 23 Dec, `4012021`: Escape from Earth, the first mission. Six stages: launches, energy, binary search found by hand, the student's Python run in the browser against real simulations, a replay of space and search side by side, and a new planet with air solved alone. Phi chooses the next teaching step from the student's own words, with Gemma 4 on the owner's computer. First run: Gemma chose the expected step in 18 of 24 pairs, word matching in 13 (`docs/evidence-2026-12-23/mentor-first-run.json`). A filter bug threw away 4 correct replies; with it fixed, the same saved replies give about 20 of 24. Also the engine and checker for Mission 00, the sunflower, without its page yet.
+- 23 Dec, `209e5d9`: the menu is Home, Learn, Laboratory, Challenges and My Journal. Addresses are unchanged.
+- 23 Dec, `4a9338c`: baseline repair of the Gravity Lab checker, which missed every edge written as a fraction or product. Frozen benchmark: fraction 0 to 200 of 200, product 0 to 200 of 200, decimal stays 200. New families: 400 of 500; edges hidden in a scaled comparison such as `r*100000 < n` are still missed (0 of 100).
+- 23 Dec, `48a7931`: five questions from an outside review that Phi answered badly now get the right subject. They are known questions now, so they count as regression cases, not as evidence.
+
+No real students have used the event features yet.
 
 ## AI-assisted development disclosure
 Planning docs and audit reruns on 19 Dec were produced with Claude (Anthropic) as a coding assistant, directed and reviewed by the author. The same applies to event work; record it per commit.
