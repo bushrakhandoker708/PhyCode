@@ -1002,37 +1002,33 @@ def _(a):
     expect(a.page.locator('#security')).to_be_in_viewport()
 
 
-@test('T55', 'The home page shows only real progress, and the problem list can be searched')
+@test('T55', 'The signed-in home is an observatory: a real launch to play with, one main action, real progress only, and the problem list on Missions')
 def _(a):
     email, uid = new_user('journal')
     a.login(email)
-    step = a.page.get_by_test_id('next-step')
-    expect(step).to_contain_text('What are you trying to understand today?')
-    expect(step.get_by_role('link')).to_have_count(5)
-    expect(a.page.get_by_test_id('journal')).to_have_count(0)  # nothing done yet, so no row of zeros
-    put(f'users/{uid}', {'uid': uid, 'email': email, 'displayName': 'journal', 'solvedProblems': ['sum-two'], 'starredProblems': ['fall-time']})
-    a.page.evaluate("""(uid) => { localStorage.setItem('phycode-orbit-lab-v1', JSON.stringify({ session: { runs: 2, hints: 0, escapeSolved: true }, code: '' }))
-      localStorage.setItem(`code-${uid}-fall-time`, '"x"') }""", uid)
+    home = a.page.get_by_test_id('observatory')
+    expect(home).to_contain_text('What will you discover today')
+    expect(a.page.get_by_test_id('observatory-main')).to_contain_text('Launch experiment')
+    assert home.locator('.bg-action').count() == 1  # one dominant action
+    expect(a.page.get_by_test_id('resume')).to_have_count(0)  # nothing done yet, so nothing to resume
+    expect(a.page.get_by_test_id('mystery')).to_have_attribute('href', re.compile('^/experiment/claims/'))
+    # The toy uses the real escape physics: 8 km/s falls back, 11.3 km/s escapes.
+    a.page.get_by_test_id('observatory-launch').click()
+    expect(a.page.get_by_test_id('observatory-outcome')).to_contain_text('8.0 km/s falls back')
+    a.page.get_by_test_id('observatory-speed').fill('11.3')
+    a.page.get_by_test_id('observatory-launch').click()
+    expect(a.page.get_by_test_id('observatory-outcome')).to_contain_text('11.3 km/s escapes')
+    a.page.evaluate("(uid) => localStorage.setItem(`phycode-mission-v1:escape-from-earth:${uid}`, JSON.stringify({ stage: 4, done: [1, 2, 3], launches: [{ v: 9, degrees: 45, outcome: 'falls' }] }))", uid)
     a.page.reload()
-    expect(a.page.get_by_test_id('progress')).to_contain_text('1 of 2')
-    expect(step).to_contain_text('Your code for this problem is waiting')
-    expect(step.get_by_role('link', name='Go back to my code')).to_have_attribute('href', '/problems/fall-time')
-    step.get_by_role('button', name='Not today').click()
-    expect(step).not_to_contain_text('Your code for this problem is waiting')
-    expect(a.page.get_by_test_id('also').get_by_role('listitem')).to_have_count(2)
-    expect(a.page.get_by_test_id('missions').get_by_text('Done', exact=True)).to_have_count(1)
-    expect(a.page.get_by_text('2 experiments run.')).to_be_visible()
+    expect(a.page.get_by_test_id('observatory-main')).to_contain_text('Continue Escape from Earth')
+    expect(a.page.get_by_test_id('resume')).to_contain_text('Step 4 of 6: Implement')
+    put(f'users/{uid}', {'uid': uid, 'email': email, 'displayName': 'journal', 'solvedProblems': ['sum-two'], 'starredProblems': ['fall-time']})
+    a.go('/practice')
     rows = a.page.locator('tbody tr')
     expect(rows).to_have_count(2)
     a.page.get_by_label('Search problems').fill('fall')
     expect(rows).to_have_count(1)
-    a.page.get_by_label('Progress', exact=True).select_option('solved')
-    expect(a.page.get_by_text('No problem matches.')).to_be_visible()
-    a.page.get_by_role('button', name='Show all problems').click()
-    expect(rows).to_have_count(2)
-    a.page.get_by_label('Progress', exact=True).select_option('starred')
-    expect(rows).to_have_count(1)
-
+    assert not a.problems, a.problems
 
 @test('T56', 'The orbit picture shows numbers that obey gravity')
 def _(a):
@@ -1123,7 +1119,7 @@ def _(a):
     kept = stored(a)
     mistake = kept['mistakes'][0]
     assert mistake['repaired'] and mistake['alone'] == 'right' and mistake['hints'] == 1 and len(kept['cards']) == 1, kept
-    a.page.get_by_role('navigation', name='Main').get_by_role('link', name='My Journal').click()
+    a.page.get_by_role('navigation', name='Main').get_by_role('link', name='Journal').click()
     expect(a.page.get_by_text('1 card is due today')).to_be_visible()
     expect(a.page.get_by_text('No open mistakes.')).to_be_visible()
 
@@ -1132,7 +1128,7 @@ def _(a):
 def _(a):
     key = 'gravitation/inverse-square'
     a.go('/auth')
-    a.page.get_by_test_id('intents').get_by_role('link', name=re.compile('learn a concept')).click()
+    a.page.get_by_test_id('intents').get_by_role('link', name=re.compile('learn a concept', re.I)).click()
     a.page.get_by_role('link', name='Start this chapter').first.click()
     a.page.wait_for_url(f'**/learn/{key}')
     go = lambda name: a.page.get_by_role('link', name=name, exact=True).click()
@@ -1924,8 +1920,9 @@ def _(a):
     editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
     a.page.keyboard.insert_text("def minimum_escape_velocity(low, high, epsilon):\n    while high - low > epsilon:\n        mid = (low + high) / 2\n        if escapes(mid):\n            return mid\n        low = mid\n    return high\n")
     a.page.get_by_test_id('run-code').click()
+    a.page.get_by_test_id('mentor-more').locator('summary').click(timeout=60000)
     sense = a.page.get_by_test_id('sense')
-    expect(sense).to_be_visible(timeout=60000)
+    expect(sense).to_be_visible()
     sense.get_by_role('button', name='Too complicated').click()
     expect(a.page.get_by_test_id('sense-reply')).to_contain_text('slowest')
     sense.get_by_role('button', name='I get the physics, not the code').click()
@@ -1959,6 +1956,42 @@ def _(a):
     expect(a.page.get_by_test_id('missing')).to_contain_text('launch speed')
     expect(a.page.get_by_test_id('answers')).to_have_count(0)
     assert not a.problems, a.problems
+
+
+MEASURE = """() => {
+  const main = document.querySelector('main') || document.body;
+  const visible = (el) => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none'; };
+  const words = (main.innerText || '').split(/\\s+/).filter((w) => /[\\p{L}\\p{N}]/u.test(w)).length;
+  const fold = [...main.querySelectorAll('*')].filter((el) => el.children.length === 0 && visible(el) && el.getBoundingClientRect().top < innerHeight);
+  const firstScreen = fold.map((el) => el.innerText || '').join(' ').split(/\\s+/).filter((w) => /[\\p{L}\\p{N}]/u.test(w)).length;
+  const actions = [...main.querySelectorAll('a,button,input,select,textarea')].filter(visible);
+  const primary = actions.filter((el) => /\\bbg-action\\b/.test(el.className || '')).length;
+  const boxes = [...main.querySelectorAll('div,section,article,aside,li')].filter((el) => visible(el) && /rounded/.test(el.className || '') && /\\b(bg-|border)/.test(el.className || '')).length;
+  return { words, firstScreen, actions: actions.length, primary, boxes, height: document.documentElement.scrollHeight };
+}"""
+
+
+@test('T86', 'Measure: words, actions and boxes on the main screens, with pictures, for the before and after record')
+def _(a):
+    out = Path(os.getenv('MEASURE_DIR') or (ROOT / '.next-test' / 'measure'))
+    out.mkdir(parents=True, exist_ok=True)
+    report = {}
+    def take(name, path):
+        a.go(path)
+        a.page.wait_for_timeout(1500)
+        report[name] = a.page.evaluate(MEASURE)
+        a.page.screenshot(path=str(out / f'{name}.png'))
+        a.page.screenshot(path=str(out / f'{name}-full.png'), full_page=True)
+    take('welcome', '/auth')
+    take('mission-start', '/mission/escape-from-earth')
+    take('laboratory', '/experiment')
+    take('chapter', '/learn/fluids/buoyancy')
+    email, _uid = new_user('measure', {'likedProblems': [], 'dislikedProblems': [], 'solvedProblems': [], 'starredProblems': []})
+    a.login(email)
+    a.page.wait_for_timeout(1500)
+    take('home-signed-in', '/')
+    (out / 'measure.json').write_text(json.dumps(report, indent=2), encoding='utf8')
+    print(json.dumps(report), flush=True)
 
 
 def main():

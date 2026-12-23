@@ -26,7 +26,7 @@ export default function DebugPage() {
   }, [equation, router.isReady, visit]);
   const start = example ? pythonFor(equation, BROKEN[equation.id]) : `${pythonFor(equation, "")}`;
   return (
-    <LearnFrame title="Why is my code wrong?" lead="Choose what your code should calculate. Then paste your function and test it." path={[{ name: "Challenges", href: "/practice" }]}>
+    <LearnFrame title="Why is my code wrong?" lead="Choose what your code should calculate. Then paste your function and test it." path={[{ name: "Missions", href: "/practice" }]}>
       <div className="mb-6 flex flex-wrap items-end gap-x-6 gap-y-3">
         <label className="w-full max-w-xs text-muted">
           My code calculates

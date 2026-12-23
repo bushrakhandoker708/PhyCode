@@ -169,6 +169,10 @@ const Sources: React.FC<{ list: { title: string; href: string | null }[]; number
 const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }> = ({ entry: { id, reply, ai, again, vote, kept, done }, last }) => {
   const { settings, usage, askAi, thinking, online, context, mark, keep, ask } = usePhiState();
   const [copied, setCopied] = useState(false);
+  const [more, setMore] = useState(false);
+  // Short by default: the paragraphs that make up about three sentences. The rest waits behind "Tell me more".
+  let sentences = 0;
+  const shown = Math.max(1, reply.say.findIndex((text) => (sentences += (text.en.match(/[.!?](\s|$)/g) ?? [text.en]).length) >= 3) + 1 || reply.say.length);
   const language: Lang = settings.language === "auto" ? reply.tongue ?? "en" : settings.language;
   const aiCan = Boolean(usage?.ready && usage.left > 0 && online && thinking === null && !(context.question?.exam && !context.question.answered));
   const canAsk = last && !ai && aiCan && !["exam", "greet", "topic", "stop", "again", "thanks"].includes(reply.intent);
@@ -179,11 +183,27 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
   return (
     <div className="border-l-2 border-action pl-4" data-testid="phi-answer" data-entry={id}>
       <div className="space-y-2">
-        {reply.say.map((text, i) => (
+        {reply.say.slice(0, shown).map((text, i) => (
           <p key={i}>
             <Say text={text} language={language} />
           </p>
         ))}
+        {reply.say.length > shown && (
+          <>
+            <div hidden={!more} className="space-y-2">
+              {reply.say.slice(shown).map((text, i) => (
+                <p key={i}>
+                  <Say text={text} language={language} />
+                </p>
+              ))}
+            </div>
+            {!more && (
+              <button type="button" className="min-h-[44px] text-sm font-semibold text-link underline underline-offset-4" onClick={() => setMore(true)} data-testid="phi-more">
+                Tell me more
+              </button>
+            )}
+          </>
+        )}
         {ai && <p className="whitespace-pre-wrap">{ai.text}</p>}
       </div>
       {ai?.conflict && (

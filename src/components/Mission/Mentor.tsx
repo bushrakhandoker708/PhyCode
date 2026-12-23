@@ -55,10 +55,9 @@ const Mentor: React.FC<{
       <div className="flex items-start gap-4">
         <PhiAvatar className="h-14 w-14 shrink-0" />
         <div className="space-y-3">
-          <p className="inline-block rounded bg-paper px-3 py-1 text-base font-semibold" data-testid="mentor-kind">
-            {KIND_NAMES[finding.kind]}
-          </p>
-          <h3 className="text-2xl font-semibold">{finding.title}</h3>
+          <h3 className="text-2xl font-semibold">
+            {finding.title} <span className="ml-2 align-middle text-sm font-normal text-muted" data-testid="mentor-kind">{KIND_NAMES[finding.kind]}</span>
+          </h3>
           <p className="text-lg leading-relaxed">{finding.evidence}</p>
           <p className="text-lg font-semibold leading-relaxed">{finding.question}</p>
           {hintShown && (
@@ -68,7 +67,19 @@ const Mentor: React.FC<{
           )}
         </div>
       </div>
-      <fieldset className="mt-5" data-testid="sense">
+      <div className="mt-5 flex flex-wrap gap-3">
+        {!hintShown && (
+          <button type="button" className={secondaryAction} onClick={onHint}>
+            Give me a hint
+          </button>
+        )}
+        <button type="button" className={secondaryAction} onClick={onReplay}>
+          Watch my run
+        </button>
+      </div>
+      <details className="mt-4" data-testid="mentor-more">
+        <summary className="min-h-[44px] cursor-pointer py-2 text-lg text-link">More help</summary>
+      <fieldset className="mt-3" data-testid="sense">
         <legend className="text-lg font-semibold">Did this make sense?</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {SENSE.map(([id, label]) => (
@@ -98,17 +109,9 @@ const Mentor: React.FC<{
         )}
       </fieldset>
       <div className="mt-5 flex flex-wrap gap-3">
-        <button type="button" className={secondaryAction} onClick={onReplay}>
-          Watch my run
-        </button>
         <button type="button" className={secondaryAction} onClick={onSmaller}>
           Show me a smaller example
         </button>
-        {!hintShown && (
-          <button type="button" className={secondaryAction} onClick={onHint}>
-            Give me a hint
-          </button>
-        )}
         <button type="button" className={secondaryAction} onClick={() => setAlone(true)}>
           Let me try alone
         </button>
@@ -131,6 +134,7 @@ const Mentor: React.FC<{
           {busy ? "Phi is reading…" : "Send to Phi"}
         </button>
       </form>
+      </details>
       {reply && (
         <div className="mt-4 rounded bg-paper p-4" data-testid="mentor-reply">
           <p className="text-lg leading-relaxed">{reply.text}</p>

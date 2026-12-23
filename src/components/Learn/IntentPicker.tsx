@@ -10,7 +10,18 @@ const INTENTS = [
 ];
 
 /** The first question PhyCode asks. Each answer opens something that works, without an account. */
-const IntentPicker: React.FC<{ className?: string }> = ({ className = "" }) => (
+const IntentPicker: React.FC<{ className?: string; inline?: boolean }> = ({ className = "", inline = false }) =>
+  inline ? (
+    <ul className={`flex flex-wrap gap-x-6 gap-y-1 text-lg ${className}`} data-testid="intents">
+      {INTENTS.map(({ title, href }) => (
+        <li key={href}>
+          <Link href={href} className="inline-flex min-h-[44px] items-center underline decoration-line underline-offset-8 hover:text-link hover:decoration-action">
+            {title.replace(/^I want to |^I have |^I'm /, (m) => (m === "I have " ? "I have " : "")).replace(/^./, (c) => c.toUpperCase())}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  ) : (
   <ul className={`grid gap-3 ${className}`} data-testid="intents">
     {INTENTS.map(({ title, text, href }) => (
       <li key={href} className="grid">

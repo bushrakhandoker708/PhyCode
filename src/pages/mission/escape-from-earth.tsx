@@ -29,21 +29,24 @@ const ANSWER = threshold(EARTH);
 const addDone = (done: number[], n: number) => (done.includes(n) ? done : [...done, n]);
 
 const Stage: React.FC<{ n: number; title: string; children: React.ReactNode }> = ({ n, title, children }) => (
-  <section aria-labelledby={`stage-${n}`} className="space-y-8">
-    <h2 id={`stage-${n}`} className="text-4xl sm:text-5xl">
-      <span className="mr-4 font-mono text-2xl text-link">{String(n).padStart(2, "0")}</span>
-      {title}
+  <section aria-labelledby={`stage-${n}`} className="space-y-6">
+    <h2 id={`stage-${n}`} className="sr-only">
+      Step {n}: {title}
     </h2>
     {children}
   </section>
 );
 
+/** The way on appears when the stage is done. Before that, one quiet line says what is left. */
 const Next: React.FC<{ ready: boolean; onNext: () => void; why: string; label?: string }> = ({ ready, onNext, why, label = "Go on" }) => (
   <div className="flex flex-wrap items-center gap-4 pt-2">
-    <button type="button" className={primaryAction} disabled={!ready} onClick={onNext} data-testid="next-stage">
-      {label}
-    </button>
-    {!ready && <p className="text-lg text-muted">{why}</p>}
+    {ready ? (
+      <button type="button" className={primaryAction} onClick={onNext} data-testid="next-stage">
+        {label} →
+      </button>
+    ) : (
+      <p className="text-muted" data-testid="next-why">{why}</p>
+    )}
   </div>
 );
 
@@ -59,10 +62,10 @@ const Choice: React.FC<{ name: string; options: [string, string][]; value?: stri
   </fieldset>
 );
 
-/* 01: launch rockets and see what decides the outcome. */
+/* 01: play first. Launch, see what happens, then try to find the slowest escape. */
 function Discover({ data, change }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void }) {
-  const [v, setV] = useState(9);
-  const [degrees, setDegrees] = useState(45);
+  const [v, setV] = useState(8);
+  const [degrees, setDegrees] = useState(90);
   const [launch, setLaunch] = useState<Launch | null>(null);
   const fire = () => {
     const now = { v, degrees };
@@ -70,60 +73,67 @@ function Discover({ data, change }: { data: MissionData; change: (p: Partial<Mis
     setLaunch(now);
     change((d) => ({ launches: [...d.launches, { ...now, outcome: flight(EARTH, v, degrees).outcome }].slice(-40) }));
   };
-  const seenFall = data.launches.some(({ outcome }) => outcome !== "escapes");
-  const seenEscape = data.launches.some(({ outcome }) => outcome === "escapes");
+  const escaped = data.launches.filter(({ outcome }) => outcome === "escapes").map((l) => l.v);
+  const fell = data.launches.filter(({ outcome }) => outcome !== "escapes").map((l) => l.v);
+  const low = fell.length ? Math.max(...fell) : null;
+  const high = escaped.length ? Math.min(...escaped) : null;
   const angles = new Set(data.launches.filter(({ outcome }) => outcome === "escapes").map(({ degrees: d }) => d)).size;
+  const ready = fell.length > 0 && escaped.length > 0 && data.launches.length >= 5;
+  const last = launch ? flight(EARTH, launch.v, launch.degrees).outcome : null;
   return (
     <>
-      {!data.prediction ? (
-        <Prediction onDone={(prediction) => change({ prediction })} />
-      ) : (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.8fr)_minmax(18rem,1fr)]">
-          <LaunchScene planet={EARTH} launch={launch} earlier={data.launches.slice(-8, launch ? -1 : undefined)} />
-          <div className={`${PANEL} space-y-6`}>
-            <label className="block">
-              <span className="text-lg text-muted">Launch speed</span>
-              <output className="block text-5xl font-semibold" data-testid="launch-speed">
-                {v.toFixed(1)} km/s
-              </output>
-              <input id="slide-speed" type="range" min={3} max={16} step={0.1} value={v} onChange={(e) => setV(Number(e.target.value))} className="mt-2 h-11 w-full" aria-label="Launch speed in km/s" />
-            </label>
-            <label className="block">
-              <span className="text-lg text-muted">Direction above the ground</span>
-              <output className="block text-3xl font-semibold">{degrees}°</output>
-              <input id="slide-angle" type="range" min={10} max={90} step={5} value={degrees} onChange={(e) => setDegrees(Number(e.target.value))} className="mt-2 h-11 w-full" aria-label="Launch direction in degrees" />
-            </label>
-            <button type="button" className={`${primaryAction} w-full text-xl`} onClick={fire} data-testid="launch">
-              Launch
-            </button>
-            <p className="text-muted">No air, no engine after launch, nothing else in space. The rocket gets one push and then only gravity acts.</p>
-          </div>
-        </div>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(18rem,1fr)]">
+      <LaunchScene planet={EARTH} launch={launch} earlier={data.launches.slice(-8, launch ? -1 : undefined)} />
+      <div className="space-y-5">
+      <div className="flex flex-wrap items-end gap-6">
+        <label className="min-w-[14rem] flex-1">
+          <span className="flex items-baseline justify-between">
+            <span className="text-lg text-muted">Launch speed</span>
+            <output className="font-mono text-4xl" data-testid="launch-speed">{v.toFixed(1)} km/s</output>
+          </span>
+          <input id="slide-speed" type="range" min={2} max={16} step={0.1} value={v} onChange={(e) => setV(Number(e.target.value))} className="mt-1 h-11 w-full" aria-label="Launch speed in km/s" />
+        </label>
+        <button type="button" className={`${ready ? secondaryAction : primaryAction} min-w-[9rem] text-xl`} onClick={fire} data-testid="launch">
+          Launch
+        </button>
+      </div>
+      <p className="min-h-[2rem] text-2xl" role="status" data-testid="launch-outcome">
+        {last === "escapes" ? `${launch!.v.toFixed(1)} km/s escapes Earth.` : last ? `${launch!.v.toFixed(1)} km/s ${OUTCOME_WORDS[last as keyof typeof OUTCOME_WORDS]}.` : "Still on the ground. Move the speed and launch."}
+      </p>
+      {escaped.length > 0 && <h3 className="text-3xl text-link">Can you find the lowest speed that escapes Earth?</h3>}
+      {low !== null && high !== null && low < high && (
+        <p className="text-xl" data-testid="launch-gap">
+          It is between <span className="font-mono">{low.toFixed(1)}</span> and <span className="font-mono">{high.toFixed(1)} km/s</span>.
+          {data.launches.length >= 6 && " Guessing takes many launches. Try the middle of the gap each time: that is binary search."}
+        </p>
       )}
+      </div>
+      </div>
+      {angles >= 2 && <p className="text-lg text-muted">Escaped at {angles} different directions: the direction does not decide it, the speed does.</p>}
       {data.launches.length > 0 && (
-        <div className={PANEL}>
-          <h3 className="mb-3 text-xl font-semibold">Your launches</h3>
-          <ol className="flex flex-wrap gap-2 text-lg" data-testid="launch-log">
-            {data.launches.slice(-16).map((item, i) => (
-              <li key={i} className="rounded bg-paper px-3 py-1">
-                {item.v.toFixed(1)} km/s at {item.degrees}°: {OUTCOME_WORDS[item.outcome as keyof typeof OUTCOME_WORDS]}
-              </li>
-            ))}
-          </ol>
-          {seenEscape && angles >= 2 && (
-            <p className="mt-4 text-lg">
-              You found escapes at {angles} different directions. Try the same speed at another direction: the outcome stays the same. Only the speed decides whether the rocket comes back, because only the speed sets its energy.
-            </p>
-          )}
-          {data.prediction && data.prediction.choice !== "speed" && seenEscape && (
-            <p className="mt-2 text-lg text-muted">
-              You first thought {data.prediction.choice === "mass" ? "the rocket's mass" : data.prediction.choice === "direction" ? "the direction" : "all three"} would matter. Test it here, then keep or change your idea in the next stage.
-            </p>
-          )}
-        </div>
+        <ol className="flex flex-wrap gap-2 text-base" data-testid="launch-log" aria-label="Your launches">
+          {data.launches.slice(-16).map((item, i) => (
+            <li key={i} className={`rounded px-2 py-0.5 font-mono ${item.outcome === "escapes" ? "bg-[#3E4A2A]" : "bg-paper/70"}`}>
+              {item.v.toFixed(1)}
+              <span className="sr-only">
+                {" "}km/s at {item.degrees}°: {OUTCOME_WORDS[item.outcome as keyof typeof OUTCOME_WORDS]}
+              </span>
+            </li>
+          ))}
+        </ol>
       )}
-      <p className="text-lg text-muted">From the ground no speed puts the rocket into orbit: without a second push higher up, every path that does not escape comes back down. You will see paths that fall back quickly, paths that go very far before they return, and paths that never return.</p>
-      <Next ready={seenFall && seenEscape && data.launches.length >= 5} onNext={() => change((d) => ({ stage: 2, done: addDone(d.done, 1) }))} why="Make at least five launches, with one that comes back and one that escapes." />
+      <details className="text-lg">
+        <summary className="cursor-pointer text-link">More controls and what you are seeing</summary>
+        <div className="mt-4 max-w-3xl space-y-4">
+          <label className="block">
+            <span className="text-muted">Direction above the ground: {degrees}°</span>
+            <input id="slide-angle" type="range" min={10} max={90} step={5} value={degrees} onChange={(e) => setDegrees(Number(e.target.value))} className="mt-1 h-11 w-full" aria-label="Launch direction in degrees" />
+          </label>
+          <p>A real simulation of one push and then only gravity: no air, no engine after launch, nothing else in space. From the ground no speed gives an orbit, so every path that does not escape comes back down.</p>
+          {!data.prediction && <Prediction onDone={(prediction) => change({ prediction })} />}
+        </div>
+      </details>
+      <Next ready={ready} onNext={() => change((d) => ({ stage: 2, done: addDone(d.done, 1) }))} why="Find one speed that falls back and one that escapes (five launches)." />
     </>
   );
 }
@@ -686,40 +696,33 @@ export default function EscapeFromEarth() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
   const goals = [
-    "Launch rockets and find what decides whether one escapes.",
-    "Explain why the escape speed does not depend on the rocket's mass.",
-    "Find the slowest speed that escapes, to 0.1 km/s, with as few launches as you can.",
-    "Write a search that finds the escape speed on four worlds with the fewest simulations.",
-    "Watch your search close the gap while the rockets fly.",
-    "Solve a new planet with air, alone.",
+    "Launch. Find the slowest speed that escapes.",
+    "Why doesn't the rocket's mass matter?",
+    "Find the escape speed to 0.1 km/s in as few launches as you can.",
+    "Teach your search to Python: four worlds, fewest simulations.",
+    "Watch your code close the gap.",
+    "A new planet with air. Alone.",
   ];
   return (
-    <LearnFrame
-      title="Escape from Earth"
-      lead="A spacecraft must escape Earth's gravity with as little fuel as possible. What is the slowest launch speed that never comes back?"
-      path={[
-        { name: "Challenges", href: "/practice" },
-      ]}
-      goal={goals[stage - 1]}
-    >
+    <LearnFrame title="Escape from Earth" compact path={[{ name: "Missions", href: "/practice" }]} goal={goals[stage - 1]}>
       <div ref={top} className="scroll-mt-6" />
-      <nav aria-label="Mission stages" className="mb-10">
-        <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+      <nav aria-label="Mission stages" className="mb-6">
+        <ol className="flex flex-wrap items-center gap-x-1 gap-y-1 text-base">
           {STAGES.map((name, i) => {
             const n = i + 1;
             const open = n === 1 || data.done.includes(n - 1) || data.done.includes(n);
             return (
-              <li key={name}>
+              <li key={name} className="flex items-center gap-1">
+                {i > 0 && <span aria-hidden="true" className="text-muted">·</span>}
                 <button
                   type="button"
                   disabled={!open}
                   onClick={() => go(n)}
                   aria-current={stage === n ? "step" : undefined}
-                  className={`flex min-h-[64px] w-full items-center gap-3 rounded-lg px-4 text-left text-lg ${stage === n ? "bg-action text-onAction" : open ? "bg-surface/85 hover:text-link" : "bg-surface/40 text-muted"}`}
+                  className={`min-h-[44px] rounded px-2 ${stage === n ? "font-semibold text-link underline decoration-action decoration-2 underline-offset-8" : open ? "hover:text-link" : "text-muted/60"}`}
                 >
-                  <span className="font-mono">{String(n).padStart(2, "0")}</span>
-                  <span className="font-semibold leading-tight">{name}</span>
-                  {data.done.includes(n) && <span className="ml-auto" aria-label="done">✓</span>}
+                  {name}
+                  {data.done.includes(n) && <span className="ml-1" aria-label="done">✓</span>}
                 </button>
               </li>
             );

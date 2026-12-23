@@ -73,7 +73,7 @@ const Hero: React.FC = () => {
             </Link>
           </div>
           <p className="mt-4 max-w-md text-sm text-muted">
-            Escape from Earth: find the slowest launch that leaves a planet, then teach it to your code. No account needed, and your progress stays in this browser. About 30 to 45 minutes, an estimate.{" "}
+            No account needed. About 30 to 45 minutes (an estimate).{" "}
             <button type="button" className="underline decoration-action underline-offset-4 hover:text-link" onClick={explore}>
               Or explore the sunflower
             </button>

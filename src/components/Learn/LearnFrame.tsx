@@ -8,23 +8,22 @@ import Navbar from "@/components/Navbar/Navbar";
 export const PANEL = "rounded-lg bg-surface/85 p-6 sm:p-8";
 export const TEXT_LINK = "inline-flex min-h-[44px] items-center font-semibold underline decoration-action decoration-2 underline-offset-8 hover:text-link";
 
-/** The one thing to do now. There is never more than one on a page. */
+/** The one thing to do now, in one line. There is never more than one on a page. */
 const Goal: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="mb-8 flex items-start gap-5 rounded-lg bg-action px-5 py-4 text-onAction sm:mb-10 sm:px-8 sm:py-5" data-testid="goal">
-    <svg viewBox="0 0 40 40" className="mt-0.5 h-10 w-10 shrink-0 max-sm:hidden" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-      <circle cx="20" cy="20" r="17" />
-      <circle cx="20" cy="20" r="9" />
-      <circle cx="20" cy="20" r="2.5" fill="currentColor" />
+  <p className="mb-6 flex items-center gap-3 text-xl sm:text-2xl" data-testid="goal">
+    <svg viewBox="0 0 40 40" className="h-6 w-6 shrink-0 text-link" fill="none" stroke="currentColor" strokeWidth="3.5" aria-hidden="true">
+      <circle cx="20" cy="20" r="16" />
+      <circle cx="20" cy="20" r="7" />
     </svg>
-    <p className="text-lg font-medium leading-snug sm:text-2xl">
-      <span className="block text-base font-semibold">Your goal now</span>
+    <span>
+      <span className="sr-only">Your goal now: </span>
       {children}
-    </p>
-  </div>
+    </span>
+  </p>
 );
 
 /** Every learning page says where the student is, what it is for, and how to go back. `reading` offers the same text without anything around it. */
-const LearnFrame: React.FC<{ title: string; lead?: React.ReactNode; path?: { name: string; href: string }[]; aside?: React.ReactNode; goal?: React.ReactNode; reading?: boolean; children: React.ReactNode }> = ({ title, lead, path = [], aside, goal, reading = false, children }) => {
+const LearnFrame: React.FC<{ title: string; lead?: React.ReactNode; path?: { name: string; href: string }[]; aside?: React.ReactNode; goal?: React.ReactNode; reading?: boolean; compact?: boolean; children: React.ReactNode }> = ({ title, lead, path = [], aside, goal, reading = false, compact = false, children }) => {
   const [calm, setCalm] = useState(false);
   useEffect(() => {
     if (!reading) setCalm(false);
@@ -64,9 +63,9 @@ const LearnFrame: React.FC<{ title: string; lead?: React.ReactNode; path?: { nam
             </ol>
           </nav>
         )}
-        <header className="flex flex-wrap items-end justify-between gap-6 pb-10 pt-4">
+        <header className={`flex flex-wrap items-end justify-between gap-6 pt-2 ${compact ? "pb-4" : "pb-10"}`}>
           <div className="max-w-4xl">
-            <h1 className="text-5xl leading-none sm:text-7xl">{title}</h1>
+            <h1 className={`leading-none ${compact ? "text-4xl sm:text-5xl" : "text-5xl sm:text-7xl"}`}>{title}</h1>
             {lead && <p className="mt-5 max-w-3xl text-lg leading-relaxed sm:text-xl">{lead}</p>}
           </div>
           {aside}

@@ -168,7 +168,7 @@ export default function Pilot() {
   };
 
   return (
-    <LearnFrame title="Learning challenge" lead="Can execution-grounded help teach you an algorithm well enough to use it in a different physics problem? Try it and help us find out." path={[{ name: "Challenges", href: "/practice" }]}>
+    <LearnFrame title="Learning challenge" lead="Can execution-grounded help teach you an algorithm well enough to use it in a different physics problem? Try it and help us find out." path={[{ name: "Missions", href: "/practice" }]}>
       {!ready ? (
         <p className="text-xl text-muted">Loading…</p>
       ) : !progress.joined ? (

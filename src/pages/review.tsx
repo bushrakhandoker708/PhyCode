@@ -176,13 +176,13 @@ export default function ReviewPage() {
 
   if (!data)
     return (
-      <LearnFrame title="My Journal">
+      <LearnFrame title="Journal">
         <p role="status" className="text-muted">Opening your revision…</p>
       </LearnFrame>
     );
   if (items)
     return (
-      <LearnFrame title="Revision session" path={[{ name: "My Journal", href: "/review" }]}>
+      <LearnFrame title="Revision session" path={[{ name: "Journal", href: "/review" }]}>
         <Session items={items} learn={learn} onEnd={() => setItems(null)} />
       </LearnFrame>
     );
@@ -196,7 +196,7 @@ export default function ReviewPage() {
   const plan = [cards && `${cards} ${cards === 1 ? "card" : "cards"}`, planned.length - cards && `${planned.length - cards} ${planned.length - cards === 1 ? "question" : "questions"}`].filter(Boolean).join(" and ");
 
   return (
-    <LearnFrame title="My Journal" lead="Your mistakes, cards and notes. They are the best list of what to study, because you made it.">
+    <LearnFrame title="Journal" lead="Your mistakes, cards and notes. They are the best list of what to study, because you made it.">
       {guestWork && (
         <section className={`${PANEL} mb-8 flex flex-wrap items-center justify-between gap-4`}>
           <p>You worked in this browser before you signed in. Is that work yours?</p>

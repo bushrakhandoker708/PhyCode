@@ -10,7 +10,7 @@ export default function PracticePage() {
   const { user } = useAuth();
   const { library, student } = useLibrary(user?.uid);
   return (
-    <LearnFrame title="Challenges" lead="Physics that needs an algorithm, mistakes to find in scientific code, and problems to solve.">
+    <LearnFrame title="Missions" lead="Physics that needs an algorithm, mistakes to find in scientific code, and problems to solve.">
       <section aria-labelledby="missions" className="mb-14">
         <h2 id="missions" className="text-4xl">Missions</h2>
         <p className="mt-2 max-w-3xl text-lg text-muted">Each mission starts with a real phenomenon, explains its physics, and ends with an algorithm that you write and then use alone on a new problem.</p>

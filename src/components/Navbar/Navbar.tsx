@@ -10,11 +10,10 @@ import ProfileMenu from "./ProfileMenu";
 const LINK = "inline-flex min-h-[44px] items-center border-b-2 border-transparent font-medium text-ink transition-colors hover:text-link";
 
 const PAGES: { href: string; name: string; also?: string[] }[] = [
-  { href: "/", name: "Home" },
-  { href: "/learn", name: "Learn" },
-  { href: "/experiment", name: "Laboratory" },
-  { href: "/practice", name: "Challenges", also: ["/dsa", "/problems", "/mission"] },
-  { href: "/review", name: "My Journal" },
+  { href: "/", name: "Discover" },
+  { href: "/experiment", name: "Laboratory", also: ["/learn"] },
+  { href: "/practice", name: "Missions", also: ["/dsa", "/problems", "/mission", "/pilot"] },
+  { href: "/review", name: "Journal" },
 ];
 
 /** `overArt` lays the menu over the opening picture instead of on its own bar. */
