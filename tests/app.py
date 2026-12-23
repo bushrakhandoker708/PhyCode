@@ -2024,6 +2024,43 @@ def _(a):
     expect(a.page.get_by_test_id('mystery-result')).to_be_visible(timeout=20000)
 
 
+@test('T89', 'Phi Diagnose: the same wrong code with two different reasons gets two different steps, very short words get a question, and a missing model is said plainly')
+def _(a):
+    a.go('/auth')
+    a.page.evaluate("localStorage.setItem('phycode-mission-v1:escape-from-earth:guest', JSON.stringify({ stage: 4, done: [1, 2, 3] }))")
+    a.go('/mission/escape-from-earth')
+    editor = a.page.locator('.cm-content').first
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+    a.page.keyboard.insert_text("def minimum_escape_velocity(low, high, epsilon):\n    while high - low > epsilon:\n        mid = (low + high) / 2\n        if escapes(mid):\n            high = mid\n        else:\n            low = mid\n    return low\n")
+    a.page.get_by_test_id('run-code').click()
+    mentor = a.page.get_by_test_id('mentor')
+    expect(mentor.get_by_test_id('diagnose-status')).to_contain_text('Phi Diagnose · On-device AI', timeout=60000)
+    expect(mentor).not_to_contain_text('Which one did you return')  # the general question waits behind the hint
+    for words, step, visual in [
+        ('When high minus low got smaller than epsilon I stopped and returned low, because it was the closest.', 'When to stop', 'Watch where my loop stopped'),
+        ('Gravity always pulls things back, so I thought the lower speed was the safe answer.', 'Look at the energy', 'Compare two launches'),
+    ]:
+        a.page.locator('#explain').fill(words)
+        a.page.get_by_role('button', name='Send to Phi').click()
+        expect(a.page.get_by_test_id('diagnosis')).to_contain_text(step, timeout=30000)
+        expect(a.page.get_by_test_id('visual-step')).to_have_text(visual)
+    a.page.locator('#explain').fill('low')
+    a.page.get_by_role('button', name='Send to Phi').click()
+    expect(a.page.get_by_test_id('mentor-reply')).to_contain_text('too short')
+    expect(a.page.get_by_test_id('diagnosis')).to_have_count(0)
+    assert not a.problems, a.problems
+    # Without the model file: written guidance, said plainly, never a diagnosis.
+    a.page.route('**/models/**', lambda route: route.abort())
+    a.page.reload()
+    a.page.get_by_test_id('run-code').click()
+    expect(a.page.get_by_test_id('diagnose-status')).to_contain_text('could not load', timeout=60000)
+    a.page.locator('#explain').fill('Gravity always pulls things back, so I thought the lower speed was the safe answer.')
+    a.page.get_by_role('button', name='Send to Phi').click()
+    expect(a.page.get_by_test_id('mentor-reply')).to_be_visible(timeout=30000)
+    expect(a.page.get_by_test_id('diagnosis')).to_have_count(0)
+    a.page.unroute('**/models/**')
+
+
 @test('T88', 'A chapter opened from search starts at its title, a new step moves to its content, and the menu names work as addresses')
 def _(a):
     a.go('/search?q=float')
