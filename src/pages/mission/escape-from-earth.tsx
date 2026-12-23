@@ -195,7 +195,8 @@ const signed = (n: number, digits = 1) => `${n >= 0 ? "+" : "−"}${Math.abs(n).
 /** Two real launches, just below and just above Earth's escape speed, with the energy of each. Shown beside the student's code. */
 function EnergyCompare({ id }: { id: number }) {
   const edge = escapeSpeed(EARTH);
-  const pair = [Math.floor(edge * 10) / 10 - 0.2, Math.ceil(edge * 10) / 10 + 0.2].map((v) => Number(v.toFixed(1)));
+  // Below: far enough under the edge that the whole way back fits in the picture. Above: just over it.
+  const pair = [Math.floor(edge * 10) / 10 - 0.8, Math.ceil(edge * 10) / 10 + 0.2].map((v) => Number(v.toFixed(1)));
   return (
     <div className={`${PANEL} space-y-4`} id="energy-compare" data-testid="energy-compare">
       <h3 className="text-2xl">Two launches, either side of {edge.toFixed(2)} km/s</h3>
