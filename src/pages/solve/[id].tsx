@@ -298,6 +298,8 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
   /** Submissions and help on this visit only: a follow-up keeps its hints closed until the first try. */
   const [visitTries, setVisitTries] = useState(0);
   const [usedHelp, setUsedHelp] = useState(false);
+  /** The test that failed in the last wrong run with a number to show, kept so the repair can replay it. */
+  const [wasFailing, setWasFailing] = useState<TestCase | null>(null);
   const closedHelp = Boolean(p.followUpOf) && visitTries === 0;
   const [copied, setCopied] = useState(false);
   /** The learner asked to watch, so the replay starts without a second press. */
@@ -473,6 +475,10 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
       track("incorrect_attempt", `problem-${p.id}-${tries}`);
     }
     track("code_executed", `problem-${p.id}-${kind}-${tries}`);
+    const shown = out.cases.find(
+      (c) => !c.ok && !c.error && typeof p.expected(c.test) === "number",
+    );
+    if (shown) setWasFailing(shown.test);
     setOutcome(out);
     setBottom("result");
     setPhone("result");
@@ -523,9 +529,19 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
     first && !first.error && typeof p.expected(first.test) === "number"
       ? first
       : null;
+  // After a repair, replay the test that failed last time, now with the repaired answer, so the same car is seen again.
+  const repairedCase =
+    passed && wasFailing
+      ? outcome!.cases.find(
+          (c) =>
+            JSON.stringify(c.test.args) === JSON.stringify(wasFailing.args),
+        )
+      : undefined;
   const scene = failedCase
     ? { test: failedCase.test, answer: failedCase.got, mine: true }
-    : { test: example, answer: p.expected(example), mine: false };
+    : repairedCase
+      ? { test: repairedCase.test, answer: repairedCase.got, mine: true }
+      : { test: example, answer: p.expected(example), mine: false };
   // One yellow button at a time: Submit, then Watch after a failure, then Next after a win.
   const yellow: "submit" | "watch" | "next" =
     passed && outcome?.kind === "submit"
