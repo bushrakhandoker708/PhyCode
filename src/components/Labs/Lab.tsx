@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { snap } from "@/components/Learn/scenes/kit";
 import Maths from "@/components/Learn/Maths";
 import { Clock } from "@/labs/clock";
+import { canDraw } from "@/labs/draw";
 import { runOf } from "@/labs/physics";
 import { changedBetween, useLab, type Mode } from "@/labs/session";
 import { dialsOf, JOINED, TASKS } from "@/labs/tasks";
@@ -24,13 +25,6 @@ const COACH = "phycode-labs-shown";
 const MODES: { id: Mode; name: string }[] = [{ id: "play", name: "Challenge" }, { id: "lab", name: "Free play" }, { id: "code", name: "Code" }];
 const QUIET = "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded bg-paper/80 px-2.5 text-sm sm:px-3 font-semibold text-ink hover:bg-elevated aria-pressed:text-link";
 const ITEM = "min-h-[44px] rounded px-3 text-left hover:bg-elevated";
-const canDraw = () => {
-  try {
-    return Boolean(document.createElement("canvas").getContext("webgl2"));
-  } catch {
-    return false;
-  }
-};
 /** The time in the unit that suits the run. */
 const clockOf = (t: number, length: number) => (length > 5e5 ? `${(t / 86400).toFixed(1)} days` : length > 1200 ? `${(t / 3600).toFixed(2)} h` : `${t.toFixed(2)} s`);
 const useBrowserLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;

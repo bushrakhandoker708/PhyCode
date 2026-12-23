@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { CRUSH_FORCE, hasRun, EARTH, orbit, REACH, RISE, SINK, runOf } from "../src/labs/physics.ts";
 import { dialsOf, labEquation, TASKS } from "../src/labs/tasks.ts";
 import { EQUATIONS, valueOf } from "../src/learn/equations.ts";
+import { canStage, stageCase } from "../src/labs/cases.ts";
+import { problem } from "../src/problems/catalog.ts";
 
 let count = 0;
 const test = (name, body) => {
@@ -149,5 +151,20 @@ test("Every goal can be reached with the sliders, and no start already solves th
     }
     assert.ok(Math.abs(valueOf(equation, task.start) - task.goals[0]) > task.within, `${id} starts solved`);
   }
+});
+test("A test of a coding problem is played as an exact model that fits the crash rig", () => {
+  const p = problem("kinetic-energy");
+  for (const t of [...p.examples, ...p.tests]) {
+    const [m, v] = t.args;
+    const right = p.expected(t);
+    const staged = stageCase(p.world, { m, v }, right / 2, right);
+    const run = runOf(staged.id, staged.values);
+    near(run.result, staged.goal, 1e-9);
+    assert.ok(staged.values.m <= 50 && staged.goal <= 9000 && staged.goal >= 0, JSON.stringify([t.args, staged]));
+    assert.ok(run.at(staged.from).x >= -31, `${run.at(staged.from).x}`);
+    if (right) near(staged.guess * 2, staged.goal, 1e-9);
+  }
+  assert.equal(stageCase("kinetic-energy", { m: 1, v: 1 }, null, 0.5).guess, null);
+  assert.ok(!canStage("escape") && !canStage(undefined));
 });
 console.log(`${count} laboratory checks passed`);

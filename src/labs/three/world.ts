@@ -22,6 +22,8 @@ export interface Look {
   /** Arrows and measures on the scene. */
   arrows: boolean;
   camera: string;
+  /** Other words for the two marks, when a test of a coding problem is played. */
+  names?: { goal: string; guess: string };
 }
 export interface Label {
   id: string;

@@ -241,15 +241,15 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
       return { from: V(middle - back * 0.35, 1.02 + back * 0.42, back * 0.92), to: V(middle, 1.0, 0.08), fov: 40, soft: 3, grip: 5 };
     },
     labels: (t) => {
-      const { run, goal: aim, guess: expected, open } = look!;
+      const { run, goal: aim, guess: expected, open, names } = look!;
       const list: Label[] = [];
       // From far away the two marks are one spot, so they share one label.
       const far = aim !== null && expected !== null && stage.camera.position.distanceTo(V(depth(aim), board.position.y, SCALE.z)) > 3;
-      if (far) return [{ id: "goal", text: `Target ${aim} J, your guess ${Number(expected!.toFixed(1))} J`, at: V(depth(aim!), board.position.y + 0.32, SCALE.z) }];
-      if (aim !== null) list.push({ id: "goal", text: `Target ${aim} J`, at: V(depth(aim), board.position.y + 0.32, SCALE.z) });
-      if (expected !== null) list.push({ id: "guess", text: `Your guess ${Number(expected.toFixed(1))} J`, at: V(guess.position.x, board.position.y + 0.22, SCALE.z), tone: "gold" });
+      if (far) return [{ id: "goal", text: names ? `${names.goal}. ${names.guess}` : `Target ${aim} J, your guess ${Number(expected!.toFixed(1))} J`, at: V(depth(aim!), board.position.y + 0.32, SCALE.z) }];
+      if (aim !== null) list.push({ id: "goal", text: names?.goal ?? `Target ${aim} J`, at: V(depth(aim), board.position.y + 0.32, SCALE.z) });
+      if (expected !== null) list.push({ id: "guess", text: names?.guess ?? `Your guess ${Number(expected.toFixed(1))} J`, at: V(guess.position.x, board.position.y + 0.22, SCALE.z), tone: "gold" });
       if (look!.arrows && hit.age >= 0 && hit.age < 4) list.push({ id: "bits", text: "Dust and bits: only for the look", at: V(run.at(t).crushed ?? 0, RAIL + 0.5, 0), tone: "faint" });
-      if (open && t >= run.length && run.result > 0) list.push({ id: "end", text: `${Number(run.result.toFixed(1))} J`, at: V(depth(run.result), board.position.y - 0.045, SCALE.z), tone: "gold" });
+      if (open && !names && t >= run.length && run.result > 0) list.push({ id: "end", text: `${Number(run.result.toFixed(1))} J`, at: V(depth(run.result), board.position.y - 0.045, SCALE.z), tone: "gold" });
       return list;
     },
   };
