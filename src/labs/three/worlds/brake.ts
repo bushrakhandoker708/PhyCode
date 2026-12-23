@@ -370,17 +370,16 @@ export const brake: MakeWorld = async (stage, tell) => {
         return { from: V(run.barrier + 1.1 * back, 1.15 + 1.25 * back, 3.5 * back), to: V(run.barrier - 1.35, 0.55, 0), fov: 38, grip: 1.6 };
       }
       const close = left < Math.max(7, f.vx * 0.45) || t >= run.length;
-      if (id === "auto" && close && left < 45) {
+      if (id === "auto" && close && left < 45 && !run.touch) {
         // A fixed camera beside the wall, as at a crash test. It stands back far enough for the gap that is left.
         const gap = t >= run.length ? left : Math.max(0, Math.min(left, -run.over));
         const wide = Math.min(30, gap + (upright ? 5.6 : 6.2));
         const back = Math.max(upright ? 6.4 : 5.4, stage.fit(wide, 2.4, 38));
         const middle = run.barrier + 0.9 - wide / 2;
         // Two cars side by side are seen from higher up.
-        // The hit itself is seen from the side. Then the camera rises, to show the other car stopping.
-        if (look!.other && !(run.touch && t < run.touch.t + 0.7)) {
-          // Two whole cars that stand need more room than one that leans on the wall.
-          const far = run.touch ? back : back * 1.25;
+        if (look!.other) {
+          // They need more room than one car.
+          const far = back * 1.25;
           return { from: V(middle - far * 0.78, 1.6 + far * 0.72, far * 0.5), to: V(middle - 0.8, 0.5, LANE / 2 - 0.1), fov: 42, grip: 3 };
         }
         return { from: V(middle - back * 0.12, 0.85 + back * 0.08, back), to: V(middle, 0.62, 0), fov: 38, soft: 1, grip: 7 };
