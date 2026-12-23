@@ -50,6 +50,56 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'dislikes'])
         && counts('likes', 'likedProblems') && counts('dislikes', 'dislikedProblems');
     }
+    // ---------- Public beta: feedback, the learning challenge and anonymous events (added 23 Dec 2026) ----------
+    // Anyone may add one new document; nobody may change, delete or read one from a browser, except the owner.
+    // The owner is whoever has a document in /admins with their user id. Only the Firebase console can create one.
+    function admin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function d() { return request.resource.data; }
+    function common(id) {
+      return d().participant is string && d().participant.matches('^[0-9a-f]{24}$')
+        && id.matches('^' + d().participant + '-[A-Za-z0-9_-]{1,90}$')
+        && d().env in ['production', 'preview', 'development', 'test']
+        && d().at == request.time;
+    }
+    function text(f, max) { return !(f in d()) || (d()[f] is string && d()[f].size() <= max); }
+    function rating(f) { return d()[f] is int && d()[f] >= 0 && d()[f] <= 5; }
+    function flag(f) { return !(f in d()) || d()[f] is bool; }
+    function count(f) { return !(f in d()) || (d()[f] is int && d()[f] >= 0 && d()[f] <= 1000000); }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+    match /feedback/{id} {
+      allow read: if admin();
+      allow create: if common(id) && (
+        (d().kind == 'mission'
+          && d().keys().hasOnly(['kind', 'participant', 'env', 'at', 'mission', 'ease', 'simulation', 'phi', 'useful', 'confused', 'improve', 'again', 'research', 'training', 'quote'])
+          && text('mission', 40) && rating('ease') && rating('simulation') && rating('phi')
+          && d().useful in ['', 'simulation', 'code', 'ai', 'science', 'challenge', 'other'] && d().again in ['', 'yes', 'maybe', 'no']
+          && text('confused', 600) && text('improve', 600) && flag('research') && flag('training') && flag('quote'))
+        || (d().kind == 'problem'
+          && d().keys().hasOnly(['kind', 'participant', 'env', 'at', 'category', 'text', 'page'])
+          && d().category in ['science', 'ai', 'code', 'simulation', 'navigation', 'mobile', 'translation', 'other']
+          && text('text', 1000) && text('page', 100)));
+    }
+    match /pilot/{id} {
+      allow read: if admin();
+      allow create: if common(id) && d().stage in ['consent', 'pre', 'post', 'transfer'] && id == d().participant + '-' + d().stage
+        && d().keys().hasOnly(['participant', 'stage', 'env', 'at', 'consents', 'answers', 'ms', 'correct', 'efficient', 'help', 'calls'])
+        && (!('consents' in d()) || (d().consents is map && d().consents.size() <= 8))
+        && (!('answers' in d()) || (d().answers is map && d().answers.size() <= 8))
+        && count('ms') && count('calls') && flag('correct') && flag('efficient') && flag('help');
+    }
+    match /events/{id} {
+      allow read: if admin();
+      allow create: if common(id)
+        && d().keys().hasOnly(['name', 'participant', 'env', 'at', 'stage', 'kind', 'calls', 'mission'])
+        && d().name in ['landing_page_viewed', 'first_mission_started', 'prediction_submitted', 'simulation_started', 'code_executed', 'incorrect_attempt',
+                        'hint_requested', 'diagnosis_offered', 'diagnosis_rejected', 'code_repaired', 'mission_completed', 'assessment_started',
+                        'assessment_completed', 'transfer_completed', 'feedback_submitted']
+        && text('stage', 40) && text('kind', 40) && text('mission', 40) && count('calls');
+    }
+
     // Everything else stays closed.
   }
 }

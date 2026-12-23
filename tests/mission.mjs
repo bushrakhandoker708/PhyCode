@@ -186,4 +186,38 @@ const seedsMod = await import("../src/mission/sunflower.ts");
     assert.ok(closestGap(seeds(120, 4)) > closestGap(seeds(120, 4, Math.PI / 2)));
   });
 }
+{
+  // The pilot's transfer problem: the lightest fluid that holds an object up, where ρ_fluid ≥ ρ_object.
+  const { CASES: FLUID, FN: FLUID_FN, STARTER: FLUID_STARTER, answerOf, judgeFluid } = await import("../src/pilot/fluid.ts");
+  const { PRE, POST, scoreOf } = await import("../src/pilot/questions.ts");
+  const fluidRun = (source) => run(source, FLUID.map(({ args, object }) => ({ args, object })), FLUID_FN);
+  const halving = `def ${FLUID_FN}(densities):\n    lo = 0\n    hi = len(densities)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if floats(densities[mid]):\n            hi = mid\n        else:\n            lo = mid + 1\n    if lo == len(densities):\n        return None\n    return densities[lo]\n`;
+  const scan = `def ${FLUID_FN}(densities):\n    for rho in densities:\n        if floats(rho):\n            return rho\n    return None\n`;
+  await test("fluid answers: equality holds it up, none gives None, first and last, duplicates", () => {
+    assert.deepEqual(FLUID.map(answerOf), [1000, 1000, 1100, null, 1300, 873.3]);
+  });
+  await test("fluid halving is right and efficient on every case, 10,000 fluids included", async () => {
+    const verdict = judgeFluid(await fluidRun(halving));
+    assert.ok(verdict.correct && verdict.efficient, verdict.message);
+    assert.ok(verdict.rows[5].calls <= 15);
+  });
+  await test("a fluid scan is right but not efficient", async () => {
+    const verdict = judgeFluid(await fluidRun(scan));
+    assert.ok(verdict.correct && !verdict.efficient, verdict.message);
+  });
+  await test("fluid mistakes: a wrong value, the starter, 0 for none, and Python errors are caught", async () => {
+    assert.equal(judgeFluid(await fluidRun(scan.replace("return rho", "return rho + 1"))).correct, false);
+    assert.equal(judgeFluid(await fluidRun(FLUID_STARTER)).correct, false);
+    assert.equal(judgeFluid(await fluidRun(scan.replace("return None", "return 0"))).correct, false);
+    const broken = judgeFluid(await fluidRun(`def ${FLUID_FN}(densities):\n    return densities[99999]\n`));
+    assert.ok(!broken.correct && /stopped/.test(broken.message), broken.message);
+  });
+  await test("pre and post tests: four ideas each, scored from keys", () => {
+    assert.deepEqual(PRE.map((q) => q.idea), POST.map((q) => q.idea));
+    assert.equal(scoreOf(PRE, Object.fromEntries(PRE.map((q) => [q.id, q.right]))), 4);
+    assert.equal(scoreOf(POST, {}), 0);
+    // The right option is not always in the same place, so a pattern of clicks cannot pass.
+    assert.ok(new Set([...PRE, ...POST].map((q) => q.right)).size > 1);
+  });
+}
 console.log(`${count} mission checks in all`);

@@ -14,6 +14,8 @@ import { editorTheme } from "@/components/Workspace/Playground/editorTheme";
 import { CASES, energy, escapes, escapeSpeed, flight, FN, halvings, judge, PLANETS, SAMPLE, STARTER, threshold, TRANSFER, TRANSFER_FN, TRANSFER_STARTER, type CaseResult, type Finding, type PlanetId, type Verdict } from "@/mission/escape";
 import { runMission } from "@/mission/run";
 import { useMission, type MissionData } from "@/mission/store";
+import { MissionFeedbackForm, ReportProblem } from "@/components/Pilot/Feedback";
+import { track } from "@/pilot/store";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-64 rounded bg-surface" /> });
 const EXTENSIONS = [python()];
@@ -62,6 +64,7 @@ function Discover({ data, change }: { data: MissionData; change: (p: Partial<Mis
   const [launch, setLaunch] = useState<Launch | null>(null);
   const fire = () => {
     const now = { v, degrees };
+    track("simulation_started", "escape");
     setLaunch(now);
     change((d) => ({ launches: [...d.launches, { ...now, outcome: flight(EARTH, v, degrees).outcome }].slice(-40) }));
   };
@@ -144,7 +147,10 @@ function Prediction({ onDone }: { onDone: (p: { choice: string; why: string }) =
         <span className="text-lg">Why do you think so? One sentence is enough, or leave it empty.</span>
         <input value={why} onChange={(e) => setWhy(e.target.value)} maxLength={200} className="mt-2 w-full rounded bg-paper p-3 text-lg" />
       </label>
-      <button type="button" className={primaryAction} disabled={!choice} onClick={() => onDone({ choice: choice!, why: why.trim() })}>
+      <button type="button" className={primaryAction} disabled={!choice} onClick={() => {
+          track("prediction_submitted", "escape");
+          onDone({ choice: choice!, why: why.trim() });
+        }}>
         Keep my prediction and start
       </button>
     </div>
@@ -376,6 +382,10 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
     setHint(false);
     setSmaller(null);
     const calls = "results" in result ? result.results.reduce((sum, r) => sum + (r.calls?.length ?? 0), 0) : 0;
+    const n = data.attempts.length + 1;
+    track("code_executed", `escape-${n}`);
+    if (!verdict.correct) track("incorrect_attempt", `escape-${n}`, { kind: verdict.findings[0]?.id ?? "" });
+    else if (data.attempts.some((a) => !a.correct)) track("code_repaired", "escape");
     change((d) => ({ attempts: [...d.attempts, { at: new Date().toISOString(), correct: verdict.correct, efficient: verdict.efficient, calls, findings: verdict.findings.map(({ id }) => id), help: d.help }].slice(-30) }));
   };
   const explain = async (text: string): Promise<MentorReply | null> => {
@@ -437,6 +447,7 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
               finding={finding}
               hintShown={hint}
               onHint={() => {
+                track("hint_requested", `escape-${data.attempts.length}`);
                 setHint(true);
                 change((d) => ({ help: Math.max(d.help, 2) }));
               }}
@@ -517,6 +528,10 @@ function Transfer({ data, change }: { data: MissionData; change: (p: Partial<Mis
     change({ transferCode: source });
     const { verdict, result } = await go(source);
     const calls = "results" in result ? result.results.reduce((sum, r) => sum + (r.calls?.length ?? 0), 0) : 0;
+    if (verdict.correct) {
+      track("transfer_completed", "escape-vela");
+      track("mission_completed", "escape");
+    }
     change((d) => ({ transfer: [...d.transfer, { at: new Date().toISOString(), correct: verdict.correct, efficient: verdict.efficient, calls, findings: verdict.findings.map(({ id }) => id), help: 0 }].slice(-30) }));
   };
   const first = data.transfer[0];
@@ -581,10 +596,45 @@ function Transfer({ data, change }: { data: MissionData; change: (p: Partial<Mis
             <li>Vela, alone: {first.correct ? "right on the first submission" : `first submission ${first.findings[0] ?? "wrong"}, ${data.transfer.some(({ correct }) => correct) ? `right on submission ${data.transfer.findIndex(({ correct }) => correct) + 1}` : "not solved yet"}`}.</li>
           </ul>
           <p className="mt-3 text-muted">Kept in this browser only, under your account or as a guest.</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" className={secondaryAction} onClick={() => downloadReport(data)} data-testid="download-report">
+              Download my learning report
+            </button>
+            <Link href="/pilot#fluid" className={secondaryAction}>
+              Next challenge: the lightest fluid that holds it up
+            </Link>
+          </div>
         </div>
       )}
+      {first && <MissionFeedbackForm mission="escape-from-earth" />}
     </>
   );
+}
+
+/** A plain text report the student keeps. It holds what this browser stored, nothing more, and it is never held back for feedback. */
+function downloadReport(data: MissionData) {
+  const right = data.attempts.findIndex(({ correct }) => correct);
+  const vela = data.transfer.findIndex(({ correct }) => correct);
+  const lines = [
+    "PhyCode learning report: Escape from Earth",
+    `Made on ${new Date().toISOString().slice(0, 10)} from what this browser stored.`,
+    "",
+    `Prediction before launching: ${data.prediction?.choice ?? "not given"}.`,
+    `Test launches: ${data.launches.length}.`,
+    `Earth search: ${data.attempts.length} runs, ${right >= 0 ? `right on run ${right + 1}` : "not right yet"}${right >= 0 && data.attempts[right].efficient ? ", with the fewest launches" : ""}.`,
+    `Mistakes found by the checker: ${Array.from(new Set(data.attempts.flatMap(({ findings }) => findings))).join(", ") || "none"}.`,
+    `Help used: ${["none", "a question from Phi", "a hint", "the worked solution"][data.help]}.`,
+    `New planet with air, alone: ${vela >= 0 ? `right on submission ${vela + 1}${data.transfer[vela].efficient ? ", with the fewest launches" : ""}` : data.transfer.length ? "not solved yet" : "not tried"}.`,
+    `When halving fails: ${data.monotonic === "flip" ? "answered right" : data.monotonic ? "answered wrong" : "not answered"}.`,
+    "",
+    "This report shows what you did, not a grade. It contains no code and no conversation.",
+  ];
+  const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "phycode-escape-from-earth-report.txt";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export default function EscapeFromEarth() {
@@ -596,6 +646,7 @@ export default function EscapeFromEarth() {
     change({ stage: n });
     top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  useEffect(() => track("first_mission_started", "escape"), []);
   useEffect(() => {
     top.current?.scrollIntoView({ block: "start" });
     // Only when the stage changes.
@@ -670,6 +721,7 @@ export default function EscapeFromEarth() {
         <Link href="/experiment/gravity" className={TEXT_LINK}>
           The experiment: gravity and distance
         </Link>
+        <ReportProblem className="text-muted underline" />
         <button type="button" className="ml-auto text-muted underline" onClick={() => confirm("Start the mission again? Your launches, code and results in this browser are removed.") && reset()}>
           Start the mission again
         </button>

@@ -1248,6 +1248,7 @@ function frameOf(susp) {
 
 // A list of points, such as [(x, y), ...], becomes an array of pairs. Anything else must be a number.
 function resultOf(value) {
+  if (value === Sk.builtin.none.none$) return null;
   if (value instanceof Sk.builtin.list || value instanceof Sk.builtin.tuple) {
     const items = value.v;
     if (items.length > 5000) throw Error("Return at most 5,000 points.");
@@ -1260,10 +1261,21 @@ function resultOf(value) {
 }
 const toPython = (x) => (Array.isArray(x) ? new Sk.builtin.list(x.map(toPython)) : Number.isInteger(x) ? new Sk.builtin.int_(x) : new Sk.builtin.float_(x));
 
-async function runCase(module, fn, planet, args, trace, maxCalls) {
+// A fully immersed object stays up when the buoyant force, fluid density × g × V, is at least its weight, object density × g × V.
+const G = 9.81;
+const stays = (fluid, object) => fluid * G * 1 >= object * G * 1;
+
+async function runCase(module, fn, planet, args, trace, maxCalls, object) {
   const calls = [];
   const states = [];
   let cut = false;
+  if (object) Sk.builtins.floats = new Sk.builtin.func((rho) => {
+    const fluid = number(rho, "The density given to floats()");
+    if (calls.length >= maxCalls) throw Error("More than " + maxCalls + " tests of floats(). The search does not stop, or it tests too many fluids.");
+    const ok = stays(fluid, object);
+    calls.push({ v: fluid, ok, state: states.length - 1 });
+    return ok ? Sk.builtin.bool.true$ : Sk.builtin.bool.false$;
+  });
   if (planet) Sk.builtins.escapes = new Sk.builtin.func((v) => {
     const speed = number(v, "The speed given to escapes()");
     if (calls.length >= maxCalls) throw Error("More than " + maxCalls + " tests of escapes(). The search does not stop, or it tests too many speeds.");
@@ -1302,8 +1314,9 @@ self.onmessage = async ({ data: { id, source, fn, cases, maxCalls } }) => {
       if (!(f instanceof Sk.builtin.func)) throw Error("Define a function called " + fn + ".");
       const planet = item.planet ? PLANETS[item.planet] : null;
       if (!planet) delete Sk.builtins.escapes;
+      if (!item.object) delete Sk.builtins.floats;
       try {
-        results.push({ planet: planet?.id, args: item.args, ...(await runCase(module, f, planet, item.args, trace, maxCalls ?? 30000)) });
+        results.push({ planet: planet?.id, args: item.args, ...(await runCase(module, f, planet, item.args, trace, maxCalls ?? 30000, item.object)) });
       } catch (err) {
         const text = String(err);
         const line = err?.traceback?.[0]?.lineno ?? Number(/on line (\d+)/.exec(text)?.[1]);

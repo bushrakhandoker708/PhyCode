@@ -1794,6 +1794,98 @@ def _(a):
     Model.mode = 'ok'
 
 
+
+
+@test('T81', 'Feedback, the learning challenge and events: anyone may add one, nobody but the owner reads, nothing changes later')
+def _(a):
+    name = DOCS.removeprefix('/v1/')
+    me, other = 'a' * 24, 'b' * 24
+    # As the browser sends it: a plain set, which counts as a change when the document exists.
+    def add(path, data, token=None, stamp=True):
+        item = {'update': {'name': f'{name}/{path}', 'fields': {k: encode(v) for k, v in data.items()}}}
+        if stamp: item['updateTransforms'] = [{'fieldPath': 'at', 'setToServerValue': 'REQUEST_TIME'}]
+        return as_student('POST', f'{DOCS}:commit', {'writes': [item]}, token)
+    problem = {'kind': 'problem', 'participant': me, 'env': 'test', 'category': 'science', 'text': 'The rocket escaped too slowly.', 'page': '/mission/escape-from-earth'}
+    feedback = {'kind': 'mission', 'participant': me, 'env': 'test', 'mission': 'escape-from-earth', 'ease': 4, 'simulation': 5, 'phi': 0, 'useful': 'simulation',
+                'confused': '', 'improve': 'More planets.', 'again': 'yes', 'research': False, 'training': False, 'quote': False}
+    email, uid = new_user('owner')
+    owner = token_for(email, PASSWORD)
+    email_b, _ = new_user('reader')
+    reader = token_for(email_b, PASSWORD)
+    try:
+        assert add(f'feedback/{me}-problem-1', problem) == 200
+        assert add(f'feedback/{me}-escape-1', feedback) == 200
+        assert add(f'pilot/{me}-pre', {'participant': me, 'stage': 'pre', 'env': 'test', 'answers': {'pre-monotonic': 0}, 'ms': 1200}) == 200
+        assert add(f'events/{me}-code_executed-escape-1', {'name': 'code_executed', 'participant': me, 'env': 'test'}) == 200
+        refused = {
+            'the same id twice': add(f'feedback/{me}-problem-1', problem),
+            'the same stage twice': add(f'pilot/{me}-pre', {'participant': me, 'stage': 'pre', 'env': 'test', 'answers': {}}),
+            'an id of another participant': add(f'feedback/{other}-problem-2', problem),
+            'a stage under the wrong id': add(f'pilot/{me}-post', {'participant': me, 'stage': 'pre', 'env': 'test'}),
+            'a score sent from the browser': add(f'pilot/{me}-post', {'participant': me, 'stage': 'post', 'env': 'test', 'score': 4}),
+            'a name or email': add(f'feedback/{me}-problem-3', {**problem, 'email': 'x@example.com'}),
+            'an unknown category': add(f'feedback/{me}-problem-4', {**problem, 'category': 'spam'}),
+            'a text of 1001 letters': add(f'feedback/{me}-problem-5', {**problem, 'text': 'x' * 1001}),
+            'a rating of 9': add(f'feedback/{me}-escape-2', {**feedback, 'ease': 9}),
+            'an invented event': add(f'events/{me}-paid-1', {'name': 'purchase', 'participant': me, 'env': 'test'}),
+            'a made-up time': add(f'events/{me}-code_executed-2', {'name': 'code_executed', 'participant': me, 'env': 'test', 'at': '2020'}, stamp=False),
+            'reading feedback as a guest': as_student('GET', f'{DOCS}/feedback/{me}-problem-1'),
+            'reading feedback as a student': as_student('GET', f'{DOCS}/feedback/{me}-problem-1', token=reader),
+            'listing the challenge': as_student('POST', f'{DOCS}:runQuery', {'structuredQuery': {'from': [{'collectionId': 'pilot'}], 'limit': 1}}, reader),
+            'changing feedback': as_student('PATCH', f'{DOCS}/feedback/{me}-problem-1?updateMask.fieldPaths=text', {'fields': {'text': encode('changed')}}, reader),
+            'deleting an event': as_student('DELETE', f'{DOCS}/events/{me}-code_executed-escape-1', token=reader),
+            'making yourself the owner': as_student('PATCH', f'{DOCS}/admins/{uid}', {'fields': {'by': encode('me')}}, owner),
+        }
+        assert all(code in (401, 403) for code in refused.values()), {k: v for k, v in refused.items() if v not in (401, 403)}
+        put(f'admins/{uid}', {'by': 'console'})
+        assert as_student('GET', f'{DOCS}/feedback/{me}-problem-1', token=owner) == 200
+        assert as_student('POST', f'{DOCS}:runQuery', {'structuredQuery': {'from': [{'collectionId': 'pilot'}], 'limit': 5}}, owner) == 200
+        assert as_student('DELETE', f'{DOCS}/feedback/{me}-problem-1', token=owner) in (401, 403)
+    finally:
+        for c in ('feedback', 'pilot', 'events', 'admins'): clear(c)
+
+
+@test('T82', 'The learning challenge: all choices start off, adults only, answers and the result are stored without a score, and a problem report arrives')
+def _(a):
+    for c in ('feedback', 'pilot', 'events'): clear(c)
+    a.go('/pilot')
+    boxes = a.page.locator('input[type=checkbox]')
+    assert boxes.count() == 6 and not any(boxes.nth(i).is_checked() for i in range(6))
+    join = a.page.get_by_test_id('join')
+    expect(join).to_be_disabled()
+    a.page.get_by_test_id('consent-adult').check()
+    a.page.get_by_test_id('consent-evaluation').check()
+    join.click()
+    for prefix in ('pre', 'post'):
+        for group in a.page.locator('fieldset').filter(has=a.page.locator('input[type=radio]')).all()[:4]:
+            group.locator('input[type=radio]').first.check()
+        a.page.get_by_test_id(f'{prefix}-done').click()
+    halving = 'def minimum_density(densities):\n    lo = 0\n    hi = len(densities)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if floats(densities[mid]):\n            hi = mid\n        else:\n            lo = mid + 1\n    if lo == len(densities):\n        return None\n    return densities[lo]\n'
+    editor = a.page.locator('.cm-content').last
+    # Pasted as a whole, because the editor would indent typed lines a second time.
+    a.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    a.page.evaluate('text => navigator.clipboard.writeText(text)', halving)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Control+V')
+    a.page.get_by_test_id('run-fluid').click()
+    expect(a.page.get_by_test_id('fluid-verdict')).to_contain_text('Every case is right', timeout=30000)
+    time.sleep(1.5)
+    docs = call('GET', f'{STORE}{DOCS}/pilot?pageSize=20').get('documents', [])
+    found = {decode(d['fields']['stage']): {k: decode(v) for k, v in d['fields'].items()} for d in docs}
+    assert set(found) == {'consent', 'pre', 'post', 'transfer'}, set(found)
+    assert all(d['env'] == 'test' for d in found.values()) and 'score' not in found['pre'] and found['transfer']['correct'] is True
+    assert found['consent']['consents']['training'] is False and found['consent']['consents']['adult'] is True
+    # No analytics consent, so no events.
+    assert not call('GET', f'{STORE}{DOCS}/events?pageSize=5').get('documents')
+    a.page.get_by_test_id('report-problem').click()
+    a.dialog.locator('select').select_option('science')
+    a.dialog.locator('textarea').fill('The fluid of 1000 kg/m3 should hold up an object of 1000 kg/m3.')
+    a.dialog.get_by_role('button', name='Send report').click()
+    expect(a.page.get_by_test_id('report-done')).to_contain_text('Thank you')
+    reports = call('GET', f'{STORE}{DOCS}/feedback?pageSize=5').get('documents', [])
+    assert len(reports) == 1 and decode(reports[0]['fields']['page']) == '/pilot'
+    assert not a.problems, a.problems
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     start_judge0()
