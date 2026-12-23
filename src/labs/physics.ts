@@ -56,6 +56,8 @@ export const EARTH = 6.371e6;
 /** Paths are followed to here, metres from the centre. */
 const FAR = 3e8;
 const GRAVITY = 6.674e-11;
+/** How far the load of the buoyancy lab can go up and down, metres. */
+export const [RISE, SINK] = [4.2, 3.4];
 
 /** The two Stumpff functions. They join ellipses, the parabola and hyperbolas in one formula. */
 const stumpff = (z: number) => {
@@ -149,6 +151,35 @@ const MAKERS: Record<string, Maker> = {
         const t = clamp(time, 0, length);
         const [c, s] = [Math.cos(turn * t), Math.sin(turn * t)];
         return { t, x: wide * c, y: wide * s, vx: -wide * turn * s, vy: wide * turn * c, ax: -near * c, ay: -near * s, force };
+      },
+      marks: [],
+    };
+  },
+  // The probe goes down on its cable at a steady 1.2 m/s.
+  pressure: ({ rho, g, h }) => ({
+    length: h / 1.2,
+    at: (time) => {
+      const t = clamp(time, 0, h / 1.2);
+      return { t, x: 0, y: -1.2 * t, vx: 0, vy: -1.2, p: rho * g * 1.2 * t };
+    },
+    marks: [],
+  }),
+  // A load under a bag of air, let go in deep water. The water holds it back with ½ ρ A v², where A is 1 m².
+  buoyancy: ({ rho, g, W }, push) => {
+    const net = push - W;
+    const mass = W / 9.8;
+    const [a, top] = [net / mass, Math.sqrt((2 * Math.abs(net)) / rho)];
+    const way = net > 0 ? RISE : SINK;
+    const still = Math.abs(net) < 1e-6 * W;
+    const reach = still ? Infinity : (top / Math.abs(a)) * Math.acosh(Math.exp((way * Math.abs(a)) / (top * top)));
+    const length = Math.min(6, reach);
+    return {
+      length,
+      at: (time) => {
+        const t = clamp(time, 0, length);
+        if (still) return { t, x: 0, y: 0, vx: 0, vy: 0, push, net };
+        const k = (Math.abs(a) * t) / top;
+        return { t, x: 0, y: (Math.sign(a) * top * top * Math.log(Math.cosh(k))) / Math.abs(a), vx: 0, vy: Math.sign(a) * top * Math.tanh(k), push, net };
       },
       marks: [],
     };

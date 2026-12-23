@@ -181,7 +181,8 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
       const done = t >= run.length;
       const start = -values.v * RUN_UP;
       const id = look!.camera === "auto" ? (t === 0 || (t < 0.12 && playing) ? "aim" : done || f.x > -0.9 ? "crash" : "follow") : look!.camera;
-      if (id === "aim") return { from: V(start - (upright ? 1.45 : 1.12), 1.2, upright ? 0.52 : 0.72), to: V(start + 0.7, upright ? 0.98 : 1.03, -0.12), fov: upright ? 58 : 46, grip: 4 };
+      // The whole cart in front, and the absorber it will hit at the end of the rail.
+      if (id === "aim") return upright ? { from: V(start - 2.7, 1.95, 0.75), to: V(start + 1.2, 0.95, 0.1), fov: 44, grip: 4 } : { from: V(start - 2.9, 1.75, 1.3), to: V(start + 1, 1.05, 0.22), fov: THREE.MathUtils.clamp(40 - (stage.room - 1) * 10, 30, 40), grip: 4 };
       if (id === "follow") return { from: V(f.x - 1.15, 1.3, upright ? 1.7 : 1.3), to: V(f.x + 0.35, 1.08, 0), fov: upright ? 56 : 46, grip: 14 };
       // Close to the scale, and only as wide as what is known already.
       const wide = Math.max(0.34, f.crushed, ...[aim, expected, ...before.map((r) => r.result)].map((e) => (e ? depth(e) : 0)));

@@ -78,8 +78,56 @@ export const FIRST_PULL = (6.674e-11 * BODIES.m1 * BODIES.m2) / BODIES.r ** 2;
 const times = (x: number) => ({ 0.25: "a quarter as strong", 0.5: "half as strong", 2: "twice as strong", 3: "three times as strong", 4: "four times as strong" })[Number(x.toPrecision(3))] ?? `${short(x)} times as strong`;
 
 export const TASKS: Record<string, Task> = {
+  pressure: {
+    say: (goal) => `Lower the probe to where the water presses ${whole(goal)} Pa harder than at the top.`,
+    goals: [49000, 19600, 68600, 29400, 88200],
+    range: [5000, 97000],
+    within: 490,
+    tries: 3,
+    fixed: { rho: 1000, g: 9.8 },
+    start: { rho: 1000, g: 9.8, h: 2 },
+    verb: "Lower it",
+    cameras: [DIRECTOR, { id: "aim", name: "Probe" }, { id: "above", name: "Whole depth" }],
+    guess: { ask: "Extra pressure down there?", unit: "Pa", max: 100000, step: 100 },
+    tell: (run) => `The gauge shows ${whole(run.result)} Pa`,
+    near: "too little",
+    over: "too much",
+    code: "Write the extra pressure at the depth h. Your answer moves your mark on the scale. Then the probe goes down and measures.",
+    meters: (run, t) => {
+      const f = run.at(t);
+      return [["Depth", `${n(-f.y, 1)} m`], ["Extra pressure", `${whole(f.p)} Pa`], ["With the air above", `${whole(f.p + 101325)} Pa`]];
+    },
+    gauge: (run, t) => run.at(t).p,
+    scale: true,
+    note: "Still water, the same density all the way down. The air above adds 101,325 Pa.",
+  },
+  buoyancy: {
+    say: (goal) => `The cannon pulls down with ${whole(goal)} N. Fill the bag so that it neither rises nor sinks.`,
+    goals: [4900, 6860, 3920, 7840, 5880],
+    range: [2000, 9000],
+    within: 45,
+    tries: 3,
+    fixed: { rho: 1000, g: 9.8, W: 4900 },
+    fix: (goal) => ({ rho: 1000, g: 9.8, W: goal }),
+    start: { rho: 1000, g: 9.8, V: 0.3, W: 4900 },
+    more: [{ id: "W", symbol: "W", name: "Weight in water", unit: "N", min: 1000, max: 9000, step: 20, start: 4900 }],
+    verb: "Let go",
+    cameras: [DIRECTOR, { id: "aim", name: "Cannon" }, { id: "above", name: "Whole depth" }],
+    guess: { ask: "Push of the bag upwards?", unit: "N", max: 10000, step: 50 },
+    tell: (run) => `${Math.abs(run.result - run.values.W) < 45 ? "It floats" : run.result > run.values.W ? "It rises" : "It sinks"}. The push is ${whole(run.result)} N`,
+    near: "too little",
+    over: "too much",
+    code: "Write the push of the water on the bag. Your answer moves your mark on the scale. Then the cannon is let go.",
+    meters: (run, t) => {
+      const f = run.at(t);
+      return [["Push up", t > 0 ? `${whole(f.push)} N` : "?"], ["Pull down", `${whole(run.values.W)} N`], ["Speed", `${n(f.vy, 2)} m/s`]];
+    },
+    gauge: (run, t) => (t > 0 ? run.result : 0),
+    scale: true,
+    note: "The pull is what is left of the cannon's weight in water. The bag keeps its size, and the drag of the water is simplified.",
+  },
   "orbital-speed": {
-    say: (goal) => `The satellite starts at ${whole(goal)} m/s. Choose the distance where that makes a circle.`,
+    say: (goal) => `The satellite flies at ${whole(goal)} m/s. Put it where that makes a circle around the Earth.`,
     goals: [5000, 6500, 4000, 7500, 3500, 5500],
     range: [3100, 7800],
     within: 30,
@@ -136,7 +184,7 @@ export const TASKS: Record<string, Task> = {
     credit: SPACE,
   },
   attraction: {
-    say: (goal) => `Make the pull ${times(goal / FIRST_PULL)}. Change only one thing.`,
+    say: (goal) => `Make the Earth and the Moon pull ${times(goal / FIRST_PULL)}. Change only one thing.`,
     goals: [2, 0.5, 4, 0.25, 3].map((k) => k * FIRST_PULL),
     range: [0.2 * FIRST_PULL, 8 * FIRST_PULL],
     within: 0.02 * FIRST_PULL,
@@ -180,7 +228,7 @@ export const TASKS: Record<string, Task> = {
     },
   },
   "kinetic-energy": {
-    say: (goal) => `Hit the absorber with ${goal} J of energy.`,
+    say: (goal) => `Make the cart hit with exactly ${goal} J.`,
     goals: [288, 900, 450, 1800, 128, 2500],
     range: [50, 9000],
     within: 12,
@@ -202,8 +250,8 @@ export const TASKS: Record<string, Task> = {
     note: "Crushed depth = E ÷ 5,000 N. The folds are only drawn.",
   },
   momentum: {
-    say: (goal) => `Send the white ball in with ${goal} kg m/s of momentum.`,
-    goals: [0.3, 0.6, -0.4, 1.2, 0.9, -0.75],
+    say: (goal) => `Shoot the white ball with a momentum of ${goal} kg m/s.`,
+    goals: [0.3, 0.6, 0.45, 1.2, 0.9, 0.75],
     range: [-2.5, 2.5],
     within: 0.005,
     tries: 3,
@@ -264,7 +312,7 @@ export const TASKS: Record<string, Task> = {
     note: "One mark every 0.25 s. No friction in this model.",
   },
   velocity: {
-    say: (goal) => `Drive exactly ${goal} m/s when 6 seconds are over.`,
+    say: (goal) => `Be at ${goal} m/s after 6 seconds.`,
     goals: [17, 26, 8, 32, 11],
     range: [2, 42],
     within: 0.3,
@@ -287,7 +335,7 @@ export const TASKS: Record<string, Task> = {
     credit: CAR,
   },
   displacement: {
-    say: (goal) => (goal < 0 ? `After 5 seconds the car must be ${-goal} m behind the start.` : `After 5 seconds the car must be at the line, ${goal} m ahead.`),
+    say: (goal) => (goal < 0 ? `After 5 seconds, be at the line ${-goal} m behind the start.` : `After 5 seconds, be at the line ${goal} m ahead.`),
     goals: [45, 25, 70, -10, 90],
     range: [-45, 145],
     within: 1,
@@ -309,6 +357,9 @@ export const TASKS: Record<string, Task> = {
     credit: CAR,
   },
 };
+
+/** Worlds that open on their experiment page, in the order a new student meets them. */
+export const JOINED = ["kinetic-energy", "velocity", "displacement", "second-law", "momentum", "projectile", "gravity", "attraction", "orbital-speed"];
 
 /** The equation as its world uses it. */
 export const labEquation = (id: string): Equation => {

@@ -1,4 +1,4 @@
-"""Whole-app tests T01 to T76, against the Firebase emulator. Run: npm run test:app
+"""Whole-app tests T01 to T89, against the Firebase emulator. Run: npm run test:app
 
 Needs Java, the firebase CLI and Python Playwright. Options, set as environment variables:
 BROWSER=chromium|firefox|webkit, MODE=start|dev, CHROMIUM=<path>, ONLY=T06,T12, SHOTS=<folder>, SKIP_BUILD=1
@@ -1181,10 +1181,15 @@ def _(a):
     field.fill('s = ut + ½at²')
     a.page.get_by_role('button', name='Explain it').click()
     a.page.wait_for_url('**/experiment/displacement')
+    # The 3D world comes first. The graph gives its answer away, so it is opened on purpose.
+    a.page.get_by_role('button', name='Show the equation and its graph').click()
     for name, value in (('u', '0'), ('a', '2'), ('t', '3')): a.page.locator(f'#slide-{name}').fill(value)
     expect(a.page.get_by_test_id('value')).to_have_text('9')
     a.page.locator('#slide-t').fill('6')
     expect(a.page.get_by_test_id('value')).to_have_text('36')
+    # The world above uses the same numbers. It left the challenge, because the time is fixed there.
+    expect(a.page.get_by_test_id('lab')).to_have_attribute('data-mode', 'lab')
+    expect(a.page.get_by_test_id('lab-value')).to_have_text('= 36')
     a.page.get_by_role('link', name='Write it in Python').click()
     a.page.wait_for_url('**/practice/debug?model=displacement')
     write_code(a, 'def displacement(u, a, t):\n    s = u * t\n    return s + a * t**2 / 2')
@@ -2142,6 +2147,47 @@ def _(a):
     for name, page in (('/journal', '/review'), ('/missions', '/practice'), ('/laboratory', '/experiment')):
         a.go(name)
         expect(a.page).to_have_url(re.compile(page + '$'))
+
+
+
+@test('T89', 'Laboratory: a first visit reaches its first run by itself, a miss says what to change, and tries stay with their owner')
+def _(a):
+    def first_run(kept):
+        a.go('/laboratory')
+        a.page.get_by_test_id('start-here').click()
+        a.page.wait_for_url('**/experiment/kinetic-energy')
+        lab = a.page.get_by_test_id('lab')
+        if not kept:
+            expect(a.page.get_by_test_id('coach')).to_contain_text('Step 1 of 3')
+            a.page.get_by_role('button', name='Next', exact=True).click()
+            expect(a.page.get_by_test_id('coach')).to_contain_text('Now press Release')
+        a.page.get_by_test_id('go').click()
+        a.page.get_by_test_id('ask').get_by_role('button', name='Less than 288 J').click()
+        expect(lab).to_have_attribute('data-done', 'true', timeout=30000)
+        expect(a.page.get_by_test_id('outcome')).to_contain_text('Too little: 72 J. Try a faster or heavier cart.')
+        expect(a.page.get_by_test_id('outcome')).to_contain_text('Your guess was right.')
+        # The graph opens by itself after the first try.
+        expect(a.page.get_by_test_id('value')).to_have_text('72')
+    first_run(False)
+    a.page.get_by_test_id('go').click()
+    a.page.locator('#lab-v').fill('12')
+    a.page.get_by_test_id('go').click()
+    a.page.get_by_test_id('ask').get_by_role('button', name='About 288 J').click()
+    expect(a.page.get_by_test_id('outcome')).to_contain_text('On target: 288 J.', timeout=30000)
+    expect(a.page.get_by_role('link', name='Next experiment', exact=True)).to_have_attribute('href', '/experiment/velocity')
+    a.page.get_by_role('button', name='2D', exact=True).click() if a.page.get_by_role('button', name='2D', exact=True).count() else None
+    expect(a.page.get_by_test_id('view-2d')).to_be_visible()
+    a.go('/experiment')
+    expect(a.page.get_by_test_id('start-here')).to_contain_text('How fast is the car')
+    expect(a.page.get_by_test_id('worlds')).to_contain_text('Reached')
+    # An account on the same browser starts with its own record.
+    email, _uid = new_user('labs')
+    a.login(email, path='/experiment')
+    expect(a.page.get_by_test_id('start-here')).to_contain_text('Start here')
+    first_run(True)
+    a.logout()
+    a.go('/experiment')
+    expect(a.page.get_by_test_id('worlds')).to_contain_text('Reached')
 
 
 def main():

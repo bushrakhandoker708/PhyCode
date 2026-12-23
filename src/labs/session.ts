@@ -13,6 +13,8 @@ export interface Try {
   /** What the student expected before the run, in the unit of the result. */
   guess: number | null;
   guess2?: number | null;
+  /** What the student expected in play: below the goal (-1), on it (0) or above it (1). Null when they only wanted to see. */
+  bet?: number | null;
   /** From the equation. */
   result: number;
   goal: number | null;
@@ -64,11 +66,11 @@ export function useLab(owner: string, id: string) {
     () => ({
       record,
       patch: (part: Partial<LabRecord>) => change((now) => ({ ...now, ...part })),
-      add: (values: Env, guess: number | null, goal: number | null, within: number, mode: Mode, guess2: number | null = null, fair = true) =>
+      add: (values: Env, guess: number | null, goal: number | null, within: number, mode: Mode, bet: number | null = null, fair = true) =>
         change((now) => {
           const result = valueOf(equationById(id)!, values);
           const hit = goal === null ? null : fair && Math.abs(result - goal) <= within + 1e-9;
-          return { ...now, tries: [...now.tries, { values, guess, ...(guess2 === null ? {} : { guess2 }), result, goal, hit, mode, day: dayOf(new Date()) }].slice(-40), won: hit && !now.won.includes(goal!) ? [...now.won, goal!] : now.won };
+          return { ...now, tries: [...now.tries, { values, guess, ...(mode === "play" ? { bet } : {}), result, goal, hit, mode, day: dayOf(new Date()) }].slice(-40), won: hit && !now.won.includes(goal!) ? [...now.won, goal!] : now.won };
         }),
     }),
     [record, change, id],

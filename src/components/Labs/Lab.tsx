@@ -1,5 +1,6 @@
-import { Box, Camera, MoveUpRight, Share2, Square } from "lucide-react";
+import { ArrowLeft, Box, ChevronDown, Square } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { snap } from "@/components/Learn/scenes/kit";
@@ -7,10 +8,11 @@ import Maths from "@/components/Learn/Maths";
 import { Clock } from "@/labs/clock";
 import { runOf } from "@/labs/physics";
 import { changedBetween, useLab, type Mode } from "@/labs/session";
-import { dialsOf, TASKS, type Guess } from "@/labs/tasks";
+import { dialsOf, JOINED, TASKS } from "@/labs/tasks";
+import { sideOf, WORDS } from "@/labs/words";
 import type { Insets } from "@/labs/three/stage";
 import type { Look } from "@/labs/three/world";
-import type { Equation } from "@/learn/equations";
+import { equationById, type Equation } from "@/learn/equations";
 import { show, type Env } from "@/learn/expr";
 import Flat from "./Flat";
 import Scale from "./Scale";
@@ -18,8 +20,10 @@ import Scale from "./Scale";
 const View3D = dynamic(() => import("./View3D"), { ssr: false });
 const CodePanel = dynamic(() => import("./CodePanel"), { ssr: false });
 const FLAT = "phycode-scene-2d";
-const MODES: { id: Mode; name: string }[] = [{ id: "play", name: "Play" }, { id: "lab", name: "Lab" }, { id: "code", name: "Code" }];
-const QUIET = "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded bg-paper/80 px-3 text-sm font-semibold text-ink hover:bg-elevated aria-pressed:text-link";
+const COACH = "phycode-labs-shown";
+const MODES: { id: Mode; name: string }[] = [{ id: "play", name: "Challenge" }, { id: "lab", name: "Free play" }, { id: "code", name: "Code" }];
+const QUIET = "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded bg-paper/80 px-2.5 text-sm sm:px-3 font-semibold text-ink hover:bg-elevated aria-pressed:text-link";
+const ITEM = "min-h-[44px] rounded px-3 text-left hover:bg-elevated";
 const canDraw = () => {
   try {
     return Boolean(document.createElement("canvas").getContext("webgl2"));
@@ -27,7 +31,6 @@ const canDraw = () => {
     return false;
   }
 };
-const rounded = ({ min = 0, max, step }: Guess, value: number) => Number((Math.round(Math.min(max, Math.max(min, value)) / step) * step).toPrecision(8));
 /** The time in the unit that suits the run. */
 const clockOf = (t: number, length: number) => (length > 5e5 ? `${(t / 86400).toFixed(1)} days` : length > 1200 ? `${(t / 3600).toFixed(2)} h` : `${t.toFixed(2)} s`);
 const useBrowserLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -58,8 +61,9 @@ const Dial: React.FC<{ id: string; name: string; unit: string; min: number; max:
  * A laboratory world: the scene fills the screen, and one bar holds the controls.
  * Play, Lab and Code are three ways to use the same settings, the same run and the same clock.
  */
-const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) => void; owner: string; onTry?: () => void }> = ({ equation, values: given, onChange, owner, onTry }) => {
+const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) => void; owner: string; onTry?: () => void; outside?: number }> = ({ equation, values: given, onChange, owner, onTry, outside = 0 }) => {
   const task = TASKS[equation.id];
+  const words = WORDS[equation.id];
   const dials = useMemo(() => dialsOf(equation.id), [equation.id]);
   const router = useRouter();
   const { record, patch, add } = useLab(owner, equation.id);
@@ -68,10 +72,13 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
-  const [guess, setGuess] = useState<number | null>(null);
-  const [guess2, setGuess2] = useState<number | null>(null);
   const [coded, setCoded] = useState<number | null>(null);
+  /** The question before a run is open. */
   const [asking, setAsking] = useState(false);
+  const [bet, setBet] = useState<number | null>(null);
+  /** The step of the first visit: the sliders, the button, the question. 0 is off. */
+  const [step, setStep] = useState(0);
+  const [more, setMore] = useState(false);
   const [view, setView] = useState<"unknown" | "3d" | "2d">("unknown");
   const [able, setAble] = useState(true);
   const [camera, setCamera] = useState("auto");
@@ -85,6 +92,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   const top = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const side = useRef<HTMLDivElement>(null);
+  const question = useRef<HTMLDivElement>(null);
   const soon = useRef(false);
   const turn = useRef<{ straighten: () => void; nudge: (yaw: number, pitch: number, zoom?: number) => void } | null>(null);
 
@@ -98,24 +106,33 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
     return given;
   }, [mode, goal, coded, given, task]);
   const run = useMemo(() => runOf(equation.id, values), [equation.id, values]);
-  const mine = record.tries.filter((t) => t.mode === "play" && t.goal === goal);
-  const since = mine.length ? ((mine.length - 1) % task.tries) + 1 : 0;
   const last = record.tries[record.tries.length - 1];
   const older = done ? record.tries.slice(0, -1) : record.tries;
-  // A mark on the scale of the result. Where a world asks for something else, only the code gives one.
-  const marker = mode === "code" ? coded : task.guess.of ? null : guess;
-  const pair: [number | null, number | null] = [mode === "play" ? guess : null, mode === "play" ? guess2 : null];
+  // Only the student's own code puts a mark in the world. A bet has no exact number.
+  const marker = mode === "code" ? coded : null;
   const won = done && last?.hit;
 
   useEffect(() => {
     setAble(canDraw());
     setView(localStorage.getItem(FLAT) !== "yes" && canDraw() ? "3d" : "2d");
+    if (localStorage.getItem(COACH) !== "yes") setStep(1);
   }, []);
   useEffect(() => {
     if (linked !== null) patch({ goal: linked });
     // Only when the link itself changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [linked, owner]);
+  // A change made elsewhere on the page (`outside` counts them) is free play. A challenge holds some settings still, for every view of them.
+  const seen = useRef(outside);
+  useEffect(() => {
+    const held = { ...task.fixed, ...(goal === null ? {} : task.fix?.(goal)) };
+    const free = Object.keys(held).every((id) => given[id] === held[id]);
+    const moved = seen.current !== outside;
+    seen.current = outside;
+    if (mode !== "play" || free) return;
+    if (moved) patch({ mode: "lab" });
+    else onChange({ ...given, ...held });
+  }, [outside, given, goal, mode, task, onChange, patch]);
   useEffect(() => clock.listen((c) => (setTime(c.time), setPlaying(c.playing), setSlow(c.slow))), [clock]);
   useEffect(() => () => clock.dispose(), [clock]);
   // New settings start a new run. The old one stays as a trace.
@@ -132,7 +149,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   finish.current = () => {
     if (done) return;
     setDone(true);
-    add(values, mode === "code" ? coded : guess, goal, task.within, mode, mode === "play" ? guess2 : null, !task.rule || task.rule.fair(values));
+    add(values, mode === "code" ? coded : null, goal, task.within, mode, bet, !task.rule || task.rule.fair(values));
     setSaid(task.tell(run));
     onTry?.();
   };
@@ -164,36 +181,43 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
     },
     [equation, dials, values, onChange, mode, task],
   );
-  const setMark = useCallback(
-    (value: number) => {
-      setGuess(rounded(task.guess, value));
-      setAsking(false);
-    },
-    [task],
-  );
-  const setMark2 = useCallback(
-    (value: number) => {
-      setGuess2(rounded(task.guess2!, value));
-      setAsking(false);
-    },
-    [task],
-  );
-  const tell = useMemo(() => ({ change, guess: (x: number) => mode !== "code" && !playing && setMark(x), guess2: (x: number) => mode !== "code" && !playing && setMark2(x), goal: () => {} }), [change, setMark, setMark2, mode, playing]);
+  const tell = useMemo(() => ({ change, guess: () => {}, guess2: () => {}, goal: () => {} }), [change]);
+  const learned = useCallback(() => {
+    setStep(0);
+    try {
+      localStorage.setItem(COACH, "yes");
+    } catch {}
+  }, []);
+  // The first slider that is moved ends the first step.
+  const first = useRef(given);
+  useEffect(() => {
+    if (step === 1 && first.current !== given && dials.some((v) => !(v.id in task.fixed) && first.current[v.id] !== given[v.id])) setStep(2);
+    first.current = given;
+  }, [given, step, dials, task]);
   const start = () => {
     if (playing) return clock.pause();
     if (time > 0 && time < run.length) return clock.play();
-    // A guess comes before the answer.
-    const open = guess === null ? "guess" : task.guess2 && guess2 === null ? "guess2" : null;
-    if (mode === "play" && open && !done) {
-      setAsking(true);
-      setTab(open);
-      document.getElementById(`lab-${open}`)?.focus();
-      return;
-    }
+    // A bet comes before the answer. One tap on it starts the run.
+    if (mode !== "play" || done) return clock.play(0);
+    if (step) setStep(3);
+    setAsking(true);
+  };
+  const go = (side: number | null) => {
+    setBet(side);
+    setAsking(false);
+    if (step) learned();
     clock.play(0);
   };
+  useEffect(() => {
+    if (!asking) return;
+    question.current?.querySelector("button")?.focus();
+    const leave = (event: KeyboardEvent) => event.key === "Escape" && setAsking(false);
+    window.addEventListener("keydown", leave);
+    return () => window.removeEventListener("keydown", leave);
+  }, [asking]);
   const again = () => {
     if (task.rule) onChange(task.start);
+    setBet(null);
     clock.set(run.length, run.short);
     setDone(false);
     setSaid("");
@@ -202,11 +226,12 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   const next = () => {
     const at = task.goals.indexOf(goal ?? -1);
     patch({ goal: task.goals[(at + 1) % task.goals.length] });
-    setGuess(null);
-    setGuess2(null);
     again();
   };
   const choose = (to: Mode) => {
+    setAsking(false);
+    setMore(false);
+    if (step) learned();
     patch({ mode: to });
     if (to === "play") onChange({ ...values, ...task.fixed });
   };
@@ -233,7 +258,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
       values,
       run,
       guess: marker,
-      pair,
+      pair: [null, null],
       goal,
       within: task.within,
       before: older.slice(-3).reverse().map((t) => runOf(equation.id, t.values)),
@@ -242,16 +267,21 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
       camera,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [values, run, marker, ...pair, goal, task, record.tries, done, mode, arrows, camera, equation.id],
+    [values, run, marker, goal, task, record.tries, done, mode, arrows, camera, equation.id],
   );
   const vars = (mode === "code" ? equation.vars : dials).filter((v) => mode !== "play" || !(v.id in task.fixed));
   const off = done && last ? (goal !== null ? last.result - goal : null) : null;
   const earlier = done && last ? record.tries[record.tries.length - 2] : undefined;
   const changed = earlier && last ? changedBetween(earlier, last) : [];
-  const offBy = (ask: Guess, value: number) => `${ask.name ? `${ask.name.toLowerCase()} ` : ""}${show(Number(Math.abs(value - (ask.of ? ask.of(run) : run.result)).toPrecision(3)))} ${ask.unit}`;
+  const fair = !task.rule || task.rule.fair(values);
+  const where = off === null ? 0 : sideOf(off, task.within);
+  const following = JOINED[(JOINED.indexOf(equation.id) + 1) % JOINED.length];
+  const bets = goal === null ? null : words.bets(goal);
+  const many = vars.length > 3;
+  const dim = (at: number) => (step && step !== at ? "opacity-30" : "");
   const f = task.meters(run, time);
   const moving = playing || (time > 0 && time < run.length);
-  const button = playing ? "Pause" : moving ? "Go on" : done ? (mode === "play" && !won ? "Try again" : "Watch again") : task.verb;
+  const button = playing ? "Pause" : moving ? "Go on" : done ? (mode !== "play" ? "Watch again" : won ? "New target" : "Try again") : task.verb;
 
   return (
     <section
@@ -277,39 +307,64 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
         </div>
       )}
 
-      <div ref={top} className={`pointer-events-none absolute left-0 top-0 ${mode === "code" ? "right-0 sm:right-[27rem]" : "right-0"} flex flex-wrap items-start justify-between gap-x-6 gap-y-2 bg-gradient-to-b from-paper/95 via-paper/60 to-transparent p-4 pb-8 sm:p-6`}>
+      <div ref={top} className={`z-10 pointer-events-none absolute left-0 top-0 ${mode === "code" ? "right-0 sm:right-[27rem]" : "right-0"} flex flex-wrap items-start justify-between gap-x-6 gap-y-2 bg-gradient-to-b from-paper/95 via-paper/60 to-transparent p-4 pb-8 sm:p-6`}>
         <div className="max-w-2xl [text-shadow:0_1px_8px_rgb(0_0_0/0.7)]">
-          <h1 className={mode === "play" ? "font-sans text-sm font-semibold text-muted" : "text-3xl sm:text-4xl"}>{equation.title}</h1>
+          <Link href="/experiment" className="pointer-events-auto -my-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-ink hover:text-link">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />All experiments
+          </Link>
+          <h1 className={mode === "play" ? "sr-only" : "text-3xl sm:text-4xl"}>{equation.title}</h1>
           {mode === "play" && goal !== null && (
             <>
-              <p className="mt-1 font-heading text-2xl leading-tight sm:text-4xl" data-testid="challenge">{task.say(goal)}</p>
-              <p className="mt-2 flex items-center gap-2" aria-label={`${since} of ${task.tries} tries used`}>
-                {Array.from({ length: task.tries }, (_, i) => {
-                  const old = mine[mine.length - since + i];
-                  return <span key={i} className={`h-3 w-3 rounded-full border-2 ${i < since ? (old?.hit ? "border-success bg-success" : "border-danger bg-danger") : "border-ink/70"}`} />;
-                })}
-              </p>
+              <p className="font-heading text-2xl leading-tight sm:text-4xl" data-testid="challenge">{task.say(goal).replace(/(\d) /g, "$1\u00a0")}</p>
+              <p className="mt-1 text-base sm:text-lg">{words.why}</p>
             </>
           )}
         </div>
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1 sm:gap-2">
+        <div className={`pointer-events-auto relative flex flex-wrap items-center gap-1 sm:gap-2 ${step ? "opacity-30" : ""}`}>
           <div role="group" aria-label="Way of working" className="flex rounded bg-paper/80">
             {MODES.map(({ id, name }) => (
-              <button key={id} type="button" aria-pressed={mode === id} onClick={() => choose(id)} className={`min-h-[44px] rounded px-2 font-semibold sm:px-4 ${mode === id ? "bg-elevated text-link" : "text-muted hover:text-ink"}`}>
+              <button key={id} type="button" aria-pressed={mode === id} onClick={() => choose(id)} className={`min-h-[44px] rounded px-2 text-sm font-semibold sm:px-3 ${mode === id ? "bg-elevated text-link" : "text-muted hover:text-ink"}`}>
                 {name}
               </button>
             ))}
           </div>
-          {view === "3d" && (
-            <button type="button" className={QUIET} onClick={() => { const all = task.cameras; setCamera(all[(all.findIndex((c) => c.id === camera) + 1) % all.length].id); turn.current?.straighten(); }}>
-              <Camera className="h-5 w-5" aria-hidden="true" /><span className="sr-only">Camera: </span><span className="max-sm:sr-only">{task.cameras.find((c) => c.id === camera)?.name}</span>
-            </button>
+          {able && <button type="button" className={QUIET} onClick={() => flat(view === "3d")}>{view === "3d" ? <Square className="h-4 w-4 max-sm:hidden" aria-hidden="true" /> : <Box className="h-4 w-4 max-sm:hidden" aria-hidden="true" />}{view === "3d" ? "2D" : "3D"}</button>}
+          <button type="button" className={QUIET} aria-expanded={more} onClick={() => setMore(!more)}>More<ChevronDown className="h-4 w-4 max-sm:hidden" aria-hidden="true" /></button>
+          {more && (
+            <div className="absolute right-0 top-full z-20 mt-1 flex w-56 flex-col rounded bg-surface p-1 shadow-lg max-sm:left-0 max-sm:right-auto" onKeyDown={(event) => event.key === "Escape" && setMore(false)}>
+              {view === "3d" && (
+                <button type="button" className={ITEM} onClick={() => { const all = task.cameras; setCamera(all[(all.findIndex((c) => c.id === camera) + 1) % all.length].id); turn.current?.straighten(); }}>
+                  Camera: {task.cameras.find((c) => c.id === camera)?.name}
+                </button>
+              )}
+              {view === "3d" && mode !== "play" && <button type="button" className={ITEM} aria-pressed={arrows} onClick={() => setArrows(!arrows)}>{arrows ? "Hide the arrows" : "Show the arrows"}</button>}
+              {mode === "play" && <button type="button" className={ITEM} onClick={() => (setMore(false), void share())}>Share this challenge</button>}
+              <button type="button" className={ITEM} onClick={() => { choose("play"); again(); setStep(1); }}>Show me how</button>
+            </div>
           )}
-          {view === "3d" && mode !== "play" && <button type="button" className={QUIET} aria-pressed={arrows} onClick={() => setArrows(!arrows)}><MoveUpRight className="h-5 w-5" aria-hidden="true" /><span className="max-sm:sr-only">Arrows</span></button>}
-          {able && <button type="button" className={QUIET} onClick={() => flat(view === "3d")}>{view === "3d" ? <Square className="h-5 w-5" aria-hidden="true" /> : <Box className="h-5 w-5" aria-hidden="true" />}<span className="max-sm:sr-only">{view === "3d" ? "2D" : "3D"}</span></button>}
-          {mode === "play" && <button type="button" className={QUIET} onClick={share}><Share2 className="h-5 w-5" aria-hidden="true" /><span className="max-sm:sr-only">Share</span></button>}
         </div>
       </div>
+
+      {/* The first visit: the scene is darker, and only the control of this step is bright. */}
+      {step > 0 && !asking && <div className="pointer-events-none absolute inset-0 bg-paper/45" aria-hidden="true" />}
+
+      {asking && bets && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-paper/45 p-4" onClick={(event) => event.target === event.currentTarget && setAsking(false)}>
+          <div ref={question} role="dialog" aria-modal="true" aria-labelledby="lab-ask" className="pop w-full max-w-md rounded-lg bg-surface p-5 shadow-2xl sm:p-7" data-testid="ask">
+            {step > 0 && <p className="mb-1 text-sm font-semibold text-link">Step 3 of 3. Tap your guess and it starts.</p>}
+            <h2 id="lab-ask" className="text-3xl sm:text-4xl">{words.ask}</h2>
+            <p className="mt-2 text-muted">{vars.map((v) => `${v.name} ${show(values[v.id])}${v.unit === "°" ? "" : " "}${v.unit}`).join(", ")}</p>
+            <div className="mt-5 flex flex-col gap-3">
+              {bets.map((text, i) => (
+                <button key={text} type="button" onClick={() => go(i - 1)} className="min-h-[58px] rounded bg-elevated px-5 text-left text-xl font-semibold hover:bg-action hover:text-onAction focus-visible:bg-action focus-visible:text-onAction">
+                  {text}
+                </button>
+              ))}
+              <button type="button" onClick={() => go(null)} className="min-h-[44px] text-muted underline underline-offset-4 hover:text-ink">I don&apos;t know, just play it</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {mode === "code" && (
         <div ref={side} className="absolute inset-x-0 bottom-0 z-10 h-[52%] overflow-y-auto bg-paper/95 p-4 sm:inset-x-auto sm:right-0 sm:top-0 sm:h-auto sm:w-[27rem] sm:p-6 sm:pt-24" data-testid="code-panel">
@@ -330,23 +385,22 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
         </div>
       )}
 
-      <div ref={bar} className={`pointer-events-none absolute bottom-0 left-0 bg-gradient-to-t from-paper via-paper/90 to-transparent [&_button]:pointer-events-auto [&_input]:pointer-events-auto  pb-4 pl-4 pr-[5.5rem] pt-8 sm:pl-6 ${mode === "code" ? "right-0 max-sm:hidden sm:right-[27rem]" : "right-0"}`}>
+      <div ref={bar} className={`z-10 pointer-events-none absolute bottom-0 left-0 bg-gradient-to-t from-paper via-paper/90 to-transparent [&_button]:pointer-events-auto [&_input]:pointer-events-auto  pb-4 pl-4 pr-[5.5rem] pt-8 sm:pl-6 ${mode === "code" ? "right-0 max-sm:hidden sm:right-[27rem]" : "right-0"}`}>
         <div className="mb-2 flex min-h-[2rem] flex-wrap items-end justify-between gap-x-8 gap-y-1">
-          <p role="status" className="text-lg" data-testid="outcome">
-            {asking && !done && <span className="text-link">Guess first. {(guess === null ? task.guess : task.guess2 ?? task.guess).ask}</span>}
+          <p role="status" className="max-w-3xl text-lg max-sm:-mr-16 max-sm:text-base max-sm:leading-snug" data-testid="outcome">
             {playing && run.short && time >= run.short.from && run.short.rate < 0.67 && <span className="text-muted">Slowed down {Math.round(1 / run.short.rate)} times</span>}
             {said && !done && <span className="text-muted">{said}</span>}
-            {done && (
+            {done && mode !== "play" && <strong className="text-2xl font-semibold max-sm:text-lg">{said}.</strong>}
+            {done && mode === "play" && (
               <>
-                <strong className="text-2xl font-semibold">{said}.</strong>{" "}
-                {off !== null && (won ? <span className="text-success">On the target. </span> : task.rule && !task.rule.fair(values) ? <span>{task.rule.say} </span> : task.miss ? <span>{task.miss(last!.result, goal!)} </span> : <span>{show(Number(Math.abs(off).toPrecision(3)))} {task.unit ?? equation.unit} {off < 0 ? task.near : task.over}. </span>)}
-                {last?.guess != null && mode === "play" && <span className="text-muted">{task.guess2 && last.guess2 != null ? `Your guesses: ${offBy(task.guess, last.guess)} off, ${offBy(task.guess2, last.guess2)} off.` : `Your guess was ${offBy(task.guess, last.guess)} off.`} </span>}
-                {earlier && changed.length === 1 && <span className="text-muted">Last time, with {dials.find((v) => v.id === changed[0])?.symbol} = {show(earlier.values[changed[0]])}: {show(Number(earlier.result.toPrecision(4)))} {task.unit ?? equation.unit}.</span>}
+                <strong className={`text-2xl font-semibold sm:text-3xl ${won ? "text-success" : ""}`}>{fair ? `${words.ends[where + 1]}: ${words.read(run)}.` : "More than one thing was changed."}</strong>{" "}
+                {!won && <span className="text-xl max-sm:text-base">{fair ? words.tips[where < 0 ? 0 : 1] : "Start again and change only one."}</span>}
+                {bet !== null && fair && <span className="block text-base text-muted max-sm:text-sm">{bet === where ? "Your guess was right." : `Your guess was “${bets?.[bet + 1]}”.`}{earlier?.mode === "play" && changed.length === 1 && ` Before, with ${show(earlier.values[changed[0]])} ${dials.find((v) => v.id === changed[0])?.unit}: ${words.read(runOf(equation.id, earlier.values))}.`}</span>}
               </>
             )}
           </p>
-          {task.scale && view === "3d" && <Scale look={look} time={time} unit={task.unit ?? equation.unit} name={equation.result} />}
-          <dl className={`flex gap-4 max-sm:-mr-16 max-sm:gap-3 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving || done ? "" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
+          {task.scale && view === "3d" && (moving || done || mode !== "play") && <Scale look={look} time={time} unit={task.unit ?? equation.unit} name={equation.result} />}
+          <dl className={`flex gap-4 max-sm:-mr-16 max-sm:gap-3 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving ? "" : done ? "max-sm:hidden" : mode === "play" ? "hidden" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
             {[...(task.timeless ? [] : [["Time", clockOf(time, run.length)]]), ...f].map(([name, value]) => (
               <div key={name} className="text-right">
                 <dt className="font-sans text-xs text-muted">{name}</dt>
@@ -361,44 +415,43 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             <button type="button" className={QUIET} aria-pressed={slow} onClick={() => clock.setSlow(!slow)}>Slow motion</button>
           </div>
         )}
+        {(step === 1 || step === 2) && !asking && !moving && !done && (
+          <div className="pop pointer-events-auto mb-3 flex max-w-xl flex-wrap items-center gap-x-5 gap-y-1 rounded-lg bg-surface p-4 shadow-xl max-sm:-mr-16 sm:data-[at=2]:ml-auto" data-at={step} role="status" data-testid="coach">
+            <p className="min-w-0 flex-1 basis-56 text-xl"><span className="block text-sm font-semibold text-link">Step {step} of 3</span>{step === 1 ? words.set : `Now press ${task.verb}.`}</p>
+            {step === 1 && <button type="button" onClick={() => setStep(2)} className="min-h-[44px] rounded bg-elevated px-5 font-semibold">Next</button>}
+            <button type="button" onClick={learned} className="min-h-[44px] px-2 text-muted underline underline-offset-4 hover:text-ink">Skip</button>
+          </div>
+        )}
         <div className="flex gap-x-6 gap-y-2 max-sm:flex-col sm:items-end">
-          {/* On a phone one dial at a time, chosen above it. */}
-          <div className={`min-w-0 flex-1 ${moving ? "max-sm:hidden" : ""}`}>
-            <div className="mb-1 flex gap-1 sm:hidden" role="group" aria-label="What to change">
-              {[...vars.map(({ id, symbol }) => ({ id, name: symbol })), ...(mode === "play" ? [{ id: "guess", name: task.guess.name ?? "Guess" }, ...(task.guess2 ? [{ id: "guess2", name: task.guess2.name ?? "Guess" }] : [])] : [])].map(({ id, name }) => (
-                <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`min-h-[40px] flex-1 rounded px-3 font-semibold ${tab === id ? "bg-elevated text-link" : "bg-paper/60 text-muted"}`}>
-                  {name}
-                </button>
-              ))}
-            </div>
-            <div className="flex gap-6">
+          <div className={`min-w-0 flex-1 transition-opacity ${moving || (done && mode === "play") ? "max-sm:hidden" : ""} ${dim(1)} ${step === 1 ? "rounded-md outline outline-2 outline-offset-4 outline-link" : ""}`}>
+            {/* On a phone many dials take turns. */}
+            {many && (
+              <div className="mb-1 flex gap-1 sm:hidden" role="group" aria-label="What to change">
+                {vars.map(({ id, symbol }) => (
+                  <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)} className={`min-h-[40px] flex-1 rounded px-3 font-semibold ${tab === id ? "bg-elevated text-link" : "bg-paper/60 text-muted"}`}>
+                    {symbol}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="flex gap-x-6 max-sm:flex-col">
               {vars.map((v) => (
-                <div key={v.id} className={`min-w-0 flex-1 ${tab === v.id ? "" : "max-sm:hidden"}`}>
+                <div key={v.id} className={`min-w-0 flex-1 ${many && tab !== v.id ? "max-sm:hidden" : ""}`}>
                   <Dial {...v} name={mode === "code" ? v.symbol : v.name} id={`lab-${v.id}`} value={values[v.id]} onChange={(x) => change(v.id, x)} disabled={playing} />
                 </div>
               ))}
-              {mode === "play" && (
-                <div className={`min-w-0 flex-1 ${tab === "guess" ? "" : "max-sm:hidden"}`}>
-                  <Dial id="lab-guess" name={task.guess.ask} unit={task.guess.unit} min={task.guess.min ?? 0} max={task.guess.max} step={task.guess.step} value={guess} onChange={setMark} gold disabled={playing || done} />
-                </div>
-              )}
-              {mode === "play" && task.guess2 && (
-                <div className={`min-w-0 flex-1 ${tab === "guess2" ? "" : "max-sm:hidden"}`}>
-                  <Dial id="lab-guess2" name={task.guess2.ask} unit={task.guess2.unit} min={task.guess2.min ?? 0} max={task.guess2.max} step={task.guess2.step} value={guess2} onChange={setMark2} gold disabled={playing || done} />
-                </div>
-              )}
             </div>
           </div>
-          <div className="flex flex-row-reverse gap-2">
-            <button type="button" onClick={done && mode === "play" && !won ? again : start} data-testid="go" className="min-h-[52px] min-w-[7.5rem] rounded max-sm:flex-1 bg-action px-6 text-lg font-semibold text-onAction hover:bg-actionHover">
+          <div className={`flex flex-row-reverse gap-2 transition-opacity ${dim(2)}`}>
+            <button type="button" onClick={done && mode === "play" ? (won ? next : again) : start} data-testid="go" className={`min-h-[56px] min-w-[8.5rem] rounded bg-action px-6 text-xl font-semibold text-onAction hover:bg-actionHover max-sm:flex-1 ${step === 2 ? "outline outline-2 outline-offset-4 outline-link" : ""}`}>
               {button}
             </button>
-            {done && mode === "play" && (won || since >= task.tries) && <button type="button" onClick={next} className="min-h-[52px] rounded bg-elevated px-4 font-semibold">Next target</button>}
+            {won && mode === "play" && <Link href={`/experiment/${following}`} className="pointer-events-auto inline-flex min-h-[56px] items-center rounded bg-elevated px-4 font-semibold" title={equationById(following)?.title}>Next experiment</Link>}
           </div>
         </div>
         {mode === "lab" && (
           <p className="mt-1 text-lg">
-            <Maths left={equation.left} right={equation.python} /> <span className="font-mono text-link" data-testid="value">= {show(Math.abs(run.result) < 1e-9 ? 0 : run.result)}</span> <span className="text-muted">{equation.unit}</span>
+            <Maths left={equation.left} right={equation.python} /> <span className="font-mono text-link" data-testid="lab-value">= {show(Math.abs(run.result) < 1e-9 ? 0 : run.result)}</span> <span className="text-muted">{equation.unit}</span>
             {clock.pace > 1.05 && <span className="ml-4 text-muted">Shown {clock.pace < 100 ? clock.pace.toFixed(1) : Math.round(clock.pace).toLocaleString("en")}× faster than real time.</span>}
             {task.note && <span className="ml-4 text-base text-muted max-sm:hidden">{task.note}</span>}
             {task.credit && <a href={task.credit.href} target="_blank" rel="noreferrer" className="pointer-events-auto ml-4 text-sm text-muted underline max-sm:ml-0 max-sm:block">{task.credit.text}</a>}

@@ -13,7 +13,42 @@ const MUTED = "rgb(var(--muted))";
 const [W, H] = [960, 460];
 
 /** The light 2D drawing of the same run at the same moment. It shows no more than the 3D world does. */
-const Flat: React.FC<{ look: Look; time: number }> = ({ look, time }) => (look.run.id === "projectile" ? <Throw look={look} time={time} /> : look.run.id in SKY ? <Sky look={look} time={time} /> : <Line look={look} time={time} />);
+const Flat: React.FC<{ look: Look; time: number }> = ({ look, time }) => (look.run.id === "projectile" ? <Throw look={look} time={time} /> : look.run.id === "pressure" || look.run.id === "buoyancy" ? <Dive look={look} time={time} /> : look.run.id in SKY ? <Sky look={look} time={time} /> : <Line look={look} time={time} />);
+
+/** The lake from the side, 11 metres deep. */
+const Dive: React.FC<{ look: Look; time: number }> = ({ look, time }) => {
+  const { run, values, guess } = look;
+  const f = run.at(time);
+  const bag = run.id === "buoyancy";
+  const py = (y: number) => 40 - y * 35;
+  const y = bag ? f.y - 7 : f.y;
+  const r = Math.cbrt(values.V ?? 0) * 26;
+  const arrow = (x: number, from: number, long: number, colour: string) => (Math.abs(long) < 4 ? null : <path d={`M${x} ${from}v${long}m-9 ${long > 0 ? -12 : 12}l9 ${long > 0 ? 12 : -12}l9 ${long > 0 ? -12 : 12}`} fill="none" stroke={colour} strokeWidth="4" />);
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The lake from the side after ${time.toFixed(1)} seconds. ${bag ? "The cannon" : "The probe"} is ${(-y).toFixed(1)} metres deep`} className="h-full w-full text-[20px] max-sm:text-[30px]" data-testid="view-2d">
+      <rect x="120" y={py(0)} width={W - 160} height={py(-11) - py(0)} fill="#2F6A6A" opacity="0.45" />
+      <path d={`M120 ${py(0)}H${W - 40}`} stroke={INK} strokeWidth="2" />
+      <path d={`M120 ${py(-11)}H${W - 40}`} stroke="#ADA783" strokeWidth="5" />
+      {[0, 2, 4, 6, 8, 10].map((d) => <text key={d} x="106" y={py(-d) + 7} textAnchor="end" fill={MUTED}>{d} m</text>)}
+      {bag ? (
+        <>
+          <path d={`M${W / 2 - r} ${py(y) - 40 - r}a${r} ${r} 0 0 1 ${2 * r} 0q0 ${r} -${r} ${r + 14}q-${r} -14 -${r} -${r + 14}`} fill="#D8902A" />
+          <rect x={W / 2 - 34} y={py(y) - 16} width="68" height="20" rx="5" fill={INK} />
+          {arrow(W / 2 + 70, py(y) - 10, values.W / 90, INK)}
+          {time > 0 && arrow(W / 2 + 70, py(y) - 20, -run.result / 90, GREEN)}
+          {guess !== null && arrow(W / 2 + 96, py(y) - 20, -guess / 90, GOLD)}
+        </>
+      ) : (
+        <>
+          <path d={`M${W / 2} ${py(0)}V${py(y)}`} stroke={MUTED} strokeWidth="2" />
+          <path d={`M${W / 2 - 60} ${py(-values.h)}h120`} stroke={GOLD} strokeWidth="3" strokeDasharray="8 6" />
+          <rect x={W / 2 - 14} y={py(y) - 18} width="28" height="36" rx="5" fill={INK} />
+          {f.p > 0 && [-1, 1].map((k) => <path key={k} d={`M${W / 2 + k * (22 + f.p / 700)} ${py(y)}L${W / 2 + k * 22} ${py(y)}m${k * 10} -8l${-k * 10} 8l${k * 10} 8`} fill="none" stroke={GREEN} strokeWidth="4" />)}
+        </>
+      )}
+    </svg>
+  );
+};
 
 /** One unit of the drawing in metres, or 1 where the run already counts in radii. */
 const SKY: Record<string, number> = { "orbital-speed": EARTH, attraction: 8 * EARTH, gravity: 1 };

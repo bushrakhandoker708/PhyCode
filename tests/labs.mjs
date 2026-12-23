@@ -1,6 +1,6 @@
 // Checks the physics state behind the laboratory worlds. node --no-warnings --experimental-strip-types tests/labs.mjs
 import assert from "node:assert/strict";
-import { CRUSH_FORCE, hasRun, EARTH, orbit, REACH, runOf } from "../src/labs/physics.ts";
+import { CRUSH_FORCE, hasRun, EARTH, orbit, REACH, RISE, SINK, runOf } from "../src/labs/physics.ts";
 import { dialsOf, labEquation, TASKS } from "../src/labs/tasks.ts";
 import { EQUATIONS, valueOf } from "../src/learn/equations.ts";
 
@@ -51,6 +51,11 @@ test("The motion ends where the equation says, at every corner of the sliders", 
       }
       if (equation.id === "gravity") near(end.x, values.r), near(end.pull, run.result);
       if (equation.id === "attraction") near(Math.hypot(end.x - end.ax, end.y - end.ay), values.r), near(values.m1 * end.ax + values.m2 * end.x, 0, values.m1);
+      if (equation.id === "pressure") near(end.p, run.result), near(end.y, -values.h);
+      if (equation.id === "buoyancy") {
+        assert.ok(end.y <= RISE + 1e-6 && end.y >= -SINK - 1e-6, "between the surface and the bed");
+        assert.equal(Math.sign(end.y), Math.abs(run.result - values.W) < 1e-6 * values.W ? 0 : Math.sign(run.result - values.W));
+      }
       if (equation.id === "second-law") near(end.vx, run.result * run.length), near(end.x, (run.result * run.length ** 2) / 2);
       if (equation.id === "velocity") near(end.vx, run.result);
       if (equation.id === "displacement") near(end.x, run.result);
@@ -58,7 +63,7 @@ test("The motion ends where the equation says, at every corner of the sliders", 
     }
 });
 test("Speed is the slope of the path, and a moment is always the same", () => {
-  for (const [id, values] of [["projectile", { v: 23, angle: 62, g: 9.8 }], ["velocity", { u: 12, a: -3, t: 8 }], ["kinetic-energy", { m: 20, v: 11 }], ["second-law", { F: 60, m: 20 }], ["orbital-speed", { M: 5.97e24, r: 1e7, u: 7000 }], ["gravity", { r: 3 }], ["attraction", { m1: 5.97e24, m2: 7e22, r: 3.84e8 }], ["momentum", { m: 0.3, v: 1.5, m2: 0.2, u2: -0.5, e: 0.8 }]]) {
+  for (const [id, values] of [["projectile", { v: 23, angle: 62, g: 9.8 }], ["velocity", { u: 12, a: -3, t: 8 }], ["kinetic-energy", { m: 20, v: 11 }], ["second-law", { F: 60, m: 20 }], ["orbital-speed", { M: 5.97e24, r: 1e7, u: 7000 }], ["gravity", { r: 3 }], ["pressure", { rho: 1000, g: 9.8, h: 5 }], ["buoyancy", { rho: 1000, g: 9.8, V: 0.7, W: 4900 }], ["attraction", { m1: 5.97e24, m2: 7e22, r: 3.84e8 }], ["momentum", { m: 0.3, v: 1.5, m2: 0.2, u2: -0.5, e: 0.8 }]]) {
     const run = runOf(id, values);
     for (let i = 1; i < 40; i++) {
       const t = (run.length * i) / 40;
@@ -70,6 +75,16 @@ test("Speed is the slope of the path, and a moment is always the same", () => {
     assert.deepEqual(run.at(-5), run.at(0));
     assert.deepEqual(run.at(1e9), run.at(run.length));
   }
+});
+test("A load under a bag of air follows push, pull and the drag of the water", () => {
+  const values = { rho: 1000, g: 9.8, V: 0.7, W: 4900 };
+  const run = runOf("buoyancy", values);
+  for (const t of [0.1, 0.5, 1, 1.5]) {
+    const [h, { vy }] = [1e-5, run.at(t)];
+    near((run.at(t + h).y - run.at(t - h).y) / (2 * h), vy, 1e-4);
+    near(((run.at(t + h).vy - run.at(t - h).vy) / (2 * h)) * (values.W / 9.8), run.result - values.W - (values.rho * vy * vy) / 2, 1);
+  }
+  assert.equal(runOf("buoyancy", { ...values, V: 0.5 }).at(3).y, 0);
 });
 test("Energy is kept: what the cart lost is what the absorber took", () => {
   const run = runOf("kinetic-energy", { m: 7, v: 9 });

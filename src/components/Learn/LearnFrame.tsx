@@ -22,8 +22,8 @@ const Goal: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </p>
 );
 
-/** Every learning page says where the student is, what it is for, and how to go back. `reading` offers the same text without anything around it. */
-const LearnFrame: React.FC<{ title: string; lead?: React.ReactNode; path?: { name: string; href: string }[]; aside?: React.ReactNode; goal?: React.ReactNode; reading?: boolean; compact?: boolean; children: React.ReactNode }> = ({ title, lead, path = [], aside, goal, reading = false, compact = false, children }) => {
+/** Every learning page says where the student is, what it is for, and how to go back. `reading` offers the same text without anything around it. A `hero` fills the first screen and brings its own heading and goal. */
+const LearnFrame: React.FC<{ title: string; lead?: React.ReactNode; path?: { name: string; href: string }[]; aside?: React.ReactNode; goal?: React.ReactNode; reading?: boolean; compact?: boolean; hero?: React.ReactNode; children: React.ReactNode }> = ({ title, lead, path = [], aside, goal, reading = false, compact = false, hero, children }) => {
   const [calm, setCalm] = useState(false);
   useEffect(() => {
     if (!reading) setCalm(false);
@@ -45,7 +45,9 @@ const LearnFrame: React.FC<{ title: string; lead?: React.ReactNode; path?: { nam
       <div className="around">
         <Navbar />
       </div>
-      <main className="px-5 pb-20 pt-6 sm:px-10 xl:px-14">
+      <main>
+        {hero}
+        <div className="px-5 pb-20 pt-6 sm:px-10 xl:px-14">
         {path.length > 0 && (
           <nav aria-label="Breadcrumb" className="around">
             <ol className="flex flex-wrap items-center gap-x-2 text-muted">
@@ -65,7 +67,7 @@ const LearnFrame: React.FC<{ title: string; lead?: React.ReactNode; path?: { nam
         )}
         <header className={`flex flex-wrap items-end justify-between gap-6 pt-2 ${compact ? "pb-4" : "pb-10"}`}>
           <div className="max-w-4xl">
-            <h1 className={`leading-none ${compact ? "text-4xl sm:text-5xl" : "text-5xl sm:text-7xl"}`}>{title}</h1>
+            {!hero && <h1 className={`leading-none ${compact ? "text-4xl sm:text-5xl" : "text-5xl sm:text-7xl"}`}>{title}</h1>}
             {lead && <p className="mt-5 max-w-3xl text-lg leading-relaxed sm:text-xl">{lead}</p>}
           </div>
           {aside}
@@ -75,8 +77,9 @@ const LearnFrame: React.FC<{ title: string; lead?: React.ReactNode; path?: { nam
             </button>
           )}
         </header>
-        {goal && <Goal>{goal}</Goal>}
+        {goal && !hero && <Goal>{goal}</Goal>}
         {children}
+        </div>
       </main>
       <div className="around">
         <Footer />

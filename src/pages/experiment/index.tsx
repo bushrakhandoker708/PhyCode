@@ -1,22 +1,64 @@
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { primaryAction } from "@/components/Feedback/StatusPanel";
 import LearnFrame, { PANEL, TEXT_LINK } from "@/components/Learn/LearnFrame";
 import Maths from "@/components/Learn/Maths";
+import { readLab } from "@/labs/session";
+import { JOINED } from "@/labs/tasks";
+import { WORDS } from "@/labs/words";
 import { readMotion } from "@/learn/calculus";
 import { CLAIMS } from "@/learn/claims";
-import { EQUATIONS, findEquation, type Found } from "@/learn/equations";
+import { EQUATIONS, equationById, findEquation, type Found } from "@/learn/equations";
 import { useLearn } from "@/learn/store";
 
 export default function ExperimentPage() {
   const router = useRouter();
-  const { data } = useLearn();
+  const { data, owner } = useLearn();
+  // What was reached and tried, from this browser.
+  const [tried, setTried] = useState<Record<string, number>>({});
+  const [won, setWon] = useState<string[]>([]);
+  useEffect(() => {
+    const records = JOINED.map((id) => readLab(owner, id));
+    setTried(Object.fromEntries(records.map((r) => [r.id, r.tries.length])));
+    setWon(records.filter((r) => r.won.length > 0).map((r) => r.id));
+  }, [owner]);
+  const now = JOINED.find((id) => !won.includes(id)) ?? JOINED[0];
+  const begun = won.length > 0 || Boolean(tried[now]);
   const [text, setText] = useState("");
   const [found, setFound] = useState<Found | null>(null);
   return (
-    <LearnFrame title="Laboratory" lead="Move the numbers. Watch what happens." aside={<Link href="/learn" className="inline-flex min-h-[44px] items-center text-lg underline decoration-action underline-offset-8 hover:text-link">The chapters →</Link>}>
-      <section className={`${PANEL} lg:p-8`} aria-labelledby="explain">
+    <LearnFrame title="Laboratory" lead="Change something, guess what will happen, and watch it in 3D." aside={<Link href="/learn" className="inline-flex min-h-[44px] items-center text-lg underline decoration-action underline-offset-8 hover:text-link">The chapters →</Link>}>
+      <Link href={`/experiment/${now}`} className="night group relative block overflow-hidden rounded-lg bg-paper" data-testid="start-here">
+        <Image src={`/labs/cards/${now}.webp`} alt="" width={1200} height={600} priority className="h-[22rem] w-full object-cover sm:h-[26rem]" unoptimized />
+        <span className="absolute inset-0 bg-gradient-to-t from-paper via-paper/45 to-transparent sm:bg-gradient-to-r" aria-hidden="true" />
+        <span className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-2 p-6 sm:max-w-xl sm:p-9">
+          <span className="text-lg font-semibold text-link">{begun ? "Go on here" : "Start here"}</span>
+          <span className="font-heading text-4xl leading-tight text-ink sm:text-5xl">{WORDS[now].card}</span>
+          <span className="mt-3 inline-flex min-h-[52px] items-center rounded bg-action px-7 text-xl font-semibold text-onAction group-hover:bg-actionHover">{begun ? "Go on" : "Try it"}</span>
+        </span>
+      </Link>
+
+      <h2 className="mt-14 text-4xl">All experiments</h2>
+      <ul className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3" data-testid="worlds">
+        {[...JOINED, ...EQUATIONS.map(({ id }) => id).filter((id) => !JOINED.includes(id))].map((id) => (
+          <li key={id}>
+            <Link href={`/experiment/${id}`} className="group block h-full overflow-hidden rounded-lg bg-surface/85 hover:bg-elevated">
+              {JOINED.includes(id) && <Image src={`/labs/cards/${id}.webp`} alt="" width={1200} height={600} className="aspect-[2/1] w-full object-cover" unoptimized />}
+              <span className="block p-5">
+                <span className="block font-heading text-2xl leading-snug group-hover:text-link sm:text-3xl">{WORDS[id]?.card ?? equationById(id)!.title}</span>
+                <span className="mt-1 flex justify-between gap-4 text-muted">
+                  {equationById(id)!.title}
+                  {won.includes(id) && <span className="text-success">Reached</span>}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <section className={`${PANEL} mt-14 lg:p-8`} aria-labelledby="explain">
         <h2 id="explain" className="text-4xl">Explain my equation</h2>
         <form
           className="mt-5 flex max-w-3xl flex-wrap gap-3"
@@ -57,19 +99,6 @@ export default function ExperimentPage() {
           <span className="block font-heading text-3xl group-hover:text-link">Your own motion</span>
           <span className="mt-1 block text-lg">Type <span className="font-mono">x = 4e^(-t/2) cos(3t)</span> and watch it move.</span>
         </Link>
-        <h3 className="mt-10 text-3xl">Or choose one</h3>
-        <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-          {EQUATIONS.map((equation) => (
-            <li key={equation.id}>
-              <Link href={`/experiment/${equation.id}`} className="group flex h-full min-h-[7.5rem] flex-col justify-between gap-4 rounded-lg bg-paper/70 p-5 hover:bg-elevated">
-                <span className="group-hover:text-link">{equation.title}</span>
-                <span className="text-3xl">
-                  <Maths left={equation.left} right={equation.python} />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className="mt-14" aria-labelledby="claims">

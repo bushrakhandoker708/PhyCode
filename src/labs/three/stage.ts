@@ -88,6 +88,8 @@ export class Stage {
   exposure = 1;
   /** The camera stays above this height. */
   floor = 0.12;
+  /** And below this one, in a world under water. */
+  roof = Infinity;
   private soft = 0;
   private still: THREE.Object3D[] = [];
   private sway = 0;
@@ -344,7 +346,7 @@ export class Stage {
     ball.phi = THREE.MathUtils.clamp(ball.phi - this.orbit.pitch, 0.05, 1.555);
     ball.radius *= this.orbit.zoom;
     goal.setFromSpherical(ball).add(to);
-    goal.y = Math.max(goal.y, this.floor);
+    goal.y = Math.min(this.roof, Math.max(goal.y, this.floor));
     const k = this.cut || this.reduced ? 1 : 1 - Math.exp(-dt * grip);
     this.cut = false;
     this.camera.position.lerp(goal, k);

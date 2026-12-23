@@ -11,6 +11,8 @@ const WORLDS: Record<string, () => Promise<MakeWorld>> = {
   "orbital-speed": () => import("@/labs/three/worlds/space").then((m) => m.orbital),
   gravity: () => import("@/labs/three/worlds/space").then((m) => m.gravity),
   attraction: () => import("@/labs/three/worlds/space").then((m) => m.attraction),
+  pressure: () => import("@/labs/three/worlds/water").then((m) => m.pressure),
+  buoyancy: () => import("@/labs/three/worlds/water").then((m) => m.buoyancy),
   velocity: () => import("@/labs/three/worlds/track").then((m) => m.track),
   displacement: () => import("@/labs/three/worlds/track").then((m) => m.track),
 };
