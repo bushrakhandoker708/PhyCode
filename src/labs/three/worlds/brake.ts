@@ -363,7 +363,9 @@ export const brake: MakeWorld = async (stage, tell) => {
         return { from: V(run.barrier - 2.6, 1.25, back), to: V(run.barrier - 2, 0.62, 0), fov: 34, grip: 9 };
       }
       // Then it goes round to the front and looks over the wall, at what the hit did.
-      if (id === "auto" && run.touch && !look!.other && t >= run.touch.t + 0.7) {
+      if (id === "auto" && run.touch && t >= run.touch.t + 0.7) {
+        // With both cars, it stands higher and further back, so that the golden one is seen whole beside the damage.
+        if (look!.other) return { from: V(run.barrier + (upright ? 3.4 : 2.6), upright ? 5.2 : 4.1, upright ? 4.2 : 3.7), to: V(run.barrier - 1.7, 0.35, -1.1), fov: upright ? 50 : 42, grip: 1.8 };
         const back = upright ? 1.25 : 1;
         return { from: V(run.barrier + 1.1 * back, 1.15 + 1.25 * back, 3.5 * back), to: V(run.barrier - 1.35, 0.55, 0), fov: 38, grip: 1.6 };
       }
@@ -397,7 +399,7 @@ export const brake: MakeWorld = async (stage, tell) => {
         list.push({ id: "hit", text: `Hit at ${(run.touch.v * 3.6).toFixed(1)} km/h`, at: V(run.barrier - NOSE, 1.75, 0), tone: "gold" });
       } else if (t >= run.length && -run.over > 0.05) list.push({ id: "gap", text: `${(-run.over).toFixed(1)} m left`, at: V(run.barrier + run.over / 2, 0.35, 1.6), tone: "gold" });
       // Last, so that it is the one that makes room.
-      list.push({ id: "wall", text: `Barrier ${Number(run.barrier.toFixed(1))} m`, at: V(run.barrier, 1.35, 0) });
+      if (!(run.touch && t >= run.touch.t + 0.7)) list.push({ id: "wall", text: `Barrier ${Number(run.barrier.toFixed(1))} m`, at: V(run.barrier, 1.35, 0) });
       return list;
     },
   };
