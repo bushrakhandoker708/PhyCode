@@ -578,8 +578,9 @@ const EarthFlight3D: React.FC<{
               const speed = Math.sqrt(Math.max(0, v0 * v0 - ESCAPE * ESCAPE * (1 - 1 / Math.max(r, 1))));
               // Before or after the highest point of the computed path, not from frame to frame, so the label never flickers.
               const peak = path.peakTime ?? (path.peakTime = path!.times[path!.points.reduce((best, p, n) => (p.lengthSq() > path!.points[best].lengthSq() ? n : best), 0)]);
+              // A bound flight shown until it is far away is still climbing: it will come back, so it is never "escaping".
               const phase: Phase = done
-                ? path.outcome === "falls" ? "landed" : path.outcome === "escapes" ? "escaped" : "escaping"
+                ? path.outcome === "falls" ? "landed" : path.outcome === "escapes" ? "escaped" : "climbing"
                 : path.outcome === "escapes" ? (r > 1.5 ? "escaping" : "climbing")
                 : realNow < peak ? (top - 1 > 0.02 && speed < 0.25 * v0 ? "turning" : "climbing")
                 : top - r < 0.01 * top ? "turning" : "falling";
