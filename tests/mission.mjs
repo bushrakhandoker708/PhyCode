@@ -238,4 +238,35 @@ const seedsMod = await import("../src/mission/sunflower.ts");
     assert.ok(new Set([...PRE, ...POST].map((q) => q.right)).size > 1);
   });
 }
+{
+  const { readProblem, fly, practiceFrom, challengeAnswer } = await import("../src/learn/projectile.ts");
+  await test("your own problem: the textbook throw is read and solved", () => {
+    const p = readProblem("A ball is projected at 30 m/s at an angle of 45°. Find its maximum height and horizontal range.");
+    assert.equal(p.speed, 30);
+    assert.equal(p.angle, 45);
+    assert.deepEqual(p.asks, ["height", "range"]);
+    assert.equal(p.missing.length, 0);
+    const f = fly(30, 45, 9.81);
+    assert.ok(Math.abs(f.top - 22.94) < 0.01 && Math.abs(f.range - 91.74) < 0.01, `${f.top} ${f.range}`);
+  });
+  await test("your own problem: a horizontal throw from a cliff with g = 10, km/h, the Moon, and missing numbers", () => {
+    const cliff = readProblem("A stone is thrown horizontally at 12 m/s from a cliff 45 m high. How long is it in the air and how far does it land? Take g = 10.");
+    assert.deepEqual([cliff.speed, cliff.angle, cliff.height, cliff.g], [12, 0, 45, 10]);
+    const f = fly(12, 0, 10, 45);
+    assert.ok(Math.abs(f.time - 3) < 1e-9 && Math.abs(f.range - 36) < 1e-9);
+    assert.ok(Math.abs(readProblem("kicked at 72 km/h at 30 degrees").speed - 20) < 1e-9);
+    assert.equal(readProblem("thrown at 10 m/s at 60° on the Moon").g, 1.62);
+    const none = readProblem("A ball is thrown. How far does it go?");
+    assert.equal(none.missing.length, 2);
+    assert.ok(readProblem("A pendulum swings with a period of 2 s").outside);
+    assert.ok(readProblem("thrown at 20 m/s at 30° with air resistance").outside);
+  });
+  await test("your own problem: practice uses new numbers and the challenge answers are the formula", () => {
+    const q = practiceFrom({ speed: 30, angle: 45 }, 1);
+    assert.notEqual(q.angle, 45);
+    assert.ok(Math.abs(q.answer - fly(q.speed, q.angle, 9.81).range) < 1e-9);
+    assert.ok(Math.abs(challengeAnswer([15, 90]) - 15 ** 2 / (2 * 9.81)) < 1e-9);
+    assert.equal(challengeAnswer([30, 0]), 0);
+  });
+}
 console.log(`${count} mission checks in all`);

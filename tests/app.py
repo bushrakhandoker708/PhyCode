@@ -1939,6 +1939,28 @@ def _(a):
     assert not a.problems, a.problems
 
 
+@test('T85', 'Bring your own problem: a textbook throw becomes an experiment, the code challenge checks real Python, and missing numbers are asked for')
+def _(a):
+    a.go('/experiment')
+    a.page.get_by_test_id('your-problem').click()
+    a.page.wait_for_url(re.compile('/experiment/your-problem'))
+    a.page.get_by_test_id('read-problem').click()
+    expect(a.page.get_by_test_id('answers')).to_contain_text('Highest point 22.94 m')
+    expect(a.page.get_by_test_id('answers')).to_contain_text('lands 91.74 m away')
+    a.page.get_by_test_id('angle').fill('30')
+    expect(a.page.get_by_test_id('answers')).to_contain_text('Your problem')
+    editor = a.page.locator('.cm-content').first
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+    a.page.keyboard.insert_text('def max_height(v, angle):\nvy = v * sin(radians(angle))\nreturn vy ** 2 / (2 * 9.81)\n')
+    a.page.get_by_test_id('check-challenge').click()
+    expect(a.page.get_by_test_id('challenge-result')).to_contain_text('Right for all five', timeout=30000)
+    a.page.get_by_test_id('problem-text').fill('A ball is thrown. How far does it go?')
+    a.page.get_by_test_id('read-problem').click()
+    expect(a.page.get_by_test_id('missing')).to_contain_text('launch speed')
+    expect(a.page.get_by_test_id('answers')).to_have_count(0)
+    assert not a.problems, a.problems
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     start_judge0()

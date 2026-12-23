@@ -49,7 +49,11 @@ export default function ExperimentPage() {
             </p>
           )}
         </div>
-        <Link href="/experiment/motion" className="group mt-8 block rounded-lg bg-elevated p-6 hover:bg-[#464A32]">
+        <Link href="/experiment/your-problem" className="group mt-8 block rounded-lg bg-elevated p-6 hover:bg-[#464A32]" data-testid="your-problem">
+          <span className="block font-heading text-3xl group-hover:text-link">Bring your own problem</span>
+          <span className="mt-1 block text-lg">Paste a projectile problem from your homework. Change the angle and watch the path, see the equations with your numbers, then write the Python and practise alone.</span>
+        </Link>
+        <Link href="/experiment/motion" className="group mt-4 block rounded-lg bg-elevated p-6 hover:bg-[#464A32]">
           <span className="block font-heading text-3xl group-hover:text-link">Your own motion</span>
           <span className="mt-1 block text-lg">Type any position or speed over time, like <span className="font-mono">x = 4e^(-t/2) cos(3t)</span>. Get its graphs, its motion, the derivative step by step, and the Python.</span>
         </Link>
