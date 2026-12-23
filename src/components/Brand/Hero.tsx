@@ -63,21 +63,28 @@ const Hero: React.FC = () => {
           <h1 className="mt-5 text-[clamp(4rem,18.5vw,7rem)] leading-[0.86] lg:text-[clamp(6rem,9.4vw,10.5rem)]">
             Code the <em className="block">universe.</em>
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/90">Understand physics through interactive experiments, debug scientific code and test whether an answer is actually correct.</p>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/90">Learn algorithms through physics. Write code, run experiments and discover why your solutions work.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#start" className={primaryAction}>
-              Choose what to do
-            </a>
-            <button type="button" className={secondaryAction} onClick={explore}>
-              Explore the sunflower
-            </button>
+            <Link href="/mission/escape-from-earth" className={primaryAction} data-testid="first-mission">
+              Try your first mission
+            </Link>
+            <Link href="/experiment" className={secondaryAction}>
+              Explore the laboratory
+            </Link>
           </div>
+          <p className="mt-4 max-w-md text-sm text-muted">
+            Escape from Earth: find the slowest launch that leaves a planet, then teach it to your code. No account needed, and your progress stays in this browser. About 30 to 45 minutes, an estimate.{" "}
+            <button type="button" className="underline decoration-action underline-offset-4 hover:text-link" onClick={explore}>
+              Or explore the sunflower
+            </button>
+            .
+          </p>
           <p className="mt-6 hidden text-sm text-muted lg:block">
             Press <kbd className="rounded border border-line bg-paper/60 px-2 py-0.5 font-mono text-ink">L</kbd> to log in, or{" "}
             <Link href="/learn/gravitation/inverse-square" className="text-ink underline decoration-action underline-offset-4 hover:text-link">
               start with gravity
             </Link>
-            . You need no account.
+            .
           </p>
         </div>
       </div>
