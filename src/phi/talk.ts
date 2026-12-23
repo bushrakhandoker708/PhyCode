@@ -7,7 +7,7 @@ import { KNOWN, termsIn } from "./glossary.ts";
 import { hasBengali, repair, romanised, type Tongue } from "./language.ts";
 import { DERIVATIONS, nameOf, subjectBy, subjectById, type Key, type Subject } from "./registry.ts";
 import { ENOUGH, retrieve, tokens } from "./retrieve.ts";
-import { claimIn, nearestConcept, understand, type Intent } from "./route.ts";
+import { claimIn, nearestConcept, pointedTerm, understand, type Intent } from "./route.ts";
 import { canJudge, lessonById, LESSONS, understood } from "./teach.ts";
 import { calculate, expressionIn, traceExpression, type Worked } from "./tools.ts";
 import { IDEAS, onlyEnglish, OUTSIDE, t, type T } from "./words.ts";
@@ -608,6 +608,8 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
   }
 
   // ---------- Subjects ----------
+  const pointed = !want && pointedTerm(text);
+  if (pointed) return heard(tell(`term:${pointed}` as Topic, "what", "found"));
   const unknown = strangers(text);
   // “the mass of the Sun” is not a question about mass. “what is mass” is.
   const bare = tokens(text).filter((word) => !FILL.has(word) && !found.some(({ at, size }) => tokens(text.slice(at, at + size)).includes(word)));

@@ -14,7 +14,7 @@ export const onlyEnglish = (en: string): T => ({ en, bn: "" });
 /** An everyday picture for each idea, and the words that lead to it. */
 export const IDEAS: Record<ConceptId, { words: RegExp; name: T; simple: T }> = {
   expressions: {
-    words: /\b(precedence|order of operations?|brackets?|parenthes[ei]s|python expressions?|operators?)\b|বন্ধনী|ক্রম/,
+    words: /\b(precedence|order of operations?|brackets?|parenthes[ei]s|python expressions?|operators?)\b|\bgroup\w*\b.{0,30}\b(times|\*|first|together)\b|\b(\w) ?(\*|times) ?\2\b.{0,30}\b(first|together|group\w*)\b|বন্ধনী|ক্রম/,
     name: t("the order in which Python calculates", "পাইথন কোন ক্রমে হিসাব করে"),
     simple: t("Python works like a careful cook with one recipe line. It does powers first, then * and / from left to right, then + and −. Brackets say: do this part first.", "পাইথন আগে ঘাত (**), তারপর বাঁ থেকে ডানে * আর /, শেষে + আর − করে। বন্ধনী মানে: এই অংশটা আগে করো।"),
   },

@@ -23,6 +23,13 @@ export const CASES = [
   ["tune", "owner", "", ["Why does 1/r*r always give 1?", { topic: ["expressions"], say: /left|\(1 ?\/ ?r\)/i, picture: true }]],
   ["tune", "owner", "", ["Can you show me gravity?", { topic: ["gravitation"], go: "/experiment/gravity" }]],
 
+  // Five questions from an outside review of 23 Dec 2026 that Phi answered badly. Known questions now, so they are regression cases, not evidence.
+  ["tune", "review", "", ["I think the answer stays the same because the planet has the same mass", { topic: ["escape velocity"], say: /radius/i }]],
+  ["tune", "review", "", ["I know gravity drops to a quarter. I thought Python would group r times r", { topic: ["expressions"], say: /left to right/i }]],
+  ["tune", "review", "", ["Can I use binary search to find the slowest speed that escapes?", { topic: ["binary search"], say: /threshold|slowest/i }]],
+  ["tune", "review", "", ["What data structure should I use for the next particle collision?", { topic: ["priority queue"], say: /priority queue/i }]],
+  ["tune", "review", "", ["Does a heavier object reach the ground first in a vacuum?", { topic: ["newton", "heavy-falls"] }]],
+
   // Spelling
   ...[["what is gravitaion", "gravitation"], ["newtons thrid law", "newton's third law"], ["whats bouyancy", "buoyancy"], ["why orbital spreed changes", "orbits"], ["explain quantam physics", "quantum mechanics"], ["how dose blackhole work", "black hole"]].map(([q, topic]) => ["tune", "spelling", "", [q, { topic: [topic] }]]),
   ["tune", "spelling", "code", ["why my cod not working", { say: /\(1 \/ r\)|0\.0625/ }]],
