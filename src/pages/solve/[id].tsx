@@ -11,6 +11,8 @@ import { runMission } from "@/mission/run";
 import { correct, problem, PROBLEMS, show, type Problem, type TestCase, type Value } from "@/problems/catalog";
 import { useProblems } from "@/problems/store";
 import { track } from "@/pilot/store";
+import CaseWorld from "@/components/Labs/CaseWorld";
+import { canStage } from "@/labs/cases";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-64 rounded bg-surface" /> });
 const EXTENSIONS = [python()];
@@ -28,6 +30,11 @@ interface CaseOutcome {
 }
 type Outcome = { kind: "run" | "submit"; cases: CaseOutcome[]; error?: string; line?: number; source: string };
 
+/** The argument names of the signature, zipped with a test's numbers, for the world that plays it. */
+const inputsOf = (p: Problem, t: TestCase) => {
+  const names = /\((.*)\)/.exec(p.signature)?.[1].split(",").map((n) => n.trim()) ?? [];
+  return Object.fromEntries(names.map((n, i) => [n, t.args[i]]).filter(([, v]) => typeof v === "number")) as Record<string, number>;
+};
 const args = (t: TestCase) => t.args.map((a) => show(a as Value)).join(", ");
 
 export default function SolvePage() {
@@ -197,7 +204,9 @@ function Solve({ p }: { p: Problem }) {
                           {first.calls ? ` It used ${first.calls} experiments.` : ""}
                         </p>
                       )}
-                      {p.world && (
+                      {!first.error && canStage(p.world) && typeof p.expected(first.test) === "number" ? (
+                        <CaseWorld world={p.world!} inputs={inputsOf(p, first.test)} answer={first.got} expected={p.expected(first.test) as number} />
+                      ) : p.world && (
                         <p className="text-base text-muted">
                           <Link href={`/experiment/${p.world}`} className="underline decoration-action underline-offset-4">Open the {p.world.replace(/-/g, " ")} world in the Laboratory</Link> to try these numbers by hand.
                         </p>
