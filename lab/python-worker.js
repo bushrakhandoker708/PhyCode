@@ -1,5 +1,5 @@
 // Runs one short function at a list of inputs and sends the numbers back. Built into public/python-worker.js by lab/build.cjs.
-for (const [name, f] of Object.entries({ sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, radians: (x) => (x * Math.PI) / 180 }))
+for (const [name, f] of Object.entries({ sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, exp: Math.exp, log: Math.log, radians: (x) => (x * Math.PI) / 180 }))
   Sk.builtins[name] = new Sk.builtin.func((x) => {
     const value = f(Sk.ffi.remapToJs(x));
     if (!Number.isFinite(value)) throw new Sk.builtin.ValueError("math domain error");

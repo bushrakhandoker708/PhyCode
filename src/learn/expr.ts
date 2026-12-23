@@ -20,6 +20,8 @@ const FUNCTIONS: Record<string, (x: number) => number> = {
   tan: Math.tan,
   radians: (x) => (x * Math.PI) / 180,
   abs: Math.abs,
+  exp: Math.exp,
+  log: Math.log,
 };
 export const FUNCTION_NAMES = Object.keys(FUNCTIONS);
 

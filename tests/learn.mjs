@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import { bracketed, code, evaluate, parse, ReadError } from "../src/learn/expr.ts";
+import { checkableMotion, checkMotion, pythonForMotion, readMotion, sample } from "../src/learn/calculus.ts";
 import { EQUATIONS, equationById, findEquation, pythonFor, valueOf } from "../src/learn/equations.ts";
 import { diagnose, pointsFor } from "../src/learn/diagnose.ts";
 import { dayOf, newSchedule, review } from "../src/learn/schedule.ts";
@@ -34,6 +35,40 @@ async function test(name, body) {
     process.exitCode = 1;
   }
 }
+
+await test("Derivatives of typed motions", async () => {
+  const WANT = [
+    ["x = 5t + 2t^2", "5 + 4 * t", "4"],
+    ["s = ut + 1/2 a t^2", "u + a * t", "a"],
+    ["h(t) = 20 + 15t - 4.9t²", "15 - 9.8 * t", "-9.8"],
+    ["x = A sin(w t)", "A * w * cos(w * t)", "-A * w**2 * sin(w * t)"],
+    ["x = (2t+1)^3", "6 * (2 * t + 1)**2", "24 * (2 * t + 1)"],
+    ["x = t/(1+t)", "1 / (1 + t)**2", "-2 / (1 + t)**3"],
+    ["x = ln(t+1)", "1 / (t + 1)", "-1 / (t + 1)**2"],
+    ["x = t*sin(t)", "sin(t) + t * cos(t)", "2 * cos(t) - t * sin(t)"],
+  ];
+  for (const [text, velocity, acceleration] of WANT) {
+    const motion = readMotion(text);
+    assert.equal(code(motion.velocity), velocity, text);
+    assert.equal(code(motion.acceleration), acceleration, text);
+  }
+  // Every result is compared with the steepness of the curve, and the program with the graphs.
+  for (const text of [...WANT.map(([first]) => first), "x = 4e^(-t/2) cos(3t)", "x = sqrt(t^2+1)", "x = tan(t/8)", "x = 2^t", "x = sin^2(t)", "v = 3t^2 - 12t", "a = 2 sin 2t", "x = e^-t"]) {
+    const motion = readMotion(text);
+    const env = Object.fromEntries(motion.letters.map((name) => [name, 1.5]));
+    const check = checkMotion(motion, env, 5);
+    assert.ok(check.agrees && (check.points > 0 || motion.given === "acceleration"), text);
+    const track = sample(motion, env, 5, 100);
+    assert.ok(pythonForMotion(motion, env, 5).includes("def position(t"), text);
+    const { source, names } = checkableMotion(motion, env);
+    for (const name of names) {
+      const { values, error } = await run(source, name, [[1], [2.5], [5]]);
+      assert.ok(values, `${text}: ${error}`);
+      values.forEach((value, i) => assert.ok(Math.abs(value - track[name][[20, 50, 100][i]]) < 1e-3 * Math.max(1, Math.abs(value)), `${text}, ${name}`));
+    }
+  }
+  for (const text of ["", "x = 3", "y = x^2", "x = 5t +", "x = t^t", "x = alert(1)", "x = t2", "t = 4t", "x = y = t", "5t = x", "x = fetch(t)", "x".repeat(200)]) assert.throws(() => readMotion(text), ReadError, text);
+});
 
 await test("Python's order of operations", () => {
   const CASES = [["1 / r*r", "(1 / r) * r"], ["1 / r^2", "(1 / r) ^ 2"], ["-r**2", "-(r ** 2)"], ["2**3**2", "2 ** (3 ** 2)"], ["a - b - c", "(a - b) - c"], ["1 / 2*r**2", "(1 / 2) * (r ** 2)"], ["a / (b*c)", "a / (b * c)"]];

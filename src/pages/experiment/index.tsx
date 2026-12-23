@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { primaryAction } from "@/components/Feedback/StatusPanel";
 import LearnFrame, { PANEL, TEXT_LINK } from "@/components/Learn/LearnFrame";
 import Maths from "@/components/Learn/Maths";
+import { readMotion } from "@/learn/calculus";
 import { CLAIMS } from "@/learn/claims";
 import { EQUATIONS, findEquation, type Found } from "@/learn/equations";
 import { useLearn } from "@/learn/store";
@@ -23,7 +24,12 @@ export default function ExperimentPage() {
             event.preventDefault();
             const next = findEquation(text);
             setFound(next);
-            if (next.kind === "match") router.push(`/experiment/${next.equation.id}`);
+            if (next.kind === "match") return void router.push(`/experiment/${next.equation.id}`);
+            // Not in the list, but a motion can still be drawn and differentiated.
+            try {
+              readMotion(text);
+              if (next.kind === "none") router.push({ pathname: "/experiment/motion", query: { eq: text } });
+            } catch {}
           }}
         >
           <input aria-label="Your equation" value={text} onChange={(event) => (setText(event.target.value), setFound(null))} placeholder="s = ut + 1/2 at^2" maxLength={120} autoComplete="off" spellCheck={false} className="min-h-[50px] min-w-0 flex-1 basis-64 rounded border border-[#8D824F] bg-paper px-4 font-mono text-lg text-ink placeholder-muted" />
@@ -43,7 +49,11 @@ export default function ExperimentPage() {
             </p>
           )}
         </div>
-        <h3 className="mt-8 text-2xl">Or choose one</h3>
+        <Link href="/experiment/motion" className="group mt-8 block rounded-lg bg-elevated p-6 hover:bg-[#464A32]">
+          <span className="block font-heading text-3xl group-hover:text-link">Your own motion</span>
+          <span className="mt-1 block text-lg">Type any position or speed over time, like <span className="font-mono">x = 4e^(-t/2) cos(3t)</span>. Get its graphs, its motion, the derivative step by step, and the Python.</span>
+        </Link>
+        <h3 className="mt-10 text-3xl">Or choose one</h3>
         <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
           {EQUATIONS.map((equation) => (
             <li key={equation.id}>

@@ -46,8 +46,13 @@ function draw(node: Node): React.ReactElement {
   }
 }
 
-const Maths: React.FC<{ left?: string; right: string | Node; block?: boolean; className?: string }> = ({ left, right, block, className }) => {
+/** `derivative` writes d/dt before the expression, and `equals` what it becomes. */
+const Maths: React.FC<{ left?: string; right: string | Node; block?: boolean; className?: string; derivative?: boolean; equals?: Node }> = ({ left, right, block, className, derivative, equals }) => {
   const node = typeof right === "string" ? parse(right) : right;
+  if (derivative && equals) {
+    const part = (key: string, child: React.ReactNode) => h(React.Fragment, { key }, child);
+    return h("math", { display: "inline", className }, row(part("d", h("mfrac", null, h("mi", null, "d"), h("mrow", null, h("mi", { key: "d" }, "d"), h("mi", { key: "t" }, "t")))), op("(", "o"), part("n", draw(node)), op(")", "c"), op("="), part("e", draw(equals))));
+  }
   return h(
     "math",
     { display: block ? "block" : "inline", className },

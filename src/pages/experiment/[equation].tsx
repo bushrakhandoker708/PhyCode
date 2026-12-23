@@ -102,6 +102,13 @@ export default function EquationPage({ id }: { id: string }) {
                   </Link>
                 </li>
               )}
+              {(equation.id === "velocity" || equation.id === "displacement") && (
+                <li>
+                  <Link href={`/experiment/motion?eq=${encodeURIComponent(equation.id === "velocity" ? "v = u + a t" : "s = u t + 1/2 a t^2")}`} className="inline-flex min-h-[44px] items-center font-semibold text-link underline underline-offset-4">
+                    See its graphs and its derivative, step by step
+                  </Link>
+                </li>
+              )}
               {claim && (
                 <li>
                   <Link href={`/experiment/claims/${claim.id}`} className="inline-flex min-h-[44px] items-center font-semibold text-link underline underline-offset-4">
