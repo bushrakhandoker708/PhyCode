@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
 import { KIND_NAMES, type Finding } from "@/mission/escape";
 import { waysFor, type Ways } from "@/mission/practice";
+import { loadModel } from "@/mission/diagnoseModel";
+import { ACTIONS, type ActionId } from "@/mission/mentor";
 
 const SENSE: [keyof Ways | "visual" | "practice", string][] = [
   ["simple", "Too complicated"],
@@ -22,9 +24,22 @@ export interface MentorReply {
   action: string;
   text: string;
   mode: "model" | "chosen" | "written";
+  /** Who chose the step: Phi Diagnose in this browser, the language model, word matching on the server, or nobody (the run's own hint). */
+  chosenBy?: "diagnose" | "model" | "words" | "none";
   model?: string;
   ms?: number;
+  diagnosis?: { step: string; unsure: boolean; gap: number; ms: number; version: number };
 }
+
+/** The visual step that goes with each teaching step. */
+const VISUAL: Record<ActionId, string> = {
+  energy: "Compare two launches",
+  objective: "Watch which speeds my code tried",
+  interval: "Watch low and high move",
+  stopping: "Watch where my loop stopped",
+  cost: "Count my launches",
+  clarify: "Answer Phi's question",
+};
 
 const Mentor: React.FC<{
   finding: Finding;
@@ -35,7 +50,18 @@ const Mentor: React.FC<{
   hintShown: boolean;
   /** "Did this make sense?" answers, so the page can count them and save practice. */
   onSense?: (choice: string) => void;
-}> = ({ finding, onHint, onSmaller, onReplay, onExplain, hintShown, onSense }) => {
+  /** Opens the two-rocket experiment, the visual step for a physics idea. */
+  onExperiment?: () => void;
+}> = ({ finding, onHint, onSmaller, onReplay, onExplain, hintShown, onSense, onExperiment }) => {
+  const [ready, setReady] = useState<boolean | null>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    let live = true;
+    loadModel().then((model) => live && setReady(Boolean(model)));
+    return () => {
+      live = false;
+    };
+  }, []);
   const [sense, setSense] = useState<string | null>(null);
   const [alone, setAlone] = useState(false);
   const [text, setText] = useState("");
@@ -77,6 +103,62 @@ const Mentor: React.FC<{
           Watch my run
         </button>
       </div>
+      <form
+        className="mt-6 space-y-3" data-testid="explain"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          if (!text.trim() || busy) return;
+          setBusy(true);
+          setReply(await onExplain(text.trim()));
+          setBusy(false);
+        }}
+      >
+        <label htmlFor="explain" className="block text-lg font-semibold">
+          Tell Phi what you were thinking, in any language
+        </label>
+        <p className="text-sm text-muted" data-testid="diagnose-status">
+          {ready === null ? "Loading Phi Diagnose…" : ready ? "Phi Diagnose · On-device AI. Experimental misconception detection: a small trained model reads your words in this browser and picks the next teaching step." : "Phi Diagnose could not load, so Phi gives written guidance instead of a diagnosis."}
+        </p>
+        <textarea ref={field} id="explain" value={text} onChange={(e) => setText(e.target.value)} maxLength={400} rows={2} className="w-full rounded bg-paper p-3 text-lg" placeholder="I returned mid because…" />
+        <button type="submit" className={secondaryAction} disabled={busy || !text.trim()}>
+          {busy ? "Phi is reading…" : "Send to Phi"}
+        </button>
+      </form>
+      {reply && (
+        <div className="mt-4 space-y-3 rounded bg-paper p-4" data-testid="mentor-reply">
+          {reply.diagnosis && (
+            <p className="text-sm" data-testid="diagnosis">
+              <span className="font-semibold text-link">Phi Diagnose</span>{" "}
+              {reply.diagnosis.unsure
+                ? "was not sure what your words show, so it asks a question first."
+                : `chose: ${ACTIONS[reply.diagnosis.step as ActionId]?.name ?? reply.diagnosis.step}.`}{" "}
+              <span className="text-muted">Model v{reply.diagnosis.version}, in this browser, {reply.diagnosis.ms < 1 ? "under 1" : Math.round(reply.diagnosis.ms)} ms. Experimental: tested on written examples, not yet on real students.</span>
+            </p>
+          )}
+          <p className="text-lg leading-relaxed">{reply.text}</p>
+          <p className="text-sm text-muted" data-testid="reply-source">
+            {reply.mode === "model"
+              ? `${reply.chosenBy === "diagnose" ? "These words were written" : "This step was chosen and these words written"} by ${reply.model}, a language model on the owner's computer${reply.ms ? `, in ${(reply.ms / 1000).toFixed(1)} s` : ""}. The numbers come from your run, not from a model.`
+              : reply.mode === "chosen"
+                ? `The words are Phi's written guidance for this step, because ${reply.model}'s own reply broke a rule.`
+                : reply.chosenBy === "diagnose"
+                  ? "The words are Phi's written guidance for this step."
+                  : reply.chosenBy === "words"
+                    ? "Phi's written guidance, chosen by matching your words. No trained model answered."
+                    : "Phi's written hint for this run. No trained model answered."}
+          </p>
+          {(ACTIONS as Record<string, unknown>)[reply.action] !== undefined && (
+            <button
+              type="button"
+              className={secondaryAction}
+              data-testid="visual-step"
+              onClick={() => (reply.action === "energy" && onExperiment ? onExperiment() : reply.action === "clarify" ? field.current?.focus() : onReplay())}
+            >
+              {VISUAL[reply.action as ActionId]}
+            </button>
+          )}
+        </div>
+      )}
       <details className="mt-4" data-testid="mentor-more">
         <summary className="min-h-[44px] cursor-pointer py-2 text-lg text-link">More help</summary>
       <fieldset className="mt-3" data-testid="sense">
@@ -116,33 +198,7 @@ const Mentor: React.FC<{
           Let me try alone
         </button>
       </div>
-      <form
-        className="mt-6 space-y-3"
-        onSubmit={async (event) => {
-          event.preventDefault();
-          if (!text.trim() || busy) return;
-          setBusy(true);
-          setReply(await onExplain(text.trim()));
-          setBusy(false);
-        }}
-      >
-        <label htmlFor="explain" className="block text-lg font-semibold">
-          Or tell Phi what you were thinking, in any language
-        </label>
-        <textarea id="explain" value={text} onChange={(e) => setText(e.target.value)} maxLength={400} rows={2} className="w-full rounded bg-paper p-3 text-lg" placeholder="I returned mid because…" />
-        <button type="submit" className={secondaryAction} disabled={busy || !text.trim()}>
-          {busy ? "Phi is reading…" : "Send to Phi"}
-        </button>
-      </form>
       </details>
-      {reply && (
-        <div className="mt-4 rounded bg-paper p-4" data-testid="mentor-reply">
-          <p className="text-lg leading-relaxed">{reply.text}</p>
-          <p className="mt-2 text-sm text-muted">
-            {reply.mode === "model" ? `Written by ${reply.model} on this computer${reply.ms ? ` in ${(reply.ms / 1000).toFixed(1)} s` : ""}. The numbers come from your run, not from the model.` : reply.mode === "chosen" ? `${reply.model} chose this step from your words. The words are Phi's written guidance, because the model's own reply broke a rule.` : "Phi's written guidance. No AI model answered."}
-          </p>
-        </div>
-      )}
     </aside>
   );
 };

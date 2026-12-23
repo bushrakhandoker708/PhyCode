@@ -29,7 +29,7 @@ export interface MissionData {
   transferCode?: string;
   transfer: Attempt[];
   monotonic?: string;
-  explanations: { at: string; text: string; action?: string; mode?: string }[];
+  explanations: { at: string; text: string; action?: string; mode?: string; chosenBy?: string; unsure?: boolean }[];
 }
 const EMPTY: MissionData = { stage: 1, done: [], launches: [], probes: [], attempts: [], help: 0, transfer: [], explanations: [] };
 const key = (mission: string, owner: string) => `phycode-mission-v1:${mission}:${owner}`;

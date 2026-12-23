@@ -9,6 +9,8 @@ import DualVisualiser from "@/components/Mission/DualVisualiser";
 import FlightView from "@/components/Flight/FlightView";
 import LaunchScene, { OUTCOME_WORDS, type Launch } from "@/components/Mission/LaunchScene";
 import Mentor, { type MentorReply } from "@/components/Mission/Mentor";
+import { diagnose, loadModel } from "@/mission/diagnoseModel";
+import { ACTIONS, type ActionId } from "@/mission/mentor";
 import SearchLine, { round } from "@/components/Mission/SearchLine";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
 import { usePhiContext } from "@/components/Phi/PhiProvider";
@@ -573,7 +575,7 @@ const Results: React.FC<{ verdict: Verdict; hide?: boolean }> = ({ verdict, hide
   </div>
 );
 
-function Implement({ data, change, onReplay }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[], correct: boolean) => void }) {
+function Implement({ data, change, onReplay, onExperiment }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[], correct: boolean) => void; onExperiment: () => void }) {
   const [source, setSource] = useState(data.code ?? STARTER);
   const { running, run, go } = useRunner(FN, CASES);
   const [hint, setHint] = useState(false);
@@ -610,7 +612,7 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
   const explain = async (text: string): Promise<MentorReply | null> => {
     // Phi reads the exact code that was run, not what is in the editor now.
     const reply = await askMentor(text, finding!, run?.source ?? source);
-    change((d) => ({ explanations: [...d.explanations, { at: new Date().toISOString(), text, action: reply?.action, mode: reply?.mode }].slice(-20) }));
+    change((d) => ({ explanations: [...d.explanations, { at: new Date().toISOString(), text, action: reply?.action, mode: reply?.mode, chosenBy: reply?.chosenBy, unsure: reply?.diagnosis?.unsure }].slice(-20) }));
     return reply;
   };
   return (
@@ -678,6 +680,7 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
                 change((d) => ({ help: Math.max(d.help, 2) }));
               }}
               onReplay={() => run?.traced && onReplay(run.traced, run.source, run.verdict.findings, run.verdict.correct)}
+              onExperiment={onExperiment}
               onSmaller={async () => {
                 const small = await runMission(source, FN, [{ planet: "earth", args: [10, 12, 0.5] }]);
                 setSmaller("results" in small && small.results[0].calls ? small.results[0].calls : []);
@@ -704,17 +707,27 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
 }
 
 /** Sends the student's own words to the mentor. The run's facts go with them; the server picks one allowed action. */
+/**
+ * Phi Diagnose reads the student's words in this browser and picks a teaching step among those the run allows.
+ * The server then only writes the words for that step (Gemma on the owner's computer, or Phi's written text).
+ * If the model cannot load, Phi says so and gives written guidance chosen by word matching: never a pretend diagnosis.
+ */
 async function askMentor(text: string, finding: Finding, source: string): Promise<MentorReply | null> {
+  const model = await loadModel();
+  const diagnosis = model ? diagnose(model, text, finding.id) : null;
+  const seen: MentorReply["diagnosis"] = diagnosis && model ? { step: diagnosis.step, unsure: diagnosis.unsure, gap: diagnosis.gap, ms: diagnosis.ms, version: model.version } : undefined;
+  const local = (): MentorReply =>
+    diagnosis ? { action: diagnosis.step, text: ACTIONS[diagnosis.step as ActionId].written, mode: "written", chosenBy: "diagnose", diagnosis: seen } : { action: "written", text: finding.hint, mode: "written", chosenBy: "none" };
   try {
     const response = await fetch("/api/mission-mentor", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mission: MISSION, text, finding: finding.id, evidence: finding.evidence, code: source.slice(0, 1500) }),
+      body: JSON.stringify({ mission: MISSION, text, finding: finding.id, evidence: finding.evidence, code: source.slice(0, 1500), step: diagnosis?.step }),
     });
-    if (!response.ok) return { action: "written", text: finding.hint, mode: "written" };
-    return await response.json();
+    if (!response.ok) return local();
+    return { ...(await response.json()), diagnosis: seen };
   } catch {
-    return { action: "written", text: finding.hint, mode: "written" };
+    return local();
   }
 }
 
@@ -952,6 +965,7 @@ export default function EscapeFromEarth() {
                 // Watching the replay of a wrong run is investigating, not solving: the code step stays open.
                 change((d) => ({ stage: 5, done: correct ? addDone(d.done, 4) : d.done }));
               }}
+              onExperiment={() => go(2)}
             />
           )}
           {stage === 5 && <Visualise replay={replay} data={data} change={change} />}
