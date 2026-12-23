@@ -84,13 +84,13 @@ export const LESSONS: Record<string, Lesson> = {
 export const SOLVE: Record<string, { problem: string; title: string }> = {
   "kinetic-energy": { problem: "kinetic-energy", title: "Energy of a moving car" },
   velocity: { problem: "fastest-athlete", title: "The fastest stretch of a race" },
-  displacement: { problem: "latest-brake", title: "The last safe moment to brake" },
+  displacement: { problem: "detect-collision", title: "Detect the first collision" },
+  "second-law": { problem: "latest-brake", title: "The last safe moment to brake" },
   momentum: { problem: "billiard-line", title: "Billiard balls in a line" },
   projectile: { problem: "clear-the-wall", title: "Clear the wall" },
-  gravity: { problem: "escape-from-earth", title: "Escape from Earth" },
-  "orbital-speed": { problem: "escape-from-earth", title: "Escape from Earth" },
 };
-export const codeOf = (id: string) => (SOLVE[id] ? { href: `/solve/${SOLVE[id].problem}`, title: SOLVE[id].title } : { href: `/practice/debug?model=${id}`, title: `${labEquation(id).title} in Python` });
+const MISSION = { href: "/mission/escape-from-earth", title: "Mission: Escape from Earth" };
+export const codeOf = (id: string) => (id === "gravity" || id === "orbital-speed" ? MISSION : SOLVE[id] ? { href: `/solve/${SOLVE[id].problem}`, title: SOLVE[id].title } : { href: `/practice/debug?model=${id}`, title: `${labEquation(id).title} in Python` });
 
 const result = (id: string, values: Env) => valueOf(labEquation(id), values);
 /** The setting of one slider that reaches the goal, with all others as they are. Null when there is none. */

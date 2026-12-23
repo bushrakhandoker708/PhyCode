@@ -58,7 +58,8 @@ export class Clock {
     this.last = performance.now();
     const step = (now: number) => {
       // A tab that slept must not jump to the end.
-      const dt = Math.min(0.1, (now - this.last) / 1000);
+      // The first picture can carry a time from before the press.
+      const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
       this.last = now;
       const { short } = this;
       if (this.hold > 0) {

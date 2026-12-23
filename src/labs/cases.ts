@@ -62,10 +62,10 @@ const STAGES: Record<string, (inputs: Numbers, answer: unknown, expected: number
       run: runOf("kinetic-energy", { m: m / part, v: speed }),
       other: null,
       goal: expected / part,
-      guess: number(answer) ? Math.min(RIG.joule * 1.15, Math.max(-100, answer / part)) : null,
-      names: { goal: `Right answer ${n(expected)} J`, guess: number(answer) ? `Your code ${n(answer)} J` : "" },
+      guess: number(answer) && answer !== expected ? Math.min(RIG.joule * 1.15, Math.max(-100, answer / part)) : null,
+      names: { goal: `Right answer ${n(expected)} J`, guess: number(answer) && answer !== expected ? `Your code ${n(answer)} J` : "" },
       from: speed > 0 ? Math.max(0, RIG.runUp - RIG.rail / speed) : 0,
-      tell: number(answer) ? `The cart brings ${n(expected)} J. Your code says ${n(answer)} J.` : `The cart brings ${n(expected)} J. Your code returned ${plain(answer)}, so it has no mark on the scale.`,
+      tell: answer === expected ? `The cart brings ${n(expected)} J.` : number(answer) ? `The cart brings ${n(expected)} J. Your code says ${n(answer)} J.` : `The cart brings ${n(expected)} J. Your code returned ${plain(answer)}, so it has no mark on the scale.`,
       note,
       drawn: "Speed, energy and crushed depth are calculated. Dust, bits and jumping weights are only drawn.",
       sums: [`E = ½ × ${n(m)} × ${v < 0 ? `(${n(v)})` : n(v)}² = ${n(expected)} J`],
@@ -85,9 +85,8 @@ const STAGES: Record<string, (inputs: Numbers, answer: unknown, expected: number
       const said = `Your code waits ${n(wait)} s.`;
       const none = v * run.bite >= D;
       let tell: string;
-      if (!mine) tell = late ? `The right answer is \u22121. Even braking at once, the car hits the barrier at ${one(run.touch!.v)} m/s.` : `The right answer is ${n(expected)} s. The car stops just before the barrier.`;
+      if (!mine) tell = late ? `The right answer is \u22121. Even braking at once, the car hits the barrier at ${one(run.touch!.v)} m/s.` : `The right answer is ${n(expected)} s, the last safe moment. The car stops just before the barrier.`;
       else if (run.touch) tell = `${said} The car hits the barrier at ${one(run.touch.v)} m/s${none ? ", before the brakes even start" : `. It needed ${one(run.over)} m more to stop`}.${late ? " The right answer is \u22121: even braking at once is too late." : ""}`;
-      else if (expected - wait < 0.001) tell = `${said} The car stops just before the barrier. That is the last safe moment.`;
       else tell = `${said} The car stops ${one(-run.over)} m before the barrier. That is safe, but the driver could still wait until ${n(expected)} s.`;
       return {
         id: "latest-brake",
@@ -111,6 +110,8 @@ const STAGES: Record<string, (inputs: Numbers, answer: unknown, expected: number
       };
     };
     const right = drive(best.wait, false);
+    // A right answer is told as such, also when no code has run yet.
+    if (number(answer) && Math.abs(answer - expected) < 0.001) return right;
     if (!number(answer)) return { cannot: `Your code returned ${plain(answer)}. That is not a time in seconds, so there is no drive to show.`, right };
     if (answer === -1) return { cannot: `Your code returned \u22121, which means \u201calready too late\u201d. That is not so here: a driver who decides at ${n(expected)} s still stops in time.`, right };
     if (answer < 0) return { cannot: `Your code returned ${n(answer)} s. Nobody can decide in the past, so there is no drive to show. Only \u22121 has a meaning: already too late.`, right };

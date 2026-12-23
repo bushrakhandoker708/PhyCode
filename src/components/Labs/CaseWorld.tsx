@@ -73,7 +73,6 @@ const Player: React.FC<{ staged: Staged }> = ({ staged }) => {
     clock.set(run.length, run.short);
     clock.seek(staged.from);
     const off = [clock.listen((c) => (setTime(c.time), setPlaying(c.playing), setSlow(c.slow))), clock.onEnd(() => setDone(true))];
-    box.current?.scrollIntoView({ block: "nearest" });
     return () => (off.forEach((f) => f()), clock.stop());
   }, [clock, run, staged]);
   // It starts by itself, once, when the world is open.
@@ -114,7 +113,7 @@ const Player: React.FC<{ staged: Staged }> = ({ staged }) => {
         {replaying && <p className="absolute left-3 top-3 rounded bg-paper/80 px-2 py-1 text-sm">Again, slowed down {Math.round(1 / run.short!.rate)} times</p>}
       </div>
       <dl className="flex flex-wrap gap-x-6 gap-y-1" data-testid="case-numbers">
-        <div><dt className="text-sm text-muted">Time</dt><dd className="font-mono">{time.toFixed(2)} s</dd></div>
+        <div><dt className="text-sm text-muted">Time</dt><dd className="font-mono">{Math.max(0, time).toFixed(2)} s</dd></div>
         {staged.read(run, time).map(([name, value]) => (
           <div key={name}><dt className="text-sm text-muted">{name}</dt><dd className="font-mono">{value}</dd></div>
         ))}
