@@ -151,7 +151,7 @@ export function homeNudge(
     const repaired = due.helped ? `You repaired it on attempt ${due.tries ?? "?"}, after opening a hint or the solution.` : `You repaired it on your own, on attempt ${due.tries ?? "?"}.`;
     return {
       kind: "due",
-      text: `${whenSaid(due.at, now)}, in ${title(due.id) ?? "a problem"}: ${opening(due.what)} ${repaired} Can you solve a new one alone?`,
+      text: `${whenSaid(due.at, now)}, in ${title(due.id) ?? "a problem"}. ${opening(due.what)} ${repaired} Can you solve a new one alone?`,
       label: "Start the follow-up",
       href: `/solve/${next.id}?fresh=1`,
     };
