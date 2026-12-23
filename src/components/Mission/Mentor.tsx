@@ -2,6 +2,17 @@ import React, { useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
 import { KIND_NAMES, type Finding } from "@/mission/escape";
+import { waysFor, type Ways } from "@/mission/practice";
+
+const SENSE: [keyof Ways | "visual" | "practice", string][] = [
+  ["simple", "Too complicated"],
+  ["deeper", "Too basic"],
+  ["visual", "Show me visually"],
+  ["code", "I get the physics, not the code"],
+  ["physics", "I get the code, not the physics"],
+  ["other", "This diagnosis is wrong"],
+  ["practice", "I want more practice"],
+];
 
 /**
  * Phi beside a failed run. It starts with what the run showed and one question, and gives more only when asked.
@@ -22,7 +33,10 @@ const Mentor: React.FC<{
   onReplay: () => void;
   onExplain: (text: string) => Promise<MentorReply | null>;
   hintShown: boolean;
-}> = ({ finding, onHint, onSmaller, onReplay, onExplain, hintShown }) => {
+  /** "Did this make sense?" answers, so the page can count them and save practice. */
+  onSense?: (choice: string) => void;
+}> = ({ finding, onHint, onSmaller, onReplay, onExplain, hintShown, onSense }) => {
+  const [sense, setSense] = useState<string | null>(null);
   const [alone, setAlone] = useState(false);
   const [text, setText] = useState("");
   const [reply, setReply] = useState<MentorReply | null>(null);
@@ -54,6 +68,35 @@ const Mentor: React.FC<{
           )}
         </div>
       </div>
+      <fieldset className="mt-5" data-testid="sense">
+        <legend className="text-lg font-semibold">Did this make sense?</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {SENSE.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={sense === id}
+              className={`min-h-[44px] rounded border px-3 text-base ${sense === id ? "border-action bg-action text-onAction" : "border-line bg-paper/60 hover:bg-paper"}`}
+              onClick={() => {
+                setSense(id);
+                onSense?.(id);
+                if (id === "visual") onReplay();
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {sense && sense !== "visual" && (
+          <p className="mt-3 rounded bg-paper p-4 text-lg leading-relaxed" role="status" data-testid="sense-reply">
+            {sense === "practice"
+              ? "A practice card for this mistake is in your review list. It comes back tomorrow, then later each time you know it, and sooner when you forget."
+              : sense === "other"
+                ? `Thank you, that is counted. Another reading of your run: ${waysFor(finding.id).other} You can also tell Phi below what you meant.`
+                : waysFor(finding.id)[sense as keyof Ways]}
+          </p>
+        )}
+      </fieldset>
       <div className="mt-5 flex flex-wrap gap-3">
         <button type="button" className={secondaryAction} onClick={onReplay}>
           Watch my run

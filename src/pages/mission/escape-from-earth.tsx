@@ -16,6 +16,8 @@ import { runMission } from "@/mission/run";
 import { useMission, type MissionData } from "@/mission/store";
 import { MissionFeedbackForm, ReportProblem } from "@/components/Pilot/Feedback";
 import { track } from "@/pilot/store";
+import { useLearn } from "@/learn/store";
+import { nextChallenge, practiceFor } from "@/mission/practice";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-64 rounded bg-surface" /> });
 const EXTENSIONS = [python()];
@@ -376,6 +378,12 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
   const finding: Finding | undefined = run?.verdict.findings[0];
   const passed = run?.verdict.passed;
   usePhiContext(useMemo(() => ({ code: { text: source, fn: FN } }) as never, [source]));
+  const learn = useLearn();
+  /** Each real mistake becomes a practice card in a new setting, reviewed on the student's own schedule. */
+  const savePractice = (id: string, all = true, title = finding?.title ?? id) => {
+    const cards = practiceFor(id).slice(0, all ? undefined : 1);
+    learn.addCards(cards.map((card, i) => ({ id: `mission-escape:${id}:${i}`, source: "mistake" as const, href: "/mission/escape-from-earth", from: `Escape from Earth: ${title}`, front: card.front, back: card.back })));
+  };
   const submit = async () => {
     change({ code: source });
     const { verdict, result } = await go(source);
@@ -385,6 +393,10 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
     const n = data.attempts.length + 1;
     track("code_executed", `escape-${n}`);
     if (!verdict.correct) track("incorrect_attempt", `escape-${n}`, { kind: verdict.findings[0]?.id ?? "" });
+    if (verdict.findings[0] && verdict.findings[0].id !== "slow-search") {
+      track("diagnosis_offered", `escape-${n}`, { kind: verdict.findings[0].id });
+      savePractice(verdict.findings[0].id, false, verdict.findings[0].title);
+    }
     else if (data.attempts.some((a) => !a.correct)) track("code_repaired", "escape");
     change((d) => ({ attempts: [...d.attempts, { at: new Date().toISOString(), correct: verdict.correct, efficient: verdict.efficient, calls, findings: verdict.findings.map(({ id }) => id), help: d.help }].slice(-30) }));
   };
@@ -457,6 +469,10 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
                 setSmaller("results" in small && small.results[0].calls ? small.results[0].calls : []);
               }}
               onExplain={explain}
+              onSense={(choice) => {
+                if (choice === "other") track("diagnosis_rejected", `escape-${finding.id}`);
+                if (choice === "practice") savePractice(finding.id);
+              }}
             />
           )}
           {smaller && (
@@ -600,10 +616,27 @@ function Transfer({ data, change }: { data: MissionData; change: (p: Partial<Mis
             <button type="button" className={secondaryAction} onClick={() => downloadReport(data)} data-testid="download-report">
               Download my learning report
             </button>
-            <Link href="/pilot#fluid" className={secondaryAction}>
-              Next challenge: the lightest fluid that holds it up
-            </Link>
           </div>
+          {(() => {
+            const next = nextChallenge(
+              Array.from(new Set([...data.attempts, ...data.transfer].flatMap(({ findings }) => findings))),
+              data.transfer.some(({ correct }) => correct),
+              data.transfer.some(({ correct, efficient }) => correct && efficient)
+            );
+            const practised = Array.from(new Set(data.attempts.flatMap(({ findings }) => findings))).filter((id) => practiceFor(id).length);
+            return (
+              <div className="mt-5 border-t border-line pt-4" data-testid="next-challenge">
+                <p className="text-lg">
+                  Next for you: <Link href={next.href} className={TEXT_LINK}>{next.title}</Link>. {next.why}
+                </p>
+                {practised.length > 0 && (
+                  <p className="mt-2 text-lg">
+                    Your mistake laboratory: {practised.length} {practised.length === 1 ? "mistake has" : "mistakes have"} a practice card in a new setting. They come back on your <Link href="/review" className={TEXT_LINK}>review page</Link> tomorrow, then further apart each time you know them.
+                  </p>
+                )}
+              </div>
+            );
+          })()}
         </div>
       )}
       {first && <MissionFeedbackForm mission="escape-from-earth" />}

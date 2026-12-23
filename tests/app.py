@@ -1915,6 +1915,30 @@ def _(a):
         for c in ('pilot', 'admins'): clear(c)
 
 
+@test('T84', 'A mission mistake: "did this make sense?" changes the help at once, and the mistake becomes a practice card in a new setting')
+def _(a):
+    a.go('/auth')
+    a.page.evaluate("localStorage.setItem('phycode-mission-v1:escape-from-earth:guest', JSON.stringify({ stage: 4, done: [1, 2, 3] }))")
+    a.go('/mission/escape-from-earth')
+    editor = a.page.locator('.cm-content').first
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+    a.page.keyboard.insert_text("def minimum_escape_velocity(low, high, epsilon):\n    while high - low > epsilon:\n        mid = (low + high) / 2\n        if escapes(mid):\n            return mid\n        low = mid\n    return high\n")
+    a.page.get_by_test_id('run-code').click()
+    sense = a.page.get_by_test_id('sense')
+    expect(sense).to_be_visible(timeout=60000)
+    sense.get_by_role('button', name='Too complicated').click()
+    expect(a.page.get_by_test_id('sense-reply')).to_contain_text('slowest')
+    sense.get_by_role('button', name='I get the physics, not the code').click()
+    expect(a.page.get_by_test_id('sense-reply')).to_contain_text('high = mid')
+    sense.get_by_role('button', name='This diagnosis is wrong').click()
+    expect(a.page.get_by_test_id('sense-reply')).to_contain_text('Another reading')
+    sense.get_by_role('button', name='I want more practice').click()
+    expect(a.page.get_by_test_id('sense-reply')).to_contain_text('review list')
+    a.go('/review')
+    expect(a.page.get_by_test_id('flashcard').first).to_contain_text('A ball breaks when dropped from 3 m')
+    assert not a.problems, a.problems
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     start_judge0()

@@ -212,6 +212,17 @@ const seedsMod = await import("../src/mission/sunflower.ts");
     const broken = judgeFluid(await fluidRun(`def ${FLUID_FN}(densities):\n    return densities[99999]\n`));
     assert.ok(!broken.correct && /stopped/.test(broken.message), broken.message);
   });
+  await test("every mission finding has other explanations and, except speed, a practice card", async () => {
+    const { WAYS, PRACTICE, nextChallenge } = await import("../src/mission/practice.ts");
+    const ids = [...fs.readFileSync(new URL("../src/mission/escape.ts", import.meta.url), "utf8").matchAll(/id: "([a-z-]+)",\s*\n\s*kind:/g)].map((m) => m[1]);
+    assert.ok(ids.length >= 8, ids.join());
+    for (const id of ids) {
+      assert.ok(WAYS[id] && Object.values(WAYS[id]).every((t) => t.length > 20), id);
+      assert.ok(PRACTICE[id]?.length, id);
+    }
+    assert.equal(nextChallenge(["stops-early"], true, true).href, "/pilot#fluid");
+    assert.equal(nextChallenge([], false, false).title, "Vela, the planet with air");
+  });
   await test("csv cells never start a formula and keep quotes", async () => {
     const { csvCell } = await import("../src/pilot/csv.ts");
     assert.equal(csvCell("=HYPERLINK(\"x\")"), `"'=HYPERLINK(""x"")"`);

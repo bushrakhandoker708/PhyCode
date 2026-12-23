@@ -18,6 +18,8 @@ const KEY = "phycode-pilot-v1";
 
 interface Progress {
   joined: boolean;
+  /** Only the fluid problem, outside the challenge: nothing is sent. */
+  solo?: boolean;
   pre?: Record<string, number>;
   preMs?: number;
   post?: Record<string, number>;
@@ -83,7 +85,7 @@ function Fluid({ progress, save }: { progress: Progress; save: (p: Partial<Progr
     if (result.correct && !progress.solved) {
       track("transfer_completed", "fluid");
       track("assessment_completed", "fluid");
-      if (consents().evaluation) void sendStage("transfer", { correct: true, efficient: result.efficient, help: false, calls: result.rows.reduce((s, r) => s + r.calls, 0), ms: Math.min(Date.now() - started, 999999) });
+      if (!progress.solo && consents().evaluation) void sendStage("transfer", { correct: true, efficient: result.efficient, help: false, calls: result.rows.reduce((s, r) => s + r.calls, 0), ms: Math.min(Date.now() - started, 999999) });
     }
   };
   return (
@@ -134,9 +136,12 @@ export default function Pilot() {
   const [given, setGiven] = useState<Consents>(NO_CONSENT);
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    let saved = START;
     try {
-      setProgress({ ...START, ...JSON.parse(localStorage.getItem(KEY) || "{}") });
+      saved = { ...START, ...JSON.parse(localStorage.getItem(KEY) || "{}") };
     } catch {}
+    // A link straight to the problem opens it without joining the challenge.
+    setProgress(!saved.joined && window.location.hash === "#fluid" ? { ...saved, joined: true, solo: true, pre: {}, post: {} } : saved);
     setGiven(consents());
     setReady(true);
   }, []);
@@ -201,6 +206,8 @@ export default function Pilot() {
         </section>
       ) : (
         <div className="space-y-12">
+          {progress.solo && <p className="text-lg">You are trying the problem on its own. Nothing is sent, and your code stays in this browser.</p>}
+          {!progress.solo && (<>
           <section aria-labelledby="pre">
             <h2 id="pre" className="text-4xl">1. Before the mission</h2>
             {progress.pre ? (
@@ -248,6 +255,7 @@ export default function Pilot() {
               )}
             </section>
           )}
+          </>)}
           {progress.post && (
             <section aria-labelledby="fluid" id="fluid" className="scroll-mt-8">
               <h2 className="text-4xl" id="fluid-title">4. A new problem, alone</h2>
@@ -256,7 +264,7 @@ export default function Pilot() {
               </div>
             </section>
           )}
-          {progress.post && (
+          {progress.post && !progress.solo && (
             <section aria-labelledby="fb">
               <h2 id="fb" className="text-4xl">5. How was it?</h2>
               <div className="mt-5 max-w-3xl">
@@ -266,7 +274,7 @@ export default function Pilot() {
           )}
           <p>
             <button type="button" className="text-muted underline" onClick={leave}>
-              Leave the challenge and forget my answers in this browser
+              {progress.solo ? "Close the problem and forget my code in this browser" : "Leave the challenge and forget my answers in this browser"}
             </button>
           </p>
         </div>
@@ -275,7 +283,7 @@ export default function Pilot() {
         <section className="mt-12 max-w-3xl" aria-labelledby="alone">
           <h2 id="alone" className="text-3xl">Only want the physics problem?</h2>
           <p className="mt-2 text-lg">You can do the mission without the challenge: <Link href="/mission/escape-from-earth" className={TEXT_LINK}>Escape from Earth</Link>.</p>
-          <button type="button" className={`${secondaryAction} mt-3`} onClick={() => save({ joined: true, pre: {}, post: {} })}>
+          <button type="button" className={`${secondaryAction} mt-3`} onClick={() => save({ joined: true, solo: true, pre: {}, post: {} })}>
             Try the fluid problem without the challenge
           </button>
         </section>
