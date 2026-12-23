@@ -19,6 +19,9 @@ All files are stored here. Nothing is loaded from another site.
 | flood.glb | Poly Haven, Flood Lights, https://polyhaven.com/a/flood_lights | CC0 | compressed, smaller pictures |
 | car.glb | Khronos Group, Car Concept, https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept | CC BY 4.0 | logo and plate removed, new colours, fewer points, turned; made with art/labs/car.py |
 | crash-floor.webp, hall-light.webp, workshop-light.webp | light calculated for PhyCode in Blender with art/labs/workshop.py | PhyCode | |
+| cargo.glb | the same Poly Haven models as workshop.glb | CC0 | placed and lit with art/labs/workshop.py |
+| platform.glb | original model for PhyCode, made with art/labs/cargo.py; its boxes are Poly Haven, Cardboard Box 01, https://polyhaven.com/a/cardboard_box_01 | PhyCode, CC0 | mass written on the boxes |
+| cargo-floor.webp, cargo-light.webp | light calculated for PhyCode in Blender with art/labs/workshop.py | PhyCode | |
 | launcher.glb, stand.glb, crash.glb, hall.glb, ball.glb | original models for PhyCode, made in Blender with art/labs/*.py | PhyCode | |
 
 Poly Haven licence: https://polyhaven.com/license . ambientCG licence: https://docs.ambientcg.com/license/ .

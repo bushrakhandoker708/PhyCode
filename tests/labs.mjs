@@ -22,6 +22,7 @@ test("The numbers of the brief", () => {
   near(runOf("projectile", { v: 20, angle: 45, g: 9.8 }).result, 40.816, 1e-5);
   assert.equal(runOf("kinetic-energy", { m: 4, v: 6 }).result, 72);
   assert.equal(runOf("kinetic-energy", { m: 4, v: 12 }).result, 288);
+  assert.equal(runOf("second-law", { F: 60, m: 20 }).result, 3);
   const car = runOf("velocity", { u: 5, a: 2, t: 3 });
   assert.equal(car.result, 11);
   assert.equal(car.at(3).vx, 11);
@@ -35,13 +36,14 @@ test("The motion ends where the equation says, at every corner of the sliders", 
       assert.ok(Object.values(end).every(Number.isFinite), `${equation.id} ${JSON.stringify(values)}`);
       assert.equal(run.result, valueOf(equation, values));
       if (equation.id === "projectile") near(end.x, run.result, 1e-9), near(end.y, 0, 1e-9);
+      if (equation.id === "second-law") near(end.vx, run.result * run.length), near(end.x, (run.result * run.length ** 2) / 2);
       if (equation.id === "velocity") near(end.vx, run.result);
       if (equation.id === "displacement") near(end.x, run.result);
       if (equation.id === "kinetic-energy") near(end.given, run.result), near(end.crushed * CRUSH_FORCE, run.result), near(end.vx, 0, 1e-6);
     }
 });
 test("Speed is the slope of the path, and a moment is always the same", () => {
-  for (const [id, values] of [["projectile", { v: 23, angle: 62, g: 9.8 }], ["velocity", { u: 12, a: -3, t: 8 }], ["kinetic-energy", { m: 20, v: 11 }]]) {
+  for (const [id, values] of [["projectile", { v: 23, angle: 62, g: 9.8 }], ["velocity", { u: 12, a: -3, t: 8 }], ["kinetic-energy", { m: 20, v: 11 }], ["second-law", { F: 60, m: 20 }]]) {
     const run = runOf(id, values);
     for (let i = 1; i < 40; i++) {
       const t = (run.length * i) / 40;

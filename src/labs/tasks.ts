@@ -83,6 +83,30 @@ export const TASKS: Record<string, Task> = {
     gauge: (run, t) => run.at(t).given,
     note: "Crushed depth = E ÷ 5,000 N. The folds are only drawn.",
   },
+  "second-law": {
+    say: (goal) => `The winch pulls with 60 N. Load the platform so that it speeds up at ${goal} m/s².`,
+    goals: [3, 5, 2, 6, 1.5, 4],
+    range: [1.2, 60],
+    within: 0.05,
+    tries: 3,
+    fixed: { F: 60 },
+    start: { F: 60, m: 8 },
+    verb: "Pull",
+    cameras: [DIRECTOR, { id: "start", name: "Start" }, { id: "follow", name: "Beside it" }, { id: "above", name: "Above" }, { id: "marks", name: "Side" }],
+    guess: { ask: "What will the acceleration be?", unit: "m/s²", max: 20, step: 0.1 },
+    tell: (run) => `It speeds up at ${short(run.result)} m/s²`,
+    near: "too little",
+    over: "too much",
+    code: "Write the acceleration of the platform. Your answer moves your mark on the scale. Then the winch pulls, and you see if it is right.",
+    meters: (run, t) => {
+      const f = run.at(t);
+      return [["Force", `${n(f.force, 0)} N`], ["Speed now", `${n(f.vx)} m/s`], ["Distance", `${n(f.x)} m`]];
+    },
+    // Before the pull there is no acceleration to read, and the page must not give the answer away.
+    gauge: (run, t) => (t > 0 ? run.result : 0),
+    scale: true,
+    note: "One mark every 0.25 s. No friction in this model.",
+  },
   velocity: {
     say: (goal) => `Drive exactly ${goal} m/s when 6 seconds are over.`,
     goals: [17, 26, 8, 32, 11],

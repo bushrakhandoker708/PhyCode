@@ -40,6 +40,10 @@ export const CRUSH_FORCE = 5000;
 /** Seconds the cart rolls freely before it reaches the absorber. */
 export const RUN_UP = 1.6;
 
+/** The winch pulls for this long, or until the platform has come this far. */
+export const PULL_TIME = 2;
+export const PULL_ROOM = 14;
+
 type Maker = (v: Env, result: number) => Omit<Run, "id" | "values" | "result">;
 
 const line: Maker = ({ u, a, t: end }) => {
@@ -71,6 +75,17 @@ const MAKERS: Record<string, Maker> = {
         return { t, x: vx * t, y: Math.max(0, up * t - (g * t * t) / 2), vx, vy, speed: Math.hypot(vx, vy) };
       },
       marks: [{ name: "Highest point", t: up / g }],
+    };
+  },
+  "second-law": ({ F }, a) => {
+    const length = a > 0 ? Math.min(PULL_TIME, Math.sqrt((2 * PULL_ROOM) / a)) : PULL_TIME;
+    return {
+      length,
+      at: (time) => {
+        const t = clamp(time, 0, length);
+        return { t, x: (a * t * t) / 2, y: 0, vx: a * t, vy: 0, force: F };
+      },
+      marks: [],
     };
   },
   "kinetic-energy": ({ m, v }, energy) => {

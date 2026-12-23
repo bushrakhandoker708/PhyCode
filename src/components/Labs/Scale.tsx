@@ -14,7 +14,7 @@ const Scale: React.FC<{ look: Look; time: number; unit: string; name: string }> 
   const [low, high] = [Math.floor((least * 1.05) / step) * step, Math.ceil((most * 1.05) / step) * step || step];
   const at = (x: number) => `${((x - low) / (high - low)) * 100}%`;
   return (
-    <div className="w-full font-mono text-xs sm:w-72" role="img" aria-label={`${name} now ${show(Number(now.toPrecision(3)))} ${unit}`}>
+    <div className="w-full font-mono text-xs sm:w-56" role="img" aria-label={`${name} now ${show(Number(now.toPrecision(3)))} ${unit}`}>
       <div className="relative h-4 rounded-sm bg-ink/15">
         {goal !== null && <span className="absolute -bottom-1 -top-1 bg-danger/90" style={{ left: at(goal - within), width: `max(3px, ${(2 * within * 100) / (high - low)}%)` }} />}
         <span className="absolute inset-y-1 bg-accent" style={{ left: at(Math.min(0, now)), width: `${(Math.abs(now) / (high - low)) * 100}%` }} />

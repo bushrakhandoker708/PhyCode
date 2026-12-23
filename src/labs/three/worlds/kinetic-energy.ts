@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { CRUSH_FORCE, RUN_UP } from "../../physics.ts";
-import { Arrow, CORAL, dress, GOLD, materialsOf, painted, placed, repeat, shade, SAGE, varied } from "../props.ts";
+import { Arrow, CORAL, dress, GOLD, materialsOf, painted, placed, repeat, shade, SAGE } from "../props.ts";
 import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
+import { hall } from "./hall.ts";
 
 /**
  * The crash laboratory. The cart rolls along +X on rails and its nose meets the absorber at x = 0.
@@ -16,34 +17,12 @@ const depth = (joule: number) => joule / CRUSH_FORCE;
 
 export const kineticEnergy: MakeWorld = async (stage, tell) => {
   const { scene } = stage;
-  const [rig, hall, floor, workshop] = await Promise.all([stage.model("/labs/crash.glb"), stage.model("/labs/hall.glb"), stage.surface("floor", 0.28, { metalness: 0, roughness: 0.62 }), stage.model("/labs/workshop.glb"), stage.light("/labs/hall.hdr", 0.5, 0.6)]);
-  await Promise.all([dress(stage, rig), dress(stage, hall)]);
-  scene.background = new THREE.Color(0x15160f);
-  scene.fog = new THREE.Fog(0x4b4a3c, 25, 90);
-  stage.exposure = 1.25;
-  stage.sun.intensity = 3.4;
-  stage.sun.color.set(0xffedd2);
-
-  floor.color.setRGB(0.56, 0.6, 0.64);
-  varied(floor, { patches: 0.2 });
-  await Promise.all([stage.baked(floor, "/labs/crash-floor.webp", 1.6 * 18), ...materialsOf(workshop).map((m) => stage.baked(m, "/labs/workshop-light.webp", 17, true)), ...materialsOf(hall).map((m) => stage.baked(m, "/labs/hall-light.webp", 0.4 * 18, true))]);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(72, 19).rotateX(-Math.PI / 2).translate(-20, 0, 0), floor);
-  ground.geometry.setAttribute("uv1", ground.geometry.attributes.uv.clone());
-  ground.geometry.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, 72, 0, 0, 19, 72, 19], 2));
-  ground.receiveShadow = true;
-  scene.add(ground, repeat(stage, hall, Array.from({ length: 11 }, (_, i) => placed(-54 + i * 6, 0, 0))));
+  const [rig] = await Promise.all([stage.model("/labs/crash.glb"), hall(stage, { set: "workshop", floor: "crash-floor", from: -54, bays: 11, width: 72, start: -56 })]);
+  await dress(stage, rig);
   for (const m of materialsOf(rig)) {
     // Brushed bar, not floor plate.
     if (m.name === "aluminium" || m.name === "steel") Object.assign(m, { roughnessMap: null, roughness: m.name === "steel" ? 0.34 : 0.44 });
   }
-  for (const m of materialsOf(workshop)) {
-    // The scans bring their own wear.
-    m.userData.wear = m.name.startsWith("set_") ? 0.5 : 0;
-    if (m.name === "end_wall") varied(m, { patches: 0.1 });
-    if (m.name === "Barrel_01") m.color.setRGB(0.62, 0.5, 0.48);
-  }
-  // Everything that stands still was placed and lit in Blender: art/labs/workshop.py.
-  scene.add(workshop);
 
   const part = (name: string) => rig.getObjectByName(name)!;
   const [track, cart, comb, crumple, five, one] = ["track", "cart", "absorber", "crumple", "plate_5", "plate_1"].map(part);

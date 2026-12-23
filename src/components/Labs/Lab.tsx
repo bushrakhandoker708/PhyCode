@@ -140,10 +140,12 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
 
   const change = useCallback(
     (id: string, value: number) => {
+      // What the challenge holds still cannot be dragged in the scene either.
+      if (mode === "play" && id in task.fixed) return;
       const next = snap(equation, id, value);
       if (next !== values[id]) onChange({ ...values, [id]: next });
     },
-    [equation, values, onChange],
+    [equation, values, onChange, mode, task],
   );
   const setMark = useCallback(
     (value: number) => {
