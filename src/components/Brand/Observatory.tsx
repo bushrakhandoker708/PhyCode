@@ -1,9 +1,9 @@
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import FittedName from "@/components/Brand/FittedName";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import LaunchScene, { type Launch } from "@/components/Mission/LaunchScene";
-import { mysteryOf } from "@/learn/daily";
+import { guessedToday, mysteryOf } from "@/learn/daily";
 import { dueCards, useLearn } from "@/learn/store";
 import { flight, PLANETS } from "@/mission/escape";
 import { useMission } from "@/mission/store";
@@ -27,7 +27,8 @@ export default function Observatory({ name }: { name: string }) {
   const finished = data.transfer.some(({ correct }) => correct);
   const best = data.attempts.filter(({ correct }) => correct).map(({ calls }) => calls);
   const mystery = mysteryOf();
-  const solvedMystery = Boolean(learn?.claims[mystery.id]);
+  const [solvedMystery, setSolved] = useState(false);
+  useEffect(() => setSolved(guessedToday(mystery.id)), [mystery.id]);
   const due = learn ? dueCards(learn).length : 0;
 
   const fire = () => {
@@ -65,7 +66,7 @@ export default function Observatory({ name }: { name: string }) {
         <div className="mt-14 border-t border-line pt-6">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted">Today&apos;s mystery</p>
           <Link href={mystery.href} className="mt-2 inline-flex min-h-[44px] items-center font-heading text-3xl hover:text-link" data-testid="mystery">
-            {mystery.question} {solvedMystery ? <span className="ml-3 text-base text-muted">solved ✓</span> : <span className="ml-3 text-link">→</span>}
+            {mystery.question} {solvedMystery ? <span className="ml-3 text-base text-muted">played ✓</span> : <span className="ml-3 text-link">→</span>}
           </Link>
           {due > 0 && (
             <p className="mt-4">

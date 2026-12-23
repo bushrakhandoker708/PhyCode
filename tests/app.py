@@ -1006,12 +1006,13 @@ def _(a):
 def _(a):
     email, uid = new_user('journal')
     a.login(email)
+    a.page.wait_for_timeout(1500)
     home = a.page.get_by_test_id('observatory')
     expect(home).to_contain_text('What will you discover today')
     expect(a.page.get_by_test_id('observatory-main')).to_contain_text('Launch experiment')
     assert home.locator('.bg-action').count() == 1  # one dominant action
     expect(a.page.get_by_test_id('resume')).to_have_count(0)  # nothing done yet, so nothing to resume
-    expect(a.page.get_by_test_id('mystery')).to_have_attribute('href', re.compile('^/experiment/claims/'))
+    expect(a.page.get_by_test_id('mystery')).to_have_attribute('href', '/mystery')
     # The toy uses the real escape physics: 8 km/s falls back, 11.3 km/s escapes.
     a.page.get_by_test_id('observatory-launch').click()
     expect(a.page.get_by_test_id('observatory-outcome')).to_contain_text('8.0 km/s falls back')
@@ -1992,6 +1993,35 @@ def _(a):
     take('home-signed-in', '/')
     (out / 'measure.json').write_text(json.dumps(report, indent=2), encoding='utf8')
     print(json.dumps(report), flush=True)
+
+
+@test('T87', "Today's mystery plays without an account: guess, watch, the answer only after the guess, a spoiler-free share, and safe day links")
+def _(a):
+    a.page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    a.go('/mystery?day=99999')
+    options = a.page.get_by_test_id('mystery-option')
+    expect(options.first).to_be_visible(timeout=60000)
+    title = a.page.locator('h1').inner_text()
+    assert title.startswith('Mystery #') and title != 'Mystery #99999', title
+    expect(a.page.get_by_test_id('mystery-result')).to_have_count(0)
+    question = a.page.get_by_test_id('mystery-question').inner_text()
+    options.nth(0).click()
+    result = a.page.get_by_test_id('mystery-result')
+    expect(result).to_be_visible(timeout=20000)
+    expect(options.first).to_be_disabled()
+    a.page.evaluate('() => { delete navigator.share; delete navigator.canShare }')
+    a.page.get_by_test_id('mystery-share').click()
+    expect(a.page.get_by_role('status')).to_contain_text('Copied')
+    shared = a.page.evaluate('navigator.clipboard.readText()')
+    assert '/mystery?day=' in shared and 'Can you?' in shared, shared
+    for word in ('The heavy one', 'The light one', 'Same speed', 'together', 'floats', 'quarter', '20 m'):
+        assert word not in shared, (word, shared)
+    a.go('/mystery?day=1')
+    expect(a.page.locator('h1')).to_have_text('Mystery #1', timeout=60000)
+    expect(a.page.get_by_test_id('mystery-result')).to_have_count(0)
+    a.go('/mystery?day=<script>')
+    expect(a.page.locator('h1')).not_to_have_text('Mystery #1', timeout=60000)
+    expect(a.page.get_by_test_id('mystery-result')).to_be_visible(timeout=20000)
 
 
 def main():

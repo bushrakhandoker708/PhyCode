@@ -406,3 +406,11 @@ html:not([data-phi-wide]) .phi-picture svg[viewBox^="0 0 96"] {
     position: static;
   }
 }
+
+@keyframes pop {
+  0% { transform: scale(0.94); opacity: 0; }
+  60% { transform: scale(1.02); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.pop { animation: pop 0.45s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
