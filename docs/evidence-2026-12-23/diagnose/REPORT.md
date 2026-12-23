@@ -65,3 +65,22 @@ The classifier is **not in the product yet**. On this set it beats word matching
 ## Not done
 
 SetFit was skipped to save time for the public beta work. The E5 model ran from a scratch folder through transformers.js and is not part of the project.
+
+## When Phi Diagnose asks instead of choosing (23 Dec, evening)
+
+**Rule.** Phi asks a question instead of choosing a step when the answer has fewer than three words, has no word the model knows, gives no step a clear score (best teaching step below −0.45), or has two parts that each point clearly to a different step (each part's best step above 0.1 and 0.3 ahead of the next). For two ideas, the question names both. No score is changed: the trained model is the same file.
+
+**How the numbers were chosen.** 61 new test sentences were written and committed first (`tests/diagnose/uncertainty-test.json`, commit bc724d7; the commit message says 62, the file has 61). Then 36 separate development sentences were written (`uncertainty-dev.json`) and the three numbers were picked on those only. The test file was measured once after the rule was committed. A bug in splitting at joining words was fixed afterwards; the test result was the same before and after the fix. All these sentences are synthetic: written by the developer with AI help, not by students.
+
+**Results on the 61 frozen test sentences** (`node --no-warnings --experimental-strip-types tests/diagnose-uncertainty.mjs test`):
+
+| Rule | Right | Wrong step (of 32 that have one) | Asked when it need not (of 32) | Did not ask when it should (of 29) |
+|---|---|---|---|---|
+| Before (model margin, unknown words, page's 3-word check) | 49 | 0 | 0 | 12 |
+| Now | 54 | 0 | 0 | 7 |
+
+By kind, now: clear English 15/15, broken English 6/6, Bengali 5/5, Banglish 6/6, single word 7/7, two words 1/1, irrelevant 6/8, vague 4/5, mixed ideas 4/6 (before: 0/6), contradictory 0/2. It still misses both contradictory answers and two off-topic sentences ("My cat sat on the keyboard…", "I like football more than physics.").
+
+**Cost on the sealed 80** (not used to choose anything): right 74 before, 67 now. The 7 are all questions on answers that had a clear step (6 by the two-ideas rule, 1 by the weak-score rule). Wrong steps stay at 6. So the rule trades about one needless question in eleven clear answers for fewer confident picks on mixed answers.
+
+**Human results.** None yet. No real student explanations have been collected; `tests/diagnose/real/` is empty and kept out of Git. Human and synthetic results will be reported separately.
