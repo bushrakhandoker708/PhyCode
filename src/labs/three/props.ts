@@ -279,9 +279,15 @@ export class Trail {
   draw(point: (part: number) => THREE.Vector3) {
     const all: number[] = [];
     for (let i = 0; i <= this.parts; i++) all.push(...point(i / this.parts).toArray());
-    this.line.geometry.dispose();
-    this.line.geometry = this.stage.keep(new LineGeometry());
-    this.line.geometry.setPositions(all);
+    // The same memory is used again and again: a new shape for every frame would fill the computer during a long visit.
+    const pairs = (this.line.geometry.attributes.instanceStart as THREE.InterleavedBufferAttribute | undefined)?.data;
+    if (pairs && pairs.array.length === this.parts * 6) {
+      for (let i = 0; i < this.parts; i++) for (let k = 0; k < 6; k++) pairs.array[i * 6 + k] = all[i * 3 + k];
+      pairs.needsUpdate = true;
+    } else {
+      this.line.geometry = this.stage.keep(new LineGeometry());
+      this.line.geometry.setPositions(all);
+    }
     this.line.visible = true;
   }
   hide() {

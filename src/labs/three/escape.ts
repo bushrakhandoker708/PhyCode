@@ -160,7 +160,8 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
     if (!climb) return;
     const c = climb;
     if (km(c.top) < EDGE) (now = { h: 0, u: 0, pace: 0 }), (t = c.backTime), (highest = km(c.top)), (glow = 0.45);
-    else now = { ...c.at(timeAt(c, EDGE * RADIUS)), pace: 0 };
+    // Also when the flight was skipped, the picture shows the whole way.
+    else (now = { ...c.at(timeAt(c, EDGE * RADIUS)), pace: 0 }), (highest = EDGE);
     phase = "done";
     tell.moment(now);
     tell.end();

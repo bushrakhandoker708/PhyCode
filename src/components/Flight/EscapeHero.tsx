@@ -190,7 +190,7 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
           <p className="mt-1 text-muted max-lg:text-sm">{free ? "Launch as often as you like. Nothing is counted." : `You have ${START.launches} launches. Get within ${START.within} km/s.`}</p>
 
           {!free && (
-            <div className="mt-2 lg:mt-4" data-testid="hunt">
+            <div className="sticky -top-3 z-10 -mx-4 mt-2 bg-paper px-4 py-2 sm:-top-6 sm:-mx-6 sm:px-6 lg:mt-3" data-testid="hunt">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="font-mono text-lg" data-testid="hunt-range">
                   {speed(low)} to {speed(high)} km/s
@@ -251,9 +251,9 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
             </div>
           )}
 
-          {!free && !won && halved >= 2 && flying === null && (
+          {!free && (won ? halved >= 2 : halved >= 3) && flying === null && (
             <p className="my-3 border-l-2 border-action pl-3 leading-snug" data-testid="hunt-halving">You&apos;ve started eliminating half the remaining possibilities. Computer scientists call this binary search.
-              {science && <code className="mt-2 block whitespace-pre font-mono text-sm text-muted">{`low, high = ${speed(low)}, ${speed(high)}\nspeed = (low + high) / 2   # ${((low + high) / 2).toFixed(2)}`}</code>}
+              {science && <code className="mt-2 block whitespace-pre font-mono text-sm text-muted">{`low, high = ${speed(low)}, ${speed(high)}\nspeed = (low + high) / 2`}</code>}
             </p>
           )}
 
@@ -263,7 +263,7 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
                 {won ? `You found it: ${speed(high)} km/s escapes and ${speed(low)} km/s does not. It took ${hunt.shots.length} launches.` : `No launches left. The range is still ${speed(widthOf([low, high]))} km/s wide. Next time, ask: which speed splits what is left into two equal parts?`}
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-3">
-                {won && <Link href="/mission/escape-from-earth" className={primaryAction} data-testid="hunt-code">Now write it in Python →</Link>}
+                {won && <Link href="/mission/escape-from-earth?step=code" className={primaryAction} data-testid="hunt-code">Now write it in Python →</Link>}
                 <button type="button" className={won ? secondaryAction : primaryAction} onClick={restart} data-testid="hunt-again">{won ? "Play again" : "Try again"}</button>
               </div>
             </div>
