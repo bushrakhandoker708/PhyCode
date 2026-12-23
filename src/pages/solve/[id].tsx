@@ -751,30 +751,63 @@ function Solve({ p }: { p: Problem }) {
             >
               {outcome.total - failing.length} of {outcome.total} tests pass.
             </p>
-            {failing.length > 1 && (
-              <div
-                role="group"
-                aria-label="Failing tests"
-                className="flex flex-wrap gap-2"
-              >
-                {failing.slice(0, 8).map((c, i) => (
+            <div
+              className="flex flex-wrap items-center gap-2"
+              data-testid="problem-test-picker"
+            >
+              <p className="text-lg">
+                <span className="font-semibold">
+                  Test {outcome.cases.indexOf(first) + 1} of {outcome.total}
+                </span>{" "}
+                · {first.hidden ? "hidden" : "example"} · failed
+              </p>
+              {failing.length > 1 && (
+                <span className="ml-auto flex gap-1">
                   <button
-                    key={i}
                     type="button"
-                    aria-pressed={first === c}
-                    onClick={() => setPick(i)}
-                    className={`min-h-[44px] rounded-full border px-3 text-base ${first === c ? "border-action text-link" : "border-line"}`}
+                    className={`${secondaryAction} !min-h-[44px] !px-3`}
+                    disabled={pick === 0}
+                    onClick={() => setPick(pick - 1)}
+                    aria-label="Previous failing test"
                   >
-                    {c.hidden ? "Hidden" : "Example"} test{" "}
-                    {outcome.cases.indexOf(c) + 1}
+                    ← Previous
                   </button>
-                ))}
-                {failing.length > 8 && (
-                  <span className="self-center text-base text-muted">
-                    and {failing.length - 8} more
-                  </span>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    className={`${secondaryAction} !min-h-[44px] !px-3`}
+                    disabled={pick >= failing.length - 1}
+                    onClick={() => setPick(pick + 1)}
+                    aria-label="Next failing test"
+                  >
+                    Next →
+                  </button>
+                </span>
+              )}
+            </div>
+            {failing.length > 1 && (
+              <details className="text-base">
+                <summary className="min-h-[44px] cursor-pointer py-2 font-semibold">
+                  View all {failing.length} failing tests
+                </summary>
+                <div
+                  role="group"
+                  aria-label="Failing tests"
+                  className="flex flex-wrap gap-2"
+                >
+                  {failing.map((c, k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-pressed={first === c}
+                      onClick={() => setPick(k)}
+                      className={`min-h-[44px] rounded-full border px-3 ${first === c ? "border-action text-link" : "border-line"}`}
+                    >
+                      {c.hidden ? "Hidden" : "Example"} test{" "}
+                      {outcome.cases.indexOf(c) + 1}
+                    </button>
+                  ))}
+                </div>
+              </details>
             )}
             <p className="break-words font-mono text-base">
               {p.fn}({args(first.test)})
