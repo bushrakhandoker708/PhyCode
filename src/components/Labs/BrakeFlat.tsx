@@ -4,7 +4,7 @@ import type { Run } from "@/labs/physics";
 
 const [W, H] = [1000, 420];
 /** The braking test from the side, for browsers and people that do not use 3D. */
-const BrakeFlat: React.FC<{ run: BrakeRun; other: Run | null; time: number }> = ({ run, other, time }) => {
+const BrakeFlat: React.FC<{ run: BrakeRun; other: Run | null; time: number; gold?: boolean }> = ({ run, other, time, gold }) => {
   const f = run.at(time);
   const far = run.barrier * 1.06;
   const back = Math.max(4.4, run.barrier * 0.06);
@@ -31,11 +31,11 @@ const BrakeFlat: React.FC<{ run: BrakeRun; other: Run | null; time: number }> = 
       {mark(run.values.v * run.bite, "Brakes", 142)}
       {f.x > run.values.v * run.bite && <line x1={px(run.values.v * run.bite)} x2={px(f.x)} y1="258" y2="258" stroke="#F4A684" strokeWidth="6" />}
       {other && car(other.at(Math.min(time, other.length)).x, "#E2B943", true)}
-      {car(f.x, "#EDE6CF")}
+      {car(f.x, gold ? "#E2B943" : "#EDE6CF")}
       <rect x={px(run.barrier)} y="190" width="16" height="62" fill={hit ? "#C2553F" : "#8d8a78"} />
       <text x={px(run.barrier)} y="292" textAnchor="end" fill="#ADA783">Barrier {run.barrier} m</text>
       <text x={px(0)} y="292" fill="#ADA783">0 m</text>
-      <text x="40" y="370" fill="#EDE6CF">{hit ? `Hit at ${run.touch!.v.toFixed(1)} m/s` : time >= run.length ? `Stopped ${Math.max(0, -run.over).toFixed(1)} m before the barrier` : `${f.vx.toFixed(1)} m/s`}</text>
+      <text x="40" y="370" fill="#EDE6CF">{hit ? `Hit at ${(run.touch!.v * 3.6).toFixed(1)} km/h` : time >= run.length ? `Stopped ${Math.max(0, -run.over).toFixed(1)} m before the barrier` : `${f.vx.toFixed(1)} m/s`}</text>
     </svg>
   );
 };

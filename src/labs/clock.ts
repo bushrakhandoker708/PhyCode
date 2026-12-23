@@ -3,6 +3,10 @@ export interface Short {
   rate: number;
   /** Shown once at its true speed first, and this many seconds later again slowly, as in crash-test films. */
   again?: number;
+  /** The slow part ends here, and the rest runs at its true speed. */
+  to?: number;
+  /** The second showing stands still at `from` for this many seconds, so that the numbers of that moment can be read. */
+  freeze?: number;
 }
 
 /** The time of a run. One clock drives the 3D world, the 2D drawing and the numbers, so switching the view never loses the moment. */
@@ -17,6 +21,8 @@ export class Clock {
   short: Short | null = null;
   /** The quick part was shown at its true speed, and now comes again slowly. */
   replay = false;
+  /** Stands still at the start of the second showing. */
+  frozen = false;
   private hold = 0;
   private frame = 0;
   private last = 0;
@@ -40,6 +46,7 @@ export class Clock {
     this.short = short;
     this.length = length;
     this.time = 0;
+    this.replay = false;
     this.pace = length > 9 ? length / 9 : 1;
     this.tell();
   }
@@ -52,7 +59,7 @@ export class Clock {
       return;
     }
     this.playing = true;
-    this.replay = false;
+    this.replay = this.replay && Boolean(this.short) && from > this.short!.from;
     this.hold = 0;
     const again = this.short?.again && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? this.short.again : 0;
     this.last = performance.now();
@@ -64,11 +71,18 @@ export class Clock {
       const { short } = this;
       if (this.hold > 0) {
         this.hold -= dt;
-        if (this.hold <= 0) (this.time = short!.from), (this.replay = true);
+        if (this.hold <= 0) {
+          if (!this.frozen) {
+            this.time = short!.from;
+            this.replay = true;
+            this.frozen = Boolean(short!.freeze);
+            this.hold = short!.freeze ?? 0;
+          } else this.frozen = false;
+        }
         this.frame = requestAnimationFrame(step);
         return this.tell();
       }
-      const quick = !short || this.time < short.from || (again > 0 && !this.replay);
+      const quick = !short || this.time < short.from || (again > 0 && !this.replay) || (short.to !== undefined && this.time >= short.to);
       const next = this.time + dt * this.pace * (this.slow ? 0.2 : 1) * (quick ? 1 : short!.rate);
       // One step never jumps over the start of the quick part.
       this.time = Math.min(this.length, quick && short && !again ? Math.min(short.from, next) : next);
@@ -88,6 +102,7 @@ export class Clock {
   stop() {
     cancelAnimationFrame(this.frame);
     this.playing = false;
+    this.frozen = false;
   }
   pause() {
     this.stop();

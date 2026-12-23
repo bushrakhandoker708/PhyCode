@@ -25,6 +25,8 @@ export interface Staged {
   drawn: string;
   /** The equations behind the run, with the numbers of this test. */
   sums: string[];
+  /** The student's answer beside the right one, for a run that went wrong. All of it is calculated. */
+  table?: { title: string; why: string; rows: { name: string; yours: string; right: string }[] };
   /** The numbers of a moment. */
   read: (run: Run, t: number) => [string, string][];
 }
@@ -37,6 +39,7 @@ type Numbers = Record<string, number>;
 
 const n = (x: number) => (Number.isInteger(x) ? x : Number(x.toPrecision(5))).toLocaleString("en-US").replace("-", "\u2212");
 const one = (x: number) => (Math.abs(x) < 0.1 && x !== 0 ? Number(x.toPrecision(1)) : Number(x.toFixed(1))).toLocaleString("en-US");
+const kmh = (v: number) => `${one(v * 3.6)} km/h`;
 const number = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
 const plain = (x: unknown) => (x === null || x === undefined ? "None" : typeof x === "string" ? `the text \u201c${x.slice(0, 40)}\u201d` : typeof x === "boolean" ? (x ? "True" : "False") : Array.isArray(x) ? "a list" : typeof x === "number" ? "a value that is not a finite number" : "something that is not a number");
 
@@ -80,13 +83,16 @@ const STAGES: Record<string, (inputs: Numbers, answer: unknown, expected: number
     if (D > ROAD) return { cannot: `The barrier is ${n(D)} m away, and the road here is ${ROAD} m long. So this test has no picture.`, right: null };
     const late = expected < 0;
     const best = brakeRun({ v, D, a, wait: late ? 0 : expected });
+    const ask = (x: number) => `${n(Number(x.toFixed(2)))} s`;
+    const metres = (x: number) => `${one(x)} m`;
     const drive = (wait: number, mine: boolean): Staged => {
-      const run = brakeRun({ v, D, a, wait });
+      // The time runs on until the right answer has stopped too.
+      const run = brakeRun({ v, D, a, wait }, mine ? best.length : 0);
       const said = `Your code waits ${n(wait)} s.`;
       const none = v * run.bite >= D;
       let tell: string;
       if (!mine) tell = late ? `The right answer is \u22121. Even braking at once, the car hits the barrier at ${one(run.touch!.v)} m/s.` : `The right answer is ${n(expected)} s, the last safe moment. The car stops just before the barrier.`;
-      else if (run.touch) tell = `${said} The car hits the barrier at ${one(run.touch.v)} m/s${none ? ", before the brakes even start" : `. It needed ${one(run.over)} m more to stop`}.${late ? " The right answer is \u22121: even braking at once is too late." : ""}`;
+      else if (run.touch) tell = `${said} The car hits the barrier at ${one(run.touch.v)} m/s (${kmh(run.touch.v)})${none ? ", before the brakes even start" : ""}.${late ? " The right answer is \u22121: even braking at once is too late." : ""}`;
       else tell = `${said} The car stops ${one(-run.over)} m before the barrier. That is safe, but the driver could still wait until ${n(expected)} s.`;
       return {
         id: "latest-brake",
@@ -97,7 +103,17 @@ const STAGES: Record<string, (inputs: Numbers, answer: unknown, expected: number
         from: 0,
         tell,
         note: [],
-        drawn: "Up to the touch, every place and speed is calculated from your answer. The damage, the pieces and the pushed blocks are only drawn.",
+        table: mine && run.touch ? {
+          title: "Collision",
+          why: late ? "No decision was early enough here. The right answer says so with \u22121." : `Your code decided ${ask(wait - expected)} too late. On an empty road the car would stop ${metres(run.over)} past the barrier.`,
+          rows: [
+            { name: "Decides after", yours: ask(wait), right: late ? "\u22121" : ask(expected) },
+            { name: "Brakes start at", yours: none ? "never" : metres(v * run.bite), right: late ? "too late" : metres(v * best.bite) },
+            { name: "Would stop at", yours: metres(run.stop), right: metres(best.stop) },
+            { name: "Hits the barrier at", yours: kmh(run.touch.v), right: best.touch ? kmh(best.touch.v) : "no hit" },
+          ],
+        } : undefined,
+        drawn: "Up to the touch, every place and speed is calculated from your answer. What happens to the car after it is only drawn. It follows films and reports of real wall tests at 56 km/h by the US road safety agency, NHTSA.",
         sums: [
           `Before the brakes: ${n(v)} × (${n(wait)} + ${REACTION}) = ${n(v * run.bite)} m`,
           `Braking: ${n(v)}² / (2 × ${n(a)}) = ${n((v * v) / (2 * a))} m`,
@@ -105,7 +121,7 @@ const STAGES: Record<string, (inputs: Numbers, answer: unknown, expected: number
         ],
         read: (r, t) => {
           const f = r.at(t);
-          return [["Speed", `${one(f.vx)} m/s`], ["Acceleration", `${n(f.a)} m/s²`], ["Driven", `${one(f.x)} m`], ["To the barrier", `${one(Math.max(0, D - f.x))} m`]];
+          return [["Speed", `${one(f.vx)} m/s, ${kmh(f.vx)}`], ["Acceleration", `${n(f.a)} m/s²`], ["Driven", metres(f.x)], ["To the barrier", metres(Math.max(0, D - f.x))], ["Needs to stop", metres((f.vx * f.vx) / (2 * a))]];
         },
       };
     };

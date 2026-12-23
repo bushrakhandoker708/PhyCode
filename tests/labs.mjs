@@ -1,5 +1,6 @@
 // Checks the physics state behind the laboratory worlds. node --no-warnings --experimental-strip-types tests/labs.mjs
 import assert from "node:assert/strict";
+import { wreck } from "../src/labs/crash.ts";
 import { CRUSH_FORCE, hasRun, EARTH, orbit, REACH, RISE, SINK, runOf } from "../src/labs/physics.ts";
 import { dialsOf, labEquation, TASKS } from "../src/labs/tasks.ts";
 import { EQUATIONS, valueOf } from "../src/learn/equations.ts";
@@ -189,7 +190,7 @@ test("The braking replay agrees with the checker of the problem and with a small
   }
   const [inputs, want] = [{ v: 20, D: 60, a: 8 }, 1.05];
   for (const bad of [null, "1.05", NaN, Infinity, -1, -3, [1]]) assert.ok(stageCase("latest-brake", inputs, bad, want).cannot.length > 20, String(bad));
-  assert.match(stageCase("latest-brake", inputs, 1.17, want).tell, /hits the barrier at 6\.2 m\/s\. It needed 2\.4 m more/);
+  assert.match(stageCase("latest-brake", inputs, 1.17, want).tell, /hits the barrier at 6\.2 m\/s \(22\.3 km\/h\)/);
   assert.match(stageCase("latest-brake", inputs, 0.05, want).tell, /stops 20 m before/);
 });
 test("Every miss in every world gets true numbers, a question and hints that end with a setting that works", () => {
@@ -220,5 +221,60 @@ test("Every miss in every world gets true numbers, a question and hints that end
   // The momentum question compares two carts of equal energy.
   assert.match(LESSONS["kinetic-energy"].then(runOf("kinetic-energy", { m: 4, v: 12 })), /16 kg at 6 m\/s/);
   for (const id in SOLVE) assert.ok(LISTED.some((p) => p.id === SOLVE[id].problem), SOLVE[id].problem);
+});
+test("The braking example is the one of the brief: 20 m/s, 60 m, 8 m/s², answer 2.0 s against 1.05 s", () => {
+  const close = (a, b, by = 1e-9) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
+  const [mine, best] = [2, 1.05].map((wait) => brakeRun({ v: 20, D: 60, a: 8, wait }));
+  close((60 - 25) / 20 - 0.7, 1.05);
+  close(20 * mine.bite, 54);
+  close(20 * best.bite, 35);
+  close(mine.stop, 79);
+  close(best.stop, 60);
+  close(mine.touch.v, Math.sqrt(304));
+  close(mine.touch.v * 3.6, 62.8, 0.05);
+  close(mine.touch.t, 2.7 + (20 - Math.sqrt(304)) / 8);
+  assert.equal(best.touch, null);
+  close(best.at(best.length).x, 60, 1e-6);
+  // The picture reaches the barrier at the calculated moment, not before and not after, and never drives through it.
+  close(mine.at(mine.touch.t - 1e-6).x, 60, 1e-4);
+  for (let t = 0; t <= mine.length; t += 0.01) assert.ok(mine.at(t).x <= 60 + 1e-9);
+  const { table, other, run } = stageCase("latest-brake", { v: 20, D: 60, a: 8 }, 2, 1.05);
+  assert.deepEqual(table.rows.map(({ yours, right }) => [yours, right]), [["2 s", "1.05 s"], ["54 m", "35 m"], ["79 m", "60 m"], ["62.8 km/h", "no hit"]]);
+  assert.match(table.why, /0\.95 s too late.*empty road.*19 m past/);
+  assert.ok(run.length >= other.length, "the right answer is seen to stop");
+});
+test("Every kind of braking answer has a true picture or a reason why not", () => {
+  const show = (answer, expected = 1.05, input = { v: 20, D: 60, a: 8 }) => stageCase("latest-brake", input, answer, expected);
+  assert.ok(show(0.5).run.touch === null && !show(0.5).table);
+  assert.ok(show(1.05).run.touch === null && show(1.05).other === null);
+  assert.ok(show(1.06).run.touch && show(1.06).table);
+  const never = show(5);
+  assert.equal(never.table.rows[1].yours, "never");
+  assert.equal(never.run.touch.v, 20);
+  const doomed = show(0, -1, { v: 20, D: 30, a: 8 });
+  assert.ok(doomed.run.touch && doomed.other.touch && /No decision was early enough/.test(doomed.table.why));
+  for (const bad of [null, "2", NaN, Infinity, -3, -1, [2], true]) assert.ok(show(bad).cannot && show(bad).right, String(bad));
+});
+test("The drawn wreck follows the wall tests it is taken from, and slower hits are milder", () => {
+  // 56 km/h: 0.44 to 0.62 m shorter at rest, away from the wall after 65 to 115 ms, back at 11 to 14 km/h.
+  const v = 56 / 3.6;
+  const rest = wreck(v, 5);
+  assert.ok(rest.fold > 0.44 && rest.fold < 0.62, String(rest.fold));
+  let leaves = 0;
+  while (wreck(v, leaves + 0.001).on >= wreck(v, leaves + 0.001).fold - 1e-9) leaves += 0.001;
+  assert.ok(leaves > 0.06 && leaves < 0.115, String(leaves));
+  const back = (wreck(v, 0.12).on - wreck(v, 0.121).on) / 0.001 * 3.6;
+  assert.ok(back > 8 && back < 14, String(back));
+  let last = null;
+  for (const speed of [1, 3, 8, 14, 17.4, 30, 60]) {
+    const w = Array.from({ length: 200 }, (_, i) => wreck(speed, i / 200));
+    const top = (key) => Math.max(...w.map((x) => x[key]));
+    if (last) for (const key of ["fold", "dip", "peak"]) assert.ok(top(key) >= last[key] - 1e-9, `${key} at ${speed}`);
+    last = { fold: top("fold"), dip: top("dip"), peak: top("peak") };
+    // The front of the car is never beyond the wall, and nothing jumps.
+    for (const x of w) assert.ok(x.on <= x.fold + 1e-9);
+    for (let i = 1; i < w.length; i++) assert.ok(Math.abs(w[i].on - w[i - 1].on) <= speed / 200 + 1e-6);
+  }
+  assert.equal(wreck(1, 1).bags, 0);
 });
 console.log(`${count} laboratory checks passed`);

@@ -1,3 +1,4 @@
+import { crushOf } from "./crash.ts";
 import type { Run } from "./physics.ts";
 
 /**
@@ -7,7 +8,7 @@ import type { Run } from "./physics.ts";
  */
 export const REACTION = 0.7;
 /** The drawn part after a touch, in seconds. */
-export const AFTER = 0.35;
+export const AFTER = 0.9;
 
 export interface BrakeRun extends Run {
   /** Seconds until the driver decides, and until the brakes work. */
@@ -22,7 +23,8 @@ export interface BrakeRun extends Run {
   over: number;
 }
 
-export const brakeRun = ({ v, D, a, wait }: { v: number; D: number; a: number; wait: number }): BrakeRun => {
+/** `until` lets the time run on, so that a second car can still finish its stop. */
+export const brakeRun = ({ v, D, a, wait }: { v: number; D: number; a: number; wait: number }, until = 0): BrakeRun => {
   const bite = wait + REACTION;
   const start = v * bite;
   const stop = start + (v * v) / (2 * a);
@@ -46,7 +48,7 @@ export const brakeRun = ({ v, D, a, wait }: { v: number; D: number; a: number; w
   return {
     id: "latest-brake",
     values: { v, D, a, wait },
-    length: touch ? touch.t + AFTER : end,
+    length: Math.max(until, touch ? touch.t + AFTER : end),
     result: Math.min(stop, D),
     wait,
     bite,
@@ -57,10 +59,12 @@ export const brakeRun = ({ v, D, a, wait }: { v: number; D: number; a: number; w
     at: (time) => {
       const t = Math.min(Math.max(0, time), end);
       const f = free(t);
-      const past = touch ? Math.max(0, Math.min(time, end + AFTER) - touch.t) : 0;
-      return { t: Math.min(Math.max(0, time), touch ? end + AFTER : end), x: touch && time >= touch.t ? D : f.x, y: 0, vx: touch && time > touch.t ? 0 : f.vx, vy: 0, a: t > bite && f.vx > 0 && !(touch && time > touch.t) ? -a : 0, past };
+      const past = touch ? Math.max(0, time - touch.t) : 0;
+      return { t: Math.max(0, time), x: touch && time >= touch.t ? D : f.x, y: 0, vx: touch && time > touch.t ? 0 : f.vx, vy: 0, a: t > bite && f.vx > 0 && !(touch && time > touch.t) ? -a : 0, past };
     },
     marks: [{ name: "Decides to brake", t: wait }, { name: "Brakes start", t: bite }, ...(touch ? [{ name: "Touches the barrier", t: touch.t }] : [{ name: "Stops", t: end }])].filter((m) => m.t <= end + 1e-9),
-    short: touch ? { from: Math.max(0, touch.t - 0.05), rate: 0.13, again: 1.5 } : undefined,
+    // First at its true speed. Then again from the touch: it stands still there, and goes on slowly until the car has left the wall.
+    short: touch ? { from: touch.t, rate: 0.09, to: touch.t + slowPart(touch.v), again: 0.5, freeze: 3 } : undefined,
   };
 };
+const slowPart = (v: number) => (v > 0 ? crushOf(v).stop + 0.16 : 0.1);

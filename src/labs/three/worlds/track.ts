@@ -9,7 +9,7 @@ import type { Label, Look, MakeWorld, Tell, World } from "../world.ts";
  * and the metre marks on the road are true metres.
  */
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-export const NOSE = 2.2;
+export const NOSE = 2.335;
 export const WHEEL = 0.386;
 
 /** The place, the car and the world that drives it. Another world can use the place and the car for itself. */
@@ -29,9 +29,9 @@ export const openTrack = async (stage: Stage, tell: Tell) => {
     if (m.name === "seat") m.color.set(0x3a4334);
     if (m.name === "seat_gold") m.color.set(0x8d7443);
   }
-  stage.sun.intensity = 5;
+  stage.sun.intensity = 6.2;
   stage.sun.color.set(0xffd9a3);
-  stage.exposure = 1.9;
+  stage.exposure = 1.6;
 
   const flat = (width: number, depth: number, material: THREE.Material, x: number, y: number, z: number) => {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), material);
@@ -133,6 +133,10 @@ export const openTrack = async (stage: Stage, tell: Tell) => {
   // The car. Glass is a dark film: real refraction would draw the whole scene twice.
   const body = car.getObjectByName("body")!;
   const wheels = [1, 2, 3, 4].map((i) => car.getObjectByName(`wheel_${i}`)!);
+  // In the file the front wheels are steered by 30 degrees, and that is part of their shape. Turned back, they roll true.
+  for (const wheel of wheels.slice(0, 2)) wheel.traverse((part) => void ((part as THREE.Mesh).isMesh && (part as THREE.Mesh).geometry.rotateY(Math.PI / 6)));
+  // And all four stand a little too far forwards in their arches.
+  for (const wheel of wheels) wheel.position.x -= 0.12;
   const lights: THREE.MeshStandardMaterial[] = [];
   for (const m of materialsOf(car)) {
     m.userData.wear = 0.12;
@@ -154,11 +158,13 @@ export const openTrack = async (stage: Stage, tell: Tell) => {
   const under = shade(stage, 4.7, 2.3, 0.78);
   under.position.set(-NOSE, 0.016, 0);
   whole.add(under);
-  for (const x of [1.4, -1.4])
+  const patches: THREE.Object3D[] = [];
+  for (const x of [1.28, -1.52])
     for (const z of [0.98, -0.98]) {
       const patch = shade(stage, 0.62, 0.42, 0.85);
       patch.position.set(x - NOSE, 0.018, z);
       whole.add(patch);
+      patches.push(patch);
     }
   scene.add(whole);
 
@@ -288,6 +294,6 @@ export const openTrack = async (stage: Stage, tell: Tell) => {
       return list;
     },
   };
-  return { world, whole, body, car, wheels, lights, arrows, follow, block: { model: barrier, size, long, across } };
+  return { world, patches, whole, body, car, wheels, lights, arrows, follow, block: { model: barrier, size, long, across } };
 };
 export const track: MakeWorld = async (stage, tell) => (await openTrack(stage, tell)).world;

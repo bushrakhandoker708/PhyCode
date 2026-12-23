@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { BrakeRun } from "../../brake.ts";
+import { crushOf, wreck } from "../../crash.ts";
 import { painted } from "../props.ts";
 import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
@@ -12,11 +13,12 @@ import { NOSE, openTrack, WHEEL } from "./track.ts";
  * Up to the touch, every place and speed is the run. After it, the folding, the blocks and the pieces are drawn for the eye.
  */
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-const MOST = 1.15;
+/** The lane of the right answer. */
+const LANE = -2.9;
 
 export const brake: MakeWorld = async (stage, tell) => {
   const { scene } = stage;
-  const { whole, body, car, wheels, lights, arrows, follow, block } = await openTrack(stage, tell);
+  const { whole, patches, body, car, wheels, lights, arrows, follow, block } = await openTrack(stage, tell);
   stage.handles = [];
 
   // The wall. Its blocks stand side by side across the road, and the ones in the middle can be shoved.
@@ -73,21 +75,51 @@ export const brake: MakeWorld = async (stage, tell) => {
   wall.add(board);
   scene.add(wall);
 
-  // Where the driver decides and where the brakes begin to work, painted on the road.
-  const line = (colour: number, words: string) => {
-    const group = new THREE.Group();
-    const paint = { roughness: 0.8, transparent: true, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -7 };
-    const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 5).rotateX(-Math.PI / 2), stage.keep(new THREE.MeshStandardMaterial({ color: colour, ...paint })));
-    const text = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.65), stage.keep(new THREE.MeshStandardMaterial({ map: painted(stage, words, { wide: 4 }), color: colour, depthWrite: false, ...paint })));
-    text.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
-    text.position.set(-0.55, 0.012, 0.9);
-    stripe.position.set(0, 0.012, 0);
-    group.add(stripe, text);
-    scene.add(group);
-    return group;
+  // Where the driver decides and where the brakes begin to work, painted on the road, with the stretches between them.
+  const paint = { roughness: 0.8, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -7 };
+  const flatPlane = stage.keep(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
+  const words = (text: string, colour: number) => {
+    const mesh = new THREE.Mesh(stage.keep(new THREE.PlaneGeometry(2.4, 0.6)), stage.keep(new THREE.MeshStandardMaterial({ map: painted(stage, text, { wide: 4 }), color: colour, ...paint })));
+    mesh.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
+    mesh.renderOrder = 2;
+    return mesh;
   };
-  const decides = line(0xe0c36a, "DECIDES");
-  const bites = line(0xd8d5c8, "BRAKES");
+  const lane = (z: number, colour: number) => {
+    const group = new THREE.Group();
+    group.position.set(0, 0.012, z);
+    const strip = (opacity: number, wide: number) => {
+      const mesh = new THREE.Mesh(flatPlane, stage.keep(new THREE.MeshStandardMaterial({ color: colour, ...paint, opacity })));
+      mesh.scale.z = wide;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      return mesh;
+    };
+    const [decide, bite] = [strip(0.95, 2.5), strip(0.95, 2.5)];
+    const [react, slow] = [strip(0.16, 2.3), strip(0.32, 2.3)];
+    const [first, second] = [words("DECIDES", colour), words("BRAKES", colour)];
+    group.add(first, second);
+    scene.add(group);
+    return {
+      set: (run: BrakeRun | null) => {
+        group.visible = Boolean(run);
+        if (!run) return;
+        const [a, b, end] = [run.values.v * run.wait, run.values.v * run.bite, Math.min(run.stop, run.barrier)];
+        // A line behind the wall would say something that never happens.
+        const place = (mesh: THREE.Mesh, from: number, to: number) => {
+          mesh.visible = from < run.barrier - 0.05 && to > from;
+          mesh.scale.x = Math.max(0.01, Math.min(to, run.barrier) - from);
+          mesh.position.x = from + mesh.scale.x / 2;
+        };
+        place(decide, a, a + 0.16);
+        place(bite, b, b + 0.16);
+        place(react, a, b);
+        place(slow, b, end);
+        for (const [mesh, x] of [[first, a], [second, b]] as const) (mesh.visible = x < run.barrier - 1), mesh.position.set(x + 0.6, 0.002, 0);
+      },
+    };
+  };
+  const mine = lane(0, 0xd8d5c8);
+  const theirs = lane(LANE, 0xe2b943);
 
   // Fresh rubber behind the braking wheels.
   const rubber = stage.keep(new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: 0.6, transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }));
@@ -100,30 +132,66 @@ export const brake: MakeWorld = async (stage, tell) => {
     return mark;
   });
 
-  // The car of the right answer, as a pale body that casts no shadow. It is copied before the crumpling is prepared.
-  const pale = stage.keep(new THREE.MeshStandardMaterial({ color: 0xe2b943, emissive: 0x7a5c12, transparent: true, opacity: 0.3, depthWrite: false, roughness: 0.6 }));
+  // The car of the right answer: a clear golden shell that casts no shadow. It is copied before the folding is prepared.
+  const hidden = stage.keep(new THREE.MeshBasicMaterial({ colorWrite: false }));
+  const glass = stage.keep(
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthFunc: THREE.LessEqualDepth,
+      vertexShader: "varying vec3 vN; varying vec3 vE; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vE = -p.xyz; gl_Position = projectionMatrix * p; }",
+      fragmentShader: `varying vec3 vN; varying vec3 vE;
+        void main() {
+          float rim = pow(1.0 - abs(dot(normalize(vN), normalize(vE))), 1.8);
+          gl_FragColor = vec4(mix(vec3(0.34, 0.19, 0.012), vec3(1.0, 0.62, 0.09), rim), 0.34 + 0.6 * rim);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    }),
+  );
   const ghost = new THREE.Group();
   const twin = car.clone();
+  const shells: THREE.Mesh[] = [];
   twin.traverse((part) => {
     const mesh = part as THREE.Mesh;
-    if (mesh.isMesh) (mesh.material = pale), (mesh.castShadow = mesh.receiveShadow = false);
+    if (mesh.isMesh) shells.push(mesh);
   });
+  for (const mesh of shells) {
+    const first = mesh.clone(false);
+    first.material = hidden;
+    first.renderOrder = 3;
+    mesh.material = glass;
+    mesh.renderOrder = 4;
+    mesh.castShadow = mesh.receiveShadow = first.castShadow = first.receiveShadow = false;
+    mesh.parent!.add(first);
+  }
+  const twinWheels = [1, 2, 3, 4].map((i) => twin.getObjectByName(`wheel_${i}`)!);
+  const twinBody = twin.getObjectByName("body")!;
   ghost.add(twin);
   ghost.visible = false;
   scene.add(ghost);
 
   whole.position.set(0, 0, 0);
-  const push = crumple(whole, body, MOST);
-  const debris = new Debris(stage, 0.002, 4, 9);
+  const push = crumple(whole, body, (thing) => stage.keep(thing));
+  // The air bags behind the windscreen.
+  const cloth = stage.keep(new THREE.MeshStandardMaterial({ color: 0xb9b6ac, roughness: 0.95 }));
+  const bags = [-0.36, 0.36].map((z) => {
+    const bag = new THREE.Mesh(stage.keep(new THREE.SphereGeometry(0.26, 24, 16)), cloth);
+    bag.position.set(0.2, 0.7, z);
+    bag.visible = false;
+    car.add(bag);
+    return bag;
+  });
+  const debris = new Debris(stage, 0.002, 2.6, 9, 0x2b2d2d);
   const rest = wheels.map((w) => w.position.clone());
-  // The wheels are turned in the frame of the car model, which looks the same way as the road.
   const front = wheels.map((w) => {
     whole.updateMatrixWorld(true);
     return w.getWorldPosition(V(0, 0, 0)).x > -NOSE;
   });
 
-  const LANE = -2.9;
   ghost.position.z = LANE;
+  /** The front axle, in the frame of the car. The rear rises around it. */
+  const axle = NOSE - 1.055;
   let look: Look | null = null;
   let tail = 0;
   let shown = 0;
@@ -138,12 +206,9 @@ export const brake: MakeWorld = async (stage, tell) => {
       const run = of();
       wall.position.x = run.barrier;
       debris.group.position.set(run.barrier, 0, 0);
-      decides.position.x = run.values.v * run.wait;
-      bites.position.x = run.values.v * run.bite;
-      // A line behind the wall would say something that never happens.
-      decides.visible = decides.position.x < run.barrier;
-      bites.visible = bites.position.x < run.barrier;
-      power = run.touch ? Math.min(1, 0.12 + run.touch.v / 22) : 0;
+      mine.set(run);
+      theirs.set((next.other as BrakeRun | null | undefined) ?? null);
+      power = run.touch ? Math.min(1, 0.08 + run.touch.v / 20) : 0;
     },
     frame: (t: number, playing: boolean, dt: number) => {
       if (!look) return false;
@@ -157,48 +222,52 @@ export const brake: MakeWorld = async (stage, tell) => {
       // Seconds since the touch. The clock gives the first part, and the settling goes on after the run.
       const since = run.touch && t >= run.touch.t ? f.past + tail : -1;
       const hit = run.touch?.v ?? 0;
-      const deep = Math.min(MOST, 0.05 * hit);
-      const stopping = (2 * deep) / Math.max(0.1, hit);
-      const s = Math.min(Math.max(0, since), stopping);
-      const folded = since < 0 ? 0 : hit * s - (hit * s * s) / (2 * stopping);
-      push(folded);
-      // It springs back a little from the wall.
-      const back = since > stopping ? 0.16 * power * (1 - Math.exp(-(since - stopping) * 7)) : 0;
-      whole.position.x = f.x + folded - back;
-      const rolled = -(f.x + folded - back) / WHEEL;
+      const w = wreck(hit, since);
+      // The blocks give way a little, and the car stays against them while it folds.
+      const shove = (z: number, s: number) => Math.max(0, 1 - Math.abs(z) / (block.long * 1.5)) * power * power * 0.16 * (1 - Math.exp(-Math.max(0, s) * 14));
+      push(w.fold, w.peak);
+      whole.position.x = f.x + w.on + shove(0, Math.min(since, crushOf(hit).stop));
+      const s = Math.max(0, Math.min(since, 0.05));
+      const rolled = -(f.x + hit * (s - (s * s) / 0.1)) / WHEEL;
       const hard = f.a < 0 ? -f.a : 0;
+      // The bumper and the metal in front of the wheels are gone first. Only then is the axle pushed back.
+      const pushed = Math.max(0, w.fold - 0.42);
       wheels.forEach((wheel, i) => {
         wheel.rotation.z = rolled;
-        wheel.position.x = rest[i].x - (front[i] ? folded * 0.42 : 0);
+        wheel.position.x = rest[i].x - (front[i] ? pushed : 0);
       });
       // Under braking the nose goes down. When the car stands, it rocks back once.
       const g = run.values.a;
-      let pitch = -hard * 0.0042;
-      if (!run.touch && over) pitch = -g * 0.0042 * Math.exp(-tail * 5) * Math.cos(tail * 11);
-      if (since >= 0) pitch = -0.075 * power * Math.exp(-since * 4.2) * Math.abs(Math.sin(Math.min(since * 9, Math.PI * 3))) - 0.012 * power;
+      const lean = (a: number, stood: number) => -(stood < 0 ? a : g * Math.exp(-stood * 5) * Math.cos(stood * 11)) * 0.0042;
+      const stood = run.touch ? -1 : t - run.bite - run.values.v / g + tail;
+      const pitch = since >= 0 ? -g * (run.touch!.t > run.bite ? 0.0042 : 0) * Math.exp(-since * 9) : lean(hard, stood);
       body.rotation.z = pitch;
-      whole.position.y = 0;
+      // The bumper stays where the run says, also when the nose dips.
+      body.position.x = -Math.abs(pitch) * 0.45;
+      car.rotation.z = -w.dip;
+      car.position.set(-NOSE + axle * (1 - Math.cos(w.dip)), axle * Math.sin(w.dip), 0);
+      // Lifted wheels lose their dark patch on the road.
+      patches.slice(2).forEach((patch) => (patch.visible = w.dip < 0.012));
+      bags.forEach((bag) => ((bag.visible = w.bags > 0.02), bag.scale.set(w.bags * 0.8, w.bags, w.bags * 1.25)));
       for (const m of lights) m.emissive.set(0xff1a0a), (m.emissiveIntensity = f.a < 0 || (over && !run.touch) || since >= 0 ? 9 : 0.6);
 
       // The blocks that are hit slide a little and turn.
       blocks.forEach((b, i) => {
         const z = (i - (count - 1) / 2) * block.long;
-        const near = Math.max(0, 1 - Math.abs(z) / (block.long * 1.3));
-        const go = since < 0 ? 0 : near * power * 0.42 * (1 - Math.exp(-since * 9));
+        const go = shove(z, since);
         b.position.x = thick / 2 + go;
-        b.rotation.y = go * 0.22 * Math.sign(z || 1);
-        b.rotation.z = -near * power * 0.05 * (since < 0 ? 0 : Math.exp(-since * 3) * Math.min(1, since * 14));
+        b.rotation.y = go * 0.25 * Math.sign(z || 1);
       });
-      board.position.x = thick / 2 + (since < 0 ? 0 : 0.42 * power * (1 - Math.exp(-since * 9)));
-      board.rotation.x = since < 0 ? 0 : -0.06 * power * Math.exp(-since * 2) * Math.sin(since * 16);
+      board.position.x = thick / 2 + shove(0, since);
+      board.rotation.z = since < 0 ? 0 : -0.05 * power * Math.exp(-since * 5) * Math.sin(since * 38);
 
       const began = run.values.v * run.bite;
       const marks = t > run.bite && f.x > began;
-      rubber.opacity = Math.min(0.8, 0.3 + g * 0.05);
+      rubber.opacity = Math.min(0.75, 0.22 + g * 0.045);
       for (const mark of skids) {
         mark.visible = marks;
-        mark.position.x = began - 3.6;
-        mark.scale.x = Math.max(0.01, whole.position.x - 0.85 - (began - 3.6));
+        mark.position.x = began - NOSE - 1.52;
+        mark.scale.x = Math.max(0.01, Math.min(f.x, whole.position.x) - NOSE + axle - (began - NOSE - 1.52));
       }
 
       if (since < 0 || since < shown - 1e-6) {
@@ -223,7 +292,14 @@ export const brake: MakeWorld = async (stage, tell) => {
       ghost.visible = Boolean(other);
       if (other) {
         // It drives in the next lane, and goes on until it stands, also when the first car has already crashed.
-        ghost.position.x = other.at(Math.min(t + tail, other.length)).x;
+        const o = other as BrakeRun;
+        const now = Math.min(t + tail, o.length);
+        const g2 = o.at(now);
+        ghost.position.x = g2.x;
+        const tilt = lean(g2.a < 0 ? -g2.a : 0, now + Math.max(0, t + tail - now) - o.bite - o.values.v / g);
+        twinBody.rotation.z = tilt;
+        twinBody.position.x = -Math.abs(tilt) * 0.45;
+        twinWheels.forEach((wheel) => (wheel.rotation.z = -g2.x / WHEEL));
       }
       if (look.arrows && since < 0) {
         arrows.v.set(V(f.x - NOSE, 1.75, 0), V(f.vx * 0.16, 0, 0));
@@ -241,19 +317,21 @@ export const brake: MakeWorld = async (stage, tell) => {
       const left = run.barrier - f.x;
       const id = look!.camera;
       const start = t === 0 || (t < 0.1 && playing);
-      if (id === "auto" && start) return { from: V(x - (upright ? 8.6 : 7.4), upright ? 2.6 : 1.9, upright ? 2.6 : 3.6), to: V(x + 6, 0.8, -0.3), fov: upright ? 54 : 40, grip: 4 };
+      if (id === "auto" && start && !look!.other) return { from: V(x - (upright ? 8.6 : 7.4), upright ? 2.6 : 1.9, upright ? 2.6 : 3.6), to: V(x + 6, 0.8, -0.3), fov: upright ? 54 : 40, grip: 4 };
       const close = left < Math.max(7, f.vx * 0.45) || t >= run.length;
       if (id === "auto" && close && left < 45) {
         // A fixed camera beside the wall, as at a crash test. It stands back far enough for the gap that is left.
         const gap = t >= run.length ? left : Math.max(0, Math.min(left, -run.over));
-        const wide = Math.min(30, gap + (upright ? 6.4 : 7.6));
-        const back = Math.max(upright ? 7 : 6.2, stage.fit(wide, 2.4, 38));
+        const wide = Math.min(30, gap + (upright ? 5.6 : 6.2));
+        const back = Math.max(upright ? 6.4 : 5.4, stage.fit(wide, 2.4, 38));
         const middle = run.barrier + 0.9 - wide / 2;
         // Two cars side by side are seen from higher up.
-        if (look!.other) return { from: V(middle - back * 0.55, 2.2 + back * 0.42, back * 0.92), to: V(middle, 0.4, LANE / 2), fov: 40, grip: 4 };
-        return { from: V(middle - back * 0.32, 0.95 + back * 0.12, back * 0.95), to: V(middle, 0.7, 0), fov: 38, soft: 1, grip: 7 };
+        // The hit itself is seen from the side. Then the camera rises, to show the other car stopping.
+        if (look!.other && !(run.touch && t < run.touch.t + 0.4)) return { from: V(middle - back * 0.42, 1.8 + back * 0.26, back * 0.98), to: V(middle - 0.3, 0.45, LANE / 2), fov: 42, grip: 3 };
+        return { from: V(middle - back * 0.12, 0.85 + back * 0.08, back), to: V(middle, 0.62, 0), fov: 38, soft: 1, grip: 7 };
       }
       if (id === "side") return { from: V(x + 1.4, 1.3, Math.max(6.6, stage.fit(6.8, 1.8, 38))), to: V(x + 0.2, 0.75, 0), fov: 38, grip: 10 };
+      if (look!.other) return { from: V(x - (upright ? 11 : 9.2), 2.6, upright ? 0.2 : 1.2), to: V(x + 6, 0.7, LANE / 2), fov: upright ? 56 : 44, grip: 10 };
       return { from: V(x - 8.4, 2.1, upright ? 1.7 : 2.9), to: V(x + 6, 0.8, 0), fov: upright ? 54 : 42, grip: 10 };
     },
     labels: (t: number) => {
@@ -262,8 +340,9 @@ export const brake: MakeWorld = async (stage, tell) => {
       list.push({ id: "wall", text: `Barrier ${Number(run.barrier.toFixed(1))} m`, at: V(run.barrier, 1.35, 0) });
       const { other } = look!;
       if (other && ghost.visible) list.push({ id: "right", text: "Right answer", at: V(ghost.position.x - NOSE, 1.45, LANE), tone: "gold" });
+      if (other && ghost.visible && !(run.touch && t >= run.touch.t)) list.push({ id: "mine", text: "Your code", at: V(run.at(t).x - NOSE, 1.45, 0) });
       if (run.touch && t >= run.touch.t) {
-        list.push({ id: "hit", text: `Hit at ${run.touch.v.toFixed(1)} m/s`, at: V(run.barrier - NOSE, 1.75, 0), tone: "gold" });
+        list.push({ id: "hit", text: `Hit at ${(run.touch.v * 3.6).toFixed(1)} km/h`, at: V(run.barrier - NOSE, 1.75, 0), tone: "gold" });
       } else if (t >= run.length && -run.over > 0.05) list.push({ id: "gap", text: `${(-run.over).toFixed(1)} m left`, at: V(run.barrier + run.over / 2, 0.35, 1.6), tone: "gold" });
       return list;
     },
