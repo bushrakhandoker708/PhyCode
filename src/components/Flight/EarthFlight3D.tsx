@@ -212,7 +212,27 @@ const EarthFlight3D: React.FC<{
         scene.add(air);
 
         // The Milky Way behind, bright enough to see.
-        const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), new THREE.MeshBasicMaterial({ map: stars, side: THREE.BackSide, color: 0x6a6a6a, toneMapped: false }));
+        // Stars fade out behind the bright air: near the Earth's edge as seen from the camera, wherever the camera is.
+        const fadeInAir = (material: import("three").Material, target: string) => {
+          material.onBeforeCompile = (shader) => {
+            shader.vertexShader = shader.vertexShader.replace("void main() {", "varying float vAir;\nvoid main() {").replace(
+              "#include <project_vertex>",
+              `#include <project_vertex>
+              float far = max(length(cameraPosition), 1.0001);
+              vec3 seen = (modelMatrix * vec4(position, 1.0)).xyz;
+              float angle = acos(clamp(dot(normalize(seen - cameraPosition), -cameraPosition / far), -1.0, 1.0));
+              float limb = asin(min(1.0, 1.0 / far));
+              float glow = asin(min(1.0, 1.18 / far));
+              vAir = smoothstep(limb, 2.0 * glow - limb + 0.3, angle);`,
+            );
+            shader.fragmentShader = shader.fragmentShader
+              .replace("void main() {", "varying float vAir;\nvoid main() {")
+              .replace("#include <color_fragment>", `#include <color_fragment>\n  ${target} *= vAir;`);
+          };
+        };
+        const skyMaterial = new THREE.MeshBasicMaterial({ map: stars, side: THREE.BackSide, color: 0x6a6a6a, toneMapped: false });
+        fadeInAir(skyMaterial, "diffuseColor.rgb");
+        const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), skyMaterial);
         scene.add(sky);
         // Stars as round points of a fixed size, so they stay sharp at any zoom instead of the picture's stretched pixels.
         {
@@ -242,7 +262,9 @@ const EarthFlight3D: React.FC<{
           starFade.addColorStop(1, "rgba(255,255,255,0)");
           starPen.fillStyle = starFade;
           starPen.fillRect(0, 0, 16, 16);
-          const field = new THREE.Points(points, new THREE.PointsMaterial({ size: 2.4 * Math.min(2, window.devicePixelRatio || 1), sizeAttenuation: false, map: new THREE.CanvasTexture(starDot), vertexColors: true, transparent: true, depthWrite: false, toneMapped: false }));
+          const starMaterial = new THREE.PointsMaterial({ size: 2.4 * Math.min(2, window.devicePixelRatio || 1), sizeAttenuation: false, map: new THREE.CanvasTexture(starDot), vertexColors: true, transparent: true, depthWrite: false, toneMapped: false });
+          fadeInAir(starMaterial, "diffuseColor.a");
+          const field = new THREE.Points(points, starMaterial);
           field.renderOrder = -1;
           scene.add(field);
         }
@@ -269,10 +291,14 @@ const EarthFlight3D: React.FC<{
           if (!mesh.isMesh || !mesh.material) return;
           // The model's stored normals point in and out at random (about half of its faces), which drew black and white slivers.
           // Normals worked out again from the faces, shared where faces meet, give smooth, solid shading.
-          const plain = mesh.geometry.clone();
-          plain.deleteAttribute("normal");
-          mesh.geometry = mergeVertices(plain, 1e-4);
-          mesh.geometry.computeVertexNormals();
+          // The tube, taper and nose were remodelled in Blender (art/rocket-body.py) and keep their own clean normals.
+          const remodelled = /^body-/.test(mesh.name) || /^body-/.test(mesh.parent?.name ?? "");
+          if (!remodelled) {
+            const plain = mesh.geometry.clone();
+            plain.deleteAttribute("normal");
+            mesh.geometry = mergeVertices(plain, 1e-4);
+            mesh.geometry.computeVertexNormals();
+          }
           for (const m of [mesh.material].flat() as import("three").MeshStandardMaterial[]) {
             if ("metalness" in m) {
               m.metalness = Math.min(m.metalness, 0.15);
