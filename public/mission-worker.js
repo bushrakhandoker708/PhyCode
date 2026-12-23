@@ -1175,6 +1175,7 @@ function flight(planet, v, degrees = 45, far = 7) {
   let t = 0;
   for (let i = 0; i < 60000; i++) {
     const r = Math.hypot(x, y);
+    const px = x, py = y, pt = t;
     const dt = 0.002 * Math.pow(r, 1.5);
     // Velocity Verlet: half a kick, a drift, half a kick.
     const ax = -x / (r * r * r), ay = -y / (r * r * r);
@@ -1183,17 +1184,16 @@ function flight(planet, v, degrees = 45, far = 7) {
     const r2 = Math.hypot(x, y);
     vx += (dt / 2) * (-x / (r2 * r2 * r2)); vy += (dt / 2) * (-y / (r2 * r2 * r2));
     t += dt;
-    if (i % 4 === 0) (points.push([x, y]), times.push(t * seconds));
     if (r2 < 1 && t > 0.01) {
-      points.push([x / r2, y / r2]);
-      times.push(t * seconds);
-      return { points, times, outcome: "falls", bound, hours: (t * planet.radius) / unit / 3600 };
+      // The step went through the ground. Find where it crossed the surface, and when, and end the path there.
+      const s = (r - 1) / (r - r2);
+      const cx = px + (x - px) * s, cy = py + (y - py) * s, cr = Math.hypot(cx, cy);
+      const ct = pt + dt * s;
+      if (ct * seconds > times[times.length - 1]) (points.push([cx / cr, cy / cr]), times.push(ct * seconds));
+      return { points, times, outcome: "falls", bound, hours: (ct * planet.radius) / unit / 3600 };
     }
-    if (r2 > far) {
-      points.push([x, y]);
-      times.push(t * seconds);
-      return { points, times, outcome: bound ? "returns" : "escapes", bound, hours: (t * planet.radius) / unit / 3600 };
-    }
+    if (r2 > far || i % 4 === 0) (points.push([x, y]), times.push(t * seconds));
+    if (r2 > far) return { points, times, outcome: bound ? "returns" : "escapes", bound, hours: (t * planet.radius) / unit / 3600 };
   }
   return { points, times, outcome: bound ? "returns" : "escapes", bound, hours: (t * planet.radius) / unit / 3600 };
 }
@@ -1307,6 +1307,10 @@ async function runCase(module, fn, planet, args, trace, maxCalls, object) {
   return { result: resultOf(value), calls, states, cut };
 }
 
+// Who caused an error: the student's Python (no status) or the runtime itself. A loop that never ends is the student's,
+// and the diagnosis names it; only the page's own wall-clock limit in run.ts is reported as a timeout.
+const statusOf = (err, text) => (err instanceof Sk.builtin.BaseException || err?.student || /time limit|TimeLimit/i.test(text) ? undefined : "internal");
+
 self.onmessage = async ({ data: { id, source, fn, cases, maxCalls } }) => {
   const send = (result) => self.postMessage({ id, result });
   try {
@@ -1318,7 +1322,7 @@ self.onmessage = async ({ data: { id, source, fn, cases, maxCalls } }) => {
       // A fresh copy of the program for every case, so nothing is left over from the last one.
       const module = await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<student>", false, plain, true));
       const f = module.$d[fn];
-      if (!(f instanceof Sk.builtin.func)) throw Error("Define a function called " + fn + ".");
+      if (!(f instanceof Sk.builtin.func)) throw Object.assign(Error("Define a function called " + fn + "."), { student: true });
       const planet = item.planet ? PLANETS[item.planet] : null;
       if (!planet) delete Sk.builtins.escapes;
       if (!item.object) delete Sk.builtins.floats;
@@ -1327,7 +1331,7 @@ self.onmessage = async ({ data: { id, source, fn, cases, maxCalls } }) => {
       } catch (err) {
         const text = String(err);
         const line = err?.traceback?.[0]?.lineno ?? Number(/on line (\d+)/.exec(text)?.[1]);
-        results.push({ planet: planet?.id, args: item.args, error: text.slice(0, 260), line: line > 0 ? line : undefined });
+        results.push({ planet: planet?.id, args: item.args, error: text.slice(0, 260), line: line > 0 ? line : undefined, status: statusOf(err, text) });
         if (index === 0 && /time limit|TimeLimit/i.test(text)) break;
       }
     }
@@ -1335,6 +1339,6 @@ self.onmessage = async ({ data: { id, source, fn, cases, maxCalls } }) => {
   } catch (err) {
     const text = String(err);
     const line = err?.traceback?.[0]?.lineno ?? Number(/on line (\d+)/.exec(text)?.[1]);
-    send({ error: text.slice(0, 260), line: line > 0 ? line : undefined });
+    send({ error: text.slice(0, 260), line: line > 0 ? line : undefined, status: statusOf(err, text) });
   }
 };

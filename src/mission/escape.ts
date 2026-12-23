@@ -101,8 +101,11 @@ export interface CaseResult {
   cut?: boolean;
   error?: string;
   line?: number;
+  status?: RunStatus;
 }
-export type RunResult = { results: CaseResult[] } | { error: string; line?: number };
+/** Who stopped a run. No status means the student's own Python raised the error. Only those count as attempts or research data. */
+export type RunStatus = "timeout" | "cancelled" | "unavailable" | "internal";
+export type RunResult = { results: CaseResult[] } | { error: string; line?: number; status?: RunStatus };
 
 export type Kind = "physics" | "maths" | "code" | "numerical" | "speed";
 export const KIND_NAMES: Record<Kind, string> = {
@@ -130,6 +133,8 @@ export interface Verdict {
   efficient: boolean;
   rows: { planet: string; args: [number, number, number]; result?: number; answer: number; calls: number; budget: number; ok: boolean; error?: string }[];
   findings: Finding[];
+  /** Set when the run did not finish because of something other than the student's code: then nothing is judged. */
+  stopped?: RunStatus;
 }
 
 const km = (v: number) => `${Number(v.toFixed(5))} km/s`;
@@ -137,6 +142,8 @@ const count = (n: number) => n.toLocaleString("en-GB");
 
 /** Checks every case against the reference and names what the run showed. */
 export function judge(run: RunResult, cases: Case[]): Verdict {
+  const stopped = "error" in run ? run.status : run.results.find((item) => item.status)?.status;
+  if (stopped) return { passed: false, correct: false, efficient: false, rows: [], findings: [], stopped };
   if ("error" in run) {
     const finding = codeError(run.error, run.line);
     return { passed: false, correct: false, efficient: false, rows: [], findings: [finding] };
@@ -157,7 +164,9 @@ export function judge(run: RunResult, cases: Case[]): Verdict {
     const result = item.result!;
     const slack = 1e-9 * Math.max(1, answer);
     const above = result - answer;
-    if (above >= -slack && above <= epsilon + slack) {
+    // The answer must itself escape, by the same rule the student's escapes() uses, so a speed a hair below never passes.
+    // It may be at most epsilon above the slowest escape.
+    if (Number.isFinite(result) && physics.escapes(planet, result) && result <= answer + epsilon + slack) {
       row.ok = true;
       if (calls > budget)
         add({
@@ -183,14 +192,16 @@ export function judge(run: RunResult, cases: Case[]): Verdict {
       });
       return row;
     }
-    if (above < -slack) {
+    if (!physics.escapes(planet, result)) {
+      // Show enough digits that the two speeds look different.
+      const fine = (v: number) => (Math.abs(above) < 1e-5 ? `${v.toPrecision(15)} km/s` : km(v));
       add(
         -above <= epsilon + slack
           ? {
               id: "returns-failing-speed",
               kind: "numerical",
               title: "The answer is just below the escape speed",
-              evidence: `On ${planet.name} you returned ${km(result)}, but the slowest speed that escapes is ${km(answer)}. A rocket at your speed falls back, even though the gap is narrower than epsilon.`,
+              evidence: `On ${planet.name} you returned ${fine(result)}, but the slowest speed that escapes is ${fine(answer)}. escapes(${fine(result).replace(" km/s", "")}) is False: a rocket at your speed falls back, even though the gap is narrower than epsilon.`,
               question: "At the end, one end of the gap escapes and the other fails. Which one did you return?",
               hint: "Return the end of the gap that is known to escape.",
             }

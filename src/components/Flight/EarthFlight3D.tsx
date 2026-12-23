@@ -91,6 +91,7 @@ const EarthFlight3D: React.FC<{
       try {
         const THREE = await import("three");
         const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+        const { mergeVertices } = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
         // The trail is a line of the same width on screen however close the camera is.
         const { Line2 } = await import("three/examples/jsm/lines/Line2.js");
         const { LineGeometry } = await import("three/examples/jsm/lines/LineGeometry.js");
@@ -211,8 +212,40 @@ const EarthFlight3D: React.FC<{
         scene.add(air);
 
         // The Milky Way behind, bright enough to see.
-        const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), new THREE.MeshBasicMaterial({ map: stars, side: THREE.BackSide, color: 0xd8d8d8, toneMapped: false }));
+        const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 32), new THREE.MeshBasicMaterial({ map: stars, side: THREE.BackSide, color: 0x6a6a6a, toneMapped: false }));
         scene.add(sky);
+        // Stars as round points of a fixed size, so they stay sharp at any zoom instead of the picture's stretched pixels.
+        {
+          const count = 2600;
+          const where = new Float32Array(count * 3);
+          const shade = new Float32Array(count * 3);
+          let seed = 7;
+          const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+          for (let i = 0; i < count; i++) {
+            const z = random() * 2 - 1;
+            const a = random() * Math.PI * 2;
+            const r = Math.sqrt(1 - z * z) * 800;
+            where.set([Math.cos(a) * r, z * 800, Math.sin(a) * r], i * 3);
+            const b = 0.35 + 0.65 * Math.pow(random(), 3);
+            const warm = random();
+            shade.set([b * (0.9 + 0.1 * warm), b * 0.95, b * (1 - 0.1 * warm)], i * 3);
+          }
+          const points = new THREE.BufferGeometry();
+          points.setAttribute("position", new THREE.BufferAttribute(where, 3));
+          points.setAttribute("color", new THREE.BufferAttribute(shade, 3));
+          const starDot = document.createElement("canvas");
+          starDot.width = starDot.height = 16;
+          const starPen = starDot.getContext("2d")!;
+          const starFade = starPen.createRadialGradient(8, 8, 0, 8, 8, 8);
+          starFade.addColorStop(0, "rgba(255,255,255,1)");
+          starFade.addColorStop(0.4, "rgba(255,255,255,0.7)");
+          starFade.addColorStop(1, "rgba(255,255,255,0)");
+          starPen.fillStyle = starFade;
+          starPen.fillRect(0, 0, 16, 16);
+          const field = new THREE.Points(points, new THREE.PointsMaterial({ size: 2.4 * Math.min(2, window.devicePixelRatio || 1), sizeAttenuation: false, map: new THREE.CanvasTexture(starDot), vertexColors: true, transparent: true, depthWrite: false, toneMapped: false }));
+          field.renderOrder = -1;
+          scene.add(field);
+        }
 
         scene.add(new THREE.AmbientLight(0x404858, 0.35));
         scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a2030, 0.9));
@@ -234,13 +267,26 @@ const EarthFlight3D: React.FC<{
         body.traverse((part) => {
           const mesh = part as import("three").Mesh;
           if (!mesh.isMesh || !mesh.material) return;
+          // The model's stored normals point in and out at random (about half of its faces), which drew black and white slivers.
+          // Normals worked out again from the faces, shared where faces meet, give smooth, solid shading.
+          const plain = mesh.geometry.clone();
+          plain.deleteAttribute("normal");
+          mesh.geometry = mergeVertices(plain, 1e-4);
+          mesh.geometry.computeVertexNormals();
           for (const m of [mesh.material].flat() as import("three").MeshStandardMaterial[]) {
             if ("metalness" in m) {
               m.metalness = Math.min(m.metalness, 0.15);
-              m.roughness = Math.max(m.roughness, 0.45);
+              m.roughness = Math.max(m.roughness, 0.6);
             }
+            // One part has a strong specular colour, which showed as white slivers on a real graphics card.
+            const physical = m as unknown as { specularIntensity?: number; specularColor?: import("three").Color };
+            if (physical.specularColor) physical.specularColor.setScalar(Math.min(1, physical.specularColor.r));
+            if (typeof physical.specularIntensity === "number") physical.specularIntensity = Math.min(physical.specularIntensity, 0.5);
             m.transparent = false;
-            m.side = THREE.FrontSide;
+            m.opacity = 1;
+            m.depthWrite = true;
+            // The model's faces are double-sided; with one side only, parts whose faces point inwards vanished and showed the sky through the body.
+            m.side = THREE.DoubleSide;
           }
         });
         // A soft round light, drawn once on a small canvas, for the launch flash, the impact and the beacon.
@@ -268,6 +314,7 @@ const EarthFlight3D: React.FC<{
         beacon.scale.setScalar(0.045);
         scene.add(beacon);
         let farthest = 1;
+        let fitted = 0;
         let current: Launch3D | null = null;
         // The flight goes up the screen at a slant, with Earth below on the left.
         const tilt = up.clone().applyAxisAngle(out, 0.5);
@@ -278,7 +325,7 @@ const EarthFlight3D: React.FC<{
         let trail: InstanceType<typeof Line2> | null = null;
         let trailMaterial: InstanceType<typeof LineMaterial> | null = null;
 
-        let path: { points: import("three").Vector3[]; times: number[]; arc: number[]; outcome: Outcome; real: number; length: number } | null = null;
+        let path: { points: import("three").Vector3[]; times: number[]; arc: number[]; outcome: Outcome; real: number; length: number; peakTime?: number } | null = null;
         let clock = 0;
         let replay = MIN_REPLAY;
         let landed = false;
@@ -342,6 +389,7 @@ const EarthFlight3D: React.FC<{
           flash.material.opacity = 0;
           beacon.material.opacity = 0;
           farthest = 1;
+          fitted = 0;
           top = 1;
           lastR = 1;
           landed = false;
@@ -380,6 +428,7 @@ const EarthFlight3D: React.FC<{
             ignite = reduced ? IGNITE : 0;
             landed = false;
             farthest = 1;
+            fitted = 0;
             top = 1;
             lastR = 1;
             flash.material.opacity = 0;
@@ -473,8 +522,16 @@ const EarthFlight3D: React.FC<{
             // Frame the rocket and the planet together: aim between them, and stand back far enough for both.
             const followed = at;
             const height = farthest - 1;
-            const focus = followed.clone().lerp(site, Math.min(0.42, height * 1.5)).lerp(new THREE.Vector3(), Math.min(0.35, height * 0.12));
-            const back = 0.2 + Math.min(1, height * 4) * 0.95 + height * 1.25 + Math.max(0, height - 1) * 1.3;
+            const near = followed.clone().lerp(site, Math.min(0.42, height * 1.5));
+            const nearBack = 0.2 + Math.min(1, height * 4) * 0.95 + height * 1.25;
+            // Higher up, fit the whole planet and the rocket in the picture, whatever its shape.
+            const half = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, camera.aspect));
+            const middle = followed.clone().multiplyScalar(0.5);
+            const fitBack = ((followed.length() / 2 + 1.05) / Math.tan(half)) * 1.08;
+            const blend = THREE.MathUtils.smoothstep(height, 0.15, 0.8);
+            const focus = near.lerp(middle, blend);
+            fitted = Math.max(fitted, nearBack + (fitBack - nearBack) * blend);
+            const back = fitted;
             target.copy(focus).addScaledVector(out, back).addScaledVector(up, Math.min(0.25, back * 0.2)).addScaledVector(side, -0.1 * back);
             look.lerp(focus, 1 - Math.exp(-dt * 2.5));
             beacon.position.copy(at);
@@ -485,12 +542,13 @@ const EarthFlight3D: React.FC<{
               sent = now;
               const v0 = current?.v ?? 0;
               const speed = Math.sqrt(Math.max(0, v0 * v0 - ESCAPE * ESCAPE * (1 - 1 / Math.max(r, 1))));
-              const rising = r > lastR + 1e-6;
+              // Before or after the highest point of the computed path, not from frame to frame, so the label never flickers.
+              const peak = path.peakTime ?? (path.peakTime = path!.times[path!.points.reduce((best, p, n) => (p.lengthSq() > path!.points[best].lengthSq() ? n : best), 0)]);
               const phase: Phase = done
                 ? path.outcome === "falls" ? "landed" : path.outcome === "escapes" ? "escaped" : "escaping"
-                : path.outcome === "escapes" && r > 1.5 ? "escaping"
-                : rising ? (top - 1 > 0.02 && speed < 0.25 * v0 && path.outcome === "falls" ? "turning" : "climbing")
-                : r < top - 1e-4 ? (top - r < 0.01 * top ? "turning" : "falling") : "climbing";
+                : path.outcome === "escapes" ? (r > 1.5 ? "escaping" : "climbing")
+                : realNow < peak ? (top - 1 > 0.02 && speed < 0.25 * v0 ? "turning" : "climbing")
+                : top - r < 0.01 * top ? "turning" : "falling";
               lastR = r;
               setReadout({ phase, height: Math.max(0, (r - 1) * EARTH.radius), speed, time: realNow, top: (top - 1) * EARTH.radius });
             }

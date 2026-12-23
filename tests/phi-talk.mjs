@@ -23,6 +23,13 @@ export const CASES = [
   ["tune", "owner", "", ["Why does 1/r*r always give 1?", { topic: ["expressions"], say: /left|\(1 ?\/ ?r\)/i, picture: true }]],
   ["tune", "owner", "", ["Can you show me gravity?", { topic: ["gravitation"], go: "/experiment/gravity" }]],
 
+  // From the owner's review of 23 Dec 2026: answer first, a claim only as a claim, and "it" means what was just said. Regression cases, written after the fix.
+  ["tune", "context", "", ["why does gravity get weaker with distance?", { say: /quarter/i, not: /^There is an experiment/ }], ["how do I fix it", { say: /r²|square/i, not: /not sure what you mean/i }]],
+  ["tune", "context", "", ["the pull of gravity at distance r is 1/r", { say: /claim|test/i }], ["how can I fix that claim", { say: /GMm \/ r²/ }]],
+  ["tune", "context", "", ["explain density", { topic: ["density"] }], ["how do I fix it", { say: /fix what|code|idea/i, not: /not sure what you mean/i }]],
+  ["tune", "context", "code", ["why my code not working", { say: /\(1 \/ r\)|0\.0625/ }], ["how do I fix it", { say: /0\.0625|bracket|\(/i, not: /quantum|fix what/i }]],
+  ["tune", "context", "", ["why does gravity get weaker with distance?", { say: /quarter/i }], ["explain buoyancy", { topic: ["buoyancy"] }], ["how do I fix it", { not: /GMm|r²/ }]],
+
   // Five questions from an outside review of 23 Dec 2026 that Phi answered badly. Known questions now, so they are regression cases, not evidence.
   ["tune", "review", "", ["I think the answer stays the same because the planet has the same mass", { topic: ["escape velocity"], say: /radius/i }]],
   ["tune", "review", "", ["I know gravity drops to a quarter. I thought Python would group r times r", { topic: ["expressions"], say: /left to right/i }]],

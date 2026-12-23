@@ -26,10 +26,10 @@ export function runMission<R = RunResult>(source: string, fn: string, cases: Any
       if (current?.worker === worker) current = null;
       resolve(result);
     };
-    const timer = setTimeout(() => finish({ error: "Your code ran past the time limit of 20 seconds." } as R), LIMIT_MS);
-    current = { worker, cancel: () => finish({ error: "Stopped, because a newer run started." } as R) };
-    worker.onmessage = ({ data }) => finish(data.result);
-    worker.onerror = () => finish({ error: "Python could not start. Reload the page and try again." } as R);
+    const timer = setTimeout(() => finish({ error: "Your code ran past the time limit of 20 seconds.", status: "timeout" } as R), LIMIT_MS);
+    current = { worker, cancel: () => finish({ error: "Stopped, because a newer run started.", status: "cancelled" } as R) };
+    worker.onmessage = ({ data }) => finish(data?.result ?? ({ error: "PhyCode could not read the result of the run.", status: "internal" } as R));
+    worker.onerror = () => finish({ error: "Python could not start. Reload the page and try again.", status: "unavailable" } as R);
     worker.postMessage({ id: 1, source, fn, cases });
   });
 }

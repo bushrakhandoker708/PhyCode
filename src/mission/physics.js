@@ -77,6 +77,7 @@ export function flight(planet, v, degrees = 45, far = 7) {
   let t = 0;
   for (let i = 0; i < 60000; i++) {
     const r = Math.hypot(x, y);
+    const px = x, py = y, pt = t;
     const dt = 0.002 * Math.pow(r, 1.5);
     // Velocity Verlet: half a kick, a drift, half a kick.
     const ax = -x / (r * r * r), ay = -y / (r * r * r);
@@ -85,17 +86,16 @@ export function flight(planet, v, degrees = 45, far = 7) {
     const r2 = Math.hypot(x, y);
     vx += (dt / 2) * (-x / (r2 * r2 * r2)); vy += (dt / 2) * (-y / (r2 * r2 * r2));
     t += dt;
-    if (i % 4 === 0) (points.push([x, y]), times.push(t * seconds));
     if (r2 < 1 && t > 0.01) {
-      points.push([x / r2, y / r2]);
-      times.push(t * seconds);
-      return { points, times, outcome: "falls", bound, hours: (t * planet.radius) / unit / 3600 };
+      // The step went through the ground. Find where it crossed the surface, and when, and end the path there.
+      const s = (r - 1) / (r - r2);
+      const cx = px + (x - px) * s, cy = py + (y - py) * s, cr = Math.hypot(cx, cy);
+      const ct = pt + dt * s;
+      if (ct * seconds > times[times.length - 1]) (points.push([cx / cr, cy / cr]), times.push(ct * seconds));
+      return { points, times, outcome: "falls", bound, hours: (ct * planet.radius) / unit / 3600 };
     }
-    if (r2 > far) {
-      points.push([x, y]);
-      times.push(t * seconds);
-      return { points, times, outcome: bound ? "returns" : "escapes", bound, hours: (t * planet.radius) / unit / 3600 };
-    }
+    if (r2 > far || i % 4 === 0) (points.push([x, y]), times.push(t * seconds));
+    if (r2 > far) return { points, times, outcome: bound ? "returns" : "escapes", bound, hours: (t * planet.radius) / unit / 3600 };
   }
   return { points, times, outcome: bound ? "returns" : "escapes", bound, hours: (t * planet.radius) / unit / 3600 };
 }

@@ -14,6 +14,13 @@ export interface Passage {
   say: T;
   source: { title: string; href: string | null };
   kind: "everyday" | "chapter" | "misconception" | "example" | "subject" | "claim" | "coding";
+  /**
+   * What the text is. A claim to test is never said as a fact: its passage says the checked answer first, then names the claim as one to test.
+   * simplified: true inside the stated model (no air, a point mass…). pointer: only says where to look.
+   */
+  trust: "fact" | "simplified" | "claim" | "pointer";
+  /** For a claim: its id, so a follow-up like "how do I fix it?" knows what "it" is. */
+  claim?: string;
   words: string;
 }
 
@@ -36,19 +43,19 @@ type Branch = { title: string; slug?: string; children?: Branch[] };
 const coding = (nodes: Branch[], path: string[] = []): { title: string; path: string[]; slug?: string }[] => nodes.flatMap(({ title, slug, children = [] }) => [{ title, path, slug }, ...coding(children, [...path, title])]);
 
 const PASSAGES: Passage[] = [
-  ...EVERYDAY.map(({ id, ask, say }, i) => ({ id: `everyday:${i}`, key: subjectById(id)!.key, say, kind: "everyday" as const, source: { title: subjectById(id)!.home?.title ?? "Phi's word list", href: subjectById(id)!.home?.href ?? null }, words: `${ask} ${ask} ${say.en} ${say.bn}` })),
-  ...SUBJECTS.map(({ key, name, what, example, wrong, home }) => ({ id: key, key, say: what, kind: "subject" as const, source: { title: home?.title ?? "Phi's word list", href: home?.href ?? null }, words: `${name.en} ${name.en} ${name.bn} ${what.en} ${what.bn} ${example.en} ${wrong.en}` })),
+  ...EVERYDAY.map(({ id, ask, say }, i) => ({ id: `everyday:${i}`, key: subjectById(id)!.key, say, kind: "everyday" as const, trust: "simplified" as const, source: { title: subjectById(id)!.home?.title ?? "Phi's word list", href: subjectById(id)!.home?.href ?? null }, words: `${ask} ${ask} ${say.en} ${say.bn}` })),
+  ...SUBJECTS.map(({ key, name, what, example, wrong, home }) => ({ id: key, key, say: what, kind: "subject" as const, trust: "fact" as const, source: { title: home?.title ?? "Phi's word list", href: home?.href ?? null }, words: `${name.en} ${name.en} ${name.bn} ${what.en} ${what.bn} ${example.en} ${wrong.en}` })),
   ...CHAPTERS.flatMap(({ book, chapter }) => {
     const key = `concept:${chapter.concept}` as Key;
     const source = (step: "learn" | "review", title: string) => ({ title: `${chapter.title}: ${title}`, href: chapterPath(book, chapter, step) });
     return [
-      ...chapter.sections.map((part, i) => ({ id: `${chapter.id}:section:${i}`, key, say: onlyEnglish(part.text.join(" ")), kind: "chapter" as const, source: source("learn", part.title), words: `${part.title} ${part.title} ${part.text.join(" ")}` })),
-      ...chapter.misconceptions.map(({ wrong, right }, i) => ({ id: `${chapter.id}:wrong:${i}`, key, say: onlyEnglish(right), kind: "misconception" as const, source: source("learn", "a common wrong idea"), words: `${wrong} ${right}` })),
-      ...chapter.examples.map(({ title, given, steps, answer }, i) => ({ id: `${chapter.id}:example:${i}`, key, say: onlyEnglish(`${given} ${steps.join(" ")} ${answer}`), kind: "example" as const, source: source("learn", title), words: `${title} ${given} ${answer}` })),
+      ...chapter.sections.map((part, i) => ({ id: `${chapter.id}:section:${i}`, key, say: onlyEnglish(part.text.join(" ")), kind: "chapter" as const, trust: "fact" as const, source: source("learn", part.title), words: `${part.title} ${part.title} ${part.text.join(" ")}` })),
+      ...chapter.misconceptions.map(({ wrong, right }, i) => ({ id: `${chapter.id}:wrong:${i}`, key, say: onlyEnglish(right), kind: "misconception" as const, trust: "fact" as const, source: source("learn", "a common wrong idea"), words: `${wrong} ${right}` })),
+      ...chapter.examples.map(({ title, given, steps, answer }, i) => ({ id: `${chapter.id}:example:${i}`, key, say: onlyEnglish(`${given} ${steps.join(" ")} ${answer}`), kind: "example" as const, trust: "simplified" as const, source: source("learn", title), words: `${title} ${given} ${answer}` })),
     ];
   }),
-  ...CLAIMS.map(({ id, title, claim, concept, keywords }) => ({ id: `claim:${id}`, key: `concept:${concept}` as Key, say: t(`There is an experiment for this claim: “${claim}” Test it, then decide.`, `এই দাবির জন্য একটা পরীক্ষা আছে: “${claim}” পরীক্ষা করে নিজে ঠিক করো।`), kind: "claim" as const, source: { title, href: `/experiment/claims/${id}` }, words: `${title} ${claim} ${keywords}` })),
-  ...coding(outline as unknown as Branch[]).map(({ title, path }, i) => ({ id: `coding:${i}`, say: t(`The coding book has a page with this title: ${[...path, title].join(", ")}. I have not read its text, so I only take you there.`, `কোডিং বইয়ে এই নামে একটা পাতা আছে: ${[...path, title].join(", ")}। আমি এর লেখা পড়িনি, শুধু নিয়ে যেতে পারি।`), kind: "coding" as const, source: { title: path[0] ?? title, href: "/dsa" }, words: title })),
+  ...CLAIMS.map(({ id, title, claim, concept, keywords, answer }) => ({ id: `claim:${id}`, key: `concept:${concept}` as Key, claim: id, say: t(`${answer} To see it for yourself, there is an experiment with a claim to test. It is not a fact until it is tested: “${claim}”`, `${answer} নিজে দেখতে চাইলে একটা পরীক্ষা আছে। এই দাবিটা পরীক্ষা না করা পর্যন্ত সত্য নয়: “${claim}”`), kind: "claim" as const, trust: "claim" as const, source: { title, href: `/experiment/claims/${id}` }, words: `${title} ${claim} ${keywords}` })),
+  ...coding(outline as unknown as Branch[]).map(({ title, path }, i) => ({ id: `coding:${i}`, say: t(`The coding book has a page with this title: ${[...path, title].join(", ")}. I have not read its text, so I only take you there.`, `কোডিং বইয়ে এই নামে একটা পাতা আছে: ${[...path, title].join(", ")}। আমি এর লেখা পড়িনি, শুধু নিয়ে যেতে পারি।`), kind: "coding" as const, trust: "pointer" as const, source: { title: path[0] ?? title, href: "/dsa" }, words: title })),
 ];
 
 interface Doc {

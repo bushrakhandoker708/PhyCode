@@ -281,4 +281,55 @@ const seedsMod = await import("../src/mission/sunflower.ts");
     assert.equal(challengeAnswer([30, 0]), 0);
   });
 }
+await test("a speed just below escape never passes, and a precise search returning low is named", async () => {
+  const precise = (end) => `def minimum_escape_velocity(low, high, epsilon):
+    for _ in range(80):
+        mid = (low + high) / 2
+        if escapes(mid):
+            high = mid
+        else:
+            low = mid
+    return ${end}`;
+  const low = judge(await run(precise("low")), CASES);
+  assert.equal(low.correct, false);
+  assert.ok(low.findings.some(({ id }) => id === "returns-failing-speed"));
+  for (const row of low.rows.filter(({ planet }) => planet !== "Vela")) assert.equal(row.ok, false, row.planet);
+  const high = judge(await run(precise("high")), CASES);
+  assert.equal(high.correct, true);
+  // At the threshold, and one representable step either side, judged only by escapes().
+  const f = new Float64Array(1), b = new BigUint64Array(f.buffer);
+  for (const key of ["earth", "mars", "moon", "jupiter"]) {
+    const planet = PLANETS[key], edge = threshold(planet);
+    for (const d of [-1n, 0n, 1n]) {
+      f[0] = edge; b[0] += d;
+      const v = judge({ results: [{ planet: key, args: [1, 100, 0.01], result: f[0], calls: [] }] }, [{ planet: key, args: [1, 100, 0.01] }]);
+      assert.equal(v.rows[0].ok, escapes(planet, f[0]), `${key} ${d}`);
+      assert.equal(v.rows[0].ok, d >= 0n, `${key} ${d}`);
+    }
+  }
+});
+await test("no flight path goes below the ground and its times always increase (2,397 launches)", () => {
+  let n = 0;
+  for (let tenth = 20; tenth <= 160; tenth++) for (let degrees = 10; degrees <= 90; degrees += 5) {
+    const f = flight(PLANETS.earth, tenth / 10, degrees);
+    n++;
+    for (const [x, y] of f.points) assert.ok(Math.hypot(x, y) >= 1 - 1e-12, `${tenth / 10} km/s at ${degrees}°`);
+    f.times.forEach((t, i) => i && assert.ok(t > f.times[i - 1], `${tenth / 10} km/s at ${degrees}°: time ${i}`));
+    if (f.outcome === "falls") assert.ok(Math.abs(Math.hypot(...f.points.at(-1)) - 1) < 1e-12);
+  }
+  assert.equal(n, 2397);
+});
+await test("only the student's own Python errors are judged; a runtime that fails is not their mistake", async () => {
+  for (const status of ["unavailable", "internal", "cancelled", "timeout"]) {
+    const v = judge({ error: "anything", status }, CASES);
+    assert.equal(v.stopped, status);
+    assert.equal(v.findings.length, 0);
+  }
+  const syntax = await run("def minimum_escape_velocity(low, high, epsilon)\n    return high");
+  assert.equal(syntax.status, undefined);
+  assert.equal(judge(syntax, CASES).stopped, undefined);
+  const missing = await run("x = 1");
+  assert.equal(missing.status, undefined);
+  assert.ok(judge(missing, CASES).findings.length > 0);
+});
 console.log(`${count} mission checks in all`);

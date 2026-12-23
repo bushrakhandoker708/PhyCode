@@ -22,7 +22,9 @@ export default function Observatory({ name }: { name: string }) {
   const [v, setV] = useState(8);
   const [launch, setLaunch] = useState<Launch | null>(null);
   const [tries, setTries] = useState<Launch[]>([]);
-  const outcome = launch ? flight(EARTH, launch.v, launch.degrees).outcome : null;
+  // The result is told only when the flight on screen has ended.
+  const [landed, setLanded] = useState<Launch | null>(null);
+  const outcome = launch && landed === launch ? flight(EARTH, launch.v, launch.degrees).outcome : null;
 
   const started = ready && (data.launches.length > 0 || data.stage > 1);
   const finished = data.transfer.some(({ correct }) => correct);
@@ -79,23 +81,23 @@ export default function Observatory({ name }: { name: string }) {
         </div>
       </div>
 
-      <div>
-        <FlightView planet={EARTH} launch={launch} earlier={tries.slice(0, -1)} label="Your launch from Earth" testId="observatory-scene" />
-        <div className="mt-5 flex flex-wrap items-center gap-5">
-          <label className="min-w-[14rem] flex-1">
-            <span className="flex items-baseline justify-between">
-              <span className="text-muted">Launch speed</span>
-              <output className="font-mono text-2xl">{v.toFixed(1)} km/s</output>
-            </span>
-            <input type="range" min={2} max={16} step={0.1} value={v} onChange={(e) => setV(Number(e.target.value))} className="mt-1 h-11 w-full" aria-label="Launch speed in km/s" data-testid="observatory-speed" />
+      <div className="overflow-hidden rounded-[20px] bg-[#05070b] text-[#efe4bf] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]">
+        <div className="h-[48svh] min-h-[320px] lg:h-[min(62svh,620px)]">
+          <FlightView planet={EARTH} launch={launch} earlier={tries.slice(0, -1)} label="Your launch from Earth" testId="observatory-scene" fill onLanded={() => setLanded(launch)} />
+        </div>
+        <div className="grid items-center gap-x-5 gap-y-2 border-t border-[#efe4bf]/10 px-4 pb-4 pt-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-6">
+          <label htmlFor="observatory-speed" className="flex items-baseline gap-3 sm:block">
+            <span className="text-xs uppercase tracking-[0.2em] text-[#e2b943]">Launch speed</span>
+            <output className="block whitespace-nowrap font-mono text-3xl">{v.toFixed(1)} km/s</output>
           </label>
-          <button type="button" className={secondaryAction} onClick={fire} data-testid="observatory-launch">
+          <input id="observatory-speed" type="range" min={2} max={16} step={0.1} value={v} onChange={(e) => setV(Number(e.target.value))} className="mc-range w-full" style={{ ["--fill" as string]: `${((v - 2) / 14) * 100}%` }} aria-label="Launch speed in km/s" data-testid="observatory-speed" />
+          <button type="button" className="min-h-[52px] min-w-[8rem] rounded-full bg-[#e2b943] px-7 text-xl font-semibold text-[#1d1a0e] shadow-[0_0_24px_rgba(226,185,67,0.35)] hover:bg-[#efc95a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#efe4bf]" onClick={fire} data-testid="observatory-launch">
             Launch
           </button>
+          <p className="min-h-[1.75rem] text-lg sm:col-span-3" role="status" data-testid="observatory-outcome">
+            {outcome === "escapes" ? `${launch!.v.toFixed(1)} km/s escapes. Is there a slower one?` : outcome ? `${launch!.v.toFixed(1)} km/s falls back. Try faster.` : launch ? `Launched at ${launch.v.toFixed(1)} km/s…` : "Move the speed, then launch straight up."}
+          </p>
         </div>
-        <p className="mt-3 min-h-[1.75rem] text-lg" role="status" data-testid="observatory-outcome">
-          {outcome === "escapes" ? `${launch!.v.toFixed(1)} km/s escapes. Is there a slower one?` : outcome ? `${launch!.v.toFixed(1)} km/s falls back. Try faster.` : "Move the speed, then launch straight up."}
-        </p>
       </div>
     </section>
   );

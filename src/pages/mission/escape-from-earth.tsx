@@ -13,7 +13,7 @@ import SearchLine, { round } from "@/components/Mission/SearchLine";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
 import { usePhiContext } from "@/components/Phi/PhiProvider";
 import { editorTheme } from "@/components/Workspace/Playground/editorTheme";
-import { CASES, energy, escapes, escapeSpeed, flight, FN, halvings, judge, PLANETS, SAMPLE, STARTER, threshold, TRANSFER, TRANSFER_FN, TRANSFER_STARTER, type CaseResult, type Finding, type PlanetId, type Verdict } from "@/mission/escape";
+import { CASES, energy, escapes, escapeSpeed, flight, FN, halvings, judge, PLANETS, SAMPLE, STARTER, threshold, TRANSFER, TRANSFER_FN, TRANSFER_STARTER, type CaseResult, type Finding, type PlanetId, type RunStatus, type Verdict } from "@/mission/escape";
 import { runMission } from "@/mission/run";
 import { useMission, type MissionData } from "@/mission/store";
 import { MissionFeedbackForm, ReportProblem } from "@/components/Pilot/Feedback";
@@ -99,7 +99,7 @@ function Discover({ data, change }: { data: MissionData; change: (p: Partial<Mis
         <div className="h-[58svh] min-h-[340px] sm:h-[min(70svh,760px)] sm:min-h-[420px]">
           <FlightView planet={EARTH} launch={launch} earlier={data.launches.slice(-8, launch && landed === launch ? -1 : undefined)} fill onLanded={land} />
         </div>
-        <div className="grid items-center gap-x-6 gap-y-2 border-t border-[#efe4bf]/10 px-4 pb-4 pt-3 max-sm:pr-20 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-10 xl:px-14" data-testid="mission-control">
+        <div className="grid items-center gap-x-6 gap-y-2 border-t border-[#efe4bf]/10 px-4 pb-4 pt-3 pr-20 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:pl-10 sm:pr-24 xl:pl-14" data-testid="mission-control">
           <label htmlFor="slide-speed" className="flex items-baseline gap-3 sm:block">
             <span className="text-xs uppercase tracking-[0.2em] text-[#e2b943]">Launch speed</span>
             <output className="block whitespace-nowrap font-mono text-3xl sm:text-4xl" data-testid="launch-speed">{v.toFixed(1)} km/s</output>
@@ -516,6 +516,14 @@ function DiscoverAlgorithm({ data, change }: { data: MissionData; change: (p: Pa
   );
 }
 
+/** What to say when a run stopped for a reason other than the student's code. */
+const STOPPED: Record<RunStatus, string> = {
+  unavailable: "Python could not start in this browser. Reload the page and run it again.",
+  internal: "Something went wrong inside PhyCode, not in your code. Run it again.",
+  cancelled: "This run was stopped because a newer one started.",
+  timeout: "Your code ran past the time limit. Does every loop end? Each pass must make the gap smaller.",
+};
+
 /* 04 and 06 share the editor and the runner. */
 function useRunner(fn: string, cases: typeof CASES) {
   const [running, setRunning] = useState(false);
@@ -565,13 +573,15 @@ const Results: React.FC<{ verdict: Verdict; hide?: boolean }> = ({ verdict, hide
   </div>
 );
 
-function Implement({ data, change, onReplay }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[]) => void }) {
+function Implement({ data, change, onReplay }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[], correct: boolean) => void }) {
   const [source, setSource] = useState(data.code ?? STARTER);
   const { running, run, go } = useRunner(FN, CASES);
   const [hint, setHint] = useState(false);
   const [smaller, setSmaller] = useState<{ v: number; ok: boolean }[] | null>(null);
   const finding: Finding | undefined = run?.verdict.findings[0];
   const passed = run?.verdict.passed;
+  /** The result on screen belongs to code that has since been edited. */
+  const stale = Boolean(run) && run!.source !== source;
   usePhiContext(useMemo(() => ({ code: { text: source, fn: FN } }) as never, [source]));
   const learn = useLearn();
   /** Each real mistake becomes a practice card in a new setting, reviewed on the student's own schedule. */
@@ -584,6 +594,8 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
     const { verdict, result } = await go(source);
     setHint(false);
     setSmaller(null);
+    // A run the student's code did not stop (Python failed to start, a time limit, a newer run) is not an attempt.
+    if (verdict.stopped) return;
     const calls = "results" in result ? result.results.reduce((sum, r) => sum + (r.calls?.length ?? 0), 0) : 0;
     const n = data.attempts.length + 1;
     track("code_executed", `escape-${n}`);
@@ -596,7 +608,8 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
     change((d) => ({ attempts: [...d.attempts, { at: new Date().toISOString(), correct: verdict.correct, efficient: verdict.efficient, calls, findings: verdict.findings.map(({ id }) => id), help: d.help }].slice(-30) }));
   };
   const explain = async (text: string): Promise<MentorReply | null> => {
-    const reply = await askMentor(text, finding!, source);
+    // Phi reads the exact code that was run, not what is in the editor now.
+    const reply = await askMentor(text, finding!, run?.source ?? source);
     change((d) => ({ explanations: [...d.explanations, { at: new Date().toISOString(), text, action: reply?.action, mode: reply?.mode }].slice(-20) }));
     return reply;
   };
@@ -639,11 +652,17 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
           {run && (
             <div className={`${PANEL} space-y-4`}>
               <p className="text-2xl font-semibold" data-testid="verdict">
-                {passed ? "All four planets are right, with the fewest launches." : run.verdict.correct ? "Right answers, but too many launches." : "Not yet right."}
+                {run.verdict.stopped ? STOPPED[run.verdict.stopped] : passed ? "All four planets are right, with the fewest launches." : run.verdict.correct ? "Right answers, but too many launches." : "Not yet right."}
               </p>
-              <Results verdict={run.verdict} />
+              {run.verdict.stopped && <p className="text-lg text-muted">This run is not counted, and your code has not been judged.</p>}
+              {stale && (
+                <p className="border-l-2 border-action pl-3 text-lg" role="status" data-testid="stale-verdict">
+                  Your code has changed. Run it again to verify this version.
+                </p>
+              )}
+              {!run.verdict.stopped && <Results verdict={run.verdict} />}
               {run.traced?.calls && (
-                <button type="button" className={secondaryAction} onClick={() => onReplay(run.traced!, run.source, run.verdict.findings)}>
+                <button type="button" className={secondaryAction} onClick={() => onReplay(run.traced!, run.source, run.verdict.findings, run.verdict.correct)}>
                   Replay the Earth test in space and as a search
                 </button>
               )}
@@ -658,7 +677,7 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
                 setHint(true);
                 change((d) => ({ help: Math.max(d.help, 2) }));
               }}
-              onReplay={() => run?.traced && onReplay(run.traced, run.source, run.verdict.findings)}
+              onReplay={() => run?.traced && onReplay(run.traced, run.source, run.verdict.findings, run.verdict.correct)}
               onSmaller={async () => {
                 const small = await runMission(source, FN, [{ planet: "earth", args: [10, 12, 0.5] }]);
                 setSmaller("results" in small && small.results[0].calls ? small.results[0].calls : []);
@@ -679,7 +698,7 @@ function Implement({ data, change, onReplay }: { data: MissionData; change: (p: 
           )}
         </div>
       </div>
-      <Next ready={Boolean(run?.verdict.correct)} onNext={() => change((d) => ({ stage: 5, done: addDone(d.done, 4) }))} why="Make every planet right. A slow but correct search may go on; the replay shows why it is slow." />
+      <Next ready={Boolean(run?.verdict.correct) && !stale} onNext={() => change((d) => ({ stage: 5, done: addDone(d.done, 4) }))} why="Make every planet right. A slow but correct search may go on; the replay shows why it is slow." />
     </>
   );
 }
@@ -738,6 +757,7 @@ function Transfer({ data, change }: { data: MissionData; change: (p: Partial<Mis
   const submit = async () => {
     change({ transferCode: source });
     const { verdict, result } = await go(source);
+    if (verdict.stopped) return;
     const calls = "results" in result ? result.results.reduce((sum, r) => sum + (r.calls?.length ?? 0), 0) : 0;
     if (verdict.correct) {
       track("transfer_completed", "escape-vela");
@@ -776,9 +796,9 @@ function Transfer({ data, change }: { data: MissionData; change: (p: Partial<Mis
       {run && (
         <div className={`${PANEL} space-y-4`}>
           <p className="text-2xl font-semibold" data-testid="transfer-verdict">
-            {run.verdict.passed ? "Solved alone, with the fewest launches." : run.verdict.correct ? "Right answers, with more launches than halving needs." : `Not yet right: ${run.verdict.findings[0]?.title.toLowerCase() ?? "check the results"}.`}
+            {run.verdict.stopped ? STOPPED[run.verdict.stopped] : run.verdict.passed ? "Solved alone, with the fewest launches." : run.verdict.correct ? "Right answers, with more launches than halving needs." : `Not yet right: ${run.verdict.findings[0]?.title.toLowerCase() ?? "check the results"}.`}
           </p>
-          <Results verdict={run.verdict} hide={!run.verdict.correct} />
+          {!run.verdict.stopped && <Results verdict={run.verdict} hide={!run.verdict.correct} />}
           {run.verdict.correct && <p className="text-lg">With air, Vela needs {round(threshold(vela))} km/s instead of {escapeSpeed(vela).toFixed(2)} km/s.</p>}
         </div>
       )}
@@ -927,9 +947,10 @@ export default function EscapeFromEarth() {
             <Implement
               data={data}
               change={change}
-              onReplay={(run, source, findings) => {
+              onReplay={(run, source, findings, correct) => {
                 setReplay({ run, source, findings });
-                change((d) => ({ stage: 5, done: addDone(d.done, 4) }));
+                // Watching the replay of a wrong run is investigating, not solving: the code step stays open.
+                change((d) => ({ stage: 5, done: correct ? addDone(d.done, 4) : d.done }));
               }}
             />
           )}

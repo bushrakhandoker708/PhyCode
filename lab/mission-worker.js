@@ -102,6 +102,10 @@ async function runCase(module, fn, planet, args, trace, maxCalls, object) {
   return { result: resultOf(value), calls, states, cut };
 }
 
+// Who caused an error: the student's Python (no status) or the runtime itself. A loop that never ends is the student's,
+// and the diagnosis names it; only the page's own wall-clock limit in run.ts is reported as a timeout.
+const statusOf = (err, text) => (err instanceof Sk.builtin.BaseException || err?.student || /time limit|TimeLimit/i.test(text) ? undefined : "internal");
+
 self.onmessage = async ({ data: { id, source, fn, cases, maxCalls } }) => {
   const send = (result) => self.postMessage({ id, result });
   try {
@@ -113,7 +117,7 @@ self.onmessage = async ({ data: { id, source, fn, cases, maxCalls } }) => {
       // A fresh copy of the program for every case, so nothing is left over from the last one.
       const module = await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<student>", false, plain, true));
       const f = module.$d[fn];
-      if (!(f instanceof Sk.builtin.func)) throw Error("Define a function called " + fn + ".");
+      if (!(f instanceof Sk.builtin.func)) throw Object.assign(Error("Define a function called " + fn + "."), { student: true });
       const planet = item.planet ? PLANETS[item.planet] : null;
       if (!planet) delete Sk.builtins.escapes;
       if (!item.object) delete Sk.builtins.floats;
@@ -122,7 +126,7 @@ self.onmessage = async ({ data: { id, source, fn, cases, maxCalls } }) => {
       } catch (err) {
         const text = String(err);
         const line = err?.traceback?.[0]?.lineno ?? Number(/on line (\d+)/.exec(text)?.[1]);
-        results.push({ planet: planet?.id, args: item.args, error: text.slice(0, 260), line: line > 0 ? line : undefined });
+        results.push({ planet: planet?.id, args: item.args, error: text.slice(0, 260), line: line > 0 ? line : undefined, status: statusOf(err, text) });
         if (index === 0 && /time limit|TimeLimit/i.test(text)) break;
       }
     }
@@ -130,6 +134,6 @@ self.onmessage = async ({ data: { id, source, fn, cases, maxCalls } }) => {
   } catch (err) {
     const text = String(err);
     const line = err?.traceback?.[0]?.lineno ?? Number(/on line (\d+)/.exec(text)?.[1]);
-    send({ error: text.slice(0, 260), line: line > 0 ? line : undefined });
+    send({ error: text.slice(0, 260), line: line > 0 ? line : undefined, status: statusOf(err, text) });
   }
 };
