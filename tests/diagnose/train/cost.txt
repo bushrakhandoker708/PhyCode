@@ -1,0 +1,34 @@
+# label cost. finding | english | bengali | banglish
+slow-search | I tested every speed from the bottom in small steps. | নিচ থেকে ছোট ছোট ধাপে প্রতিটা গতি পরীক্ষা করেছি। | nich theke choto choto dhape protita speed test korechi
+slow-search | Checking them one by one is the only way to be sure. | এক এক করে দেখাই নিশ্চিত হওয়ার একমাত্র উপায়। | ek ek kore dekhai sure howar ekmatro upay
+slow-search | The answer is correct, so the number of launches shouldn't matter. | উত্তর ঠিক, তাই কতবার উৎক্ষেপণ হলো তাতে কিছু যায় আসে না। | answer thik, tai kotobar launch holo tate kichu jay ashe na
+slow-search | Halving could jump over the answer, so I stepped by epsilon. | অর্ধেক করলে উত্তর টপকে যেতে পারে, তাই epsilon করে এগিয়েছি। | ordhek korle answer topke jete pare, tai epsilon kore egiyechi
+slow-search | A for loop over all speeds was easier to write. | সব গতির ওপর for লুপ লেখা সহজ ছিল। | shob speed er upor for loop lekha shohoj chilo
+slow-search | Computers are fast, a thousand tests is nothing. | কম্পিউটার দ্রুত, হাজারটা পরীক্ষা কিছুই না। | computer fast, hajar ta test kichui na
+slow-search | I didn't think of a faster way than scanning. | একে একে দেখার চেয়ে দ্রুত উপায় মাথায় আসেনি। | eke eke dekhar cheye fast upay mathay ashe ni
+slow-search | Scanning upward finds the first escape exactly. | ওপরের দিকে খুঁজলে প্রথম বেরোনোটা ঠিক পাওয়া যায়। | uporer dike khujle prothom ber howa ta thik pawa jay
+slow-search | Why does it say too many simulations? The result is right. | কেন বলছে অনেক বেশি সিমুলেশন? ফল তো ঠিক। | keno bolche onek beshi simulation? result to thik
+slow-search | I increase the speed by 0.01 until it escapes. | বেরোনো পর্যন্ত গতি ০.০১ করে বাড়াই। | ber howa porjonto speed 0.01 kore barai
+slow-search | Testing all speeds feels safer than guessing a middle. | মাঝখান আন্দাজ করার চেয়ে সব গতি দেখা নিরাপদ লাগে। | majhkhan andaj korar cheye shob speed dekha safe lage
+slow-search | Each simulation is quick, so I didn't care about the count. | প্রতিটা সিমুলেশন দ্রুত, তাই সংখ্যা নিয়ে ভাবিনি। | protita simulation fast, tai shongkha niye bhabini
+slow-search | Is there a way with fewer launches? I used a lot. | কম উৎক্ষেপণে কোনো উপায় আছে? আমি অনেক ব্যবহার করেছি। | kom launch e kono upay ache? ami onek use korechi
+slow-search | A linear scan is simple and it works. | সরল রৈখিক খোঁজা কাজ করে। | linear scan shohoj ar kaj kore
+slow-search | I walked down from high one step at a time. | high থেকে এক ধাপ করে নিচে নেমেছি। | high theke ek dhap kore niche nemechi
+slow-search | Binary search seemed risky, a scan cannot miss. | বাইনারি সার্চ ঝুঁকির মনে হয়েছে, স্ক্যান মিস করে না। | binary search risky mone hoyeche, scan miss kore na
+slow-search | I loop through range of speeds times 100. | গতিগুলোকে ১০০ গুণ করে range দিয়ে লুপ চালাই। | speed gulo ke 100 gun kore range diye loop chalai
+slow-search | It took long but it is correct. | সময় লেগেছে কিন্তু ঠিক আছে। | shomoy legeche kintu thik ache
+slow-search | I don't see why fewer tests would be better. | কম পরীক্ষা কেন ভালো বুঝি না। | kom test keno bhalo bujhi na
+slow-search | Every speed got its own launch, to be thorough. | পুরোপুরি হতে প্রতিটা গতির জন্য আলাদা উৎক্ষেপণ করেছি। | puropuri hote protita speed er jonno alada launch korechi
+slow-search | I checked speeds in order until one escaped. | একটা বেরোনো পর্যন্ত ক্রমানুসারে গতি দেখেছি। | ekta ber howa porjonto krom onujayi speed dekhechi
+slow-search | How can it be faster than trying each one? | একটা একটা করে চেষ্টার চেয়ে দ্রুত কীভাবে হয়? | ekta ekta kore try er cheye fast kivabe hoy?
+no-search | Every launch costs time, so I avoided testing. | প্রতিটা উৎক্ষেপণে সময় যায়, তাই পরীক্ষা এড়িয়েছি। | protita launch e shomoy jay, tai test eriyechi
+no-search | Simulations are expensive, I returned high to save them. | সিমুলেশন খরুচে, বাঁচাতে high ফেরত দিয়েছি। | simulation khoruche, bachate high return korechi
+no-search | I didn't want to waste launches on testing. | পরীক্ষায় উৎক্ষেপণ নষ্ট করতে চাইনি। | test e launch nosto korte chaini
+no-search | Zero tests is the most efficient, isn't it? | শূন্য পরীক্ষাই সবচেয়ে দক্ষ, তাই না? | shunno test-i shobcheye efficient, tai na?
+no-search | Testing would take too many simulations so I skipped it. | পরীক্ষায় অনেক সিমুলেশন লাগবে, তাই বাদ দিয়েছি। | test e onek simulation lagbe, tai bad diyechi
+no-search | I would have to scan everything, which is too slow, so I gave up. | সব খুঁজতে হতো, খুব ধীর, তাই ছেড়ে দিয়েছি। | shob khujte hoto, khub slow, tai chere diyechi
+no-search | Calling escapes costs a launch, so I tried to use none. | escapes ডাকলে একটা উৎক্ষেপণ খরচ, তাই একটাও না চেষ্টা করেছি। | escapes dakle ekta launch khoroch, tai ektao na try korechi
+slow-search | My answer matches but my count is 900, why is that bad? | উত্তর মেলে কিন্তু সংখ্যা ৯০০, এটা খারাপ কেন? | answer mile kintu count 900, eta kharap keno?
+slow-search | I started at low and added epsilon each time. | low থেকে শুরু করে প্রতিবার epsilon যোগ করেছি। | low theke shuru kore protibar epsilon jog korechi
+slow-search | I just tried them all, it is brute force but fine. | সবগুলো চেষ্টা করেছি, জোর খাটানো কিন্তু চলে। | shobgulo try korechi, brute force kintu chole
+no-search | Searching seemed like too much work for one number. | একটা সংখ্যার জন্য খোঁজা অনেক বেশি কাজ মনে হয়েছে। | ekta number er jonno khoja onek beshi kaj mone hoyeche

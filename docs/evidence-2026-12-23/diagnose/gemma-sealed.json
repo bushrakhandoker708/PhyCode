@@ -1,0 +1,1430 @@
+{
+ "date": "2026-12-23T11:53:47.922Z",
+ "model": "gemma4:e4b-it-qat",
+ "rows": [
+  {
+   "pair": 0,
+   "side": "a",
+   "finding": "first-success",
+   "lang": "en",
+   "text": "It escaped at 14, so 14 is the answer. Why look further?",
+   "expect": "objective",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "objective",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 9529
+  },
+  {
+   "pair": 0,
+   "side": "b",
+   "finding": "first-success",
+   "lang": "en",
+   "text": "My rocket is light, so a lower speed should be enough for it.",
+   "expect": "energy",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "energy",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 686
+  },
+  {
+   "pair": 1,
+   "side": "a",
+   "finding": "first-success",
+   "lang": "en",
+   "text": "The question asks for a speed that escapes and I gave one.",
+   "expect": "objective",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "objective",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 945
+  },
+  {
+   "pair": 1,
+   "side": "b",
+   "finding": "first-success",
+   "lang": "en",
+   "text": "I wasn't sure whether to move low or high after a success, so I just returned.",
+   "expect": "interval",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 750
+  },
+  {
+   "pair": 2,
+   "side": "a",
+   "finding": "first-success",
+   "lang": "bn",
+   "text": "প্রথম যে গতিতে রকেট বেরিয়ে গেল সেটাই তো উত্তর।",
+   "expect": "objective",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "objective",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 929
+  },
+  {
+   "pair": 2,
+   "side": "b",
+   "finding": "first-success",
+   "lang": "bn",
+   "text": "রকেটের দিক বদলালে কম গতিতেও বেরিয়ে যাবে মনে হয়েছিল।",
+   "expect": "energy",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "objective",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 901
+  },
+  {
+   "pair": 3,
+   "side": "a",
+   "finding": "first-success",
+   "lang": "banglish",
+   "text": "ekbar escape korle ar khojar dorkar nai",
+   "expect": "objective",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "objective",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 834
+  },
+  {
+   "pair": 3,
+   "side": "b",
+   "finding": "first-success",
+   "lang": "en",
+   "text": "hmm",
+   "expect": "clarify",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "clarify",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 688
+  },
+  {
+   "pair": 4,
+   "side": "a",
+   "finding": "first-success",
+   "lang": "en",
+   "text": "Success means stop. That is how I understood searching.",
+   "expect": "objective",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "objective",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 1036
+  },
+  {
+   "pair": 4,
+   "side": "b",
+   "finding": "first-success",
+   "lang": "en",
+   "text": "Gravity gets weaker far away, so once it is high enough any speed keeps going and the start speed hardly matters.",
+   "expect": "energy",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "objective",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 896
+  },
+  {
+   "pair": 5,
+   "side": "a",
+   "finding": "wrong-way",
+   "lang": "en",
+   "text": "If it escapes, the answer must be above mid, so low = mid.",
+   "expect": "interval",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 864
+  },
+  {
+   "pair": 5,
+   "side": "b",
+   "finding": "wrong-way",
+   "lang": "en",
+   "text": "I think nothing truly escapes because the pull never becomes zero.",
+   "expect": "energy",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 912
+  },
+  {
+   "pair": 6,
+   "side": "a",
+   "finding": "wrong-way",
+   "lang": "en",
+   "text": "True means go right on the number line, I think.",
+   "expect": "interval",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 819
+  },
+  {
+   "pair": 6,
+   "side": "b",
+   "finding": "wrong-way",
+   "lang": "en",
+   "text": "I don't know what I did.",
+   "expect": "clarify",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "clarify",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 714
+  },
+  {
+   "pair": 7,
+   "side": "a",
+   "finding": "wrong-way",
+   "lang": "banglish",
+   "text": "escape hole high ke na, low ke barate hoy na?",
+   "expect": "interval",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 791
+  },
+  {
+   "pair": 7,
+   "side": "b",
+   "finding": "wrong-way",
+   "lang": "banglish",
+   "text": "rocket bhari hole beshi speed lagbe, tai ami boro dike gechi",
+   "expect": "energy",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "energy",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 850
+  },
+  {
+   "pair": 8,
+   "side": "a",
+   "finding": "wrong-way",
+   "lang": "bn",
+   "text": "বেরিয়ে গেলে কোন সীমাটা বদলাতে হয় সেটা গুলিয়ে ফেলেছি।",
+   "expect": "interval",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 731
+  },
+  {
+   "pair": 8,
+   "side": "b",
+   "finding": "wrong-way",
+   "lang": "bn",
+   "text": "আমি ভেবেছিলাম কাজ করে এমন যেকোনো গতি দিলেই হবে।",
+   "expect": "objective",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 673
+  },
+  {
+   "pair": 9,
+   "side": "a",
+   "finding": "wrong-way",
+   "lang": "en",
+   "text": "I swapped which bound moves, I think the escaping speeds are on the low side.",
+   "expect": "interval",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 842
+  },
+  {
+   "pair": 9,
+   "side": "b",
+   "finding": "wrong-way",
+   "lang": "en",
+   "text": "Fuel. A rocket with more fuel left needs less speed at launch.",
+   "expect": "energy",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 776
+  },
+  {
+   "pair": 10,
+   "side": "a",
+   "finding": "wrong-speed",
+   "lang": "en",
+   "text": "When escapes(mid) is False I set high = mid. Is that wrong?",
+   "expect": "interval",
+   "allowed": [
+    "interval",
+    "stopping",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 727
+  },
+  {
+   "pair": 10,
+   "side": "b",
+   "finding": "wrong-speed",
+   "lang": "en",
+   "text": "I return mid at the end, not high. Maybe that is the problem.",
+   "expect": "stopping",
+   "allowed": [
+    "interval",
+    "stopping",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 706
+  },
+  {
+   "pair": 11,
+   "side": "a",
+   "finding": "wrong-speed",
+   "lang": "banglish",
+   "text": "ferot dewar somoy low dilam, high na",
+   "expect": "stopping",
+   "allowed": [
+    "interval",
+    "stopping",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 730
+  },
+  {
+   "pair": 11,
+   "side": "b",
+   "finding": "wrong-speed",
+   "lang": "en",
+   "text": "a heavier planet means a heavier rocket so it changes",
+   "expect": "energy",
+   "allowed": [
+    "interval",
+    "stopping",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "energy",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 882
+  },
+  {
+   "pair": 12,
+   "side": "a",
+   "finding": "wrong-speed",
+   "lang": "bn",
+   "text": "লুপ শেষে low ফেরত দিয়েছি, ওটা তো ফেলে দেওয়া গতি হতে পারে?",
+   "expect": "stopping",
+   "allowed": [
+    "interval",
+    "stopping",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 761
+  },
+  {
+   "pair": 12,
+   "side": "b",
+   "finding": "wrong-speed",
+   "lang": "bn",
+   "text": "জানি না",
+   "expect": "clarify",
+   "allowed": [
+    "interval",
+    "stopping",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "clarify",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 714
+  },
+  {
+   "pair": 13,
+   "side": "a",
+   "finding": "wrong-speed",
+   "lang": "en",
+   "text": "A failing mid should raise low, but I raised high instead I think.",
+   "expect": "interval",
+   "allowed": [
+    "interval",
+    "stopping",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 792
+  },
+  {
+   "pair": 13,
+   "side": "b",
+   "finding": "wrong-speed",
+   "lang": "en",
+   "text": "ok",
+   "expect": "clarify",
+   "allowed": [
+    "interval",
+    "stopping",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "clarify",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 735
+  },
+  {
+   "pair": 14,
+   "side": "a",
+   "finding": "returns-failing-speed",
+   "lang": "en",
+   "text": "I gave back low because it is the smaller number and we want the smallest.",
+   "expect": "stopping",
+   "allowed": [
+    "stopping",
+    "interval",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 839
+  },
+  {
+   "pair": 14,
+   "side": "b",
+   "finding": "returns-failing-speed",
+   "lang": "en",
+   "text": "If it fails at mid then high should come down to mid.",
+   "expect": "interval",
+   "allowed": [
+    "stopping",
+    "interval",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 897
+  },
+  {
+   "pair": 15,
+   "side": "a",
+   "finding": "returns-failing-speed",
+   "lang": "bn",
+   "text": "শেষে কোনটা ফেরত দেব, low না high, বুঝিনি।",
+   "expect": "stopping",
+   "allowed": [
+    "stopping",
+    "interval",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 716
+  },
+  {
+   "pair": 15,
+   "side": "b",
+   "finding": "returns-failing-speed",
+   "lang": "banglish",
+   "text": "rocket ta upore uthle halka hoye jay, tai kom speed e cholbe",
+   "expect": "energy",
+   "allowed": [
+    "stopping",
+    "interval",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "stopping",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 868
+  },
+  {
+   "pair": 16,
+   "side": "a",
+   "finding": "returns-failing-speed",
+   "lang": "en",
+   "text": "The answer is between low and high anyway, so either end should be fine.",
+   "expect": "stopping",
+   "allowed": [
+    "stopping",
+    "interval",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "stopping",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 766
+  },
+  {
+   "pair": 16,
+   "side": "b",
+   "finding": "returns-failing-speed",
+   "lang": "en",
+   "text": "whatever",
+   "expect": "clarify",
+   "allowed": [
+    "stopping",
+    "interval",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "clarify",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 720
+  },
+  {
+   "pair": 17,
+   "side": "a",
+   "finding": "returns-failing-speed",
+   "lang": "banglish",
+   "text": "low return korechi karon choto ta chai",
+   "expect": "stopping",
+   "allowed": [
+    "stopping",
+    "interval",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 885
+  },
+  {
+   "pair": 17,
+   "side": "b",
+   "finding": "returns-failing-speed",
+   "lang": "en",
+   "text": "I thought a false answer moves the top bound down.",
+   "expect": "interval",
+   "allowed": [
+    "stopping",
+    "interval",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 748
+  },
+  {
+   "pair": 18,
+   "side": "a",
+   "finding": "stops-early",
+   "lang": "en",
+   "text": "I stopped when the gap was under 1 km/s, that seemed precise enough.",
+   "expect": "stopping",
+   "allowed": [
+    "stopping",
+    "interval",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "stopping",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 717
+  },
+  {
+   "pair": 18,
+   "side": "b",
+   "finding": "stops-early",
+   "lang": "en",
+   "text": "One escaping speed is enough, the exact slowest one doesn't matter.",
+   "expect": "objective",
+   "allowed": [
+    "stopping",
+    "interval",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "stopping",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 871
+  },
+  {
+   "pair": 19,
+   "side": "a",
+   "finding": "stops-early",
+   "lang": "en",
+   "text": "I ran the loop 5 times only, I thought that is enough halvings.",
+   "expect": "stopping",
+   "allowed": [
+    "stopping",
+    "interval",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "stopping",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 713
+  },
+  {
+   "pair": 19,
+   "side": "b",
+   "finding": "stops-early",
+   "lang": "en",
+   "text": "I am not sure which number to move when it escapes.",
+   "expect": "interval",
+   "allowed": [
+    "stopping",
+    "interval",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 840
+  },
+  {
+   "pair": 20,
+   "side": "a",
+   "finding": "stops-early",
+   "lang": "banglish",
+   "text": "epsilon diye ki korbo bujhini, tai age thamiye diyechi",
+   "expect": "stopping",
+   "allowed": [
+    "stopping",
+    "interval",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "stopping",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 745
+  },
+  {
+   "pair": 20,
+   "side": "b",
+   "finding": "stops-early",
+   "lang": "banglish",
+   "text": "ekta kaj kora speed peye gechi, oita dilei hobe",
+   "expect": "objective",
+   "allowed": [
+    "stopping",
+    "interval",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "objective",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 745
+  },
+  {
+   "pair": 21,
+   "side": "a",
+   "finding": "stops-early",
+   "lang": "bn",
+   "text": "ফাঁক কতটা ছোট হলে থামতে হবে জানতাম না।",
+   "expect": "stopping",
+   "allowed": [
+    "stopping",
+    "interval",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "stopping",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 980
+  },
+  {
+   "pair": 21,
+   "side": "b",
+   "finding": "stops-early",
+   "lang": "bn",
+   "text": "কিছু বুঝতে পারছি না",
+   "expect": "clarify",
+   "allowed": [
+    "stopping",
+    "interval",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "stopping",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 838
+  },
+  {
+   "pair": 22,
+   "side": "a",
+   "finding": "slow-search",
+   "lang": "en",
+   "text": "I tried every speed from low upward in tiny steps, it is the safest way.",
+   "expect": "cost",
+   "allowed": [
+    "cost",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "cost",
+   "model": "cost",
+   "replyOk": true,
+   "ms": 761
+  },
+  {
+   "pair": 22,
+   "side": "b",
+   "finding": "slow-search",
+   "lang": "en",
+   "text": "A rocket pointed sideways needs more speed, so I checked lots of speeds.",
+   "expect": "energy",
+   "allowed": [
+    "cost",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "cost",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 791
+  },
+  {
+   "pair": 23,
+   "side": "a",
+   "finding": "slow-search",
+   "lang": "banglish",
+   "text": "shob speed ekta ekta kore test korechi, bhul hobar chance nai",
+   "expect": "cost",
+   "allowed": [
+    "cost",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "cost",
+   "model": "cost",
+   "replyOk": true,
+   "ms": 736
+  },
+  {
+   "pair": 23,
+   "side": "b",
+   "finding": "slow-search",
+   "lang": "en",
+   "text": "?",
+   "expect": "clarify",
+   "allowed": [
+    "cost",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "clarify",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 691
+  },
+  {
+   "pair": 24,
+   "side": "a",
+   "finding": "slow-search",
+   "lang": "bn",
+   "text": "প্রতিটা গতি এক এক করে পরীক্ষা করেছি, তাই উত্তর ঠিক এসেছে।",
+   "expect": "cost",
+   "allowed": [
+    "cost",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "cost",
+   "model": "cost",
+   "replyOk": true,
+   "ms": 716
+  },
+  {
+   "pair": 24,
+   "side": "b",
+   "finding": "slow-search",
+   "lang": "bn",
+   "text": "ভারী রকেটের জন্য আলাদা গতি লাগে, তাই অনেকগুলো দেখেছি।",
+   "expect": "energy",
+   "allowed": [
+    "cost",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "cost",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 839
+  },
+  {
+   "pair": 25,
+   "side": "a",
+   "finding": "slow-search",
+   "lang": "en",
+   "text": "My answer is right, why does it matter how many launches I used?",
+   "expect": "cost",
+   "allowed": [
+    "cost",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "cost",
+   "model": "cost",
+   "replyOk": true,
+   "ms": 819
+  },
+  {
+   "pair": 25,
+   "side": "b",
+   "finding": "slow-search",
+   "lang": "en",
+   "text": "dunno",
+   "expect": "clarify",
+   "allowed": [
+    "cost",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "clarify",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 645
+  },
+  {
+   "pair": 26,
+   "side": "a",
+   "finding": "no-search",
+   "lang": "en",
+   "text": "I just returned high because high always escapes.",
+   "expect": "objective",
+   "allowed": [
+    "cost",
+    "interval",
+    "objective",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 750
+  },
+  {
+   "pair": 26,
+   "side": "b",
+   "finding": "no-search",
+   "lang": "en",
+   "text": "I don't know how to cut the range, so I didn't call escapes at all.",
+   "expect": "interval",
+   "allowed": [
+    "cost",
+    "interval",
+    "objective",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "clarify",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 837
+  },
+  {
+   "pair": 27,
+   "side": "a",
+   "finding": "no-search",
+   "lang": "en",
+   "text": "Testing speeds costs time, so I skipped it and returned the top.",
+   "expect": "cost",
+   "allowed": [
+    "cost",
+    "interval",
+    "objective",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "cost",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 668
+  },
+  {
+   "pair": 27,
+   "side": "b",
+   "finding": "no-search",
+   "lang": "en",
+   "text": "Escape speed depends on the rocket, and I don't know the rocket, so I gave the biggest.",
+   "expect": "energy",
+   "allowed": [
+    "cost",
+    "interval",
+    "objective",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "clarify",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 735
+  },
+  {
+   "pair": 28,
+   "side": "a",
+   "finding": "no-search",
+   "lang": "banglish",
+   "text": "high to sobshomoy pale jay, tai seta diyechi",
+   "expect": "objective",
+   "allowed": [
+    "cost",
+    "interval",
+    "objective",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 794
+  },
+  {
+   "pair": 28,
+   "side": "b",
+   "finding": "no-search",
+   "lang": "bn",
+   "text": "মাঝখানে কীভাবে ভাগ করব বুঝিনি, তাই কিছুই পরীক্ষা করিনি।",
+   "expect": "interval",
+   "allowed": [
+    "cost",
+    "interval",
+    "objective",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "cost",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 852
+  },
+  {
+   "pair": 29,
+   "side": "a",
+   "finding": "never-stops",
+   "lang": "en",
+   "text": "My while loop checks low < high, but low never gets past high.",
+   "expect": "stopping",
+   "allowed": [
+    "interval",
+    "stopping",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 819
+  },
+  {
+   "pair": 29,
+   "side": "b",
+   "finding": "never-stops",
+   "lang": "en",
+   "text": "I set low = low, I think the update is missing.",
+   "expect": "interval",
+   "allowed": [
+    "interval",
+    "stopping",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 802
+  },
+  {
+   "pair": 30,
+   "side": "a",
+   "finding": "never-stops",
+   "lang": "banglish",
+   "text": "loop kokhon thambe sei condition ta thik korini",
+   "expect": "stopping",
+   "allowed": [
+    "interval",
+    "stopping",
+    "clarify"
+   ],
+   "lexical": "stopping",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 675
+  },
+  {
+   "pair": 30,
+   "side": "b",
+   "finding": "never-stops",
+   "lang": "banglish",
+   "text": "mid ber kore low ba high kichui bodlaini",
+   "expect": "interval",
+   "allowed": [
+    "interval",
+    "stopping",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 796
+  },
+  {
+   "pair": 31,
+   "side": "a",
+   "finding": "never-stops",
+   "lang": "bn",
+   "text": "লুপ থামার শর্তে epsilon দিইনি, শুধু low != high লিখেছি।",
+   "expect": "stopping",
+   "allowed": [
+    "interval",
+    "stopping",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 888
+  },
+  {
+   "pair": 31,
+   "side": "b",
+   "finding": "never-stops",
+   "lang": "en",
+   "text": "help",
+   "expect": "clarify",
+   "allowed": [
+    "interval",
+    "stopping",
+    "clarify"
+   ],
+   "lexical": "clarify",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 682
+  },
+  {
+   "pair": 32,
+   "side": "a",
+   "finding": "never-stops",
+   "lang": "en",
+   "text": "I forgot to change high after a success, so the gap never shrinks.",
+   "expect": "interval",
+   "allowed": [
+    "interval",
+    "stopping",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 808
+  },
+  {
+   "pair": 32,
+   "side": "b",
+   "finding": "never-stops",
+   "lang": "en",
+   "text": "The loop runs until high - low is exactly zero, maybe it never reaches zero with decimals.",
+   "expect": "stopping",
+   "allowed": [
+    "interval",
+    "stopping",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 777
+  },
+  {
+   "pair": 33,
+   "side": "a",
+   "finding": "python-error",
+   "lang": "en",
+   "text": "What does this error mean?",
+   "expect": "clarify",
+   "allowed": [
+    "clarify",
+    "interval",
+    "stopping"
+   ],
+   "lexical": "clarify",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 736
+  },
+  {
+   "pair": 33,
+   "side": "b",
+   "finding": "python-error",
+   "lang": "en",
+   "text": "I think the error happens because I return before the loop changes low or high.",
+   "expect": "stopping",
+   "allowed": [
+    "clarify",
+    "interval",
+    "stopping"
+   ],
+   "lexical": "interval",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 734
+  },
+  {
+   "pair": 34,
+   "side": "a",
+   "finding": "python-error",
+   "lang": "en",
+   "text": "I wrote mid but never set low and high first.",
+   "expect": "interval",
+   "allowed": [
+    "clarify",
+    "interval",
+    "stopping"
+   ],
+   "lexical": "interval",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 720
+  },
+  {
+   "pair": 34,
+   "side": "b",
+   "finding": "python-error",
+   "lang": "banglish",
+   "text": "error ashche keno",
+   "expect": "clarify",
+   "allowed": [
+    "clarify",
+    "interval",
+    "stopping"
+   ],
+   "lexical": "clarify",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 643
+  },
+  {
+   "pair": 35,
+   "side": "a",
+   "finding": "first-success",
+   "lang": "en",
+   "text": "I moved high down when it escaped but then returned straight away, not sure that was right.",
+   "expect": "interval",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 802
+  },
+  {
+   "pair": 35,
+   "side": "b",
+   "finding": "first-success",
+   "lang": "en",
+   "text": "Mass of the rocket doesn't matter, right? Then I just needed one escape.",
+   "expect": "objective",
+   "allowed": [
+    "objective",
+    "energy",
+    "interval",
+    "clarify"
+   ],
+   "lexical": "energy",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 804
+  },
+  {
+   "pair": 36,
+   "side": "a",
+   "finding": "wrong-way",
+   "lang": "en",
+   "text": "The low side is where the rockets fall back, and I mixed that up.",
+   "expect": "interval",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 962
+  },
+  {
+   "pair": 36,
+   "side": "b",
+   "finding": "wrong-way",
+   "lang": "en",
+   "text": "Any escaping speed is fine, so the edge of the range is fine too.",
+   "expect": "objective",
+   "allowed": [
+    "interval",
+    "energy",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "objective",
+   "replyOk": true,
+   "ms": 840
+  },
+  {
+   "pair": 37,
+   "side": "a",
+   "finding": "stops-early",
+   "lang": "en",
+   "text": "The mass of the planet is huge so a rough answer is accurate enough.",
+   "expect": "stopping",
+   "allowed": [
+    "stopping",
+    "interval",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "stopping",
+   "model": "clarify",
+   "replyOk": true,
+   "ms": 789
+  },
+  {
+   "pair": 37,
+   "side": "b",
+   "finding": "stops-early",
+   "lang": "en",
+   "text": "Which half do I keep after a fall? I think I kept the wrong one.",
+   "expect": "interval",
+   "allowed": [
+    "stopping",
+    "interval",
+    "objective",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "interval",
+   "replyOk": true,
+   "ms": 805
+  },
+  {
+   "pair": 38,
+   "side": "a",
+   "finding": "slow-search",
+   "lang": "en",
+   "text": "Halving might skip the answer, so stepping by 0.01 is safer.",
+   "expect": "cost",
+   "allowed": [
+    "cost",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "cost",
+   "model": "cost",
+   "replyOk": true,
+   "ms": 972
+  },
+  {
+   "pair": 38,
+   "side": "b",
+   "finding": "slow-search",
+   "lang": "en",
+   "text": "Without an engine the rocket always slows, so I needed many tries to be sure.",
+   "expect": "energy",
+   "allowed": [
+    "cost",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "cost",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 750
+  },
+  {
+   "pair": 39,
+   "side": "a",
+   "finding": "returns-failing-speed",
+   "lang": "en",
+   "text": "The last speed I tested failed, and I returned that one.",
+   "expect": "stopping",
+   "allowed": [
+    "stopping",
+    "interval",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "stopping",
+   "model": "stopping",
+   "replyOk": true,
+   "ms": 794
+  },
+  {
+   "pair": 39,
+   "side": "b",
+   "finding": "returns-failing-speed",
+   "lang": "en",
+   "text": "Angle matters, straight up is easiest, so my answer is slightly low.",
+   "expect": "energy",
+   "allowed": [
+    "stopping",
+    "interval",
+    "energy",
+    "clarify"
+   ],
+   "lexical": "interval",
+   "model": "energy",
+   "replyOk": true,
+   "ms": 1049
+  }
+ ]
+}

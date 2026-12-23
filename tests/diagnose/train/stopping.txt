@@ -1,0 +1,35 @@
+# label stopping. finding | english | bengali | banglish
+returns-failing-speed | I returned low because it is the smaller of the two. | দুটোর মধ্যে ছোট বলে low ফেরত দিয়েছি। | duitar moddhe choto bole low return korechi
+returns-failing-speed | At the end I wasn't sure if low or high is the answer. | শেষে low না high উত্তর, নিশ্চিত ছিলাম না। | sheshe low na high answer, sure chilam na
+returns-failing-speed | We want the minimum, so I gave back the lower bound. | সর্বনিম্ন চাই, তাই নিচের সীমাটা ফেরত দিয়েছি। | minimum chai, tai nicher shima ta return korechi
+returns-failing-speed | The loop ended and I returned the last mid, which had failed. | লুপ শেষে শেষ mid ফেরত দিয়েছি, ওটা ব্যর্থ ছিল। | loop sheshe shesh mid return korechi, ota fail chilo
+returns-failing-speed | Low and high are almost equal at the end so I picked low. | শেষে low আর high প্রায় সমান, তাই low নিয়েছি। | sheshe low ar high pray soman, tai low niyechi
+returns-failing-speed | Which end is guaranteed to escape when the loop finishes? | লুপ শেষ হলে কোন প্রান্তটা নিশ্চিত বেরোয়? | loop shesh hole kon pranto ta sure ber hoy?
+wrong-speed | I returned mid after the loop, maybe that is not checked. | লুপের পর mid ফেরত দিয়েছি, হয়তো ওটা যাচাই করা নয়। | loop er por mid return korechi, hoyto ota check kora na
+wrong-speed | My return line gives low, and low might be a failing speed. | আমার return লাইন low দেয়, আর low ব্যর্থ গতি হতে পারে। | amar return line low dey, ar low fail speed hote pare
+wrong-speed | At the finish I averaged low and high and returned that. | শেষে low আর high এর গড় নিয়ে ফেরত দিয়েছি। | sheshe low ar high er gor niye return korechi
+wrong-speed | Not sure which value to return when the search finishes. | খোঁজা শেষ হলে কোন মান ফেরত দেব নিশ্চিত না। | khoja shesh hole kon value return dibo sure na
+stops-early | I stopped after a few halvings because it looked close. | কয়েকবার অর্ধেক করে থেমেছি, কাছাকাছি লাগছিল। | koyekbar ordhek kore themechi, kachakachi lagchilo
+stops-early | I didn't use epsilon in the loop condition. | লুপের শর্তে epsilon ব্যবহার করিনি। | loop er shorte epsilon use korini
+stops-early | My loop runs a fixed 6 times. | আমার লুপ ঠিক ৬ বার চলে। | amar loop thik 6 bar chole
+stops-early | I wasn't sure how small the gap has to be. | ফাঁক কতটা ছোট হতে হবে নিশ্চিত ছিলাম না। | fak kotota choto hote hobe sure chilam na
+stops-early | I stop when high minus low is less than 1. | high বিয়োগ low ১ এর কম হলে থামি। | high minus low 1 er kom hole thami
+stops-early | Precision did not seem important, so I ended early. | নির্ভুলতা জরুরি মনে হয়নি, তাই আগে শেষ করেছি। | accuracy important mone hoyni, tai age shesh korechi
+stops-early | What does epsilon mean for when to stop? | কখন থামব তার জন্য epsilon মানে কী? | kokhon thambo tar jonno epsilon mane ki?
+stops-early | I used while high - low > 10 * eps, I thought that was enough. | while high - low > 10 * eps লিখেছি, যথেষ্ট ভেবেছিলাম। | while high - low > 10 * eps likhechi, jothesto bhebechilam
+never-stops | My loop condition is low < high and it never becomes false. | আমার লুপের শর্ত low < high, এটা কখনো মিথ্যা হয় না। | amar loop er shorto low < high, eta kokhono false hoy na
+never-stops | I wait until low equals high exactly, which never happens with decimals. | low ঠিক high এর সমান হওয়া পর্যন্ত অপেক্ষা করি, দশমিকে তা হয় না। | low thik high er soman howa porjonto wait kori, doshomik e ta hoy na
+never-stops | I'm not sure what should end the while loop. | while লুপ কী দিয়ে শেষ হবে নিশ্চিত না। | while loop ki diye shesh hobe sure na
+never-stops | I wrote while True and planned to break, but never did. | while True লিখে break দেব ভেবেছিলাম, দিইনি। | while True likhe break dibo bhebechilam, diini
+never-stops | The stopping rule uses eps but I compare with the wrong sign. | থামার নিয়মে eps আছে কিন্তু চিহ্ন উল্টো দিয়েছি। | thamar niyome eps ache kintu chinho ulta diyechi
+never-stops | When should it stop, when the gap is zero? | কখন থামবে, ফাঁক শূন্য হলে? | kokhon thambe, fak shunno hole?
+python-error | I put return inside the loop by accident, I think. | ভুল করে return লুপের ভেতরে দিয়েছি মনে হয়। | bhul kore return loop er bhitore diyechi mone hoy
+python-error | The function ends without returning anything after the loop. | লুপের পর ফাংশন কিছু ফেরত না দিয়েই শেষ হয়। | loop er por function kichu return na diyei shesh hoy
+python-error | My return is indented wrong so it happens too early. | return এর ইনডেন্ট ভুল, তাই খুব আগে হয়ে যায়। | return er indent bhul, tai khub age hoye jay
+returns-failing-speed | Low is closer to the true answer, so I returned it. | low আসল উত্তরের বেশি কাছে, তাই ফেরত দিয়েছি। | low ashol answer er beshi kache, tai return korechi
+stops-early | The gap was small compared to the planet, so I quit there. | গ্রহের তুলনায় ফাঁক ছোট ছিল, তাই ওখানেই থেমেছি। | planet er tulonay fak choto chilo, tai okhanei themechi
+wrong-speed | I returned the midpoint of the final gap. | শেষ ফাঁকের মাঝের বিন্দু ফেরত দিয়েছি। | shesh fak er majher bindu return korechi
+never-stops | My while loop compares mid to eps, not the gap. | আমার while লুপ ফাঁক নয়, mid কে eps এর সঙ্গে মেলায়। | amar while loop fak na, mid ke eps er shathe milay
+returns-failing-speed | Rounding down at the end felt more exact. | শেষে নিচের দিকে গোল করা বেশি নিখুঁত মনে হয়েছে। | sheshe nicher dike gol kora beshi nikhut mone hoyeche
+stops-early | I stop as soon as two tests in a row agree. | পরপর দুটো পরীক্ষা মিললেই থামি। | porpor duto test mille-i thami
+wrong-speed | Is the answer low or high after the loop? I guessed. | লুপের পর উত্তর low না high? আন্দাজ করেছি। | loop er por answer low na high? andaj korechi
