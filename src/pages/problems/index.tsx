@@ -2,7 +2,7 @@ import Link from "next/link";
 import React, { useState } from "react";
 import { primaryAction } from "@/components/Feedback/StatusPanel";
 import LearnFrame from "@/components/Learn/LearnFrame";
-import { PROBLEMS, problem, type Difficulty } from "@/problems/catalog";
+import { LISTED as PROBLEMS, problem, type Difficulty } from "@/problems/catalog";
 import { useProblems } from "@/problems/store";
 
 const LEVELS: (Difficulty | "All")[] = ["All", "Easy", "Medium", "Hard"];

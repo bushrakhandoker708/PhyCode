@@ -7,9 +7,10 @@
 
 export type Difficulty = "Easy" | "Medium" | "Hard";
 export type Value = number | number[];
+export type Arg = number | number[] | number[][];
 
 export interface TestCase {
-  args: (number | number[])[];
+  args: Arg[];
   /** For a search that calls floats(rho): the hidden density of the object, in kg/m³. */
   object?: number;
 }
@@ -39,13 +40,27 @@ export interface Problem {
   tolerance?: number;
   /** A written hint, by hand. Phi Diagnose is not used outside the escape mission, because it was trained only there. */
   hint: string;
+  /** Further hints, each one giving away a little more. */
+  more?: string[];
+  /** The physics idea, the algorithm and its cost, in plain words. */
+  physics?: string;
+  algorithm?: string;
+  complexity?: string;
+  /** Edge cases worth thinking about before submitting. */
+  edges?: string[];
+  /** Off the main list of ten; the page still opens, so no link or saved draft breaks. */
+  unlisted?: boolean;
   /** A Python solution, run by tests/problems.mjs against every test. Never shown in the page. */
   solution: string;
   /** Problems that are steps of a mission are solved there. */
   mission?: { href: string; label: string };
   /** The 3D world that can play a test case, when one exists. */
   world?: string;
+  /** The Laboratory experiment for the same physics, at /experiment/<lab>. */
+  lab?: string;
 }
+
+import { ALGORITHMS } from "./algorithms.ts";
 
 const G = 9.81;
 const REACTION = 0.7;
@@ -97,9 +112,10 @@ function closestSeeds(n: number, degrees: number): number {
   return best;
 }
 
-export const PROBLEMS: Problem[] = [
+const BASE: Problem[] = [
   {
     id: "kinetic-energy",
+    lab: "kinetic-energy",
     title: "Energy of a moving car",
     situation: "How much energy must the brakes of a moving car turn into heat?",
     difficulty: "Easy",
@@ -229,10 +245,11 @@ export const PROBLEMS: Problem[] = [
     hint: "Keep low (sinks) and high (floats). Test mid = (low + high) / 2: if it floats, the answer is mid or lower, so high = mid. Otherwise low = mid. Stop when high − low ≤ epsilon and return high, the end that floats.",
     solution:
       "def lightest_fluid(low, high, epsilon):\n    while high - low > epsilon:\n        mid = (low + high) / 2\n        if floats(mid):\n            high = mid\n        else:\n            low = mid\n    return high\n",
-    world: "buoyancy",
+    lab: "buoyancy",
   },
   {
     id: "clear-the-wall",
+    lab: "projectile",
     title: "Clear the wall",
     situation: "A ball is kicked at a fixed angle. What is the slowest kick that gets it over the wall?",
     difficulty: "Medium",
@@ -263,10 +280,14 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: "latest-brake",
-    title: "The latest safe moment to brake",
-    situation: "A deer is on the road ahead. How long can the driver wait?",
-    difficulty: "Medium",
-    idea: "Simulation or search",
+    lab: "second-law",
+    title: "Emergency braking: the last safe moment",
+    situation: "A deer is on the road ahead. How long can the driver wait before braking?",
+    difficulty: "Easy",
+    idea: "Conditions",
+    physics: "Uniform motion during the reaction time, then steady deceleration: stopping distance v² / (2a).",
+    algorithm: "Add the distances, solve for the wait, and handle the case where even braking now is too late.",
+    complexity: "O(1): a formula and one condition. A search over the wait time also works, in O(log(1/ε)).",
     statement: [
       "A car moves at v m/s towards an obstacle D metres ahead. When the driver decides to brake, the brakes start 0.7 s later (the reaction time), then slow the car at a steady a m/s².",
       "Return the latest moment, in seconds from now, at which the driver can decide and still stop at or before the obstacle. If even deciding now is too late, return -1.",
@@ -285,6 +306,7 @@ export const PROBLEMS: Problem[] = [
       const want = latestBrake(...(t.args as [number, number, number]));
       return typeof got === "number" && (want < 0 ? got === -1 : Math.abs(got - want) <= 0.001);
     },
+    world: "latest-brake",
     hint: "Before braking, the car moves at v for (wait + 0.7) seconds. Braking then takes v × v / (2 × a) metres. The total must be at most D. Solve for the wait, or search for it.",
     solution:
       "def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v - 0.7\n    if t < 0:\n        return -1\n    return t\n",
@@ -315,6 +337,7 @@ export const PROBLEMS: Problem[] = [
   },
   {
     id: "billiard-line",
+    lab: "momentum",
     title: "Billiard balls in a line",
     situation: "Balls roll along a rail and bounce off each other. How fast is each one going at the end?",
     difficulty: "Hard",
@@ -350,6 +373,13 @@ export const PROBLEMS: Problem[] = [
   },
 ];
 
+/** The ten, in the order of the progression, then the problems kept off the list. */
+const ORDER = ["kinetic-energy", "latest-brake", "fastest-athlete", "escape-from-earth", "clear-the-wall", "detect-collision", "satellite-rescue", "flooded-station", "fuel-planning", "billiard-line"];
+const ALL = [...BASE, ...ALGORITHMS];
+export const PROBLEMS: Problem[] = [...ORDER.map((id) => ALL.find((p) => p.id === id)!), ...ALL.filter((p) => !ORDER.includes(p.id)).map((p) => ({ ...p, unlisted: true }))];
+/** The ten on the list. */
+export const LISTED = PROBLEMS.filter((p) => !p.unlisted);
+
 export const problem = (id: string) => PROBLEMS.find((p) => p.id === id);
 
 /** Whether a returned value is right for a test. */
@@ -362,5 +392,5 @@ export function correct(p: Problem, got: Value | null | undefined, test: TestCas
 }
 
 /** Shows a value the way Python would, briefly. */
-export const show = (value: Value | null | undefined): string =>
-  value === null || value === undefined ? "None" : Array.isArray(value) ? `[${value.map((n) => show(n)).join(", ")}]` : Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(8)));
+export const show = (value: unknown): string =>
+  value === null || value === undefined ? "None" : Array.isArray(value) ? `[${value.map((n) => show(n)).join(", ")}]` : typeof value === "number" ? (Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(8)))) : String(value);
