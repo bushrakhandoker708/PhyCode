@@ -74,7 +74,8 @@ class App:
         expect(button.or_(account).first).to_be_visible()  # The log out page shows the button itself.
         if not button.count(): account.click()
         button.first.click()
-        expect(button.or_(account)).to_have_count(0)
+        # While signing out the button reads 'Logging out…'; wait until it is gone too, or the next page can still find the old session.
+        expect(self.page.get_by_role('button', name=re.compile(r'^Log(ging)? out')).or_(account)).to_have_count(0)
 
     def calls(self, name):
         return [u for m, u in self.requests if name in u and m == 'POST']
