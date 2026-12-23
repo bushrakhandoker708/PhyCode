@@ -14,6 +14,7 @@ const WORLDS: Record<string, () => Promise<MakeWorld>> = {
   pressure: () => import("@/labs/three/worlds/water").then((m) => m.pressure),
   buoyancy: () => import("@/labs/three/worlds/water").then((m) => m.buoyancy),
   velocity: () => import("@/labs/three/worlds/track").then((m) => m.track),
+  "latest-brake": () => import("@/labs/three/worlds/brake").then((m) => m.brake),
   displacement: () => import("@/labs/three/worlds/track").then((m) => m.track),
 };
 export const hasWorld = (id: string) => id in WORLDS;

@@ -24,6 +24,8 @@ export interface Look {
   camera: string;
   /** Other words for the two marks, when a test of a coding problem is played. */
   names?: { goal: string; guess: string };
+  /** The correct run, shown as a pale second body when the student compares. */
+  other?: Run | null;
 }
 export interface Label {
   id: string;

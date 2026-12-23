@@ -1,18 +1,19 @@
 import * as THREE from "three";
 import type { Run } from "../../physics.ts";
 import { Arrow, blades, CORAL, dress, GOLD, materialsOf, openSky, painted, placed, randomFrom, repeat, SAGE, shade, treeLine, turf, varied } from "../props.ts";
-import type { Shot } from "../stage.ts";
-import type { Label, Look, MakeWorld } from "../world.ts";
+import type { Shot, Stage } from "../stage.ts";
+import type { Label, Look, MakeWorld, Tell, World } from "../world.ts";
 
 /**
  * The test track for everything that drives. The nose of the car is the measured point: it stands on the start line at x = 0,
  * and the metre marks on the road are true metres.
  */
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-const NOSE = 2.2;
-const WHEEL = 0.386;
+export const NOSE = 2.2;
+export const WHEEL = 0.386;
 
-export const track: MakeWorld = async (stage, tell) => {
+/** The place, the car and the world that drives it. Another world can use the place and the car for itself. */
+export const openTrack = async (stage: Stage, tell: Tell) => {
   const { scene } = stage;
   const [{ sun, dome }, grass, asphalt, car, stand, barrier, flood] = await Promise.all([
     openSky(stage, THREE.MathUtils.degToRad(62)),
@@ -217,7 +218,11 @@ export const track: MakeWorld = async (stage, tell) => {
     },
   ];
   const nose = (run: Run, t: number) => run.at(t).x;
-  return {
+  const follow = (x: number) => {
+    dome.position.set(stage.camera.position.x, 0, stage.camera.position.z);
+    stage.aimSun(sun, V(x - NOSE, 0, 0), 7);
+  };
+  const world: World = {
     set: (next) => {
       look = next;
       goal.visible = spatial() && next.goal !== null;
@@ -247,8 +252,7 @@ export const track: MakeWorld = async (stage, tell) => {
         arrows.v.set(V(f.x - NOSE, 1.75, 0), V(f.vx * 0.22, 0, 0));
         arrows.a.set(V(f.x - NOSE, 2.05, 0), V(values.a * 0.8, 0, 0));
       } else Object.values(arrows).forEach((a) => a.hide());
-      dome.position.set(stage.camera.position.x, 0, stage.camera.position.z);
-      stage.aimSun(sun, V(f.x - NOSE, 0, 0), 7);
+      follow(f.x);
       return playing;
     },
     shot: (t, playing): Shot => {
@@ -284,4 +288,6 @@ export const track: MakeWorld = async (stage, tell) => {
       return list;
     },
   };
+  return { world, whole, body, car, wheels, lights, arrows, follow, block: { model: barrier, size, long, across } };
 };
+export const track: MakeWorld = async (stage, tell) => (await openTrack(stage, tell)).world;

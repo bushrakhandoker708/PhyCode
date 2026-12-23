@@ -17,7 +17,7 @@ export const useSound = (id: string, clock: Clock, run: Run) => {
     return () => (made.dispose(), void (sound.current = null));
   }, [has, clock]);
   useEffect(() => {
-    if (sound.current) sound.current.run = run;
+    if (sound.current) sound.current.use(run);
   }, [run, has, clock]);
   useEffect(() => sound.current?.set(on), [on, has, clock]);
   const wake = useCallback(() => sound.current?.wake(), []);

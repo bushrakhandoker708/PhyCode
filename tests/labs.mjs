@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { CRUSH_FORCE, hasRun, EARTH, orbit, REACH, RISE, SINK, runOf } from "../src/labs/physics.ts";
 import { dialsOf, labEquation, TASKS } from "../src/labs/tasks.ts";
 import { EQUATIONS, valueOf } from "../src/learn/equations.ts";
+import { brakeRun } from "../src/labs/brake.ts";
 import { canStage, stageCase } from "../src/labs/cases.ts";
 import { problem } from "../src/problems/catalog.ts";
 
@@ -157,14 +158,37 @@ test("A test of a coding problem is played as an exact model that fits the crash
   for (const t of [...p.examples, ...p.tests]) {
     const [m, v] = t.args;
     const right = p.expected(t);
-    const staged = stageCase(p.world, { m, v }, right / 2, right);
-    const run = runOf(staged.id, staged.values);
-    near(run.result, staged.goal, 1e-9);
-    assert.ok(staged.values.m <= 50 && staged.goal <= 9000 && staged.goal >= 0, JSON.stringify([t.args, staged]));
-    assert.ok(run.at(staged.from).x >= -31, `${run.at(staged.from).x}`);
+    const staged = stageCase("kinetic-energy", { m, v }, right / 2, right);
+    near(staged.run.result, staged.goal, 1e-9);
+    assert.ok(staged.run.values.m <= 50 && staged.goal <= 9000 && staged.goal >= 0, JSON.stringify(t.args));
+    assert.ok(staged.run.at(staged.from).x >= -31);
     if (right) near(staged.guess * 2, staged.goal, 1e-9);
   }
   assert.equal(stageCase("kinetic-energy", { m: 1, v: 1 }, null, 0.5).guess, null);
   assert.ok(!canStage("escape") && !canStage(undefined));
+});
+test("The braking replay agrees with the checker of the problem and with a small-step drive", () => {
+  const p = problem("latest-brake");
+  for (const t of [...p.examples, ...p.tests]) {
+    const [v, D, a] = t.args;
+    const want = p.expected(t);
+    for (const wait of want < 0 ? [0, 0.5, 9] : [want, want + 0.002, want + 0.8, want + 60, Math.max(0, want - 0.8), 0]) {
+      const run = brakeRun({ v, D, a, wait });
+      // The car hits exactly when the wait is longer than the right answer.
+      assert.equal(run.touch !== null, want < 0 || wait > want + 1e-9, JSON.stringify([t.args, wait, want, run.over]));
+      let [x, u, s] = [0, v, 0];
+      const h = 1e-4;
+      while (u > 0 && x < D && s < 1000) (s += h), (u -= s > wait + 0.7 ? a * h : 0), (x += u * h);
+      if (run.touch) assert.ok(Math.abs(run.touch.t - s) < 0.03 && Math.abs(run.touch.v - Math.max(0, u)) < 0.25, JSON.stringify([t.args, wait, run.touch, s, u]));
+      else assert.ok(Math.abs(run.at(run.length).x - x) < 0.02 && run.at(run.length).vx < 1e-9);
+      if (run.touch) near(run.at(run.touch.t).x, D, 1e-9);
+      const staged = stageCase("latest-brake", { v, D, a }, wait, want);
+      assert.equal(staged.run.wait, wait);
+    }
+  }
+  const [inputs, want] = [{ v: 20, D: 60, a: 8 }, 1.05];
+  for (const bad of [null, "1.05", NaN, Infinity, -1, -3, [1]]) assert.ok(stageCase("latest-brake", inputs, bad, want).cannot.length > 20, String(bad));
+  assert.match(stageCase("latest-brake", inputs, 1.17, want).tell, /hits the barrier at 6\.2 m\/s\. It needed 2\.4 m more/);
+  assert.match(stageCase("latest-brake", inputs, 0.05, want).tell, /stops 20 m before/);
 });
 console.log(`${count} laboratory checks passed`);

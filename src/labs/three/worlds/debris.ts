@@ -25,12 +25,18 @@ const cloud = () => {
 };
 
 export class Debris {
+  /** Move this to the place of the hit. */
+  readonly group = new THREE.Group();
+  private narrow: number;
   private flakes: THREE.InstancedMesh;
   private bits = Array.from({ length: FLAKES }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), turn: new THREE.Vector3(), spin: new THREE.Vector3(), size: 1, live: false }));
   private puffs: { sprite: THREE.Sprite; v: THREE.Vector3; age: number; size: number; live: boolean }[] = [];
 
-  /** `bed` is the height of the plate between the rails, where the pieces come to rest. */
-  constructor(stage: Stage, private bed: number) {
+  /** `size` makes all pieces larger, and they still fall as real ones do. `bed` is the height of the plate between the rails, where the pieces come to rest. */
+  constructor(stage: Stage, private bed: number, private size = 1, narrow = 0.2) {
+    this.narrow = narrow;
+    this.group.scale.setScalar(size);
+    stage.scene.add(this.group);
     const foil = stage.keep(new THREE.MeshStandardMaterial({ color: 0xc4c7c9, metalness: 0.85, roughness: 0.38, side: THREE.DoubleSide }));
     this.flakes = stage.keep(new THREE.InstancedMesh(stage.keep(new THREE.PlaneGeometry(0.016, 0.009)), foil, FLAKES));
     this.flakes.frustumCulled = false;
@@ -39,10 +45,10 @@ export class Debris {
     for (let i = 0; i < PUFFS; i++) {
       const sprite = new THREE.Sprite(stage.keep(new THREE.SpriteMaterial({ map, color: 0x9a948a, transparent: true, opacity: 0, depthWrite: false, rotation: i * 1.7 })));
       sprite.visible = false;
-      stage.scene.add(sprite);
+      this.group.add(sprite);
       this.puffs.push({ sprite, v: new THREE.Vector3(), age: 0, size: 1, live: false });
     }
-    stage.scene.add(this.flakes);
+    this.group.add(this.flakes);
     this.clear();
   }
   clear() {
@@ -81,10 +87,10 @@ export class Debris {
       busy = true;
       // Foil is light: the air slows it quickly.
       b.v.multiplyScalar(Math.exp(-dt * 1.6));
-      b.v.y -= 9.81 * dt;
+      b.v.y -= (9.81 / this.size) * dt;
       b.p.addScaledVector(b.v, dt);
       b.turn.addScaledVector(b.spin, dt);
-      const ground = Math.abs(b.p.z) < 0.2 ? this.bed + 0.003 : 0.004;
+      const ground = Math.abs(b.p.z) < this.narrow ? this.bed + 0.003 : 0.004;
       if (b.p.y < ground && b.v.y < 0) {
         b.p.y = ground;
         if (b.v.y > -0.35) b.v.set(0, 0, 0), b.turn.set(-Math.PI / 2, 0, b.turn.z);
