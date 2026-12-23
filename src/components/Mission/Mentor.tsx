@@ -25,7 +25,7 @@ export interface MentorReply {
   text: string;
   mode: "model" | "chosen" | "written";
   /** Who chose the step: Phi Diagnose in this browser, the language model, word matching on the server, or nobody (the run's own hint). */
-  chosenBy?: "diagnose" | "model" | "words" | "none";
+  chosenBy?: "diagnose" | "model" | "words" | "none" | "short";
   model?: string;
   ms?: number;
   diagnosis?: { step: string; unsure: boolean; gap: number; ms: number; version: number };
@@ -149,7 +149,9 @@ const Mentor: React.FC<{
                 ? `The words are Phi's written guidance for this step, because ${reply.model}'s own reply broke a rule.`
                 : reply.chosenBy === "diagnose"
                   ? "The words are Phi's written guidance for this step."
-                  : reply.chosenBy === "words"
+                  : reply.chosenBy === "short"
+                    ? "Too short to read, so Phi Diagnose was not run. Phi asks for a fuller explanation first."
+                    : reply.chosenBy === "words"
                     ? "Phi's written guidance, chosen by matching your words. No trained model answered."
                     : "Phi's written hint for this run. No trained model answered."}
           </p>

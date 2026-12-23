@@ -567,7 +567,7 @@ const Results: React.FC<{ verdict: Verdict; hide?: boolean }> = ({ verdict, hide
             <td className={`py-2 pr-4 ${row.calls > row.budget ? "font-semibold text-[#F4A684]" : ""}`}>
               {row.calls.toLocaleString("en-GB")} <span className="text-muted">(halving: {row.budget - 2})</span>
             </td>
-            <td className="py-2">{row.ok ? (row.calls > row.budget ? "right, slow" : "right") : "wrong"}</td>
+            <td className="py-2">{!row.ok ? "wrong" : row.calls > row.budget ? "right, over the launch budget" : row.calls <= row.budget - 2 ? "right, as few launches as halving" : "right, within the launch budget"}</td>
           </tr>
         ))}
       </tbody>
@@ -654,7 +654,7 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
           {run && (
             <div className={`${PANEL} space-y-4`}>
               <p className="text-2xl font-semibold" data-testid="verdict">
-                {run.verdict.stopped ? STOPPED[run.verdict.stopped] : passed ? "All four planets are right, with the fewest launches." : run.verdict.correct ? "Right answers, but too many launches." : "Not yet right."}
+                {run.verdict.stopped ? STOPPED[run.verdict.stopped] : passed ? "All four planets are right, within the launch budget." : run.verdict.correct ? "Right answers, but too many launches." : "Not yet right."}
               </p>
               {run.verdict.stopped && <p className="text-lg text-muted">This run is not counted, and your code has not been judged.</p>}
               {stale && (
@@ -713,6 +713,9 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
  * If the model cannot load, Phi says so and gives written guidance chosen by word matching: never a pretend diagnosis.
  */
 async function askMentor(text: string, finding: Finding, source: string): Promise<MentorReply | null> {
+  // Fewer than three words give the model almost nothing to read. A fixed rule, separate from the model, asks for more first.
+  if (text.trim().split(/\s+/).length < 3)
+    return { action: "clarify", text: `“${text.trim()}” is too short for Phi to tell what you were thinking. Tell Phi in a sentence: why did your code return this speed?`, mode: "written", chosenBy: "short" };
   const model = await loadModel();
   const diagnosis = model ? diagnose(model, text, finding.id) : null;
   const seen: MentorReply["diagnosis"] = diagnosis && model ? { step: diagnosis.step, unsure: diagnosis.unsure, gap: diagnosis.gap, ms: diagnosis.ms, version: model.version } : undefined;
@@ -809,7 +812,7 @@ function Transfer({ data, change }: { data: MissionData; change: (p: Partial<Mis
       {run && (
         <div className={`${PANEL} space-y-4`}>
           <p className="text-2xl font-semibold" data-testid="transfer-verdict">
-            {run.verdict.stopped ? STOPPED[run.verdict.stopped] : run.verdict.passed ? "Solved alone, with the fewest launches." : run.verdict.correct ? "Right answers, with more launches than halving needs." : `Not yet right: ${run.verdict.findings[0]?.title.toLowerCase() ?? "check the results"}.`}
+            {run.verdict.stopped ? STOPPED[run.verdict.stopped] : run.verdict.passed ? "Solved alone, within the launch budget." : run.verdict.correct ? "Right answers, with more launches than halving needs." : `Not yet right: ${run.verdict.findings[0]?.title.toLowerCase() ?? "check the results"}.`}
           </p>
           {!run.verdict.stopped && <Results verdict={run.verdict} hide={!run.verdict.correct} />}
           {run.verdict.correct && <p className="text-lg">With air, Vela needs {round(threshold(vela))} km/s instead of {escapeSpeed(vela).toFixed(2)} km/s.</p>}
@@ -882,10 +885,10 @@ function downloadReport(data: MissionData) {
     "",
     `Prediction before launching: ${data.prediction?.choice ?? "not given"}.`,
     `Test launches: ${data.launches.length}.`,
-    `Earth search: ${data.attempts.length} runs, ${right >= 0 ? `right on run ${right + 1}` : "not right yet"}${right >= 0 && data.attempts[right].efficient ? ", with the fewest launches" : ""}.`,
+    `Earth search: ${data.attempts.length} runs, ${right >= 0 ? `right on run ${right + 1}` : "not right yet"}${right >= 0 && data.attempts[right].efficient ? ", within the launch budget" : ""}.`,
     `Mistakes found by the checker: ${Array.from(new Set(data.attempts.flatMap(({ findings }) => findings))).join(", ") || "none"}.`,
     `Help used: ${["none", "a question from Phi", "a hint", "the worked solution"][data.help]}.`,
-    `New planet with air, alone: ${vela >= 0 ? `right on submission ${vela + 1}${data.transfer[vela].efficient ? ", with the fewest launches" : ""}` : data.transfer.length ? "not solved yet" : "not tried"}.`,
+    `New planet with air, alone: ${vela >= 0 ? `right on submission ${vela + 1}${data.transfer[vela].efficient ? ", within the launch budget" : ""}` : data.transfer.length ? "not solved yet" : "not tried"}.`,
     `When halving fails: ${data.monotonic === "flip" ? "answered right" : data.monotonic ? "answered wrong" : "not answered"}.`,
     "",
     "This report shows what you did, not a grade. It contains no code and no conversation.",
@@ -917,7 +920,7 @@ export default function EscapeFromEarth() {
     "Launch. Find the slowest speed that escapes.",
     "Why doesn't the rocket's mass matter?",
     "Find the escape speed to 0.1 km/s in as few launches as you can.",
-    "Teach your search to Python: four worlds, fewest simulations.",
+    "Teach your search to Python: four worlds, as few simulations as you can.",
     "Watch your code close the gap.",
     "A new planet with air. Alone.",
   ];
