@@ -2044,6 +2044,12 @@ def _(a):
         a.page.get_by_role('button', name='Send to Phi').click()
         expect(a.page.get_by_test_id('diagnosis')).to_contain_text(step, timeout=30000)
         expect(a.page.get_by_test_id('visual-step')).to_have_text(visual)
+    # The energy step plays two launches beside the code; the student stays on step 4 with the code in place.
+    a.page.get_by_test_id('visual-step').click()
+    compare = a.page.get_by_test_id('energy-compare')
+    expect(compare).to_contain_text('falls back')
+    expect(compare).to_contain_text('escapes')
+    expect(a.page.get_by_test_id('run-code')).to_be_visible()
     a.page.locator('#explain').fill('low')
     a.page.get_by_role('button', name='Send to Phi').click()
     expect(a.page.get_by_test_id('mentor-reply')).to_contain_text('too short')

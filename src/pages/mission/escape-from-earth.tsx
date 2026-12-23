@@ -192,6 +192,28 @@ const ROCKETS = [
 const kg = (n: number) => `${n.toLocaleString("en-GB")} kg`;
 const signed = (n: number, digits = 1) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(digits)}`;
 
+/** Two real launches, just below and just above Earth's escape speed, with the energy of each. Shown beside the student's code. */
+function EnergyCompare({ id }: { id: number }) {
+  const edge = escapeSpeed(EARTH);
+  const pair = [Math.floor(edge * 10) / 10 - 0.2, Math.ceil(edge * 10) / 10 + 0.2].map((v) => Number(v.toFixed(1)));
+  return (
+    <div className={`${PANEL} space-y-4`} id="energy-compare" data-testid="energy-compare">
+      <h3 className="text-2xl">Two launches, either side of {round(edge)} km/s</h3>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {pair.map((v) => (
+          <figure key={v} className="space-y-2">
+            <LaunchScene planet={EARTH} launch={{ v, degrees: 90, id: id + v }} label={`${v} km/s`} testId={`compare-${v}`} />
+            <figcaption className="text-lg">
+              <span className="font-mono">{v} km/s</span>: {OUTCOME_WORDS[flight(EARTH, v, 90).outcome]}. Total energy {signed(energy(EARTH, v))} MJ/kg.
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <p className="text-lg">Below zero, gravity always brings the rocket back. At zero or above it never does. Which of these two speeds does your code return, and which should it?</p>
+    </div>
+  );
+}
+
 /** Kinetic, potential and net energy per kilogram on one axis with zero in the middle. */
 const EnergyAxis: React.FC<{ v: number }> = ({ v }) => {
   const kinetic = (v * v) / 2;
@@ -580,7 +602,7 @@ const Results: React.FC<{ verdict: Verdict; hide?: boolean }> = ({ verdict, hide
   </div>
 );
 
-function Implement({ data, change, onReplay, onExperiment }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[], correct: boolean) => void; onExperiment: () => void }) {
+function Implement({ data, change, onReplay }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[], correct: boolean) => void }) {
   const [source, setSource] = useState(data.code ?? STARTER);
   // The draft is kept as the student types, so a closed tab or a sign-in loses nothing.
   useEffect(() => {
@@ -621,6 +643,8 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
     else if (data.attempts.some((a) => !a.correct)) track("code_repaired", "escape");
     change((d) => ({ attempts: [...d.attempts, { at: new Date().toISOString(), correct: verdict.correct, efficient: verdict.efficient, calls, findings: verdict.findings.map(({ id }) => id), help: d.help }].slice(-30) }));
   };
+  /** When set, two launches either side of the escape speed play here, without leaving the code. */
+  const [compare, setCompare] = useState(0);
   const explain = async (text: string): Promise<MentorReply | null> => {
     // Phi reads the exact code that was run, not what is in the editor now.
     const reply = await askMentor(text, finding!, run?.source ?? source);
@@ -635,7 +659,7 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
         </p>
         <p className="text-lg text-muted">Your code runs in this browser only. It is tested on Earth, Mars, the Moon and Jupiter.</p>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 2xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           <div className="overflow-hidden rounded-lg">
             <CodeMirror value={source} onChange={setSource} theme={editorTheme} extensions={EXTENSIONS} minHeight="300px" style={{ fontSize: 17 }} aria-label="Python code" basicSetup={{ foldGutter: false, autocompletion: false }} />
@@ -692,7 +716,10 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
                 change((d) => ({ help: Math.max(d.help, 2) }));
               }}
               onReplay={() => run?.traced && onReplay(run.traced, run.source, run.verdict.findings, run.verdict.correct)}
-              onExperiment={onExperiment}
+              onExperiment={() => {
+                setCompare(Date.now());
+                setTimeout(() => document.getElementById("energy-compare")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+              }}
               onSmaller={async () => {
                 const small = await runMission(source, FN, [{ planet: "earth", args: [10, 12, 0.5] }]);
                 setSmaller("results" in small && small.results[0].calls ? small.results[0].calls : []);
@@ -704,6 +731,7 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
               }}
             />
           )}
+          {compare > 0 && <EnergyCompare id={compare} />}
           {smaller && (
             <div className={PANEL} data-testid="smaller">
               <h3 className="text-xl font-semibold">Your code on a small case: Earth, low 10, high 12, epsilon 0.5</h3>
@@ -1004,7 +1032,6 @@ export default function EscapeFromEarth() {
                 // Watching the replay of a wrong run is investigating, not solving: the code step stays open.
                 change((d) => ({ stage: 5, done: correct ? addDone(d.done, 4) : d.done }));
               }}
-              onExperiment={() => go(2)}
             />
           )}
           {stage === 5 && <Visualise replay={replay} data={data} change={change} />}
