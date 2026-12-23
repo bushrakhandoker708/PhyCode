@@ -8,6 +8,9 @@ const WORLDS: Record<string, () => Promise<MakeWorld>> = {
   "kinetic-energy": () => import("@/labs/three/worlds/kinetic-energy").then((m) => m.kineticEnergy),
   momentum: () => import("@/labs/three/worlds/billiards").then((m) => m.billiards),
   "second-law": () => import("@/labs/three/worlds/second-law").then((m) => m.secondLaw),
+  "orbital-speed": () => import("@/labs/three/worlds/space").then((m) => m.orbital),
+  gravity: () => import("@/labs/three/worlds/space").then((m) => m.gravity),
+  attraction: () => import("@/labs/three/worlds/space").then((m) => m.attraction),
   velocity: () => import("@/labs/three/worlds/track").then((m) => m.track),
   displacement: () => import("@/labs/three/worlds/track").then((m) => m.track),
 };

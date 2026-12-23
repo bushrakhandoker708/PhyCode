@@ -1,6 +1,6 @@
 // Checks the physics state behind the laboratory worlds. node --no-warnings --experimental-strip-types tests/labs.mjs
 import assert from "node:assert/strict";
-import { CRUSH_FORCE, hasRun, REACH, runOf } from "../src/labs/physics.ts";
+import { CRUSH_FORCE, hasRun, EARTH, orbit, REACH, runOf } from "../src/labs/physics.ts";
 import { dialsOf, labEquation, TASKS } from "../src/labs/tasks.ts";
 import { EQUATIONS, valueOf } from "../src/learn/equations.ts";
 
@@ -49,6 +49,8 @@ test("The motion ends where the equation says, at every corner of the sliders", 
           assert.ok(Math.abs(f.x - f.x2) >= 0.0615 - 1e-9, "the balls never overlap");
         }
       }
+      if (equation.id === "gravity") near(end.x, values.r), near(end.pull, run.result);
+      if (equation.id === "attraction") near(Math.hypot(end.x - end.ax, end.y - end.ay), values.r), near(values.m1 * end.ax + values.m2 * end.x, 0, values.m1);
       if (equation.id === "second-law") near(end.vx, run.result * run.length), near(end.x, (run.result * run.length ** 2) / 2);
       if (equation.id === "velocity") near(end.vx, run.result);
       if (equation.id === "displacement") near(end.x, run.result);
@@ -56,12 +58,12 @@ test("The motion ends where the equation says, at every corner of the sliders", 
     }
 });
 test("Speed is the slope of the path, and a moment is always the same", () => {
-  for (const [id, values] of [["projectile", { v: 23, angle: 62, g: 9.8 }], ["velocity", { u: 12, a: -3, t: 8 }], ["kinetic-energy", { m: 20, v: 11 }], ["second-law", { F: 60, m: 20 }], ["momentum", { m: 0.3, v: 1.5, m2: 0.2, u2: -0.5, e: 0.8 }]]) {
+  for (const [id, values] of [["projectile", { v: 23, angle: 62, g: 9.8 }], ["velocity", { u: 12, a: -3, t: 8 }], ["kinetic-energy", { m: 20, v: 11 }], ["second-law", { F: 60, m: 20 }], ["orbital-speed", { M: 5.97e24, r: 1e7, u: 7000 }], ["gravity", { r: 3 }], ["attraction", { m1: 5.97e24, m2: 7e22, r: 3.84e8 }], ["momentum", { m: 0.3, v: 1.5, m2: 0.2, u2: -0.5, e: 0.8 }]]) {
     const run = runOf(id, values);
     for (let i = 1; i < 40; i++) {
       const t = (run.length * i) / 40;
       if (run.marks.some((m) => Math.abs(m.t - t) < 1e-3)) continue;
-      const h = 1e-6;
+      const h = 1e-6 * Math.max(1, run.length / 10);
       near((run.at(t + h).x - run.at(t - h).x) / (2 * h), run.at(t).vx, 1e-4);
       assert.deepEqual(run.at(t), runOf(id, values).at(t));
     }
@@ -88,18 +90,45 @@ test("Equal balls that lose no energy swap their speeds, and soft ones go on tog
   const stick = runOf("momentum", { m: 0.3, v: 2, m2: 0.2, u2: 0, e: 0 });
   near(stick.at(stick.length).vx, 1.2), near(stick.at(stick.length).v2, 1.2);
 });
+test("Orbits keep their energy and their turning, and end where the kind of path says", () => {
+  const mu = 6.674e-11 * 5.97e24;
+  const kinds = {};
+  for (const r of [6.4e6, 1e7, 1.6e7, 4.3e7])
+    for (const k of [0, 0.3, 0.8, 0.95, 1, 1.05, 1.3, 1.4142135, 1.42, 2]) {
+      const u = k * Math.sqrt(mu / r);
+      const path = orbit(mu, r, u);
+      kinds[path.fate] = (kinds[path.fate] ?? 0) + 1;
+      assert.ok(Number.isFinite(path.length) && path.length > 0, `${r} ${k}`);
+      for (let i = 0; i <= 24; i++) {
+        const f = path.at((path.length * i) / 24);
+        near((f.vx ** 2 + f.vy ** 2) / 2 - mu / f.d, u * u / 2 - mu / r, 1e-6 + (1e-6 * mu) / r / Math.max(1, Math.abs(u * u / 2 - mu / r)));
+        near(f.x * f.vy - f.y * f.vx, r * u, 1e-6);
+        assert.ok(f.d >= EARTH - 1);
+      }
+      const end = path.at(path.length);
+      if (path.fate === "crash") near(end.d, EARTH, 1e-6);
+      if (path.fate === "circle" || path.fate === "ellipse") near(end.x, r, 1e-6), near(path.at(path.period / 2).d, path.other, 1e-6);
+      if (k === 1) for (let i = 0; i < 9; i++) near(path.at((path.period * i) / 9).d, r, 1e-9);
+      if (k === 1.42 || k === 2) assert.equal(path.fate, "escape");
+    }
+  assert.ok(["circle", "ellipse", "crash", "escape", "far"].every((kind) => kinds[kind]), JSON.stringify(kinds));
+  // The space station of the equation page: once round in about an hour and a half.
+  near(orbit(mu, 6.8e6, Math.sqrt(mu / 6.8e6)).period / 60, 93.1, 0.002);
+});
 test("Every goal can be reached with the sliders, and no start already solves the first one", () => {
   for (const [id, task] of Object.entries(TASKS)) {
     const equation = labEquation(id);
     const free = equation.vars.filter((v) => !(v.id in task.fixed));
     for (const goal of task.goals) {
       let ways = 0;
+      // One change at a time, where that is the rule.
+      if (task.rule) for (const { id: key, min, max, step } of free) for (let x = min; x <= max * (1 + 1e-9); x += step) ways += Math.abs(valueOf(equation, { ...task.start, [key]: x }) - goal) <= task.within;
       const walk = (i, values) => {
         if (i === free.length) return void (ways += Math.abs(valueOf(equation, values) - goal) <= task.within);
         const { id: key, min, max, step } = free[i];
         for (let k = 0; min + k * step <= max + 1e-9; k++) walk(i + 1, { ...values, [key]: min + k * step });
       };
-      walk(0, { ...task.fixed });
+      if (!task.rule) walk(0, { ...task.fixed });
       assert.ok(ways > 0, `${id} ${goal}`);
       assert.ok(goal >= task.range[0] && goal <= task.range[1]);
     }

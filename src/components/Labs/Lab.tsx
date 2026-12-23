@@ -28,6 +28,8 @@ const canDraw = () => {
   }
 };
 const rounded = ({ min = 0, max, step }: Guess, value: number) => Number((Math.round(Math.min(max, Math.max(min, value)) / step) * step).toPrecision(8));
+/** The time in the unit that suits the run. */
+const clockOf = (t: number, length: number) => (length > 5e5 ? `${(t / 86400).toFixed(1)} days` : length > 1200 ? `${(t / 3600).toFixed(2)} h` : `${t.toFixed(2)} s`);
 const useBrowserLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** One slider in the control bar. */
@@ -56,7 +58,7 @@ const Dial: React.FC<{ id: string; name: string; unit: string; min: number; max:
  * A laboratory world: the scene fills the screen, and one bar holds the controls.
  * Play, Lab and Code are three ways to use the same settings, the same run and the same clock.
  */
-const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) => void; owner: string; onTry?: () => void }> = ({ equation, values, onChange, owner, onTry }) => {
+const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) => void; owner: string; onTry?: () => void }> = ({ equation, values: given, onChange, owner, onTry }) => {
   const task = TASKS[equation.id];
   const dials = useMemo(() => dialsOf(equation.id), [equation.id]);
   const router = useRouter();
@@ -83,11 +85,18 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   const top = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const side = useRef<HTMLDivElement>(null);
+  const soon = useRef(false);
   const turn = useRef<{ straighten: () => void; nudge: (yaw: number, pitch: number, zoom?: number) => void } | null>(null);
 
   const asked = Number(router.query.goal);
   const linked = Number.isFinite(asked) && asked >= task.range[0] && asked <= task.range[1] ? asked : null;
   const goal = mode === "play" ? (record.goal ?? linked ?? task.goals[0]) : null;
+  /** The settings of the world. The goal, or the student's own code, can set some of them. */
+  const values = useMemo(() => {
+    if (mode === "play" && goal !== null && task.fix) return { ...given, ...task.fix(goal) };
+    if (mode === "code" && coded !== null && task.coded) return { ...given, ...task.coded(coded) };
+    return given;
+  }, [mode, goal, coded, given, task]);
   const run = useMemo(() => runOf(equation.id, values), [equation.id, values]);
   const mine = record.tries.filter((t) => t.mode === "play" && t.goal === goal);
   const since = mine.length ? ((mine.length - 1) % task.tries) + 1 : 0;
@@ -114,13 +123,16 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
     clock.set(run.length, run.short);
     setDone(false);
     setSaid("");
+    // The answer of the code changed the run itself, so it starts now.
+    if (soon.current) clock.play(0);
+    soon.current = false;
   }, [clock, run]);
 
   const finish = useRef(() => {});
   finish.current = () => {
     if (done) return;
     setDone(true);
-    add(values, mode === "code" ? coded : guess, goal, task.within, mode, mode === "play" ? guess2 : null);
+    add(values, mode === "code" ? coded : guess, goal, task.within, mode, mode === "play" ? guess2 : null, !task.rule || task.rule.fair(values));
     setSaid(task.tell(run));
     onTry?.();
   };
@@ -181,6 +193,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
     clock.play(0);
   };
   const again = () => {
+    if (task.rule) onChange(task.start);
     clock.set(run.length, run.short);
     setDone(false);
     setSaid("");
@@ -235,7 +248,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   const off = done && last ? (goal !== null ? last.result - goal : null) : null;
   const earlier = done && last ? record.tries[record.tries.length - 2] : undefined;
   const changed = earlier && last ? changedBetween(earlier, last) : [];
-  const offBy = (ask: Guess, value: number) => `${ask.name ? `${ask.name.toLowerCase()} ` : ""}${Number(Math.abs(value - (ask.of ? ask.of(run) : run.result)).toFixed(2))} ${ask.unit}`;
+  const offBy = (ask: Guess, value: number) => `${ask.name ? `${ask.name.toLowerCase()} ` : ""}${show(Number(Math.abs(value - (ask.of ? ask.of(run) : run.result)).toPrecision(3)))} ${ask.unit}`;
   const f = task.meters(run, time);
   const moving = playing || (time > 0 && time < run.length);
   const button = playing ? "Pause" : moving ? "Go on" : done ? (mode === "play" && !won ? "Try again" : "Watch again") : task.verb;
@@ -307,6 +320,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             source={record.code}
             onSource={(code) => patch({ code })}
             onAnswer={(value) => {
+              soon.current = Boolean(task.coded) && value !== null && value !== coded;
               setCoded(value);
               clock.set(run.length, run.short);
               setDone(false);
@@ -325,15 +339,15 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             {done && (
               <>
                 <strong className="text-2xl font-semibold">{said}.</strong>{" "}
-                {off !== null && (won ? <span className="text-success">On the target. </span> : <span>{Number(Math.abs(off).toFixed(2))} {equation.unit} {off < 0 ? task.near : task.over}. </span>)}
+                {off !== null && (won ? <span className="text-success">On the target. </span> : task.rule && !task.rule.fair(values) ? <span>{task.rule.say} </span> : task.miss ? <span>{task.miss(last!.result, goal!)} </span> : <span>{show(Number(Math.abs(off).toPrecision(3)))} {task.unit ?? equation.unit} {off < 0 ? task.near : task.over}. </span>)}
                 {last?.guess != null && mode === "play" && <span className="text-muted">{task.guess2 && last.guess2 != null ? `Your guesses: ${offBy(task.guess, last.guess)} off, ${offBy(task.guess2, last.guess2)} off.` : `Your guess was ${offBy(task.guess, last.guess)} off.`} </span>}
-                {earlier && changed.length === 1 && <span className="text-muted">Last time, with {dials.find((v) => v.id === changed[0])?.symbol} = {show(earlier.values[changed[0]])}: {earlier.result.toFixed(2)} {equation.unit}.</span>}
+                {earlier && changed.length === 1 && <span className="text-muted">Last time, with {dials.find((v) => v.id === changed[0])?.symbol} = {show(earlier.values[changed[0]])}: {show(Number(earlier.result.toPrecision(4)))} {task.unit ?? equation.unit}.</span>}
               </>
             )}
           </p>
-          {task.scale && view === "3d" && <Scale look={look} time={time} unit={equation.unit} name={equation.result} />}
+          {task.scale && view === "3d" && <Scale look={look} time={time} unit={task.unit ?? equation.unit} name={equation.result} />}
           <dl className={`flex gap-4 max-sm:-mr-16 max-sm:gap-3 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving || done ? "" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
-            {[["Time", `${time.toFixed(2)} s`], ...f].map(([name, value]) => (
+            {[...(task.timeless ? [] : [["Time", clockOf(time, run.length)]]), ...f].map(([name, value]) => (
               <div key={name} className="text-right">
                 <dt className="font-sans text-xs text-muted">{name}</dt>
                 <dd className="min-w-[3.6rem] sm:min-w-[4.2rem]">{value}</dd>
@@ -385,7 +399,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
         {mode === "lab" && (
           <p className="mt-1 text-lg">
             <Maths left={equation.left} right={equation.python} /> <span className="font-mono text-link" data-testid="value">= {show(Math.abs(run.result) < 1e-9 ? 0 : run.result)}</span> <span className="text-muted">{equation.unit}</span>
-            {clock.pace > 1.05 && <span className="ml-4 text-muted">Shown {clock.pace.toFixed(1)}× faster than real time.</span>}
+            {clock.pace > 1.05 && <span className="ml-4 text-muted">Shown {clock.pace < 100 ? clock.pace.toFixed(1) : Math.round(clock.pace).toLocaleString("en")}× faster than real time.</span>}
             {task.note && <span className="ml-4 text-base text-muted max-sm:hidden">{task.note}</span>}
             {task.credit && <a href={task.credit.href} target="_blank" rel="noreferrer" className="pointer-events-auto ml-4 text-sm text-muted underline max-sm:ml-0 max-sm:block">{task.credit.text}</a>}
           </p>

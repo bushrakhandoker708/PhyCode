@@ -1,6 +1,6 @@
-import type { Env } from "../learn/expr.ts";
+import { show, type Env } from "../learn/expr.ts";
 import { equationById, type Equation, type Variable } from "../learn/equations.ts";
-import type { Run } from "./physics.ts";
+import { orbit, type Run } from "./physics.ts";
 
 export interface Guess {
   ask: string;
@@ -25,6 +25,18 @@ export interface Task {
   /** The numbers that stay fixed while playing. */
   fixed: Env;
   start: Env;
+  /** Numbers that follow from the goal while playing. */
+  fix?: (goal: number) => Env;
+  /** What the student's own result sets in the world, in code mode. */
+  coded?: (value: number) => Env;
+  /** False when the student broke the rule of the challenge, and what to say then. */
+  rule?: { fair: (values: Env) => boolean; say: string };
+  /** How far off, in words, where the plain number says little. */
+  miss?: (result: number, goal: number) => string;
+  /** The time says nothing in this world. */
+  timeless?: boolean;
+  /** A shorter unit. */
+  unit?: string;
   verb: string;
   cameras: { id: string; name: string }[];
   /** What the student guesses, for the current settings. */
@@ -58,7 +70,95 @@ const short = (x: number) => String(Number(x.toFixed(Math.abs(x) < 10 ? 3 : 1)))
 
 const CAR = { text: "Car: Khronos Car Concept, CC BY 4.0, changed", href: "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" };
 
+const SPACE = { text: "Planet and star pictures: Solar System Scope, CC BY 4.0, changed. Spacecraft: NASA", href: "https://www.solarsystemscope.com/textures/" };
+const whole = (x: number) => Math.round(x).toLocaleString("en");
+const BODIES = { m1: 5.97e24, m2: 7e22, r: 3.84e8 };
+/** The pull at the start of the attraction challenge. */
+export const FIRST_PULL = (6.674e-11 * BODIES.m1 * BODIES.m2) / BODIES.r ** 2;
+const times = (x: number) => ({ 0.25: "a quarter as strong", 0.5: "half as strong", 2: "twice as strong", 3: "three times as strong", 4: "four times as strong" })[Number(x.toPrecision(3))] ?? `${short(x)} times as strong`;
+
 export const TASKS: Record<string, Task> = {
+  "orbital-speed": {
+    say: (goal) => `The satellite starts at ${whole(goal)} m/s. Choose the distance where that makes a circle.`,
+    goals: [5000, 6500, 4000, 7500, 3500, 5500],
+    range: [3100, 7800],
+    within: 30,
+    tries: 3,
+    fixed: { M: 5.97e24, u: 5000 },
+    fix: (goal) => ({ M: 5.97e24, u: goal }),
+    coded: (value) => ({ u: Math.min(2e4, Math.max(0, value)) }),
+    start: { M: 5.97e24, r: 1e7, u: 5000 },
+    more: [{ id: "u", symbol: "u", name: "Starting speed", unit: "m/s", min: 0, max: 14000, step: 50, start: 5000 }],
+    verb: "Start",
+    cameras: [DIRECTOR, { id: "aim", name: "Satellite" }, { id: "above", name: "Above" }],
+    guess: { ask: "Which speed makes a circle there?", unit: "m/s", min: 2500, max: 8500, step: 50 },
+    tell: (run) => {
+      const { fate } = orbit(6.674e-11 * run.values.M, run.values.r, run.values.u);
+      const what = { circle: "It goes round in a circle", ellipse: "It goes round, but not in a circle", far: "It goes very far out", crash: "It hits the ground", escape: "It leaves the Earth for ever" }[fate];
+      return `${what}. A circle here needs ${whole(run.result)} m/s`;
+    },
+    near: "less than it had",
+    over: "more than it had",
+    code: "Write the speed of a circular orbit. Your answer is the starting speed of the satellite. If it is right, the path closes into a circle.",
+    meters: (run, t) => {
+      const f = run.at(t);
+      return [["Distance", `${whole(f.d / 1000)} km`], ["Speed now", `${whole(f.speed)} m/s`]];
+    },
+    gauge: (run, t) => (t >= run.length ? run.result : 0),
+    note: "The satellite is drawn much too large. No air and no Moon in this model.",
+    credit: SPACE,
+  },
+  gravity: {
+    say: (goal) => `Park the craft where gravity is ${({ 4: "a quarter as strong as", 9: "a ninth as strong as", 16: "a sixteenth as strong as" })[Number((1 / goal).toFixed(1))] ?? `${short(goal)} times as strong as`} on the ground.`,
+    goals: [0.25, 0.1111, 0.64, 0.0625, 0.4444],
+    range: [0.06, 0.9],
+    within: 0.002,
+    tries: 3,
+    fixed: {},
+    start: { r: 1.5 },
+    verb: "Fly there",
+    cameras: [DIRECTOR, { id: "aim", name: "Craft" }, { id: "above", name: "Above" }],
+    guess: { ask: "How strong is gravity there?", unit: "×", max: 1, step: 0.01 },
+    unit: "×",
+    timeless: true,
+    miss: (_, goal) => `It should be ${short(goal)}.`,
+    tell: (run) => `Gravity there is ${short(run.result)} of the ground's`,
+    near: "too weak",
+    over: "too strong",
+    code: "Write how strong gravity is at the distance r. Your answer moves your mark on the scale. Then the craft flies there and measures.",
+    meters: (run, t) => {
+      const f = run.at(t);
+      return [["From the centre", `${n(f.x, 2)} radii`], ["1 kg weighs", t > 0 ? `${n(3.71 * f.pull, 2)} N` : "3.71 N"]];
+    },
+    gauge: (run, t) => (t > 0 ? run.at(t).pull : 1),
+    scale: true,
+    note: "The craft is drawn much too large. Its engine holds it still.",
+    credit: SPACE,
+  },
+  attraction: {
+    say: (goal) => `Make the pull ${times(goal / FIRST_PULL)}. Change only one thing.`,
+    goals: [2, 0.5, 4, 0.25, 3].map((k) => k * FIRST_PULL),
+    range: [0.2 * FIRST_PULL, 8 * FIRST_PULL],
+    within: 0.02 * FIRST_PULL,
+    tries: 3,
+    fixed: {},
+    start: BODIES,
+    rule: { fair: (values) => Object.entries(BODIES).filter(([id, x]) => Math.abs(values[id] / x - 1) > 1e-9).length < 2, say: "But more than one thing was changed." },
+    miss: (result, goal) => `It should be ${short(goal / FIRST_PULL)}.`,
+    verb: "Let go",
+    cameras: [DIRECTOR, { id: "aim", name: "Moon" }, { id: "above", name: "Above" }],
+    guess: { ask: "The pull will be", unit: "×", max: 10, step: 0.05, of: (run) => run.result / FIRST_PULL },
+    tell: (run) => `The pull is ${short(run.result / FIRST_PULL)} times the first one, the same on both`,
+    near: "too weak",
+    over: "too strong",
+    code: "Write the pull between the two bodies. Your answer moves your mark on the scale. Then both arrows show the true pull.",
+    meters: (run, t) => [["Pull on the Earth", t > 0 ? `${show(Number(run.result.toPrecision(3)))} N` : "?"], ["Pull on the Moon", t > 0 ? `${show(Number(run.result.toPrecision(3)))} N` : "?"]],
+    gauge: (run, t) => (t > 0 ? run.result : 0),
+    scale: true,
+    note: "The distance is true to scale. The two bodies are drawn 8 times too large.",
+    credit: SPACE,
+  },
+
   projectile: {
     say: (goal) => `Land the ball on the target, ${goal} m away.`,
     goals: [32, 24, 45, 18, 56, 38],

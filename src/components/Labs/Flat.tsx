@@ -1,7 +1,7 @@
 import React from "react";
 import type { Look } from "@/labs/three/world";
 import { niceStep } from "@/components/Learn/scenes/kit";
-import { BALL, BEAT, type Run } from "@/labs/physics";
+import { BALL, BEAT, EARTH, type Run } from "@/labs/physics";
 import { TASKS } from "@/labs/tasks";
 import { equationById } from "@/learn/equations";
 import { show } from "@/learn/expr";
@@ -13,7 +13,45 @@ const MUTED = "rgb(var(--muted))";
 const [W, H] = [960, 460];
 
 /** The light 2D drawing of the same run at the same moment. It shows no more than the 3D world does. */
-const Flat: React.FC<{ look: Look; time: number }> = ({ look, time }) => (look.run.id === "projectile" ? <Throw look={look} time={time} /> : <Line look={look} time={time} />);
+const Flat: React.FC<{ look: Look; time: number }> = ({ look, time }) => (look.run.id === "projectile" ? <Throw look={look} time={time} /> : look.run.id in SKY ? <Sky look={look} time={time} /> : <Line look={look} time={time} />);
+
+/** One unit of the drawing in metres, or 1 where the run already counts in radii. */
+const SKY: Record<string, number> = { "orbital-speed": EARTH, attraction: 8 * EARTH, gravity: 1 };
+/** Seen from above the north pole: the planet, what moves round it and the way it went. */
+const Sky: React.FC<{ look: Look; time: number }> = ({ look, time }) => {
+  const { run, before, values } = look;
+  const unit = SKY[run.id];
+  const two = run.id === "attraction";
+  const f = run.at(time);
+  const trace = (r: Run, until: number, key: "x" | "ax" = "x") => {
+    const list: [number, number][] = [];
+    for (let i = 0; i <= 240; i++) { const g = r.at((until * i) / 240); list.push(key === "x" ? [g.x / unit, g.y / unit] : [g.ax / unit, g.ay / unit]); }
+    return list;
+  };
+  const gone = run.id === "gravity" ? [] : trace(run, time);
+  const start = (run.id === "gravity" ? values.r : run.at(0).x / unit) || 1;
+  const all = [[-start, -start], [start, start], [-1.1, -1.1], ...gone];
+  const [x0, x1, y0, y1] = [Math.min(...all.map((p) => p[0])), Math.max(...all.map((p) => p[0])), Math.min(...all.map((p) => p[1])), Math.max(...all.map((p) => p[1]))];
+  const k = Math.min((W - 120) / (x1 - x0), (H - 70) / (y1 - y0));
+  const px = (x: number) => W / 2 + (x - (x0 + x1) / 2) * k;
+  const py = (y: number) => H / 2 - (y - (y0 + y1) / 2) * k;
+  const path = (list: [number, number][]) => list.map(([x, y], i) => `${i ? "L" : "M"}${px(x).toFixed(1)} ${py(y).toFixed(1)}`).join("");
+  const home = two ? { x: f.ax / unit, y: f.ay / unit, r: Math.cbrt(values.m1 / 5.97e24) } : { x: 0, y: 0, r: 1 };
+  const far = (two ? values.r : f.x) as number;
+  const said = run.id === "gravity" ? `${f.x.toFixed(2)} radii from the centre` : `${Math.round((two ? far : f.d) / 1000).toLocaleString("en")} kilometres from the centre`;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Drawing from above. ${said}`} className="h-full w-full text-[20px] max-sm:text-[30px]" data-testid="view-2d">
+      {run.id === "gravity" ? [2, 3, 4].map((r) => <g key={r}><circle cx={px(0)} cy={py(0)} r={r * k} fill="none" stroke={MUTED} opacity="0.3" /><text x={px(r)} y={py(0) + 34} textAnchor="middle" fill={MUTED}>{r}</text></g>) : <circle cx={px(0)} cy={py(0)} r={start * k} fill="none" stroke={MUTED} strokeDasharray="3 8" opacity="0.6" />}
+      {!two && run.id !== "gravity" && before.map((r, i) => <path key={i} d={path(trace(r, r.length))} fill="none" stroke={GREEN} strokeWidth="2" strokeDasharray="3 8" opacity={0.7 - i * 0.2} />)}
+      {time > 0 && gone.length > 0 && <path d={path(gone)} fill="none" stroke={GREEN} strokeWidth="4" />}
+      {time > 0 && two && <path d={path(trace(run, time, "ax"))} fill="none" stroke={GREEN} strokeWidth="3" />}
+      <circle cx={px(home.x)} cy={py(home.y)} r={home.r * k} fill={run.id === "gravity" ? "#A8653F" : "#4E7391"} />
+      {run.id === "gravity" && <circle cx={px(values.r)} cy={py(0)} r="16" fill="none" stroke={GOLD} strokeWidth="4" />}
+      <circle cx={px(f.x / unit)} cy={py(f.y / unit)} r={two ? Math.max(5, 0.2727 * Math.cbrt(values.m2 / 7.35e22) * k) : 8} fill={INK} stroke="#1E1E10" strokeWidth="2" />
+      {two && <path d={`M${px(0) - 9} ${py(0)}h18M${px(0)} ${py(0) - 9}v18`} stroke={GOLD} strokeWidth="3" />}
+    </svg>
+  );
+};
 
 /** Motion along a line, and under it one scale with the result so far, the goal, the guess and earlier tries. */
 const Line: React.FC<{ look: Look; time: number }> = ({ look, time }) => {

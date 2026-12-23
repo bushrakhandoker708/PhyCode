@@ -86,6 +86,8 @@ export class Stage {
   private lens: Lens | null = null;
   /** Brightness of the film. */
   exposure = 1;
+  /** The camera stays above this height. */
+  floor = 0.12;
   private soft = 0;
   private still: THREE.Object3D[] = [];
   private sway = 0;
@@ -302,7 +304,7 @@ export class Stage {
   }
   /** The share of the picture's height that is free. */
   get tall() {
-    return Math.max(0.2, (this.height - this.insets.top - this.insets.bottom) / this.height);
+    return Math.max(0.12, (this.height - this.insets.top - this.insets.bottom) / this.height);
   }
   /** The distance from which a thing of this width and height fits in the free part. */
   fit(width: number, height: number, fov = 42) {
@@ -342,7 +344,7 @@ export class Stage {
     ball.phi = THREE.MathUtils.clamp(ball.phi - this.orbit.pitch, 0.05, 1.555);
     ball.radius *= this.orbit.zoom;
     goal.setFromSpherical(ball).add(to);
-    goal.y = Math.max(goal.y, 0.12);
+    goal.y = Math.max(goal.y, this.floor);
     const k = this.cut || this.reduced ? 1 : 1 - Math.exp(-dt * grip);
     this.cut = false;
     this.camera.position.lerp(goal, k);

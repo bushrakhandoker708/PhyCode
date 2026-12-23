@@ -22,6 +22,9 @@ All files are stored here. Nothing is loaded from another site.
 | cargo.glb | the same Poly Haven models as workshop.glb | CC0 | placed and lit with art/labs/workshop.py |
 | platform.glb | original model for PhyCode, made with art/labs/cargo.py; its boxes are Poly Haven, Cardboard Box 01, https://polyhaven.com/a/cardboard_box_01 | PhyCode, CC0 | mass written on the boxes |
 | cargo-floor.webp, cargo-light.webp | light calculated for PhyCode in Blender with art/labs/workshop.py | PhyCode | |
+| earth*.webp, mars*.webp, moon.webp, stars*.webp | Solar System Scope, Solar Textures, https://www.solarsystemscope.com/textures/ | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | smaller; earth-sky joins the cloud map with a sea map that was calculated from the day map |
+| landsat.glb | NASA 3D Resources, Landsat 8, https://github.com/nasa/NASA-3D-Resources | free and without copyright, as NASA states there | fewer points, new surface settings |
+| mro.glb | NASA 3D Resources, Mars Reconnaissance Orbiter (A), https://github.com/nasa/NASA-3D-Resources | free and without copyright, as NASA states there | fewer points, smaller pictures, new surface settings |
 | club.glb | table, lamps, panels, books and cue rack: original models for PhyCode, made with art/labs/club.py. Furniture, plant, frames and wood: Poly Haven: Arm Chair 01, https://polyhaven.com/a/ArmChair_01, Vintage Grandfather Clock 01, https://polyhaven.com/a/vintage_grandfather_clock_01, Fancy Picture Frame 01, https://polyhaven.com/a/fancy_picture_frame_01, Fancy Picture Frame 02, https://polyhaven.com/a/fancy_picture_frame_02, Wooden Bookshelf Worn, https://polyhaven.com/a/wooden_bookshelf_worn, Potted Plant 04, https://polyhaven.com/a/potted_plant_04, Bar Chair Round 01, https://polyhaven.com/a/bar_chair_round_01, Side Table 01, https://polyhaven.com/a/side_table_01, Black Walnut Veneer 02, https://polyhaven.com/a/black_walnut_veneer_02, Painted Plaster Wall, https://polyhaven.com/a/painted_plaster_wall | CC0 | fewer points, smaller pictures |
 | cue.glb, baize-*.webp | original work for PhyCode | PhyCode | |
 | parquet-*.webp | Poly Haven, Herringbone Parquet, https://polyhaven.com/a/herringbone_parquet | CC0 | smaller |
@@ -29,3 +32,5 @@ All files are stored here. Nothing is loaded from another site.
 | launcher.glb, stand.glb, crash.glb, hall.glb, ball.glb | original models for PhyCode, made in Blender with art/labs/*.py | PhyCode | |
 
 Poly Haven licence: https://polyhaven.com/license . ambientCG licence: https://docs.ambientcg.com/license/ .
+
+NASA does not endorse PhyCode.
