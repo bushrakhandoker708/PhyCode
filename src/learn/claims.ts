@@ -31,6 +31,10 @@ export interface Claim {
   repair?: { equation: string; code: string };
   question: string;
   keywords: string;
+  /** The checked answer to the question behind the claim. Phi says this first, so a claim is never offered in place of a fact. */
+  answer: string;
+  /** How to correct the claim, for "how do I fix it?" right after it. */
+  fix: string;
 }
 
 const v = (id: string, symbol: string, name: string, unit: string, min: number, max: number, step: number, start: number): Variable => ({ id, symbol, name, unit, min, max, step, start });
@@ -53,7 +57,7 @@ export const fallTime = (mass: number, h: number, air: boolean) => {
 
 export const CLAIMS: Claim[] = [
   {
-    id: "inverse-square", title: "The pull of gravity", concept: "gravitation", keywords: "gravity distance ai claim verify orbit inverse square",
+    id: "inverse-square", answer: "The pull of gravity falls with the square of the distance: F = GMm / r². Twice as far gives a quarter of the pull. (Potential energy goes as −1 / r. That is a different quantity, not the pull.)", fix: "Use the square: the pull at distance r is GMm / r², not GMm / r. Check it at r = 2: the right law gives a quarter, which is what the experiment measures.", title: "The pull of gravity", concept: "gravitation", keywords: "gravity distance ai claim verify orbit inverse square",
     claim: "Gravity gets weaker as you move away, so the pull at distance r is 1 / r.",
     sounds: "It gets weaker with distance, and at r = 1 it gives exactly the right number.",
     inputs: [v("r", "r", "Distance from the centre", "radii", 1, 4, 0.25, 1)],
@@ -66,7 +70,7 @@ export const CLAIMS: Claim[] = [
     repair: { equation: "gravity", code: "def gravity(r):\n    return 1 / r" }, question: "power-1",
   },
   {
-    id: "best-angle", title: "The best angle", concept: "projectiles", keywords: "projectile 45 degrees best angle hill cliff throw ai claim",
+    id: "best-angle", answer: "On flat ground with no air, 45° throws farthest. From a height, or with air, a lower angle goes farther.", fix: "Say “on flat ground with no air”. From a height of 10 m the best angle is about 39°.", title: "The best angle", concept: "projectiles", keywords: "projectile 45 degrees best angle hill cliff throw ai claim",
     claim: "To throw a ball as far as possible, always throw it at 45°.",
     sounds: "It is in many textbooks, and on flat ground it is true.",
     inputs: [v("angle", "θ", "Your angle", "°", 20, 60, 1, 45), v("h", "h", "Height you throw from", "m", 0, 20, 1, 0)],
@@ -79,7 +83,7 @@ export const CLAIMS: Claim[] = [
     ask: "What does it depend on?", reasons: ["The mass of the ball", "The height you throw from", "The colour of the sky at launch"], reason: 1, question: "throw-2",
   },
   {
-    id: "heavy-sinks", title: "Heavy things sink", concept: "buoyancy", keywords: "float sink heavy buoyancy ship why do objects float ai claim",
+    id: "heavy-sinks", answer: "Floating depends on density, not on weight: an object floats when it is less dense than the water.", fix: "Compare densities, not masses: a 600 kg log of 1 m³ is less dense than water, so it floats.", title: "Heavy things sink", concept: "buoyancy", keywords: "float sink heavy buoyancy ship why do objects float ai claim",
     claim: "A 1 kg steel ball sinks. So anything heavier than 1 kg sinks too.",
     sounds: "Stones sink, feathers float, and heavy things press down harder.",
     inputs: [v("m", "m", "Mass of the object", "kg", 2, 1000, 1, 600), v("V", "V", "Volume of the object", "m³", 0.1, 1, 0.05, 0.1)],
@@ -91,7 +95,7 @@ export const CLAIMS: Claim[] = [
     ask: "What does it depend on?", reasons: ["The mass alone", "The mass compared with the volume: the density", "How deep the water is"], reason: 1, question: "float-2",
   },
   {
-    id: "heavy-falls", title: "Heavy things fall faster", concept: "newton", keywords: "fall faster heavier galileo air resistance drag mass ai claim",
+    id: "heavy-falls", answer: "Without air, every object falls with the same acceleration, whatever its mass. Air resistance is what can make a light object slower.", fix: "Add the condition: with air, the heavy ball can land first; without air, both land together.", title: "Heavy things fall faster", concept: "newton", keywords: "fall faster heavier galileo air resistance drag mass ai claim",
     claim: "Heavier objects always fall faster. A 5 kg ball lands before a light ball of the same size.",
     sounds: "You have seen a hammer and a feather fall.",
     inputs: [v("m", "m", "Mass of the light ball", "kg", 0.05, 4.95, 0.05, 1), v("h", "h", "Height", "m", 1, 100, 1, 20), v("air", "air", "Air: 0 is none, 1 is air", "", 0, 1, 1, 1)],
@@ -104,7 +108,7 @@ export const CLAIMS: Claim[] = [
     ask: "What does it depend on?", reasons: ["Whether there is air", "The height alone", "Nothing: it never happens"], reason: 0, question: "throw-3",
   },
   {
-    id: "double-speed", title: "Twice the speed", concept: "energy", keywords: "kinetic energy speed double car braking ai claim true",
+    id: "double-speed", answer: "Kinetic energy is ½mv², so twice the speed gives four times the energy, for any mass.", fix: "Nothing needs fixing: the claim holds, because E = ½mv² and the mass cancels from the ratio.", title: "Twice the speed", concept: "energy", keywords: "kinetic energy speed double car braking ai claim true",
     claim: "When a car doubles its speed, its kinetic energy becomes four times as large, whatever the car weighs.",
     sounds: "Four times sounds like too much.",
     inputs: [v("m", "m", "Mass of the car", "kg", 500, 3000, 50, 1200), v("v", "v", "First speed", "m/s", 1, 20, 0.5, 10)],
@@ -116,7 +120,7 @@ export const CLAIMS: Claim[] = [
     ask: "Why does it hold?", reasons: ["Energy follows the square of the speed", "Heavier cars have better engines", "Energy follows the speed itself"], reason: 0, question: "power-2",
   },
   {
-    id: "satellite-mass", title: "A heavy satellite", concept: "orbits", keywords: "satellite orbit mass speed space station ai claim true",
+    id: "satellite-mass", answer: "On the same circular orbit the speed is v = √(GM/r), so the satellite’s own mass does not matter.", fix: "Nothing needs fixing while the satellite is tiny beside the planet: v = √(GM/r) has no satellite mass in it.", title: "A heavy satellite", concept: "orbits", keywords: "satellite orbit mass speed space station ai claim true",
     claim: "Two satellites on the same circular orbit move at the same speed, even if one is a thousand times heavier.",
     sounds: "You would expect the heavy one to need more speed, so that it does not fall.",
     inputs: [v("m", "m", "Mass of the second satellite", "kg", 10, 1000, 10, 1000), v("r", "r", "Distance from the centre of the Earth", "km", 6600, 42000, 100, 6800)],
@@ -129,7 +133,7 @@ export const CLAIMS: Claim[] = [
     ask: "Why does it hold?", reasons: ["Satellites weigh nothing in space", "The mass cancels: more pull, but more to move", "Both have the same engine"], reason: 1, question: "orbit-1",
   },
   {
-    id: "circle-proof", title: "A perfect circle", concept: "evidence", keywords: "perfect circular orbit proves force law correct circle ai claim evidence",
+    id: "circle-proof", answer: "A circular orbit at one distance cannot prove a force law: any pull towards the centre allows a circle at one speed.", fix: "Compare the orbital speeds at two distances. Only the right law gets both.", title: "A perfect circle", concept: "evidence", keywords: "perfect circular orbit proves force law correct circle ai claim evidence",
     claim: "My planet moves on a perfect circle. That proves that my force law is correct.",
     sounds: "A wrong force law should give a wrong orbit, so a beautiful orbit looks like proof.",
     inputs: [v("r", "r", "Distance of the circle", "radii", 1, 4, 0.5, 1)],
@@ -142,7 +146,7 @@ export const CLAIMS: Claim[] = [
     ask: "What would be better evidence?", reasons: ["A rounder circle", "The speed of circles at two different distances", "Watching the same circle for longer"], reason: 1, question: "gravity-4",
   },
   {
-    id: "golden-angle", title: "The golden angle", concept: "evidence", keywords: "137.5 degrees golden angle exactly sunflower phyllotaxis seeds ai claim",
+    id: "golden-angle", answer: "The golden angle is 180° × (3 − √5) = 137.50776…°. 137.5° is a rounded value.", fix: "Say “about 137.5°”, or use 180 * (3 - 5 ** 0.5) in code.", title: "The golden angle", concept: "evidence", keywords: "137.5 degrees golden angle exactly sunflower phyllotaxis seeds ai claim",
     claim: "137.5 degrees is exactly the golden angle.",
     sounds: "Most books and websites write 137.5°, and a sunflower drawn with it looks right.",
     inputs: [v("n", "n", "Number of seeds placed", "seeds", 1, 5000, 1, 1)],
@@ -154,7 +158,7 @@ export const CLAIMS: Claim[] = [
     ask: "Why does the small difference matter?", reasons: ["It does not matter at all", "It adds up with every seed", "Because angles must be whole numbers"], reason: 1, question: "golden-1",
   },
   {
-    id: "rough-data", title: "Which law fits the data?", concept: "evidence", keywords: "data measurement error uncertainty insufficient evidence enough ai claim law fits",
+    id: "rough-data", answer: "Data between r = 1 and r = 1.1 cannot tell 1 / r from 1 / r². A measurement at r = 2 can: the laws give 0.5 and 0.25.", fix: "Say the data cannot decide, then measure farther away, at r = 2.", title: "Which law fits the data?", concept: "evidence", keywords: "data measurement error uncertainty insufficient evidence enough ai claim law fits",
     claim: "I measured the pull between r = 1 and r = 1.1. The data show that gravity follows 1 / r, not 1 / r².",
     sounds: "It talks about real measurements, and 1 / r does pass through all of them.",
     inputs: [v("r", "r", "Distance you measure at", "radii", 1, 1.1, 0.01, 1.05), v("e", "±", "Error of the instrument", "%", 5, 20, 1, 10)],

@@ -1,0 +1,15 @@
+vague     clarify        0.60 | idk it seemed right
+vague     clarify        1.16 | I just did what made sense
+short     stopping       0.89 | low
+short     clarify        0.17 | because
+short     clarify        1.75 | ok
+mixed     stopping       0.42 | gravity always wins so I stopped early and returned low
+mixed     energy         0.05 | the loop stops at epsilon but heavier rockets need more speed anyway
+off-topic clarify        1.19 | what is for lunch today
+off-topic clarify        0.43 | I like football
+emoji     clarify   ASKS 0.98 | 🚀🚀🤷
+bengali   stopping       1.68 | লুপ শেষ হলে আমি low ফেরত দিয়েছি কারণ সেটাই সবচেয়ে কাছে ছিল
+bengali   energy         0.89 | মাধ্যাকর্ষণ সবসময় টেনে নামায়, তাই কম গতিটাই ঠিক মনে হয়েছে
+bengali   energy         1.91 | ভারী রকেটের বেশি গতি লাগে
+banglish  energy         1.53 | gravity shob shomoy tene ane tai kom speed ta safe mone holo
+banglish  stopping       1.02 | high ar low kache aschilo tai low return korlam

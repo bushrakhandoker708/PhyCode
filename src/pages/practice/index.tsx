@@ -10,7 +10,23 @@ export default function PracticePage() {
   const { user } = useAuth();
   const { library, student } = useLibrary(user?.uid);
   return (
-    <LearnFrame title="Practice" lead="Find mistakes in scientific code, solve problems, or learn to program from the first loop.">
+    <LearnFrame title="Missions" lead="Physics that needs an algorithm, mistakes to find in scientific code, and problems to solve.">
+      <section aria-labelledby="missions" className="mb-14">
+        <h2 id="missions" className="text-4xl">Missions</h2>
+        <p className="mt-2 max-w-3xl text-lg text-muted">Each mission starts with a real phenomenon, explains its physics, and ends with an algorithm that you write and then use alone on a new problem.</p>
+        <Link href="/mission/escape-from-earth" className="mt-6 grid gap-6 rounded-lg bg-surface/85 p-6 hover:text-link sm:grid-cols-[auto_1fr] sm:p-8" data-testid="mission-card">
+          <svg viewBox="0 0 120 120" className="h-24 w-24" aria-hidden="true">
+            <circle cx="40" cy="80" r="30" fill="#5E8FA8" />
+            <path d="M52 52 Q 80 20 116 10" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+            <path d="M52 52 Q 70 36 74 60 Q 76 74 66 78" fill="none" stroke="#F4A684" strokeWidth="3" strokeDasharray="4 4" />
+          </svg>
+          <span>
+            <span className="block text-sm font-semibold uppercase tracking-wide text-link">Gravitation · binary search · medium</span>
+            <span className="mt-1 block text-3xl font-semibold">Escape from Earth</span>
+            <span className="mt-2 block max-w-3xl text-lg text-ink">Launch rockets, learn why escape speed ignores the rocket&apos;s mass, discover binary search, write it, watch it close the gap while the rockets fly, then solve a planet with air alone.</span>
+          </span>
+        </Link>
+      </section>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className={`${PANEL} !border-action lg:p-8`}>
           <h2 className="text-4xl">Why is my code wrong?</h2>

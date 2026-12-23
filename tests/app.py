@@ -1002,37 +1002,34 @@ def _(a):
     expect(a.page.locator('#security')).to_be_in_viewport()
 
 
-@test('T55', 'The home page shows only real progress, and the problem list can be searched')
+@test('T55', 'The signed-in home is an observatory: a real launch to play with, one main action, real progress only, and the problem list on Missions')
 def _(a):
     email, uid = new_user('journal')
     a.login(email)
-    step = a.page.get_by_test_id('next-step')
-    expect(step).to_contain_text('What are you trying to understand today?')
-    expect(step.get_by_role('link')).to_have_count(5)
-    expect(a.page.get_by_test_id('journal')).to_have_count(0)  # nothing done yet, so no row of zeros
-    put(f'users/{uid}', {'uid': uid, 'email': email, 'displayName': 'journal', 'solvedProblems': ['sum-two'], 'starredProblems': ['fall-time']})
-    a.page.evaluate("""(uid) => { localStorage.setItem('phycode-orbit-lab-v1', JSON.stringify({ session: { runs: 2, hints: 0, escapeSolved: true }, code: '' }))
-      localStorage.setItem(`code-${uid}-fall-time`, '"x"') }""", uid)
+    a.page.wait_for_timeout(1500)
+    home = a.page.get_by_test_id('observatory')
+    expect(home).to_contain_text('What will you discover today')
+    expect(a.page.get_by_test_id('observatory-main')).to_contain_text('Launch experiment')
+    assert home.locator('.bg-action').count() == 1  # one dominant action
+    expect(a.page.get_by_test_id('resume')).to_have_count(0)  # nothing done yet, so nothing to resume
+    expect(a.page.get_by_test_id('mystery')).to_have_attribute('href', '/mystery')
+    # The toy uses the real escape physics: 8 km/s falls back, 11.3 km/s escapes.
+    a.page.get_by_test_id('observatory-launch').click()
+    expect(a.page.get_by_test_id('observatory-outcome')).to_contain_text('8.0 km/s falls back')
+    a.page.get_by_test_id('observatory-speed').fill('11.3')
+    a.page.get_by_test_id('observatory-launch').click()
+    expect(a.page.get_by_test_id('observatory-outcome')).to_contain_text('11.3 km/s escapes')
+    a.page.evaluate("(uid) => localStorage.setItem(`phycode-mission-v1:escape-from-earth:${uid}`, JSON.stringify({ stage: 4, done: [1, 2, 3], launches: [{ v: 9, degrees: 45, outcome: 'falls' }] }))", uid)
     a.page.reload()
-    expect(a.page.get_by_test_id('progress')).to_contain_text('1 of 2')
-    expect(step).to_contain_text('Your code for this problem is waiting')
-    expect(step.get_by_role('link', name='Go back to my code')).to_have_attribute('href', '/problems/fall-time')
-    step.get_by_role('button', name='Not today').click()
-    expect(step).not_to_contain_text('Your code for this problem is waiting')
-    expect(a.page.get_by_test_id('also').get_by_role('listitem')).to_have_count(2)
-    expect(a.page.get_by_test_id('missions').get_by_text('Done', exact=True)).to_have_count(1)
-    expect(a.page.get_by_text('2 experiments run.')).to_be_visible()
+    expect(a.page.get_by_test_id('observatory-main')).to_contain_text('Continue Escape from Earth')
+    expect(a.page.get_by_test_id('resume')).to_contain_text('Step 4 of 6: Implement')
+    put(f'users/{uid}', {'uid': uid, 'email': email, 'displayName': 'journal', 'solvedProblems': ['sum-two'], 'starredProblems': ['fall-time']})
+    a.go('/practice')
     rows = a.page.locator('tbody tr')
     expect(rows).to_have_count(2)
     a.page.get_by_label('Search problems').fill('fall')
     expect(rows).to_have_count(1)
-    a.page.get_by_label('Progress', exact=True).select_option('solved')
-    expect(a.page.get_by_text('No problem matches.')).to_be_visible()
-    a.page.get_by_role('button', name='Show all problems').click()
-    expect(rows).to_have_count(2)
-    a.page.get_by_label('Progress', exact=True).select_option('starred')
-    expect(rows).to_have_count(1)
-
+    assert not a.problems, a.problems
 
 @test('T56', 'The orbit picture shows numbers that obey gravity')
 def _(a):
@@ -1123,7 +1120,7 @@ def _(a):
     kept = stored(a)
     mistake = kept['mistakes'][0]
     assert mistake['repaired'] and mistake['alone'] == 'right' and mistake['hints'] == 1 and len(kept['cards']) == 1, kept
-    a.page.get_by_role('navigation', name='Main').get_by_role('link', name='Review').click()
+    a.page.get_by_role('navigation', name='Main').get_by_role('link', name='Journal').click()
     expect(a.page.get_by_text('1 card is due today')).to_be_visible()
     expect(a.page.get_by_text('No open mistakes.')).to_be_visible()
 
@@ -1132,7 +1129,7 @@ def _(a):
 def _(a):
     key = 'gravitation/inverse-square'
     a.go('/auth')
-    a.page.get_by_test_id('intents').get_by_role('link', name=re.compile('learn a concept')).click()
+    a.page.get_by_test_id('intents').get_by_role('link', name=re.compile('learn a concept', re.I)).click()
     a.page.get_by_role('link', name='Start this chapter').first.click()
     a.page.wait_for_url(f'**/learn/{key}')
     go = lambda name: a.page.get_by_role('link', name=name, exact=True).click()
@@ -1792,6 +1789,292 @@ def _(a):
     tell(a, 'what is density')
     expect(last(a)).to_contain_text('volume')
     Model.mode = 'ok'
+
+
+
+
+@test('T81', 'Feedback, the learning challenge and events: anyone may add one, nobody but the owner reads, nothing changes later')
+def _(a):
+    name = DOCS.removeprefix('/v1/')
+    me, other = 'a' * 24, 'b' * 24
+    # As the browser sends it: a plain set, which counts as a change when the document exists.
+    def add(path, data, token=None, stamp=True):
+        item = {'update': {'name': f'{name}/{path}', 'fields': {k: encode(v) for k, v in data.items()}}}
+        if stamp: item['updateTransforms'] = [{'fieldPath': 'at', 'setToServerValue': 'REQUEST_TIME'}]
+        return as_student('POST', f'{DOCS}:commit', {'writes': [item]}, token)
+    problem = {'kind': 'problem', 'participant': me, 'env': 'test', 'category': 'science', 'text': 'The rocket escaped too slowly.', 'page': '/mission/escape-from-earth'}
+    feedback = {'kind': 'mission', 'participant': me, 'env': 'test', 'mission': 'escape-from-earth', 'ease': 4, 'simulation': 5, 'phi': 0, 'useful': 'simulation',
+                'confused': '', 'improve': 'More planets.', 'again': 'yes', 'research': False, 'training': False, 'quote': False}
+    email, uid = new_user('owner')
+    owner = token_for(email, PASSWORD)
+    email_b, _ = new_user('reader')
+    reader = token_for(email_b, PASSWORD)
+    try:
+        assert add(f'feedback/{me}-problem-1', problem) == 200
+        assert add(f'feedback/{me}-escape-1', feedback) == 200
+        assert add(f'pilot/{me}-pre', {'participant': me, 'stage': 'pre', 'env': 'test', 'answers': {'pre-monotonic': 0}, 'ms': 1200}) == 200
+        assert add(f'events/{me}-code_executed-escape-1', {'name': 'code_executed', 'participant': me, 'env': 'test'}) == 200
+        refused = {
+            'the same id twice': add(f'feedback/{me}-problem-1', problem),
+            'the same stage twice': add(f'pilot/{me}-pre', {'participant': me, 'stage': 'pre', 'env': 'test', 'answers': {}}),
+            'an id of another participant': add(f'feedback/{other}-problem-2', problem),
+            'a stage under the wrong id': add(f'pilot/{me}-post', {'participant': me, 'stage': 'pre', 'env': 'test'}),
+            'a score sent from the browser': add(f'pilot/{me}-post', {'participant': me, 'stage': 'post', 'env': 'test', 'score': 4}),
+            'a name or email': add(f'feedback/{me}-problem-3', {**problem, 'email': 'x@example.com'}),
+            'an unknown category': add(f'feedback/{me}-problem-4', {**problem, 'category': 'spam'}),
+            'a text of 1001 letters': add(f'feedback/{me}-problem-5', {**problem, 'text': 'x' * 1001}),
+            'a rating of 9': add(f'feedback/{me}-escape-2', {**feedback, 'ease': 9}),
+            'an invented event': add(f'events/{me}-paid-1', {'name': 'purchase', 'participant': me, 'env': 'test'}),
+            'a made-up time': add(f'events/{me}-code_executed-2', {'name': 'code_executed', 'participant': me, 'env': 'test', 'at': '2020'}, stamp=False),
+            'reading feedback as a guest': as_student('GET', f'{DOCS}/feedback/{me}-problem-1'),
+            'reading feedback as a student': as_student('GET', f'{DOCS}/feedback/{me}-problem-1', token=reader),
+            'listing the challenge': as_student('POST', f'{DOCS}:runQuery', {'structuredQuery': {'from': [{'collectionId': 'pilot'}], 'limit': 1}}, reader),
+            'changing feedback': as_student('PATCH', f'{DOCS}/feedback/{me}-problem-1?updateMask.fieldPaths=text', {'fields': {'text': encode('changed')}}, reader),
+            'deleting an event': as_student('DELETE', f'{DOCS}/events/{me}-code_executed-escape-1', token=reader),
+            'making yourself the owner': as_student('PATCH', f'{DOCS}/admins/{uid}', {'fields': {'by': encode('me')}}, owner),
+        }
+        assert all(code in (401, 403) for code in refused.values()), {k: v for k, v in refused.items() if v not in (401, 403)}
+        put(f'admins/{uid}', {'by': 'console'})
+        assert as_student('GET', f'{DOCS}/feedback/{me}-problem-1', token=owner) == 200
+        assert as_student('POST', f'{DOCS}:runQuery', {'structuredQuery': {'from': [{'collectionId': 'pilot'}], 'limit': 5}}, owner) == 200
+        assert as_student('DELETE', f'{DOCS}/feedback/{me}-problem-1', token=owner) in (401, 403)
+    finally:
+        for c in ('feedback', 'pilot', 'events', 'admins'): clear(c)
+
+
+@test('T82', 'The learning challenge: all choices start off, adults only, answers and the result are stored without a score, and a problem report arrives')
+def _(a):
+    for c in ('feedback', 'pilot', 'events'): clear(c)
+    a.go('/pilot')
+    boxes = a.page.locator('input[type=checkbox]')
+    assert boxes.count() == 6 and not any(boxes.nth(i).is_checked() for i in range(6))
+    join = a.page.get_by_test_id('join')
+    expect(join).to_be_disabled()
+    a.page.get_by_test_id('consent-adult').check()
+    a.page.get_by_test_id('consent-evaluation').check()
+    join.click()
+    for prefix in ('pre', 'post'):
+        for group in a.page.locator('fieldset').filter(has=a.page.locator('input[type=radio]')).all()[:4]:
+            group.locator('input[type=radio]').first.check()
+        a.page.get_by_test_id(f'{prefix}-done').click()
+    halving = 'def minimum_density(densities):\n    lo = 0\n    hi = len(densities)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if floats(densities[mid]):\n            hi = mid\n        else:\n            lo = mid + 1\n    if lo == len(densities):\n        return None\n    return densities[lo]\n'
+    editor = a.page.locator('.cm-content').last
+    # Pasted as a whole, because the editor would indent typed lines a second time.
+    a.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    a.page.evaluate('text => navigator.clipboard.writeText(text)', halving)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Control+V')
+    a.page.get_by_test_id('run-fluid').click()
+    expect(a.page.get_by_test_id('fluid-verdict')).to_contain_text('Every case is right', timeout=30000)
+    time.sleep(1.5)
+    docs = call('GET', f'{STORE}{DOCS}/pilot?pageSize=20').get('documents', [])
+    found = {decode(d['fields']['stage']): {k: decode(v) for k, v in d['fields'].items()} for d in docs}
+    assert set(found) == {'consent', 'pre', 'post', 'transfer'}, set(found)
+    assert all(d['env'] == 'test' for d in found.values()) and 'score' not in found['pre'] and found['transfer']['correct'] is True
+    assert found['consent']['consents']['training'] is False and found['consent']['consents']['adult'] is True
+    # No analytics consent, so no events.
+    assert not call('GET', f'{STORE}{DOCS}/events?pageSize=5').get('documents')
+    a.page.get_by_test_id('report-problem').click()
+    a.dialog.locator('select').select_option('science')
+    a.dialog.locator('textarea').fill('The fluid of 1000 kg/m3 should hold up an object of 1000 kg/m3.')
+    a.dialog.get_by_role('button', name='Send report').click()
+    expect(a.page.get_by_test_id('report-done')).to_contain_text('Thank you')
+    reports = call('GET', f'{STORE}{DOCS}/feedback?pageSize=5').get('documents', [])
+    assert len(reports) == 1 and decode(reports[0]['fields']['page']) == '/pilot'
+    assert not a.problems, a.problems
+
+
+@test('T83', 'Only the owner sees the pilot dashboard; a guest and a student see why not; legal pages and the problem report are in the footer')
+def _(a):
+    me = 'c' * 24
+    put(f'pilot/{me}-pre', {'participant': me, 'stage': 'pre', 'env': 'test', 'answers': {'pre-monotonic': 0, 'pre-interval': 1}})
+    try:
+        a.go('/admin/pilot')
+        expect(a.page.get_by_test_id('dashboard-state')).to_contain_text('Sign in')
+        email, uid = new_user('student')
+        a.login(email)
+        # Leaving a page while the new account's profile is still being saved makes Firestore log a lost connection.
+        a.page.wait_for_timeout(1500)
+        a.go('/admin/pilot')
+        expect(a.page.get_by_test_id('dashboard-state')).to_contain_text('only for the PhyCode owner')
+        put(f'admins/{uid}', {'by': 'console'})
+        a.go('/admin/pilot')
+        a.page.get_by_test_id('dashboard').locator('select').select_option('test')
+        expect(a.page.get_by_test_id('dashboard')).to_contain_text('Before-test: 1 people, mean 2.0 of 4')
+        a.page.wait_for_timeout(500)
+        for path in ('/about', '/privacy', '/terms', '/ai-limitations'):
+            assert a.go(path).status == 200, path
+        footer = a.page.locator('footer').last
+        for name in ('About', 'Privacy', 'Terms', 'Learning challenge'):
+            expect(footer.get_by_role('link', name=name, exact=True)).to_be_visible()
+        expect(footer.get_by_test_id('report-problem')).to_be_visible()
+        assert not a.problems, a.problems
+    finally:
+        for c in ('pilot', 'admins'): clear(c)
+
+
+@test('T84', 'A mission mistake: "did this make sense?" changes the help at once, and the mistake becomes a practice card in a new setting')
+def _(a):
+    a.go('/auth')
+    a.page.evaluate("localStorage.setItem('phycode-mission-v1:escape-from-earth:guest', JSON.stringify({ stage: 4, done: [1, 2, 3] }))")
+    a.go('/mission/escape-from-earth')
+    editor = a.page.locator('.cm-content').first
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+    a.page.keyboard.insert_text("def minimum_escape_velocity(low, high, epsilon):\n    while high - low > epsilon:\n        mid = (low + high) / 2\n        if escapes(mid):\n            return mid\n        low = mid\n    return high\n")
+    a.page.get_by_test_id('run-code').click()
+    a.page.get_by_test_id('mentor-more').locator('summary').click(timeout=60000)
+    sense = a.page.get_by_test_id('sense')
+    expect(sense).to_be_visible()
+    sense.get_by_role('button', name='Too complicated').click()
+    expect(a.page.get_by_test_id('sense-reply')).to_contain_text('slowest')
+    sense.get_by_role('button', name='I get the physics, not the code').click()
+    expect(a.page.get_by_test_id('sense-reply')).to_contain_text('high = mid')
+    sense.get_by_role('button', name='This diagnosis is wrong').click()
+    expect(a.page.get_by_test_id('sense-reply')).to_contain_text('Another reading')
+    sense.get_by_role('button', name='I want more practice').click()
+    expect(a.page.get_by_test_id('sense-reply')).to_contain_text('review list')
+    a.go('/review')
+    expect(a.page.get_by_test_id('flashcard').first).to_contain_text('A ball breaks when dropped from 3 m')
+    assert not a.problems, a.problems
+
+
+@test('T85', 'Bring your own problem: a textbook throw becomes an experiment, the code challenge checks real Python, and missing numbers are asked for')
+def _(a):
+    a.go('/experiment')
+    a.page.get_by_test_id('your-problem').click()
+    a.page.wait_for_url(re.compile('/experiment/your-problem'))
+    a.page.get_by_test_id('read-problem').click()
+    expect(a.page.get_by_test_id('answers')).to_contain_text('Highest point 22.94 m')
+    expect(a.page.get_by_test_id('answers')).to_contain_text('lands 91.74 m away')
+    a.page.get_by_test_id('angle').fill('30')
+    expect(a.page.get_by_test_id('answers')).to_contain_text('Your problem')
+    editor = a.page.locator('.cm-content').first
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+    a.page.keyboard.insert_text('def max_height(v, angle):\nvy = v * sin(radians(angle))\nreturn vy ** 2 / (2 * 9.81)\n')
+    a.page.get_by_test_id('check-challenge').click()
+    expect(a.page.get_by_test_id('challenge-result')).to_contain_text('Right for all five', timeout=30000)
+    a.page.get_by_test_id('problem-text').fill('A ball is thrown. How far does it go?')
+    a.page.get_by_test_id('read-problem').click()
+    expect(a.page.get_by_test_id('missing')).to_contain_text('launch speed')
+    expect(a.page.get_by_test_id('answers')).to_have_count(0)
+    assert not a.problems, a.problems
+
+
+MEASURE = """() => {
+  const main = document.querySelector('main') || document.body;
+  const visible = (el) => { const r = el.getBoundingClientRect(); const st = getComputedStyle(el); return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none'; };
+  const words = (main.innerText || '').split(/\\s+/).filter((w) => /[\\p{L}\\p{N}]/u.test(w)).length;
+  const fold = [...main.querySelectorAll('*')].filter((el) => el.children.length === 0 && visible(el) && el.getBoundingClientRect().top < innerHeight);
+  const firstScreen = fold.map((el) => el.innerText || '').join(' ').split(/\\s+/).filter((w) => /[\\p{L}\\p{N}]/u.test(w)).length;
+  const actions = [...main.querySelectorAll('a,button,input,select,textarea')].filter(visible);
+  const primary = actions.filter((el) => /\\bbg-action\\b/.test(el.className || '')).length;
+  const boxes = [...main.querySelectorAll('div,section,article,aside,li')].filter((el) => visible(el) && /rounded/.test(el.className || '') && /\\b(bg-|border)/.test(el.className || '')).length;
+  return { words, firstScreen, actions: actions.length, primary, boxes, height: document.documentElement.scrollHeight };
+}"""
+
+
+@test('T86', 'Measure: words, actions and boxes on the main screens, with pictures, for the before and after record')
+def _(a):
+    out = Path(os.getenv('MEASURE_DIR') or (ROOT / '.next-test' / 'measure'))
+    out.mkdir(parents=True, exist_ok=True)
+    report = {}
+    def take(name, path):
+        a.go(path)
+        a.page.wait_for_timeout(1500)
+        report[name] = a.page.evaluate(MEASURE)
+        a.page.screenshot(path=str(out / f'{name}.png'))
+        a.page.screenshot(path=str(out / f'{name}-full.png'), full_page=True)
+    take('welcome', '/auth')
+    take('mission-start', '/mission/escape-from-earth')
+    take('laboratory', '/experiment')
+    take('chapter', '/learn/fluids/buoyancy')
+    email, _uid = new_user('measure', {'likedProblems': [], 'dislikedProblems': [], 'solvedProblems': [], 'starredProblems': []})
+    a.login(email)
+    a.page.wait_for_timeout(1500)
+    take('home-signed-in', '/')
+    (out / 'measure.json').write_text(json.dumps(report, indent=2), encoding='utf8')
+    print(json.dumps(report), flush=True)
+
+
+@test('T87', "Today's mystery plays without an account: guess, watch, the answer only after the guess, a spoiler-free share, and safe day links")
+def _(a):
+    a.page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
+    a.go('/mystery?day=99999')
+    options = a.page.get_by_test_id('mystery-option')
+    expect(options.first).to_be_visible(timeout=60000)
+    title = a.page.locator('h1').inner_text()
+    assert title.startswith('Mystery #') and title != 'Mystery #99999', title
+    expect(a.page.get_by_test_id('mystery-result')).to_have_count(0)
+    question = a.page.get_by_test_id('mystery-question').inner_text()
+    options.nth(0).click()
+    result = a.page.get_by_test_id('mystery-result')
+    expect(result).to_be_visible(timeout=20000)
+    expect(options.first).to_be_disabled()
+    a.page.evaluate('() => { delete navigator.share; delete navigator.canShare }')
+    a.page.get_by_test_id('mystery-share').click()
+    expect(a.page.get_by_role('status')).to_contain_text('Copied')
+    shared = a.page.evaluate('navigator.clipboard.readText()')
+    assert '/mystery?day=' in shared and 'Can you?' in shared, shared
+    for word in ('The heavy one', 'The light one', 'Same speed', 'together', 'floats', 'quarter', '20 m'):
+        assert word not in shared, (word, shared)
+    a.go('/mystery?day=1')
+    expect(a.page.locator('h1')).to_have_text('Mystery #1', timeout=60000)
+    expect(a.page.get_by_test_id('mystery-result')).to_have_count(0)
+    a.go('/mystery?day=<script>')
+    expect(a.page.locator('h1')).not_to_have_text('Mystery #1', timeout=60000)
+    expect(a.page.get_by_test_id('mystery-result')).to_be_visible(timeout=20000)
+
+
+@test('T89', 'Phi Diagnose: the same wrong code with two different reasons gets two different steps, very short words get a question, and a missing model is said plainly')
+def _(a):
+    a.go('/auth')
+    a.page.evaluate("localStorage.setItem('phycode-mission-v1:escape-from-earth:guest', JSON.stringify({ stage: 4, done: [1, 2, 3] }))")
+    a.go('/mission/escape-from-earth')
+    editor = a.page.locator('.cm-content').first
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+    a.page.keyboard.insert_text("def minimum_escape_velocity(low, high, epsilon):\n    while high - low > epsilon:\n        mid = (low + high) / 2\n        if escapes(mid):\n            high = mid\n        else:\n            low = mid\n    return low\n")
+    a.page.get_by_test_id('run-code').click()
+    mentor = a.page.get_by_test_id('mentor')
+    expect(mentor.get_by_test_id('diagnose-status')).to_contain_text('Phi Diagnose · On-device AI', timeout=60000)
+    expect(mentor).not_to_contain_text('Which one did you return')  # the general question waits behind the hint
+    for words, step, visual in [
+        ('When high minus low got smaller than epsilon I stopped and returned low, because it was the closest.', 'When to stop', 'Watch where my loop stopped'),
+        ('Gravity always pulls things back, so I thought the lower speed was the safe answer.', 'Look at the energy', 'Compare two launches'),
+    ]:
+        a.page.locator('#explain').fill(words)
+        a.page.get_by_role('button', name='Send to Phi').click()
+        expect(a.page.get_by_test_id('diagnosis')).to_contain_text(step, timeout=30000)
+        expect(a.page.get_by_test_id('visual-step')).to_have_text(visual)
+    a.page.locator('#explain').fill('low')
+    a.page.get_by_role('button', name='Send to Phi').click()
+    expect(a.page.get_by_test_id('mentor-reply')).to_contain_text('too short')
+    expect(a.page.get_by_test_id('diagnosis')).to_have_count(0)
+    assert not a.problems, a.problems
+    # Without the model file: written guidance, said plainly, never a diagnosis.
+    a.page.route('**/models/**', lambda route: route.abort())
+    a.page.reload()
+    a.page.get_by_test_id('run-code').click()
+    expect(a.page.get_by_test_id('diagnose-status')).to_contain_text('could not load', timeout=60000)
+    a.page.locator('#explain').fill('Gravity always pulls things back, so I thought the lower speed was the safe answer.')
+    a.page.get_by_role('button', name='Send to Phi').click()
+    expect(a.page.get_by_test_id('mentor-reply')).to_be_visible(timeout=30000)
+    expect(a.page.get_by_test_id('diagnosis')).to_have_count(0)
+    a.page.unroute('**/models/**')
+
+
+@test('T88', 'A chapter opened from search starts at its title, a new step moves to its content, and the menu names work as addresses')
+def _(a):
+    a.go('/search?q=float')
+    a.page.get_by_role('link', name=re.compile('Why things float')).first.click()
+    expect(a.page).to_have_url(re.compile('/learn/fluids/buoyancy$'), timeout=60000)
+    expect(a.page.locator('h1')).to_be_visible()
+    a.page.wait_for_timeout(800)
+    assert a.page.evaluate('scrollY') == 0, a.page.evaluate('scrollY')
+    a.page.locator('a[href$="#code"]').first.click()
+    a.page.wait_for_timeout(800)
+    assert a.page.evaluate('scrollY') > 0
+    for name, page in (('/journal', '/review'), ('/missions', '/practice'), ('/laboratory', '/experiment')):
+        a.go(name)
+        expect(a.page).to_have_url(re.compile(page + '$'))
 
 
 def main():

@@ -28,12 +28,17 @@ const CLAIM_WORDS: [string, RegExp][] = [
   ["rough-data", /\b(data|measurements?)\b.{0,40}\b(shows?|proves?|follow|fits?|enough)\b/],
   ["best-angle", /\b45\b.{0,40}\b(always|best|max\w*|farthest|furthest)\b|\b(always|best|max\w*)\b.{0,40}\b45\b/],
   ["heavy-sinks", /\b(heav(y|ier)|weigh\w*)\b.{0,50}\bsinks?\b|ভারী.{0,20}ডোবে/],
-  ["heavy-falls", /\bheav(y|ier)\b.{0,50}\b(fall|land|drop)\w*|ভারী.{0,20}পড়ে/],
+  ["heavy-falls", /\bheav(y|ier)\b.{0,50}\b(fall|land|drop|reach\w* the ground|hits? the ground)\w*|ভারী.{0,20}পড়ে/],
   ["double-speed", /\b(doubl|twice)\w*.{0,40}\b(speed|fast)\b.{0,60}\b(energy|four|4)\b/],
   ["satellite-mass", /\bsatellites?\b.{0,80}\b(heav\w*|mass|same speed)/],
   ["satellite-mass", /\b(heav\w*|mass)\b.{0,40}\bsatellites?\b/],
   ["inverse-square", /\b(gravity|pull)\b.{0,60}\b1 ?\/ ?r\b(?! ?(\^|\*|²))/],
 ];
+/** Questions that name a checked idea without its name: a data structure for collisions, or a planet's mass and the answer of a launch. */
+export function pointedTerm(text: string): string | undefined {
+  if (/\bdata structures?\b.{0,50}\bcollisions?\b|\bcollisions?\b.{0,50}\bdata structures?\b/.test(text)) return "priority queue";
+  if (/\b(planet|rocket)\b.{0,60}\bmass\b|\bmass\b.{0,60}\b(planet|rocket)\b/.test(text) && /\b(answer|speed|escape\w*|launch\w*|stays? the same)\b/.test(text)) return "escape velocity";
+}
 export const claimIn = (text: string) => CLAIM_WORDS.find(([, words]) => words.test(text))?.[0];
 
 const minutesIn = (text: string) => {
@@ -68,7 +73,10 @@ export function route(raw: string, here: { hasCode: boolean; equation?: string }
   if (/\bhint\b|ইঙ্গিত/.test(text)) return { intent: "hint" };
   const asks = /^(why|how|what|where|when|কেন|কীভাবে)/.test(text);
   if (/\b(ai|chatgpt|someone|friend|website|teacher|video) (says?|said|claims?|told)\b|\b(is it|is that|is this) (really )?(true|right|correct)\b|\btrue or false\b|\bverify\b|সত্যি কি|এটা কি ঠিক/.test(text) || (claimIn(text) && !asks)) return { intent: "claim", arg: claimIn(text) };
-  if (/\b(where|open|go to|take me|find|show me|navigate|how do i (get|go|change|set|use|see|open))\b|কোথায়|খোলো|নিয়ে চলো/.test(text) && !/\bwhere does .{0,40} come from\b/.test(text)) return { intent: "find", arg: raw };
+  // "Find the slowest speed" is a search to do, not a page to open.
+  if (/\b(where|open|go to|take me|show me|navigate|how do i (get|go|change|set|use|see|open))\b|^(please )?find\b|\bfind (the|my|a) (page|lesson|chapter|experiment|book|setting|note)|কোথায়|খোলো|নিয়ে চলো/.test(text) && !/\bwhere does .{0,40} come from\b/.test(text)) return { intent: "find", arg: raw };
+  const pointed = pointedTerm(text);
+  if (pointed && !term) return { intent: "term", arg: pointed };
   if (!term && OUTSIDE.test(text)) return { intent: "outside" };
   if (/\b(test me|quiz|ask me|practice question)\b|প্রশ্ন করো|পরীক্ষা নাও/.test(text)) return { intent: "test", arg: concept };
   if (/\b(difference between|compare|versus|vs)\b|পার্থক্য|তুলনা/.test(text)) return { intent: "compare", arg: raw };

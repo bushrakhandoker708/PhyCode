@@ -10,11 +10,10 @@ import ProfileMenu from "./ProfileMenu";
 const LINK = "inline-flex min-h-[44px] items-center border-b-2 border-transparent font-medium text-ink transition-colors hover:text-link";
 
 const PAGES: { href: string; name: string; also?: string[] }[] = [
-  { href: "/", name: "Home" },
-  { href: "/learn", name: "Learn" },
-  { href: "/experiment", name: "Experiment" },
-  { href: "/practice", name: "Practice", also: ["/dsa", "/problems"] },
-  { href: "/review", name: "Review" },
+  { href: "/", name: "Discover" },
+  { href: "/experiment", name: "Laboratory", also: ["/learn"] },
+  { href: "/practice", name: "Missions", also: ["/dsa", "/problems", "/mission", "/pilot"] },
+  { href: "/review", name: "Journal" },
 ];
 
 /** `overArt` lays the menu over the opening picture instead of on its own bar. */
@@ -56,10 +55,10 @@ const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
   );
   const guest = (
     <>
-      <Link href={withNext("/login", here)} className={LINK}>
+      <Link href={withNext("/login", here)} className={`${LINK} whitespace-nowrap`}>
         Sign In
       </Link>
-      <Link href={withNext("/register", here)} className={primaryAction}>
+      <Link href={withNext("/register", here)} className={`${primaryAction} whitespace-nowrap`}>
         Sign Up
       </Link>
     </>

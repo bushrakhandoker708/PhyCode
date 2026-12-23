@@ -16,7 +16,7 @@ export default function ClaimPage({ id }: { id: string }) {
   }, [claim, visit]);
   const next = CLAIMS[(CLAIMS.indexOf(claim) + 1) % CLAIMS.length];
   return (
-    <LearnFrame title={claim.title} lead="Is this answer right? Decide from evidence, not from how it sounds." path={[{ name: "Experiment", href: "/experiment" }]}>
+    <LearnFrame title={claim.title} lead="Is this answer right? Decide from evidence, not from how it sounds." path={[{ name: "Laboratory", href: "/experiment" }]}>
       <ClaimLab claim={claim} learn={learn} />
       <p className="mt-10 border-t border-line pt-6">
         <Link href={`/experiment/claims/${next.id}`} className={secondaryAction}>

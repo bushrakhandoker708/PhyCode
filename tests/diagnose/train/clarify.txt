@@ -1,0 +1,34 @@
+# label clarify. finding | english | bengali | banglish
+first-success | idk | জানি না | jani na
+wrong-way | no idea | কোনো ধারণা নেই | kono idea nai
+wrong-speed | I'm lost | হারিয়ে গেছি | hariye gechi
+returns-failing-speed | can you just tell me the answer | উত্তরটা বলে দাও | answer ta bole dao
+stops-early | this is hard | এটা কঠিন | eta kothin
+slow-search | ok | ঠিক আছে | thik ache
+no-search | ??? | ??? | ki?
+never-stops | help me | সাহায্য করো | help koro
+name | what | কী | ki
+python-error | it doesn't work | কাজ করছে না | kaj korche na
+first-success | I just guessed. | শুধু আন্দাজ করেছি। | shudhu andaj korechi
+wrong-way | I copied it from a friend. | বন্ধুর থেকে কপি করেছি। | bondhur theke copy korechi
+wrong-speed | My laptop battery is low, can we stop? | ল্যাপটপের চার্জ কম, থামাতে পারি? | laptop er charge kom, thamate pari?
+returns-failing-speed | High five, I almost had it! | প্রায় পেরে গিয়েছিলাম! | pray pere giyechilam!
+stops-early | Is this going to be on the exam? | এটা কি পরীক্ষায় আসবে? | eta ki exam e ashbe?
+slow-search | What is your name? | তোমার নাম কী? | tomar nam ki?
+no-search | I was tired. | ক্লান্ত ছিলাম। | klanto chilam
+never-stops | Why is the sky blue? | আকাশ নীল কেন? | akash nil keno?
+python-error | I don't understand anything here. | এখানে কিছুই বুঝছি না। | ekhane kichui bujhchi na
+first-success | asdfgh | কখগঘ | asdf
+wrong-way | Not sure. | নিশ্চিত না। | sure na
+wrong-speed | I did what the video showed. | ভিডিওতে যা দেখিয়েছে তাই করেছি। | video te ja dekhiyeche tai korechi
+returns-failing-speed | Maybe. | হয়তো। | hoyto
+stops-early | I don't remember what I did. | কী করেছিলাম মনে নেই। | ki korechilam mone nai
+slow-search | Can you explain binary search from the start? | বাইনারি সার্চ শুরু থেকে বুঝিয়ে দেবে? | binary search shuru theke bujhiye debe?
+no-search | lol | হাহা | haha
+never-stops | It is broken. | এটা নষ্ট। | eta nosto
+python-error | What line is wrong? | কোন লাইন ভুল? | kon line bhul?
+name | What does NameError mean? | NameError মানে কী? | NameError mane ki?
+name | I spelled something wrong maybe. | কিছু হয়তো ভুল বানান লিখেছি। | kichu hoyto bhul banan likhechi
+first-success | My teacher said this is fine. | শিক্ষক বলেছেন এটা ঠিক আছে। | teacher bolechen eta thik ache
+wrong-way | Low effort today, sorry. | আজ মন বসছে না, দুঃখিত। | aaj mon boshche na, sorry
+python-error | Python is confusing. | পাইথন গোলমেলে। | python golmele

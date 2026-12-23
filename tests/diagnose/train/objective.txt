@@ -1,0 +1,34 @@
+# label objective. finding | english | bengali | banglish
+first-success | It worked, so I returned it. | কাজ করেছে, তাই ফেরত দিয়েছি। | kaj koreche, tai return korechi
+first-success | The task said find a speed that escapes, and mine escapes. | কাজ ছিল বেরিয়ে যায় এমন গতি খোঁজা, আমারটা বেরোয়। | kaj chilo emon speed khoja ja ber hoy, amarta ber hoy
+first-success | As soon as escapes gave True I stopped the search. | escapes True দিতেই খোঁজা থামিয়েছি। | escapes True ditei khoja thamiyechi
+first-success | Any escaping speed should be accepted, they all leave the planet. | বেরিয়ে যায় এমন যেকোনো গতিই চলা উচিত, সবাই তো গ্রহ ছাড়ে। | ber hoy emon je kono speed-i chola uchit, shobai to planet chare
+first-success | I didn't know we needed the slowest one. | সবচেয়ে ধীরটা লাগবে জানতাম না। | shobcheye slow ta lagbe jantam na
+first-success | Finding one success felt like solving it. | একটা সফলতা পেয়েই মনে হলো সমাধান হয়ে গেছে। | ekta success peyei mone holo solve hoye geche
+first-success | Why keep going after a rocket already escaped? | একটা রকেট বেরিয়ে যাওয়ার পর আর কেন চালাব? | ekta rocket ber hoye jawar por ar keno chalabo
+first-success | Search means find something that works, and I found it. | খোঁজা মানে কাজ করে এমন কিছু পাওয়া, পেয়ে গেছি। | khoja mane kaj kore emon kichu pawa, peye gechi
+first-success | The first True is the answer in my head. | আমার মাথায় প্রথম True টাই উত্তর। | amar mathay prothom True tai answer
+first-success | A faster speed is safer anyway, so returning it is fine. | বেশি গতি তো আরও নিরাপদ, তাই ফেরত দেওয়া ঠিক আছে। | beshi speed to aro safe, tai return kora thik ache
+first-success | I returned mid the moment it escaped. | বেরিয়ে যেতেই mid ফেরত দিয়েছি। | ber hotei mid return korechi
+first-success | It doesn't say minimum anywhere, does it? | কোথাও তো সর্বনিম্ন লেখা নেই, তাই না? | kothao to minimum lekha nai, tai na?
+wrong-way | Any speed that gets out is a correct answer to me. | যেকোনো বেরোনো গতিই আমার কাছে সঠিক উত্তর। | je kono ber howa speed-i amar kache thik answer
+wrong-way | I only wanted a working launch, not the edge. | আমি শুধু কাজ করা একটা উৎক্ষেপণ চেয়েছি, সীমানা নয়। | ami shudhu kaj kora ekta launch cheyechi, edge na
+wrong-way | Returning the top end is fine because it always escapes. | ওপরের প্রান্তটা ফেরত দেওয়া ঠিক, ওটা সবসময় বেরোয়। | uporer prantota return kora thik, ota shobshomoy ber hoy
+wrong-way | The slowest one is not needed, just something that leaves. | সবচেয়ে ধীরটা দরকার নেই, যেটা ছেড়ে যায় সেটা হলেই হয়। | shobcheye slow ta dorkar nai, jeta chere jay seta holei hoy
+stops-early | An escaping speed is all we need, the exact border is not important. | বেরোনো একটা গতিই যথেষ্ট, ঠিক সীমানা জরুরি নয়। | ber howa ekta speed-i jothesto, thik border important na
+stops-early | I stopped once I had a speed that works. | কাজ করা গতি পেয়েই থেমেছি। | kaj kora speed peyei themechi
+stops-early | Close is fine as long as the rocket escapes. | রকেট বেরোলেই কাছাকাছি হলেই চলে। | rocket ber holei kachakachi holei chole
+stops-early | The answer just has to be a speed that works. | উত্তরটা শুধু কাজ করা একটা গতি হলেই হলো। | answer ta shudhu kaj kora ekta speed holei holo
+stops-early | I thought the goal was a safe launch, not the slowest one. | ভেবেছিলাম লক্ষ্য নিরাপদ উৎক্ষেপণ, সবচেয়ে ধীরটা নয়। | bhebechilam lokkho safe launch, shobcheye slow ta na
+no-search | High always escapes, so it is a valid answer. | high সবসময় বেরোয়, তাই এটা বৈধ উত্তর। | high shobshomoy ber hoy, tai eta valid answer
+no-search | I returned high since the question only asks for an escaping speed. | প্রশ্ন শুধু বেরোনো গতি চায়, তাই high ফেরত দিয়েছি। | proshno shudhu ber howa speed chay, tai high return korechi
+no-search | The biggest speed works, so why test anything? | সবচেয়ে বড় গতি কাজ করে, তাহলে কিছু পরীক্ষা কেন? | shobcheye boro speed kaj kore, tahole kichu test keno
+no-search | Returning the top of the range is a correct escape speed. | সীমার ওপরেরটা ফেরত দেওয়াও তো সঠিক মুক্তিগতি। | range er uporer ta return kora o to thik escape speed
+first-success | Once you see escaping, you are done, I believed. | বেরোতে দেখলেই কাজ শেষ, এটাই ভেবেছিলাম। | ber hote dekhlei kaj shesh, etai bhebechilam
+first-success | Success at mid ended my loop with return. | mid এ সফল হতেই return দিয়ে লুপ শেষ করেছি। | mid e success hotei return diye loop shesh korechi
+wrong-way | Any value that passes the test should count as right. | যে মান পরীক্ষায় পাশ করে সেটাই সঠিক ধরা উচিত। | je value test e pash kore setai thik dhora uchit
+stops-early | Once it escaped I thought finding the exact border was extra. | বেরোনোর পর ঠিক সীমানা খোঁজা বাড়তি মনে হয়েছে। | ber howar por thik border khoja extra mone hoyeche
+no-search | A guaranteed escape beats an exact one, so I gave high. | নিশ্চিত বেরোনোটা ঠিকটার চেয়ে ভালো, তাই high দিয়েছি। | sure ber howa ta exact tar cheye bhalo, tai high diyechi
+first-success | My code returns the first launch that escapes, that is what was asked. | আমার কোড প্রথম বেরোনো উৎক্ষেপণ ফেরত দেয়, এটাই চাওয়া হয়েছিল। | amar code prothom ber howa launch return kore, etai chawa hoyechilo
+first-success | I thought the minimum part was optional. | ভেবেছিলাম সর্বনিম্নের অংশটা ঐচ্ছিক। | bhebechilam minimum er ongsho ta optional
+wrong-way | A rocket that escapes is right, it does not have to be the border speed. | বেরিয়ে গেলেই ঠিক, সীমানার গতি হতেই হবে এমন নয়। | ber hoye gelei thik, border er speed hotei hobe emon na

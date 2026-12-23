@@ -46,6 +46,9 @@ export function createQuota(file: string | null, budget = dailyDollars()) {
     const saved = file && JSON.parse(fs.readFileSync(file, "utf8"));
     if (typeof saved?.secret === "string" && saved.book?.used) ({ secret, book } = saved);
   } catch {} // First start.
+  // On hosts with many short-lived servers the file is not shared, so a fixed secret keeps a guest's cookie valid on all of them.
+  const fixed = process.env.PHI_QUOTA_SECRET?.trim();
+  if (fixed && fixed.length >= 32) secret = fixed;
   if (!secret) secret = randomBytes(32).toString("hex");
   const recent = new Map<string, number[]>();
   const running = new Map<string, number>();

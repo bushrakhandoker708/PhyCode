@@ -1,19 +1,18 @@
 import { useEffect, useState } from "react";
 import Head from "next/head";
 import VerifyEmailNotice from "@/components/Auth/VerifyEmailNotice";
-import Dashboard from "@/components/Brand/Dashboard";
+import Observatory from "@/components/Brand/Observatory";
 import Logo from "@/components/Brand/Logo";
 import StatusPanel from "@/components/Feedback/StatusPanel";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar/Navbar";
-import ProblemsTable from "@/components/ProblemsTable/ProblemsTable";
 import { useLibrary } from "@/hooks/useLibrary";
 import { useRequireUser } from "@/hooks/useRequireUser";
 
 export default function Home() {
   const { user, loading, leave } = useRequireUser("/auth");
   const [stuck, setStuck] = useState(false);
-  const { library, student, studentFailed } = useLibrary(user?.uid);
+  const { student } = useLibrary(user?.uid);
 
   useEffect(() => {
     if (user) return;
@@ -47,14 +46,8 @@ export default function Home() {
       <main className="overflow-x-clip">
         <div className="px-5 sm:px-10 xl:px-14">
           <VerifyEmailNotice />
-          <Dashboard uid={user.uid} name={(student?.displayName || user.displayName || "").trim()} problems={library.data} student={student} studentFailed={studentFailed} />
+          <Observatory name={(student?.displayName || user.displayName || "").trim()} />
         </div>
-
-        <section className="border-t border-line" aria-labelledby="problems">
-          <div className="px-5 py-14 sm:px-10 xl:px-14 lg:py-20">
-            <ProblemsTable library={library} solved={student?.solved ?? []} starred={student?.starred ?? []} />
-          </div>
-        </section>
       </main>
       <Footer />
     </div>

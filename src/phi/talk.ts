@@ -1,13 +1,14 @@
 import { conceptById } from "../learn/concepts.ts";
 import { equationById, EQUATIONS, findEquation, starts, valueOf, type ConceptId } from "../learn/equations.ts";
 import { show } from "../learn/expr.ts";
+import { claimById } from "../learn/claims.ts";
 import { questionById, questionsOn } from "../learn/questions.ts";
 import { respond, teachAnswer, teachStart, type Ask, type Context, type Option, type Own, type Picture, type Reply } from "./brain.ts";
 import { KNOWN, termsIn } from "./glossary.ts";
 import { hasBengali, repair, romanised, type Tongue } from "./language.ts";
 import { DERIVATIONS, nameOf, subjectBy, subjectById, type Key, type Subject } from "./registry.ts";
 import { ENOUGH, retrieve, tokens } from "./retrieve.ts";
-import { claimIn, nearestConcept, understand, type Intent } from "./route.ts";
+import { claimIn, nearestConcept, pointedTerm, understand, type Intent } from "./route.ts";
 import { canJudge, lessonById, LESSONS, understood } from "./teach.ts";
 import { calculate, expressionIn, traceExpression, type Worked } from "./tools.ts";
 import { IDEAS, onlyEnglish, OUTSIDE, t, type T } from "./words.ts";
@@ -477,6 +478,26 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
     Object.assign(talk, { ...NEW_TALK, tongue: talk.tongue, asked: talk.asked, depth: talk.depth, before: [], paused: [], tried: {}, quizzes: [] });
     return finish(say("again", [t("A fresh start. Your notes, cards and progress are untouched. What would you like to know?", "নতুন শুরু। তোমার নোট, কার্ড আর অগ্রগতি আগের মতোই আছে। কী জানতে চাও?")], { mood: "idle", options: start4(talk, ideaHere) }));
   }
+  // "How do I fix it?" means the thing just discussed. Right after a claim, "it" is the claim; with code on the page, the code.
+  const fixing = /\b(fix|repair|correct|solve|mend)\b.*\b(it|this|that|my code|the code|code|function|line|mistake|error|bug|claim|law|formula|equation)\b|^\s*(how (do|can|should) i |what should i )?(fix|repair|correct|change)\b|ঠিক কর/.test(text);
+  const claimHref = [...(last?.sources ?? []), ...(last?.options ?? [])]
+    .map((item) => ("href" in item && item.href ? item.href : "act" in item && typeof item.act === "string" && item.act.startsWith("claim:") ? `/experiment/claims/${item.act.slice(6)}` : null))
+    .find((href) => href?.startsWith("/experiment/claims/"));
+  const lastClaim = claimById(claimHref?.slice(19) ?? "");
+  if (fixing && lastClaim && !/\b(my code|the code|function|line|bug)\b/.test(text)) {
+    return finish(say("found", [t(`To fix the claim “${lastClaim.claim}”: ${lastClaim.fix}`, `দাবিটা ঠিক করতে: ${lastClaim.fix}`)], { topic: `concept:${lastClaim.concept}` as Key, sources: [{ title: lastClaim.title, href: `/experiment/claims/${lastClaim.id}` }], options: [{ label: t("Test it in the experiment", "পরীক্ষায় যাচাই করো"), href: `/experiment/claims/${lastClaim.id}` }] }));
+  }
+  if (fixing && /\b(fix|repair|correct|mend)\b|ঠিক কর/.test(text) && !c.code?.report && !clear.length) {
+    const about = talk.topic && talk.topic !== "code" ? subjectBy(talk.topic) : null;
+    return finish(say("topic", [about ? t(`Fix what exactly? We were talking about ${about.name.en}. Is it your code, or an idea about ${about.name.en} that does not work?`, `ঠিক কী ঠিক করবে? আমরা ${about.name.bn} নিয়ে কথা বলছিলাম। তোমার কোড, নাকি ${about.name.bn} নিয়ে কোনো ধারণা?`) : t("Fix what exactly: your code, or an idea? Run your code first and I can read what it did.", "ঠিক কী ঠিক করবে: তোমার কোড, নাকি কোনো ধারণা? আগে কোড চালাও, তাহলে দেখতে পারব কী হলো।")], { mood: "awaiting", options: [{ label: t("Check my code", "আমার কোড পরীক্ষা করো"), act: "my-code" }, ...(about ? [bound(L.wrong, "wrong", about.key)] : [])] }));
+  }
+  // With code on the page: give the next hint, never a dictionary match on "fixed".
+  if (c.code?.report && fixing) {
+    enter("code");
+    pause();
+    const reply = respond({ intent: "hint" }, c, own, Math.max(level, last?.intent === "hint" ? last.level ?? 0 : 0), last);
+    return finish({ ...reply, topic: "code" });
+  }
   const back = /\b(return|resume|continue|go back|back|carry on|go on)\b|ফিরে যা|চালিয়ে যাও|আবার শুরু/.test(text);
   if (back) {
     if (/\bcode\b|কোড/.test(text) && !/exercise|lesson/.test(text) && c.code) {
@@ -608,6 +629,8 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
   }
 
   // ---------- Subjects ----------
+  const pointed = !want && pointedTerm(text);
+  if (pointed) return heard(tell(`term:${pointed}` as Topic, "what", "found"));
   const unknown = strangers(text);
   // “the mass of the Sun” is not a question about mass. “what is mass” is.
   const bare = tokens(text).filter((word) => !FILL.has(word) && !found.some(({ at, size }) => tokens(text.slice(at, at + size)).includes(word)));

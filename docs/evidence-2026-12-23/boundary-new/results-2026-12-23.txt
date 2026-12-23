@@ -1,0 +1,6 @@
+cases.json sha256 4c28c537224f1d27f242657b0bf19311ef41ce8566641021b9fb34bd488c5d64
+bracketed   100 of 100
+sum         100 of 100
+difference  100 of 100
+two steps   100 of 100
+scaled      0 of 100

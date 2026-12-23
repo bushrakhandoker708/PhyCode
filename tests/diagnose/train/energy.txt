@@ -1,0 +1,34 @@
+# label energy. finding | english | bengali | banglish. One line is one group: the three texts say the same thing and are never split apart.
+first-success | A heavy rocket needs a bigger launch speed than a small one. | ভারী রকেটের বড় উৎক্ষেপণ গতি লাগে, ছোটটার কম। | bhari rocket er beshi launch speed lage, chotota r kom
+first-success | The rocket burns fuel on the way up, so it can start slower. | রকেট ওঠার পথে জ্বালানি পোড়ায়, তাই ধীরে শুরু করলেও চলে। | rocket uthte uthte jalani pore, tai aste shuru korleo hoy
+first-success | If I aim at an angle the rocket gets help from the turning planet. | কোণে ছুড়লে ঘুরতে থাকা গ্রহ রকেটকে সাহায্য করে। | angle e churle ghurte thaka planet rocket ke help kore
+first-success | Gravity can never be beaten without an engine, so escaping is only luck in the simulation. | ইঞ্জিন ছাড়া মহাকর্ষকে হারানো যায় না, সিমুলেশনে বেরোনোটা কাকতাল। | engine chara gravity ke harano jay na, simulation e ber howa luck
+first-success | The higher it goes the lighter it gets, so a small push is enough. | যত ওপরে যায় তত হালকা হয়, তাই অল্প ধাক্কাই যথেষ্ট। | joto upore jay toto halka hoy, tai olpo dhakka-i jothesto
+wrong-way | Bigger rockets fall back faster so their answer is higher. | বড় রকেট দ্রুত ফিরে আসে, তাই তাদের উত্তর বেশি। | boro rocket taratari fire ashe, tai oder answer beshi
+wrong-way | Launching sideways should need less speed than straight up. | পাশে ছুড়লে সোজা ওপরের চেয়ে কম গতি লাগা উচিত। | pashe churle soja uporer cheye kom speed lagar kotha
+wrong-way | The rocket keeps slowing down forever, it never truly gets away. | রকেট চিরকাল ধীর হতেই থাকে, কখনো সত্যি ছাড়া পায় না। | rocket shara jibon slow hotei thake, kokhono sotti chara pay na
+wrong-way | Escape speed depends on how much the rocket weighs. | মুক্তিবেগ রকেটের ওজনের ওপর নির্ভর করে। | escape speed rocket er ojon er upor nirbhor kore
+wrong-way | Once the rocket leaves the air nothing pulls it, so a low speed is fine. | বাতাস ছাড়ালেই আর কিছু টানে না, তাই কম গতিই যথেষ্ট। | batash charale ar kichu tane na, tai kom speed-i hoy
+wrong-speed | A rocket with a full tank needs more speed because it is heavier. | ভরা ট্যাংকের রকেট ভারী, তাই বেশি গতি লাগে। | bhora tank er rocket bhari, tai beshi speed lage
+wrong-speed | The planet spins, so the answer is different for every direction. | গ্রহ ঘোরে, তাই প্রতিটা দিকে উত্তর আলাদা। | planet ghore, tai protita dike answer alada
+wrong-speed | I added the rocket's mass to the formula, it should matter. | সূত্রে রকেটের ভর যোগ করেছি, ওটার তো প্রভাব থাকার কথা। | formula te rocket er vor jog korechi, otar to effect thakar kotha
+wrong-speed | At escape speed the rocket stops at the top and floats there. | মুক্তিবেগে রকেট চূড়ায় থেমে ভেসে থাকে। | escape speed e rocket upore theme bhese thake
+returns-failing-speed | A slightly slower rocket still escapes if it is very light. | খুব হালকা হলে একটু ধীর রকেটও বেরিয়ে যায়। | khub halka hole ektu slow rocket o ber hoye jay
+returns-failing-speed | Gravity gets weaker with height, so being just under the answer still works. | উচ্চতায় মহাকর্ষ কমে, তাই উত্তরের একটু নিচেও চলে। | uchchotay gravity kome, tai answer er ektu niche o chole
+returns-failing-speed | The rocket can glide the last part, it doesn't need the full speed. | শেষটুকু রকেট ভেসে যেতে পারে, পুরো গতি লাগে না। | sheshtuku rocket bhese jete pare, puro speed lage na
+returns-failing-speed | Going at an angle adds distance, so the exact speed doesn't matter much. | কোণে গেলে দূরত্ব বাড়ে, তাই ঠিক গতিটা অত জরুরি নয়। | angle e gele distance bare, tai thik speed ta oto important na
+slow-search | Every rocket mass gives another answer, so I had to try many speeds. | প্রতিটা রকেটের ভরে আলাদা উত্তর, তাই অনেক গতি দেখতে হয়েছে। | protita rocket er vor e alada answer, tai onek speed dekhte hoyeche
+slow-search | The direction changes the answer, so I scanned all speeds to be sure. | দিক বদলালে উত্তর বদলায়, তাই নিশ্চিত হতে সব গতি দেখেছি। | dik bodlale answer bodlay, tai sure hote shob speed dekhechi
+slow-search | Gravity never ends, so I kept testing in case a rocket comes back much later. | মহাকর্ষ কখনো শেষ হয় না, অনেক পরে ফিরে আসতে পারে ভেবে পরীক্ষা চালিয়ে গেছি। | gravity kokhono shesh hoy na, onek pore fire ashte pare bhebe test cholacchilam
+slow-search | Fuel runs out at different heights, so I couldn't just halve. | বিভিন্ন উচ্চতায় জ্বালানি ফুরায়, তাই অর্ধেক করা যায় না ভেবেছি। | different height e jalani shesh hoy, tai half kora jay na bhebechi
+no-search | The answer depends on the rocket and I don't know its mass, so I returned the maximum. | উত্তর রকেটের ওপর নির্ভর করে, ভর জানি না, তাই সর্বোচ্চটা দিয়েছি। | answer rocket er upor nirbhor kore, vor jani na, tai maximum ta diyechi
+no-search | Without fuel nothing escapes, so testing is pointless. | জ্বালানি ছাড়া কিছুই বেরোয় না, তাই পরীক্ষা অর্থহীন। | jalani chara kichui ber hoy na, tai test kora bekar
+no-search | Angle matters more than speed, so I didn't search speeds. | গতির চেয়ে কোণ বেশি জরুরি, তাই গতি খুঁজিনি। | speed er cheye angle beshi important, tai speed khujini
+first-success | Lighter rockets escape at lower speeds, everybody knows that. | হালকা রকেট কম গতিতে বেরোয়, সবাই জানে। | halka rocket kom speed e ber hoy, shobai jane
+wrong-way | Mass of the rocket pulls back on the planet, so heavier means harder. | রকেটের ভর গ্রহকে পাল্টা টানে, তাই ভারী মানে কঠিন। | rocket er vor planet ke ulta tane, tai bhari mane kothin
+slow-search | Air pushes back differently at each speed, so I tried them all. | প্রতিটা গতিতে বাতাস আলাদা বাধা দেয়, তাই সবগুলো চেষ্টা করেছি। | protita speed e batash alada badha dey, tai shobgulo try korechi
+returns-failing-speed | Energy is lost as heat, so the rocket needs less than the real answer. | শক্তি তাপ হয়ে হারায়, তাই আসল উত্তরের চেয়ে কম লাগে। | energy tap hoye haray, tai ashol answer er cheye kom lage
+wrong-speed | Kinetic energy must beat the rocket's weight times height, so the mass is in it. | গতিশক্তিকে রকেটের ওজন গুণ উচ্চতা হারাতে হবে, তাই ভর তো আছে। | kinetic energy ke rocket er ojon guni uchchota harate hobe, tai vor to ache
+first-success | The moon helps pull the rocket away, so less speed is needed sometimes. | চাঁদ রকেটকে টেনে নিতে সাহায্য করে, তাই কখনো কম গতি লাগে। | chand rocket ke tene nite help kore, tai kokhono kom speed lage
+no-search | The escape speed is the same for every planet, so I returned one number. | মুক্তিবেগ সব গ্রহে একই, তাই একটা সংখ্যা ফেরত দিয়েছি। | escape speed shob planet e same, tai ekta number return korechi
+wrong-way | If it does not escape at first it can still escape later when gravity tires. | প্রথমে না বেরোলেও পরে মহাকর্ষ ক্লান্ত হলে বেরোতে পারে। | prothome ber na holeo pore gravity klanto hole ber hote pare

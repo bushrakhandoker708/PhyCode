@@ -46,3 +46,9 @@ fs.writeFileSync(
   __dirname + "/../public/python-worker.js",
   "/* Skulpt 1.2.0\n" + read("vendor/LICENSE") + "*/\n" + read("vendor/skulpt.min.js") + "\n" + read("python-worker.js"),
 );
+// Missions run the student's search in their own worker, with the mission's physics. The physics file is shared with the page.
+fs.writeFileSync(
+  __dirname + "/../public/mission-worker.js",
+  "/* Skulpt 1.2.0\n" + read("vendor/LICENSE") + "*/\n" + read("vendor/skulpt.min.js") + "\n" +
+    read("../src/mission/physics.js").replace(/^export /gm, "") + "\n" + read("mission-worker.js"),
+);

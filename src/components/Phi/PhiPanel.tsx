@@ -48,7 +48,7 @@ export const DEPTHS: { id: Settings["depth"]; name: string; about: string }[] = 
   { id: "derivation", name: "Derivation", about: "Where the equation comes from, if Phi has it" }, { id: "research", name: "Research", about: "With sources, limits and what Phi does not know" },
 ];
 
-const CHIP = "min-h-[40px] rounded border border-[#8D824F] bg-surface px-3 py-1.5 text-left font-medium hover:border-link hover:text-link";
+const CHIP = "min-h-[40px] rounded-full border border-[#8D824F]/70 bg-paper/60 px-4 py-1.5 text-left text-[0.95rem] font-medium transition-colors hover:border-link hover:bg-action/10 hover:text-link";
 const TOOL = "flex min-h-[40px] items-center rounded border border-transparent px-2 text-sm text-muted hover:border-line hover:text-link";
 const QUIET = "min-h-[44px] px-2 text-sm text-muted underline-offset-4 hover:text-link hover:underline";
 
@@ -169,6 +169,10 @@ const Sources: React.FC<{ list: { title: string; href: string | null }[]; number
 const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }> = ({ entry: { id, reply, ai, again, vote, kept, done }, last }) => {
   const { settings, usage, askAi, thinking, online, context, mark, keep, ask } = usePhiState();
   const [copied, setCopied] = useState(false);
+  const [more, setMore] = useState(false);
+  // Short by default: the paragraphs that make up about three sentences. The rest waits behind "Tell me more".
+  let sentences = 0;
+  const shown = Math.max(1, reply.say.findIndex((text) => (sentences += (text.en.match(/[.!?](\s|$)/g) ?? [text.en]).length) >= 3) + 1 || reply.say.length);
   const language: Lang = settings.language === "auto" ? reply.tongue ?? "en" : settings.language;
   const aiCan = Boolean(usage?.ready && usage.left > 0 && online && thinking === null && !(context.question?.exam && !context.question.answered));
   const canAsk = last && !ai && aiCan && !["exam", "greet", "topic", "stop", "again", "thanks"].includes(reply.intent);
@@ -177,13 +181,29 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
     await navigator.clipboard?.writeText(plain(reply, ai, language)).then(() => setCopied(true), () => {});
   };
   return (
-    <div className="border-l-2 border-action pl-4" data-testid="phi-answer" data-entry={id}>
+    <div className="phi-bubble mr-4 rounded-[14px] rounded-tl-[4px] border border-line/60 bg-paper/55 px-4 py-3" data-testid="phi-answer" data-entry={id}>
       <div className="space-y-2">
-        {reply.say.map((text, i) => (
+        {reply.say.slice(0, shown).map((text, i) => (
           <p key={i}>
             <Say text={text} language={language} />
           </p>
         ))}
+        {reply.say.length > shown && (
+          <>
+            <div hidden={!more} className="space-y-2">
+              {reply.say.slice(shown).map((text, i) => (
+                <p key={i}>
+                  <Say text={text} language={language} />
+                </p>
+              ))}
+            </div>
+            {!more && (
+              <button type="button" className="min-h-[44px] text-sm font-semibold text-link underline underline-offset-4" onClick={() => setMore(true)} data-testid="phi-more">
+                Tell me more
+              </button>
+            )}
+          </>
+        )}
         {ai && <p className="whitespace-pre-wrap">{ai.text}</p>}
       </div>
       {ai?.conflict && (
@@ -366,7 +386,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   const status = !online ? t("Offline. Phi's own help still works.", "অফলাইন। ফাইয়ের নিজের সহায়তা চলবে।")
     : usage?.ready && usage.left > 0 ? t(`AI connected, ${usage.left} left today`, `AI যুক্ত আছে, আজ আর ${usage.left} বার`)
     : usage?.ready ? t("Limited mode. AI is used up for today, the rest works.", "সীমিত মোড। আজকের AI শেষ, বাকি সব চলবে।")
-    : t("Local guidance, no AI model", "নিজস্ব সহায়তা, AI মডেল নেই");
+    : t("Written guidance here. Phi Diagnose, the on-device AI, reads your reasoning in missions.", "এখানে লেখা সহায়তা। মিশনে ফাই ডায়াগনোজ (ডিভাইসের AI) তোমার যুক্তি পড়ে।");
   const titleOf = (entries: Entry[]) => entries.flatMap((entry) => (entry.from === "student" ? [entry.text] : []))[0] ?? "Talk";
   const choose = (what: () => void) => () => {
     menu.current?.removeAttribute("open");
@@ -376,20 +396,24 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
 
   return (
     <aside ref={top} tabIndex={-1} data-phi="panel" aria-label="Phi, learning companion" className="phi-panel flex flex-col border-line text-ink outline-none" onKeyDown={(event) => event.key === "Escape" && close()}>
-      <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-        <PhiAvatar mood={mood} className="h-12 w-12 shrink-0" />
+      <div className="phi-handle mx-auto mt-2 h-1 w-10 rounded-full bg-line min-[700px]:hidden" aria-hidden="true" />
+      <header className="flex items-center gap-2 px-4 pb-2 pt-3">
+        <PhiAvatar mood={mood} className="h-11 w-11 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h2 className="text-2xl leading-none">Phi</h2>
-          <p className="mt-1 text-xs leading-snug text-muted" data-testid="phi-usage">{word(status, language)}</p>
+          <h2 className="font-heading text-2xl leading-none">Phi</h2>
+
         </div>
         <label className="text-xs text-muted">
           <span className="sr-only">Language</span>
-          <select value={settings.language} onChange={(event) => change({ language: event.target.value as Settings["language"] })} className="min-h-[44px] max-w-[7.5rem] rounded border border-[#8D824F] bg-surface px-2 text-sm text-ink">
+          <select value={settings.language} onChange={(event) => change({ language: event.target.value as Settings["language"] })} className="min-h-[40px] max-w-[6.5rem] rounded-full border border-line bg-paper/60 px-2 text-xs text-ink">
             {LANGUAGES.map(({ id, name }) => (
               <option key={id} value={id}>{name}</option>
             ))}
           </select>
         </label>
+        <button type="button" onClick={choose(begin)} disabled={!talk.length} aria-label="New conversation" title="New conversation" className="flex h-10 w-10 items-center justify-center rounded-full text-xl text-muted hover:bg-action/10 hover:text-link disabled:opacity-30">
+          <span aria-hidden="true">＋</span>
+        </button>
         <button type="button" onClick={() => setWide(!wide)} aria-pressed={wide} className="hidden h-11 w-11 items-center justify-center rounded border border-transparent text-xl hover:border-link min-[900px]:flex" aria-label={wide ? "Make the panel narrow" : "Make the panel wide"} title={wide ? "Narrow" : "Wide"}>
           <span aria-hidden="true">{wide ? "⇥" : "⇤"}</span>
         </button>
@@ -397,15 +421,19 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
           <span aria-hidden="true">×</span>
         </button>
       </header>
+      <p className="flex items-start gap-1.5 px-4 pb-2 pl-[4.25rem] text-xs leading-snug text-muted" data-testid="phi-usage">
+        <span aria-hidden="true" className={`mt-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full ${!online ? "bg-muted" : usage?.ready && usage.left > 0 ? "bg-accent" : "bg-action"}`} />
+        {word(status, language)}
+      </p>
 
       {(topic || waiting) && (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 border-b border-line px-4 py-1 text-sm" data-testid="phi-topic">
+        <div className="mx-4 mb-1 flex flex-wrap items-center justify-between gap-x-3 rounded-full bg-paper/50 px-3 text-sm" data-testid="phi-topic">
           <p className="py-2">{topic ? <><span className="text-muted">{word(t("Topic:", "বিষয়:"), language)}</span> {word(topic, language)}</> : word(t("No topic now", "এখন কোনো বিষয় নেই"), language)}</p>
           {waiting && <button type="button" className="min-h-[40px] text-link underline underline-offset-4" onClick={() => ask({ intent: "resume" }, word(t("Return to it", "ওটায় ফিরে যাই"), language))}>{word(t(`Waiting: ${waiting.name.en}`, `অপেক্ষায়: ${waiting.name.bn}`), language)}</button>}
         </div>
       )}
       {uses.length > 0 && (
-        <details className="border-b border-line px-4 text-sm" data-testid="phi-context">
+        <details className="border-b border-line/60 px-4 text-sm" data-testid="phi-context">
           <summary className="min-h-[44px] cursor-pointer py-3 text-muted">
             Phi looks at {uses.length - removed.length} {uses.length - removed.length === 1 ? "thing" : "things"} on this page
           </summary>
@@ -424,11 +452,16 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
 
       <div ref={log} role="log" aria-live="polite" aria-label="Conversation" tabIndex={0} className="relative min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4">
         {talk.length === 0 && (
-          <div>
-            <p className="text-lg">
-              <Say text={t("Ask about this page, your code or an equation. Or teach me something.", "এই পাতা, তোমার কোড বা একটা সূত্র নিয়ে জিজ্ঞেস করো। অথবা আমাকে কিছু শেখাও।")} language={language} />
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
+          <div className="flex min-h-full flex-col justify-end">
+            <div className="phi-welcome mb-5 flex flex-col items-start gap-3">
+              <PhiAvatar mood={mood} className="h-16 w-16" />
+              <p className="font-heading text-3xl leading-tight">{word(t("What shall we work out?", "কী নিয়ে ভাবব?"), language)}</p>
+              <p className="text-base text-muted">
+                <Say text={t("Ask about this page, your code or an equation. Or teach me something.", "এই পাতা, তোমার কোড বা একটা সূত্র নিয়ে জিজ্ঞেস করো। অথবা আমাকে কিছু শেখাও।")} language={language} />
+              </p>
+              {uses.length > 0 && <p className="text-sm text-muted">{word(t("I can see:", "আমি দেখছি:"), language)} {uses.filter(({ part }) => !removed.includes(part)).map(({ what }) => what).join(" · ") || "–"}</p>}
+            </div>
+            <div className="flex flex-wrap gap-2">
               {context.selection && <button type="button" className={CHIP} onClick={() => ask({ intent: "selection" }, `“${context.selection}”`)}>{word(t("Explain the text I marked", "চিহ্নিত লেখাটা বোঝাও"), language)}</button>}
               {START.map(({ label, text: question }) => (
                 <button key={label.en} type="button" className={CHIP} onClick={() => ask({ text: word(question, language) }, word(label, language))}>
@@ -440,7 +473,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
         )}
         {talk.map((entry, i) =>
           entry.from === "student" ? (
-            <p key={entry.id} className="ml-8 whitespace-pre-wrap break-words bg-elevated px-4 py-2">
+            <p key={entry.id} className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-[14px] rounded-br-[4px] bg-action/90 px-4 py-2 text-onAction">
               <span className="sr-only">You: </span>
               {entry.text}
             </p>
@@ -449,7 +482,8 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
           )
         )}
         {thinking !== null && (
-          <p role="status" className="flex items-center gap-3">
+          <p role="status" className="flex items-center gap-3 text-muted">
+            <span className="phi-dots" aria-hidden="true"><i /><i /><i /></span>
             Waiting for the AI model…
             <button type="button" className={CHIP} onClick={stop}>Stop</button>
           </p>
@@ -467,37 +501,43 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
       )}
 
       <form
-        className="border-t border-line px-4 pb-3 pt-3"
+        className="px-3 pb-2 pt-2"
         onSubmit={(event) => {
           event.preventDefault();
           send();
         }}
       >
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-1 rounded-[24px] border border-[#8D824F]/80 bg-paper/80 py-1 pl-4 pr-1 transition-colors focus-within:border-link focus-within:shadow-[0_0_0_3px_rgb(var(--accent)/0.18)]">
           <label className="min-w-0 flex-1">
             <span className="sr-only">Your question or explanation</span>
             <textarea
               ref={field}
-              rows={2}
+              rows={1}
               maxLength={1000}
               value={text}
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => {
+                setText(event.target.value);
+                const box = event.target;
+                box.style.height = "auto";
+                box.style.height = `${Math.min(box.scrollHeight, 160)}px`;
+              }}
               onKeyDown={(event) => {
                 if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
                 event.preventDefault();
                 send();
               }}
               placeholder={word(t("Ask, or explain it to me", "জিজ্ঞেস করো, অথবা আমাকে বোঝাও"), language)}
-              className="block w-full resize-none rounded border border-[#8D824F] bg-paper px-3 py-2 placeholder:text-muted"
+              className="block max-h-40 min-h-[44px] w-full resize-none bg-transparent py-2.5 placeholder:text-muted focus:outline-none"
             />
           </label>
-          <button type="submit" className="min-h-[46px] rounded bg-action px-4 font-semibold text-onAction hover:bg-actionHover">{word(t("Send", "পাঠাও"), language)}</button>
+          <button type="submit" disabled={!text.trim()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-action text-onAction transition-transform hover:bg-actionHover active:scale-95 disabled:opacity-40" aria-label={word(t("Send", "পাঠাও"), language)}>
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+          </button>
         </div>
-        <div className="-mx-2 mt-1 flex flex-wrap items-center">
-          <button type="button" className={QUIET} onClick={choose(begin)} disabled={!talk.length}>{word(t("New conversation", "নতুন আলাপ"), language)}</button>
+        <div className="mt-1 flex flex-wrap items-center justify-between px-1">
           <details ref={menu} className="relative">
-            <summary className={`${QUIET} flex cursor-pointer items-center`}>{word(t("Menu", "মেনু"), language)}</summary>
-            <div className="absolute bottom-full left-0 z-10 w-72 border border-line bg-elevated p-2" data-testid="phi-menu">
+            <summary className={`${QUIET} flex cursor-pointer list-none items-center gap-1`}><span aria-hidden="true">⋯</span><span>{word(t("Menu", "মেনু"), language)}</span></summary>
+            <div className="absolute bottom-full left-0 z-10 w-72 rounded-[14px] border border-line bg-elevated p-2 shadow-xl" data-testid="phi-menu">
               {old.length > 0 && <p className="px-2 pt-1 text-xs text-muted">Earlier talks in this tab</p>}
               {old.map(({ id, entries }) => (
                 <button key={id} type="button" className={`${TOOL} w-full truncate text-left`} onClick={choose(() => reopen(id))}>{titleOf(entries)}</button>
@@ -513,6 +553,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
               {(talk.length > 0 || old.length > 0) && <button type="button" className={`${TOOL} w-full text-left`} onClick={choose(forget)}>Delete all talks</button>}
             </div>
           </details>
+          <span className="text-xs text-muted">{word(t("Enter to send", "Enter চাপলে যাবে"), language)}</span>
         </div>
       </form>
     </aside>

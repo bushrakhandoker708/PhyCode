@@ -25,7 +25,8 @@ interface Adapter {
   base: string;
   /** Only where the price is known from the documentation. Everybody else has to set the model and its prices. */
   usual?: { model: string; in: number; out: number };
-  request: (s: Settings, system: string, text: string) => { path: string; headers: Record<string, string>; body: unknown };
+  /** schema: a JSON schema the answer must follow, where the provider can enforce one. */
+  request: (s: Settings, system: string, text: string, schema?: object) => { path: string; headers: Record<string, string>; body: unknown };
   read: (data: any) => Said;
 }
 const list = (value: unknown): any[] => (Array.isArray(value) ? value : []);
@@ -51,7 +52,7 @@ export const ADAPTERS: Record<ProviderId, Adapter> = {
   },
   gemini: {
     base: "https://generativelanguage.googleapis.com/v1beta",
-    request: (s, system, text) => ({ path: `/models/${encodeURIComponent(s.model)}:generateContent`, headers: { "x-goog-api-key": s.key }, body: { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text }] }], generationConfig: { maxOutputTokens: s.maxOut } } }),
+    request: (s, system, text, schema) => ({ path: `/models/${encodeURIComponent(s.model)}:generateContent`, headers: { "x-goog-api-key": s.key }, body: { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text }] }], generationConfig: { maxOutputTokens: s.maxOut, ...(schema ? { responseMimeType: "application/json" } : {}) } } }),
     read: (data) => {
       const first = list(data?.candidates)[0];
       const used = data?.usageMetadata;
@@ -65,7 +66,7 @@ export const ADAPTERS: Record<ProviderId, Adapter> = {
   // Runs on the owner's own computer, so it costs nothing and no text leaves it.
   ollama: {
     base: "http://127.0.0.1:11434",
-    request: (s, system, text) => ({ path: "/api/chat", headers: {}, body: { model: s.model, stream: false, think: false, options: { num_predict: s.maxOut, num_ctx: 8192, temperature: 0.2 }, messages: [{ role: "system", content: system }, { role: "user", content: text }] } }),
+    request: (s, system, text, schema) => ({ path: "/api/chat", headers: {}, body: { model: s.model, stream: false, think: false, ...(schema ? { format: schema } : {}), options: { num_predict: s.maxOut, num_ctx: 8192, temperature: 0.2 }, messages: [{ role: "system", content: system }, { role: "user", content: text }] } }),
     read: (data) => ({ text: String(data?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, ""), tokensIn: count(data?.prompt_eval_count), tokensOut: count(data?.eval_count), cut: data?.done_reason === "length", refused: false }),
   },
 };
@@ -91,6 +92,10 @@ export function settingsFrom(env: Env): { ok: true; settings: Settings } | { ok:
   const price = provider === "ollama" ? { in: 0, out: 0 } : { in: above(env.PHI_PRICE_IN, known?.in ?? 0), out: above(env.PHI_PRICE_OUT, known?.out ?? 0) };
   // Without prices the daily budget could not be kept.
   if (provider !== "ollama" && !(price.in > 0 && price.out > 0)) return no("PHI_PRICE_IN and PHI_PRICE_OUT are missing for this model.");
+  // On Vercel every server keeps its own counts, so the daily budget holds per server, not for the whole site.
+  // A paid provider stays off there until the owner accepts that in writing.
+  if (provider !== "ollama" && env.VERCEL && env.PHI_ACCEPT_PER_SERVER_LIMITS !== "yes")
+    return no("On Vercel each server counts on its own. Set PHI_ACCEPT_PER_SERVER_LIMITS=yes to accept that the daily budget holds per server.");
   let base = adapter.base;
   if (env.PHI_BASE_URL?.trim()) {
     try {
@@ -109,9 +114,9 @@ export const worstTokens = (system: string, text: string) => Buffer.byteLength(s
 export const costOf = ({ price }: Settings, tokensIn: number, tokensOut: number) => (tokensIn * price.in + tokensOut * price.out) / 1e6;
 
 /** Throws when the service cannot be reached. A refused request (4xx, 5xx) gives null: it costs nothing. */
-export async function speak(s: Settings, system: string, text: string, address?: string): Promise<Said | null> {
+export async function speak(s: Settings, system: string, text: string, address?: string, schema?: object): Promise<Said | null> {
   const adapter = ADAPTERS[s.provider];
-  const { path, headers, body } = adapter.request(s, system, text);
+  const { path, headers, body } = adapter.request(s, system, text, schema);
   const response = await fetch(address ?? `${s.base}${path}`, {
     method: "POST", redirect: "error", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body),
     signal: AbortSignal.timeout(s.provider === "ollama" ? 55_000 : 25_000), // A local model is loaded by the first question.

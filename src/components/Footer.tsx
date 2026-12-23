@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Logo from "@/components/Brand/Logo";
 import { usePhi } from "@/components/Phi/PhiProvider";
+import { ReportProblem } from "@/components/Pilot/Feedback";
 
 const LINK = "inline-flex min-h-[44px] items-center text-muted underline-offset-4 hover:text-link hover:underline";
 
@@ -15,6 +16,11 @@ const Footer = () => {
         <Link href="/dsa" className={LINK}>Coding roadmap</Link>
         <a href="/gravity.html" className={LINK}>Gravity Lab</a>
         <button type="button" onClick={open} className={LINK}>Ask Phi</button>
+        <Link href="/pilot" className={LINK}>Learning challenge</Link>
+        <Link href="/about" className={LINK}>About</Link>
+        <Link href="/privacy" className={LINK}>Privacy</Link>
+        <Link href="/terms" className={LINK}>Terms</Link>
+        <ReportProblem className={LINK} />
       </nav>
     </div>
   </footer>

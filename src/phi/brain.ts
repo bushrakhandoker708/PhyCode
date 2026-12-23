@@ -446,7 +446,7 @@ export function respond(asked: Ask, c: Context, own: Own | null = null, level = 
         const { tests } = c.claim;
         return reply("claim", "awaiting", "guide", [tests ? t(`You have ${tests} ${tests === 1 ? "test" : "tests"}. Is there a setting you have not tried, where the claim could fail?`, `তুমি ${tests}টা পরীক্ষা করেছ। এমন কোনো মান বাকি আছে কি, যেখানে দাবিটা ভুল হতে পারে?`) : t("I will not tell you yet. Say first what you think and how sure you are. Then choose a test that could prove you wrong.", "এখনই বলব না। আগে বলো তোমার কী মনে হয়, আর কতটা নিশ্চিত। তারপর এমন পরীক্ষা বেছে নাও যা তোমাকে ভুল প্রমাণ করতে পারে।")]);
       }
-      if (claim) return reply("claim", "investigating", "guide", [t("I have an experiment for exactly this claim. I do not give you my verdict. You test it and decide.", "ঠিক এই দাবির জন্য আমার কাছে একটা পরীক্ষা আছে। রায় আমি দেব না, পরীক্ষা করে তুমি ঠিক করবে।")], [act(`claim:${claim.id}`)]);
+      if (claim) return reply("claim", "investigating", "guide", [t("That is a claim, not a checked fact yet. I have an experiment for exactly this claim. I do not give you my verdict. You test it and decide.", "এটা একটা দাবি, এখনো যাচাই করা সত্য নয়। ঠিক এই দাবির জন্য আমার কাছে একটা পরীক্ষা আছে। রায় আমি দেব না, পরীক্ষা করে তুমি ঠিক করবে।")], [act(`claim:${claim.id}`)]);
       return reply("claim", "uncertain", "guide", [t(`I can only check claims for which I have an experiment, and there are ${CLAIMS.length}. I cannot judge this one, so do not take it as a yes.`, `যেসব দাবির পরীক্ষা আমার কাছে আছে, শুধু সেগুলোই যাচাই করতে পারি। এমন ${CLAIMS.length}টা আছে। এটা বিচার করতে পারছি না, তাই একে “হ্যাঁ” ধরো না।`)], CLAIMS.slice(0, 3).map(({ id }) => act(`claim:${id}`)), { stuck: true });
     }
     case "find":

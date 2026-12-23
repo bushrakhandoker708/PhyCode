@@ -46,7 +46,7 @@ export default function MotionPage() {
   useEffect(() => {
     if (asked) open(asked);
   }, [asked]);
-  useEffect(() => void visit({ href: "/experiment/motion", title: "My own motion", detail: "Experiment" }), [visit]);
+  useEffect(() => void visit({ href: "/experiment/motion", title: "My own motion", detail: "Laboratory" }), [visit]);
 
   const motion = useMemo(() => {
     const result = read(shown);
@@ -81,7 +81,7 @@ export default function MotionPage() {
   };
 
   return (
-    <LearnFrame title="Your own motion" lead="Type how something moves. PhyCode draws it, moves it, finds the speed step by step and writes the Python." path={[{ name: "Experiment", href: "/experiment" }]} goal="See how position, speed and acceleration belong together in your own equation.">
+    <LearnFrame title="Your own motion" lead="Type how something moves. PhyCode draws it, moves it, finds the speed step by step and writes the Python." path={[{ name: "Laboratory", href: "/experiment" }]} goal="See how position, speed and acceleration belong together in your own equation.">
       <form onSubmit={(event) => (event.preventDefault(), open(text))} className="max-w-4xl">
         <label htmlFor="motion" className="text-xl">Your equation, with t for time</label>
         <div className="mt-3 flex flex-wrap gap-3">

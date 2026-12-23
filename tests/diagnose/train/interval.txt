@@ -1,0 +1,35 @@
+# label interval. finding | english | bengali | banglish
+wrong-way | When it escaped I raised low, because the answer is bigger. | বেরিয়ে গেলে low বাড়িয়েছি, কারণ উত্তর বড়। | ber hole low bariyechi, karon answer boro
+wrong-way | A True from escapes means the answer is above mid, I thought. | escapes True দিলে উত্তর mid এর ওপরে, এটাই ভেবেছিলাম। | escapes True dile answer mid er upore, etai bhebechilam
+wrong-way | I mixed up which side the escaping speeds are on. | বেরোনো গতিগুলো কোন পাশে, গুলিয়ে ফেলেছি। | ber howa speed gulo kon pashe, guliye felechi
+wrong-way | Fail means go lower, so I moved high down after a fall. | ব্যর্থ মানে নিচে যাও, তাই পড়ে গেলে high নামিয়েছি। | fail mane niche jao, tai pore gele high namiyechi
+wrong-way | I don't know which bound to change after a test. | পরীক্ষার পর কোন সীমা বদলাব জানি না। | test er por kon shima bodlabo jani na
+wrong-way | I updated low on success and high on failure. | সফল হলে low আর ব্যর্থ হলে high বদলেছি। | success hole low ar fail hole high bodlechi
+wrong-way | My search kept walking toward the small end. | আমার খোঁজা ছোট প্রান্তের দিকে হাঁটছিল। | amar khoja choto pranter dike hatchilo
+wrong-way | I think I swapped low and high in the if and else. | if আর else এ low আর high অদলবদল করে ফেলেছি মনে হয়। | if ar else e low ar high adol bodol kore felechi mone hoy
+wrong-speed | After a failure I made high equal to mid. | ব্যর্থ হওয়ার পর high কে mid করেছি। | fail howar por high ke mid korechi
+wrong-speed | The rockets that fall back are below the answer, but I cut the wrong half. | ফিরে আসা রকেটগুলো উত্তরের নিচে, কিন্তু ভুল অর্ধেক কেটেছি। | fire asha rocket gulo answer er niche, kintu bhul ordhek ketechi
+wrong-speed | Which half should I throw away when it falls? | পড়ে গেলে কোন অর্ধেক ফেলে দেব? | pore gele kon ordhek fele dibo?
+wrong-speed | I keep the half where the test failed, maybe wrong. | যে অর্ধেকে পরীক্ষা ব্যর্থ সেটা রাখি, হয়তো ভুল। | je ordheke test fail seta rakhi, hoyto bhul
+returns-failing-speed | When mid fails, low should become mid, right? I did the opposite. | mid ব্যর্থ হলে low হবে mid, তাই না? আমি উল্টোটা করেছি। | mid fail hole low hobe mid, tai na? ami ultota korechi
+returns-failing-speed | I lowered high after a failure. | ব্যর্থ হওয়ার পর high কমিয়েছি। | fail howar por high komiyechi
+returns-failing-speed | I am confused about which end moves after a fall. | পড়ে যাওয়ার পর কোন প্রান্ত সরে, বুঝছি না। | pore jawar por kon pranto sore, bujhchi na
+returns-failing-speed | The update rules for low and high are where I got lost. | low আর high বদলানোর নিয়মেই হারিয়ে গেছি। | low ar high bodlanor niyom ei hariye gechi
+stops-early | Which number moves after an escape? I wasn't sure. | বেরোনোর পর কোন সংখ্যাটা সরে? নিশ্চিত ছিলাম না। | ber howar por kon number ta sore? sure chilam na
+stops-early | I may have moved low when I should move high. | high সরানোর কথা, low সরিয়ে ফেলেছি হয়তো। | high soranor kotha, low soriye felechi hoyto
+stops-early | I don't get how the gap gets smaller each time. | প্রতিবার ফাঁক কীভাবে ছোট হয় বুঝি না। | protibar fak kivabe choto hoy bujhi na
+first-success | After an escape I didn't know whether to lower high or raise low. | বেরোনোর পর high নামাব না low তুলব, জানতাম না। | ber howar por high namabo na low tulbo, jantam na
+first-success | I wasn't sure what to do with high when the rocket escaped, so I returned. | রকেট বেরোলে high নিয়ে কী করব বুঝিনি, তাই ফেরত দিয়েছি। | rocket ber hole high niye ki korbo bujhini, tai return korechi
+first-success | I don't understand what a True tells me about where the answer is. | True উত্তরের অবস্থান নিয়ে কী বলে বুঝি না। | True answer er position niye ki bole bujhi na
+no-search | I didn't know how to split the range, so I skipped the search. | সীমা কীভাবে ভাগ করব জানতাম না, তাই খুঁজিনি। | range kivabe bhag korbo jantam na, tai khujini
+no-search | How do I narrow low and high? I couldn't start. | low আর high কীভাবে কাছে আনব? শুরুই করতে পারিনি। | low ar high kivabe kache anbo? shuru-i korte parini
+no-search | I don't know what to do with mid once I have it. | mid পেলে ওটা দিয়ে কী করব জানি না। | mid pele ota diye ki korbo jani na
+never-stops | I never change low or high inside the loop, I forgot that. | লুপের ভেতরে low বা high কখনো বদলাই না, ভুলে গেছি। | loop er bhitore low ba high kokhono bodlai na, bhule gechi
+never-stops | I wrote mid = low + high but did not update anything after. | mid = low + high লিখেছি কিন্তু পরে কিছু বদলাইনি। | mid = low + high likhechi kintu pore kichu bodlaini
+never-stops | low = mid when it fails and also when it escapes, oops. | ব্যর্থ হলেও low = mid, বেরোলেও low = mid, ভুল হয়ে গেছে। | fail holeo low = mid, ber holeo low = mid, bhul hoye geche
+never-stops | The gap doesn't shrink because I set high to high. | high কে high ই করেছি, তাই ফাঁক ছোট হয় না। | high ke high-i korechi, tai fak choto hoy na
+name | I think I used a variable before I set low and high. | low আর high ঠিক করার আগে একটা চলক ব্যবহার করেছি মনে হয়। | low ar high set korar age ekta variable use korechi mone hoy
+name | Where do low and high come from? I wrote mid only. | low আর high কোথা থেকে আসে? আমি শুধু mid লিখেছি। | low ar high kotha theke ashe? ami shudhu mid likhechi
+python-error | The error came when I tried to set the new low. | নতুন low ঠিক করতে গিয়ে ভুলটা এসেছে। | notun low set korte giye error ta asheche
+python-error | I compared mid with the answer instead of moving low or high. | low বা high না সরিয়ে mid কে উত্তরের সঙ্গে মিলিয়েছি। | low ba high na soriye mid ke answer er shathe miliyechi
+wrong-way | Escape at mid means every faster speed escapes too, but I threw that half away. | mid এ বেরোলে দ্রুততর সবগুলোও বেরোয়, কিন্তু ওই অর্ধেকটা ফেলে দিয়েছি। | mid e ber hole fast gulo o ber hoy, kintu oi ordhek ta fele diyechi

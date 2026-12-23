@@ -15,7 +15,7 @@ export default function ExperimentPage() {
   const [text, setText] = useState("");
   const [found, setFound] = useState<Found | null>(null);
   return (
-    <LearnFrame title="Experiment" lead="Explain an equation by moving its numbers, or test whether an answer is right.">
+    <LearnFrame title="Laboratory" lead="Move the numbers. Watch what happens." aside={<Link href="/learn" className="inline-flex min-h-[44px] items-center text-lg underline decoration-action underline-offset-8 hover:text-link">The chapters →</Link>}>
       <section className={`${PANEL} lg:p-8`} aria-labelledby="explain">
         <h2 id="explain" className="text-4xl">Explain my equation</h2>
         <form
@@ -49,9 +49,13 @@ export default function ExperimentPage() {
             </p>
           )}
         </div>
-        <Link href="/experiment/motion" className="group mt-8 block rounded-lg bg-elevated p-6 hover:bg-[#464A32]">
+        <Link href="/experiment/your-problem" className="group mt-8 block rounded-lg bg-elevated p-6 hover:bg-[#464A32]" data-testid="your-problem">
+          <span className="block font-heading text-3xl group-hover:text-link">Bring your own problem</span>
+          <span className="mt-1 block text-lg">Paste a throw from your homework. Play with it, then code it.</span>
+        </Link>
+        <Link href="/experiment/motion" className="group mt-4 block rounded-lg bg-elevated p-6 hover:bg-[#464A32]">
           <span className="block font-heading text-3xl group-hover:text-link">Your own motion</span>
-          <span className="mt-1 block text-lg">Type any position or speed over time, like <span className="font-mono">x = 4e^(-t/2) cos(3t)</span>. Get its graphs, its motion, the derivative step by step, and the Python.</span>
+          <span className="mt-1 block text-lg">Type <span className="font-mono">x = 4e^(-t/2) cos(3t)</span> and watch it move.</span>
         </Link>
         <h3 className="mt-10 text-3xl">Or choose one</h3>
         <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
@@ -70,7 +74,6 @@ export default function ExperimentPage() {
 
       <section className="mt-14" aria-labelledby="claims">
         <h2 id="claims" className="text-4xl">Can you trust this answer?</h2>
-        <p className="mt-2 max-w-prose text-muted">Prepared examples of things an AI might say. Some are right, and some are not.</p>
         <ul className="mt-6 grid grid-cols-1 gap-x-10 md:grid-cols-2 xl:grid-cols-3">
           {CLAIMS.map(({ id, claim, title }) => (
             <li key={id}>

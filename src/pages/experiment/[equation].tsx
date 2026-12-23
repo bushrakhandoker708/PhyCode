@@ -44,7 +44,7 @@ export default function EquationPage({ id }: { id: string }) {
   const at = EQUATIONS.indexOf(equation);
   const next = EQUATIONS[(at + 1) % EQUATIONS.length];
   return (
-    <LearnFrame title={equation.title} lead={equation.about} path={[{ name: "Experiment", href: "/experiment" }]} goal={goalFor(equation)}>
+    <LearnFrame title={equation.title} lead={equation.about} path={[{ name: "Laboratory", href: "/experiment" }]} goal={goalFor(equation)}>
       <Explorer equation={equation} values={values} onChange={setValues}>
         <h3 className="text-3xl">Try this</h3>
         <p className="mt-3 text-xl leading-relaxed">{equation.look}</p>

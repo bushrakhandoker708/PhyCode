@@ -97,20 +97,78 @@ function fitPower(points) {
     : null;
 }
 
-// Exercise decimal thresholds and intervals without evaluating source text.
+// Folds a piece of code made only of numbers, + - * / ** and brackets into one number, or gives null.
+// A small parser, not eval: the source text is never run. It finds edges written as 201/100 or 20.1*0.1.
+function constant(text) {
+  const tokens = text.match(/\*\*|\/\/|(?:\d[\d_]*(?:\.[\d_]*)?|\.\d+)(?:[eE][+-]?\d+)?|[-+*/()]|\S/g) || [];
+  let i = 0;
+  const peek = () => tokens[i];
+  const atom = () => {
+    const t = tokens[i++];
+    if (t === "(") {
+      const v = sum();
+      if (tokens[i++] !== ")") throw 0;
+      return v;
+    }
+    if (t !== undefined && /^[\d.]/.test(t)) return Number(t.replaceAll("_", ""));
+    throw 0;
+  };
+  const unary = () => (peek() === "-" ? (i++, -unary()) : peek() === "+" ? (i++, unary()) : power());
+  const power = () => {
+    const base = atom();
+    return peek() === "**" ? (i++, base ** unary()) : base;
+  };
+  const product = () => {
+    let v = unary();
+    while (peek() === "*" || peek() === "/" || peek() === "//") {
+      const op = tokens[i++], w = unary();
+      v = op === "*" ? v * w : op === "/" ? v / w : Math.floor(v / w);
+    }
+    return v;
+  };
+  const sum = () => {
+    let v = product();
+    while (peek() === "+" || peek() === "-") v = tokens[i++] === "+" ? v + product() : v - product();
+    return v;
+  };
+  try {
+    const v = sum();
+    return i === tokens.length && Number.isFinite(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+// Every stretch of a line made of numbers and arithmetic, with stray operators and brackets at its ends removed.
+function folded(code) {
+  const out = [];
+  for (const line of code.split("\n"))
+    for (const piece of line.match(/[\d.eE_+\-*/()\s]+/g) || []) {
+      let text = piece.trim().replace(/^[*/+]+|[*/+-]+$/g, "").trim();
+      for (let k = 0; k < 4 && text; k++) {
+        if (/[-+*/]/.test(text.replace(/^-/, "").replace(/[eE][+-]/g, ""))) {
+          const v = constant(text);
+          if (v !== null) {
+            out.push(v);
+            break;
+          }
+        } else break;
+        text = text.replace(/^\(/, "").replace(/\)$/, "").trim();
+      }
+    }
+  return out;
+}
+
+// Exercise thresholds and intervals without evaluating source text. Plain numbers and folded arithmetic both count.
 function thresholds(source) {
-  const tokens =
-    source
-      .replace(/#[^\n]*/g, "")
-      .match(/(?:\d[\d_]*(?:\.[\d_]*)?|\.\d+)(?:[eE][+-]?\d+)?/g) || [];
+  const code = source.replace(/#[^\n]*/g, "");
+  const tokens = code.match(/(?:\d[\d_]*(?:\.[\d_]*)?|\.\d+)(?:[eE][+-]?\d+)?/g) || [];
   const edges = [
     ...new Set([
       1,
       4,
-      ...tokens
-        .map((t) => Number(t.replaceAll("_", "")))
-        .filter((r) => r >= 1 && r <= 4),
-    ]),
+      ...tokens.map((t) => Number(t.replaceAll("_", ""))),
+      ...folded(code),
+    ].filter((r) => r >= 1 && r <= 4)),
   ].sort((a, b) => a - b);
   const points = new Set();
   for (let i = 0; i < edges.length; i++) {
