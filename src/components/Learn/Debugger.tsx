@@ -290,7 +290,7 @@ const Debugger: React.FC<DebuggerProps> = ({ equation, start, learn, place, onAg
               />
             )}
             <p className="text-muted">
-              This mistake is kept in <Link href="/review" className="font-semibold text-link underline underline-offset-4">Review</Link>, so you can come back to it.
+              This mistake is kept in <Link href="/review" className="font-semibold text-link underline underline-offset-4">My Journal</Link>, so you can come back to it.
             </p>
           </>
         )}

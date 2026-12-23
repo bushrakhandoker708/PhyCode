@@ -15,7 +15,7 @@ export default function ExperimentPage() {
   const [text, setText] = useState("");
   const [found, setFound] = useState<Found | null>(null);
   return (
-    <LearnFrame title="Experiment" lead="Explain an equation by moving its numbers, or test whether an answer is right.">
+    <LearnFrame title="Laboratory" lead="Explain an equation by moving its numbers, or test whether an answer is right.">
       <section className={`${PANEL} lg:p-8`} aria-labelledby="explain">
         <h2 id="explain" className="text-4xl">Explain my equation</h2>
         <form

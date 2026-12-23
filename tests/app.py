@@ -1123,7 +1123,7 @@ def _(a):
     kept = stored(a)
     mistake = kept['mistakes'][0]
     assert mistake['repaired'] and mistake['alone'] == 'right' and mistake['hints'] == 1 and len(kept['cards']) == 1, kept
-    a.page.get_by_role('navigation', name='Main').get_by_role('link', name='Review').click()
+    a.page.get_by_role('navigation', name='Main').get_by_role('link', name='My Journal').click()
     expect(a.page.get_by_text('1 card is due today')).to_be_visible()
     expect(a.page.get_by_text('No open mistakes.')).to_be_visible()
 

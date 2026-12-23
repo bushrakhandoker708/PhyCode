@@ -12,9 +12,9 @@ const LINK = "inline-flex min-h-[44px] items-center border-b-2 border-transparen
 const PAGES: { href: string; name: string; also?: string[] }[] = [
   { href: "/", name: "Home" },
   { href: "/learn", name: "Learn" },
-  { href: "/experiment", name: "Experiment" },
-  { href: "/practice", name: "Practice", also: ["/dsa", "/problems"] },
-  { href: "/review", name: "Review" },
+  { href: "/experiment", name: "Laboratory" },
+  { href: "/practice", name: "Challenges", also: ["/dsa", "/problems", "/mission"] },
+  { href: "/review", name: "My Journal" },
 ];
 
 /** `overArt` lays the menu over the opening picture instead of on its own bar. */

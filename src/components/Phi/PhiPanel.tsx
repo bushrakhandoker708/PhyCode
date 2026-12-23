@@ -380,7 +380,6 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
         <PhiAvatar mood={mood} className="h-12 w-12 shrink-0" />
         <div className="min-w-0 flex-1">
           <h2 className="text-2xl leading-none">Phi</h2>
-          <p className="mt-1 text-xs leading-snug text-muted" data-testid="phi-usage">{word(status, language)}</p>
         </div>
         <label className="text-xs text-muted">
           <span className="sr-only">Language</span>
@@ -397,6 +396,8 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
           <span aria-hidden="true">×</span>
         </button>
       </header>
+      {/* The status has a row of its own, so it stays on one line even in a narrow panel. */}
+      <p className="border-b border-line px-4 py-1.5 text-sm leading-snug text-muted" data-testid="phi-usage">{word(status, language)}</p>
 
       {(topic || waiting) && (
         <div className="flex flex-wrap items-center justify-between gap-x-3 border-b border-line px-4 py-1 text-sm" data-testid="phi-topic">
