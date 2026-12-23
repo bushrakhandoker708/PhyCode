@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { CRUSH_FORCE, hasRun, EARTH, orbit, REACH, RISE, SINK, runOf } from "../src/labs/physics.ts";
 import { dialsOf, labEquation, TASKS } from "../src/labs/tasks.ts";
 import { EQUATIONS, valueOf } from "../src/learn/equations.ts";
+import { feedback, LESSONS, reach, SOLVE } from "../src/labs/feedback.ts";
 import { brakeRun } from "../src/labs/brake.ts";
 import { canStage, stageCase } from "../src/labs/cases.ts";
-import { problem } from "../src/problems/catalog.ts";
+import { LISTED, problem } from "../src/problems/catalog.ts";
 
 let count = 0;
 const test = (name, body) => {
@@ -190,5 +191,34 @@ test("The braking replay agrees with the checker of the problem and with a small
   for (const bad of [null, "1.05", NaN, Infinity, -1, -3, [1]]) assert.ok(stageCase("latest-brake", inputs, bad, want).cannot.length > 20, String(bad));
   assert.match(stageCase("latest-brake", inputs, 1.17, want).tell, /hits the barrier at 6\.2 m\/s\. It needed 2\.4 m more/);
   assert.match(stageCase("latest-brake", inputs, 0.05, want).tell, /stops 20 m before/);
+});
+test("Every miss in every world gets true numbers, a question and hints that end with a setting that works", () => {
+  for (const id of Object.keys(TASKS)) {
+    const task = TASKS[id];
+    for (const goal of task.goals) {
+      const values = { ...task.start, ...task.fix?.(goal) };
+      const run = runOf(id, values);
+      if (Math.abs(run.result - goal) <= task.within) continue;
+      const f = feedback(id, run, goal);
+      assert.ok(f.ask.endsWith("?") && f.rows.length === 3 && f.hints.length === 3, JSON.stringify([id, goal, f]));
+      assert.ok(!/NaN|undefined|Infinity/.test(JSON.stringify(f)), JSON.stringify([id, goal, f]));
+      // The setting that solves it is only in the last hint.
+      const knob = LESSONS[id].knobs.find((k) => reach(id, k, values, goal) !== null);
+      if (knob) {
+        const x = reach(id, knob, values, goal);
+        assert.ok(Math.abs(runOf(id, { ...values, [knob]: x }).result - goal) <= task.within + 1e-9, `${id} ${goal}`);
+      }
+    }
+    assert.ok(LESSONS[id].next in TASKS && LESSONS[id].then(runOf(id, task.start)).includes("?"), id);
+  }
+  const f = feedback("kinetic-energy", runOf("kinetic-energy", { m: 4, v: 6 }), 288);
+  assert.equal(f.title, "You reached 25% of the target.");
+  assert.deepEqual(f.rows, [["Target", "288 J"], ["You got", "72 J"], ["Missing", "216 J"]]);
+  assert.equal(f.ask, "Can you get 4 times the energy by changing only the speed?");
+  assert.match(f.hints[1], /Twice the speed gives 4 times the energy/);
+  assert.match(f.hints[2], /12 m\/s/);
+  // The momentum question compares two carts of equal energy.
+  assert.match(LESSONS["kinetic-energy"].then(runOf("kinetic-energy", { m: 4, v: 12 })), /16 kg at 6 m\/s/);
+  for (const id in SOLVE) assert.ok(LISTED.some((p) => p.id === SOLVE[id].problem), SOLVE[id].problem);
 });
 console.log(`${count} laboratory checks passed`);

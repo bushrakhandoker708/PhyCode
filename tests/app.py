@@ -2164,8 +2164,8 @@ def _(a):
         a.page.get_by_test_id('go').click()
         a.page.get_by_test_id('ask').get_by_role('button', name='Less than 288 J').click()
         expect(lab).to_have_attribute('data-done', 'true', timeout=30000)
-        expect(a.page.get_by_test_id('outcome')).to_contain_text('Too little: 72 J. Try a faster or heavier cart.')
-        expect(a.page.get_by_test_id('outcome')).to_contain_text('Your guess was right.')
+        expect(a.page.get_by_test_id('outcome')).to_contain_text('You reached 25% of the target.')
+        expect(a.page.get_by_test_id('outcome')).to_contain_text('You predicted this.')
         # The graph opens by itself after the first try.
         expect(a.page.get_by_test_id('value')).to_have_text('72')
     first_run(False)
@@ -2173,8 +2173,8 @@ def _(a):
     a.page.locator('#lab-v').fill('12')
     a.page.get_by_test_id('go').click()
     a.page.get_by_test_id('ask').get_by_role('button', name='About 288 J').click()
-    expect(a.page.get_by_test_id('outcome')).to_contain_text('On target: 288 J.', timeout=30000)
-    expect(a.page.get_by_role('link', name='Next experiment', exact=True)).to_have_attribute('href', '/experiment/velocity')
+    expect(a.page.get_by_test_id('outcome')).to_contain_text('On target.', timeout=30000)
+    expect(a.page.get_by_test_id('solve')).to_have_attribute('href', '/solve/kinetic-energy')
     a.page.get_by_role('button', name='2D', exact=True).click() if a.page.get_by_role('button', name='2D', exact=True).count() else None
     expect(a.page.get_by_test_id('view-2d')).to_be_visible()
     a.go('/experiment')

@@ -8,15 +8,17 @@ import Maths from "@/components/Learn/Maths";
 import { Clock } from "@/labs/clock";
 import { canDraw } from "@/labs/draw";
 import { useSound } from "./useSound";
+import { codeOf } from "@/labs/feedback";
 import { runOf } from "@/labs/physics";
 import { changedBetween, useLab, type Mode } from "@/labs/session";
-import { dialsOf, JOINED, TASKS } from "@/labs/tasks";
+import { dialsOf, TASKS } from "@/labs/tasks";
 import { sideOf, WORDS } from "@/labs/words";
 import type { Insets } from "@/labs/three/stage";
 import type { Look } from "@/labs/three/world";
-import { equationById, type Equation } from "@/learn/equations";
+import type { Equation } from "@/learn/equations";
 import { show, type Env } from "@/learn/expr";
 import Flat from "./Flat";
+import Result from "./Result";
 import Scale from "./Scale";
 
 const View3D = dynamic(() => import("./View3D"), { ssr: false });
@@ -87,6 +89,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   const top = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const side = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const question = useRef<HTMLDivElement>(null);
   const soon = useRef(false);
   const turn = useRef<{ straighten: () => void; nudge: (yaw: number, pitch: number, zoom?: number) => void } | null>(null);
@@ -159,14 +162,15 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
       const s = side.current?.getBoundingClientRect();
       const beside = s && s.width < all.width * 0.7 ? s.width : 0;
       const b = bar.current?.getBoundingClientRect().height ?? 0;
-      const next = { top: top.current?.getBoundingClientRect().height ?? 0, bottom: b + (s && !beside ? s.height : 0), right: beside, left: 0 };
+      const c = card.current?.getBoundingClientRect();
+      const next = { top: top.current?.getBoundingClientRect().height ?? 0, bottom: b + (s && !beside ? s.height : 0), right: beside, left: c && c.width < all.width * 0.5 ? c.right - all.left : 0 };
       setInsets((old) => (Object.keys(next).every((k) => Math.abs(old[k as keyof Insets] - next[k as keyof Insets]) < 1) ? old : next));
     };
     measure();
     const sizes = new ResizeObserver(measure);
-    [shell.current, top.current, bar.current, side.current].forEach((e) => e && sizes.observe(e));
+    [shell.current, top.current, bar.current, side.current, card.current].forEach((e) => e && sizes.observe(e));
     return () => sizes.disconnect();
-  }, [mode, view]);
+  }, [mode, view, done]);
 
   const change = useCallback(
     (id: string, value: number) => {
@@ -272,7 +276,6 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   const changed = earlier && last ? changedBetween(earlier, last) : [];
   const fair = !task.rule || task.rule.fair(values);
   const where = off === null ? 0 : sideOf(off, task.within);
-  const following = JOINED[(JOINED.indexOf(equation.id) + 1) % JOINED.length];
   const bets = goal === null ? null : words.bets(goal);
   const many = vars.length > 3;
   const dim = (at: number) => (step && step !== at ? "opacity-30" : "");
@@ -388,18 +391,25 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
       )}
 
       <div ref={bar} className={`z-10 pointer-events-none absolute bottom-0 left-0 bg-gradient-to-t from-paper via-paper/90 to-transparent [&_button]:pointer-events-auto [&_input]:pointer-events-auto  pb-4 pl-4 pr-[5.5rem] pt-8 sm:pl-6 ${mode === "code" ? "right-0 max-sm:hidden sm:right-[27rem]" : "right-0"}`}>
+        {done && mode === "play" && last && goal !== null && (
+          <Result
+            box={card}
+            key={record.tries.length}
+            id={equation.id}
+            run={run}
+            goal={goal}
+            won={Boolean(won)}
+            fair={fair}
+            end={words.ends[where + 1]}
+            guess={bet === null ? null : { right: bet === where, text: bets?.[bet + 1] ?? "" }}
+            before={earlier?.mode === "play" && changed.length === 1 && fair ? `Before, with ${show(earlier.values[changed[0]])} ${dials.find((v) => v.id === changed[0])?.unit}: ${words.read(runOf(equation.id, earlier.values))}.` : null}
+          />
+        )}
         <div className="mb-2 flex min-h-[2rem] flex-wrap items-end justify-between gap-x-8 gap-y-1">
-          <p role="status" className="max-w-3xl text-lg max-sm:-mr-16 max-sm:text-base max-sm:leading-snug" data-testid="outcome">
+          <p role="status" className="max-w-3xl text-lg max-sm:-mr-16 max-sm:text-base max-sm:leading-snug" data-testid="status">
             {playing && run.short && time >= run.short.from && run.short.rate < 0.67 && (!run.short.again || clock.replay) && <span className="text-muted">{clock.replay ? "Again, slowed down" : "Slowed down"} {Math.round(1 / run.short.rate)} times</span>}
             {said && !done && <span className="text-muted">{said}</span>}
             {done && mode !== "play" && <strong className="text-2xl font-semibold max-sm:text-lg">{said}.</strong>}
-            {done && mode === "play" && (
-              <>
-                <strong className={`text-2xl font-semibold sm:text-3xl ${won ? "text-success" : ""}`}>{fair ? `${words.ends[where + 1]}: ${words.read(run)}.` : "More than one thing was changed."}</strong>{" "}
-                {!won && <span className="text-xl max-sm:text-base">{fair ? words.tips[where < 0 ? 0 : 1] : "Start again and change only one."}</span>}
-                {bet !== null && fair && <span className="block text-base text-muted max-sm:text-sm">{bet === where ? "Your guess was right." : `Your guess was “${bets?.[bet + 1]}”.`}{earlier?.mode === "play" && changed.length === 1 && ` Before, with ${show(earlier.values[changed[0]])} ${dials.find((v) => v.id === changed[0])?.unit}: ${words.read(runOf(equation.id, earlier.values))}.`}</span>}
-              </>
-            )}
           </p>
           {task.scale && view === "3d" && (moving || done || mode !== "play") && <Scale look={look} time={time} unit={task.unit ?? equation.unit} name={equation.result} />}
           <dl className={`flex gap-4 max-sm:-mr-16 max-sm:gap-3 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving ? "" : done ? "max-sm:hidden" : mode === "play" ? "hidden" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
@@ -445,10 +455,15 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             </div>
           </div>
           <div className={`flex flex-row-reverse gap-2 transition-opacity ${dim(2)}`}>
-            <button type="button" onClick={done && mode === "play" ? (won ? next : again) : start} data-testid="go" className={`min-h-[56px] min-w-[8.5rem] rounded bg-action px-6 text-xl font-semibold text-onAction hover:bg-actionHover max-sm:flex-1 ${step === 2 ? "outline outline-2 outline-offset-4 outline-link" : ""}`}>
+            <button type="button" onClick={done && mode === "play" ? (won ? next : again) : start} data-testid="go" className={`min-h-[56px] rounded font-semibold ${won && mode === "play" ? "bg-elevated px-6 text-xl text-ink hover:text-link max-sm:min-w-0 max-sm:flex-none max-sm:whitespace-nowrap max-sm:px-3 max-sm:text-base" : "min-w-[8.5rem] bg-action text-xl px-6 text-onAction hover:bg-actionHover max-sm:flex-1"} ${step === 2 ? "outline outline-2 outline-offset-4 outline-link" : ""}`}>
               {button}
             </button>
-            {won && mode === "play" && <Link href={`/experiment/${following}`} className="pointer-events-auto inline-flex min-h-[56px] items-center rounded bg-elevated px-4 font-semibold" title={equationById(following)?.title}>Next experiment</Link>}
+            {won && mode === "play" && (
+              <Link href={codeOf(equation.id).href} data-testid="solve" className="pointer-events-auto inline-flex min-h-[56px] flex-col justify-center rounded bg-action px-6 leading-tight text-onAction hover:bg-actionHover max-sm:flex-1 max-sm:items-center max-sm:whitespace-nowrap max-sm:px-3">
+                <span className="text-xl font-semibold max-sm:text-base">Now solve it with code</span>
+                <span className="text-sm max-sm:hidden">{codeOf(equation.id).title}</span>
+              </Link>
+            )}
           </div>
         </div>
         {mode === "lab" && (
