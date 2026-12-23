@@ -759,7 +759,12 @@ async function askMentor(text: string, finding: Finding, source: string): Promis
     return { action: "clarify", text: `“${text.trim()}” is too short for Phi to tell what you were thinking. Tell Phi in a sentence: why did your code return this speed?`, mode: "written", chosenBy: "short" };
   const model = await loadModel();
   const diagnosis = model ? diagnose(model, text, finding.id) : null;
-  const seen: MentorReply["diagnosis"] = diagnosis && model ? { step: diagnosis.step, unsure: diagnosis.unsure, gap: diagnosis.gap, ms: diagnosis.ms, version: model.version } : undefined;
+  const seen: MentorReply["diagnosis"] = diagnosis && model ? { step: diagnosis.step, unsure: diagnosis.unsure, reason: diagnosis.reason, gap: diagnosis.gap, ms: diagnosis.ms, version: model.version } : undefined;
+  // Two parts of the answer point to two different steps: Phi asks which one it was, naming both, instead of picking one.
+  if (diagnosis?.reason === "mixed" && diagnosis.mixed) {
+    const [a, b] = diagnosis.mixed.map((id) => ACTIONS[id as ActionId].name);
+    return { action: "clarify", text: `Your answer points two ways: “${a}” and “${b}”. Which one was the real reason your code returned this speed?`, mode: "written", chosenBy: "diagnose", diagnosis: seen };
+  }
   const local = (): MentorReply =>
     diagnosis ? { action: diagnosis.step, text: ACTIONS[diagnosis.step as ActionId].written, mode: "written", chosenBy: "diagnose", diagnosis: seen } : { action: "written", text: finding.hint, mode: "written", chosenBy: "none" };
   try {

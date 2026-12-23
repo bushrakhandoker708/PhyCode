@@ -144,8 +144,9 @@ export const ASK = {
   partLead: 0.3,
 };
 
-/** Splits an explanation where a second idea often starts: punctuation, "and", "also", "but", and the same words in Bengali and Banglish. */
-const PARTS = new RegExp("[,;.!?\u0964]+|\\s(?:and|also|but|anyway|plus|আর|এবং|কিন্তু|আবার|ar|abar|kintu|ebong)\\s", "iu");
+/** Where a second idea often starts: punctuation, and joining words in English, Bengali and Banglish (whole words only, any number in a row). */
+const PARTS = new RegExp("[,;.!?\u0964]+|(?<![\\p{L}\\p{N}_])(?:and|also|but|anyway|plus|আর|এবং|কিন্তু|আবার|ar|abar|kintu|ebong)(?![\\p{L}\\p{N}_])", "giu");
+const split = (text: string) => text.replace(PARTS, "|").split("|");
 
 const best = (model: DiagnoseModel, text: string, finding: string, steps: string[]) => {
   const raw = scores(model, text, finding);
@@ -174,8 +175,7 @@ export function diagnose(model: DiagnoseModel, text: string, finding: string): D
   else if (top && by[top] < ASK.weakBelow) reason = "weak";
   else {
     // Two parts of the explanation that each point clearly to a different step: two ideas at once, so Phi asks which.
-    const pointed = words
-      .split(PARTS)
+    const pointed = split(words)
       .map((part) => part?.trim() ?? "")
       .filter((part) => part.split(/\s+/).length >= ASK.minWords)
       .map((part) => best(model, part, finding, teaching))

@@ -28,7 +28,7 @@ export interface MentorReply {
   chosenBy?: "diagnose" | "model" | "words" | "none" | "short";
   model?: string;
   ms?: number;
-  diagnosis?: { step: string; unsure: boolean; gap: number; ms: number; version: number };
+  diagnosis?: { step: string; unsure: boolean; reason?: string; gap: number; ms: number; version: number };
 }
 
 /** The visual step that goes with each teaching step. */
@@ -130,7 +130,9 @@ const Mentor: React.FC<{
             <p className="text-sm" data-testid="diagnosis">
               <span className="font-semibold text-link">Phi Diagnose</span>{" "}
               {reply.diagnosis.unsure
-                ? "was not sure what your words show, so it asks a question first."
+                ? reply.diagnosis.reason === "mixed"
+                  ? "found two different ideas in your words, so it asks which one first."
+                  : "was not sure what your words show, so it asks a question first."
                 : `chose: ${ACTIONS[reply.diagnosis.step as ActionId]?.name ?? reply.diagnosis.step}.`}{" "}
             </p>
           )}
