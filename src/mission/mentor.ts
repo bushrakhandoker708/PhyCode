@@ -22,7 +22,7 @@ export const ACTIONS = {
   stopping: {
     name: "When to stop",
     when: "The student is unsure when the loop should end, how epsilon is used, or which end to return.",
-    written: "Keep going while high − low is larger than epsilon. At the end, return the end that is known to escape.",
+    written: "The loop should stop once high − low is smaller than epsilon. At that moment one end of the gap escapes and the other falls back. Check your loop, then ask: which end should your code return?",
   },
   cost: {
     name: "Right but expensive",
