@@ -29,6 +29,9 @@ const DAY = 24 * 60 * 60 * 1000;
 /** A starting schedule to try out, not a proven best one: the follow-up comes back after 1, then 3, 7 and 14 days. */
 export const SCHEDULE_DAYS = [1, 3, 7, 14];
 
+/** Days are counted in the learner's own calendar: "after 1 day" means from the start of tomorrow. */
+const startOfDay = (t: number) => new Date(new Date(t).toDateString()).getTime();
+
 /** How many reviews were passed without help. */
 export const passedAlone = (m: CodeMistake) => m.reviews.filter((r) => r.alone).length;
 
@@ -39,8 +42,8 @@ export function nextDue(m: CodeMistake): number | null {
   if (passed >= SCHEDULE_DAYS.length) return null;
   const last = m.reviews[m.reviews.length - 1];
   // A review solved with help does not move the schedule on; the same step comes back after a day.
-  if (last && !last.alone) return last.at + DAY;
-  return (last?.at ?? m.repairedAt) + SCHEDULE_DAYS[passed] * DAY;
+  if (last && !last.alone) return startOfDay(last.at) + DAY;
+  return startOfDay(last?.at ?? m.repairedAt) + SCHEDULE_DAYS[passed] * DAY;
 }
 
 export const isDue = (m: CodeMistake, now = Date.now()) => {
@@ -120,3 +123,51 @@ export const inputsOf = (p: Problem, t: { args: TestCase["args"] }) => {
       .map((n) => n.trim()) ?? [];
   return Object.fromEntries(names.map((n, i) => [n, t.args[i]]).filter(([, v]) => typeof v === "number")) as Record<string, number>;
 };
+
+/** The first one or two sentences of a record's "what went wrong", for a short line. */
+const opening = (what: string) => (what.match(/[\s\S]*?[.!?](?=\s|$)/g) ?? [what]).slice(0, 2).map((x) => x.trim()).join(" ");
+const whenSaid = (t: number, now: number) => {
+  const day = (x: number) => new Date(x).toDateString();
+  if (day(t) === day(now)) return "Today";
+  if (day(t) === day(now - 24 * 60 * 60 * 1000)) return "Yesterday";
+  return `On ${new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`;
+};
+
+/**
+ * The one next step for a returning learner, built only from their own records, or null when there is none.
+ * `title` gives a problem's title by id. The home page shows `text` with one button, `label`, to `href`.
+ */
+export function homeNudge(
+  mistakes: Record<string, CodeMistake> | undefined,
+  title: (id: string) => string | undefined,
+  now = Date.now(),
+): { text: string; label: string; href: string; kind: "repair" | "due" | "soon" } | null {
+  const list = Object.values(mistakes ?? {});
+  const open = list.filter((m) => !m.repairedAt).sort((a, b) => b.at - a.at)[0];
+  const due = list.filter((m) => isDue(m, now)).sort((a, b) => (nextDue(a) ?? 0) - (nextDue(b) ?? 0))[0];
+  if (due) {
+    const next = followUpFor(due.id);
+    if (!next) return null;
+    const repaired = due.helped ? `You repaired it on attempt ${due.tries ?? "?"}, after opening a hint or the solution.` : `You repaired it on your own, on attempt ${due.tries ?? "?"}.`;
+    return {
+      kind: "due",
+      text: `${whenSaid(due.at, now)}, in ${title(due.id) ?? "a problem"}: ${opening(due.what)} ${repaired} Can you solve a new one alone?`,
+      label: "Start the follow-up",
+      href: `/solve/${next.id}?fresh=1`,
+    };
+  }
+  if (open) return { kind: "repair", text: `${title(open.id) ?? "A problem"} still has a failing test. ${opening(open.what)}`, label: "Repair it", href: `/solve/${open.id}` };
+  const soon = list.filter((m) => nextDue(m) !== null).sort((a, b) => (nextDue(a) ?? 0) - (nextDue(b) ?? 0))[0];
+  if (soon) {
+    const next = followUpFor(soon.id);
+    const at = nextDue(soon)!;
+    if (!next) return null;
+    return {
+      kind: "soon",
+      text: `Your follow-up on ${title(soon.id) ?? "a problem"} comes back on ${new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}. You can try it now.`,
+      label: "Try it now",
+      href: `/solve/${next.id}?fresh=1`,
+    };
+  }
+  return null;
+}
