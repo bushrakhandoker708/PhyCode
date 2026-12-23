@@ -652,7 +652,7 @@ const EarthFlight3D: React.FC<{
             {ending.outcome === "escapes" ? "Escaped" : ending.outcome === "returns" ? "Bound: return predicted" : "Landed back on Earth"}
           </p>
           <p className="mt-1 whitespace-nowrap font-mono text-xs text-[#efe4bf] sm:text-sm">
-            {launch.v} km/s · energy {ending.energy >= 0 ? "+" : "−"}
+            {Number(launch.v.toPrecision(6))} km/s · energy {ending.energy >= 0 ? "+" : "−"}
             {Math.abs(ending.energy).toFixed(1)} MJ/kg
           </p>
         </div>
