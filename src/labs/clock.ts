@@ -6,6 +6,8 @@ export class Clock {
   /** Simulated seconds for one real second. */
   pace = 1;
   slow = false;
+  /** The part from `from` on is shown at `rate`, for things that are too quick to see. */
+  short: { from: number; rate: number } | null = null;
   private frame = 0;
   private last = 0;
   private listeners = new Set<(clock: Clock) => void>();
@@ -23,10 +25,11 @@ export class Clock {
     this.listeners.forEach((f) => f(this));
   }
   /** A new run. Very long ones are played faster so that nobody waits; the page says so. */
-  set(length: number, time = 0) {
+  set(length: number, short: { from: number; rate: number } | null = null) {
     this.stop();
+    this.short = short;
     this.length = length;
-    this.time = Math.min(time, length);
+    this.time = 0;
     this.pace = length > 9 ? length / 9 : 1;
     this.tell();
   }
@@ -44,7 +47,11 @@ export class Clock {
       // A tab that slept must not jump to the end.
       const dt = Math.min(0.1, (now - this.last) / 1000);
       this.last = now;
-      this.time = Math.min(this.length, this.time + dt * this.pace * (this.slow ? 0.2 : 1));
+      const { short } = this;
+      const quick = !short || this.time < short.from;
+      const next = this.time + dt * this.pace * (this.slow ? 0.2 : 1) * (quick ? 1 : short!.rate);
+      // One step never jumps over the start of the quick part.
+      this.time = Math.min(this.length, quick && short ? Math.min(short.from, next) : next);
       if (this.time >= this.length) this.playing = false;
       else this.frame = requestAnimationFrame(step);
       this.tell();

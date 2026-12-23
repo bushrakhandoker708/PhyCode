@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
+import { noise } from "./lens.ts";
 import { LEVELS, type Stage } from "./stage.ts";
 
 /** Things that several worlds share: ground, sky, grass, lines, arrows, painted numbers. */
@@ -56,20 +57,22 @@ export async function dress(stage: Stage, root: THREE.Object3D) {
 
 /** The sky photograph on a dome, and the sun where the photograph has it. Returns the direction to the sun. */
 export async function openSky(stage: Stage, azimuth: number) {
-  const inPicture = 0.094 * Math.PI * 2;
+  const inPicture = 0.6 * Math.PI * 2;
   const turn = inPicture - azimuth;
   const small = stage.quality === "low";
-  const [map] = await Promise.all([stage.texture(small ? "/labs/sky-small.webp" : "/labs/sky.webp", { colour: true }), stage.light("/labs/sky.hdr", 0.75, turn)]);
+  const [map] = await Promise.all([stage.texture(small ? "/labs/sky-small.webp" : "/labs/sky.webp", { colour: true }), stage.light("/labs/sky.hdr", 1.15, turn)]);
   map.wrapS = THREE.RepeatWrapping;
   map.repeat.x = -1;
   map.anisotropy = 1;
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(3200, 64, 24, 0, Math.PI * 2, 0, (Math.PI * 1100) / 2048), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }));
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(3200, 64, 24, 0, Math.PI * 2, 0, (Math.PI * 1100) / 2048), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, fog: false, depthWrite: false }));
+  // The film is exposed for the ground. The sky gets less light, as behind a graded filter.
+  dome.material.color.setRGB(1.25, 1.5, 1.95);
   dome.rotation.y = turn;
   dome.renderOrder = -10;
   dome.frustumCulled = false;
   stage.scene.add(dome);
-  stage.scene.fog = new THREE.Fog(0xb9c6d2, 160, 1500);
-  const height = (Math.PI / 180) * 47;
+  stage.scene.fog = new THREE.Fog(0xb9ad92, 110, 1300);
+  const height = (Math.PI / 180) * 19.2;
   return { sun: new THREE.Vector3(Math.cos(azimuth) * Math.cos(height), Math.sin(height), Math.sin(azimuth) * Math.cos(height)), dome };
 }
 
@@ -107,6 +110,50 @@ export function varied(material: THREE.MeshStandardMaterial, { stripes = 0, patc
   return material;
 }
 
+/** Blades stand up, so a low sun lights them far better than it lights flat ground, and they shine through. */
+const UPRIGHT = `#include <normal_fragment_maps>
+  #if NUM_DIR_LIGHTS > 0
+    normal = normalize(normal + directionalLights[0].direction * 0.75);
+  #endif`;
+
+/** Grass has no mirror shine: the sky must not turn it blue. */
+const DULL = "#include <lights_physical_fragment>\nmaterial.specularColor *= 0.15; material.specularColorBlended *= 0.15; material.specularF90 *= 0.1;";
+
+/** A used pitch: mown both ways, uneven, dry in places and worn to the earth where people walk. `worn` lists x, z and radius. */
+export function turf(material: THREE.MeshStandardMaterial, worn: [number, number, number][], stripe = 5) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.tNoise = { value: noise() };
+    shader.uniforms.worn = { value: worn.map((w) => new THREE.Vector3(...w)) };
+    shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vGround;").replace("#include <fog_vertex>", "#include <fog_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>
+        varying vec3 vGround; uniform vec3 worn[${worn.length}]; uniform sampler2D tNoise;`)
+      .replace("#include <map_fragment>", `#include <map_fragment>
+        {
+          vec2 g = vGround.xz;
+          vec2 other = mat2(0.8, -0.6, 0.6, 0.8) * vMapUv * 0.31;
+          diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, other).rgb, 0.5);
+          vec4 wide = texture2D(tNoise, g * 0.0083), close = texture2D(tNoise, g.yx * 0.071), fine = texture2D(tNoise, g * 0.43);
+          float big = wide.r, mid = close.r, small = fine.g * 0.6 + fine.b * 0.4;
+          // Mowing lays the blades towards the eye or away from it.
+          float lane = sin(g.x * ${(Math.PI / stripe).toFixed(5)} + (close.g - 0.5) * 0.5);
+          diffuseColor.rgb *= 1.0 + 0.26 * smoothstep(-0.3, 0.3, lane) - 0.13;
+          diffuseColor.rgb *= mix(vec3(0.36, 0.7, 0.55), vec3(0.6, 0.94, 0.66), smoothstep(0.25, 0.75, big * 0.55 + mid * 0.45));
+          diffuseColor.rgb *= 0.72 + small * 0.56;
+          diffuseColor.rgb *= 0.74 + 0.52 * smoothstep(0.3, 0.7, wide.g);
+          diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), diffuseColor.rgb, 0.78) * vec3(0.97, 1.0, 1.12);
+          float dry = smoothstep(0.54, 0.68, mid * 0.6 + small * 0.4); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.15, 0.062) * (0.6 + small * 0.8), dry * 0.26);
+          float bare = 0.0;
+          for (int i = 0; i < ${worn.length}; i++) bare = max(bare, 1.0 - smoothstep(0.2, 1.0, distance(g, worn[i].xy) / worn[i].z));
+          bare = smoothstep(0.35, 0.8, bare * 0.75 + (mid - 0.5) * 0.7 + (small - 0.5) * 0.9);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.105, 0.078, 0.045) * (0.5 + small), bare * 0.85);
+        }`)
+      .replace("#include <normal_fragment_maps>", UPRIGHT)
+      .replace("#include <lights_physical_fragment>", DULL);
+  };
+  return material;
+}
+
 /** Short blades of grass in a patch. They are only worth drawing near the camera. */
 export function blades(stage: Stage, width: number, depth: number, thick: number, keepOut?: (x: number, z: number) => boolean) {
   // The patch thins out and gets shorter towards its edge, so that no border shows.
@@ -119,8 +166,8 @@ export function blades(stage: Stage, width: number, depth: number, thick: number
     const a = random() * Math.PI * 2;
     const [bx, bz] = [(random() - 0.5) * 0.05, (random() - 0.5) * 0.05];
     const [dx, dz] = [Math.cos(a) * 0.0032, Math.sin(a) * 0.0032];
-    const h = 0.02 + random() * 0.022;
-    const [lx, lz] = [(random() - 0.5) * 0.03, (random() - 0.5) * 0.03];
+    const h = 0.022 + random() * 0.03;
+    const [lx, lz] = [(random() - 0.5) * 0.045, (random() - 0.5) * 0.045];
     points.push(bx - dx, 0, bz - dz, bx + dx, 0, bz + dz, bx + lx, h, bz + lz);
     shades.push(0.45, 0.45, 0.45, 0.45, 0.45, 0.45, 1.15, 1.15, 1.05);
   }
@@ -130,7 +177,7 @@ export function blades(stage: Stage, width: number, depth: number, thick: number
   shape.setAttribute("normal", new THREE.Float32BufferAttribute(points.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   const paint = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.85 });
   // Both faces of a blade are lit like the ground. Otherwise every second blade is black.
-  paint.onBeforeCompile = (shader) => void (shader.fragmentShader = shader.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal = normalize(vNormal);"));
+  paint.onBeforeCompile = (shader) => void (shader.fragmentShader = shader.fragmentShader.replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal = normalize(vNormal);").replace("#include <normal_fragment_maps>", UPRIGHT).replace("#include <lights_physical_fragment>", DULL));
   const mesh = new THREE.InstancedMesh(shape, paint, count);
   const at = new THREE.Matrix4();
   const colour = new THREE.Color();
@@ -143,7 +190,7 @@ export function blades(stage: Stage, width: number, depth: number, thick: number
     const s = (0.75 + random() * 0.7) * Math.min(1, 0.35 + edge * 1.6);
     at.makeRotationY(random() * 6.28).scale(new THREE.Vector3(s, s, s)).setPosition(x, 0, z);
     mesh.setMatrixAt(n, at);
-    mesh.setColorAt(n++, colour.setHSL(0.2 + random() * 0.07, 0.4 + random() * 0.2, 0.17 + random() * 0.12));
+    mesh.setColorAt(n++, colour.setHSL(0.215 + random() * 0.06, 0.36 + random() * 0.2, 0.09 + random() * 0.06));
   }
   mesh.count = n;
   mesh.receiveShadow = true;
@@ -171,7 +218,7 @@ export async function treeLine(stage: Stage, places: [number, number][]) {
   const colour = new THREE.Color();
   places.forEach(([x, z], i) => {
     mesh.setMatrixAt(i, placed(x, -0.2, z, 0, 9 + random() * 8));
-    mesh.setColorAt(i, colour.setHSL(0.24, 0.25, 0.62 + random() * 0.3));
+    mesh.setColorAt(i, colour.setHSL(0.24, 0.25, 0.55 + random() * 0.25));
   });
   mesh.frustumCulled = false;
   return stage.keep(mesh);
@@ -192,6 +239,17 @@ export function painted(stage: Stage, words: string, { ink = "#f2efe2", ground =
   pen.textAlign = "center";
   pen.textBaseline = "middle";
   pen.fillText(words, canvas.width / 2, size * 0.54, canvas.width * 0.94);
+  // Rubbed off in places, like all paint that people walk past.
+  const random = randomFrom(words.length * 97 + words.charCodeAt(0));
+  pen.globalCompositeOperation = ground ? "source-atop" : "destination-out";
+  for (let i = 0; i < 260; i++) {
+    pen.globalAlpha = 0.08 + random() * 0.3;
+    pen.fillStyle = "#4a4333";
+    pen.beginPath();
+    pen.ellipse(random() * canvas.width, random() * canvas.height, random() * size * 0.05, random() * size * 0.02, random() * 3, 0, 7);
+    pen.fill();
+  }
+  pen.globalAlpha = 1;
   const map = stage.keep(new THREE.CanvasTexture(canvas));
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;

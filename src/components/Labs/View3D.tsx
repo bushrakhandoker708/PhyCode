@@ -5,10 +5,11 @@ import type { Look, MakeWorld, Tell, World } from "@/labs/three/world";
 
 const WORLDS: Record<string, () => Promise<MakeWorld>> = {
   projectile: () => import("@/labs/three/worlds/projectile").then((m) => m.projectile),
+  "kinetic-energy": () => import("@/labs/three/worlds/kinetic-energy").then((m) => m.kineticEnergy),
 };
 export const hasWorld = (id: string) => id in WORLDS;
 
-const TONES = { gold: "bg-paper/85 text-link", plain: "bg-paper/85 text-ink", faint: "bg-paper/60 text-muted" };
+const TONES = { gold: "bg-paper/45 text-link", plain: "bg-paper/45 text-ink", faint: "bg-paper/30 text-muted" };
 
 /** Opens one world on a canvas and closes it again. All numbers come from outside. */
 const View3D: React.FC<{ id: string; look: Look; clock: Clock; tell: Tell; insets: Insets; onFail: () => void; turn: React.MutableRefObject<{ straighten: () => void; nudge: (yaw: number, pitch: number, zoom?: number) => void } | null> }> = ({ id, look, clock, tell, insets, onFail, turn }) => {
@@ -49,11 +50,12 @@ const View3D: React.FC<{ id: string; look: Look; clock: Clock; tell: Tell; inset
           const at = label && s.project(label.at);
           tag.hidden = !at;
           if (!at) return;
-          tag.className = `absolute left-0 top-0 whitespace-nowrap rounded px-2 py-0.5 font-mono text-sm ${TONES[label.tone ?? "plain"]}`;
-          if (tag.textContent !== label.text) tag.textContent = label.text;
-          // A label near the edge moves inwards, so that it can be read. One that is far outside is left out.
+          tag.className = `absolute left-0 top-0 whitespace-nowrap rounded-sm px-1.5 font-mono text-xs [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] ${TONES[label.tone ?? "plain"]}`;
+          const text = at.x < 0 ? `‹ ${label.text}` : at.x > box.clientWidth ? `${label.text} ›` : label.text;
+          if (tag.textContent !== text) tag.textContent = text;
+          // A label near the edge moves inwards, so that it can be read. One that is far outside is left out, and an arrow shows the side.
           const half = tag.offsetWidth / 2 + 6;
-          if (at.x < -40 || at.x > box.clientWidth + 40) return void (tag.hidden = true);
+          if (at.x < -160 || at.x > box.clientWidth + 160) return void (tag.hidden = true);
           const x = Math.min(box.clientWidth - half, Math.max(half, at.x));
           // It stays under the heading and above the controls.
           const { top, bottom } = live.current.insets;

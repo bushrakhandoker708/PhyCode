@@ -18,9 +18,6 @@ const View3D = dynamic(() => import("./View3D"), { ssr: false });
 const CodePanel = dynamic(() => import("./CodePanel"), { ssr: false });
 const FLAT = "phycode-scene-2d";
 const MODES: { id: Mode; name: string }[] = [{ id: "play", name: "Play" }, { id: "lab", name: "Lab" }, { id: "code", name: "Code" }];
-const CAMERAS: Record<string, { id: string; name: string }[]> = {
-  projectile: [{ id: "auto", name: "Director" }, { id: "aim", name: "Aim" }, { id: "follow", name: "Follow" }, { id: "side", name: "Side" }],
-};
 const QUIET = "inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded bg-paper/80 px-3 text-sm font-semibold text-ink hover:bg-elevated aria-pressed:text-link";
 const canDraw = () => {
   try {
@@ -108,7 +105,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   useEffect(() => () => clock.dispose(), [clock]);
   // New settings start a new run. The old one stays as a trace.
   useEffect(() => {
-    clock.set(run.length);
+    clock.set(run.length, run.short);
     setDone(false);
     setSaid("");
   }, [clock, run]);
@@ -168,7 +165,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
     clock.play(0);
   };
   const again = () => {
-    clock.set(run.length);
+    clock.set(run.length, run.short);
     setDone(false);
     setSaid("");
     turn.current?.straighten();
@@ -248,7 +245,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
         </div>
       )}
 
-      <div ref={top} className={`pointer-events-none absolute left-0 top-0 ${mode === "code" ? "right-0 sm:right-[27rem]" : "right-0"} flex flex-wrap items-start justify-between gap-x-6 gap-y-2 bg-gradient-to-b from-paper/80 to-transparent p-4 pb-6 sm:p-6`}>
+      <div ref={top} className={`pointer-events-none absolute left-0 top-0 ${mode === "code" ? "right-0 sm:right-[27rem]" : "right-0"} flex flex-wrap items-start justify-between gap-x-6 gap-y-2 bg-gradient-to-b from-paper/95 via-paper/60 to-transparent p-4 pb-8 sm:p-6`}>
         <div className="max-w-2xl [text-shadow:0_1px_8px_rgb(0_0_0/0.7)]">
           <h1 className={mode === "play" ? "font-sans text-sm font-semibold text-muted" : "text-3xl sm:text-4xl"}>{equation.title}</h1>
           {mode === "play" && goal !== null && (
@@ -272,8 +269,8 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             ))}
           </div>
           {view === "3d" && (
-            <button type="button" className={QUIET} onClick={() => { const all = CAMERAS[equation.id]; setCamera(all[(all.findIndex((c) => c.id === camera) + 1) % all.length].id); turn.current?.straighten(); }}>
-              <Camera className="h-5 w-5" aria-hidden="true" /><span className="sr-only">Camera: </span><span className="max-sm:sr-only">{CAMERAS[equation.id].find((c) => c.id === camera)?.name}</span>
+            <button type="button" className={QUIET} onClick={() => { const all = task.cameras; setCamera(all[(all.findIndex((c) => c.id === camera) + 1) % all.length].id); turn.current?.straighten(); }}>
+              <Camera className="h-5 w-5" aria-hidden="true" /><span className="sr-only">Camera: </span><span className="max-sm:sr-only">{task.cameras.find((c) => c.id === camera)?.name}</span>
             </button>
           )}
           {view === "3d" && mode !== "play" && <button type="button" className={QUIET} aria-pressed={arrows} onClick={() => setArrows(!arrows)}><MoveUpRight className="h-5 w-5" aria-hidden="true" /><span className="max-sm:sr-only">Arrows</span></button>}
@@ -292,7 +289,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             onSource={(code) => patch({ code })}
             onAnswer={(value) => {
               setCoded(value);
-              clock.set(run.length);
+              clock.set(run.length, run.short);
               setDone(false);
               if (value !== null) clock.play(0);
             }}
@@ -304,11 +301,12 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
         <div className="mb-2 flex min-h-[2rem] flex-wrap items-end justify-between gap-x-8 gap-y-1">
           <p role="status" className="text-lg" data-testid="outcome">
             {asking && !done && <span className="text-link">Guess first. {task.guess.ask}</span>}
+            {playing && run.short && time >= run.short.from && run.short.rate < 0.9 && <span className="text-muted">Slowed down {Math.round(1 / run.short.rate)} times</span>}
             {said && !done && <span className="text-muted">{said}</span>}
             {done && (
               <>
                 <strong className="text-2xl font-semibold">{said}.</strong>{" "}
-                {off !== null && (won ? <span className="text-success">On the target. </span> : <span>{Math.abs(off).toFixed(1)} m {off < 0 ? task.near : task.over}. </span>)}
+                {off !== null && (won ? <span className="text-success">On the target. </span> : <span>{Math.abs(off).toFixed(1)} {task.guess.unit} {off < 0 ? task.near : task.over}. </span>)}
                 {last?.guess != null && mode === "play" && <span className="text-muted">Your guess was {Math.abs(last.guess - last.result).toFixed(1)} {task.guess.unit} off. </span>}
                 {earlier && changed.length === 1 && <span className="text-muted">Last time, with {equation.vars.find((v) => v.id === changed[0])?.symbol} = {show(earlier.values[changed[0]])}: {earlier.result.toFixed(2)} {equation.unit}.</span>}
               </>
@@ -363,6 +361,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
           <p className="mt-1 text-lg">
             <Maths left={equation.left} right={equation.python} /> <span className="font-mono text-link" data-testid="value">= {show(Math.abs(run.result) < 1e-9 ? 0 : run.result)}</span> <span className="text-muted">{equation.unit}</span>
             {clock.pace > 1.05 && <span className="ml-4 text-muted">Shown {clock.pace.toFixed(1)}× faster than real time.</span>}
+            {task.note && <span className="ml-4 text-base text-muted max-sm:hidden">{task.note}</span>}
           </p>
         )}
       </div>

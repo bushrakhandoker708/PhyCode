@@ -28,7 +28,6 @@ export interface Label {
   tone?: "gold" | "plain" | "faint";
 }
 export interface World {
-  cameras: { id: string; name: string }[];
   set: (look: Look) => void;
   /** Draws the moment t. Returns true while something still moves by itself. */
   frame: (t: number, playing: boolean, dt: number) => boolean;
