@@ -74,13 +74,15 @@ SetFit was skipped to save time for the public beta work. The E5 model ran from 
 
 **Results on the 61 frozen test sentences** (`node --no-warnings --experimental-strip-types tests/diagnose-uncertainty.mjs test`):
 
-| Rule | Right | Wrong step (of 32 that have one) | Asked when it need not (of 32) | Did not ask when it should (of 29) |
-|---|---|---|---|---|
-| Before (model margin, unknown words, page's 3-word check) | 49 | 0 | 0 | 12 |
-| Now | 54 | 0 | 0 | 7 |
+| Rule | Clear answers (32): right | wrong step | asked needlessly | Answers that need a question (29): asked | diagnosed anyway |
+|---|---|---|---|---|---|
+| Before (model margin, unknown words, page's 3-word check) | 32 | 0 | 0 | 17 | 12 |
+| Now | 32 | 0 | 0 | 22 | 7 |
+
+"Diagnosed anyway" means Phi gave a step that the answer does not support: these are unsupported picks, and 7 remain.
 
 By kind, now: clear English 15/15, broken English 6/6, Bengali 5/5, Banglish 6/6, single word 7/7, two words 1/1, irrelevant 6/8, vague 4/5, mixed ideas 4/6 (before: 0/6), contradictory 0/2. It still misses both contradictory answers and two off-topic sentences ("My cat sat on the keyboard…", "I like football more than physics.").
 
-**Cost on the sealed 80** (not used to choose anything): right 74 before, 67 now. The 7 are all questions on answers that had a clear step (6 by the two-ideas rule, 1 by the weak-score rule). Wrong steps stay at 6. So the rule trades about one needless question in eleven clear answers for fewer confident picks on mixed answers.
+**Cost on the sealed 80** (not used to choose anything): the model alone picks the right step for 74 of 80. What students actually get, with the asking rule: 67 right, 7 asked a question although the answer had a clear step (6 by the two-ideas rule, 1 by the weak-score rule), 6 wrong. So the rule trades about one needless question in eleven clear answers for fewer confident picks on mixed answers.
 
 **Human results.** None yet. No real student explanations have been collected; `tests/diagnose/real/` is empty and kept out of Git. Human and synthetic results will be reported separately.
