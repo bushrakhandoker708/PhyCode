@@ -36,7 +36,24 @@ Full numbers, per-step F1 and confusion matrices: `comparison.json`. Raw Gemma a
 - Gemma's choice of step is now judged apart from its words. Ollama must answer in a JSON shape whose step can only be one the run allows. If only the words break a rule, the step still counts and the panel says the words are Phi's written guidance.
 - The first mentor run (18 of 24 pairs) stays the reported result. The four replies it threw away had the right step; counting them now would be a recount, not a new result.
 
-## Decision
+## Decision (updated 23 Dec, afternoon)
+
+The owner approved putting the classifier in the product as an experimental part, before real students' words are scored. It is now Phi Diagnose, described below. The earlier decision follows, kept as it was written.
+
+## Phi Diagnose in the browser
+
+- **What ships:** `public/models/phi-diagnose-v1.json`, made by `tests/diagnose/export.py` from `train.json` only (600 synthetic rows, sha256 in the file). 1.67 MB, 0.42 MB compressed. `npm run train:diagnose` retrains, exports and checks parity in one command.
+- **Text only, chosen by cross-validation on the training set:** grouped 5-fold accuracy 0.777 for text only and 0.763 for text plus the run's finding. The tie-break was set to favour text only. This does not show that either is better in general: on the sealed set both scored 74 of 80 before.
+- **The run still counts:** the step is always one the run's finding allows (the same table as the product), so a student is never sent to a step that does not fit their code.
+- **Not sure:** the cut-off on the gap between the two best steps was also chosen by training cross-validation. It came out at 0, so the model never abstains on its own. Two fixed rules, separate from the model, ask a question instead: fewer than three words (the model is not run), and no word the model knows. Neither changes the sealed score (74 of 80 with and without).
+- **Same answers as Python:** `npm run test:diagnose` scores the 80 sealed and 34 hard cases (Bengali, Banglish, emoji, empty, very long) in JavaScript. Every pick matches, and the largest score difference is 4e-15. The word pattern copies Python's `\w`, which splits Bengali words at vowel signs.
+- **Speed:** under 0.1 ms per answer in Node, 5 to 7 ms in a browser including the first call. Loaded once per page.
+- **Margins, not probabilities:** no percentage is shown.
+- **Hard wordings** (`hard-wordings.txt`, 15 written after the model was frozen, not used to tune anything): Bengali and Banglish explanations got the right step; vague, off-topic and emoji text got a question; the single word "low" got "when to stop" (now caught by the three-word rule); explanations that mix two ideas get one of them, with a small gap. That last one is a known limit.
+- **What it is not:** not a chat model. It chooses one of six teaching steps. The words come from Phi's written text, or from Gemma on the owner's computer when it is running. The panel says which.
+- **Data:** only `train.json` was used to fit. The sealed set was scored once. Real participants' words (`tests/diagnose/real/`) are never trained on and are not in the public repository.
+
+## Earlier decision
 
 The classifier is **not in the product yet**. On this set it beats word matching by 23 explanations and Gemma by 11, but the set shares its author with the training data. The plan is to score it on real people's explanations first. If it still clearly beats word matching there, the TF-IDF + SVM model (under 1 MB, runs in the browser, no server and no cost) replaces word matching as Phi's choice when no AI model is connected, which is the case on the public site.
 

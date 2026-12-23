@@ -1,0 +1,4 @@
+# Real participants' words never go into git.
+*
+!README.md
+!.gitignore
