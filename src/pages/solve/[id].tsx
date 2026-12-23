@@ -182,7 +182,7 @@ export default function SolvePage() {
 function useWide() {
   const [wide, setWide] = useState(true);
   useEffect(() => {
-    const query = window.matchMedia("(min-width: 1024px)");
+    const query = window.matchMedia("(min-width: 900px)");
     const update = () => setWide(query.matches);
     update();
     query.addEventListener("change", update);
@@ -285,7 +285,7 @@ function Divider({
 
 type Left = "problem" | "hints" | "solution";
 type Bottom = "tests" | "result" | "world";
-type Phone = "problem" | "code" | "result";
+type Phone = "problem" | "code" | "result" | "replay";
 
 function Solve({ p }: { p: Problem }) {
   const { data, change, ready, solved } = useProblems();
@@ -302,6 +302,8 @@ function Solve({ p }: { p: Problem }) {
   const [big, setBig] = useState(false);
   const [askSolution, setAskSolution] = useState(false);
   const [copied, setCopied] = useState(false);
+  /** The learner asked to watch, so the replay starts without a second press. */
+  const [autoPlay, setAutoPlay] = useState(false);
   const view = useRef<EditorView | null>(null);
   const wide = useWide();
   const [split, setSplit] = useSplit();
@@ -349,6 +351,7 @@ function Solve({ p }: { p: Problem }) {
 
   const go = async (kind: "run" | "submit") => {
     setBusy(kind);
+    setAutoPlay(false);
     setPick(0);
     const cases: { test: TestCase; hidden: boolean }[] = [
       ...p.examples.map((e) => ({
@@ -438,24 +441,15 @@ function Solve({ p }: { p: Problem }) {
   /** "Watch" means watch: open the 3D tab and start the player, without a second button press. */
   const watch = () => {
     setBottom("world");
-    // The player mounts after the tab changes; press its own open button as soon as it is there.
-    let tries = 0;
-    const press = () => {
-      const scope = document.querySelector('[data-testid="problem-world"]');
-      if (
-        scope?.querySelector('[data-testid="case-world"]') ||
-        (scope?.querySelector('[data-testid="case-cannot"]') &&
-          !scope.querySelector('[data-testid="case-open"]'))
-      )
-        return;
-      scope
-        ?.querySelector<HTMLButtonElement>('[data-testid="case-open"]')
-        ?.click();
-      if (++tries < 30) setTimeout(press, 150);
-    };
-    setTimeout(press, 50);
+    setPhone("replay");
+    setAutoPlay(true);
   };
   const failing = outcome?.cases.filter((c) => !c.ok) ?? [];
+  const firstFailing = failing[Math.min(pick, failing.length - 1)];
+  const story =
+    firstFailing && !firstFailing.error
+      ? brakeStory(p, firstFailing.test, firstFailing.got)
+      : null;
   const first = failing[Math.min(pick, failing.length - 1)];
   const passed = Boolean(
     outcome &&
@@ -470,6 +464,7 @@ function Solve({ p }: { p: Problem }) {
       ? explainError(outcome!.source, first.error, first.line)
       : null;
   const stage = canStage(p.world);
+  const debugging = bottom === "world";
   // What the 3D tab plays: the failed case after a failure, otherwise the first example with the right answer.
   const example = {
     args: p.examples[0].args,
@@ -711,11 +706,14 @@ function Solve({ p }: { p: Problem }) {
       ) : (
         first && (
           <>
-            <p className="text-xl font-semibold" data-testid="problem-score">
-              {outcome.total - failing.length} of {outcome.total} tests pass.
-            </p>
+            {story && (
+              <div className="space-y-1" data-testid="problem-story">
+                <p className="text-2xl font-semibold leading-tight">{story.head[0]}</p>
+                <p className="text-lg">{story.head.slice(1).join(" ")}</p>
+              </div>
+            )}
             <div className="flex flex-wrap gap-3">
-              {yellow === "watch" && (
+              {yellow === "watch" && !(debugging && wide) && (
                 <button
                   type="button"
                   className={primaryAction}
@@ -743,6 +741,14 @@ function Solve({ p }: { p: Problem }) {
                 </button>
               )}
             </div>
+            <p
+              className={
+                story ? "text-lg font-semibold" : "text-xl font-semibold"
+              }
+              data-testid="problem-score"
+            >
+              {outcome.total - failing.length} of {outcome.total} tests pass.
+            </p>
             {failing.length > 1 && (
               <div
                 role="group"
@@ -840,7 +846,9 @@ function Solve({ p }: { p: Problem }) {
         style={{
           maxWidth: big
             ? "calc((100dvh - 330px) * 16 / 9)"
-            : "max(320px, calc((100dvh - 570px) * 16 / 9))",
+            : wide
+              ? "max(360px, calc((100dvh - 360px) * 16 / 9))"
+              : "100%",
         }}
       >
         <CaseWorld
@@ -849,6 +857,7 @@ function Solve({ p }: { p: Problem }) {
           inputs={inputsOf(p, scene.test)}
           answer={scene.answer}
           expected={p.expected(scene.test) as number}
+          autoOpen={autoPlay}
         />
       </div>
     </div>
@@ -959,7 +968,7 @@ function Solve({ p }: { p: Problem }) {
         <title>{`${p.title} - PhyCode problems`}</title>
       </Head>
       <div
-        className={`around shrink-0 ${bottom === "world" && wide ? "[@media(max-height:820px)]:hidden" : ""}`}
+        className={`around shrink-0 ${bottom === "world" && wide ? "hidden" : ""}`}
       >
         <Navbar />
       </div>
@@ -1018,47 +1027,70 @@ function Solve({ p }: { p: Problem }) {
         {wide && runBar}
       </header>
 
-      {/* Wide screens: problem on the left, code above results on the right, each pane scrolling by itself. */}
+      {/* Wide screens. Coding mode: problem on the left, code above results on the right. Visual debugging mode: the replay takes
+          about 70% of the width, with the explanation and measurements beside it. The editor stays mounted in both. */}
       {wide ? (
         <div
           className="grid min-h-0 flex-1"
           style={{
-            gridTemplateColumns: `minmax(0,${split.left}fr) 10px minmax(0,${100 - split.left}fr)`,
+            gridTemplateColumns: debugging
+              ? "minmax(0,3fr) 10px minmax(0,7fr)"
+              : `minmax(0,${split.left}fr) 10px minmax(0,${100 - split.left}fr)`,
           }}
         >
-          <section aria-label="The problem" className="flex min-h-0 flex-col">
-            {leftTabs}
-            <div className="min-h-0 flex-1 overflow-y-auto p-5 pb-24">
-              {leftBody}
+          <section
+            aria-label={debugging ? "What happened" : "The problem"}
+            className="flex min-h-0 flex-col"
+          >
+            {debugging ? (
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3 py-1.5">
+                <p className="font-semibold text-link">Visual debugging</p>
+                <button
+                  type="button"
+                  className={`${primaryAction} !min-h-[44px] !px-4`}
+                  onClick={() => setBottom(outcome ? "result" : "tests")}
+                  data-testid="show-code"
+                >
+                  ← Return to code
+                </button>
+              </div>
+            ) : (
+              leftTabs
+            )}
+            <div
+              className="min-h-0 flex-1 overflow-y-auto p-5 pb-24"
+              aria-live={debugging ? "polite" : undefined}
+            >
+              {debugging ? (outcome ? resultPane : problemPane) : leftBody}
             </div>
           </section>
-          <Divider
-            axis="x"
-            value={split.left}
-            min={25}
-            max={65}
-            label="Resize the problem and code panes"
-            onChange={(left) => setSplit((v) => ({ ...v, left }))}
-          />
+          {debugging ? (
+            <div className="bg-line/40" aria-hidden="true" />
+          ) : (
+            <Divider
+              axis="x"
+              value={split.left}
+              min={25}
+              max={65}
+              label="Resize the problem and code panes"
+              onChange={(left) => setSplit((v) => ({ ...v, left }))}
+            />
+          )}
           <section
-            aria-label="Your code and its results"
+            aria-label={
+              debugging ? "Visual replay" : "Your code and its results"
+            }
             className="grid min-h-0"
             style={{
-              gridTemplateRows:
-                bottom === "world"
-                  ? "minmax(0,1fr)"
-                  : `minmax(0,${split.top}fr) 10px minmax(0,${100 - split.top}fr)`,
+              gridTemplateRows: debugging
+                ? "minmax(0,1fr)"
+                : `minmax(0,${split.top}fr) 10px minmax(0,${100 - split.top}fr)`,
             }}
           >
-            {/* The 3D scene takes the whole right side; the editor stays mounted, so the code and cursor are kept. */}
-            <div
-              className={
-                bottom === "world" ? "hidden" : "min-h-0 overflow-hidden"
-              }
-            >
+            <div className={debugging ? "hidden" : "min-h-0 overflow-hidden"}>
               {editor}
             </div>
-            {bottom !== "world" && (
+            {!debugging && (
               <Divider
                 axis="y"
                 value={split.top}
@@ -1068,16 +1100,20 @@ function Solve({ p }: { p: Problem }) {
                 onChange={(top) => setSplit((v) => ({ ...v, top }))}
               />
             )}
-            <div
-              className="flex min-h-0 flex-col"
-              aria-live="polite"
-              data-testid="problem-result"
-            >
-              {bottomTabs}
-              <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-24">
-                {bottomBody}
+            {debugging ? (
+              <div className="min-h-0 overflow-y-auto p-4">{worldPane}</div>
+            ) : (
+              <div
+                className="flex min-h-0 flex-col"
+                aria-live="polite"
+                data-testid="problem-result"
+              >
+                {bottomTabs}
+                <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-24">
+                  {bottomBody}
+                </div>
               </div>
-            </div>
+            )}
           </section>
         </div>
       ) : (
@@ -1085,10 +1121,10 @@ function Solve({ p }: { p: Problem }) {
         <div className="flex min-h-0 flex-1 flex-col">
           <div
             role="tablist"
-            aria-label="Problem, code or result"
+            aria-label="Problem, code, results or replay"
             className="flex shrink-0 gap-1 border-b border-line px-2"
           >
-            {(["problem", "code", "result"] as Phone[]).map((t) => (
+            {(["problem", "code", "result", "replay"] as Phone[]).map((t) => (
               <button
                 key={t}
                 role="tab"
@@ -1101,24 +1137,51 @@ function Solve({ p }: { p: Problem }) {
                   ? "Problem"
                   : t === "code"
                     ? "Code"
-                    : "Results"}
+                    : t === "result"
+                      ? "Results"
+                      : stage
+                        ? "▶ Replay"
+                        : "Replay"}
               </button>
             ))}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {phone === "problem" && (
-              <>
-                {leftTabs}
-                <div className="p-4">{leftBody}</div>
-              </>
+              <div className="space-y-4 p-4">
+                {problemPane}
+                <details
+                  className="rounded border border-line p-3"
+                  open={hints > 0}
+                >
+                  <summary className="min-h-[44px] cursor-pointer py-2 text-lg font-semibold">
+                    Hints
+                  </summary>
+                  {hintsPane}
+                </details>
+                <details className="rounded border border-line p-3">
+                  <summary className="min-h-[44px] cursor-pointer py-2 text-lg font-semibold">
+                    Solution
+                  </summary>
+                  {solutionPane}
+                </details>
+              </div>
             )}
             {phone === "code" && <div className="h-full">{editor}</div>}
             {phone === "result" && (
-              <div aria-live="polite">
-                {bottomTabs}
-                <div className="p-4">{bottomBody}</div>
+              <div aria-live="polite" className="space-y-4 p-4">
+                {resultPane}
+                <details
+                  className="rounded border border-line p-3"
+                  open={!outcome}
+                >
+                  <summary className="min-h-[44px] cursor-pointer py-2 text-lg font-semibold">
+                    Test cases
+                  </summary>
+                  {testsPane}
+                </details>
               </div>
             )}
+            {phone === "replay" && <div className="p-4">{worldPane}</div>}
           </div>
           <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-surface py-2 pl-3 pr-20">
             {runBar}
@@ -1259,7 +1322,54 @@ function ignoresInputs(source: string, p: Problem) {
 const km = (ms: number) => `${(ms * 3.6).toFixed(1)} km/h`;
 const m = (x: number) => `${Math.round(x * 10) / 10} m`;
 
-/** What went wrong in numbers, from the same braking model the replay drives. Only for the braking problem and a time it can show. */
+/**
+ * The braking failure told as what happened to the car, from the same braking model the replay drives.
+ * Only for the braking problem and an answer that is a time it can show.
+ */
+function brakeStory(p: Problem, test: TestCase, got: unknown) {
+  const expected = p.expected(test);
+  if (
+    p.world !== "latest-brake" ||
+    typeof got !== "number" ||
+    typeof expected !== "number" ||
+    got < 0 ||
+    expected < 0
+  )
+    return null;
+  const [v, D, a] = test.args as number[];
+  const mine = brakeRun({ v, D, a, wait: got });
+  const right = brakeRun({ v, D, a, wait: expected });
+  const gap = got - expected;
+  const head =
+    gap > 0
+      ? [
+          `You braked ${gap.toFixed(2)} seconds too late.`,
+          mine.touch ? `Your car hit the barrier at ${km(mine.touch.v)}.` : "",
+          `At ${v} m/s, every extra second of waiting uses ${v} metres before braking even begins.`,
+        ]
+      : [
+          `You braked ${(-gap).toFixed(2)} seconds earlier than you had to.`,
+          `The car stops ${m(-mine.over)} before the barrier: safe, but not the last safe moment.`,
+        ];
+  const rows: [string, string, string][] = [
+    ["Decision time", `${got.toFixed(2)} s`, `${expected.toFixed(2)} s`],
+    ["Braking begins at", m(v * mine.bite), m(v * right.bite)],
+    ["Stops at, on an empty road", m(mine.stop), m(right.stop)],
+    [
+      "Extra stopping distance needed",
+      mine.over > 0 ? m(mine.over) : "none",
+      "none",
+    ],
+    [
+      "Speed at the barrier",
+      mine.touch ? km(mine.touch.v) : "0 km/h, stops before it",
+      right.touch ? km(right.touch.v) : "0 km/h",
+    ],
+  ];
+  return { head: head.filter(Boolean), rows };
+}
+
+/** The measurements behind the story, and what the code itself shows. */
 function Explain({
   p,
   test,
@@ -1271,66 +1381,42 @@ function Explain({
   got: unknown;
   source: string;
 }) {
+  const story = brakeStory(p, test, got);
   const constant = ignoresInputs(source, p);
-  const note = constant ? (
-    <p className="text-lg" data-testid="problem-constant">
-      Your function returns {show(got)} whatever the inputs are: it never uses{" "}
-      {(/\((.*)\)/.exec(p.signature)?.[1] ?? "")
-        .split(",")
-        .map((n) => n.trim())
-        .join(", ")}
-      .
-    </p>
-  ) : null;
-  const expected = p.expected(test);
-  if (
-    p.world !== "latest-brake" ||
-    typeof got !== "number" ||
-    typeof expected !== "number" ||
-    got < 0 ||
-    expected < 0
-  )
-    return note;
-  const [v, D, a] = test.args as number[];
-  const mine = brakeRun({ v, D, a, wait: got });
-  const right = brakeRun({ v, D, a, wait: expected });
-  const gap = got - expected;
-  const rows: [string, string, string][] = [
-    ["Decision time", `${got.toFixed(2)} s`, `${expected.toFixed(2)} s`],
-    ["Braking begins", m(v * mine.bite), m(v * right.bite)],
-    ["Stops at, on an empty road", m(mine.stop), m(right.stop)],
-    [
-      "Speed at the barrier",
-      mine.touch ? km(mine.touch.v) : "0 km/h, stops before it",
-      right.touch ? km(right.touch.v) : "0 km/h",
-    ],
-  ];
+  if (!story && !constant) return null;
   return (
     <div className="space-y-2" data-testid="problem-explain">
-      {note}
-      <p className="text-lg font-semibold">
-        {gap > 0
-          ? `Your algorithm waited ${gap.toFixed(2)} seconds too long.${mine.over > 0 ? ` The car needed another ${m(mine.over)} to stop: that is where it would stop on an empty road, past the barrier.` : ""}`
-          : `Your algorithm decided ${(-gap).toFixed(2)} seconds earlier than it had to. That is safe, but it is not the latest safe moment.`}
-      </p>
-      <table className="w-full max-w-xl text-left text-base">
-        <thead>
-          <tr className="border-b border-line">
-            <th className="py-1 pr-3 font-semibold">Measurement</th>
-            <th className="py-1 pr-3 font-semibold">Your code</th>
-            <th className="py-1 font-semibold">Reference</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([name, a1, b1]) => (
-            <tr key={name} className="border-b border-line/50">
-              <td className="py-1 pr-3">{name}</td>
-              <td className="py-1 pr-3 font-mono">{a1}</td>
-              <td className="py-1 font-mono">{b1}</td>
+      {constant && (
+        <p className="text-lg" data-testid="problem-constant">
+          Your function returns {show(got)} whatever the inputs are: it never
+          uses{" "}
+          {(/\((.*)\)/.exec(p.signature)?.[1] ?? "")
+            .split(",")
+            .map((n) => n.trim())
+            .join(", ")}
+          .
+        </p>
+      )}
+      {story && (
+        <table className="w-full max-w-xl text-left text-base">
+          <thead>
+            <tr className="border-b border-line">
+              <th className="py-1 pr-3 font-semibold">Measurement</th>
+              <th className="py-1 pr-3 font-semibold">Your code</th>
+              <th className="py-1 font-semibold">Reference</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {story.rows.map(([name, a1, b1]) => (
+              <tr key={name} className="border-b border-line/50">
+                <td className="py-1 pr-3">{name}</td>
+                <td className="py-1 pr-3 font-mono">{a1}</td>
+                <td className="py-1 font-mono">{b1}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   );
 }
