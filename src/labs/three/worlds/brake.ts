@@ -230,6 +230,7 @@ export const brake: MakeWorld = async (stage, tell) => {
   let shown = 0;
   let last = 0;
   let power = 0;
+  let watched = false;
   const of = () => look!.run as BrakeRun;
 
   const world = {
@@ -354,9 +355,12 @@ export const brake: MakeWorld = async (stage, tell) => {
       const start = t === 0 || (t < 0.1 && playing);
       if (id === "auto" && start && !look!.other) return { from: V(x - (upright ? 8.6 : 7.4), upright ? 2.6 : 1.9, upright ? 2.6 : 3.6), to: V(x + 6, 0.8, -0.3), fov: upright ? 54 : 40, grip: 4 };
       // A hit is seen by one camera that does not move until the picture has come to rest, as in a real crash test.
-      if (id === "auto" && run.touch && left < 24 && t < run.touch.t + 0.7) {
-        const back = Math.max(upright ? 6 : 4.9, stage.fit(upright ? 5 : 4.9, 2, 34));
-        return { from: V(run.barrier - (upright ? 1.5 : 2.5), 1.25, back), to: V(run.barrier - 1.75, 0.62, 0), fov: 34, grip: 9 };
+      // It is a cut, made when the nose is about to come into its picture.
+      const beside = Boolean(id === "auto" && run.touch && left < Math.min(4.5, run.barrier * 0.6) && t < run.touch.t + 0.7);
+      if (beside !== watched) (watched = beside), beside && stage.cutNow();
+      if (beside) {
+        const back = Math.max(upright ? 6 : 4.9, stage.fit(5.5, 2, 34));
+        return { from: V(run.barrier - 2.6, 1.25, back), to: V(run.barrier - 2, 0.62, 0), fov: 34, grip: 9 };
       }
       // Then it goes round to the front and looks over the wall, at what the hit did.
       if (id === "auto" && run.touch && !look!.other && t >= run.touch.t + 0.7) {
