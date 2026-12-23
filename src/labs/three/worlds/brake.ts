@@ -355,8 +355,8 @@ export const brake: MakeWorld = async (stage, tell) => {
       if (id === "auto" && start && !look!.other) return { from: V(x - (upright ? 8.6 : 7.4), upright ? 2.6 : 1.9, upright ? 2.6 : 3.6), to: V(x + 6, 0.8, -0.3), fov: upright ? 54 : 40, grip: 4 };
       // A hit is seen by one camera that does not move until the picture has come to rest, as in a real crash test.
       if (id === "auto" && run.touch && left < 24 && t < run.touch.t + 0.7) {
-        const back = Math.max(upright ? 6 : 4.9, stage.fit(upright ? 4.2 : 4.9, 2, 34));
-        return { from: V(run.barrier - (upright ? 1.5 : 2.5), 1.25, back), to: V(run.barrier - (upright ? 1.5 : 1.75), 0.62, 0), fov: 34, grip: 9 };
+        const back = Math.max(upright ? 6 : 4.9, stage.fit(upright ? 5 : 4.9, 2, 34));
+        return { from: V(run.barrier - (upright ? 1.5 : 2.5), 1.25, back), to: V(run.barrier - 1.75, 0.62, 0), fov: 34, grip: 9 };
       }
       // Then it goes round to the front and looks over the wall, at what the hit did.
       if (id === "auto" && run.touch && !look!.other && t >= run.touch.t + 0.7) {
@@ -372,7 +372,11 @@ export const brake: MakeWorld = async (stage, tell) => {
         const middle = run.barrier + 0.9 - wide / 2;
         // Two cars side by side are seen from higher up.
         // The hit itself is seen from the side. Then the camera rises, to show the other car stopping.
-        if (look!.other && !(run.touch && t < run.touch.t + 0.7)) return { from: V(middle - back * 0.78, 1.6 + back * 0.72, back * 0.5), to: V(middle - 0.8, 0.5, LANE / 2 - 0.1), fov: 42, grip: 3 };
+        if (look!.other && !(run.touch && t < run.touch.t + 0.7)) {
+          // Two whole cars that stand need more room than one that leans on the wall.
+          const far = run.touch ? back : back * 1.25;
+          return { from: V(middle - far * 0.78, 1.6 + far * 0.72, far * 0.5), to: V(middle - 0.8, 0.5, LANE / 2 - 0.1), fov: 42, grip: 3 };
+        }
         return { from: V(middle - back * 0.12, 0.85 + back * 0.08, back), to: V(middle, 0.62, 0), fov: 38, soft: 1, grip: 7 };
       }
       if (id === "side") return { from: V(x + 1.4, 1.3, Math.max(6.6, stage.fit(6.8, 1.8, 38))), to: V(x + 0.2, 0.75, 0), fov: 38, grip: 10 };
@@ -384,7 +388,7 @@ export const brake: MakeWorld = async (stage, tell) => {
       const list: Label[] = [];
       const { other } = look!;
       if (other && ghost.visible) list.push({ id: "right", text: "Right answer", at: V(ghost.position.x - NOSE, 1.45, LANE), tone: "gold" });
-      if (other && ghost.visible && !(run.touch && t >= run.touch.t)) list.push({ id: "mine", text: "Your code", at: V(run.at(t).x - NOSE, 1.45, 0) });
+      if (other && ghost.visible && !(run.touch && t >= run.touch.t)) list.push({ id: "mine", text: look!.names?.guess || "Your code", at: V(run.at(t).x - NOSE, 1.45, 0) });
       if (run.touch && t >= run.touch.t) {
         list.push({ id: "hit", text: `Hit at ${(run.touch.v * 3.6).toFixed(1)} km/h`, at: V(run.barrier - NOSE, 1.75, 0), tone: "gold" });
       } else if (t >= run.length && -run.over > 0.05) list.push({ id: "gap", text: `${(-run.over).toFixed(1)} m left`, at: V(run.barrier + run.over / 2, 0.35, 1.6), tone: "gold" });

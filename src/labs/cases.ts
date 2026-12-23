@@ -27,6 +27,11 @@ export interface Staged {
   sums: string[];
   /** The student's answer beside the right one, for a run that went wrong. All of it is calculated. */
   table?: { title: string; why: string; rows: { name: string; yours: string; right: string }[] };
+  /**
+   * Other values to try with the eyes only. It is never an answer: nothing is checked, sent or remembered.
+   * `make` gives the run for a value, and `outcome` says how it ends.
+   */
+  explore?: { ask: string; name: string; min: number; max: number; step: number; start: number; make: (value: number) => Staged; outcome: (value: number) => string };
   /** The numbers of a moment. */
   read: (run: Run, t: number) => [string, string][];
 }
@@ -131,7 +136,25 @@ const STAGES: Record<string, (inputs: Numbers, answer: unknown, expected: number
     if (!number(answer)) return { cannot: `Your code returned ${plain(answer)}. That is not a time in seconds, so there is no drive to show.`, right };
     if (answer === -1) return { cannot: `Your code returned \u22121, which means \u201calready too late\u201d. That is not so here: a driver who decides at ${n(expected)} s still stops in time.`, right };
     if (answer < 0) return { cannot: `Your code returned ${n(answer)} s. Nobody can decide in the past, so there is no drive to show. Only \u22121 has a meaning: already too late.`, right };
-    return drive(answer, true);
+    const outcome = (wait: number) => {
+      const r = brakeRun({ v, D, a, wait });
+      if (r.touch) return `Hits the barrier at ${kmh(r.touch.v)}.`;
+      return -r.over < 0.05 ? "Stops right at the barrier." : `Stops ${metres(-r.over)} before the barrier.`;
+    };
+    const mine = drive(answer, true);
+    return {
+      ...mine,
+      explore: {
+        ask: mine.table ? "What if I had reacted earlier?" : "What if I had decided at another time?",
+        name: "Decides after",
+        min: 0,
+        max: Math.ceil(Math.min(Math.max(answer, expected) + (mine.table ? 0 : 0.5), 30) * 20) / 20,
+        step: 0.05,
+        start: Math.min(answer, 30),
+        outcome,
+        make: (wait) => ({ ...drive(wait, true), tell: `Trying ${ask(wait)}. ${outcome(wait)}`, table: undefined, names: { goal: "Right answer", guess: `Trying ${ask(wait)}` } }),
+      },
+    };
   },
 };
 

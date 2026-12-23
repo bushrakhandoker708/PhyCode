@@ -1,5 +1,6 @@
 // Checks the physics state behind the laboratory worlds. node --no-warnings --experimental-strip-types tests/labs.mjs
 import assert from "node:assert/strict";
+import { marksOf, place } from "../src/labs/marks.ts";
 import { wreck } from "../src/labs/crash.ts";
 import { DEPTHS, weights } from "../src/labs/three/worlds/panels.ts";
 import { CRUSH_FORCE, hasRun, EARTH, orbit, REACH, RISE, SINK, runOf } from "../src/labs/physics.ts";
@@ -287,5 +288,30 @@ test("The five folded shapes always add up, and no part is drawn deeper than the
     const deep = w.reduce((sum, x, i) => sum + x * DEPTHS[i], 0);
     assert.ok(Math.abs(deep - Math.min(fold, 0.8)) < 1e-9, String(fold));
   }
+});
+test("The marks of the emergency brake come from the runs, and their words never cover each other", () => {
+  const { run, other } = stageCase("latest-brake", { v: 20, D: 60, a: 8 }, 2, 1.05);
+  const times = (r) => marksOf(r, "mine").map((m) => `${m.what} ${m.t.toFixed(2)}`);
+  assert.deepEqual(times(run), ["decides 2.00", "brakes 2.70", "hits 3.02"]);
+  assert.deepEqual(times(other), ["decides 1.05", "brakes 1.75", "stops 4.25"]);
+  for (const room of [200, 320, 600, 1200]) {
+    const row = place(marksOf(run, "mine"), 0, run.length, room);
+    row.forEach((m, i) => assert.ok(m.left >= 0 && m.left + m.wide <= room + 1e-6 && (i === 0 || !m.wide || m.left >= row[i - 1].left + row[i - 1].wide - 1e-6), `${room} ${m.id}`));
+  }
+});
+test("Trying other decision times follows the same sums and is never an answer", () => {
+  const staged = stageCase("latest-brake", { v: 20, D: 60, a: 8 }, 2, 1.05);
+  const { outcome, make, max } = staged.explore;
+  assert.equal(max, 2);
+  assert.match(outcome(2), /62\.8 km\/h/);
+  assert.match(outcome(1.5), /43\.2 km\/h/);
+  assert.match(outcome(1.2), /24\.9 km\/h/);
+  assert.match(outcome(1.05), /right at the barrier/);
+  assert.match(outcome(0.9), /3 m before/);
+  assert.equal(make(1.5).table, undefined);
+  assert.match(make(1.5).names.guess, /Trying/);
+  // The answer of the code is untouched.
+  assert.equal(staged.run.wait, 2);
+  assert.equal(stageCase("latest-brake", { v: 20, D: 60, a: 8 }, "2", 1.05).right.explore, undefined);
 });
 console.log(`${count} laboratory checks passed`);
