@@ -4,9 +4,11 @@ import { marksOf, place } from "../src/labs/marks.ts";
 import { wreck } from "../src/labs/crash.ts";
 import { DEPTHS, weights } from "../src/labs/three/worlds/panels.ts";
 import { CRUSH_FORCE, hasRun, EARTH, orbit, REACH, RISE, SINK, runOf } from "../src/labs/physics.ts";
-import { dialsOf, labEquation, TASKS } from "../src/labs/tasks.ts";
+import { dialsOf, JOINED, labEquation, TASKS } from "../src/labs/tasks.ts";
+import { offer, SHELF, surprise, unfinished } from "../src/labs/shelf.ts";
+import { existsSync } from "node:fs";
 import { EQUATIONS, valueOf } from "../src/learn/equations.ts";
-import { feedback, LESSONS, reach, SOLVE } from "../src/labs/feedback.ts";
+import { codeOf, feedback, LESSONS, reach, SOLVE } from "../src/labs/feedback.ts";
 import { brakeRun } from "../src/labs/brake.ts";
 import { canStage, stageCase } from "../src/labs/cases.ts";
 import { LISTED, problem } from "../src/problems/catalog.ts";
@@ -222,7 +224,8 @@ test("Every miss in every world gets true numbers, a question and hints that end
   assert.match(f.hints[2], /12 m\/s/);
   // The momentum question compares two carts of equal energy.
   assert.match(LESSONS["kinetic-energy"].then(runOf("kinetic-energy", { m: 4, v: 12 })), /16 kg at 6 m\/s/);
-  for (const id in SOLVE) assert.ok(LISTED.some((p) => p.id === SOLVE[id].problem), SOLVE[id].problem);
+  // The problem of the floating sample is off the main list, but its page opens and it is about the same push of the water.
+  for (const id in SOLVE) assert.ok(LISTED.some((p) => p.id === SOLVE[id].problem) || SOLVE[id].problem === "floating-fluid", SOLVE[id].problem);
 });
 test("The braking example is the one of the brief: 20 m/s, 60 m, 8 m/s², answer 2.0 s against 1.05 s", () => {
   const close = (a, b, by = 1e-9) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
@@ -313,5 +316,32 @@ test("Trying other decision times follows the same sums and is never an answer",
   // The answer of the code is untouched.
   assert.equal(staged.run.wait, 2);
   assert.equal(stageCase("latest-brake", { v: 20, D: 60, a: 8 }, "2", 1.05).right.explore, undefined);
+});
+test("Every experiment on the shelf has its picture, its lesson and a coding problem with its true title", () => {
+  assert.equal(JOINED.length, EQUATIONS.length);
+  for (const id of JOINED) {
+    assert.ok(SHELF[id].learn && SHELF[id].subjects.length && SHELF[id].minutes, id);
+    assert.ok(existsSync(new URL(`../public/labs/cards/${id}.webp`, import.meta.url)), id);
+    assert.ok(codeOf(id).href && codeOf(id).idea, id);
+  }
+  for (const [id, { problem: p, title, idea }] of Object.entries(SOLVE)) {
+    assert.equal(title, problem(p).title);
+    assert.equal(idea, problem(p).idea);
+    assert.equal(problem(p).lab, id);
+  }
+});
+test("The laboratory offers the experiment that was left open, and remembers a wrong prediction until a right one", () => {
+  const blank = (id) => ({ v: 1, id, mode: "play", goal: null, tries: [], won: [], code: null });
+  const play = (values, bet, goal, id = "kinetic-energy") => ({ values, guess: null, bet, result: runOf(id, values).result, goal, hit: false, mode: "play", day: "2026-12-23" });
+  assert.deepEqual(offer(JOINED.map(blank)), { id: "kinetic-energy", kind: "start" });
+  const tried = { ...blank("kinetic-energy"), last: 2, tries: [play({ m: 4, v: 6 }, 1, 288)] };
+  const car = { ...blank("velocity"), last: 1, tries: [{ ...play({ u: 5, a: 2, t: 6 }, 0, 20, "velocity") }] };
+  assert.deepEqual(offer([car, tried]), { id: "kinetic-energy", kind: "resume" });
+  assert.deepEqual(unfinished(tried), { last: "Your last try: 72 J.", target: "Make the cart hit with exactly 288 J." });
+  assert.deepEqual(surprise(tried), { expected: "More than 288 J", got: "72 J" });
+  assert.equal(surprise({ ...tried, tries: [...tried.tries, play({ m: 4, v: 5 }, -1, 288)] }), null);
+  assert.deepEqual(offer([{ ...tried, won: [288] }]), { id: "velocity", kind: "next" });
+  // Free play has no target, so it leaves nothing open.
+  assert.equal(unfinished({ ...tried, tries: [{ ...tried.tries[0], mode: "lab", goal: null }] }), null);
 });
 console.log(`${count} laboratory checks passed`);

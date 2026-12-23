@@ -81,16 +81,17 @@ export const LESSONS: Record<string, Lesson> = {
 };
 
 /** The coding problem that belongs to a world. A world without one leads to its own equation in Python. */
-export const SOLVE: Record<string, { problem: string; title: string }> = {
-  "kinetic-energy": { problem: "kinetic-energy", title: "Energy of a moving car" },
-  velocity: { problem: "fastest-athlete", title: "The fastest stretch of a race" },
-  displacement: { problem: "detect-collision", title: "Detect the first collision" },
-  "second-law": { problem: "latest-brake", title: "The last safe moment to brake" },
-  momentum: { problem: "billiard-line", title: "Billiard balls in a line" },
-  projectile: { problem: "clear-the-wall", title: "Clear the wall" },
+export const SOLVE: Record<string, { problem: string; title: string; idea: string }> = {
+  "kinetic-energy": { problem: "kinetic-energy", title: "Energy of a moving car", idea: "Formula" },
+  velocity: { problem: "fastest-athlete", title: "The fastest stretch of a race", idea: "Arrays" },
+  displacement: { problem: "detect-collision", title: "Detect the first collision", idea: "Sorting and sweep" },
+  "second-law": { problem: "latest-brake", title: "Emergency braking: the last safe moment", idea: "Conditions" },
+  momentum: { problem: "billiard-line", title: "Billiard balls in a line", idea: "Event simulation" },
+  projectile: { problem: "clear-the-wall", title: "Clear the wall", idea: "Binary search or algebra" },
+  buoyancy: { problem: "floating-fluid", title: "The lightest fluid that floats it", idea: "Binary search" },
 };
-const MISSION = { href: "/mission/escape-from-earth", title: "Mission: Escape from Earth" };
-export const codeOf = (id: string) => (id === "gravity" || id === "orbital-speed" ? MISSION : SOLVE[id] ? { href: `/solve/${SOLVE[id].problem}`, title: SOLVE[id].title } : { href: `/practice/debug?model=${id}`, title: `${labEquation(id).title} in Python` });
+const MISSION = { href: "/mission/escape-from-earth", title: "Mission: Escape from Earth", idea: "Binary search" };
+export const codeOf = (id: string) => (id === "gravity" || id === "orbital-speed" ? MISSION : SOLVE[id] ? { href: `/solve/${SOLVE[id].problem}`, title: SOLVE[id].title, idea: SOLVE[id].idea } : { href: `/practice/debug?model=${id}`, title: `${labEquation(id).title} in Python`, idea: "Formula" });
 
 const result = (id: string, values: Env) => valueOf(labEquation(id), values);
 /** The setting of one slider that reaches the goal, with all others as they are. Null when there is none. */

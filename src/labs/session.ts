@@ -31,6 +31,8 @@ export interface LabRecord {
   /** Goals that were reached. */
   won: number[];
   code: string | null;
+  /** When the last try was made, in milliseconds. Older records have none. */
+  last?: number;
 }
 const keyOf = (owner: string, id: string) => `phycode-lab-v1:${owner}:${id}`;
 const empty = (id: string): LabRecord => ({ v: 1, id, mode: "play", goal: null, tries: [], won: [], code: null });
@@ -70,7 +72,7 @@ export function useLab(owner: string, id: string) {
         change((now) => {
           const result = valueOf(equationById(id)!, values);
           const hit = goal === null ? null : fair && Math.abs(result - goal) <= within + 1e-9;
-          return { ...now, tries: [...now.tries, { values, guess, ...(mode === "play" ? { bet } : {}), result, goal, hit, mode, day: dayOf(new Date()) }].slice(-40), won: hit && !now.won.includes(goal!) ? [...now.won, goal!] : now.won };
+          return { ...now, last: Date.now(), tries: [...now.tries, { values, guess, ...(mode === "play" ? { bet } : {}), result, goal, hit, mode, day: dayOf(new Date()) }].slice(-40), won: hit && !now.won.includes(goal!) ? [...now.won, goal!] : now.won };
         }),
     }),
     [record, change, id],

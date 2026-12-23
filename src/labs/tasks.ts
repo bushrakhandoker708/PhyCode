@@ -359,7 +359,7 @@ export const TASKS: Record<string, Task> = {
 };
 
 /** Worlds that open on their experiment page, in the order a new student meets them. */
-export const JOINED = ["kinetic-energy", "velocity", "displacement", "second-law", "momentum", "projectile", "gravity", "attraction", "orbital-speed"];
+export const JOINED = ["kinetic-energy", "velocity", "displacement", "second-law", "momentum", "projectile", "gravity", "attraction", "orbital-speed", "pressure", "buoyancy"];
 
 /** The equation as its world uses it. */
 export const labEquation = (id: string): Equation => {
