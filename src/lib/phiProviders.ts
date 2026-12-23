@@ -92,6 +92,10 @@ export function settingsFrom(env: Env): { ok: true; settings: Settings } | { ok:
   const price = provider === "ollama" ? { in: 0, out: 0 } : { in: above(env.PHI_PRICE_IN, known?.in ?? 0), out: above(env.PHI_PRICE_OUT, known?.out ?? 0) };
   // Without prices the daily budget could not be kept.
   if (provider !== "ollama" && !(price.in > 0 && price.out > 0)) return no("PHI_PRICE_IN and PHI_PRICE_OUT are missing for this model.");
+  // On Vercel every server keeps its own counts, so the daily budget holds per server, not for the whole site.
+  // A paid provider stays off there until the owner accepts that in writing.
+  if (provider !== "ollama" && env.VERCEL && env.PHI_ACCEPT_PER_SERVER_LIMITS !== "yes")
+    return no("On Vercel each server counts on its own. Set PHI_ACCEPT_PER_SERVER_LIMITS=yes to accept that the daily budget holds per server.");
   let base = adapter.base;
   if (env.PHI_BASE_URL?.trim()) {
     try {
