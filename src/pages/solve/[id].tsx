@@ -1366,7 +1366,15 @@ function Win({
           </li>
         </ul>
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          {next ? (
+          {p.followUpOf ? (
+            <Link
+              href="/review#code-mistakes"
+              className={primaryAction}
+              data-testid="problem-next"
+            >
+              Back to the Mistake Laboratory →
+            </Link>
+          ) : next ? (
             <Link
               href={next.mission?.href ?? `/solve/${next.id}`}
               className={primaryAction}
