@@ -386,7 +386,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   const status = !online ? t("Offline. Phi's own help still works.", "অফলাইন। ফাইয়ের নিজের সহায়তা চলবে।")
     : usage?.ready && usage.left > 0 ? t(`AI connected, ${usage.left} left today`, `AI যুক্ত আছে, আজ আর ${usage.left} বার`)
     : usage?.ready ? t("Limited mode. AI is used up for today, the rest works.", "সীমিত মোড। আজকের AI শেষ, বাকি সব চলবে।")
-    : t("Local guidance, no AI model", "নিজস্ব সহায়তা, AI মডেল নেই");
+    : t("Written guidance here. Phi Diagnose, the on-device AI, reads your reasoning in missions.", "এখানে লেখা সহায়তা। মিশনে ফাই ডায়াগনোজ (ডিভাইসের AI) তোমার যুক্তি পড়ে।");
   const titleOf = (entries: Entry[]) => entries.flatMap((entry) => (entry.from === "student" ? [entry.text] : []))[0] ?? "Talk";
   const choose = (what: () => void) => () => {
     menu.current?.removeAttribute("open");

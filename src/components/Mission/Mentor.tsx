@@ -85,11 +85,11 @@ const Mentor: React.FC<{
             {finding.title} <span className="ml-2 align-middle text-sm font-normal text-muted" data-testid="mentor-kind">{KIND_NAMES[finding.kind]}</span>
           </h3>
           <p className="text-lg leading-relaxed">{finding.evidence}</p>
-          <p className="text-lg font-semibold leading-relaxed">{finding.question}</p>
           {hintShown && (
-            <p className="rounded bg-paper p-4 text-lg" data-testid="mentor-hint">
-              Hint: {finding.hint}
-            </p>
+            <div className="space-y-2 rounded bg-paper p-4 text-lg" data-testid="mentor-hint">
+              <p className="font-semibold">{finding.question}</p>
+              <p>Hint: {finding.hint}</p>
+            </div>
           )}
         </div>
       </div>
@@ -114,10 +114,10 @@ const Mentor: React.FC<{
         }}
       >
         <label htmlFor="explain" className="block text-lg font-semibold">
-          Tell Phi what you were thinking, in any language
+          Why did your code return this speed? Tell Phi in English, Bengali or Banglish.
         </label>
         <p className="text-sm text-muted" data-testid="diagnose-status">
-          {ready === null ? "Loading Phi Diagnose…" : ready ? "Phi Diagnose · On-device AI. Experimental misconception detection: a small trained model reads your words in this browser and picks the next teaching step." : "Phi Diagnose could not load, so Phi gives written guidance instead of a diagnosis."}
+          {ready === null ? "Loading Phi Diagnose…" : ready ? "Phi Diagnose · On-device AI · Experimental misconception detection" : "Phi Diagnose could not load. Phi gives written guidance instead of a diagnosis."}
         </p>
         <textarea ref={field} id="explain" value={text} onChange={(e) => setText(e.target.value)} maxLength={400} rows={2} className="w-full rounded bg-paper p-3 text-lg" placeholder="I returned mid because…" />
         <button type="submit" className={secondaryAction} disabled={busy || !text.trim()}>
@@ -132,11 +132,17 @@ const Mentor: React.FC<{
               {reply.diagnosis.unsure
                 ? "was not sure what your words show, so it asks a question first."
                 : `chose: ${ACTIONS[reply.diagnosis.step as ActionId]?.name ?? reply.diagnosis.step}.`}{" "}
-              <span className="text-muted">Model v{reply.diagnosis.version}, in this browser, {reply.diagnosis.ms < 1 ? "under 1" : Math.round(reply.diagnosis.ms)} ms. Experimental: tested on written examples, not yet on real students.</span>
             </p>
           )}
           <p className="text-lg leading-relaxed">{reply.text}</p>
-          <p className="text-sm text-muted" data-testid="reply-source">
+          <details className="text-sm text-muted" data-testid="how-this-works">
+            <summary className="min-h-[44px] cursor-pointer py-2 text-link">How this works</summary>
+            {reply.diagnosis && (
+              <p className="mb-2">
+                Phi Diagnose is a small trained text classifier (model v{reply.diagnosis.version}), not a chat model. It read your words in this browser in {reply.diagnosis.ms < 1 ? "under 1" : Math.round(reply.diagnosis.ms)} ms and chose among the steps your run allows. It is experimental: it was tested on written examples, not yet on real students, so it can be wrong. Press “This diagnosis is wrong” under More help if it is.
+              </p>
+            )}
+          <p data-testid="reply-source">
             {reply.mode === "model"
               ? `${reply.chosenBy === "diagnose" ? "These words were written" : "This step was chosen and these words written"} by ${reply.model}, a language model on the owner's computer${reply.ms ? `, in ${(reply.ms / 1000).toFixed(1)} s` : ""}. The numbers come from your run, not from a model.`
               : reply.mode === "chosen"
@@ -147,6 +153,7 @@ const Mentor: React.FC<{
                     ? "Phi's written guidance, chosen by matching your words. No trained model answered."
                     : "Phi's written hint for this run. No trained model answered."}
           </p>
+          </details>
           {(ACTIONS as Record<string, unknown>)[reply.action] !== undefined && (
             <button
               type="button"
