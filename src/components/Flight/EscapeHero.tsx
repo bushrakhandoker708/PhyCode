@@ -2,6 +2,10 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
+import FittedName from "@/components/Brand/FittedName";
+import { problem } from "@/problems/catalog";
+import { homeNudge } from "@/problems/mistakes";
+import { useProblems } from "@/problems/store";
 import type { Mark, Moment, Phase } from "@/labs/three/escape";
 import { LaunchSound } from "@/labs/launchSound";
 import { climbOf, found, halvedInARow, leftOf, lesson, moments, over, rangeOf, span, START, story, why, widthOf, type Hunt } from "@/mission/hunt";
@@ -39,6 +43,9 @@ const Range: React.FC<{ hunt: Hunt }> = ({ hunt }) => {
 /** The full-width opening of the home page: the Earth, and an investigation with eight launches. */
 export default function EscapeHero({ name, hunt, shoot, again }: { name: string; hunt: Hunt; shoot: (v: number) => void; again: () => void }) {
   const [open, setOpen] = useState(false);
+  // Someone who left a mistake behind, or has a follow-up waiting, gets that as the first thing to do.
+  const { data, ready: known } = useProblems();
+  const next = known ? homeNudge(data.mistakes, (id) => problem(id)?.title) : null;
   const [free, setFree] = useState(false);
   const [v, setV] = useState(5);
   const [flying, setFlying] = useState<number | null>(null);
@@ -170,17 +177,22 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
       {!open ? (
         <div className="pointer-events-none relative flex h-full flex-col px-5 py-8 sm:px-10 lg:justify-center xl:px-14">
           <div className="pointer-events-auto max-w-xl">
-            {name && <p className="mb-5 max-w-full truncate text-muted">Hello, {name}</p>}
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-link">The computational physics laboratory</p>
-            <h1 id="hero" className="mt-4 text-[clamp(2.75rem,6vw,5.5rem)] leading-[0.98]">Can your code escape Earth?</h1>
-            <p className="mt-5 max-w-md text-lg leading-relaxed">Discover the mathematics behind motion. Write an algorithm, launch a spacecraft and watch the consequences of every decision.</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-link">{next ? "Your next step" : "The computational physics laboratory"}</p>
+            <h1 id="hero" className="mt-4">
+              {name && <span className="mb-3 flex items-baseline gap-1.5 font-sans text-lg leading-tight text-muted">Hello, <em className="min-w-0 flex-1 not-italic [container-type:inline-size]"><FittedName name={name} /></em></span>}
+              <span className={`block leading-[0.98] ${next ? "text-[clamp(2.25rem,4.4vw,4rem)]" : "text-[clamp(2.75rem,6vw,5.5rem)]"}`}>{next ? { due: "Can you do it alone now?", repair: "One test still fails", soon: "Ready for a new one?" }[next.kind] : "Can your code escape Earth?"}</span>
+            </h1>
+            <p className="mt-5 max-w-md text-lg leading-relaxed" data-testid="home-next">{next ? next.text : "Discover the mathematics behind motion. Write an algorithm, launch a spacecraft and watch the consequences of every decision."}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <button type="button" className={`${primaryAction} text-lg`} onClick={() => setOpen(true)} data-testid="observatory-main">
-                {hunt.shots.length ? "Continue the mission" : "Start the mission"} →
+              {next && <Link href={next.href} className={`${primaryAction} text-lg`} data-testid="home-next-go">{next.label} →</Link>}
+              <button type="button" className={`${next ? secondaryAction : primaryAction} text-lg`} onClick={() => setOpen(true)} data-testid="observatory-main">
+                {next ? "Escape from Earth" : hunt.shots.length ? "Continue the mission →" : "Start the mission →"}
               </button>
-              <Link href="/problems" className={`${secondaryAction} text-lg`}>
-                Explore problems
-              </Link>
+              {!next && (
+                <Link href="/problems" className={`${secondaryAction} text-lg`}>
+                  Explore problems
+                </Link>
+              )}
             </div>
           </div>
         </div>
