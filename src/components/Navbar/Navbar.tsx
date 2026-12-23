@@ -12,7 +12,8 @@ const LINK = "inline-flex min-h-[44px] items-center border-b-2 border-transparen
 const PAGES: { href: string; name: string; also?: string[] }[] = [
   { href: "/", name: "Discover" },
   { href: "/experiment", name: "Laboratory", also: ["/learn"] },
-  { href: "/practice", name: "Missions", also: ["/dsa", "/problems", "/mission", "/pilot"] },
+  { href: "/problems", name: "Problems", also: ["/solve"] },
+  { href: "/practice", name: "Missions", also: ["/dsa", "/mission", "/pilot"] },
   { href: "/review", name: "Journal" },
 ];
 
