@@ -11,6 +11,8 @@ import { energy, escapeSpeed, flight, PLANETS } from "@/mission/escape";
 export interface Launch3D {
   v: number;
   degrees: number;
+  /** A new id restarts the flight even when the speed and angle are the same as before. */
+  id?: number;
 }
 type Outcome = "falls" | "returns" | "escapes";
 const EARTH = PLANETS.earth;
@@ -631,7 +633,7 @@ const EarthFlight3D: React.FC<{
     };
   }, []);
 
-  const key = launch ? `${launch.v}:${launch.degrees}` : "none";
+  const key = launch ? `${launch.v}:${launch.degrees}:${launch.id ?? 0}` : "none";
   const earlierKey = earlier.map((e) => `${e.v}:${e.degrees}`).join(",");
   useEffect(() => {
     if (ready) api.current?.fly(launch, earlier, animate);

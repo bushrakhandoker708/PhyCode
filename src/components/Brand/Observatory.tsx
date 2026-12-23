@@ -35,7 +35,7 @@ export default function Observatory({ name }: { name: string }) {
   const due = learn ? dueCards(learn).length : 0;
 
   const fire = () => {
-    const now = { v, degrees: 90 };
+    const now = { v, degrees: 90, id: Date.now() };
     setLaunch(now);
     setTries((t) => [...t.slice(-5), now]);
   };

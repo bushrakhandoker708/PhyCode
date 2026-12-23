@@ -6,6 +6,8 @@ import { flight, type Planet } from "@/mission/escape";
 export interface Launch {
   v: number;
   degrees: number;
+  /** A new id restarts the flight even when the speed and angle are the same as before. */
+  id?: number;
 }
 const X0 = -1.7;
 const X1 = 6.3;

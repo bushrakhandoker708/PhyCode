@@ -76,7 +76,7 @@ function Discover({ data, change }: { data: MissionData; change: (p: Partial<Mis
   // The result is kept and told only when the flight on screen ends, so it never spoils the launch.
   const [landed, setLanded] = useState<Launch | null>(null);
   const fire = () => {
-    const now = { v, degrees };
+    const now = { v, degrees, id: Date.now() };
     track("simulation_started", "escape");
     setLanded(null);
     setLaunch(now);
@@ -85,7 +85,7 @@ function Discover({ data, change }: { data: MissionData; change: (p: Partial<Mis
     if (!launch || landed === launch) return;
     const item = launch;
     setLanded(item);
-    change((d) => ({ launches: [...d.launches, { ...item, outcome: flight(EARTH, item.v, item.degrees).outcome }].slice(-40) }));
+    change((d) => ({ launches: [...d.launches, { v: item.v, degrees: item.degrees, outcome: flight(EARTH, item.v, item.degrees).outcome }].slice(-40) }));
   };
   const escaped = data.launches.filter(({ outcome }) => outcome === "escapes").map((l) => l.v);
   const fell = data.launches.filter(({ outcome }) => outcome !== "escapes").map((l) => l.v);
@@ -233,21 +233,26 @@ function Understand({ data, change }: { data: MissionData; change: (p: Partial<M
     { mass: 5000, v: 12 },
   ]);
   const [unused, setUnused] = useState<string>();
-  const shown = free ? mine : ROCKETS.map((r) => ({ mass: r.mass, v }));
+  const draft = free ? mine : ROCKETS.map((r) => ({ mass: r.mass, v }));
+  // Results come only from what was launched. Moving a slider afterwards changes the next launch, not this one.
+  const [flown, setFlown] = useState<{ rockets: { mass: number; v: number }[]; free: boolean; guess?: string } | null>(null);
+  const shown = launch && flown ? flown.rockets : draft;
   const speeds = shown.map((r) => r.v);
   const outcomes = speeds.map((s) => flight(EARTH, s, 45).outcome);
   const fire = () => {
     setLanded(false);
-    setLaunch({ v: speeds[0], degrees: 45 });
+    setFlown({ rockets: draft.map((r) => ({ ...r })), free, guess });
+    setLaunch({ v: draft[0].v, degrees: 45, id: Date.now() });
   };
   const land = () => {
     setLanded(true);
-    if (!free) setTrials((t) => (t.includes(v) ? t : [...t, v]));
+    if (flown && !flown.free) setTrials((t) => (t.includes(flown.rockets[0].v) ? t : [...t, flown.rockets[0].v]));
   };
+  const edited = Boolean(flown) && JSON.stringify(flown!.rockets) !== JSON.stringify(draft);
   const word = (o: string) => (o === "escapes" ? "escapes" : "falls back");
   const right = (() => {
-    const e = escapes(EARTH, v);
-    return guess === (e ? "both" : "neither");
+    const e = escapes(EARTH, speeds[0]);
+    return flown?.guess === (e ? "both" : "neither");
   })();
   const sameSpeed = speeds[0] === speeds[1];
   return (
@@ -317,7 +322,7 @@ function Understand({ data, change }: { data: MissionData; change: (p: Partial<M
             </div>
           )}
           <p className="min-h-[1.75rem] text-lg" role="status" data-testid="twin-result">
-            {!launch ? "" : !landed ? "Both launched…" : `A ${word(outcomes[0])}, B ${word(outcomes[1])}.${!free ? (right ? " Your guess was right." : " Not what you guessed. Look at the energy below.") : ""}`}
+            {!launch ? "" : !landed ? "Both launched…" : `A ${word(outcomes[0])}, B ${word(outcomes[1])}.${!flown?.free ? (right ? " Your guess was right." : " Not what you guessed. Look at the energy below.") : ""}${edited ? " You have changed the settings since: launch again to try them." : ""}`}
           </p>
         </div>
       </section>
@@ -336,7 +341,7 @@ function Understand({ data, change }: { data: MissionData; change: (p: Partial<M
                 </li>
               ))}
             </ul>
-            <p className="text-lg">{!free || mine[0].v === mine[1].v ? "The heavier rocket has more energy in total, and needs more in total, by the same factor. Per kilogram they are equal, and that decides the path." : "Different speeds give different energy per kilogram, so the paths differ. The masses still do not matter."}</p>
+            <p className="text-lg">{!flown?.free || speeds[0] === speeds[1] ? "The heavier rocket has more energy in total, and needs more in total, by the same factor. Per kilogram they are equal, and that decides the path." : "Different speeds give different energy per kilogram, so the paths differ. The masses still do not matter."}</p>
           </div>
           <div className={`${PANEL} space-y-4`}>
             <h3 className="text-2xl">Why the mass does not matter</h3>
