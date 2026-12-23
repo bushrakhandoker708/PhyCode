@@ -117,7 +117,7 @@ export const FOLLOWUPS: Problem[] = [
       { args: [10, [0.5, 1.5, 2.5], [0, 11.25]], out: "[0.5, 1.5]", why: "A target of 0 is met by the slowest speed. ½ × 10 × 1.5² = 11.25 exactly." },
     ],
     limits: ["1 ≤ m ≤ 51", "Up to 4,000 speeds and 4,000 targets", "Each answer within 0.0001% is accepted."],
-    tests: [{ args: [3, [2], [6, 6.01]] }, { args: [1, [1, 2, 3], []] }, bigCase(7, 4000, 4000), bigCase(11, 3000, 4000)],
+    tests: [{ args: [3, [2], [6, 6.01]] }, { args: [1, [1, 2, 3], []] }, bigCase(7, 4000, 4000), bigCase(11, 4000, 4000)],
     expected: ({ args: [m, speeds, energies] }) => smallestSpeeds(m as number, speeds as number[], energies as number[]),
     hint: "More speed always means more energy, so the speeds that are enough form one block at the end of the list. Find where it starts by halving.",
     more: ["Keep lo and hi as list positions. If speeds[mid] is enough, the answer is at mid or before it; otherwise it is after mid."],

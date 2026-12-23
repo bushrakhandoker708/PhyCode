@@ -19,6 +19,7 @@ export function explainError(source: string, error: string, line?: number): Expl
   const text = at ? lines[at - 1] : "";
   const name = /NameError: name '?(\w+)'? is not defined/.exec(error)?.[1];
   if (name) return { line: at, say: `Line ${at ?? "?"} uses ${name}, but nothing called ${name} exists yet. Check its spelling, or give it a value on an earlier line.` };
+  if (/TimeLimitError/.test(error)) return { line: at, say: `Line ${at ?? "?"} was still running when the time ran out. The answer may be right, but for this many inputs the method does too much work. Look for a way that checks far fewer values for each one.` };
   if (/ZeroDivisionError/.test(error)) return { line: at, say: `Line ${at ?? "?"} divides by zero for this test. Check what the divisor is when the inputs are this small, and handle that case first.` };
   if (/TypeError: 'NoneType'/.test(error)) return { line: at, say: `Line ${at ?? "?"} works on a value that is None, usually a function result with no return.` };
   if (/EOF in multi-line|unexpected EOF/i.test(error)) {

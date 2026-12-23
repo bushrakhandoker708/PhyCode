@@ -25,14 +25,19 @@ import {
   type Value,
 } from "@/problems/catalog";
 import { explainError, NO_RETURN, type Explained } from "@/problems/explain";
-import { inputsOf, recordOf, remembers } from "@/problems/mistakes";
+import {
+  inputsOf,
+  passedAlone,
+  recordOf,
+  remembers,
+} from "@/problems/mistakes";
 import { LEADS } from "@/problems/leads";
 import { useProblems } from "@/problems/store";
 import { usePhi } from "@/components/Phi/PhiProvider";
 import { track } from "@/pilot/store";
 import CaseWorld from "@/components/Labs/CaseWorld";
 import { canStage } from "@/labs/cases";
-import Seeds from "@/components/Problems/Seeds";
+import Seeds, { type SeedKind } from "@/components/Problems/Seeds";
 import { brakeRun } from "@/labs/brake";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), {
@@ -429,7 +434,10 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
         ),
         seed: already ? -1 : seed,
         // On your own only when the record shows no hint and no solution opened before the first solve.
-        alone: data.alone?.[p.id] ?? !data.helped?.[p.id],
+        // A follow-up is judged on this visit alone, since it can be tried again from an empty start.
+        alone: p.followUpOf
+          ? !usedHelp
+          : (data.alone?.[p.id] ?? !data.helped?.[p.id]),
       };
       change((d) => ({
         ...d,
@@ -527,6 +535,16 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
         : "submit";
   const seedsLit = LISTED.map((q) => ready && solved(q.id));
   const solvedCount = seedsLit.filter(Boolean).length;
+  // Remembered later: a follow-up solved alone after the mistake was repaired. Alone: first solved without help.
+  const seedKinds = LISTED.map((q): SeedKind | null =>
+    !seedsLit[LISTED.indexOf(q)]
+      ? null
+      : data.mistakes?.[q.id] && passedAlone(data.mistakes[q.id]) > 0
+        ? "kept"
+        : (data.alone?.[q.id] ?? !data.helped?.[q.id])
+          ? "alone"
+          : "help",
+  );
 
   const runBar = (
     <div className="flex items-center gap-2">
@@ -718,6 +736,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             p={p}
             win={outcome.win}
             seeds={seedsLit}
+            kinds={seedKinds}
             count={solvedCount}
             next={next}
             stage={stage}
@@ -1281,6 +1300,7 @@ function Win({
   p,
   win,
   seeds,
+  kinds,
   count,
   next,
   stage,
@@ -1292,6 +1312,7 @@ function Win({
   p: Problem;
   win: NonNullable<Outcome["win"]>;
   seeds: boolean[];
+  kinds: (SeedKind | null)[];
   count: number;
   next?: Problem;
   stage: boolean;
@@ -1310,12 +1331,19 @@ function Win({
     >
       <Seeds
         lit={seeds}
+        kinds={kinds}
         fresh={win.seed >= 0 ? win.seed : undefined}
         size={150}
       />
       <div className="space-y-2">
         <p className="text-sm font-semibold uppercase tracking-wider text-link">
-          {win.seed >= 0 ? "Discovery unlocked" : "Solved again"}
+          {p.followUpOf
+            ? win.alone
+              ? "Remembered without help"
+              : "Follow-up solved with help"
+            : win.seed >= 0
+              ? "Discovery unlocked"
+              : "Solved again"}
         </p>
         <p className="font-heading text-2xl">{p.title}</p>
         <ul className="space-y-0.5 text-lg">
@@ -1331,6 +1359,10 @@ function Win({
           </li>
           <li>
             🌻 {count} of {seeds.length} seeds on your sunflower
+          </li>
+          <li className="text-base text-muted" data-testid="seed-key">
+            Full seed: solved on your own. Ring: solved with a hint or the
+            solution. Bright edge: remembered later in a follow-up.
           </li>
         </ul>
         <div className="flex flex-wrap items-center gap-3 pt-1">
