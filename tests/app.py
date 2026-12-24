@@ -2450,7 +2450,7 @@ def _(a):
 @test('T120', 'Phi answers "Why did this happen?" from the crash on screen, with its numbers, and rewinds to the last safe decision')
 def _(a):
     solve_with(a, 'latest-brake', "def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
-    a.page.get_by_role('button', name='Open Phi').click()
+    a.page.get_by_test_id('solve-phi').click()
     tell(a, 'Why did this happen?')
     answer = last(a)
     expect(answer).to_contain_text('0.7 seconds later than the latest safe decision')
