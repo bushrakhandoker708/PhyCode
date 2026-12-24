@@ -72,22 +72,20 @@ export function saveDiscovery(owner: string, id: string, part: DiscoveryPart, no
   const old = all[id];
   const { moreHints = 0, ...rest } = part;
   const next: Discovery = {
-    hints: 0,
-    solution: false,
-    reviews: [],
     ...old,
     ...rest,
+    reviews: old?.reviews ?? [],
     // The first prediction is what the learner really thought; trying again later does not rewrite it.
     prediction: old?.prediction ?? rest.prediction,
     // The first wrong code stays the first; the repair can arrive later.
     mistake: old?.mistake ? { ...old.mistake, fixed: rest.mistake?.fixed ?? old.mistake.fixed } : rest.mistake,
     solution: Boolean(old?.solution || rest.solution),
+    hints: (old?.hints ?? 0) + moreHints,
     finished: old?.finished ?? rest.finished,
     id,
     started: old?.started ?? now,
     updated: now,
   };
-  next.hints = (old?.hints ?? 0) + moreHints;
   all[id] = next;
   write(owner, all);
   return next;
