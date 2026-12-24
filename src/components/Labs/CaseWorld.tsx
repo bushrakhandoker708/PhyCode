@@ -69,8 +69,8 @@ const CaseWorld: React.FC<CaseProps> = ({ world, inputs, answer, expected, autoO
   );
 };
 
-const Numbers: React.FC<{ items: [string, string][]; className: string; id?: string }> = ({ items, className, id = "case-numbers" }) => (
-  <dl className={`flex flex-wrap gap-x-4 gap-y-1 ${className}`} data-testid={id}>
+const Numbers: React.FC<{ items: [string, string][]; className: string; id?: string; box?: React.RefObject<HTMLDListElement> }> = ({ items, className, id = "case-numbers", box }) => (
+  <dl ref={box} className={`flex flex-wrap gap-x-4 gap-y-1 ${className}`} data-testid={id}>
     {items.map(([name, value]) => (
       <div key={name}><dt className="text-xs text-muted">{name}</dt><dd className="whitespace-nowrap font-mono">{value}</dd></div>
     ))}
@@ -115,6 +115,7 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
   const [flat, setFlat] = useState(() => typeof window !== "undefined" && (localStorage.getItem(FLAT) === "yes" || !canDraw()));
   const box = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const live = useRef<HTMLDListElement>(null);
   const [room, setRoom] = useState(0);
   const [span, setSpan] = useState(0);
   useEffect(() => {
@@ -205,9 +206,9 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
   const picture = (
     <>
       <div ref={box} className={`night relative w-full overflow-hidden rounded-lg bg-paper ${tall ? `${beside ? "min-h-0" : "min-h-[240px]"} flex-1` : "aspect-[4/3] sm:aspect-video"}`}>
-        {flat ? staged.id === "latest-brake" ? <BrakeFlat run={run as BrakeRun} other={look.other ?? null} time={time} gold={Boolean(alone)} /> : <Flat look={look} time={time} /> : <View3D id={staged.id} look={look} clock={clock} tell={TELL} insets={frozen && table && !alone && wide && !beside ? BESIDE : NONE} onFail={() => setFlat(true)} turn={turn} />}
+        {flat ? staged.id === "latest-brake" ? <BrakeFlat run={run as BrakeRun} other={look.other ?? null} time={time} gold={Boolean(alone)} /> : <Flat look={look} time={time} /> : <View3D id={staged.id} look={look} clock={clock} tell={TELL} insets={frozen && table && !alone && wide && !beside ? BESIDE : NONE} onFail={() => setFlat(true)} turn={turn} clear={live} />}
         {replaying && <p className="absolute left-3 top-3 rounded bg-paper/80 px-2 py-1 text-sm">Again, slowed down {Math.round(1 / run.short!.rate)} times</p>}
-        {!beside && <Numbers items={few} className={`absolute right-2 top-2 max-w-[72%] justify-end rounded bg-paper/75 max-sm:hidden ${span < 800 ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm"}`} />}
+        {!beside && <Numbers box={live} items={few} className={`absolute right-2 top-2 max-w-[72%] justify-end rounded bg-paper/75 max-sm:hidden ${span < 800 ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm"}`} />}
         {trying !== null && <p className="absolute bottom-2 left-2 rounded bg-paper/90 px-3 py-1.5 text-sm" data-testid="case-trying">Only trying. Your code still says {real.explore!.start.toFixed(2)} s.</p>}
         {frozen && table && !alone && !beside && (
           <div className="absolute rounded bg-paper/90 p-3 max-sm:inset-x-2 max-sm:top-2 sm:bottom-3 sm:left-3 sm:w-[21rem]" data-testid="case-freeze">

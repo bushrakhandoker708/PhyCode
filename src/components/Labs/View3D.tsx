@@ -22,13 +22,13 @@ export const hasWorld = (id: string) => id in WORLDS;
 const TONES = { gold: "bg-paper/45 text-link", plain: "bg-paper/45 text-ink", faint: "bg-paper/30 text-muted" };
 
 /** Opens one world on a canvas and closes it again. All numbers come from outside. */
-const View3D: React.FC<{ id: string; look: Look; clock: Clock; tell: Tell; insets: Insets; onFail: () => void; turn: React.MutableRefObject<{ straighten: () => void; nudge: (yaw: number, pitch: number, zoom?: number) => void } | null> }> = ({ id, look, clock, tell, insets, onFail, turn }) => {
+const View3D: React.FC<{ id: string; look: Look; clock: Clock; tell: Tell; insets: Insets; onFail: () => void; turn: React.MutableRefObject<{ straighten: () => void; nudge: (yaw: number, pitch: number, zoom?: number) => void } | null>; clear?: React.RefObject<HTMLElement> }> = ({ id, look, clock, tell, insets, onFail, turn, clear }) => {
   const host = useRef<HTMLDivElement>(null);
   const tags = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const open = useRef<{ stage: Stage; world: World } | null>(null);
-  const live = useRef({ look, tell, insets, onFail });
-  live.current = { look, tell, insets, onFail };
+  const live = useRef({ look, tell, insets, onFail, clear });
+  live.current = { look, tell, insets, onFail, clear };
 
   useEffect(() => {
     const element = host.current;
@@ -54,6 +54,8 @@ const View3D: React.FC<{ id: string; look: Look; clock: Clock; tell: Tell; inset
         if (!box) return;
         const list = world.labels(clock.time, clock.playing);
         while (box.children.length < list.length) box.appendChild(document.createElement("span"));
+        // A box that lies over the picture, in the same frame. Labels go below it.
+        const over = live.current.clear?.current;
         const placed: { x: number; y: number; half: number; high: number }[] = [];
         Array.from(box.children).forEach((child, i) => {
           const tag = child as HTMLElement;
@@ -75,6 +77,10 @@ const View3D: React.FC<{ id: string; look: Look; clock: Clock; tell: Tell; inset
           const high = tag.offsetHeight;
           let y = Math.max(top + 14, at.y);
           for (const other of [...placed].sort((a, b) => b.y - a.y)) if (Math.abs(other.x - x) < other.half + half - 8 && y > other.y - other.high - 2 && y - high < other.y + 2) y = other.y - other.high - 3;
+          if (over && over.offsetWidth && x + half > over.offsetLeft && x - half < over.offsetLeft + over.offsetWidth && y - high < over.offsetTop + over.offsetHeight + 4 && y > over.offsetTop) {
+            y = over.offsetTop + over.offsetHeight + 6 + high;
+            for (const other of [...placed].sort((a, b) => a.y - b.y)) if (Math.abs(other.x - x) < other.half + half - 8 && y > other.y - other.high - 2 && y - high < other.y + 2) y = other.y + high + 3;
+          }
           placed.push({ x, y, half, high });
           tag.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
         });
