@@ -1,0 +1,14 @@
+import type { GetStaticPaths, GetStaticProps } from "next";
+import dynamic from "next/dynamic";
+import React from "react";
+
+/** The investigations that are ready. An unfinished one has no page. */
+const READY = { "escape-earth": dynamic(() => import("@/components/Investigate/EscapeEarth")) };
+type Id = keyof typeof READY;
+
+export default function Investigation({ id }: { id: Id }) {
+  const View = READY[id];
+  return <View key={id} />;
+}
+export const getStaticPaths: GetStaticPaths = () => ({ paths: Object.keys(READY).map((id) => ({ params: { id } })), fallback: false });
+export const getStaticProps: GetStaticProps = ({ params }) => ({ props: { id: params!.id } });

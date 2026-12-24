@@ -62,7 +62,9 @@ export interface EscapeWorld {
   set: (phase: Phase, marks: Mark[], science: boolean) => void;
   /** `quick` starts from further away: the first launch has shown the ground already. */
   /** `last` is the launch before: it flies along as a pale light, from the same moment. */
-  play: (v: number, quick: boolean, last: number | null) => void;
+  play: (v: number, quick: boolean | number, last: number | null) => void;
+  /** The whole path of one launch at once, without the flight. Null: back to the Earth before any launch. */
+  show: (v: number | null) => void;
   skip: () => void;
   frame: (dt: number) => boolean;
   shot: () => Shot;
@@ -274,7 +276,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       before = last !== null && last > 0 && last !== v ? climbOf(last) : null;
       t = 0;
       highest = walked = 0;
-      fast = quick ? 1.5 : 1;
+      fast = typeof quick === "number" ? quick : quick ? 1.5 : 1;
       start = LOW;
       // The camera first comes back to the pad. Then the rocket goes.
       hold = quick ? 1.1 : 0.5;
@@ -285,6 +287,22 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       told = 0;
       phase = "fly";
       if (stage.reduced) (hold = 0), finish();
+      stage.draw();
+    },
+    show: (v) => {
+      climb = v === null ? null : climbOf(v);
+      hold = 0;
+      left = 0;
+      highest = walked = 0;
+      now = { h: 0, u: 0, pace: 0 };
+      if (v === null) (phase = "rest"), (left = 1);
+      else {
+        const quiet = tell;
+        tell = { moment: () => {}, end: () => {} };
+        finish();
+        tell = quiet;
+        glow = 0;
+      }
       stage.draw();
     },
     skip: () => {
