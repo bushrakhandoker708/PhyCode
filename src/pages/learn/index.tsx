@@ -26,9 +26,9 @@ const ASK = [
 ];
 
 const LESSONS = [
-  { title: "Kinetic energy", what: "Why twice the speed means four times the energy.", href: "/learn/lesson/kinetic-energy" },
-  { title: "Braking", what: "Reaction time, stopping distance and the last safe moment.", href: "/learn/lesson/braking" },
-  { title: "Binary search", what: "Halve the gap until the answer is pinned down.", href: "/learn/lesson/binary-search" },
+  { title: "Escape Earth in 10 launches", what: "1,024 launch speeds, 10 tests: find the slowest one that escapes.", href: "/investigate/escape-earth" },
+  { title: "Can you stop before the barrier?", what: "Choose when to brake, then find the latest safe moment for any speed.", href: "/investigate/stop-the-car" },
+  { title: "Can a smaller car hit harder than a truck?", what: "Predict which carries more energy, then find out why.", href: "/investigate/car-and-truck" },
 ];
 
 const PREVIEW: Record<string, React.ReactNode> = { gravitation: <Orbit />, mechanics: <Push />, fluids: <Float /> };
@@ -106,9 +106,9 @@ export default function LearnPage() {
 
       <section className="mt-16 max-w-6xl" aria-labelledby="lessons">
         <h2 id="lessons" className="text-4xl">
-          Short lessons
+          Investigations
         </h2>
-        <p className="mt-2 max-w-prose text-muted">Seven stages each: discover, predict, visualise, understand, implement, investigate and master.</p>
+        <p className="mt-2 max-w-prose text-muted">Each starts with an experiment you control and ends with code that you write.</p>
         <ul className="mt-4 grid gap-x-8 sm:grid-cols-3" data-testid="learn-lessons">
           {LESSONS.map((l) => (
             <li key={l.href} className="border-t border-line">

@@ -2262,8 +2262,12 @@ def _(a):
     a.page.get_by_test_id('break-start').click()
     result = a.page.get_by_test_id('break-result')
     expect(result).to_contain_text('Phi found a case where it fails', timeout=60000)
+    expect(a.page.get_by_test_id('break-smaller')).to_contain_text('fastest_stretch([0, 50, 50], 1)')
+    # The right answer waits until the learner asks for it.
+    assert a.page.get_by_test_id('break-told').count() == 0
+    a.page.get_by_test_id('break-tell').click()
     expect(result).to_contain_text('The best window is the very first one')
-    expect(a.page.get_by_test_id('break-smaller')).to_contain_text('fastest_stretch([0, 50, 51], 1)')
+    expect(a.page.get_by_test_id('break-told')).to_contain_text('The right answer is 50')
     expect(result).to_contain_text('not from an AI model')
     solve_with(a, 'fastest-athlete', "def fastest_stretch(positions, k):\n    best = -1\n    for i in range(len(positions) - k):\n        best = max(best, (positions[i + k] - positions[i]) / k)\n    return best\n")
     a.page.get_by_test_id('break-start').click()
@@ -2513,7 +2517,7 @@ def _(a):
     a.go('/demo')
     expect(a.page.get_by_role('heading', level=1)).to_have_text('Can you break the laws of physics with one line of Python?')
     expect(a.page.get_by_test_id('demo-ways').locator('li')).to_have_count(3)
-    for testid, url, ready in (('demo-go-escape', '**/learn/lesson/binary-search', 'h1'), ('demo-go-phi', '**/mission/escape-from-earth?demo=1', '[data-testid=two-mine]')):
+    for testid, url, ready in (('demo-go-escape', '**/investigate/escape-earth', 'h1'), ('demo-go-phi', '**/mission/escape-from-earth?demo=1', '[data-testid=two-mine]')):
         a.go('/demo')
         a.page.get_by_test_id(testid).click()
         a.page.wait_for_url(url)
