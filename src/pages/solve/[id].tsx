@@ -871,7 +871,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
                       }}
                       data-testid="phi-what-if-back"
                     >
-                      Back to my code
+                      Write it in the code editor
                     </button>
                   </div>
                 )}
