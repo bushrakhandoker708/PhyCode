@@ -38,12 +38,24 @@ Every `escapes(v)` call is a real simulation. Escape is decided by energy, and a
 
 ForgeHacks ran from 20 Dec 2026 17:00 to 27 Dec 2026 17:00 UK. Dates are real git commit dates.
 
-- **Before the event (prior work):** the original LeetCode-style site (Aug 2025: accounts, DSA articles, a C++ workspace with Judge0) and the Gravity Lab. On 19 Dec and early 20 Dec, before the window opened and at the owner's request: repairs, the sunflower redesign, the physics library and the first version of Phi. Listed in [docs/HACKATHON_CHANGELOG.md](docs/HACKATHON_CHANGELOG.md).
-- **During the event (from 23 Dec):** Escape from Earth and its 3D launch, the two-rocket experiment, the three replay modes, Phi Diagnose (data, training, comparison and the browser version), the mentor that reads explanations, Your own motion, and the fixes from two audits. Each commit is listed in the changelog.
+Work before 20 Dec 17:00 UK counts as before the event, including 19 Dec and the early hours of 20 Dec. Each row below was checked against the date of the commit that first added the files (`git log --diff-filter=A`).
+
+| Before ForgeHacks (prior work) | During ForgeHacks (20 Dec 17:00 to 27 Dec 17:00 UK) |
+|---|---|
+| Aug 2025: the original LeetCode-style site: accounts, DSA articles, a C++ workspace with Judge0 | 23 Dec: Escape from Earth: launches, energy, binary search found by hand, then written in Python (`4012021`) |
+| The Gravity Lab (Orbit Lab) and its 200-case benchmark, frozen on 19 Dec (`17b99f8`) | 23 Dec: the 3D launch, the two-rocket experiment and three replay modes for Escape from Earth |
+| 19 Dec: platform repairs, Next.js 15, proposed database rules | 23 Dec: a repair of the Gravity Lab checker for edges written as fractions or products, measured on the frozen benchmark (`4a9338c`) |
+| 19 Dec: the sunflower look (Botanical Academia) | 23 Dec: Phi Diagnose: training data, a sealed test set, the word-matching and Gemma comparison, and the browser model |
+| 19 Dec: the physics chapters, equation explorer, code debugger, AI claims and revision cards (`bf1d0cf`) | 23 Dec: the 3D laboratory: eleven experiments in 3D worlds (`src/labs`, first added `1162694`) |
+| 19 to 20 Dec (last commit 02:47 on 20 Dec): the first version of Phi, with limits, memory and Bengali (`f0c0162`) | 23 to 24 Dec: coding problems with a visual replay of the failed test, emergency braking with the golden reference car, "What if I had reacted earlier?", and the crash |
+| | 23 to 24 Dec: the Mistake Laboratory: remembered mistakes, follow-ups after 1, 3, 7 and 14 days, the Journal workspace and one shared next step |
+| | 23 to 24 Dec: the 8-minute challenge (`/try`), Teach Phi for braking and energy, Your own motion, Bring your own problem, the learning challenge and feedback pages |
+
+The full list, commit by commit, is in [docs/HACKATHON_CHANGELOG.md](docs/HACKATHON_CHANGELOG.md).
 
 ## AI use and credits
 
-Built by Bushra Khandoker with Claude (Anthropic) as a coding assistant, directed and reviewed by the author; one outside kit was made with another assistant (see the changelog). The training and test explanations for Phi Diagnose were written with AI help, not by students. Earth maps: Solar System Scope (CC BY 4.0). Rocket: NASA / Michael D. Carbajal. Fonts and other assets: `public/flight/CREDITS.md` and the About page.
+Built by Bushra Khandoker with Claude (Anthropic) as a coding assistant, directed and reviewed by the author. From 19 Dec onwards, most of the code, tests and documents were written by Claude Code sessions working on the author's instructions; the author set the direction, reviewed the results and tested the site; one outside kit was made with another assistant (see the changelog). The training and test explanations for Phi Diagnose were written with AI help, not by students. Earth maps: Solar System Scope (CC BY 4.0). Rocket: NASA / Michael D. Carbajal. Fonts and other assets: `public/flight/CREDITS.md` and the About page.
 
 ## 🛠️ Installation
 
