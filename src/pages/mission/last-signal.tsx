@@ -5,6 +5,7 @@ import { python } from "@codemirror/lang-python";
 import LearnFrame from "@/components/Learn/LearnFrame";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import { editorTheme } from "@/components/Workspace/Playground/editorTheme";
+import SearchRace from "@/components/Mission/SearchRace";
 import TerrainMap from "@/components/Mission/TerrainMap";
 import { useAuth } from "@/components/Auth/AuthProvider";
 import { runMission } from "@/mission/run";
@@ -212,6 +213,8 @@ export default function LastSignal() {
           </table>
         </div>
       </section>
+
+      <SearchRace />
 
       <section className="mt-14 space-y-4" aria-labelledby="code-title" data-testid="rover-code">
         <h2 id="code-title" className="text-4xl">

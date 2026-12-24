@@ -21,6 +21,17 @@ export interface Search {
   energy: number | null;
 }
 
+/** What a search needed, counted while it runs. */
+export interface Count {
+  /** How often two route costs were compared. */
+  comparisons: number;
+  /** The most cells that waited at one time. */
+  queue: number;
+  /** Entries in the tables of the search (cell and value), and the cells marked as finished. */
+  tables: number;
+  finished: number;
+}
+
 export const SEARCHES: { name: SearchName; title: string; idea: string }[] = [
   { name: "dfs", title: "Depth-first search", idea: "Goes as deep as it can down one route before trying another. Finds a route, rarely a cheap one." },
   { name: "bfs", title: "Breadth-first search", idea: "Explores ring by ring: the fewest moves, but it ignores how steep each cell is." },
@@ -43,6 +54,11 @@ function open(grid: Grid, r: number, c: number) {
 /** A small binary heap of [priority, tie, cell], so the order is the same in every browser. */
 class Heap {
   private a: [number, number, Cell][] = [];
+  comparisons = 0;
+  private less(x: [number, number, Cell], y: [number, number, Cell]) {
+    this.comparisons++;
+    return x[0] < y[0] || (x[0] === y[0] && x[1] < y[1]);
+  }
   get size() {
     return this.a.length;
   }
@@ -52,7 +68,7 @@ class Heap {
     let i = a.length - 1;
     while (i > 0) {
       const p = (i - 1) >> 1;
-      if (less(a[p], a[i])) break;
+      if (this.less(a[p], a[i])) break;
       [a[p], a[i]] = [a[i], a[p]];
       i = p;
     }
@@ -68,8 +84,8 @@ class Heap {
         const l = 2 * i + 1;
         const r = l + 1;
         let m = i;
-        if (l < a.length && less(a[l], a[m])) m = l;
-        if (r < a.length && less(a[r], a[m])) m = r;
+        if (l < a.length && this.less(a[l], a[m])) m = l;
+        if (r < a.length && this.less(a[r], a[m])) m = r;
         if (m === i) break;
         [a[m], a[i]] = [a[i], a[m]];
         i = m;
@@ -78,13 +94,12 @@ class Heap {
     return top;
   }
 }
-const less = (x: [number, number, Cell], y: [number, number, Cell]) => x[0] < y[0] || (x[0] === y[0] && x[1] < y[1]);
 
 export function routeEnergy(grid: Grid, path: Cell[]) {
   return path.slice(1).reduce((s, [r, c]) => s + grid[r][c], 0);
 }
 
-export function search(name: SearchName, grid: Grid, start: Cell, goal: Cell): Search {
+export function search(name: SearchName, grid: Grid, start: Cell, goal: Cell, count?: Count): Search {
   const cols = grid[0].length;
   const key = ([r, c]: Cell) => r * cols + c;
   const joined = new Map<number, number>();
@@ -95,6 +110,8 @@ export function search(name: SearchName, grid: Grid, start: Cell, goal: Cell): S
   const minCost = Math.min(...grid.flat().filter((x) => x > 0));
   const h = ([r, c]: Cell) => Math.abs(r - goal[0]) + Math.abs(c - goal[1]);
   let tie = 0;
+  let queue = 1;
+  let comparisons = 0;
   let found = false;
 
   if (name === "dfs" || name === "bfs") {
@@ -118,6 +135,7 @@ export function search(name: SearchName, grid: Grid, start: Cell, goal: Cell): S
         if (name === "dfs" || !from.has(key(n))) from.set(key(n), k);
         if (!joined.has(key(n))) joined.set(key(n), order.length);
         list.push(n);
+        if (list.length > queue) queue = list.length;
       }
     }
   } else {
@@ -146,15 +164,18 @@ export function search(name: SearchName, grid: Grid, start: Cell, goal: Cell): S
           from.set(nk, k);
           joined.set(nk, order.length);
           heap.push([h(n), tie++, n]);
-        } else if (!cost.has(nk) || g < cost.get(nk)!) {
+        } else if (!cost.has(nk) || (comparisons++, g < cost.get(nk)!)) {
           cost.set(nk, g);
           from.set(nk, k);
           if (!joined.has(nk)) joined.set(nk, order.length);
           heap.push([name === "astar" ? g + h(n) * minCost : g, tie++, n]);
         }
       }
+      if (heap.size > queue) queue = heap.size;
     }
+    comparisons += heap.comparisons;
   }
+  if (count) Object.assign(count, { comparisons, queue, tables: from.size + cost.size, finished: done.size });
   let path: Cell[] | null = null;
   if (found) {
     path = [goal];
