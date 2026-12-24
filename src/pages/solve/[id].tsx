@@ -28,8 +28,10 @@ import { explainError, NO_RETURN, type Explained } from "@/problems/explain";
 import {
   inputsOf,
   passedAlone,
+  recommend,
   recordOf,
   remembers,
+  type Recommendation,
 } from "@/problems/mistakes";
 import { LEADS } from "@/problems/leads";
 import { useProblems } from "@/problems/store";
@@ -423,7 +425,10 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
           : undefined,
         constant: ignoresInputs(source, p),
       });
-      change((d) => ({ ...d, mistakes: { ...d.mistakes, [p.id]: record } }));
+      change((d) => ({
+        ...d,
+        mistakes: { ...d.mistakes, [p.id]: { ...record, first: source } },
+      }));
     }
     if (kind === "submit" && all) {
       const already = data.solved.includes(p.id);
@@ -457,6 +462,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             ...own,
             repairedAt: now,
             tries,
+            fixed: source,
             helped: Boolean(d.helped?.[p.id]),
           };
         // Solving a follow-up is a review of every repaired mistake it revisits, done alone only if no help was opened on this visit.
@@ -756,6 +762,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             narrow={debugging && wide}
             count={solvedCount}
             next={next}
+            rec={recommend(data, (id) => problem(id)?.title, Date.now(), p.id)}
             stage={stage}
             copied={copied}
             onWatch={watch}
@@ -1323,6 +1330,7 @@ function Win({
   narrow,
   count,
   next,
+  rec,
   stage,
   copied,
   onWatch,
@@ -1337,6 +1345,8 @@ function Win({
   narrow: boolean;
   count: number;
   next?: Problem;
+  /** The one next step that the home page, the Journal and Phi also give. */
+  rec: Recommendation | null;
   stage: boolean;
   copied: boolean;
   onWatch: () => void;
@@ -1387,6 +1397,17 @@ function Win({
             solution. Bright edge: remembered later in a follow-up.
           </li>
         </ul>
+        {!p.followUpOf && rec && (
+          <div
+            className="border-l-2 border-action pl-3"
+            data-testid="problem-recommend"
+          >
+            <p className="text-sm font-semibold uppercase tracking-wider text-link">
+              Recommended for you
+            </p>
+            <p className="text-lg">{rec.text}</p>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-3 pt-1">
           {p.followUpOf ? (
             <Link
@@ -1395,6 +1416,14 @@ function Win({
               data-testid="problem-next"
             >
               Back to the Mistake Laboratory →
+            </Link>
+          ) : rec ? (
+            <Link
+              href={rec.href}
+              className={primaryAction}
+              data-testid="problem-next"
+            >
+              {rec.label} →
             </Link>
           ) : next ? (
             <Link
@@ -1418,6 +1447,15 @@ function Win({
             >
               ▶ Watch your solution work
             </button>
+          )}
+          {!p.followUpOf && rec && next && (
+            <Link
+              href={next.mission?.href ?? `/solve/${next.id}`}
+              className="min-h-[44px] content-center underline decoration-action underline-offset-4"
+              data-testid="problem-next-other"
+            >
+              Or go on to {next.title}
+            </Link>
           )}
           <button
             type="button"

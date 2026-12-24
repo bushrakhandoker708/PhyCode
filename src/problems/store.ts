@@ -22,6 +22,9 @@ export interface ProblemsData {
 const EMPTY: ProblemsData = { solved: [], code: {}, tries: {}, solvedOn: {} };
 const key = (owner: string) => `phycode-problems-v1:${owner}`;
 
+/** This learner's records as they are now, for code outside a page, such as Phi. */
+export const readProblems = (owner: string) => read(owner);
+
 function read(owner: string): ProblemsData {
   try {
     const raw = JSON.parse(localStorage.getItem(key(owner)) ?? "null");

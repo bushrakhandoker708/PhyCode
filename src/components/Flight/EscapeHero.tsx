@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import FittedName from "@/components/Brand/FittedName";
 import { problem } from "@/problems/catalog";
-import { homeNudge } from "@/problems/mistakes";
+import { recommend } from "@/problems/mistakes";
 import { useProblems } from "@/problems/store";
 import type { Mark, Moment, Phase } from "@/labs/three/escape";
 import { LaunchSound } from "@/labs/launchSound";
@@ -45,7 +45,7 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again }: 
   const [open, setOpen] = useState(false);
   // Someone who left a mistake behind, or has a follow-up waiting, gets that as the first thing to do.
   const { data, ready: known } = useProblems();
-  const next = known ? homeNudge(data.mistakes, (id) => problem(id)?.title) : null;
+  const next = known ? recommend(data, (id) => problem(id)?.title) : null;
   const [free, setFree] = useState(false);
   const [v, setV] = useState(5);
   const [flying, setFlying] = useState<number | null>(null);
@@ -183,7 +183,7 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again }: 
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-link">{next ? "Your next step" : guest ? "Learn to code with real physics" : "The computational physics laboratory"}</p>
             <h1 id="hero" className="mt-4">
               {name && <span className="mb-3 flex items-baseline gap-1.5 font-sans text-lg leading-tight text-muted">Hello, <em className="min-w-0 flex-1 not-italic [container-type:inline-size]"><FittedName name={name} /></em></span>}
-              <span className={`block leading-[0.98] ${next ? "text-[clamp(2.25rem,4.4vw,4rem)]" : "text-[clamp(2.75rem,6vw,5.5rem)]"}`}>{next ? { due: "Can you do it alone now?", repair: "One test still fails", soon: "Ready for a new one?" }[next.kind] : "Can your code escape Earth?"}</span>
+              <span className={`block leading-[0.98] ${next ? "text-[clamp(2.25rem,4.4vw,4rem)]" : "text-[clamp(2.75rem,6vw,5.5rem)]"}`}>{next ? { "follow-up": "Ready for a new one?", due: "Can you do it alone now?", repair: "One test still fails", soon: "Ready for a new one?" }[next.kind] : "Can your code escape Earth?"}</span>
             </h1>
             <p className="mt-5 max-w-md text-lg leading-relaxed" data-testid="home-next">{next ? next.text : guest ? "Write one Python function. Watch a rocket, a car or a planet obey it, and see why when it goes wrong." : "Discover the mathematics behind motion. Write an algorithm, launch a spacecraft and watch the consequences of every decision."}</p>
             {guest && !next && (
