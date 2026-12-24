@@ -2588,6 +2588,21 @@ def _(a):
     assert not a.problems, a.problems
 
 
+@test('T128', 'The research page: six parts, a diagram that opens, both test results side by side, real failures, and volunteer results marked as pending')
+def _(a):
+    a.go('/research')
+    expect(a.page.get_by_role('heading', level=2)).to_have_count(6)
+    a.page.get_by_test_id('research-box-choose').click()
+    expect(a.page.get_by_test_id('research-box-text')).to_contain_text('not a trained model')
+    expect(a.page.get_by_test_id('research-seven').locator('tbody tr')).to_have_count(7)
+    expect(a.page.get_by_test_id('research-tests')).to_contain_text('83 of 103')
+    expect(a.page.get_by_test_id('research-tests')).to_contain_text('15 of 34')
+    expect(a.page.get_by_test_id('research-failures').locator('li')).to_have_count(3)
+    people = a.page.get_by_test_id('research-people')
+    assert people.get_by_text('Pending').count() == 12, 'a volunteer result is shown before the sessions were run'
+    assert not a.problems, a.problems
+
+
 @test('T126', 'How Phi investigates: three wrong programs give a next step, a question about units with the answers a learner can pick, and an honest "not known"; a right program is not accused')
 def _(a):
     a.go('/phi-investigates')
