@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { read, runOn } from "../lib.mjs";
 import { run } from "./check.mjs";
-import { active, rules, setup } from "./ways.mjs";
+import { active, EXTRA, rules, setup } from "./ways.mjs";
 import { correct } from "../../../src/problems/catalog.ts";
 const KINDS = ["factor", "power", "part", "units", "brackets", "special", "unused", "swapped"];
 const rows = process.argv[4].split(",").flatMap((f) => read(f).map((r) => ({ ...r, file: f })));
@@ -31,7 +31,7 @@ const v = Object.fromEntries(Object.entries(said).map(([k, a]) => [k, rows.map((
 const report = [];
 const print = (line) => (report.push(line), console.log(line));
 for (const part of ["all", ...new Set(rows.map((r) => r.file)), "new problems"]) {
-  const at = rows.map((_, i) => i).filter((i) => part === "all" || rows[i].file === part || (part === "new problems" && ["pendulum", "wire-heat", "total-stop"].includes(rows[i].id)));
+  const at = rows.map((_, i) => i).filter((i) => part === "all" || rows[i].file === part || (part === "new problems" && rows[i].id in EXTRA));
   const n = (l) => at.filter((i) => l(rows[i].label)).length, wrong = n((l) => KINDS.includes(l)), two = n((l) => l.includes("+")), none = n((l) => l === "none"), ok = n((l) => l === "ok");
   print(`\n### ${part}: ${wrong} with one mistake, ${two} with two, ${none} of no kind, ${ok} right\n\n| Way | Right | Useful question | Misleading | Not known | Two mistakes: useful, partly, misleading | No kind: named | Right programs accused | Right when it names one | Macro F1 |\n|---|---|---|---|---|---|---|---|---|---|`);
   for (const name of Object.keys(said)) {
@@ -44,6 +44,8 @@ for (const part of ["all", ...new Set(rows.map((r) => r.file)), "new problems"])
 }
 const pair = (a, b, good, only = () => true) => { let x = 0, y = 0; rows.forEach((r, i) => { if (!only(r)) return; const p = good.includes(v[a][i]), q = good.includes(v[b][i]); if (p && !q) x++; if (q && !p) y++; }); return `${a} only ${x}, ${b} only ${y}, exact McNemar p = ${exact(x, y).toPrecision(2)}`; };
 const wrongs = (r) => r.label !== "ok" && r.label !== "none";
+print("\n### Pass mark 2: one kind named, over programs of all groups, and it is the label\n");
+for (const name of ["rules", "active engine", "active engine with model"]) { const at = rows.map((_, i) => i).filter((i) => said[name][i].say === "one"), hit = at.filter((i) => said[name][i].kinds[0] === rows[i].label).length; print(`- ${name}: ${hit} of ${at.length} (${((100 * hit) / at.length).toFixed(1)}%)`); }
 print("\n### Paired, all programs");
 for (const [a, b] of [["active engine", "rules"], ["active engine with model", "active engine"]]) { print(`- right or useful: ${pair(a, b, ["right", "useful"], wrongs)}`); print(`- misleading, accused or named without a kind: ${pair(a, b, ["misleading", "accused", "named"])}`); }
 const e = said["active engine"], one = rows.map((_, i) => i).filter((i) => KINDS.includes(rows[i].label));

@@ -3,12 +3,14 @@ import { problem } from "../../../src/problems/catalog.ts";
 import { detect, META, plan } from "../../../src/problems/detective.ts";
 import { investigate } from "../../../src/problems/investigator.ts";
 import { LAWS } from "../../../src/problems/suspects.ts";
-import { EXTRA } from "./extra.ts";
+import { EXTRA as SECOND } from "./extra.ts";
+import { EXTRA3 } from "../v3/extra.ts";
+export const EXTRA = { ...SECOND, ...EXTRA3 };
 export const setup = (id) => {
   if (!EXTRA[id]) return { p: problem(id), law: LAWS[id], meta: META[id] };
   const { problem: p, meta, equation } = EXTRA[id];
   META[id] ??= meta; // the old rules read the inputs from here
-  return { p, meta, law: { equation, inputs: { pendulum: ["L", "g"], "wire-heat": ["I", "R", "t"], "total-stop": ["v", "r", "a"] }[id] } };
+  return { p, meta, law: { equation, inputs: { pendulum: ["L", "g"], "wire-heat": ["I", "R", "t"], "total-stop": ["v", "r", "a"] }[id] ?? EXTRA[id].inputs } };
 };
 /** Answers: { say: "ok" } | { say: "one", kinds: [k] } | { say: "ask", kinds } | { say: "?" } */
 export function rules(id, todo, results) {
