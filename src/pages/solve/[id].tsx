@@ -892,7 +892,6 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
             total={outcome.total}
             source={outcome.source}
             demo={demo}
-            onShare={async () => {
             mistake={data.mistakes?.[p.id]}
             onCheck={(check) =>
               change((d) => {
@@ -900,6 +899,7 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
                 return own && !own.check ? { ...d, mistakes: { ...d.mistakes, [p.id]: { ...own, check } } } : d;
               })
             }
+            onShare={async () => {
               const url = `${location.origin}/solve/${p.id}`;
               try {
                 if (navigator.share)
@@ -1047,13 +1047,13 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
                 onWatch={stage ? (test, answer) => { setBrokenCase({ test, answer, source: outcome.source }); watch(); } : undefined}
                 onFound={(found) => {
                   setMeasured({ source: outcome.source, found });
-                  // The record keeps a cause only when a known wrong idea gives every number.
                   // What was measured on the first wrong code stays with it, for the question after the repair and for the Journal.
                   change((d) => {
                     const own = d.mistakes?.[p.id];
                     if (!own || own.repairedAt || own.seen || own.first !== outcome.source || !found.series) return d;
                     return { ...d, mistakes: { ...d.mistakes, [p.id]: { ...own, seen: { says: found.belief, arg: found.series.arg } } } };
                   });
+                  // The record keeps a cause only when a known wrong idea gives every number.
                   if (found.sure !== "proved") return;
                   change((d) => {
                     const own = d.mistakes?.[p.id];
@@ -1593,10 +1593,10 @@ function Win({
   total,
   source,
   demo = false,
-}: {
-  p: Problem;
   mistake,
   onCheck,
+}: {
+  p: Problem;
   win: NonNullable<Outcome["win"]>;
   seeds: boolean[];
   kinds: (SeedKind | null)[];
@@ -1619,11 +1619,11 @@ function Win({
   source: string;
   /** On the tour nothing is kept, so the panel must not say it was saved. */
   demo?: boolean;
-}) {
-  const attempt = win.first
   /** The repaired mistake on this problem, for Phi's question about the same idea. */
   mistake?: CodeMistake;
   onCheck: (check: NonNullable<CodeMistake["check"]>) => void;
+}) {
+  const attempt = win.first
     ? "on the first attempt"
     : `on attempt ${win.tries}`;
   return (
@@ -1677,9 +1677,9 @@ function Win({
             solution. Bright edge: remembered later in a follow-up.
           </li>
         </ul>
+        {mistake?.repairedAt && !demo && <NewQuestion p={p} m={mistake} onDone={onCheck} />}
         {!p.followUpOf && rec && (
           <div
-        {mistake?.repairedAt && !demo && <NewQuestion p={p} m={mistake} onDone={onCheck} />}
             className="border-l-2 border-action pl-3"
             data-testid="problem-recommend"
           >
