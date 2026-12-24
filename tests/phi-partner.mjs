@@ -73,6 +73,18 @@ assert.match(words(ask("why did it fall back?", after([300]))), /6\.02 km\/s the
 assert.match(words(ask("why did this happen?", after([700]))), /never stops/);
 assert.match(words(ask("why did it fall back?", after([]))), /no launch yet/);
 
+// The student has not crossed out anything yet: Phi asks, and does not give the new range away.
+{
+  const seek = after([511], { open: [0, 1023] });
+  let turn = ask("hint", seek);
+  for (const level of [1, 2, 3]) {
+    assert.equal(turn.reply.level, level);
+    assert.ok(!/512 speeds|10\.26/.test(all(turn)), all(turn));
+    turn = ask("next hint", seek, turn.talk, turn.reply);
+  }
+  assert.ok(!/512 speeds|10\.26/.test(all(ask("how many are left", seek))));
+}
+
 // ---------- The student's own function ----------
 const found = after(halving);
 assert.match(words(ask("why is my code wrong", { ...found, run: { result: TRUE - 1, calls: 10, right: false } })), /this one falls back/);

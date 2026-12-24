@@ -134,6 +134,11 @@ function codeHelp(s: Seek, level: number): Partner {
   return { ...base, says: [t("Take three speeds, where the first falls back and the other two escape. low is 0, high is 2, mid is 1.", "তিনটা গতি নাও: প্রথমটা ফিরে আসে, বাকি দুটো মুক্তি পায়। low 0, high 2, mid 1।"), t("mid escapes. The answer is place 1, so it must stay in. Then low 0, high 1, mid 0: it falls back, and only place 1 is left. Walk your code through the same three.", "mid মুক্তি পায়। উত্তর ১ নম্বর ঘর, তাই সেটা থাকতেই হবে। তারপর low 0, high 1, mid 0: ফিরে আসে, শুধু ১ নম্বর বাকি। তোমার কোডকেও এই তিনটার মধ্যে দিয়ে চালাও।")] };
 }
 
+/** The last result is in, but the student has not crossed out yet what it proves. Then Phi does not do that step for them. */
+const pending = (s: Seek) => {
+  const n = now(s);
+  return Boolean(n.last && s.open && (s.open[0] < n.low || s.open[1] > n.high));
+};
 /** One of the five steps. */
 export function hint(s: Seek, level: number): Partner {
   if (s.run && !s.run.right && level < 5) return codeHelp(s, level);
@@ -155,6 +160,13 @@ export function hint(s: Seek, level: number): Partner {
       ? [t(`${valueAt(s, n.last.at)} escaped. Could a slower speed also work? And do you still need the faster ones?`, `${valueAt(s, n.last.at)} মুক্তি পেয়েছে। আরও ধীর কোনো গতিতেও কি হতে পারে? আর দ্রুতগুলো কি এখনো দরকার?`)]
       : [t(`${valueAt(s, n.last.at)} fell back. Can any slower speed escape?`, `${valueAt(s, n.last.at)} ফিরে এসেছে। এর চেয়ে ধীর কোনো গতি কি মুক্তি পেতে পারে?`)];
     return { says, level: 1, asks, acts: n.last ? ["show-last"] : [] };
+  }
+  if (pending(s) && (level === 2 || level === 3)) {
+    const { ok, at } = n.last;
+    const v = valueAt(s, at);
+    return level === 2
+      ? { level, asks, acts: ["show-range"], says: [ok ? t(`Find ${v} in the range. Everything to its right gets a stronger push. What must happen to those launches?`, `খোলা অংশে ${v} খুঁজে বের করো। তার ডানের সবগুলো আরও জোরে ধাক্কা পায়। ওই উৎক্ষেপণগুলোর কী হবে?`) : t(`Find ${v} in the range. Everything to its left gets a weaker push. What must happen to those launches?`, `খোলা অংশে ${v} খুঁজে বের করো। তার বাঁয়ের সবগুলো আরও আস্তে ধাক্কা পায়। ওই উৎক্ষেপণগুলোর কী হবে?`)] }
+      : { level, asks, acts: ["show-range"], maths: [{ left: "energy of the push for 1 kg", right: "v² / 2" }], says: [ok ? t(`The energy grows with the speed, and at ${v} it was enough. For which other speeds is it enough too?`, `গতি বাড়লে শক্তি বাড়ে, আর ${v} এ তা যথেষ্ট ছিল। আর কোন কোন গতিতে তা যথেষ্ট?`) : t(`The energy grows with the speed, and at ${v} it was too little. For which other speeds is it too little too?`, `গতি বাড়লে শক্তি বাড়ে, আর ${v} এ তা কম পড়েছে। আর কোন কোন গতিতে তা কম পড়বে?`)] };
   }
   if (level === 2)
     return { level: 2, asks, acts: ["show-range"], says: [
@@ -184,6 +196,7 @@ function status(s: Seek): Partner {
   const over = ended(s);
   if (over) return over;
   const n = now(s);
+  if (pending(s)) return hint(s, 1);
   return { asks: [{ label: L.hint, arg: "hint" }], acts: ["show-range"], says: [
     n.last ? t(`${num(n.open)} of ${num(s.count)} speeds are still possible, from ${valueAt(s, n.low)} to ${valueAt(s, n.high)}. You have ${launches(n.rest).en} left.`, `${num(s.count)}টার মধ্যে ${num(n.open)}টা গতি এখনো সম্ভব, ${valueAt(s, n.low)} থেকে ${valueAt(s, n.high)}। হাতে ${launches(n.rest).bn}।`)
       : t(`Nothing is ruled out yet: all ${num(s.count)} speeds are possible, and you have ${launches(n.rest).en}.`, `এখনো কিছু বাদ যায়নি: ${num(s.count)}টা গতিই সম্ভব, হাতে ${launches(n.rest).bn}।`),
