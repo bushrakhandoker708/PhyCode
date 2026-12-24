@@ -18,6 +18,7 @@ import { runMission } from "@/mission/run";
 import BreakIt from "@/components/Problems/BreakIt";
 import Counterfactual from "@/components/Problems/Counterfactual";
 import Detective from "@/components/Problems/Detective";
+import NewQuestion from "@/components/Problems/NewQuestion";
 import { canDetect, type Finding } from "@/problems/detective";
 import BrakeTrace from "@/components/Problems/BrakeTrace";
 import JourneyBar from "@/components/Problems/JourneyBar";
@@ -42,6 +43,7 @@ import {
   recommend,
   recordOf,
   remembers,
+  type CodeMistake,
   type Recommendation,
 } from "@/problems/mistakes";
 import { LEADS } from "@/problems/leads";
@@ -890,6 +892,13 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
             source={outcome.source}
             demo={demo}
             onShare={async () => {
+            mistake={data.mistakes?.[p.id]}
+            onCheck={(check) =>
+              change((d) => {
+                const own = d.mistakes?.[p.id];
+                return own && !own.check ? { ...d, mistakes: { ...d.mistakes, [p.id]: { ...own, check } } } : d;
+              })
+            }
               const url = `${location.origin}/solve/${p.id}`;
               try {
                 if (navigator.share)
@@ -1034,6 +1043,12 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
                 onFound={(found) => {
                   setMeasured({ source: outcome.source, found });
                   // The record keeps a cause only when a known wrong idea gives every number.
+                  // What was measured on the first wrong code stays with it, for the question after the repair and for the Journal.
+                  change((d) => {
+                    const own = d.mistakes?.[p.id];
+                    if (!own || own.repairedAt || own.seen || own.first !== outcome.source || !found.series) return d;
+                    return { ...d, mistakes: { ...d.mistakes, [p.id]: { ...own, seen: { says: found.belief, arg: found.series.arg } } } };
+                  });
                   if (found.sure !== "proved") return;
                   change((d) => {
                     const own = d.mistakes?.[p.id];
@@ -1575,6 +1590,8 @@ function Win({
   demo = false,
 }: {
   p: Problem;
+  mistake,
+  onCheck,
   win: NonNullable<Outcome["win"]>;
   seeds: boolean[];
   kinds: (SeedKind | null)[];
@@ -1599,6 +1616,9 @@ function Win({
   demo?: boolean;
 }) {
   const attempt = win.first
+  /** The repaired mistake on this problem, for Phi's question about the same idea. */
+  mistake?: CodeMistake;
+  onCheck: (check: NonNullable<CodeMistake["check"]>) => void;
     ? "on the first attempt"
     : `on attempt ${win.tries}`;
   return (
@@ -1654,6 +1674,7 @@ function Win({
         </ul>
         {!p.followUpOf && rec && (
           <div
+        {mistake?.repairedAt && !demo && <NewQuestion p={p} m={mistake} onDone={onCheck} />}
             className="border-l-2 border-action pl-3"
             data-testid="problem-recommend"
           >

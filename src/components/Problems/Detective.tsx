@@ -7,6 +7,7 @@ import { detect, META, plan, type Finding, type Series } from "@/problems/detect
 import { investigate, type Case } from "@/problems/investigator";
 import { LAWS } from "@/problems/suspects";
 import { lesson, question } from "@/problems/teach";
+import TwoCases from "./TwoCases";
 
 type Run = { results?: { result?: unknown; error?: string }[]; error?: string; status?: string };
 
@@ -127,6 +128,10 @@ export default function Detective({ p, source, quiet, onWatch, onFound, onHelp }
       )}
       {table && input && (
         <>
+          <p className="text-base">Phi&apos;s experiment: two cases in which only the {input.name} is different.</p>
+          <TwoCases rows={table.rows} arg={table.arg} meta={meta} />
+          <details>
+          <summary className="min-h-[44px] cursor-pointer py-2 text-base font-semibold">One more case, and a graph</summary>
           <div className="overflow-x-auto">
             <table className="w-full max-w-xl text-left text-base" data-testid="detective-table">
               <caption className="pb-1 text-left text-muted">
@@ -152,6 +157,7 @@ export default function Detective({ p, source, quiet, onWatch, onFound, onHelp }
           </div>
           <Lines rows={table.rows} arg={table.arg} />
           <p className="text-base text-muted">Dashed line: your code. Solid line: physics.</p>
+          </details>
         </>
       )}
       <details className="text-base" data-testid="detective-steps">
@@ -217,7 +223,7 @@ export default function Detective({ p, source, quiet, onWatch, onFound, onHelp }
           {picked !== null && (
             <p role="status" data-testid="detective-said">
               {picked === right.ratio
-                ? `Yes: from ${say(one.want)} to ${say(two.want)}${unit(meta.output.unit)}. Which part of your line should make that happen? Change it and run again.`
+                ? `Yes: from ${say(one.want)} to ${say(two.want)}${unit(meta.output.unit)}. ${right.ratio === 4 ? `Why four times, when the ${input.name} only doubled?` : "Why?"} Which part of your line should make that happen? Change it and run again.`
                 : `Look again: physics goes from ${say(one.want)} to ${say(two.want)}${unit(meta.output.unit)}. How many times is that?`}
             </p>
           )}

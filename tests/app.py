@@ -2539,6 +2539,8 @@ def _(a):
     a.go('/solve/kinetic-energy')
     submit('def kinetic_energy(m, v):\n    return 0.5 * m * v\n')
     expect(a.page.get_by_test_id('detective-belief')).to_contain_text('doubling the speed doubles the energy', timeout=60000)
+    for cell in ('5,000 J', '10,000 J', '50,000 J', '200,000 J'):
+        expect(a.page.get_by_test_id('detective-cases')).to_contain_text(cell)
     for cell in ('5,000 J', '50,000 J', '200,000 J', '450,000 J'):
         expect(a.page.get_by_test_id('detective-table')).to_contain_text(cell)
     expect(a.page.get_by_test_id('detective-ask')).to_contain_text('only one input changes')
@@ -2558,6 +2560,12 @@ def _(a):
     expect(a.page.get_by_test_id('problem-win')).to_be_visible(timeout=60000)
     assert a.page.get_by_test_id('detective').count() == 0
     expect(a.page.get_by_test_id('problem-recommend')).to_be_visible()
+    expect(a.page.get_by_test_id('new-question')).to_contain_text('A spacecraft becomes three times as fast')
+    a.page.get_by_test_id('new-question-option').filter(has_text='9 times').click()
+    expect(a.page.get_by_test_id('new-question-said')).to_contain_text('3 × 3 = 9')
+    a.go('/review')
+    expect(a.page.get_by_test_id('mistake-remembered')).to_contain_text('doubling the speed doubles the energy')
+    expect(a.page.get_by_test_id('mistake-remembered')).to_contain_text('right on the first try: 9 times as large')
     assert not a.problems, a.problems
 
 

@@ -15,6 +15,7 @@ import {
   nextDue,
   passedAlone,
   recommend,
+  remembered,
   SCHEDULE_DAYS,
   type CodeMistake,
 } from "@/problems/mistakes";
@@ -172,6 +173,11 @@ function Record({ m, now }: { m: CodeMistake; now: number }) {
             ? `Yes, on ${dateOf(m.repairedAt)}, on attempt ${m.tries ?? "?"}, ${m.helped ? "after opening a hint or the solution" : "without hints or the solution"}.`
             : "Not yet."}
         </p>
+        {remembered(m) && (
+          <p data-testid="mistake-remembered">
+            <strong>What Phi remembers.</strong> {remembered(m)}
+          </p>
+        )}
       </div>
       {(m.first || m.fixed || m.reviews.length > 0) && (
         <details className="text-base" data-testid="mistake-code">
