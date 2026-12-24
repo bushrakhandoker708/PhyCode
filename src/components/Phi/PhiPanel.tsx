@@ -6,7 +6,7 @@ import QuestionCard from "@/components/Learn/QuestionCard";
 import { claimById } from "@/learn/claims";
 import { conceptById } from "@/learn/concepts";
 import { equationById } from "@/learn/equations";
-import { show } from "@/learn/expr";
+import { show, parse } from "@/learn/expr";
 import { questionById } from "@/learn/questions";
 import { useLearn } from "@/learn/store";
 import { actionById } from "@/phi/actions";
@@ -16,6 +16,9 @@ import type { Worked } from "@/phi/tools";
 import { t, type Lang, type T } from "@/phi/words";
 import PhiAvatar from "./PhiAvatar";
 import PhiPicture from "./PhiPicture";
+import WatchNext from "./Video";
+import { useClear } from "./useClear";
+import { isFound } from "@/phi/partner";
 import { usePhiContext, usePhiState, type AiAnswer, type Entry, type Settings } from "./PhiProvider";
 
 /** Bengali first when both are wanted. A text without a translation stays English. */
@@ -62,8 +65,20 @@ const describe = (part: string, seen: Partial<Context>): string | null => {
     case "prediction": return seen.prediction ? `Your prediction: ${seen.prediction}` : null;
     case "code": return seen.code ? (seen.code.report ? "Your code and its last test" : "Your code, not tested yet") : null;
     case "claim": return seen.claim ? `Claim: ${claimById(seen.claim.id)?.title}, ${seen.claim.tests} ${seen.claim.tests === 1 ? "test" : "tests"}` : null;
+    case "run": return seen.run ? `Your last run: ${seen.run.title}` : null;
     case "selection": return seen.selection ? `Marked: “${seen.selection.length > 40 ? `${seen.selection.slice(0, 40)}…` : seen.selection}”` : null;
     default: return null;
+  }
+};
+
+/** A formula that cannot be read is shown as it is written. It must never take the page down: a saved conversation would do so every time. */
+const drawable = (left: string | undefined, right: string) => {
+  try {
+    parse(right);
+    if (left && !/^\w+$/.test(left)) parse(left);
+    return true;
+  } catch {
+    return false;
   }
 };
 
@@ -149,7 +164,7 @@ const Working: React.FC<{ worked: Worked; language: Lang }> = ({ worked, languag
 
 /** The text of an answer, for the clipboard. */
 const plain = (reply: Reply, ai: AiAnswer | undefined, language: Lang) =>
-  [...reply.say.map((text) => word(text, language)), ai?.text, ...(reply.maths ?? []).map(({ left, right, note }) => `${left ? `${left} = ` : ""}${right}${note ? `  (${word(note, language)})` : ""}`), reply.worked?.result].filter(Boolean).join("\n");
+  [...reply.say.map((text) => word(text, language)), ai?.text, ...(reply.maths ?? []).map(({ left, right, note }) => `${left ? `${left} = ` : ""}${right}${note ? `  (${word(note, language)})` : ""}`), reply.code, reply.worked?.result].filter(Boolean).join("\n");
 
 const Sources: React.FC<{ list: { title: string; href: string | null }[]; numbered?: boolean }> = ({ list, numbered }) => {
   const { go } = usePhiState();
@@ -174,8 +189,8 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
   let sentences = 0;
   const shown = Math.max(1, reply.say.findIndex((text) => (sentences += (text.en.match(/[.!?](\s|$)/g) ?? [text.en]).length) >= 3) + 1 || reply.say.length);
   const language: Lang = settings.language === "auto" ? reply.tongue ?? "en" : settings.language;
-  const aiCan = Boolean(usage?.ready && usage.left > 0 && online && thinking === null && !(context.question?.exam && !context.question.answered));
-  const canAsk = last && !ai && aiCan && !["exam", "greet", "topic", "stop", "again", "thanks"].includes(reply.intent);
+  const aiCan = Boolean(usage?.ready && usage.left > 0 && online && thinking === null && !(context.question?.exam && !context.question.answered) && !(context.seek && !isFound(context.seek)));
+  const canAsk = last && !ai && aiCan && !["exam", "greet", "topic", "stop", "again", "thanks", "partner"].includes(reply.intent);
   const source = ai ? "ai" : reply.source === "guide" || reply.source === "offline" ? null : reply.source;
   const copy = async () => {
     await navigator.clipboard?.writeText(plain(reply, ai, language)).then(() => setCopied(true), () => {});
@@ -226,7 +241,7 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
       {reply.maths?.map(({ left, right, note }, i) => (
         <figure key={i} className="mt-3">
           <span className={reply.maths!.length > 2 ? "text-xl" : "text-2xl"}>
-            <Maths left={left} right={right} />
+            {drawable(left, right) ? <Maths left={left} right={right} /> : `${left ? `${left} = ` : ""}${right}`}
           </span>
           {note && (
             <figcaption className="text-sm text-muted">
@@ -235,6 +250,7 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
           )}
         </figure>
       ))}
+      {reply.code && <pre className="mt-3 overflow-x-auto rounded border border-line bg-paper/80 p-3 font-mono text-sm" tabIndex={0} aria-label="Python" data-testid="phi-code">{reply.code}</pre>}
       {reply.worked && <Working worked={reply.worked} language={language} />}
       {reply.picture && (
         <figure className="phi-picture mt-3 border border-line p-3" data-testid="phi-picture">
@@ -285,6 +301,7 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
       )}
       {reply.quiz && (last || !done) && <Quiz key={reply.quiz} entry={id} id={reply.quiz} />}
       {reply.termQuiz && (last || !done) && <TermQuiz key={reply.termQuiz} entry={id} id={reply.termQuiz} language={language} />}
+      {reply.video && (last || !done) && <WatchNext small topic={reply.video.topic} minutes={reply.video.minutes} />}
       {reply.keep && (
         <section className="mt-3 border border-line p-4" data-testid="phi-keep">
           {reply.keep.kind === "card" ? (
@@ -566,6 +583,7 @@ const PhiDock: React.FC = () => {
   const router = useRouter();
   const button = useRef<HTMLButtonElement>(null);
   const was = useRef(false);
+  const { up, tucked } = useClear(button, ready && !isOpen);
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-phi-open", isOpen);
@@ -593,15 +611,19 @@ const PhiDock: React.FC = () => {
 
   // The editor keeps its own buttons in the right corner.
   const side = router.pathname.startsWith("/problems/") ? "left-3 items-start" : "right-3 items-end sm:right-5";
+  const left = side.startsWith("left");
+  // Up to the first place that covers no control; half out at the edge when there is none.
+  const moved = { transform: up || tucked ? `translate(${tucked ? (left ? "-55%" : "55%") : "0"}, ${-up}px)` : undefined };
+  const glide = "transition-transform duration-200 motion-reduce:transition-none";
   if (settings.size === "small")
     return (
-      <button ref={button} type="button" onClick={() => (change({ size: "full" }), open())} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" className={`fixed bottom-24 z-40 h-11 w-7 border border-line bg-surface font-heading text-xl text-link ${side.startsWith("left") ? "left-0" : "right-0"}`}>
+      <button ref={button} type="button" onClick={() => (change({ size: "full" }), open())} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" data-phi="dock" style={moved} className={`fixed bottom-24 z-40 h-11 w-7 border border-line bg-surface font-heading text-xl text-link ${glide} ${left ? "left-0" : "right-0"}`}>
         Φ
       </button>
     );
   const language: Lang = settings.language === "auto" ? state.tongue : settings.language;
   return (
-    <div className={`fixed bottom-3 z-40 flex flex-col gap-2 sm:bottom-5 ${side}`} data-phi="dock">
+    <div className={`fixed bottom-3 z-40 flex flex-col gap-2 sm:bottom-5 ${glide} ${side}`} style={moved} data-phi="dock">
       {hello ? (
         <section aria-label="Phi noticed something" role="status" className="bg-surface w-[min(20rem,calc(100vw-1.5rem))] border border-action p-4" data-testid="phi-notice">
           <p>

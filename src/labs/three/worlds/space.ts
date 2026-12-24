@@ -156,12 +156,12 @@ export async function space(stage: Stage, glow: number, SUN: THREE.Vector3) {
   return () => void disc.position.copy(stage.camera.position).addScaledVector(SUN, 1500);
 }
 
-/** A spacecraft with its middle at zero and a size of one. */
-async function craft(stage: Stage, file: string) {
+/** A spacecraft with a size of one. `heart` is the middle of its body, where nearly all of its mass is: that point is at zero, not the middle of its outline. */
+async function craft(stage: Stage, file: string, heart = V(0, 0, 0)) {
   const model = await stage.model(`/labs/${file}.glb`);
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(V(0, 0, 0)).length();
-  model.position.sub(box.getCenter(V(0, 0, 0)));
+  model.position.sub(box.getCenter(V(0, 0, 0))).sub(heart);
   for (const m of materialsOf(model)) {
     m.userData.wear = 0;
     const name = m.name.toLowerCase();
@@ -194,12 +194,12 @@ const circle = (stage: Stage, color: number, width: number, opacity: number) => 
 /** The satellite: too slow and it falls, too fast and it leaves. */
 export const orbital: MakeWorld = async (stage, tell) => {
   const SUN = V(0.74, 0.3, -0.52).normalize();
-  const [earth, sky, sat] = await Promise.all([planet(stage, "earth", SUN), space(stage, 0x3f6ea8, SUN), craft(stage, "landsat")]);
+  const [earth, sky, sat] = await Promise.all([planet(stage, "earth", SUN), space(stage, 0x3f6ea8, SUN), craft(stage, "landsat", V(0, 3.6, -3.6))]);
   sat.inner.rotation.y = Math.PI / 2;
   const guide = circle(stage, PALE, 1.5, 0.35);
   const path = new Trail(stage, GOLD, 3, 1, 260);
   const old = [0.55, 0.32, 0.2].map((opacity) => new Trail(stage, SAGE, 2, opacity, 200));
-  const arrows = [new Arrow(stage, CORAL, 0.0024), new Arrow(stage, GOLD, 0.0024), new Arrow(stage, PALE, 0.002)];
+  const arrows = [new Arrow(stage, CORAL, 0.0024, true), new Arrow(stage, GOLD, 0.0024), new Arrow(stage, PALE, 0.002, true)];
   stage.scene.add(path.line, ...old.map((o) => o.line), ...arrows.map((a) => a.group));
   const flash = new THREE.PointLight(0xffa050, 0, 0.8);
   const burn = new THREE.Mesh(stage.keep(new THREE.SphereGeometry(0.02, 20, 12)), stage.keep(new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 4.2, 1.4) })));
@@ -329,7 +329,7 @@ export const gravity: MakeWorld = async (stage, tell) => {
   const rings = [2, 3, 4].map((r) => { const c = circle(stage, PALE, 1.2, 0.13); c.set(r); return c; });
   const spot = circle(stage, GOLD, 2.5, 0.95);
   const left = Array.from({ length: 7 }, () => new Arrow(stage, SAGE, 0.0016));
-  const [now, wish, goal] = [new Arrow(stage, CORAL, 0.0024), new Arrow(stage, GOLD, 0.002), new Arrow(stage, PALE, 0.0015)];
+  const [now, wish, goal] = [new Arrow(stage, CORAL, 0.0024, true), new Arrow(stage, GOLD, 0.002), new Arrow(stage, PALE, 0.0015)];
   stage.scene.add(rule.line, ...[...left, now, wish, goal].map((a) => a.group));
   rule.draw((k) => V(1 + k * 3.1, 0, 0));
   /** The length of an arrow for the pull on the ground. */
@@ -376,7 +376,8 @@ export const gravity: MakeWorld = async (stage, tell) => {
       const far = stage.camera.position.distanceTo(at);
       // The arrow that the craft leaves behind at every half radius.
       left.forEach((a, i) => (t > 0 && stops[i] <= f.x + 1e-9 && stops[i] > 1 ? arrow(a, stops[i], 1 / stops[i] ** 2, 0, far) : a.hide()));
-      if (t > 0) arrow(now, f.x, f.pull, 0.07, far);
+      // The pull starts at the craft. The guess and the full pull are only for comparing, so they stand above it.
+      if (t > 0) now.set(probe.group.position, V(-f.pull * FULL, 0, 0), far);
       else now.hide();
       const r = look.values.r;
       if (look.guess !== null) arrow(wish, r, look.guess, 0.14, far);
@@ -418,9 +419,9 @@ export const attraction: MakeWorld = async (stage, tell) => {
   const SUN = V(0.45, 0.25, 0.86).normalize();
   const UNIT = 8 * EARTH;
   const [earth, moon, sky] = await Promise.all([planet(stage, "earth", SUN), planet(stage, "moon", SUN), space(stage, 0x3f6ea8, SUN)]);
-  const first = [0, 1].map(() => new Arrow(stage, PALE, 0.0016));
-  const wished = [0, 1].map(() => new Arrow(stage, GOLD, 0.002));
-  const truth = [0, 1].map(() => new Arrow(stage, CORAL, 0.0024));
+  const first = [0, 1].map(() => new Arrow(stage, PALE, 0.0016, true));
+  const wished = [0, 1].map(() => new Arrow(stage, GOLD, 0.002, true));
+  const truth = [0, 1].map(() => new Arrow(stage, CORAL, 0.0024, true));
   const paths = [new Trail(stage, SAGE, 2, 0.8, 128), new Trail(stage, SAGE, 2, 0.8, 128)];
   const middle = circle(stage, GOLD, 2.5, 0.95);
   middle.set(0.1);
@@ -437,7 +438,7 @@ export const attraction: MakeWorld = async (stage, tell) => {
     return [V(f.ax / UNIT, 0, -f.ay / UNIT), V(f.x / UNIT, 0, -f.y / UNIT)];
   };
   /** An arrow is as long as the pull is strong, until it would cover the other body. */
-  const long = (times: number) => Math.min(times * 0.85, (look!.values.r / UNIT) * 0.42);
+  const long = (times: number) => Math.min(times * 1.7, (look!.values.r / UNIT) * 0.42);
   stage.handles = [
     {
       targets: () => [hold],
@@ -462,7 +463,7 @@ export const attraction: MakeWorld = async (stage, tell) => {
       hold.scale.setScalar(Math.max(0.6, size[1] * 1.3));
       const far = stage.camera.position.distanceTo(at[0].clone().add(at[1]).multiplyScalar(0.5));
       const toMoon = at[1].clone().sub(at[0]).normalize();
-      const put = (pair: Arrow[], times: number, up: number) => pair.forEach((a, i) => a.set(at[i].clone().addScaledVector(toMoon, (i ? -1 : 1) * size[i] * 1.03).add(V(0, up, 0)), toMoon.clone().multiplyScalar((i ? -1 : 1) * long(times)), far));
+      const put = (pair: Arrow[], times: number, up: number) => pair.forEach((a, i) => a.set(at[i].clone().add(V(0, up, 0)), toMoon.clone().multiplyScalar((i ? -1 : 1) * long(times)), far));
       const hide = (pair: Arrow[]) => pair.forEach((a) => a.hide());
       if (t === 0 || look.open) put(first, 1, far * 0.028);
       else hide(first);
@@ -505,7 +506,7 @@ export const attraction: MakeWorld = async (stage, tell) => {
       const at = places(t);
       const size = sizes();
       const times = run.result / FIRST_PULL;
-      const cut = times * 0.85 > (values.r / UNIT) * 0.42 ? ", arrow cut short" : "";
+      const cut = times * 1.7 > (values.r / UNIT) * 0.42 ? ", arrow cut short" : "";
       const text = t > 0 ? [`${size3(times)}×`, `${size3(times)}×${cut}`] : ["Earth", "Moon"];
       const tags: Label[] = at.map((p, i) => ({ id: `body${i}`, text: text[i], at: p.clone().add(V(0, size[i] + 0.12, 0)) }));
       if (t > 0 || look!.arrows) tags.push({ id: "middle", text: "Common centre", at: V(0, -size[0] - 0.75, 0), tone: "gold" });

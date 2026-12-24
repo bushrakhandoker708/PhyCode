@@ -40,6 +40,25 @@ function bigCase(seed: number, n: number, q: number): TestCase {
   return { args: [m, speeds.map((x) => Math.round(x * 1000) / 1000), energies] };
 }
 
+/** The braking problem on a wet road: the brakes give only grip × a. */
+export function latestBrakeWet(v: number, D: number, a: number, grip: number): number {
+  const t = (D - (v * v) / (2 * a * grip)) / v - REACTION;
+  return t < 0 ? -1 : t;
+}
+
+/** The first car, in the order given, that cannot stop within D metres, or -1. */
+export function firstUnsafe(speeds: number[], D: number, a: number): number {
+  return speeds.findIndex((v) => v * REACTION + (v * v) / (2 * a) > D);
+}
+
+function carsCase(seed: number, n: number, D: number, a: number, unsafeAt: number | null): TestCase {
+  const r = rng(seed);
+  const top = maxSafeSpeed(D, a);
+  const speeds = Array.from({ length: n }, () => Math.round(r() * top * 0.98 * 100) / 100);
+  if (unsafeAt !== null) speeds[unsafeAt] = Math.round((top + 0.5 + r() * 5) * 100) / 100;
+  return { args: [speeds, D, a] };
+}
+
 export const FOLLOWUPS: Problem[] = [
   {
     id: "sprint-energy",
@@ -126,6 +145,65 @@ export const FOLLOWUPS: Problem[] = [
     complexity: "O(q log n) for q targets and n speeds, instead of O(q·n).",
     solution:
       "def smallest_speeds(m, speeds, energies):\n    answers = []\n    for e in energies:\n        lo = 0\n        hi = len(speeds)\n        while lo < hi:\n            mid = (lo + hi) // 2\n            s = speeds[mid]\n            if 0.5 * m * s * s >= e:\n                hi = mid\n            else:\n                lo = mid + 1\n        if lo < len(speeds):\n            answers.append(speeds[lo])\n        else:\n            answers.append(-1)\n    return answers\n",
+    unlisted: true,
+  },
+  {
+    id: "wet-road",
+    followUpOf: ["latest-brake"],
+    title: "Return journey: the same barrier on a wet road",
+    situation: "Yesterday your car met a barrier on a dry road. Today it is raining. Can your braking function survive a wet road?",
+    difficulty: "Easy",
+    idea: "Conditions",
+    statement: [
+      "Everything is as in the braking problem: speed v m/s, a barrier D metres ahead, 0.7 s of reaction, then steady braking.",
+      "But on a wet road the brakes only give grip × a m/s², where grip is between 0.3 and 1 (1 is a dry road).",
+      "Return the latest moment, in seconds from now, at which the driver can decide and still stop at or before the barrier, or -1 if even now is too late.",
+    ],
+    fn: "latest_brake_wet",
+    signature: "latest_brake_wet(v, D, a, grip)",
+    starter: "def latest_brake_wet(v, D, a, grip):\n    # Start from your braking function. What changes on a wet road?\n    return 0\n",
+    examples: [
+      { args: [20, 60, 8, 1], out: "1.05", why: "grip = 1 is the dry road of yesterday: the same answer as before." },
+      { args: [20, 60, 8, 0.5], out: "-1", why: "With half the grip the car needs 20² / (2 × 4) = 50 m to brake, plus 14 m reacting: more than 60 m, so it is already too late." },
+    ],
+    limits: ["1 ≤ v ≤ 50", "1 ≤ D ≤ 1000", "1 ≤ a ≤ 12", "0.3 ≤ grip ≤ 1", "Answers within 0.0001% are accepted."],
+    tests: [{ args: [15, 80, 8, 0.6] }, { args: [30, 200, 9, 0.4] }, { args: [10, 30, 6, 0.3] }, { args: [25, 500, 12, 0.75] }, { args: [1, 1000, 1, 1] }, { args: [40, 150, 10, 0.5] }],
+    expected: ({ args: [v, D, a, grip] }) => latestBrakeWet(v as number, D as number, a as number, grip as number),
+    hint: "Only the braking changes: replace a with grip × a in the braking distance.",
+    more: ["t = (D − v² / (2 · grip · a)) / v − 0.7, and -1 when that is below 0."],
+    physics: "Less grip means a smaller braking acceleration, so the braking distance v²/(2a) grows by 1/grip.",
+    solution: "def latest_brake_wet(v, D, a, grip):\n    t = (D - v * v / (2 * a * grip)) / v - 0.7\n    if t < 0:\n        return -1\n    return t\n",
+    unlisted: true,
+  },
+  {
+    id: "thousand-cars",
+    followUpOf: ["latest-brake"],
+    title: "Return journey: one car was easy, what about 1,000?",
+    situation: "A line of cars approaches a barrier that has just come down. Which is the first car that cannot stop in time?",
+    difficulty: "Easy",
+    idea: "Lists",
+    statement: [
+      "speeds lists the speeds of the cars in m/s, in the order they arrive. Each driver sees the barrier D metres ahead, reacts for 0.7 s, then brakes at a m/s².",
+      "A car is safe when v × 0.7 + v² / (2a) ≤ D. Return the position, counting from 0, of the first car that is not safe, or -1 if every car stops in time.",
+      "One hidden test has 1,000 cars.",
+    ],
+    fn: "first_unsafe",
+    signature: "first_unsafe(speeds, D, a)",
+    starter: "def first_unsafe(speeds, D, a):\n    # Check the cars in order.\n    return -1\n",
+    examples: [
+      { args: [[10, 20, 26, 15], 60, 8], out: "2", why: "20 m/s needs 14 + 25 = 39 m. 26 m/s needs 18.2 + 42.25 = 60.45 m, more than 60: car 2 is the first that cannot stop." },
+      { args: [[5, 8], 30, 6], out: "-1", why: "Both cars stop within 30 m." },
+    ],
+    limits: ["1 ≤ len(speeds) ≤ 1,000", "0 ≤ each speed ≤ 60", "1 ≤ D ≤ 500", "1 ≤ a ≤ 12"],
+    tests: [{ args: [[0], 1, 1] }, { args: [[60], 500, 12] }, carsCase(3, 1000, 120, 7, 731), carsCase(5, 1000, 80, 9, null), carsCase(9, 1000, 300, 4, 0)],
+    expected: ({ args: [speeds, D, a] }) => firstUnsafe(speeds as number[], D as number, a as number),
+    check: (got, { args: [speeds, D, a] }) => got === firstUnsafe(speeds as number[], D as number, a as number),
+    hint: "Loop over the cars with their positions. Work out each car's stopping distance and stop at the first one that is too long.",
+    more: ["for i in range(len(speeds)): v = speeds[i]; if v * 0.7 + v * v / (2 * a) > D: return i"],
+    physics: "The same stopping distance as yesterday, reaction plus braking, now checked for many cars.",
+    algorithm: "One pass over the list that stops at the first car that fails.",
+    complexity: "O(n) for n cars.",
+    solution: "def first_unsafe(speeds, D, a):\n    for i in range(len(speeds)):\n        v = speeds[i]\n        if v * 0.7 + v * v / (2 * a) > D:\n            return i\n    return -1\n",
     unlisted: true,
   },
 ];

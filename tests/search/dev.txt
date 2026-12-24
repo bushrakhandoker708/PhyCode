@@ -1,0 +1,33 @@
+# Practice questions for building the search. Taken from reakha's brief of 24 Dec 2026, or close to it. The frozen test uses other questions.
+# kind | style | question | subjects that count as right (any of them)
+core | plain | why it rains? | rain
+core | plain | why does it rain | rain
+core | bengali | বৃষ্টি কেন হয়? | rain
+core | banglish | brishti keno hoy | rain
+core | typo | why dos it rane | rain
+core | plain | why do rockets escape? | escape
+core | typo | escape velosity | escape
+core | bengali | মুক্তিবেগ কী | escape
+core | plain | why do cars crash? | braking, sorting
+core | banglish | gari crash kore keno | braking, sorting
+core | plain | why do ships float? | buoyancy
+core | bengali | জাহাজ ভাসে কেন? | buoyancy
+core | banglish | jahaj bhashe keno | buoyancy
+core | plain | why do sunflower seeds spiral? | sunflower
+core | plain | why doesn't the Moon fall onto Earth? | orbit
+core | plain | why do we feel lighter in water? | buoyancy
+core | plain | why can't we escape Earth's gravity by jumping? | escape
+core | equation | E = 1/2 mv^2 | energy
+core | equation | F=ma | force
+core | code | binary search | binary-search
+core | code | maximum rainfall in seven consecutive days | sliding-window
+core | code | how does GPS find routes? | dijkstra, a-star
+core | code | why does my function return None | return
+open | everyday | why is the sky blue? | sky-colour
+open | everyday | why do aeroplanes fly? | flight
+open | everyday | why does a football curve? | spin
+open | everyday | how does heat spread? | heat
+open | everyday | why do traffic jams happen? | traffic
+outside | trap | sunflower oil price today | -
+outside | plain | football score yesterday | -
+outside | plain | book a hotel | -

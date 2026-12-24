@@ -1,0 +1,63 @@
+import Link from "next/link";
+import LearnFrame, { TEXT_LINK } from "@/components/Learn/LearnFrame";
+
+/** What is AI in PhyCode, what is not, and how each part was tested. The numbers are in docs/evidence-2026-12-24. */
+const PARTS: [string, string, string][] = [
+  ["Trained machine learning", "Phi Diagnose, a small text classifier that runs in your browser. It reads your explanation in the mission Escape from Earth and picks one of five teaching steps, or asks you. Experimental.", "Used in one mission"],
+  ["Scientific calculations", "Orbits, braking, floating and every other simulation follow equations in code. Tests decide whether your program is right. No AI is involved.", "Everywhere"],
+  ["Written explanations", "They were written in advance, with help from an AI assistant. Phi's conversations choose among them with rules. The same question gets the same answer.", "Phi, search, lessons"],
+  ["Finding by meaning", "The search turns a question in English, Bengali or Banglish into a set of ideas with word lists, and shows an answer only when the ideas fit. It is not a trained model. We tested a multilingual language model for it: alone it found the right subject first in 59% of our practice questions, the word lists in 93%, though the lists had been built with those questions in view. So we did not add its 118 MB.", "Search"],
+  ["Generative AI", "Optional. When a language model is connected, it may word a hint, and the page says so. None is connected on the public site.", "Off"],
+];
+const H2 = "mt-14 text-3xl";
+export default function AiEvidence() {
+  return (
+    <LearnFrame title="What is AI here, and how well it works" lead="The numbers come from tests in the project's code. Where we judged by reading, it says so. No real student has been measured yet.">
+      <h2 className={H2}>Which part does what</h2>
+      <dl className="mt-4 max-w-4xl divide-y divide-line" data-testid="ai-parts">
+        {PARTS.map(([name, what, where]) => (
+          <div key={name} className="grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[14rem_1fr]">
+            <dt className="text-lg font-semibold">
+              {name}
+              <span className="block text-sm font-normal text-muted">{where}</span>
+            </dt>
+            <dd className="text-lg leading-relaxed">{what}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="max-w-3xl space-y-4 text-lg leading-relaxed">
+        <h2 className={H2}>Phi Diagnose: it answers less, to be right more often</h2>
+        <p data-testid="ai-selective">
+          On 150 test sentences Phi chose a teaching step for <strong>65.3%</strong> of them, and was right in <strong>90.8%</strong> of those (89 of 98). For the other 34.7% it asked a question instead. In 22 of those 52 cases it did not need to ask.
+        </p>
+        <p>Eleven of the 150 sentences are close to a training sentence. Without them it is right in 80 of 89. In a harder check on its training sentences, where whole ideas were held back and it could not ask, it was right in 74%.</p>
+
+        <h2 className={H2}>The search</h2>
+        <p data-testid="ai-search">
+          On 170 new questions about subjects PhyCode covers, the right subject was shown as the answer in <strong>124 (73%)</strong>, below our aim of 80%. It was among the first three results in 166 (98%). Two answers were misleading. All 36 questions about other things got an honest “no answer”.
+        </p>
+        <p>By our own reading, 117 of the 170 got a text that fully answers the question. The first version, on another set of questions, showed the right answer in 36 of 121.</p>
+
+        <h2 className={H2}>Who wrote the test questions</h2>
+        <p>
+          <strong>AI-written:</strong> all sentences and questions above. The last search questions came from a second AI model that had not seen the search, but the same model also wrote part of our practice questions. Real people may ask in other ways.
+        </p>
+        <p>
+          <strong>From people:</strong> nothing yet. So we do not know how well Phi reads real students, and we make no claim that it improves learning.
+        </p>
+
+        <h2 className={H2}>Known limits</h2>
+        <ul className="ml-6 list-disc space-y-2">
+          <li>Phi Diagnose knows one mission. It answers no general science question.</li>
+          <li>It is weakest on reasons about energy and about when a search should stop.</li>
+          <li>The search knows a limited list of subjects, and its written answers are in English.</li>
+          <li>The Bengali texts have not all been checked by a second reader.</li>
+        </ul>
+        <p>
+          <Link href="/ai-limitations" className={TEXT_LINK}>What Phi can and cannot do</Link>
+        </p>
+      </div>
+    </LearnFrame>
+  );
+}

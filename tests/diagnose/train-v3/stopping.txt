@@ -1,0 +1,24 @@
+# label stopping, added for v3 on 24 Dec 2026. finding | english | bengali | banglish
+returns-failing-speed | When it finished I returned the smaller end of the gap. | শেষ হলে ফাঁকের ছোট প্রান্তটা ফেরত দিয়েছি। | shesh hole faak er choto pranto ta ferot diyechi
+returns-failing-speed | I sent back whatever mid was at the end. | শেষে mid যা ছিল তা-ই ফেরত পাঠিয়েছি। | sheshe mid ja chilo tai ferot pathiyechi
+returns-failing-speed | Low and high nearly touch, does it matter which one I give? | low আর high প্রায় লেগে গেছে, কোনটা দিই তাতে কি আসে যায়? | low ar high pray lege geche, konta dei tate ki ashe jay
+returns-failing-speed | I returned the last speed I tested without checking if it escaped. | শেষ যে বেগ পরীক্ষা করেছি সেটাই দিয়েছি, পালায় কি না দেখিনি। | shesh je beg test korechi shetai diyechi, palay kina dekhini
+wrong-speed | I repeat the loop fifteen times, a number I made up. | লুপটা পনেরো বার চালাই, সংখ্যাটা আন্দাজে নেওয়া। | loop ta ponero bar chalai, number ta andaje neya
+wrong-speed | I forgot the epsilon that the question gives. | প্রশ্নে দেওয়া epsilon ব্যবহার করতে ভুলে গেছি। | proshne deya epsilon use korte bhule gechi
+wrong-speed | A for loop with a fixed count felt simpler than checking the gap. | ফাঁক দেখার চেয়ে নির্দিষ্ট সংখ্যার for লুপ সহজ লেগেছে। | faak dekhar cheye nirdishto shongkhar for loop shohoj legeche
+wrong-speed | I didn't know how exact my result must be. | ফল কতটা সূক্ষ্ম হতে হবে জানতাম না। | result koto ta shukkho hote hobe jantam na
+stops-early | Four or five halvings looked good enough. | চার পাঁচবার অর্ধেক করাই যথেষ্ট মনে হয়েছে। | char pach bar ordhek korai jothesto mone hoyeche
+stops-early | I broke out of the loop with a big gap left. | বড় ফাঁক রেখেই লুপ থেকে বেরিয়ে গেছি। | boro faak rekhei loop theke beriye gechi
+stops-early | The difference was still one whole km/s when I ended it. | থামানোর সময় পার্থক্য তখনও পুরো এক কিমি ছিল। | thamanor shomoy difference tokhono puro ek km chilo
+stops-early | It was roughly right so I finished the search. | মোটামুটি ঠিক ছিল, তাই খোঁজা শেষ করেছি। | motamuti thik chilo tai khoja shesh korechi
+never-stops | The condition asks for equal numbers and decimals never become equal. | শর্তে সমান সংখ্যা চেয়েছি, দশমিক কখনো সমান হয় না। | condition e shoman number cheyechi, decimal kokhono shoman hoy na
+never-stops | My loop has no way out. | আমার লুপ থেকে বেরোনোর কোনো পথ নেই। | amar loop theke beronor kono poth nei
+never-stops | When is the search allowed to end? | খোঁজাটা কখন শেষ হতে পারে? | khoja ta kokhon shesh hote pare
+never-stops | It runs on and on because I never compare the gap with eps. | ফাঁকটা eps এর সঙ্গে মেলাই না, তাই চলতেই থাকে। | faak ta eps er shathe melai na tai cholte i thake
+python-error | What do I put in the while condition? | while এর শর্তে কী লিখব? | while er condition e ki likhbo
+python-error | I couldn't express small enough gap in Python. | ফাঁক যথেষ্ট ছোট, এটা পাইথনে লিখতে পারিনি। | faak jothesto choto, eta python e likhte parini
+never-stops | while True | while True লিখেছি | while True likhechi
+returns-failing-speed | return low | return low দিয়েছি | return low diyechi
+returns-failing-speed | return mid | return mid দিয়েছি | return mid diyechi
+wrong-speed | forgot epsilon | epsilon ভুলে গেছি | epsilon bhule gechi
+stops-early | stopped too soon | আগেই থেমেছি | agei themechi

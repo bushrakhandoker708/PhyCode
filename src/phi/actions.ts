@@ -16,6 +16,8 @@ export interface Action {
   target?: string;
   /** Said when the target is not there. */
   missing?: T;
+  /** The page listens for this and shows the target. */
+  event?: "phi:rewind" | "phi:replay" | "phi:show-range" | "phi:show-last" | "phi:show-code" | "phi:show-graph";
   /** Words that lead here. */
   words?: RegExp;
 }
@@ -42,6 +44,12 @@ const POINT: Action[] = [
   { id: "see-compare", what: t("Visualise the error", "ভুলটা ছবিতে দেখাও"), target: "[data-testid=compare]", missing: t("There is no drawing for this mistake.", "এই ভুলের কোনো ছবি নেই।") },
   { id: "see-sliders", what: t("Show the controls", "নিয়ন্ত্রণগুলো দেখাও"), target: "[data-testid=explorer] input[type=range]", missing: t("There are no sliders on this page.", "এই পাতায় কোনো স্লাইডার নেই।") },
   { id: "see-question", what: t("Show the question", "প্রশ্নটা দেখাও"), target: "[data-testid=question]", missing: t("There is no question on this page.", "এই পাতায় কোনো প্রশ্ন নেই।") },
+  { id: "rewind", what: t("Rewind to that moment", "সেই মুহূর্তে ফিরে যাও"), event: "phi:rewind", target: "[data-testid=counterfactual]", missing: t("There is no run to rewind on this page.", "এই পাতায় ফেরানোর মতো কোনো রান নেই।") },
+  { id: "replay", what: t("Watch the run again", "রানটা আবার দেখো"), event: "phi:replay", target: "[data-testid=dual-visualiser]", missing: t("There is no replay on this page yet.", "এই পাতায় এখনো কোনো রিপ্লে নেই।") },
+  { id: "show-range", what: t("Show me the open range", "খোলা অংশটা দেখাও"), event: "phi:show-range", target: "[data-testid=seek-range]", missing: t("There is no search range on this page.", "এই পাতায় খোঁজার কোনো অংশ নেই।") },
+  { id: "show-last", what: t("Show my last launch", "আমার শেষ উৎক্ষেপণ দেখাও"), event: "phi:show-last", target: "[data-testid=seek-flight]", missing: t("There is no launch to show yet.", "দেখানোর মতো উৎক্ষেপণ এখনো নেই।") },
+  { id: "show-graph", what: t("Show me on the graph", "গ্রাফে দেখাও"), event: "phi:show-graph", target: "[data-testid=energy-graph]", missing: t("There is no graph on this page yet.", "এই পাতায় এখনো কোনো গ্রাফ নেই।") },
+  { id: "show-code", what: t("Show it in the code", "কোডে দেখাও"), event: "phi:show-code", target: "[data-testid=seek-code]", missing: t("The code is not on the page yet.", "কোডটা এখনো পাতায় নেই।") },
   { id: "see-card", what: t("Keep this as a revision card", "এটা রিভিশন কার্ড করে রাখো"), target: "[data-testid=card-draft]", missing: t("Repair the code first. Then the card can hold your own correct line. Your mistake is already kept in Review.", "আগে কোডটা ঠিক করো, তাহলে কার্ডে তোমার সঠিক লাইনটা থাকবে। ভুলটা রিভিউতে রাখা আছে।") },
 ];
 

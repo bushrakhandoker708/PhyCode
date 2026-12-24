@@ -1,0 +1,79 @@
+missed [en] weather stuff how water goes up to sky and comes back down -> clouds-float, buoyancy, pressure
+in top three [bn] আকাশ থেকে জল কিভাবে নামে? -> rain, clouds-float, buoyancy
+in top three [bn] মহাকর্ষ বল থেকে মুক্তি -> escape, gravity, force
+in top three [banglish] earth theke porjonto jaoar kitne speed lage? -> orbit, gravity, escape
+in top three [banglish] space bound speed math -> escape, orbit, dijkstra
+in top three [banglish] water e ki dube jabe r ki febe jabe? -> buoyancy, rain, clouds-float
+in top three [en] Why do sunflower seeds look like they're following a perfect swirl? -> sunflower
+in top three [bn] এই ফুলগুলোর সাজানো ঠিক কী নিয়মে? -> sorting, sunflower, binary-search
+in top three [en] things that keep things in space -> orbit, gravity, rain
+in top three [bn] মহাকাশে জিনিস ভেসে থাকার কারণ কী? -> orbit, gravity, rain
+in top three [banglish] space-e jinish keno thake -> orbit, gravity, rain
+in top three [en] How does pull change on the Moon? -> orbit, gravity, escape
+MISLEADING [bn] পৃথিবীতে জিনিসগুলো কেন নিচে পড়ে? -> free-fall, clouds-float, orbit
+in top three [banglish] Keno eita niche pore? -> free-fall, buoyancy, pressure
+in top three [banglish] Moon-e pull kemon hoy? -> orbit, gravity, escape
+in top three [bn] দ্রুতির ওপর গতির শক্তি কীভাবে নির্ভর করে? -> energy, braking, escape
+missed [en] What makes things speed up when you ride a roller coaster? -> orbit, clouds-float, buoyancy
+in top three [en] how do things weigh the same on the moon but move different -> gravity, buoyancy, energy
+missed [bn] বস্তু কি করে গতি পায়? -> orbit, free-fall, energy
+in top three [banglish] bhari jinish chalaano keno kathin hoy? -> force, escape, braking
+in top three [banglish] rocket keno uthe jay? -> escape, force
+in top three [bn] বল কি উঁচুতে ছুঁড়তে হবে নাকি নিচুতে? -> force, projectile, momentum
+in top three [en] How does it feel to be under a lot of water? -> buoyancy, pressure, orbit
+in top three [en] Why do things get heavy when you go under the ocean? -> clouds-float, buoyancy, pressure
+MISLEADING [bn] ডুবে গেলে কী হয়? -> buoyancy
+in top three [banglish] Under water jodi eto deep jai to kemon hobe? -> buoyancy, pressure, rain
+in top three [en] Why do things fall from the sky? -> free-fall, clouds-float, buoyancy
+in top three [bn] পড়তে সময় কেমন লাগে? -> free-fall, orbit, buoyancy
+in top three [bn] বিদ্যুতের পর মেঘের গর্জন কেন আসে? -> thunder, rain, clouds-float
+in top three [bn] লাইট আর থান্ডার কেন পরে আসে? -> thunder, braking, sorting
+in top three [en] Why don't clouds fall down from the sky? -> clouds-float, free-fall, rain
+in top three [en] clouds stay in the sky i dont get it -> clouds-float, buoyancy, rain
+in top three [bn] আকাশের মেঘ উপরে কেন থাকে? -> clouds-float, buoyancy, rain
+in top three [bn] মেঘ নিচে কেন নামে না? -> rain, clouds-float, raindrop-speed
+in top three [banglish] Kube cloud gulo niche pore na? -> clouds-float, free-fall, thunder
+in top three [en] how to sort things fast?? -> sorting, orbit, free-fall
+in top three [bn] খুব তাড়াতাড়ি কিভাবে জিনিস খুঁজে বের করা যায় -> binary-search, sliding-window, dijkstra
+in top three [banglish] dhorun khub jhatpat kono kichu search kora lagbe -> sunflower, projectile, binary-search
+in top three [bn] কম খরচে গন্তব্য পৌঁছানোর উপায় খোঁজা -> dijkstra, binary-search, a-star
+missed [en] How to check a game map row by row using code? -> sliding-window, dijkstra, a-star
+missed [en] making a program go through a box by box but can't find the answer -> binary-search, sliding-window, dijkstra
+in top three [bn] কোডে গ্রিড একবারে নিচে নামিয়ে দেখার নিয়ম কি? -> bfs, dijkstra, a-star
+missed [bn] খেলার नक्শা কোড দিয়ে এক ঘর করে চেক করার পদ্ধতি -> nothing
+in top three [bn] পাইথন ফাংশন যা কি প্রদান করে না -> return, loops, sorting
+MISLEADING [banglish] germ kemon hoy ar kemon pore? -> free-fall, thunder, braking
+{
+ "more": {
+  "top1": "155/173",
+  "top3": "165/173",
+  "mrr": 0.928,
+  "coverage": "131/173",
+  "written": "94/173",
+  "asked": "1/214",
+  "answeredWithoutSupport": "1/41",
+  "offeredWithoutSupport": "2/41",
+  "medianMs": 0.29,
+  "p95Ms": 2.08
+ },
+ "core": {
+  "rightFirst": "129/173",
+  "rightInThree": "165/173",
+  "saidNo": "42/173",
+  "misleading": "2/173"
+ },
+ "open": {
+  "rightFirst": "0/19",
+  "saidNo": "18/19",
+  "misleading": "1/19"
+ },
+ "outside": {
+  "saidNo": "18/18",
+  "misleading": "0/18"
+ },
+ "styles": {
+  "en": "46/60",
+  "bn": "39/58",
+  "banglish": "44/55"
+ }
+}

@@ -175,7 +175,7 @@ const opening = (what: string) =>
     .slice(0, 2)
     .map((x) => x.trim())
     .join(" ");
-const whenSaid = (t: number, now: number) => {
+export const whenSaid = (t: number, now: number) => {
   const day = (x: number) => new Date(x).toDateString();
   if (day(t) === day(now)) return "Today";
   if (day(t) === day(now - 24 * 60 * 60 * 1000)) return "Yesterday";

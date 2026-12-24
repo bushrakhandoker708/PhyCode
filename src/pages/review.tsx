@@ -5,6 +5,10 @@ import CardDraft, { FIELD } from "@/components/Learn/CardDraft";
 import LearnFrame, { PANEL, TEXT_LINK } from "@/components/Learn/LearnFrame";
 import QuestionCard from "@/components/Learn/QuestionCard";
 import MistakeLab from "@/components/Problems/MistakeLab";
+import ConceptMap from "@/components/Problems/ConceptMap";
+import ReturnJourney from "@/components/Problems/ReturnJourney";
+import Discoveries from "@/components/Learn/Discoveries";
+import ForgetBrowser from "@/components/Learn/ForgetBrowser";
 import { CHAPTERS } from "@/learn/chapters";
 import { equationById } from "@/learn/equations";
 import { freshQuestion, session, type SessionItem } from "@/learn/next";
@@ -206,7 +210,10 @@ export default function ReviewPage() {
           </button>
         </section>
       )}
+      <Discoveries />
+      <ReturnJourney />
       <MistakeLab />
+      <ConceptMap />
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section id="session" className={`${PANEL} scroll-mt-28 !border-action lg:p-8`}>
           <h2 className="text-4xl">How much time do you have?</h2>
@@ -364,6 +371,7 @@ export default function ReviewPage() {
           )}
         </section>
       )}
+      <ForgetBrowser />
     </LearnFrame>
   );
 }

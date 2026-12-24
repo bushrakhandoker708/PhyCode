@@ -15,6 +15,17 @@ import LearnFrame, { TEXT_LINK } from "@/components/Learn/LearnFrame";
 import Navbar from "@/components/Navbar/Navbar";
 import { editorTheme } from "@/components/Workspace/Playground/editorTheme";
 import { runMission } from "@/mission/run";
+import BreakIt from "@/components/Problems/BreakIt";
+import Counterfactual from "@/components/Problems/Counterfactual";
+import Detective from "@/components/Problems/Detective";
+import { canDetect, type Finding } from "@/problems/detective";
+import BrakeTrace from "@/components/Problems/BrakeTrace";
+import JourneyBar from "@/components/Problems/JourneyBar";
+import ExplainerSlot from "@/components/Explainers/Slot";
+import { journeyNext } from "@/problems/journey";
+import DemoBar from "@/components/Problems/DemoBar";
+import { DEMO_FIXED, DEMO_PROBLEM, DEMO_WRONG } from "@/problems/demo";
+import { canBreak } from "@/problems/breaker";
 import {
   correct,
   LISTED,
@@ -35,8 +46,9 @@ import {
 } from "@/problems/mistakes";
 import { LEADS } from "@/problems/leads";
 import { useProblems } from "@/problems/store";
-import { usePhi } from "@/components/Phi/PhiProvider";
-import { track } from "@/pilot/store";
+import { usePhi, usePhiContext } from "@/components/Phi/PhiProvider";
+import { reviewed, useDiscoveries } from "@/learn/discoveries";
+import { track as trackEvent } from "@/pilot/store";
 import CaseWorld from "@/components/Labs/CaseWorld";
 import { canStage } from "@/labs/cases";
 import Seeds, { type SeedKind } from "@/components/Problems/Seeds";
@@ -129,10 +141,19 @@ type Outcome = {
     fixedError: boolean;
     seed: number;
     alone: boolean;
+    /** The first problem this learner ever got right after getting it wrong, as their own record shows. */
+    firstRepair: boolean;
   };
 };
 
-const args = (t: TestCase) => t.args.map((a) => show(a)).join(", ");
+/** A long list is shown by its ends and how many values are left out, so a big hidden test cannot flood the page. */
+const brief = (a: unknown): string =>
+  Array.isArray(a) && a.length > 16
+    ? `[${a.slice(0, 6).map((x) => brief(x)).join(", ")}, … ${(a.length - 9).toLocaleString("en-GB")} more …, ${a.slice(-3).map((x) => brief(x)).join(", ")}]`
+    : Array.isArray(a)
+      ? `[${a.map((x) => brief(x)).join(", ")}]`
+      : show(a);
+const args = (t: TestCase) => t.args.map((a) => brief(a)).join(", ");
 /** The starter with an empty indented line ready to type on, just above its return. */
 function withGap(starter: string) {
   const lines = starter.split("\n");
@@ -171,7 +192,7 @@ export default function SolvePage() {
     );
   if (!p) return null;
   // ?fresh=1 starts from the empty starter, for a review of a follow-up already solved once.
-  return <Solve key={p.id} p={p} fresh={router.query.fresh === "1"} />;
+  return <Solve key={p.id} p={p} fresh={router.query.fresh === "1"} journey={router.query.journey === "try"} demo={router.query.journey === "demo" && p.id === DEMO_PROBLEM} />;
 }
 
 /** Wide screens get the two-pane workspace; narrow ones one pane at a time. Only one is drawn, so there is one editor. */
@@ -283,8 +304,12 @@ type Left = "problem" | "hints" | "solution";
 type Bottom = "tests" | "result" | "world";
 type Phone = "problem" | "code" | "result" | "replay";
 
-function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
-  const { data, change, ready, solved } = useProblems();
+function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean; journey: boolean; demo?: boolean }) {
+  const store = useProblems();
+  const { data, ready, solved } = store;
+  // The 90-second tour writes nothing: no draft, no tries, no mistake, no seed and no pilot events.
+  const change = useMemo<typeof store.change>(() => (demo ? () => {} : store.change), [demo, store.change]);
+  const track: typeof trackEvent = demo ? () => {} : trackEvent;
   const start = useMemo(() => withGap(p.starter), [p.starter]);
   const [source, setSource] = useState(start.text);
   const [loaded, setLoaded] = useState(false);
@@ -300,12 +325,15 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
   /** Submissions and help on this visit only: a follow-up keeps its hints closed until the first try. */
   const [visitTries, setVisitTries] = useState(0);
   const [usedHelp, setUsedHelp] = useState(false);
+  const discoveries = useDiscoveries();
   /** The test that failed in the last wrong run with a number to show, kept so the repair can replay it. */
   const [wasFailing, setWasFailing] = useState<TestCase | null>(null);
   const closedHelp = Boolean(p.followUpOf) && visitTries === 0;
   const [copied, setCopied] = useState(false);
   /** The learner asked to watch, so the replay starts without a second press. */
   const [autoPlay, setAutoPlay] = useState(false);
+  /** A case found by "Try to break my solution", replayed in the 3D world with the learner's own answer. */
+  const [brokenCase, setBrokenCase] = useState<{ test: TestCase; answer: number; source: string } | null>(null);
   const view = useRef<EditorView | null>(null);
   const wide = useWide();
   const [split, setSplit] = useSplit();
@@ -324,7 +352,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
   // The saved draft, once the learner's own copy is read; and this problem becomes the one to continue.
   useEffect(() => {
     if (!ready || loaded) return;
-    setSource(fresh ? start.text : (data.code[p.id] ?? start.text));
+    setSource(demo ? DEMO_WRONG : fresh ? start.text : (data.code[p.id] ?? start.text));
     setLoaded(true);
     change((d) => ({ ...d, last: p.id }));
     if (fresh || !data.code[p.id])
@@ -335,7 +363,8 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
           ),
         }),
       );
-  }, [ready, loaded, data.code, p, change, start, fresh]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, loaded, data.code, p, start, fresh, demo]);
   useEffect(() => {
     if (!loaded) return;
     const timer = setTimeout(
@@ -440,6 +469,10 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
           outcome?.error || outcome?.cases.some((c) => c.error),
         ),
         seed: already ? -1 : seed,
+        firstRepair:
+          !already &&
+          tries > 1 &&
+          !Object.entries(data.solvedOn ?? {}).some(([id, n]) => id !== p.id && n > 1),
         // On your own only when the record shows no hint and no solution opened before the first solve.
         // A follow-up is judged on this visit alone, since it can be tried again from an empty start.
         alone: p.followUpOf
@@ -454,6 +487,8 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
         alone: { ...d.alone, [p.id]: d.alone?.[p.id] ?? !d.helped?.[p.id] },
       }));
       track("code_repaired", `problem-${p.id}`);
+      // A follow-up of an investigation that is due counts as one review; alone only if no help was opened on this visit.
+      reviewed(discoveries.owner, p.id, !usedHelp, now);
       change((d) => {
         const mistakes = { ...d.mistakes };
         const own = mistakes[p.id];
@@ -500,7 +535,9 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
   };
 
   /** "Watch" means watch: open the 3D tab and start the player, without a second button press. */
+  const [watched, setWatched] = useState(false);
   const watch = () => {
+    setWatched(true);
     setBottom("world");
     setPhone("replay");
     setAutoPlay(true);
@@ -538,6 +575,10 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
     };
     look();
   };
+  const [compare, setCompare] = useState(false);
+  /** What the Detective measured on this very code. */
+  const [measured, setMeasured] = useState<{ source: string; found: Finding } | null>(null);
+  const [rewound, setRewound] = useState<{ at: number; n: number } | null>(null);
   const failing = outcome?.cases.filter((c) => !c.ok) ?? [];
   const firstFailing = failing[Math.min(pick, failing.length - 1)];
   const story =
@@ -557,6 +598,43 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
     : first?.error
       ? explainError(outcome!.source, first.error, first.line)
       : null;
+  // What Phi may say about this run: only what the result panel already shows, and only while the code is unchanged.
+  const forPhi = useMemo(() => {
+    if (!outcome || stale) return { at: p.id };
+    const want = first && !first.error ? p.expected(first.test) : undefined;
+    const [v, D, a] = (first?.test.args ?? []) as number[];
+    return {
+      at: p.id,
+      run: {
+        title: p.title,
+        passed,
+        error: explained?.say,
+        constant: ignoresInputs(outcome.source, p),
+        call: first ? `${p.fn}(${first.test.args.map((x) => show(x)).join(", ")})` : undefined,
+        got: first && !first.error ? show(first.got) : undefined,
+        want: want === undefined ? undefined : show(want),
+        brake: p.id === "latest-brake" && typeof first?.got === "number" && typeof want === "number" ? { v, D, a, got: first.got, want } : undefined,
+        can: story ? ("rewind" as const) : undefined,
+        belief: measured?.source === outcome.source ? { says: measured.found.belief, ask: measured.found.ask } : undefined,
+      },
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p, outcome, stale, first, measured]);
+  usePhiContext(forPhi);
+  // Phi's "Rewind to that moment" opens the comparison at the last safe decision.
+  const rewind = useRef(() => {});
+  rewind.current = () => {
+    if (!story || !firstFailing) return;
+    setBottom("result");
+    setPhone("result");
+    setCompare(true);
+    setRewound((old) => ({ at: Math.min(firstFailing.got as number, p.expected(firstFailing.test) as number), n: (old?.n ?? 0) + 1 }));
+  };
+  useEffect(() => {
+    const go = () => rewind.current();
+    window.addEventListener("phi:rewind", go);
+    return () => window.removeEventListener("phi:rewind", go);
+  }, []);
   const stage = canStage(p.world);
   const debugging = bottom === "world";
   // What the 3D tab plays: the failed case after a failure, otherwise the first example with the right answer.
@@ -576,7 +654,10 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             JSON.stringify(c.test.args) === JSON.stringify(wasFailing.args),
         )
       : undefined;
-  const scene = failedCase
+  const shownBroken = brokenCase && outcome && brokenCase.source === outcome.source ? brokenCase : null;
+  const scene = shownBroken
+    ? { test: shownBroken.test, answer: shownBroken.answer, mine: true }
+    : failedCase
     ? { test: failedCase.test, answer: failedCase.got, mine: true }
     : repairedCase
       ? { test: repairedCase.test, answer: repairedCase.got, mine: true }
@@ -627,6 +708,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
   const problemPane = (
     <div className="space-y-4 text-lg">
       <p className="text-xl">{p.situation}</p>
+      <ExplainerSlot problemId={p.id} />
       {p.statement.map((s) => (
         <p key={s}>{s}</p>
       ))}
@@ -795,6 +877,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             narrow={debugging && wide}
             count={solvedCount}
             next={next}
+            journey={journey ? journeyNext(p.id, (id) => id === p.id || (ready && solved(id))) : undefined}
             rec={recommend(data, (id) => problem(id)?.title, Date.now(), p.id)}
             onTeach={(lesson) =>
               phi.ask({ intent: "teach", arg: lesson }, "Let me teach you")
@@ -802,7 +885,10 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             stage={stage}
             copied={copied}
             onWatch={watch}
+            onWatchCase={p.world ? (test, answer) => { setBrokenCase({ test, answer, source: outcome!.source }); watch(); } : undefined}
             total={outcome.total}
+            source={outcome.source}
+            demo={demo}
             onShare={async () => {
               const url = `${location.origin}/solve/${p.id}`;
               try {
@@ -877,6 +963,30 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
                 )}
               </div>
             )}
+            {story && firstFailing && (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  className={secondaryAction}
+                  aria-expanded={compare}
+                  onClick={() => setCompare((c) => !c)}
+                  data-testid="counterfactual-open"
+                >
+                  {compare ? "Hide the other choices" : "Compare other choices on one timeline"}
+                </button>
+                {compare && (
+                  <Counterfactual
+                    key={rewound?.n ?? 0}
+                    start={rewound?.at}
+                    v={(firstFailing.test.args as number[])[0]}
+                    D={(firstFailing.test.args as number[])[1]}
+                    a={(firstFailing.test.args as number[])[2]}
+                    got={firstFailing.got as number}
+                    want={p.expected(firstFailing.test) as number}
+                  />
+                )}
+              </div>
+            )}
             <div className="flex flex-wrap gap-3">
               {yellow === "watch" && !(debugging && wide) && (
                 <button
@@ -915,6 +1025,28 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             >
               {outcome.total - failing.length} of {outcome.total} tests pass.
             </p>
+            {canDetect(p) && !first.error && (
+              <Detective
+                key={outcome.source}
+                p={p}
+                source={outcome.source}
+                onWatch={stage ? (test, answer) => { setBrokenCase({ test, answer, source: outcome.source }); watch(); } : undefined}
+                onFound={(found) => {
+                  setMeasured({ source: outcome.source, found });
+                  // The record keeps a cause only when a known wrong idea gives every number.
+                  if (found.sure !== "proved") return;
+                  change((d) => {
+                    const own = d.mistakes?.[p.id];
+                    if (!own || own.repairedAt || own.first !== outcome.source) return d;
+                    return { ...d, mistakes: { ...d.mistakes, [p.id]: { ...own, cause: found.slips.map(({ idea }) => idea).join(" ") } } };
+                  });
+                }}
+                onHelp={() => {
+                  setUsedHelp(true);
+                  change((d) => ({ ...d, helped: { ...d.helped, [p.id]: true } }));
+                }}
+              />
+            )}
             <div
               className="flex flex-wrap items-center gap-2"
               data-testid="problem-test-picker"
@@ -1059,6 +1191,11 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
           table={false}
         />
       </div>
+      {p.id === "latest-brake" && scene.mine && outcome && !stale && (
+        <div className="mt-4">
+          <BrakeTrace source={outcome.source} args={scene.test.args as [number, number, number]} />
+        </div>
+      )}
     </div>
   ) : (
     <div className="space-y-3 text-lg">
@@ -1179,6 +1316,14 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
       >
         <Navbar />
       </div>
+      {demo && (
+        <DemoBar
+          did={{ run: Boolean(outcome && failedCase) || Boolean(outcome?.win), watch: watched, repair: Boolean(outcome?.win) }}
+          onFix={() => setSource(DEMO_FIXED)}
+          onWatch={watch}
+        />
+      )}
+      {journey && <JourneyBar problemId={p.id} solved={(id) => ready && solved(id)} failed={Boolean(failedCase)} />}
       <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-3 py-1.5 sm:px-5">
         <Link
           href="/problems"
@@ -1406,6 +1551,9 @@ const TEACH: Record<string, string> = {
   "kinetic-energy": "energy-double",
 };
 
+/** The intentionally flawed claim of "Can you prove Phi wrong?" that matches a problem's physics. */
+const PROVE: Record<string, string> = { "kinetic-energy": "energy-double", "latest-brake": "braking-double", "braking-distance": "braking-double" };
+
 function Win({
   p,
   win,
@@ -1419,8 +1567,12 @@ function Win({
   stage,
   copied,
   onWatch,
+  onWatchCase,
+  journey,
   onShare,
   total,
+  source,
+  demo = false,
 }: {
   p: Problem;
   win: NonNullable<Outcome["win"]>;
@@ -1436,8 +1588,15 @@ function Win({
   stage: boolean;
   copied: boolean;
   onWatch: () => void;
+  /** Replays a case that "Try to break my solution" found, with the learner's answer. */
+  onWatchCase?: (test: TestCase, answer: number) => void;
+  /** On the /try journey: the next step goes on to the next problem or the results, never back to the challenge page. */
+  journey?: { href: string; label: string };
   onShare: () => void;
   total: number;
+  source: string;
+  /** On the tour nothing is kept, so the panel must not say it was saved. */
+  demo?: boolean;
 }) {
   const attempt = win.first
     ? "on the first attempt"
@@ -1464,6 +1623,16 @@ function Win({
               : "Solved again"}
         </p>
         <p className="font-heading text-2xl">{p.title}</p>
+        {win.firstRepair && !demo && (
+          <p className="text-lg font-semibold" data-testid="problem-first-repair">
+            You&apos;ve just repaired your first scientific algorithm.
+          </p>
+        )}
+        <p className="text-base text-muted" data-testid="problem-saved">
+          {demo
+            ? "Nothing from this tour is saved."
+            : "Your progress is saved on this device. No account needed."}
+        </p>
         <ul className="space-y-0.5 text-lg">
           <li>
             ✓ {total} of {total} tests passed
@@ -1495,7 +1664,11 @@ function Win({
           </div>
         )}
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          {p.followUpOf ? (
+          {journey ? (
+            <Link href={journey.href} className={primaryAction} data-testid="problem-next">
+              {journey.label} →
+            </Link>
+          ) : p.followUpOf ? (
             <Link
               href="/review#code-mistakes"
               className={primaryAction}
@@ -1534,7 +1707,7 @@ function Win({
               ▶ Watch your solution work
             </button>
           )}
-          {!p.followUpOf && rec && next && (
+          {!journey && !p.followUpOf && rec && next && (
             <Link
               href={next.mission?.href ?? `/solve/${next.id}`}
               className="min-h-[44px] content-center underline decoration-action underline-offset-4"
@@ -1551,6 +1724,15 @@ function Win({
             {copied ? "Link copied" : "Share this problem"}
           </button>
         </div>
+        {canBreak(p) && <BreakIt key={source} p={p} source={source} onWatch={onWatchCase} />}
+        {PROVE[p.id] && (
+          <p className="text-lg">
+            <Link href={`/prove-phi-wrong?claim=${PROVE[p.id]}`} className="font-semibold underline decoration-action underline-offset-4" data-testid="prove-wrong-link">
+              Can you prove Phi wrong?
+            </Link>{" "}
+            Phi makes a claim about this physics on purpose, and it is flawed. Find the experiment that shows why.
+          </p>
+        )}
         <p className="text-base">
           <strong>What you used:</strong> {p.idea}
           {p.physics ? `. ${p.physics}` : "."}

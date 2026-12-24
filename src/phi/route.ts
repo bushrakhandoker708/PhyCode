@@ -9,7 +9,7 @@ export type Intent =
   | "greet" | "thanks" | "concept" | "simple" | "maths" | "trace" | "hint" | "why" | "test" | "equation" | "compare" | "claim" | "find" | "plan" | "mistakes" | "card" | "similar"
   | "teach" | "lessons" | "explanation" | "cause" | "blocked" | "evidence" | "exam" | "term" | "outside" | "unknown" | "selection"
   // Handled by the conversation (talk.ts), not by the page answers (brain.ts).
-  | "plain" | "example" | "more" | "wrong" | "derive" | "show" | "confused" | "translate" | "note" | "calculate" | "found" | "topic" | "resume" | "stop" | "again" | "mark" | "experiment";
+  | "plain" | "example" | "more" | "wrong" | "derive" | "show" | "confused" | "translate" | "note" | "calculate" | "found" | "topic" | "resume" | "stop" | "again" | "mark" | "experiment" | "lesson" | "video" | "happened" | "next" | "partner";
 
 export const nearestConcept = (text: string): { id: ConceptId; size: number } | undefined => {
   let best: { id: ConceptId; size: number } | undefined;
@@ -28,6 +28,7 @@ const CLAIM_WORDS: [string, RegExp][] = [
   ["rough-data", /\b(data|measurements?)\b.{0,40}\b(shows?|proves?|follow|fits?|enough)\b/],
   ["best-angle", /\b45\b.{0,40}\b(always|best|max\w*|farthest|furthest)\b|\b(always|best|max\w*)\b.{0,40}\b45\b/],
   ["heavy-sinks", /\b(heav(y|ier)|weigh\w*)\b.{0,50}\bsinks?\b|ভারী.{0,20}ডোবে/],
+  ["heavy-falls", /(ভর|ওজন).{0,25}(বাড়|বেশি).{0,25}পড়ে|\b(more|bigger|greater|increas\w*|rais\w*)\b.{0,15}\bmass\b.{0,30}\b(fall|drop|land)\w*|\bmass\b.{0,15}\b(raise|more|increas\w*)\b.{0,30}\b(fall|drop|land)\w*/],
   ["heavy-falls", /\bheav(y|ier)\b.{0,50}\b(fall|land|drop|reach\w* the ground|hits? the ground)\w*|ভারী.{0,20}পড়ে/],
   ["double-speed", /\b(doubl|twice)\w*.{0,40}\b(speed|fast)\b.{0,60}\b(energy|four|4)\b/],
   ["satellite-mass", /\bsatellites?\b.{0,80}\b(heav\w*|mass|same speed)/],
@@ -41,7 +42,7 @@ export function pointedTerm(text: string): string | undefined {
 }
 export const claimIn = (text: string) => CLAIM_WORDS.find(([, words]) => words.test(text))?.[0];
 
-const minutesIn = (text: string) => {
+export const minutesIn = (text: string) => {
   const latin = text.replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
   const hit = /(\d{1,3})\s*-?\s*(min|মিনিট|hour|ঘণ্টা)/.exec(latin);
   return hit ? Number(hit[1]) * (/hour|ঘণ্টা/.test(hit[2]) ? 60 : 1) : null;

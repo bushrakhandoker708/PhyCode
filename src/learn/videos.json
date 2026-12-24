@@ -1,0 +1,690 @@
+{
+ "about": "English videos chosen on 2026-12-24. read: true means the transcript was read (at least the main part); false means only the page was checked: title, channel, length, description. level (1 start, 2 school, 3 deeper) was judged from title, channel and length, not from the content. 15 Bengali videos were found and are left out until a person has reviewed them.",
+ "checkedOn": "2026-12-24",
+ "topics": [
+  {
+   "id": "velocity",
+   "name": "Velocity",
+   "videos": [
+    {
+     "id": "Jyiw6KkedDY",
+     "title": "Speed, Velocity, and Acceleration | Physics of Motion Explained",
+     "channel": "2 Minute Classroom",
+     "seconds": 165,
+     "why": "Separates speed, velocity and acceleration in under three minutes.",
+     "read": false,
+     "level": 1
+    },
+    {
+     "id": "NZvMXcIztuU",
+     "title": "GCSE Physics - Speed, Velocity, Distance & Displacement | Scalar & Vector Quantities",
+     "channel": "Cognito",
+     "seconds": 371,
+     "why": "Shows why direction matters, with speed and velocity side by side.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "displacement",
+   "name": "Displacement",
+   "videos": [
+    {
+     "id": "9z-EIcdJ9VY",
+     "title": "What Are Distance and Displacement? | Physics in Motion",
+     "channel": "GPB Education",
+     "seconds": 344,
+     "why": "Compares distance and displacement with one and two dimensional examples.",
+     "read": false,
+     "level": 1
+    }
+   ]
+  },
+  {
+   "id": "projectile-motion",
+   "name": "Projectile motion",
+   "videos": [
+    {
+     "id": "zMF4CD7i3hg",
+     "title": "Shoot-n-Drop",
+     "channel": "Harvard Natural Sciences Lecture Demonstrations",
+     "seconds": 95,
+     "why": "A real demonstration: a ball fired sideways and a ball dropped from the same height fall together.",
+     "read": false,
+     "level": 1
+    },
+    {
+     "id": "aY8z2qO44WA",
+     "title": "Kinematics Part 3: Projectile Motion",
+     "channel": "Professor Dave Explains",
+     "seconds": 426,
+     "why": "Splits a launch into sideways and up-down motion, then calculates it.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "newtons-second-law",
+   "name": "Newton's second law",
+   "videos": [
+    {
+     "id": "sPZ2bjW53c8",
+     "title": "STEMonstrations: Newton's 2nd Law of Motion",
+     "channel": "NASA Johnson",
+     "seconds": 159,
+     "why": "An astronaut pushes objects of different mass on the space station, so you see F = ma.",
+     "read": false,
+     "level": 1
+    },
+    {
+     "id": "xzA6IBWUEDE",
+     "title": "Newton's Second Law of Motion: F = ma",
+     "channel": "Professor Dave Explains",
+     "seconds": 246,
+     "why": "Explains F = ma as an equation in four minutes.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "kinetic-energy",
+   "name": "Kinetic energy",
+   "videos": [
+    {
+     "id": "244-42IQGYU",
+     "title": "GCSE Physics - Kinetic Energy | How to Calculate it",
+     "channel": "Cognito",
+     "seconds": 263,
+     "why": "Shows how mass and speed set kinetic energy, and how to calculate it.",
+     "read": false,
+     "level": 1
+    }
+   ]
+  },
+  {
+   "id": "momentum-and-collisions",
+   "name": "Momentum and collisions",
+   "videos": [
+    {
+     "id": "M2xnGcaaAi4",
+     "title": "Elastic and Inelastic Collisions",
+     "channel": "Professor Dave Explains",
+     "seconds": 314,
+     "why": "Explains why some collisions bounce and others stick.",
+     "read": false,
+     "level": 2
+    },
+    {
+     "id": "mjeOuh0G-gw",
+     "title": "GCSE Physics - Momentum (Part 1 of 2) | Conservation of Momentum",
+     "channel": "Cognito",
+     "seconds": 453,
+     "why": "Defines momentum and uses its conservation step by step.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "gravity-and-distance",
+   "name": "Gravity and distance (inverse square law)",
+   "videos": [
+    {
+     "id": "yRahrceUglg",
+     "title": "Inverse Square Law",
+     "channel": "Conceptual Academy",
+     "seconds": 171,
+     "why": "Uses spray paint spreading out to show why double the distance means a quarter of the force.",
+     "read": true,
+     "level": 1
+    },
+    {
+     "id": "YlxKh4oCKhw",
+     "title": "How far would you have to go to escape gravity? - Rene Laufer",
+     "channel": "TED-Ed",
+     "seconds": 296,
+     "why": "A TED-Ed story about how gravity fades with distance but never reaches zero.",
+     "read": true,
+     "level": 1
+    }
+   ]
+  },
+  {
+   "id": "force-between-two-masses",
+   "name": "Force between two masses",
+   "videos": [
+    {
+     "id": "kxkFaBG6a-A",
+     "title": "Newton's Law of Universal Gravitation",
+     "channel": "Professor Dave Explains",
+     "seconds": 504,
+     "why": "Builds up Newton's law of gravitation and what each part means.",
+     "read": false,
+     "level": 2
+    },
+    {
+     "id": "7gf6YpdvtE0",
+     "title": "Newtonian Gravity: Crash Course Physics #8",
+     "channel": "CrashCourse",
+     "seconds": 559,
+     "why": "Tells how Newton linked falling objects to the Moon.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "orbital-speed",
+   "name": "Orbital speed",
+   "videos": [
+    {
+     "id": "CgxcB6T6MLo",
+     "title": "Hewitt-Drew-it! PHYSICS 49.Satellite Speed",
+     "channel": "Marshall Ellenstein",
+     "seconds": 425,
+     "why": "Uses Newton's cannon to work out 8 km/s for a low orbit without a calculator.",
+     "read": true,
+     "level": 3
+    },
+    {
+     "id": "hH8FLOhxKks",
+     "title": "GCSE Physics - Orbits - What They Are | How Orbit Size Relates to an Object's Speed",
+     "channel": "Cognito",
+     "seconds": 286,
+     "why": "Explains why a smaller orbit needs a higher speed.",
+     "read": true,
+     "level": 1
+    }
+   ]
+  },
+  {
+   "id": "escape-speed",
+   "name": "Escape speed",
+   "videos": [
+    {
+     "id": "WTPsHBGasJM",
+     "title": "What Is Escape Speed — Really?",
+     "channel": "RealPhysics",
+     "seconds": 158,
+     "why": "Derives the escape speed formula from energy in under three minutes.",
+     "read": true,
+     "level": 3
+    },
+    {
+     "id": "E9_L_dPXLPI",
+     "title": "A Level Physics: Escape Velocity",
+     "channel": "ZPhysics",
+     "seconds": 226,
+     "why": "Puts real numbers for Earth into the formula and gets about 11 km/s.",
+     "read": true,
+     "level": 3
+    }
+   ]
+  },
+  {
+   "id": "pressure-under-water",
+   "name": "Pressure under water",
+   "videos": [
+    {
+     "id": "OIpvOIb3GAg",
+     "title": "GCSE Physics - Liquid Pressure & Upthrust - Calculating Liquid Pressure | How it Varies With Depth",
+     "channel": "Cognito",
+     "seconds": 354,
+     "why": "Shows why pressure grows with depth and how to calculate it.",
+     "read": false,
+     "level": 2
+    },
+    {
+     "id": "b5SqYuWT4-4",
+     "title": "Fluids at Rest: Crash Course Physics #14",
+     "channel": "CrashCourse",
+     "seconds": 598,
+     "why": "A wider look at pressure and still fluids, for students who want more.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "buoyancy",
+   "name": "Buoyancy",
+   "videos": [
+    {
+     "id": "Z3vgsp4vKQs",
+     "title": "Why do big ships float? [Buoyancy and flotation explained]",
+     "channel": "Casual Navigation",
+     "seconds": 260,
+     "why": "Answers the question students ask first: why does a heavy ship float?",
+     "read": false,
+     "level": 1
+    },
+    {
+     "id": "ijj58xD5fDI",
+     "title": "How taking a bath led to Archimedes' principle - Mark Salata",
+     "channel": "TED-Ed",
+     "seconds": 181,
+     "why": "Tells the Archimedes bath story in three minutes; Bengali subtitles available.",
+     "read": false,
+     "level": 1
+    }
+   ]
+  },
+  {
+   "id": "braking-and-stopping-distance",
+   "name": "Braking and stopping distance with reaction time",
+   "videos": [
+    {
+     "id": "HTANxqGQcfI",
+     "title": "Stopping Distance | Forces & Motion | Physics | FuseSchool",
+     "channel": "FuseSchool - Global Education",
+     "seconds": 223,
+     "why": "Adds thinking and braking distance, and shows why double the speed needs far more than double the road.",
+     "read": true,
+     "level": 1
+    },
+    {
+     "id": "q0yjYZdTS3I",
+     "title": "GCSE Physics - Stopping Distances - Thinking Distance | Braking Distance",
+     "channel": "Cognito",
+     "seconds": 267,
+     "why": "Goes through what changes thinking distance and what changes braking distance.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "keplers-laws",
+   "name": "Kepler's laws",
+   "videos": [
+    {
+     "id": "AKbfR5KHUm4",
+     "title": "Explained In 5 Questions: Kepler's Law of Planetary Motion",
+     "channel": "Encyclopaedia Britannica",
+     "seconds": 238,
+     "why": "Answers five simple questions about how planets move, in four minutes.",
+     "read": false,
+     "level": 1
+    }
+   ]
+  },
+  {
+   "id": "energy-of-an-orbit",
+   "name": "Energy of an orbit",
+   "videos": [
+    {
+     "id": "59qniggFpFQ",
+     "title": "Hewitt-Drew-it! PHYSICS 50.Circular/Elliptical Orbit",
+     "channel": "Marshall Ellenstein",
+     "seconds": 249,
+     "why": "Shows kinetic and potential energy trading places around an ellipse while the total stays the same.",
+     "read": true,
+     "level": 3
+    }
+   ]
+  },
+  {
+   "id": "velocity-and-acceleration",
+   "name": "Velocity and acceleration",
+   "videos": [
+    {
+     "id": "4dCrkp8qgLU",
+     "title": "Position/Velocity/Acceleration Part 1: Definitions",
+     "channel": "Professor Dave Explains",
+     "seconds": 460,
+     "why": "Defines position, velocity and acceleration from zero.",
+     "read": false,
+     "level": 2
+    },
+    {
+     "id": "ZM8ECpBuQYE",
+     "title": "Motion in a Straight Line: Crash Course Physics #1",
+     "channel": "CrashCourse",
+     "seconds": 640,
+     "why": "Applies them to straight-line motion with everyday examples.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "forces-and-newtons-laws",
+   "name": "Forces and Newton's laws",
+   "videos": [
+    {
+     "id": "JGO_zDWmkvk",
+     "title": "Newton's 3 Laws, with a bicycle - Joshua Manley",
+     "channel": "TED-Ed",
+     "seconds": 213,
+     "why": "Explains all three laws with one bicycle in under four minutes.",
+     "read": false,
+     "level": 1
+    },
+    {
+     "id": "kKKM8Y-u7ds",
+     "title": "Newton's Laws: Crash Course Physics #5",
+     "channel": "CrashCourse",
+     "seconds": 664,
+     "why": "Goes further into the three laws with more examples.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "energy-and-momentum",
+   "name": "Energy and momentum",
+   "videos": [
+    {
+     "id": "sCmX5R7KDFM",
+     "title": "Momentum vs Kinetic Energy",
+     "channel": "xmphysics",
+     "seconds": 159,
+     "why": "Compares a bullet and a bowling ball to show how energy and momentum differ.",
+     "read": true,
+     "level": 1
+    },
+    {
+     "id": "w4QFJb9a8vo",
+     "title": "Work, Energy, and Power: Crash Course Physics #9",
+     "channel": "CrashCourse",
+     "seconds": 595,
+     "why": "Connects work, energy and power with everyday examples.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "flowing-fluids",
+   "name": "Flowing fluids",
+   "videos": [
+    {
+     "id": "eKEorBipbO8",
+     "title": "Bernoulli's principle",
+     "channel": "GetAClass - Physics",
+     "seconds": 340,
+     "why": "Starts from surprising experiments, then explains why pressure drops where flow speeds up.",
+     "read": true,
+     "level": 2
+    },
+    {
+     "id": "fJefjG3xhW0",
+     "title": "Fluids in Motion: Crash Course Physics #15",
+     "channel": "CrashCourse",
+     "seconds": 587,
+     "why": "Covers how moving fluids behave, for students who want more.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "arrays-and-sliding-window",
+   "name": "Arrays and sliding window",
+   "videos": [
+    {
+     "id": "dOonV4byDEg",
+     "title": "Sliding Window Technique",
+     "channel": "Profound Academy",
+     "seconds": 378,
+     "why": "Starts with the slow way, then slides the window so each step costs one add and one subtract.",
+     "read": true,
+     "level": 1
+    },
+    {
+     "id": "y2d0VHdvfdc",
+     "title": "Sliding Window in 7 minutes | LeetCode Pattern",
+     "channel": "AlgoMasterIO",
+     "seconds": 458,
+     "why": "Gives a second look at the pattern for problem practice.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "binary-search",
+   "name": "Binary search",
+   "videos": [
+    {
+     "id": "KXJSjte_OAI",
+     "title": "How Binary Search Makes Computers Much, Much Faster",
+     "channel": "Tom Scott",
+     "seconds": 411,
+     "why": "Shows why halving the search makes computers so much faster.",
+     "read": false,
+     "level": 1
+    },
+    {
+     "id": "fDKIpRe8GW4",
+     "title": "Binary search in 4 minutes",
+     "channel": "Michael Sambol",
+     "seconds": 240,
+     "why": "Steps through the algorithm in four minutes; Python code linked by the author.",
+     "read": false,
+     "level": 1
+    }
+   ]
+  },
+  {
+   "id": "sorting-with-a-sweep",
+   "name": "Sorting with a sweep",
+   "videos": [
+    {
+     "id": "WaNLJf8xzC4",
+     "title": "What's the fastest way to alphabetize your bookshelf? - Chand John",
+     "channel": "TED-Ed",
+     "seconds": 278,
+     "why": "Compares three sorting methods with a pile of library books.",
+     "read": false,
+     "level": 1
+    },
+    {
+     "id": "YnIxejYW7cE",
+     "title": "Sweep Line Algorithm Explanation",
+     "channel": "Algorithms Casts",
+     "seconds": 553,
+     "why": "Sorts arrivals and departures, then sweeps through them to find the busiest moment. Accurate, but the talk is less polished.",
+     "read": true,
+     "level": 3
+    }
+   ]
+  },
+  {
+   "id": "bfs",
+   "name": "Breadth-first search (BFS)",
+   "videos": [
+    {
+     "id": "HZ5YTanv5QE",
+     "title": "Breadth-first search in 4 minutes",
+     "channel": "Michael Sambol",
+     "seconds": 239,
+     "why": "Steps through BFS on a small graph in four minutes.",
+     "read": false,
+     "level": 1
+    },
+    {
+     "id": "xlVX7dXLS64",
+     "title": "Breadth First Search (BFS): Visualized and Explained",
+     "channel": "Reducible",
+     "seconds": 640,
+     "why": "Builds the intuition visually, then shows code and a flood fill problem.",
+     "read": false,
+     "level": 3
+    }
+   ]
+  },
+  {
+   "id": "dfs",
+   "name": "Depth-first search (DFS)",
+   "videos": [
+    {
+     "id": "Urx87-NMm6c",
+     "title": "Depth-first search in 4 minutes",
+     "channel": "Michael Sambol",
+     "seconds": 240,
+     "why": "Steps through DFS on a small graph in four minutes.",
+     "read": false,
+     "level": 1
+    },
+    {
+     "id": "by93qH4ACxo",
+     "title": "Learn Depth First Search in 7 minutes",
+     "channel": "Bro Code",
+     "seconds": 461,
+     "why": "Beginner tutorial with code; note that the code is Java, not Python.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "dijkstra",
+   "name": "Dijkstra's algorithm",
+   "videos": [
+    {
+     "id": "EFg3u_E6eHU",
+     "title": "How Dijkstra's Algorithm Works",
+     "channel": "Spanning Tree",
+     "seconds": 511,
+     "why": "Explains why the algorithm works, not only its steps.",
+     "read": false,
+     "level": 3
+    },
+    {
+     "id": "_lHSawdgXpI",
+     "title": "Dijkstra's algorithm in 3 minutes",
+     "channel": "Michael Sambol",
+     "seconds": 165,
+     "why": "A three-minute worked example for quick revision.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "greedy-search",
+   "name": "Greedy search",
+   "videos": [
+    {
+     "id": "ujHQlfR3qfo",
+     "title": "Greedy Algorithms visually Explained | Fractional Knapsack Problem | Design & Analysis Of Algorithms",
+     "channel": "ByteQuest",
+     "seconds": 371,
+     "why": "Shows a greedy choice failing on a tree, then a problem where greedy works.",
+     "read": true,
+     "level": 2
+    },
+    {
+     "id": "dv1m3L6QXWs",
+     "title": "Greedy Best First Search | Quick Explanation with Visualization",
+     "channel": "Preethi SV",
+     "seconds": 293,
+     "why": "Covers greedy best-first search on a route map, and when it goes wrong.",
+     "read": true,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "a-star",
+   "name": "A* search",
+   "videos": [
+    {
+     "id": "71CEj4gKDnE",
+     "title": "A* (A Star) Search and Heuristics Intuition in 2 minutes",
+     "channel": "Anish Krishnan",
+     "seconds": 128,
+     "why": "Gives the idea of a heuristic in two minutes.",
+     "read": false,
+     "level": 1
+    },
+    {
+     "id": "-L-WgKMFuhE",
+     "title": "A* Pathfinding (E01: algorithm explanation)",
+     "channel": "Sebastian Lague",
+     "seconds": 698,
+     "why": "Works through A* on a grid, as games use it.",
+     "read": false,
+     "level": 3
+    }
+   ]
+  },
+  {
+   "id": "dynamic-programming",
+   "name": "Dynamic programming",
+   "videos": [
+    {
+     "id": "vYquumk4nWw",
+     "title": "What Is Dynamic Programming and How To Use It",
+     "channel": "CS Dojo",
+     "seconds": 867,
+     "why": "Starts from Fibonacci and shows how saving answers removes repeated work; Python code linked by the author.",
+     "read": false,
+     "level": 3
+    },
+    {
+     "id": "aPQY__2H3tE",
+     "title": "5 Simple Steps for Solving Dynamic Programming Problems",
+     "channel": "Reducible",
+     "seconds": 1287,
+     "why": "Teaches a five-step method for harder problems. Long, so best as a second video.",
+     "read": false,
+     "level": 3
+    }
+   ]
+  },
+  {
+   "id": "event-simulation",
+   "name": "Event simulation",
+   "videos": [
+    {
+     "id": "21WQB0E-6-M",
+     "title": "Understanding Discrete Event Simulation, Part 1: What Is Discrete Event Simulation",
+     "channel": "MATLAB",
+     "seconds": 269,
+     "why": "Uses an elevator to show how a simulation can jump from event to event.",
+     "read": true,
+     "level": 1
+    },
+    {
+     "id": "WEA8m3j-Jqk",
+     "title": "Simulating a Queue: Basic Discrete Event Simulation",
+     "channel": "Vincent Knight",
+     "seconds": 276,
+     "why": "Simulates an ice cream queue with a short Python program.",
+     "read": true,
+     "level": 2
+    }
+   ]
+  },
+  {
+   "id": "time-complexity",
+   "name": "Time complexity",
+   "videos": [
+    {
+     "id": "g2o22C3CRfU",
+     "title": "Big-O Notation in 100 Seconds",
+     "channel": "Fireship",
+     "seconds": 99,
+     "why": "The quickest overview of Big O.",
+     "read": false,
+     "level": 1
+    },
+    {
+     "id": "XMUe3zFhM5c",
+     "title": "Learn Big O notation in 6 minutes",
+     "channel": "Bro Code",
+     "seconds": 384,
+     "why": "A slower beginner explanation with examples.",
+     "read": false,
+     "level": 2
+    }
+   ]
+  }
+ ]
+}

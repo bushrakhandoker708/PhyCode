@@ -1,0 +1,765 @@
+{
+ "thresholds": {
+  "letters": 0.75,
+  "meaning": 0.95
+ },
+ "sets": {
+  "train3": {
+   "rows": 1116,
+   "unique": 1113,
+   "groups": 372,
+   "language": {
+    "en": 372,
+    "bn": 372,
+    "banglish": 372
+   },
+   "label": {
+    "clarify": 249,
+    "cost": 132,
+    "energy": 183,
+    "interval": 186,
+    "objective": 177,
+    "stopping": 189
+   },
+   "human": 0,
+   "sha256": "ada22d9ce6abeb68ef1d8d0fa1d750d6b377c27fa6bc112199b0f9cf71736c63"
+  },
+  "dev3": {
+   "rows": 114,
+   "unique": 114,
+   "groups": 38,
+   "language": {
+    "en": 38,
+    "bn": 38,
+    "banglish": 38
+   },
+   "label": {
+    "energy": 18,
+    "objective": 15,
+    "interval": 21,
+    "stopping": 21,
+    "cost": 12,
+    "clarify": 27
+   },
+   "human": 0,
+   "sha256": "7f282fdaf10f0f326bcd85730a9ede4de14536ad77c900ee667ac7cad1ec83af"
+  },
+  "benchmark": {
+   "rows": 180,
+   "unique": 180,
+   "groups": 60,
+   "language": {
+    "en": 60,
+    "bn": 60,
+    "banglish": 60
+   },
+   "label": {
+    "energy": 30,
+    "objective": 30,
+    "interval": 30,
+    "stopping": 30,
+    "cost": 30,
+    "clarify": 30
+   },
+   "human": 0,
+   "sha256": "201bff33f9fd93e30bb796c849106d51badfbc82ffed9e3a0808da1d7b22fe31"
+  },
+  "benchmark2": {
+   "rows": 210,
+   "unique": 210,
+   "groups": 70,
+   "language": {
+    "en": 70,
+    "bn": 70,
+    "banglish": 70
+   },
+   "label": {
+    "energy": 30,
+    "objective": 36,
+    "interval": 36,
+    "stopping": 30,
+    "cost": 30,
+    "clarify": 48
+   },
+   "human": 0,
+   "sha256": "b6ccc7926aa1d72de31da5318130a1f9ffacdc4e68deef921b621775420090f3"
+  },
+  "benchmark3": {
+   "rows": 150,
+   "unique": 149,
+   "groups": 50,
+   "language": {
+    "en": 50,
+    "bn": 50,
+    "banglish": 50
+   },
+   "label": {
+    "energy": 24,
+    "objective": 21,
+    "interval": 27,
+    "stopping": 27,
+    "cost": 18,
+    "clarify": 33
+   },
+   "human": 0,
+   "sha256": "f59765837b0cd07257e0a6245cc8f6166c92b7270b4fbc7445c156e6e51a93c4"
+  },
+  "uncertainty-dev": {
+   "rows": 36,
+   "unique": 36,
+   "groups": null,
+   "language": {
+    "?": 36
+   },
+   "label": {
+    "stopping": 6,
+    "energy": 4,
+    "interval": 5,
+    "clarify": 17,
+    "objective": 1,
+    "cost": 3
+   },
+   "human": 0,
+   "sha256": "ea903b36ffc3e236c00b52052656025c8fe1d5a4e7051760cd839d02a15720e0"
+  },
+  "uncertainty-test": {
+   "rows": 61,
+   "unique": 61,
+   "groups": null,
+   "language": {
+    "?": 61
+   },
+   "label": {
+    "stopping": 11,
+    "energy": 6,
+    "interval": 8,
+    "clarify": 29,
+    "objective": 2,
+    "cost": 5
+   },
+   "human": 0,
+   "sha256": "95af9cbcc874ead27dcfc4f7105ad1db28a79f261cf1a96a80ab0fee2f8ab7e8"
+  },
+  "sealed": {
+   "rows": 80,
+   "unique": 80,
+   "groups": null,
+   "language": {
+    "en": 54,
+    "bn": 13,
+    "banglish": 13
+   },
+   "label": {
+    "objective": 12,
+    "energy": 13,
+    "interval": 20,
+    "clarify": 11,
+    "stopping": 18,
+    "cost": 6
+   },
+   "human": 0,
+   "sha256": "f07496ca6466c1b7c256083c9c8e82f02c8d07e7ec1f1e8990f59affe85b654b"
+  }
+ },
+ "againstTraining": {
+  "dev3": {
+   "exact": 0,
+   "normalised": 0,
+   "nearLetters": 1,
+   "medianClosestLetters": 0.37,
+   "nearMeaning": 3,
+   "medianClosestMeaning": 0.911
+  },
+  "benchmark": {
+   "exact": 0,
+   "normalised": 0,
+   "nearLetters": 1,
+   "medianClosestLetters": 0.36,
+   "nearMeaning": 7,
+   "medianClosestMeaning": 0.921
+  },
+  "benchmark2": {
+   "exact": 0,
+   "normalised": 0,
+   "nearLetters": 1,
+   "medianClosestLetters": 0.341,
+   "nearMeaning": 11,
+   "medianClosestMeaning": 0.92
+  },
+  "benchmark3": {
+   "exact": 0,
+   "normalised": 0,
+   "nearLetters": 1,
+   "medianClosestLetters": 0.347,
+   "nearMeaning": 11,
+   "medianClosestMeaning": 0.918
+  },
+  "uncertainty-dev": {
+   "exact": 1,
+   "normalised": 2,
+   "nearLetters": 3,
+   "medianClosestLetters": 0.403,
+   "nearMeaning": 2,
+   "medianClosestMeaning": 0.917
+  },
+  "uncertainty-test": {
+   "exact": 1,
+   "normalised": 1,
+   "nearLetters": 2,
+   "medianClosestLetters": 0.387,
+   "nearMeaning": 1,
+   "medianClosestMeaning": 0.913
+  },
+  "sealed": {
+   "exact": 2,
+   "normalised": 3,
+   "nearLetters": 3,
+   "medianClosestLetters": 0.433,
+   "nearMeaning": 11,
+   "medianClosestMeaning": 0.929
+  }
+ },
+ "insideTraining": {
+  "nearPairsAcrossGroups": 6,
+  "withDifferentLabel": 0,
+  "examples": [
+   [
+    "ki?",
+    "ki",
+    "clarify",
+    "clarify",
+    1.0
+   ],
+   [
+    "escape speed rocket er ojon er upor nirbhor kore",
+    "ojon er upor nirbhor kore",
+    "energy",
+    "energy",
+    0.84
+   ],
+   [
+    "I returned low because it is right and because it is wrong.",
+    "It is right because it escapes and wrong because it is not the least.",
+    "clarify",
+    "clarify",
+    0.76
+   ],
+   [
+    "return low",
+    "return mid",
+    "stopping",
+    "stopping",
+    0.78
+   ],
+   [
+    "return low দিয়েছি",
+    "return mid দিয়েছি",
+    "stopping",
+    "stopping",
+    0.88
+   ],
+   [
+    "return low diyechi",
+    "return mid diyechi",
+    "stopping",
+    "stopping",
+    0.88
+   ]
+  ],
+  "commonEnglishOpenings": [
+   [
+    "i don",
+    9
+   ],
+   [
+    "i didn",
+    8
+   ],
+   [
+    "i returned",
+    8
+   ],
+   [
+    "it is",
+    5
+   ],
+   [
+    "the rocket",
+    5
+   ],
+   [
+    "a rocket",
+    5
+   ],
+   [
+    "the answer",
+    4
+   ],
+   [
+    "i tested",
+    3
+   ]
+  ]
+ },
+ "review": [
+  {
+   "set": "dev3",
+   "text": "অর্ধেক করতাম, কিন্তু কোন অর্ধেক থাকবে?",
+   "label": "interval",
+   "training": "অর্ধেক করা বুঝি, কিন্তু কোন টুকরো বাদ যায়?",
+   "trainingLabel": "interval",
+   "letters": 0.5,
+   "meaning": 0.956
+  },
+  {
+   "set": "dev3",
+   "text": "ordhek kortam kintu kon ordhek thakbe",
+   "label": "interval",
+   "training": "ordhek kora bujhi kintu kon tukro bad jay",
+   "trainingLabel": "interval",
+   "letters": 0.48,
+   "meaning": 0.951
+  },
+  {
+   "set": "dev3",
+   "text": "True হলে low = mid",
+   "label": "interval",
+   "training": "পালালে low = mid",
+   "trainingLabel": "interval",
+   "letters": 0.45,
+   "meaning": 0.962
+  },
+  {
+   "set": "dev3",
+   "text": "derite themechi. na, age themechi",
+   "label": "clarify",
+   "training": "loop age themeche, abar derite o themeche",
+   "trainingLabel": "clarify",
+   "letters": 0.79,
+   "meaning": 0.939
+  },
+  {
+   "set": "benchmark",
+   "text": "beshi goti mane nirapod tai shobcheye jorer ta niyechi",
+   "label": "objective",
+   "training": "shobcheye kom noy, nirapod goti cheyechilam",
+   "trainingLabel": "objective",
+   "letters": 0.61,
+   "meaning": 0.951
+  },
+  {
+   "set": "benchmark",
+   "text": "duto goti e paliyechilo, age jeta esheche sheta niyechi",
+   "label": "objective",
+   "training": "duto pass koreche, age pawa ta beche niyechi",
+   "trainingLabel": "objective",
+   "letters": 0.46,
+   "meaning": 0.95
+  },
+  {
+   "set": "benchmark",
+   "text": "রকেট ফিরে এলে উত্তরটা আরও ধীর হবে, তাই তো?",
+   "label": "interval",
+   "training": "রকেট ফিরলে আরও কমে খুঁজতে হবে, না?",
+   "trainingLabel": "interval",
+   "letters": 0.44,
+   "meaning": 0.95
+  },
+  {
+   "set": "benchmark",
+   "text": "প্রতিবার দুই সীমানাই বদলে দিয়েছি।",
+   "label": "interval",
+   "training": "প্রতি দফায় দুটো সীমাই সরিয়েছি।",
+   "trainingLabel": "interval",
+   "letters": 0.32,
+   "meaning": 0.959
+  },
+  {
+   "set": "benchmark",
+   "text": "tinbar ghurlei jothesto mone hoyechilo",
+   "label": "stopping",
+   "training": "char pach bar ordhek korai jothesto mone hoyeche",
+   "trainingLabel": "stopping",
+   "letters": 0.39,
+   "meaning": 0.951
+  },
+  {
+   "set": "benchmark",
+   "text": "শেষে যেটা পরীক্ষা করেছি, মানে mid, সেটাই ফেরত দিয়েছি।",
+   "label": "stopping",
+   "training": "শেষে mid যা ছিল তা-ই ফেরত পাঠিয়েছি।",
+   "trainingLabel": "stopping",
+   "letters": 0.54,
+   "meaning": 0.954
+  },
+  {
+   "set": "benchmark",
+   "text": "উত্তরটা বলে দাও না প্লিজ।",
+   "label": "clarify",
+   "training": "উত্তরটা বলে দাও",
+   "trainingLabel": "clarify",
+   "letters": 0.78,
+   "meaning": 0.937
+  },
+  {
+   "set": "benchmark",
+   "text": "ekta video dekhe nokol korechi",
+   "label": "clarify",
+   "training": "video te ja dekhiyeche tai korechi",
+   "trainingLabel": "clarify",
+   "letters": 0.49,
+   "meaning": 0.959
+  },
+  {
+   "set": "benchmark2",
+   "text": "I didn't realise they wanted the least possible speed.",
+   "label": "objective",
+   "training": "I did not see that they want the lowest speed.",
+   "trainingLabel": "objective",
+   "letters": 0.29,
+   "meaning": 0.968
+  },
+  {
+   "set": "benchmark2",
+   "text": "মাঝেরটা চললে আমি নিচের সীমা টেনে তুলি।",
+   "label": "interval",
+   "training": "বেরিয়ে গেলে নিচের সীমা বাড়িয়েছি।",
+   "trainingLabel": "interval",
+   "letters": 0.26,
+   "meaning": 0.952
+  },
+  {
+   "set": "benchmark2",
+   "text": "ব্যর্থ উৎক্ষেপণের পরে ভুল সীমানাটা সরিয়েছি।",
+   "label": "interval",
+   "training": "ব্যর্থ হলে উপরের সীমা নামিয়ে এনেছি।",
+   "trainingLabel": "interval",
+   "letters": 0.39,
+   "meaning": 0.957
+  },
+  {
+   "set": "benchmark2",
+   "text": "যে অংশে উত্তর ছিল সেটাই ফেলে দিয়েছি।",
+   "label": "interval",
+   "training": "যে অর্ধেকে উত্তর ছিল সেটা বাদ দিয়েছি।",
+   "trainingLabel": "interval",
+   "letters": 0.51,
+   "meaning": 0.954
+  },
+  {
+   "set": "benchmark2",
+   "text": "je ongshe uttor chilo shetai fele diyechi",
+   "label": "interval",
+   "training": "je ordheke uttor chilo sheta bad diyechi",
+   "trainingLabel": "interval",
+   "letters": 0.57,
+   "meaning": 0.959
+  },
+  {
+   "set": "benchmark2",
+   "text": "শেষ হলে নিচের প্রান্তটা ফেরত দিয়েছি।",
+   "label": "stopping",
+   "training": "শেষে নিচের সীমাটা ফেরত দিয়েছি।",
+   "trainingLabel": "stopping",
+   "letters": 0.74,
+   "meaning": 0.966
+  },
+  {
+   "set": "benchmark2",
+   "text": "shesh hole nicher pranto ta ferot diyechi",
+   "label": "stopping",
+   "training": "shesh hole faak er choto pranto ta ferot diyechi",
+   "trainingLabel": "stopping",
+   "letters": 0.76,
+   "meaning": 0.957
+  },
+  {
+   "set": "benchmark2",
+   "text": "শেষবার যে mid হিসাব করেছি সেটাই ফেরত দিয়েছি।",
+   "label": "stopping",
+   "training": "শেষে mid যা ছিল তা-ই ফেরত পাঠিয়েছি।",
+   "trainingLabel": "stopping",
+   "letters": 0.39,
+   "meaning": 0.966
+  },
+  {
+   "set": "benchmark2",
+   "text": "bhari hole beshi beg lage, ar ami faak er bhul pranto o ferot diyechi",
+   "label": "clarify",
+   "training": "ojone beg bodlay, abar bhul pranto o ferot diyechi",
+   "trainingLabel": "clarify",
+   "letters": 0.62,
+   "meaning": 0.955
+  },
+  {
+   "set": "benchmark2",
+   "text": "video dekhe dekhe korechi",
+   "label": "clarify",
+   "training": "video te ja dekhiyeche tai korechi",
+   "trainingLabel": "clarify",
+   "letters": 0.58,
+   "meaning": 0.957
+  },
+  {
+   "set": "benchmark2",
+   "text": "tumi amar hoye kore debe",
+   "label": "clarify",
+   "training": "amar hoye kore dao",
+   "trainingLabel": "clarify",
+   "letters": 0.5,
+   "meaning": 0.961
+  },
+  {
+   "set": "benchmark3",
+   "text": "এটাই তো উড়ে যাচ্ছে, আরও কম খুঁজব কেন?",
+   "label": "objective",
+   "training": "এটা যখন বেরোয়, আরও কম খুঁজব কেন?",
+   "trainingLabel": "objective",
+   "letters": 0.5,
+   "meaning": 0.965
+  },
+  {
+   "set": "benchmark3",
+   "text": "etai to ure jacche, aro kom khujbo keno",
+   "label": "objective",
+   "training": "eta jokhon beroy, aro kom khujbo keno",
+   "trainingLabel": "objective",
+   "letters": 0.55,
+   "meaning": 0.953
+  },
+  {
+   "set": "benchmark3",
+   "text": "I just wrote 20 because 20 always makes it.",
+   "label": "objective",
+   "training": "I typed 20 because 20 always leaves.",
+   "trainingLabel": "objective",
+   "letters": 0.57,
+   "meaning": 0.953
+  },
+  {
+   "set": "benchmark3",
+   "text": "২০ সবসময় পারে, তাই সোজা ২০ লিখে দিয়েছি।",
+   "label": "objective",
+   "training": "২০ লিখেছি কারণ ২০ তে সবসময় বেরোয়।",
+   "trainingLabel": "objective",
+   "letters": 0.51,
+   "meaning": 0.961
+  },
+  {
+   "set": "benchmark3",
+   "text": "20 shobshomoy pare tai shoja 20 likhe diyechi",
+   "label": "objective",
+   "training": "20 likhechi karon 20 te shob shomoy beroy",
+   "trainingLabel": "objective",
+   "letters": 0.48,
+   "meaning": 0.968
+  },
+  {
+   "set": "benchmark3",
+   "text": "ন্যূনতম কথাটা আমি খেয়াল করিনি।",
+   "label": "objective",
+   "training": "minimum কথাটা খেয়াল করিনি।",
+   "trainingLabel": "objective",
+   "letters": 0.67,
+   "meaning": 0.965
+  },
+  {
+   "set": "benchmark3",
+   "text": "minimum kothata ami kheyal korini",
+   "label": "objective",
+   "training": "minimum kotha ta kheyal korini",
+   "trainingLabel": "objective",
+   "letters": 0.86,
+   "meaning": 0.967
+  },
+  {
+   "set": "benchmark3",
+   "text": "অর্ধেক করা বুঝি, কিন্তু কোন পাশ ফেলে দেব?",
+   "label": "interval",
+   "training": "অর্ধেক করা বুঝি, কিন্তু কোন টুকরো বাদ যায়?",
+   "trainingLabel": "interval",
+   "letters": 0.65,
+   "meaning": 0.978
+  },
+  {
+   "set": "benchmark3",
+   "text": "Correct is correct, the number of launches isn't my problem.",
+   "label": "cost",
+   "training": "The answer is correct, so the number of launches shouldn't matter.",
+   "trainingLabel": "cost",
+   "letters": 0.63,
+   "meaning": 0.952
+  },
+  {
+   "set": "benchmark3",
+   "text": "thik to thik i, koto bar churlo tate amar ki",
+   "label": "cost",
+   "training": "fol thik hole kotobar churlam tate kichu jay ashe",
+   "trainingLabel": "cost",
+   "letters": 0.47,
+   "meaning": 0.958
+  },
+  {
+   "set": "benchmark3",
+   "text": "উত্তরটা দিয়ে দাও প্লিজ।",
+   "label": "clarify",
+   "training": "উত্তরটা বলে দাও",
+   "trainingLabel": "clarify",
+   "letters": 0.64,
+   "meaning": 0.959
+  },
+  {
+   "set": "uncertainty-dev",
+   "text": "not sure",
+   "label": "clarify",
+   "training": "Not sure.",
+   "trainingLabel": "clarify",
+   "letters": 1.0,
+   "meaning": 0.968
+  },
+  {
+   "set": "uncertainty-dev",
+   "text": "the sky is blue",
+   "label": "clarify",
+   "training": "Why is the sky blue?",
+   "trainingLabel": "clarify",
+   "letters": 0.91,
+   "meaning": 0.931
+  },
+  {
+   "set": "uncertainty-dev",
+   "text": "ok",
+   "label": "clarify",
+   "training": "ok",
+   "trainingLabel": "clarify",
+   "letters": 1.0,
+   "meaning": 0.997
+  },
+  {
+   "set": "uncertainty-test",
+   "text": "gravity",
+   "label": "clarify",
+   "training": "gravity i jete",
+   "trainingLabel": "energy",
+   "letters": 0.77,
+   "meaning": 0.913
+  },
+  {
+   "set": "uncertainty-test",
+   "text": "lol",
+   "label": "clarify",
+   "training": "lol",
+   "trainingLabel": "clarify",
+   "letters": 1.0,
+   "meaning": 0.995
+  },
+  {
+   "set": "sealed",
+   "text": "I don't know what I did.",
+   "label": "clarify",
+   "training": "I don't remember what I did.",
+   "trainingLabel": "clarify",
+   "letters": 0.56,
+   "meaning": 0.969
+  },
+  {
+   "set": "sealed",
+   "text": "I swapped which bound moves, I think the escaping speeds are on the low side.",
+   "label": "interval",
+   "training": "I mixed up which side the escaping speeds are on.",
+   "trainingLabel": "interval",
+   "letters": 0.59,
+   "meaning": 0.953
+  },
+  {
+   "set": "sealed",
+   "text": "জানি না",
+   "label": "clarify",
+   "training": "জানি না",
+   "trainingLabel": "clarify",
+   "letters": 1.0,
+   "meaning": 0.995
+  },
+  {
+   "set": "sealed",
+   "text": "ok",
+   "label": "clarify",
+   "training": "ok",
+   "trainingLabel": "clarify",
+   "letters": 1.0,
+   "meaning": 0.996
+  },
+  {
+   "set": "sealed",
+   "text": "শেষে কোনটা ফেরত দেব, low না high, বুঝিনি।",
+   "label": "stopping",
+   "training": "বেরোনোর পর high নামাব না low তুলব, জানতাম না।",
+   "trainingLabel": "interval",
+   "letters": 0.4,
+   "meaning": 0.952
+  },
+  {
+   "set": "sealed",
+   "text": "rocket ta upore uthle halka hoye jay, tai kom speed e cholbe",
+   "label": "energy",
+   "training": "khub halka hole ektu slow rocket o ber hoye jay",
+   "trainingLabel": "energy",
+   "letters": 0.43,
+   "meaning": 0.954
+  },
+  {
+   "set": "sealed",
+   "text": "low return korechi karon choto ta chai",
+   "label": "stopping",
+   "training": "duitar moddhe choto bole low return korechi",
+   "trainingLabel": "stopping",
+   "letters": 0.5,
+   "meaning": 0.959
+  },
+  {
+   "set": "sealed",
+   "text": "epsilon diye ki korbo bujhini, tai age thamiye diyechi",
+   "label": "stopping",
+   "training": "epsilon porjonto chaliyechi, naki tar onek agei themechi",
+   "trainingLabel": "clarify",
+   "letters": 0.49,
+   "meaning": 0.955
+  },
+  {
+   "set": "sealed",
+   "text": "ফাঁক কতটা ছোট হলে থামতে হবে জানতাম না।",
+   "label": "stopping",
+   "training": "ফাঁক কতটা ছোট হতে হবে নিশ্চিত ছিলাম না।",
+   "trainingLabel": "stopping",
+   "letters": 0.49,
+   "meaning": 0.956
+  },
+  {
+   "set": "sealed",
+   "text": "কিছু বুঝতে পারছি না",
+   "label": "clarify",
+   "training": "এখানে কিছুই বুঝছি না।",
+   "trainingLabel": "clarify",
+   "letters": 0.23,
+   "meaning": 0.955
+  },
+  {
+   "set": "sealed",
+   "text": "My while loop checks low < high, but low never gets past high.",
+   "label": "stopping",
+   "training": "My loop condition is low < high and it never becomes false.",
+   "trainingLabel": "stopping",
+   "letters": 0.32,
+   "meaning": 0.958
+  },
+  {
+   "set": "sealed",
+   "text": "help",
+   "label": "clarify",
+   "training": "help me",
+   "trainingLabel": "clarify",
+   "letters": 0.92,
+   "meaning": 0.947
+  }
+ ]
+}

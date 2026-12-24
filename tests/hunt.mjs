@@ -1,7 +1,7 @@
 // The investigation on the home page. node --no-warnings --experimental-strip-types tests/hunt.mjs
 import assert from "node:assert/strict";
 import { escapes, flight, PLANETS } from "../src/mission/escape.ts";
-import { climbOf, EMPTY, fire, found, halvedInARow, leftOf, lesson, moments, over, pullAt, rangeOf, restore, speedAt, START, story, useful, widthOf } from "../src/mission/hunt.ts";
+import { climbOf, TILT, EMPTY, fire, found, halvedInARow, leftOf, lesson, moments, over, pullAt, rangeOf, restore, speedAt, START, story, useful, widthOf } from "../src/mission/hunt.ts";
 const EARTH = PLANETS.earth;
 let count = 0;
 const test = (name, body) => {
@@ -47,14 +47,16 @@ test("The open range always holds the answer and never grows, and a useless laun
   assert.ok(found(hunt));
   assert.equal(fire(hunt, 5), hunt);
 });
-test("The exact climb agrees with the small-step flight of the mission", () => {
-  for (const v of [1, 4, 8, 10, 10.9, 11.1, 11.2, 12, 16, 20]) {
-    const c = climbOf(v);
-    const f = flight(EARTH, v, 90, 9);
+test("The exact path agrees with the small-step flight of the mission, tilted and straight up", () => {
+  for (const degrees of [TILT, 90, 20]) for (const v of [1, 4, 8, 10, 10.9, 11.1, 11.2, 12, 16, 20]) {
+    const c = climbOf(v, degrees);
+    const f = flight(EARTH, v, degrees, 9);
     assert.equal(c.bound, f.bound, String(v));
     f.points.forEach(([x, y], i) => {
       const h = (Math.hypot(x, y) - 1) * EARTH.radius;
-      const { h: got, u } = c.at(f.times[i]);
+      const { h: got, u, turn } = c.at(f.times[i]);
+      const walked = (Math.atan2(x, y) + 2 * Math.PI) % (2 * Math.PI);
+      assert.ok(degrees === 90 || Math.abs(walked - turn) < 3e-3, `${v} km/s, ${degrees} degrees, turned ${turn} and ${walked}`);
       // The steps lose up to a second on a flight of hours.
       assert.ok(Math.abs(got - h) < 2 + h * 2e-3 + Math.abs(u) * f.times[i] * 5e-5, `${v} km/s at ${f.times[i]} s: ${got} and ${h}`);
     });
@@ -74,9 +76,35 @@ test("Energy is kept on the whole way, and the words are the numbers", () => {
       assert.ok(Math.abs(u * u / 2 - EARTH.mu / (EARTH.radius + h) - e) < 1e-6 * Math.abs(EARTH.mu / EARTH.radius), `${v} ${t}`);
     }
   }
-  assert.match(story(8), /falls back\. It climbs 6,670 km and stops after/);
+  assert.match(story(8), /falls back\. Its highest point is 4,760 km after .* It lands 10,\d00 km from/);
   assert.match(story(11.1), /further than the Moon/);
   assert.match(story(12), /escapes.*never stops/);
+});
+test("The path is a real orbit: energy and angular momentum stay the same, too slow lands somewhere else, fast enough never returns", () => {
+  for (const v of [0.5, 3, 7, 8, 10, 11, 11.1, 11.2, 12, 20]) {
+    const c = climbOf(v);
+    const energy = v * v / 2 - EARTH.mu / EARTH.radius;
+    const spin = EARTH.radius * v * Math.cos(TILT * Math.PI / 180);
+    const last = c.bound ? c.backTime : 3e6;
+    let far = -1;
+    for (let i = 0; i <= 200; i++) {
+      const m = c.at((i / 200) * last);
+      const r = EARTH.radius + m.h;
+      assert.ok(Math.abs((m.rise ** 2 + m.side ** 2) / 2 - EARTH.mu / r - energy) < 1e-7 * 62.6, `energy at ${v}`);
+      assert.ok(Math.abs(r * m.side - spin) < 1e-7 * spin, `angular momentum at ${v}`);
+      assert.ok(Math.abs(c.over(m.turn) - m.h) < 1e-3 + m.h * 1e-3, `shape at ${v}: ${c.over(m.turn)} and ${m.h}`);
+      assert.ok(m.turn >= far, "it always goes on round the Earth");
+      far = m.turn;
+      if (!c.bound) assert.ok(m.rise > 0, "an escape always climbs");
+    }
+    if (c.bound) {
+      const end = c.at(c.backTime);
+      assert.ok(end.h < 1e-6 && Math.abs(end.u + v) < 1e-6 && end.turn > 0.001, `lands at ${v}`);
+    }
+  }
+  // The angle changes the height, and not whether it escapes.
+  for (const degrees of [20, 45, 70, 90]) assert.ok(climbOf(11.1, degrees).bound && !climbOf(11.2, degrees).bound);
+  assert.ok(climbOf(8, 90).top > climbOf(8, 45).top);
 });
 test("A saved investigation is played again, and a broken one is not taken", () => {
   assert.deepEqual(rangeOf(restore({ speeds: [8, 14] })), [8, 14]);
@@ -93,7 +121,7 @@ test("The explanation of a launch agrees with its flight, and does not give the 
     }
     const list = moments(v);
     assert.ok(list.every((m, i) => i === 0 || (m.u < list[i - 1].u && m.g < list[i - 1].g)));
-    assert.equal(list[3].u === 0, c.bound);
+    if (c.bound) assert.ok(Math.abs(list[3].u - c.at(c.topTime).side) < 1e-6 && Math.abs(c.at(c.topTime).rise) < 1e-3);
   }
 });
 console.log(`${count} investigation checks passed`);

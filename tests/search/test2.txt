@@ -1,0 +1,133 @@
+# kind | style | question | subjects that count as right (any of them). Second frozen set, 24 Dec 2026.
+core | plain | why do some clouds bring rain and others don't | rain
+core | plain | what turns vapour into raindrops | rain
+core | plain | what is the slowest launch speed that still gets away from Earth | escape
+core | plain | does the mass of a rocket change its escape speed | escape
+core | plain | how much road do I need to stop at 80 km/h | braking
+core | plain | when is the last moment I can brake before a wall | braking
+core | plain | why does wood float but a stone sinks | buoyancy
+core | plain | why is a heavy friend easy to lift in the sea | buoyancy
+core | plain | why does a sunflower have spirals | sunflower
+core | plain | what keeps the space station going round the Earth | orbit
+core | plain | why does a feather fall slower than a stone | free-fall, gravity
+core | plain | how strong is gravity on another planet | gravity
+core | plain | why is water pressure higher at the bottom of a dam | pressure
+core | plain | what happens in a crash between two cars that stick together | momentum
+core | plain | at what angle does a thrown ball go furthest | projectile
+core | plain | why does a fast car do more damage | energy, braking
+core | plain | why does the same push speed up a light cart more | force
+core | plain | how is velocity different from speed | velocity
+core | informal | how come it rains so much in july | rain, sliding-window
+core | informal | y does my boat sink when i overload it | buoyancy
+core | informal | car wont stop in time why | braking
+core | informal | how do rockets get out of earth gravity lol | escape
+core | informal | moon doesnt crash into us how | orbit
+core | informal | y ears pop when diving | pressure
+core | informal | why my function gives back None | return
+core | informal | quickest way 2 find a number in sorted list | binary-search
+core | informal | how 2 throw a ball super far | projectile
+core | informal | sunflower seeds pattern whats going on | sunflower
+core | typo | why does it raain | rain
+core | typo | escpe velocty | escape
+core | typo | braking distnace | braking
+core | typo | why do objcts flot in watr | buoyancy
+core | typo | binry serch | binary-search
+core | typo | satelite orbt speed | orbit
+core | typo | kinetc enrgy | energy
+core | typo | presure in deep watr | pressure
+core | typo | momentm in colisions | momentum
+core | typo | slidng windw | sliding-window
+core | typo | shortst path algorthm | dijkstra, bfs, a-star
+core | typo | sunflwer spirl angle | sunflower
+core | bengali | আকাশ থেকে বৃষ্টি নামে কেন | rain
+core | bengali | মেঘ কেন ভেঙে বৃষ্টি হয় | rain
+core | bengali | পৃথিবীর টান ছাড়িয়ে যেতে রকেটের কত গতি দরকার | escape
+core | bengali | মুক্তিবেগ কীভাবে হিসাব করে | escape
+core | bengali | গাড়ি হঠাৎ থামতে পারে না কেন | braking
+core | bengali | কাঠ পানিতে ভাসে কেন | buoyancy
+core | bengali | পাথর পানিতে ডুবে যায় কেন | buoyancy
+core | bengali | চাঁদ পৃথিবীর চারদিকে ঘোরে কেন | orbit
+core | bengali | চলন্ত গাড়ির শক্তি কত | energy
+core | bengali | সূর্যমুখী ফুলে বীজ এভাবে সাজানো কেন | sunflower
+core | bengali | পানির নিচে গেলে কানে চাপ লাগে কেন | pressure
+core | bengali | পাখির পালক ধীরে পড়ে কেন | free-fall, gravity
+core | bengali | দুটো গাড়ির সংঘর্ষে ভরবেগের কী হয় | momentum
+core | bengali | সবচেয়ে কম খরচের রাস্তা কীভাবে খুঁজব | dijkstra, a-star
+core | bengali | কত কোণে বল ছুড়লে সবচেয়ে দূরে যায় | projectile
+core | banglish | akash theke brishti name keno | rain
+core | banglish | megh theke bristi hoy kemne | rain
+core | banglish | rocket er muktibeg koto | escape
+core | banglish | gari hothat thamte pare na keno | braking
+core | banglish | kath panite bhashe keno | buoyancy
+core | banglish | pathor panite dube jay keno | buoyancy
+core | banglish | chad prithibir charpashe ghore keno | orbit
+core | banglish | gotishokti ki | energy
+core | banglish | panir niche gele kan e chap lage keno | pressure
+core | banglish | palok aste pore keno | free-fall, gravity
+core | banglish | surjomukhi fule bij evabe shajano keno | sunflower
+core | banglish | function theke man ferot dey na keno | return
+core | banglish | binary search ta kivabe kaj kore | binary-search
+core | banglish | bhorbeg mane ki | momentum
+core | banglish | kom khorocher rasta kivabe ber korbo | dijkstra, a-star
+core | equation | E = 1/2 m v^2 | energy
+core | equation | F = G*m1*m2/r^2 | gravity
+core | equation | p = m*v | momentum
+core | equation | F = m*a | force
+core | equation | P = rho*g*h | pressure
+core | equation | v = sqrt(G*M/r) | orbit
+core | equation | d = v**2/(2*a) | braking
+core | equation | F_b = rho*V*g | buoyancy
+core | code | find the smallest value that passes a test | binary-search
+core | code | low high mid loop | binary-search
+core | code | wettest seven days in a list | sliding-window
+core | code | shortest route in a weighted graph | dijkstra, a-star
+core | code | grid search with a heuristic | a-star
+core | code | level by level graph search | bfs
+core | code | my function prints but gives None | return
+core | code | sort events by time | sorting, event-simulation
+core | code | bisection until the gap is small | binary-search
+core | code | moving window maximum sum | sliding-window
+core | code | reuse answers of smaller subproblems | dp
+core | code | what does return do in python | return
+core | code | cheapest path for a rover over rough ground | dijkstra, a-star
+core | code | simulate many collisions in time order | event-simulation, sorting, momentum
+core | paraphrase | what makes water fall out of the sky | rain
+core | paraphrase | could a very fast bullet leave the planet | escape
+core | paraphrase | I slammed the pedal and still hit the wall | braking
+core | paraphrase | why can people lie on the Dead Sea without swimming | buoyancy
+core | paraphrase | why does a diver need a strong suit | pressure
+core | paraphrase | astronauts seem weightless though Earth still pulls them | orbit, gravity, free-fall
+core | paraphrase | how does a plant pack so many seeds in a circle | sunflower
+core | paraphrase | how can I look up a word in a dictionary fastest | binary-search
+core | paraphrase | how does a map app choose the best road | dijkstra, a-star
+core | paraphrase | why does the white ball stop when it hits another head on | momentum
+core | paraphrase | does a dropped coin and a thrown coin land together | projectile, free-fall
+core | paraphrase | which week of the year got the most water | sliding-window, rain
+open | plain | why is the sea salty | -
+open | plain | why do leaves change colour in autumn | -
+open | plain | how does a fridge stay cold | -
+open | plain | what makes a tornado | -
+open | plain | why do cats purr | -
+open | plain | how do vaccines work | -
+open | plain | what is dark matter | -
+open | plain | how does wifi go through walls | -
+open | plain | why do we yawn | -
+open | plain | how does a volcano erupt | -
+open | bengali | জোয়ার ভাটা কেন হয় | -
+open | banglish | amra shopno dekhi keno | -
+outside | trap | purple rain lyrics | -
+outside | trap | raincoat size chart | -
+outside | trap | escape game tickets | -
+outside | trap | car brake repair price dhaka | -
+outside | trap | sunflower oil price | -
+outside | trap | float valve for toilet | -
+outside | trap | binary star trading app | -
+outside | trap | pressure cooker recipe | -
+outside | trap | orbit chewing gum | -
+outside | plain | translate good morning to french | -
+outside | plain | who is the president of france | -
+outside | plain | cheap hotel in cox's bazar | -
+outside | plain | write a love letter | -
+outside | bengali | আজ ঢাকার আবহাওয়া কেমন | -
+outside | banglish | kalke cricket khela koytay | -
+outside | plain | qqq zzz blorp | -

@@ -5,7 +5,7 @@ import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPane
 import type { BrakeRun } from "@/labs/brake";
 import { stageCase, type Staged } from "@/labs/cases";
 import { Clock } from "@/labs/clock";
-import { onWhatIf } from "@/labs/whatif";
+import { onWhatIf, steer } from "@/labs/whatif";
 import { canDraw } from "@/labs/draw";
 import { marksOf } from "@/labs/marks";
 import type { Look } from "@/labs/three/world";
@@ -69,10 +69,10 @@ const CaseWorld: React.FC<CaseProps> = ({ world, inputs, answer, expected, autoO
   );
 };
 
-const Numbers: React.FC<{ items: [string, string][]; className: string; id?: string; box?: React.RefObject<HTMLDListElement> }> = ({ items, className, id = "case-numbers", box }) => (
-  <dl ref={box} className={`flex flex-wrap gap-x-4 gap-y-1 ${className}`} data-testid={id}>
+const Numbers: React.FC<{ items: [string, string][]; className: string; id?: string; large?: boolean; box?: React.RefObject<HTMLDListElement> }> = ({ items, className, id = "case-numbers", large, box }) => (
+  <dl ref={box} className={`flex flex-wrap gap-y-1 ${large ? "gap-x-6" : "gap-x-4"} ${className}`} data-testid={id}>
     {items.map(([name, value]) => (
-      <div key={name}><dt className="text-xs text-muted">{name}</dt><dd className="whitespace-nowrap font-mono">{value}</dd></div>
+      <div key={name}><dt className={large ? "text-sm" : "text-xs text-muted"}>{name}</dt><dd className={`whitespace-nowrap font-mono ${large ? "min-w-[6.5ch] text-2xl font-semibold leading-tight" : ""}`}>{value}</dd></div>
     ))}
   </dl>
 );
@@ -153,8 +153,8 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
-    const begin = () => ((started.current = true), clock.play(staged.from));
-    if (flat) return begin();
+    const begin = () => started.current || ((started.current = true), clock.play(staged.from));
+    if (flat) return void begin();
     const element = box.current;
     if (!element) return;
     const see = () => {
@@ -205,19 +205,37 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
   };
   // A step is a thirtieth of a second, and far less where things are too quick to see.
   const step = (way: number) => {
-    const quick = run.short && time + way * 1e-6 >= run.short.from;
-    clock.seek(Math.max(staged.from, time + way * (quick ? run.short!.rate / 30 : 1 / 30)));
+    const quick = run.short && clock.time + way * 1e-6 >= run.short.from;
+    clock.seek(Math.max(staged.from, clock.time + way * (quick ? run.short!.rate / 30 : 1 / 30)));
   };
+  // Another part of the page may steer this player. Its first press counts as the start.
+  const own = useRef({ seek: (_: number) => {}, play: () => {}, step });
+  own.current = { seek: (t) => clock.seek(Math.max(staged.from, t)), play: () => clock.play(clock.time >= run.length ? staged.from : clock.time), step };
+  const steered = useRef<ReturnType<typeof steer> | null>(null);
+  const brakes = staged.id === "latest-brake";
+  useEffect(() => {
+    if (!brakes) return;
+    const first = () => void (started.current = true);
+    const link = (steered.current = steer({
+      seek: (t) => (first(), own.current.seek(t)),
+      pause: () => (first(), clock.pause()),
+      play: () => (first(), own.current.play()),
+      step: (way) => (first(), own.current.step(way)),
+    }));
+    return () => (link.leave(), void (steered.current = null));
+  }, [brakes, clock]);
+  const shown = alone ? "right" : trying === null ? "code" : "try";
+  useEffect(() => void steered.current?.say({ time, from: staged.from, to: run.length, playing, shown }), [time, playing, shown, staged, run]);
   const numbers: [string, string][] = [["Time", `${Math.max(0, time).toFixed(2)} s`], ...staged.read(run, time)];
-  // A small picture keeps its marks readable: only the numbers that tell the story stay.
-  const few = span < 800 ? numbers.filter(([name]) => ["Time", "Speed", "To the barrier", "Energy given"].includes(name)) : numbers;
+  // Over the picture stand only the two numbers that tell the story, large. All of them stand below or beside it.
+  const few = numbers.filter(([name]) => ["Speed", "To the barrier", "Energy given"].includes(name)).map(([name, value]): [string, string] => [name, value.split(", ").pop()!]);
   const replaying = playing && run.short && time >= run.short.from && time < (run.short.to ?? Infinity) && clock.replay;
   const picture = (
     <>
       <div ref={box} className={`night relative w-full overflow-hidden rounded-lg bg-paper ${tall ? `${beside ? "min-h-0" : "min-h-[240px]"} flex-1` : "aspect-[4/3] sm:aspect-video"}`}>
         {flat ? staged.id === "latest-brake" ? <BrakeFlat run={run as BrakeRun} other={look.other ?? null} time={time} gold={Boolean(alone)} /> : <Flat look={look} time={time} /> : <View3D id={staged.id} look={look} clock={clock} tell={TELL} insets={NONE} onFail={() => setFlat(true)} turn={turn} clear={live} />}
         {replaying && <p className="absolute left-3 top-3 rounded bg-paper/80 px-2 py-1 text-sm">Slowed down {Math.round(1 / run.short!.rate)} times</p>}
-        {!beside && <Numbers box={live} items={few} className={`absolute right-2 top-2 max-w-[72%] justify-end rounded bg-paper/75 max-sm:hidden ${span < 800 ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm"}`} />}
+        <Numbers box={live} items={few} large id="case-numbers-over" className="absolute right-2 top-2 rounded bg-paper/75 px-3 py-1.5 max-sm:hidden" />
         {trying !== null && <p className="absolute bottom-2 left-2 rounded bg-paper/90 px-3 py-1.5 text-sm" data-testid="case-trying">Only trying. Your code still says {real.explore!.start.toFixed(2)} s.</p>}
       </div>
       {staged.id === "latest-brake" && span > 0 && (
@@ -301,7 +319,7 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
       <div key="about" className={beside ? "min-h-0 min-w-0 flex-[3] space-y-3 overflow-y-auto pr-1" : "space-y-3"}>
         {beside && tell}
         {fill && side}
-        <Numbers items={numbers} className={beside ? "" : "sm:hidden"} id={beside ? "case-numbers" : "case-numbers-below"} />
+        <Numbers items={numbers} className="" />
         {about}
       </div>
     </div>

@@ -1,0 +1,587 @@
+### kinetic-energy | power | known
+def kinetic_energy(m, v):
+    total = 0
+    for piece in range(10):
+        total += m * v / 20
+    return total
+### kinetic-energy | power | known
+half = 0.5
+def speed_part(v):
+    return v
+def kinetic_energy(m, v):
+    return half * m * speed_part(v)
+### kinetic-energy | power | known
+def kinetic_energy(m, v):
+    p = m * v
+    return p * v * v / 2
+### kinetic-energy | factor | known
+def kinetic_energy(m, v):
+    work = 0
+    steps = 100
+    for i in range(steps):
+        work += m * v * v / steps
+    return work
+### kinetic-energy | factor | known
+def square(x):
+    return x ** 2
+def kinetic_energy(m, v):
+    e = square(v)
+    e *= m
+    return e
+### kinetic-energy | power | known
+def kinetic_energy(m, v):
+    base = m * v / 2
+    result = 1
+    for _ in range(2):
+        result *= base
+    return result
+### kinetic-energy | swapped | known
+def kinetic_energy(m, v):
+    return sum([m * m, m * m]) * v / 4
+### kinetic-energy | unused | known
+def kinetic_energy(m, v):
+    s = abs(v)
+    return s * s * 0.5
+### kinetic-energy | units | known
+def kinetic_energy(m, v):
+    metres_per_second = v * 1000 / 3600
+    return 0.5 * m * metres_per_second ** 2
+### braking-distance | power | known
+def braking_distance(v, mu):
+    friction = mu * 9.81
+    d = v
+    d /= friction
+    d /= 2
+    return d
+### braking-distance | factor | known
+def braking_distance(v, mu):
+    g = 9.81
+    stop_time = v / (mu * g)
+    return v * stop_time
+### braking-distance | part | known
+def braking_distance(v, mu):
+    slowing = mu
+    average = v / 2
+    seconds = v / slowing
+    return average * seconds
+### braking-distance | unused | known
+def braking_distance(v, mu):
+    a = 9.81
+    t = v / a
+    return v * t - 0.5 * a * t * t
+### braking-distance | brackets | known
+def braking_distance(v, mu):
+    top = v * v
+    return top / 2 * mu * 9.81
+### braking-distance | units | known
+def braking_distance(v, mu):
+    v = v / 3.6
+    a = 9.81 * mu
+    t = v / a
+    return v * t / 2
+### braking-distance | swapped | known
+def braking_distance(v, mu):
+    a = 9.81 * mu
+    left = v
+    seconds = left / a
+    return seconds
+### fall-time | power | known
+def fall_time(h):
+    g = 9.81
+    twice = h + h
+    return twice / g
+### fall-time | factor | known
+def fall_time(h):
+    ratio = h / 9.81
+    return ratio ** 0.5
+### fall-time | swapped | known
+import math
+def fall_time(h):
+    if h == 0:
+        return 0
+    return 1 / math.sqrt(h / 19.62)
+### fall-time | part | known
+import math
+def fall_time(h):
+    t_squared = h * 2
+    return math.sqrt(t_squared)
+### fall-time | part | known
+def fall_time(h):
+    speed = 9.81
+    return h / speed
+### fall-time | brackets | known
+import math
+def fall_time(h):
+    inside = 2 * h * 9.81
+    return pow(inside, 0.5)
+### latest-brake | part | known
+def latest_brake(v, D, a):
+    brake = 0.5 * v ** 2 / a
+    room = D - brake
+    if room < 0:
+        return -1
+    return room / v
+### latest-brake | power | known
+def latest_brake(v, D, a):
+    need = v / a / 2
+    left = D - need
+    wait = left / v - 0.7
+    return wait if wait >= 0 else -1
+### latest-brake | factor | known
+def latest_brake(v, D, a):
+    seconds = v / a
+    braking = v * seconds
+    wait = (D - braking) / v
+    wait = wait - 0.7
+    if wait < 0:
+        wait = -1
+    return wait
+### latest-brake | part | known
+def latest_brake(v, D, a):
+    arrive = D / v
+    react = 0.7
+    if arrive < react:
+        return -1
+    return arrive - react
+### latest-brake | special | known
+def latest_brake(v, D, a):
+    def stopping(speed):
+        return speed * 0.7 + speed * speed / (2 * a)
+    return (D - stopping(v)) / v
+### latest-brake | swapped | known
+def latest_brake(v, D, a):
+    spare = D - v * v / (2 * a)
+    wait = spare / v + 0.7
+    if wait < 0:
+        return -1
+    return wait
+### latest-brake | swapped | known
+def latest_brake(v, D, a):
+    metres = D - (0.7 * v + v * v / a / 2)
+    if metres < 0:
+        return -1
+    return metres
+### latest-brake | brackets | known
+def latest_brake(v, D, a):
+    t = (D - v * v / 2 * a) / v - 0.7
+    if t < 0:
+        return -1
+    else:
+        return t
+### clear-the-wall | units | known
+import math
+def min_speed(d, h, degrees):
+    up = d * math.tan(degrees) - h
+    if up <= 0:
+        return -1
+    c = math.cos(degrees)
+    return math.sqrt(9.81 / 2 / up) * d / abs(c)
+### clear-the-wall | factor | known
+import math
+def min_speed(d, h, degrees):
+    r = degrees * math.pi / 180
+    up = d * math.tan(r) - h
+    if up <= 0:
+        return -1
+    return d / math.cos(r) * math.sqrt(9.81 / up)
+### clear-the-wall | unused | known
+import math
+def min_speed(d, h, degrees):
+    r = math.radians(degrees)
+    drop = d * math.tan(r)
+    t = math.sqrt(2 * drop / 9.81)
+    return d / (t * math.cos(r))
+### clear-the-wall | special | known
+import math
+def min_speed(d, h, degrees):
+    r = math.radians(degrees)
+    drop = d * math.tan(r) - h
+    t = math.sqrt(2 * drop / 9.81)
+    return d / (t * math.cos(r))
+### clear-the-wall | power | known
+import math
+def min_speed(d, h, degrees):
+    r = math.radians(degrees)
+    drop = d * math.tan(r) - h
+    if drop <= 0:
+        return -1
+    t2 = 2 * drop / 9.81
+    return d * d / (t2 * math.cos(r) ** 2)
+### kinetic-energy | factor | new
+def kinetic_energy(m, v):
+    return m * v * v / 3
+### kinetic-energy | factor | new
+def kinetic_energy(m, v):
+    quarter = 0.25
+    return quarter * m * v ** 2
+### kinetic-energy | power | new
+def kinetic_energy(m, v):
+    return 0.5 * m * abs(v) ** 1.5
+### kinetic-energy | power | new
+def kinetic_energy(m, v):
+    return 0.5 * m ** 2 * v ** 2
+### kinetic-energy | power | new
+import math
+def kinetic_energy(m, v):
+    return 0.5 * math.sqrt(m) * v * v
+### kinetic-energy | unused | new
+def kinetic_energy(m, v):
+    typical = 10
+    return 0.5 * m * typical ** 2
+### kinetic-energy | units | new
+def kinetic_energy(m, v):
+    kg = m / 1000
+    return 0.5 * kg * v * v
+### kinetic-energy | units | new
+def kinetic_energy(m, v):
+    joules = 0.5 * m * v * v
+    return joules / 1000
+### kinetic-energy | swapped | new
+def kinetic_energy(m, v):
+    if m == 0:
+        return 0
+    return 0.5 * v * v / m
+### kinetic-energy | special | new
+def kinetic_energy(m, v):
+    if v < 0:
+        return 0
+    return 0.5 * m * v * v
+### kinetic-energy | special | new
+def kinetic_energy(m, v):
+    e = 0.5 * m * v * v
+    if v < 0:
+        e = -e
+    return e
+### braking-distance | power | new
+def braking_distance(v, mu):
+    return v ** 3 / (2 * mu * 9.81)
+### braking-distance | power | new
+def braking_distance(v, mu):
+    return v * v / (2 * mu * mu * 9.81)
+### braking-distance | factor | new
+def braking_distance(v, mu):
+    return v * v / (4 * mu * 9.81)
+### braking-distance | swapped | new
+def braking_distance(v, mu):
+    a = 9.81 / mu
+    return v * v / (2 * a)
+### braking-distance | swapped | new
+def braking_distance(v, mu):
+    if v == 0:
+        return 0
+    return 2 * mu * 9.81 / (v * v)
+### braking-distance | units | new
+def braking_distance(v, mu):
+    metres = v * v / (2 * mu * 9.81)
+    return metres / 1000
+### braking-distance | unused | new
+def braking_distance(v, mu):
+    dry_road = 0.7
+    return v * v / (2 * dry_road * 9.81)
+### braking-distance | part | new
+def braking_distance(v, mu):
+    thinking = v * 0.7
+    return thinking
+### fall-time | power | new
+def fall_time(h):
+    return (2 * h / 9.81) ** (1 / 3)
+### fall-time | power | new
+def fall_time(h):
+    t = 2 * h / 9.81
+    return t * t
+### fall-time | factor | new
+import math
+def fall_time(h):
+    return 2 * math.sqrt(2 * h / 9.81)
+### fall-time | factor | new
+import math
+def fall_time(h):
+    return math.sqrt(4 * h / 9.81)
+### fall-time | units | new
+import math
+def fall_time(h):
+    metres = h / 100
+    return math.sqrt(2 * metres / 9.81)
+### fall-time | units | new
+import math
+def fall_time(h):
+    seconds = math.sqrt(2 * h / 9.81)
+    return seconds * 1000
+### fall-time | unused | new
+import math
+def fall_time(h):
+    bridge = 45
+    return math.sqrt(2 * bridge / 9.81)
+### latest-brake | units | new
+def latest_brake(v, D, a):
+    v = v / 3.6
+    t = (D - v * v / (2 * a)) / v - 0.7
+    return -1 if t < 0 else t
+### latest-brake | unused | new
+def latest_brake(v, D, a):
+    brakes = 8
+    t = (D - v * v / (2 * brakes)) / v - 0.7
+    return -1 if t < 0 else t
+### latest-brake | special | new
+def latest_brake(v, D, a):
+    t = (D - v * v / (2 * a)) / v - 0.7
+    return max(0, t)
+### latest-brake | special | new
+def latest_brake(v, D, a):
+    t = (D - v * v / (2 * a)) / v - 0.7
+    if t < 0:
+        return None
+    return t
+### latest-brake | special | new
+def latest_brake(v, D, a):
+    t = (D - v * v / (2 * a)) / v - 0.7
+    return abs(t)
+### latest-brake | part | new
+def latest_brake(v, D, a):
+    t = D / v
+    return t
+### latest-brake | swapped | new
+def latest_brake(v, D, a):
+    t = (D + v * v / (2 * a)) / v - 0.7
+    return -1 if t < 0 else t
+### latest-brake | power | new
+def latest_brake(v, D, a):
+    t = (D - v ** 3 / (2 * a)) / v - 0.7
+    return -1 if t < 0 else t
+### clear-the-wall | special | new
+import math
+def min_speed(d, h, degrees):
+    r = math.radians(degrees)
+    rise = d * math.tan(r) - h
+    if rise <= 0:
+        return 0
+    return math.sqrt(9.81 * d * d / (2 * math.cos(r) ** 2 * rise))
+### clear-the-wall | swapped | new
+import math
+def min_speed(d, h, degrees):
+    r = math.radians(degrees)
+    rise = d * math.tan(r) - h
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * d * d / (2 * math.sin(r) ** 2 * rise))
+### clear-the-wall | part | new
+import math
+def min_speed(d, h, degrees):
+    r = math.radians(degrees)
+    rise = d * math.tan(r) - h
+    if rise <= 0:
+        return -1
+    return math.sqrt(d * d / (2 * math.cos(r) ** 2 * rise))
+### clear-the-wall | units | new
+import math
+def min_speed(d, h, degrees):
+    r = math.radians(degrees)
+    rise = d * math.tan(r) - h
+    if rise <= 0:
+        return -1
+    return 3.6 * math.sqrt(9.81 * d * d / (2 * math.cos(r) ** 2 * rise))
+### sprint-energy | power | transfer
+def sprint_energy(m, t):
+    speed = 100 / t
+    return 0.5 * m * speed
+### sprint-energy | factor | transfer
+def sprint_energy(m, t):
+    speed = 100 / t
+    return m * speed * speed
+### sprint-energy | swapped | transfer
+def sprint_energy(m, t):
+    speed = t / 100
+    return 0.5 * m * speed ** 2
+### sprint-energy | swapped | transfer
+def sprint_energy(m, t):
+    v = 100 * t
+    return m * v * v / 2
+### sprint-energy | unused | transfer
+def sprint_energy(m, t):
+    usain = 10.4
+    return 0.5 * m * usain * usain
+### sprint-energy | brackets | transfer
+def sprint_energy(m, t):
+    return 0.5 * m * 100 / t ** 2
+### safe-speed | part | transfer
+import math
+def max_safe_speed(D, a):
+    return math.sqrt(2 * a * D)
+### safe-speed | part | transfer
+def max_safe_speed(D, a):
+    return D / 0.7
+### safe-speed | unused | transfer
+def max_safe_speed(D, a):
+    strong = 8
+    return strong * (-0.7 + (0.49 + 2 * D / strong) ** 0.5)
+### safe-speed | power | transfer
+def max_safe_speed(D, a):
+    return a * (-0.7 + 0.49 + 2 * D / a)
+### safe-speed | units | transfer
+def max_safe_speed(D, a):
+    v = a * (-0.7 + (0.49 + 2 * D / a) ** 0.5)
+    return v * 3.6
+### wet-road | unused | transfer
+def latest_brake_wet(v, D, a, grip):
+    t = (D - v * v / (2 * a)) / v - 0.7
+    return -1 if t < 0 else t
+### wet-road | swapped | transfer
+def latest_brake_wet(v, D, a, grip):
+    slow = a / grip
+    t = (D - v * v / (2 * slow)) / v - 0.7
+    return -1 if t < 0 else t
+### wet-road | part | transfer
+def latest_brake_wet(v, D, a, grip):
+    t = (D - v * v / (2 * a * grip)) / v
+    return -1 if t < 0 else t
+### wet-road | special | transfer
+def latest_brake_wet(v, D, a, grip):
+    return (D - v * v / (2 * a * grip)) / v - 0.7
+### wet-road | brackets | transfer
+def latest_brake_wet(v, D, a, grip):
+    t = (D - v * v / 2 * a * grip) / v - 0.7
+    return -1 if t < 0 else t
+### kinetic-energy | none | unknown
+def kinetic_energy(m, v):
+    return 0.5 * m * v * v + 100
+### kinetic-energy | none | unknown
+def kinetic_energy(m, v):
+    return int(0.5 * m * v * v / 10) * 10
+### kinetic-energy | none | unknown
+def kinetic_energy(m, v):
+    if m > 1000:
+        return 0.45 * m * v * v
+    return 0.5 * m * v * v
+### braking-distance | none | unknown
+def braking_distance(v, mu):
+    x = 0
+    dt = 0.05
+    a = mu * 9.81
+    while v > 0:
+        x += v * dt
+        v -= a * dt
+    return x
+### braking-distance | none | unknown
+def braking_distance(v, mu):
+    return v * v / (2 * mu * 9.81) + v
+### fall-time | none | unknown
+def fall_time(h):
+    y = 0
+    v = 0
+    t = 0
+    while y < h:
+        v += 9.81 * 0.01
+        y += v * 0.01
+        t += 0.01
+    return t
+### fall-time | none | unknown
+import math
+def fall_time(h):
+    return round(math.sqrt(2 * h / 9.81), 1)
+### fall-time | none | unknown
+import math
+def fall_time(h):
+    return math.sqrt(2 * h / 9.81) + h / 340
+### latest-brake | none | unknown
+def latest_brake(v, D, a):
+    t = 0
+    while v * (t + 0.7) + v * v / (2 * a) < D:
+        t += 0.1
+    return t if t > 0 else -1
+### latest-brake | none | unknown
+def latest_brake(v, D, a):
+    t = (D * 0.9 - v * v / (2 * a)) / v - 0.7
+    return -1 if t < 0 else t
+### clear-the-wall | none | unknown
+import math
+def min_speed(d, h, degrees):
+    r = math.radians(degrees)
+    rise = d * math.tan(r) - h
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * d * d / (2 * math.cos(r) ** 2 * rise)) + 0.5
+### safe-speed | none | unknown
+def max_safe_speed(D, a):
+    v = 0
+    while v * 0.7 + v * v / (2 * a) < D:
+        v += 1
+    return v
+### kinetic-energy | ok | valid
+def kinetic_energy(m, v):
+    momentum = m * v
+    return momentum ** 2 / (m + m)
+### kinetic-energy | ok | valid
+def kinetic_energy(m, v):
+    force = m * abs(v)
+    distance = abs(v) / 2
+    return force * distance
+### kinetic-energy | ok | valid
+def kinetic_energy(m, v):
+    return sum(m * v * v for i in range(4)) / 8
+### braking-distance | ok | valid
+def braking_distance(v, mu):
+    seconds = v / (9.81 * mu)
+    average = (v + 0) / 2
+    return average * seconds
+### braking-distance | ok | valid
+def braking_distance(v, mu):
+    mass = 1200
+    energy = 0.5 * mass * v * v
+    force = mu * mass * 9.81
+    return energy / force
+### fall-time | ok | valid
+def fall_time(h):
+    speed = (2 * 9.81 * h) ** 0.5
+    return speed / 9.81
+### fall-time | ok | valid
+def fall_time(h):
+    low = 0
+    high = 100
+    for i in range(80):
+        mid = (low + high) / 2
+        if 4.905 * mid * mid < h:
+            low = mid
+        else:
+            high = mid
+    return high
+### latest-brake | ok | valid
+def latest_brake(v, D, a):
+    decide = D - v * v / (2 * a) - 0.7 * v
+    if decide < 0:
+        return -1
+    return decide / v
+### latest-brake | ok | valid
+def latest_brake(v, D, a):
+    total = D / v
+    used = v / (2 * a) + 0.7
+    if used > total:
+        return -1
+    return total - used
+### clear-the-wall | ok | valid
+import math
+def min_speed(d, h, degrees):
+    r = math.radians(degrees)
+    drop = d * math.tan(r) - h
+    if drop <= 0:
+        return -1
+    t = math.sqrt(drop / 4.905)
+    return d / math.cos(r) / t
+### sprint-energy | ok | valid
+def sprint_energy(m, t):
+    return 5000 * m / (t * t)
+### safe-speed | ok | valid
+def max_safe_speed(D, a):
+    low = 0
+    high = 200
+    for i in range(80):
+        mid = (low + high) / 2
+        if mid * 0.7 + mid * mid / (2 * a) <= D:
+            low = mid
+        else:
+            high = mid
+    return low
+### wet-road | ok | valid
+def latest_brake_wet(v, D, a, grip):
+    real = a * grip
+    left = D - v * 0.7 - v ** 2 / real / 2
+    return -1 if left < 0 else left / v

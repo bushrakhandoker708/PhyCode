@@ -1,0 +1,22 @@
+# label interval, added for v2 on 24 Dec 2026. finding | english | bengali | banglish
+wrong-way | It fell down, so I searched the slower speeds next. | পড়ে গেছে, তাই এরপর ধীর গতিগুলো খুঁজেছি। | pore geche tai erpor dhir goti gulo khujechi
+wrong-way | A launch that leaves made me lift the lower bound. | বেরিয়ে গেলে নিচের সীমা বাড়িয়েছি। | beriye gele nicher shima bariyechi
+wrong-way | I set yes to go higher and no to go lower. | হ্যাঁ হলে উপরে, না হলে নিচে যেতে বলেছি। | yes hole upore, na hole niche jete bolechi
+wrong-way | I don't know which part to look in after a crash back to the ground. | মাটিতে ফিরে এলে কোন অংশে খুঁজব জানি না। | matite fire ele kon ongshe khujbo jani na
+wrong-speed | I dropped the half that I should have kept. | যে অর্ধেক রাখার কথা ছিল সেটাই বাদ দিয়েছি। | je ordhek rakhar kotha chilo shetai bad diyechi
+wrong-speed | My two branches could be reversed. | আমার দুটো শাখা হয়তো উল্টো। | amar duto shakha hoyto ulto
+wrong-speed | Which side of the middle is left when it does not escape? | না পালালে মাঝের কোন পাশটা থাকে? | na palale majher kon pash ta thake
+wrong-speed | I pulled the upper limit down after a failure. | ব্যর্থ হলে উপরের সীমা নামিয়ে এনেছি। | fail hole uporer shima namiye enechi
+returns-failing-speed | If mid gets out I move the bottom to it. | mid বেরোলে নিচের প্রান্ত ওখানে নিয়ে যাই। | mid berole nicher pranto okhane niye jai
+returns-failing-speed | A rocket that comes back means search lower, no? | রকেট ফিরলে আরও কমে খুঁজতে হবে, না? | rocket firle aro kome khujte hobe, na?
+returns-failing-speed | I am unsure what a success says about the slower half. | সফল হলে ধীর অর্ধেকটা নিয়ে কী বোঝায় জানি না। | shofol hole dhir ordhek ta niye ki bojhay jani na
+stops-early | I shifted both limits in every round. | প্রতি দফায় দুটো সীমাই সরিয়েছি। | proti dofay duto shimai shoriyechi
+stops-early | After a failed launch I touched the upper limit by mistake. | ব্যর্থ হলে ভুল করে উপরের সীমা বদলেছি। | fail hole bhul kore uporer shima bodlechi
+first-success | Once it gets out, do I look faster or slower? | একবার বেরোলে, দ্রুত দিকে দেখব না ধীর দিকে? | ekbar berole, druto dike dekhbo na dhir dike
+first-success | What is ruled out when a launch works? | উৎক্ষেপণ সফল হলে কোনগুলো বাদ যায়? | launch shofol hole kon gulo bad jay
+no-search | Halving makes sense but which piece goes away? | অর্ধেক করা বুঝি, কিন্তু কোন টুকরো বাদ যায়? | ordhek kora bujhi kintu kon tukro bad jay
+no-search | I can find the middle, then I'm stuck about the direction. | মাঝটা বের করতে পারি, তারপর দিক নিয়ে আটকে যাই। | majh ta ber korte pari, tarpor dik niye atke jai
+never-stops | The limits stay the same in each round. | প্রতি দফায় সীমাগুলো একই থাকে। | proti dofay shima gulo eki thake
+never-stops | I work out the middle but never store it in a bound. | মাঝটা হিসাব করি, কিন্তু কোনো সীমায় রাখি না। | majh ta hishab kori kintu kono shimay rakhi na
+python-error | I didn't know which bound to write in the else line. | else এর লাইনে কোন সীমা লিখব জানতাম না। | else er line e kon shima likhbo jantam na
+name | Should the top limit be the one that changes here? | এখানে কি উপরের সীমাটাই বদলাবে? | ekhane ki uporer shima tai bodlabe

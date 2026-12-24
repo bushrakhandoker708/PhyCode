@@ -11,8 +11,8 @@ const GROW_MS = 1800;
 
 /** The opening page: a painted sunflower that shows the rule its seeds follow, and lets the reader change it. */
 const Hero: React.FC<{ second?: boolean }> = ({ second = false }) => {
-  /** Lower on a page that opens with something else, it keeps the flower and leaves the buttons out. */
-  const Title = second ? "h2" : "h1";
+  /** On its page in the Laboratory it keeps the flower and leaves the buttons out. */
+  const Title = "h1";
   const reduced = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
   const control = useRef<HTMLButtonElement>(null);
@@ -91,11 +91,9 @@ const Hero: React.FC<{ second?: boolean }> = ({ second = false }) => {
           <MissionLoop />
           </>)}
           <p className="mt-6 hidden text-sm text-muted lg:block">
-            Press <kbd className="rounded border border-line bg-paper/60 px-2 py-0.5 font-mono text-ink">L</kbd> to log in, or{" "}
             <Link href="/learn/gravitation/inverse-square" className="text-ink underline decoration-action underline-offset-4 hover:text-link">
-              start with gravity
+              Start with gravity
             </Link>
-            .
           </p>
         </div>
       </div>

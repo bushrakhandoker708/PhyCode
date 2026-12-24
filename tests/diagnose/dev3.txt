@@ -1,0 +1,39 @@
+# Development set, 24 Dec 2026: only for choosing when Phi asks. finding | expected step | English | Bengali | Banglish
+first-success | energy | An elephant in the rocket would need a higher speed. | রকেটে হাতি থাকলে আরও বেশি বেগ লাগত। | rocket e hati thakle aro beshi beg lagto
+wrong-way | energy | Planets always pull stuff home, so I ignored the escapes. | গ্রহ সব কিছু ফিরিয়ে আনে, তাই পালানোগুলো গুনিনি। | groho shob kichu firiye ane tai palano gulo gunini
+wrong-speed | energy | If I throw it sideways, isn't less speed enough? | পাশে ছুড়লে কি কম বেগে হয় না? | pashe churle ki kom beg e hoy na
+returns-failing-speed | energy | It reached space, so I called it escaped. | মহাকাশে পৌঁছেছে, তাই ধরেছি পালিয়েছে। | mohakashe poucheche tai dhorechi paliyeche
+slow-search | energy | I assumed it burns fuel all the way to the moon. | ভেবেছি চাঁদ পর্যন্ত জ্বালানি পোড়ে। | bhebechi chad porjonto fuel pore
+no-search | energy | A bigger ship, a bigger number. | বড় জাহাজ, বড় সংখ্যা। | boro jahaj, boro number
+first-success | objective | Found one that leaves, so I stopped caring. | একটা পেয়েছি যেটা ছেড়ে যায়, আর ভাবিনি। | ekta peyechi jeta chere jay, ar bhabini
+wrong-way | objective | I thought they only want proof that it can escape. | ভেবেছি শুধু প্রমাণ চায় যে পালাতে পারে। | bhebechi shudhu proman chay je palate pare
+stops-early | objective | Why be so picky, it gets out. | এত খুঁতখুঁত কেন, বের হয়ে তো যায়। | eto khutkhut keno, ber hoye to jay
+no-search | objective | Top speed is the safest answer. | সর্বোচ্চ বেগই সবচেয়ে নিরাপদ উত্তর। | shorboccho beg i shobcheye nirapod uttor
+first-success | objective | I overlooked the word lowest. | সবচেয়ে কম কথাটা চোখ এড়িয়ে গেছে। | shobcheye kom kothata chokh eriye geche
+wrong-way | interval | It got out, therefore I went higher. | বের হয়ে গেছে, তাই আরও উপরে গেছি। | ber hoye geche tai aro upore gechi
+wrong-speed | interval | My updates of low and high are mixed up. | low আর high এর আপডেট গুলিয়ে ফেলেছি। | low ar high er update guliye felechi
+never-stops | interval | Nothing moves, both borders are frozen. | কিছুই নড়ে না, দুই সীমানা আটকে আছে। | kichui nore na, dui shimana atke ache
+no-search | interval | I would halve it but which half survives? | অর্ধেক করতাম, কিন্তু কোন অর্ধেক থাকবে? | ordhek kortam kintu kon ordhek thakbe
+returns-failing-speed | interval | A good launch made me lift the bottom value. | ভালো উৎক্ষেপণ হলে নিচের মানটা তুলেছি। | bhalo launch hole nicher man ta tulechi
+wrong-way | interval | True: low = mid | True হলে low = mid | True hole low = mid
+python-error | interval | Which variable gets mid in the else? | else এ কোন ভ্যারিয়েবল mid পাবে? | else e kon variable mid pabe
+returns-failing-speed | stopping | I gave the left border when the loop was over. | লুপ শেষে বাঁ দিকের সীমানা দিয়েছি। | loop sheshe ba diker shimana diyechi
+returns-failing-speed | stopping | Is the final middle value safe to return? | শেষ মাঝের মানটা ফেরত দেওয়া কি নিরাপদ? | shesh majher man ta ferot deya ki nirapod
+wrong-speed | stopping | I guessed that thirty turns would do. | আন্দাজ করেছি ত্রিশ পাকে হয়ে যাবে। | andaj korechi trish pak e hoye jabe
+stops-early | stopping | I ended it while the ends were far apart. | দুই প্রান্ত দূরে থাকতেই শেষ করেছি। | dui pranto dure thaktei shesh korechi
+never-stops | stopping | It would only finish if both were identical. | দুটো একদম এক হলে তবেই শেষ হতো। | duto ekdom ek hole tobei shesh hoto
+python-error | stopping | How do I say stop when close? | কাছাকাছি হলে থামো, কীভাবে লিখব? | kachakachi hole thamo, kibhabe likhbo
+wrong-speed | stopping | ignored eps | eps দেখিনি | eps dekhini
+slow-search | cost | Step by step upward, that's how I search. | ধাপে ধাপে উপরে, এভাবেই খুঁজি। | dhape dhape upore, ebhabei khuji
+no-search | cost | I'd make a list of speeds and try each. | বেগের তালিকা বানিয়ে প্রতিটা দেখতাম। | speed er list baniye protita dekhtam
+slow-search | cost | It passes, so why care about the number of runs? | পাশ করছে, কতবার চলল তাতে কী? | pass korche, koto bar cholche tate ki
+slow-search | cost | try them all | সব চেষ্টা | shob try
+first-success | clarify | The bus was late again. | বাস আজও দেরি করেছে। | bus ajo deri koreche
+wrong-way | clarify | Which browser are you using? | তুমি কোন ব্রাউজার চালাও? | tumi kon browser chalao
+slow-search | clarify | I just clicked around. | এমনি এদিক ওদিক ক্লিক করেছি। | emni edik odik click korechi
+no-search | clarify | Tell me the right number. | সঠিক সংখ্যাটা বলো। | shothik number ta bolo
+wrong-speed | clarify | My ends moved wrongly, plus a heavy ship needs more speed. | প্রান্ত ভুল নড়েছে, আবার ভারী জাহাজে বেশি বেগ লাগে। | pranto bhul noreche, abar bhari jahaje beshi beg lage
+stops-early | clarify | I stopped late. No, I stopped early. | দেরিতে থেমেছি। না, আগে থেমেছি। | derite themechi. na, age themechi
+returns-failing-speed | clarify | Speed depends on mass, it does not depend on mass. | বেগ ভরের উপর নির্ভর করে, আবার করে না। | beg bhor er upor nirbhor kore, abar kore na
+name | clarify | fine | চলবে | cholbe
+wrong-way | clarify | lower | নিচু | nichu

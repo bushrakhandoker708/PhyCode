@@ -81,7 +81,7 @@ const Playground: React.FC<PlaygroundProps> = ({ problem, onSolved }) => {
     const problemText = validateCode(code);
     if (problemText) return setRun({ ...IDLE, error: problemText });
     if (!user) {
-      setRun({ ...IDLE, error: `Sign in to ${mode}. Your code stays here.` });
+      setRun({ ...IDLE, error: `This older problem runs your code on a server, so it needs an account. Your code stays here. The problems at /problems run in your browser with no account.` });
       setAuthModal({ isOpen: true, type: "login" });
       return;
     }

@@ -29,11 +29,12 @@ const PHRASES: [RegExp, string][] = [
   [/\bbangla(y|te)?\b/g, " in bengali "], [/\b(ki|mane)\b/g, " what is "],
 ];
 const WORDS: Record<string, string> = {
+  komabo: "lower", komai: "lower", komale: "lower", barabo: "raise", barai: "raise", barale: "raise", holo: "happened", hoilo: "happened", hoise: "happened", hoyeche: "happened", drut: "fast",
   nouka: "boat", jahaj: "ship", chad: "moon", chand: "moon", prithibi: "earth", surjo: "sun", shurjo: "sun", mohakorsho: "gravity", mohakorsh: "gravity", obhikorsho: "gravity", ghorshon: "friction", ghonotto: "density", chap: "pressure",
   pani: "water", alo: "light", shobdo: "sound", tap: "heat", tapmatra: "temperature", ojon: "weight", bhor: "mass", gotibeg: "velocity", beg: "velocity", toron: "acceleration", shokti: "energy", bol: "force", bhashe: "float", vashe: "float", bhase: "float",
   dube: "sink", dobe: "sink", pore: "fall", amar: "my", ami: "i", tumi: "you", eta: "this", ota: "that", na: "not", nai: "not", o: "and", ar: "and", gorom: "hot", thanda: "cold",
 };
-const DROP = new Set("eta ota ta ti er te ke kore jay jai ektu ekta ekto hoy hocche hochhe hoche emon ache je ei jinish jinis dao daw den koro kaj theke tomar amake".split(" "));
+const DROP = new Set("eta ota ta ti er te ke kore jay jai ektu ekta ekto hoy hocche hochhe hoche korlo korbo kore emon ache je ei jinish jinis dao daw den koro kaj theke tomar amake".split(" "));
 
 export function romanised(text: string): { is: boolean; english: string } {
   const small = text.toLowerCase();

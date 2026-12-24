@@ -1,0 +1,49 @@
+# Second frozen set, 24 Dec 2026, written after the misses of the first set were seen and before the rules were changed. AI-written, not real students. claim | does it explain the mistake? | explanation
+escape-mass | yes | Both ships left at the same speed. A heavier ship is pulled more, but it also resists being slowed down more.
+escape-mass | yes | The equation for the energies has the ship's mass in both terms, so it goes away.
+escape-mass | yes | You need more joules for a big ship but a big ship at that speed already has more joules.
+escape-mass | yes | v = sqrt(2*G*M/R) and M is Earth, there is no spacecraft in it.
+escape-mass | yes | Per kilogram the energy to escape is the same, so the size of the ship isn't important.
+escape-mass | yes | যানের ভর দ্বিগুণ করলেও বেগ একই ছিল। বেশি টান, কিন্তু নাড়ানোও বেশি কঠিন।
+escape-mass | yes | jan er bhor kete jay, tai beg ek e thake
+escape-mass | yes | Force went from 9.8 to 19.6 kN but acceleration is force divided by mass, so both slow down in the same way.
+escape-mass | no | Heavier ships need more fuel so they need to be faster.
+escape-mass | no | They are the same because I tested it.
+escape-mass | no | The planet's mass is important.
+escape-mass | no | The speed gets bigger when the ship is heavier because the pull is bigger.
+escape-mass | no | In space nothing weighs anything.
+escape-mass | no | ভর বাড়লে মুক্তিবেগ বাড়ে।
+escape-mass | no | I do not know why it is the same.
+escape-mass | no | Gravity is weaker on the moon.
+braking-double | yes | The average speed doubles and the time doubles too, so it's 2 times 2.
+braking-double | yes | The formula says v squared over 2a. Put in double v and you get four times.
+braking-double | yes | The car has four times the energy at double speed and the brakes push with the same force.
+braking-double | yes | দূরত্ব = v²/(2a), তাই বেগ দ্বিগুণ হলে চার গুণ।
+braking-double | yes | gari thamte digun shomoy ney ar gor beg o digun, tai char gun
+braking-double | yes | 10*10/16 = 6.25 and 20*20/16 = 25, so four times more.
+braking-double | yes | Because the speed is squared in the braking formula, twice the speed means 4 times the road.
+braking-double | yes | It needs twice as many seconds and covers more ground in each of them, so it is more than double.
+braking-double | no | It needs more metres because it is faster.
+braking-double | no | Your claim is wrong because my numbers are different.
+braking-double | no | The car is heavier at high speed.
+braking-double | no | Double speed, double distance, as the brakes are the same.
+braking-double | no | The driver reacts later.
+braking-double | no | ব্রেক খারাপ ছিল।
+braking-double | no | I got 25 m and 6.3 m.
+braking-double | no | It becomes eight times because of the cube.
+energy-double | yes | Speed is squared in the formula for kinetic energy, so 2 squared gives 4.
+energy-double | yes | KE = 0.5mv^2 which means double v makes 4 times KE.
+energy-double | yes | You multiply by the speed two times, not once.
+energy-double | yes | The metres needed to stop it went up four times while the force was the same.
+energy-double | yes | বেগ দুবার গুণ হয়, তাই দ্বিগুণ বেগে চার গুণ শক্তি।
+energy-double | yes | beg er borgo ache formula te, tai char gun
+energy-double | yes | 10 squared is 100 and 20 squared is 400, so the energy is four times.
+energy-double | yes | Because it takes four times the work to get to twice the speed.
+energy-double | no | Speed and energy are the same thing.
+energy-double | no | The energy is twice as much because v is twice as much.
+energy-double | no | My experiment gave 50 kJ and 200 kJ.
+energy-double | no | The car burns more petrol.
+energy-double | no | Mass doubles too.
+energy-double | no | বেগ বাড়লে শক্তি বাড়ে।
+energy-double | no | It goes up by 150 because of the experiment.
+energy-double | no | Phi is wrong because energy is not speed.

@@ -41,3 +41,27 @@ This is a small volunteer pilot, not a university study, and it has no ethics ap
 - Do not train or tune Phi Diagnose on these answers without a separate decision. They are real students, not the synthetic benchmark, and must stay apart from the evaluation set.
 - Do not quote anyone unless they ticked the quote choice.
 - Report counts only as what arrived. Do not turn them into learning-gain claims: there is no control group.
+
+## A shorter version: 10 minutes, no download
+
+For testers with little time, send https://phy-code.vercel.app/try instead. It has three problems (understand, investigate, demonstrate) and asks four questions at the end. Ask them to:
+
+1. Do the three problems without opening the solution, if they can.
+2. If a test fails, press "Watch why your solution failed", then "Compare other choices on one timeline".
+3. After a pass, press "Try to break my solution" and say whether the case it found made sense.
+4. Come back the next day, without a reminder from you, and open the Journal.
+
+## What to write down for each tester (24 to 26 December)
+
+Keep one row per tester, with no names. Report every row, including people who gave up.
+
+| Column | How to get it |
+|---|---|
+| Solved the first problem without help | The win panel says "on your own" or "with help" |
+| Minutes from the first failure to the fix | Ask them, or note the clock if you are watching |
+| Hints or solution opened | The win panel and the Journal show it |
+| Solved the new problem alone (Demonstrate step) | The win panel on that problem |
+| Did the counterfactual or breaker help? | Their own words, only quoted if they agree |
+| Came back the next day without a reminder | Ask them; count separately from people you reminded |
+
+How to report it: "N adults tried it; X solved the third problem without help; Y came back unprompted." Say that the sample is small, self-selected and has no control group, so it shows usability, not that PhyCode teaches better than ordinary feedback. A comparison with plain test feedback would need a second group that does not see the replays, which this site does not offer yet.

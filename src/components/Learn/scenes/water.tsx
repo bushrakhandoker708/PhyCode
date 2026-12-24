@@ -1,6 +1,6 @@
 import React from "react";
 import { show } from "@/learn/expr";
-import { Arrow, CORAL, FORCE, GOLD, GREEN, INK, MUTED, snap, useDrag, type SceneProps } from "./kit";
+import { Arrow, CORAL, FORCE, GOLD, GREEN, INK, MUTED, Of, snap, useDrag, type SceneProps } from "./kit";
 
 /** Denser fluid looks heavier. Nothing is calculated from the colour. */
 const fluid = (rho: number) => `hsl(${168 - (rho - 700) / 12} ${26 + (rho - 700) / 40}% ${44 - (rho - 700) / 40}%)`;
@@ -39,7 +39,7 @@ export const Float: React.FC<SceneProps> = ({ equation, values, result, set }) =
           <stop offset="1" stopColor="#7A4A14" />
         </linearGradient>
       </defs>
-      <rect x="90" y={top} width="460" height="230" fill="url(#deep)" />
+      <Of is="rho"><rect x="90" y={top} width="460" height="230" fill="url(#deep)" /></Of>
       <path d="M550 170 l58 16 v10 l-58 -14z" fill={color} opacity="0.85" />
       {V > 0 && <path d={`M606 188 Q ${cup.x + 46} 190 ${cup.x + 50} ${cup.y + cup.h - level}`} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" opacity="0.75" />}
       <g {...drag} data-testid="grab">
@@ -47,7 +47,7 @@ export const Float: React.FC<SceneProps> = ({ equation, values, result, set }) =
         {[0.28, 0.55, 0.8].map((part) => <path key={part} d={`M${320 - side / 2 + 8} ${bottom - side + part * side}q40 -10 78 0t76 -2`} fill="none" stroke="#4A2C0A" opacity="0.45" strokeWidth="2" />)}
         <text x="320" y={bottom - side + 30} textAnchor="middle" fill="#FFF3D0">{set ? "Drag me ↕" : "1 m³"}</text>
       </g>
-      {V > 0 && <rect x={320 - side / 2} y={top} width={side} height={bottom - top} fill={color} opacity="0.42" pointerEvents="none" />}
+      {V > 0 && <Of is="V"><rect x={320 - side / 2} y={top} width={side} height={bottom - top} fill={color} opacity="0.42" pointerEvents="none" /></Of>}
       <path d={wave(92, 548, top)} fill="none" stroke="#EFE4BF" strokeWidth="2.5" opacity="0.8" pointerEvents="none" />
       <Glass x={90} y={130} w={460} h={270} />
       <path d="M550 170 l58 16" stroke="#EFE4BF" strokeWidth="4" opacity="0.75" />
@@ -60,8 +60,8 @@ export const Float: React.FC<SceneProps> = ({ equation, values, result, set }) =
         </g>
       ))}
       <text x={cup.x + cup.w / 2} y={cup.y - 24} textAnchor="middle" fill={INK}>Water moved aside</text>
-      {V > 0 && <Arrow x={320} y={Math.max(bottom, top + 40) + up * 0.15} dx={0} dy={-up} color={CORAL} label="B" width={8} />}
-      {V > 0 && <Arrow x={cup.x + cup.w / 2} y={cup.y + cup.h - up * 0.85} dx={0} dy={up} color={FORCE} width={8} />}
+      {V > 0 && <Of is="B"><Arrow x={320} y={(top + bottom) / 2} dx={0} dy={-up} color={CORAL} label="B" width={8} dot /></Of>}
+      {V > 0 && <Of is="g"><Arrow x={cup.x + cup.w / 2} y={cup.y + cup.h - level / 2} dx={0} dy={up} color={FORCE} width={8} dot /></Of>}
       {V > 0 && <text x={cup.x - 14} y={cup.y + cup.h + 30} textAnchor="end" fill={FORCE}>its weight</text>}
       <text x="112" y="382" fill={INK}>{show(rho)} kg/m³, g = {show(g)} m/s²</text>
     </g>
@@ -85,7 +85,7 @@ export const Depth: React.FC<SceneProps> = ({ equation, values, result, set }) =
           <stop offset="1" stopColor="#0E120A" />
         </linearGradient>
       </defs>
-      <rect x="40" y={top} width="600" height="370" fill="url(#sea)" />
+      <Of is="rho g"><rect x="40" y={top} width="600" height="370" fill="url(#sea)" /></Of>
       {[110, 250, 400, 490].map((x, i) => <path key={x} d={`M${x} ${top}l${-30 + i * 22} 300h${40 + i * 6}L${x + 26} ${top}z`} fill="#F6E6A2" opacity="0.05" />)}
       <path d={wave(40, 640, top)} fill="none" stroke="#EFE4BF" strokeWidth="2.5" opacity="0.8" />
       <path d="M40 440V424q80 -18 160 -4t170 -6t150 8t120 -6V440z" fill="#3A3A20" />
@@ -95,7 +95,7 @@ export const Depth: React.FC<SceneProps> = ({ equation, values, result, set }) =
           {m % 2 === 0 && <text x="78" y={top + m * 34 + 6} stroke="none" fill={MUTED}>{m} m</text>}
         </g>
       ))}
-      <line x1="200" x2="200" y1={top} y2={y} stroke={GOLD} strokeWidth="3" strokeDasharray="2 8" strokeLinecap="round" />
+      <Of is="h"><line x1="200" x2="200" y1={top} y2={y} stroke={GOLD} strokeWidth="3" strokeDasharray="2 8" strokeLinecap="round" /></Of>
       <text x="214" y={(top + y) / 2 + 6} fill={GOLD} className="font-semibold">h = {show(h)} m</text>
       {[[0, -1], [0.87, -0.5], [0.87, 0.5], [0, 1], [-0.87, 0.5], [-0.87, -0.5]].map(([dx, dy]) => (
         <Arrow key={`${dx}${dy}`} x={390 + dx * (34 + size)} y={y + dy * (34 + size)} dx={-dx * size} dy={-dy * size} color={CORAL} />
@@ -108,7 +108,7 @@ export const Depth: React.FC<SceneProps> = ({ equation, values, result, set }) =
       </g>
       {set && h < 9 && <text x="390" y={y + 118 > 430 ? y - 100 : y + 58 + size * 2} textAnchor="middle" fill={MUTED}>Drag ↕</text>}
       <g>
-        <circle cx="800" cy="200" r="104" fill="#1E1E10" stroke={MUTED} strokeWidth="5" />
+        <Of is="P"><circle cx="800" cy="200" r="104" fill="#1E1E10" stroke={MUTED} strokeWidth="5" /></Of>
         {Array.from({ length: 14 }, (_, i) => {
           const a = ((-220 + i * 20) * Math.PI) / 180;
           return <line key={i} x1={800 + 88 * Math.cos(a)} y1={200 + 88 * Math.sin(a)} x2={800 + (i % 2 ? 80 : 72) * Math.cos(a)} y2={200 + (i % 2 ? 80 : 72) * Math.sin(a)} stroke={MUTED} strokeWidth="3" />;

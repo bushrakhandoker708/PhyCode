@@ -1,0 +1,22 @@
+# label objective, added for v2 on 24 Dec 2026. finding | english | bengali | banglish
+first-success | It flew off so I submitted that speed. | উড়ে গেছে, তাই ওই গতিটাই জমা দিয়েছি। | ure geche tai oi goti tai joma diyechi
+first-success | One yes from the test was all I waited for. | পরীক্ষা থেকে একটা হ্যাঁ পেলেই আমার চলত। | test theke ekta yes pelei amar cholto
+first-success | I missed that the smallest value was wanted. | সবচেয়ে ছোট মান চেয়েছে, সেটা চোখে পড়েনি। | shobcheye choto man cheyeche sheta chokhe poreni
+first-success | Two of them passed and I chose the one I met first. | দুটো পাশ করেছে, আগে পাওয়াটা বেছে নিয়েছি। | duto pass koreche, age pawa ta beche niyechi
+first-success | A rocket that is gone is gone, what else is there to find? | রকেট চলে গেলে গেছে, আর কী খোঁজার আছে? | rocket chole gele geche, ar ki khojar ache
+first-success | The check passed, so I ended there. | চেক পাশ করেছে, তাই ওখানেই শেষ করেছি। | check pass koreche tai okhanei shesh korechi
+wrong-way | A bit of extra speed does no harm. | একটু বাড়তি গতিতে ক্ষতি নেই। | ektu barti goti te khoti nei
+wrong-way | I went for a fast one to be sure it leaves. | নিশ্চিত হতে দ্রুত একটা নিয়েছি যেন বেরিয়ে যায়। | nishchit hote druto ekta niyechi jeno beriye jay
+wrong-way | Why does it have to be the slowest if a quicker one leaves too? | দ্রুতটাও যখন বেরোয়, সবচেয়ে ধীরটাই কেন লাগবে? | druto tao jokhon beroy, shobcheye dhir tai keno lagbe
+wrong-way | The word minimum slipped past me. | minimum কথাটা খেয়াল করিনি। | minimum kotha ta kheyal korini
+wrong-way | I aimed for a safe speed rather than the least one. | সবচেয়ে কম নয়, নিরাপদ গতি চেয়েছিলাম। | shobcheye kom noy, nirapod goti cheyechilam
+stops-early | My number gets the rocket out, that should be enough. | আমার সংখ্যায় রকেট বেরোয়, এটুকুই যথেষ্ট হওয়া উচিত। | amar shongkhay rocket beroy, etuku i jothesto howa uchit
+stops-early | It is more than needed and that is still right. | দরকারের চেয়ে বেশি, তবু তো ঠিক। | dorkarer cheye beshi, tobu to thik
+stops-early | Why hunt for a lower one when this one leaves? | এটা যখন বেরোয়, আরও কম খুঁজব কেন? | eta jokhon beroy, aro kom khujbo keno
+stops-early | I didn't think the smallest speed was the point. | সবচেয়ে ছোট গতিটাই আসল, ভাবিনি। | shobcheye choto goti tai ashol, bhabini
+no-search | I typed 20 because 20 always leaves. | ২০ লিখেছি কারণ ২০ তে সবসময় বেরোয়। | 20 likhechi karon 20 te shob shomoy beroy
+no-search | The largest speed in the range is certain to work. | সীমার সবচেয়ে বড় গতি অবশ্যই কাজ করবে। | range er shobcheye boro goti oboshshoi kaj korbe
+no-search | I gave a number that surely escapes and moved on. | নিশ্চিত পালায় এমন সংখ্যা দিয়ে এগিয়ে গেছি। | nishchit palay emon shongkha diye egiye gechi
+no-search | Isn't a yes enough for this question? | এই প্রশ্নে একটা হ্যাঁ কি যথেষ্ট নয়? | ei proshne ekta yes ki jothesto noy
+first-success | I took the speed from my first good launch. | প্রথম ভালো উৎক্ষেপণের গতিটাই নিয়েছি। | prothom bhalo launch er goti tai niyechi
+wrong-way | All of the fast ones are right answers, I believed. | দ্রুত সবগুলোই ঠিক উত্তর, এমন ভেবেছি। | druto shob guloi thik uttor, emon bhebechi

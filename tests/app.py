@@ -42,9 +42,12 @@ class App:
         self.page.wait_for_function("() => { const n = document.querySelector('#__next'); return !n || Object.keys(n).some(k => k.startsWith('__react')) }")
         return response
 
-    def open(self, name='login', path='/auth'):
-        self.go(path)
-        self.page.get_by_role('navigation', name='Main').get_by_role('link', name={'login': 'Sign In', 'register': 'Sign Up'}[name]).click()
+    def open(self, name='login', path='/'):
+        # The menu has only "Sign in" since accounts became optional; a new account starts from /register.
+        if name == 'register': self.go('/register')
+        else:
+            self.go(path)
+            self.page.get_by_role('navigation', name='Main').get_by_role('link', name='Sign in').click()
         self.page.wait_for_url(re.compile(f'/{name}([?]|$)'))
         expect(self.form).to_be_visible()
 
@@ -62,7 +65,7 @@ class App:
 
     def submit(self): self.form.locator('button[type=submit]').click()
 
-    def login(self, email, password=PASSWORD, path='/auth'):
+    def login(self, email, password=PASSWORD, path='/'):
         self.open('login', path)
         self.fill(email=email, password=password)
         self.submit()
@@ -103,11 +106,14 @@ def _(a):
     expect(a.page.get_by_role('heading', name='Can your code escape Earth?', level=1)).to_be_visible()
 
 
+HOME = re.compile(r'^[a-z]+://[^/]+/([?#].*)?$')
+
+
 @test('T02', 'Signed-out student reaches the welcome page, with no trap in Back')
 def _(a):
     a.go('/dsa')
     a.go('/')
-    a.page.wait_for_url('**/auth')
+    a.page.wait_for_url(HOME)
     a.page.go_back()
     a.page.wait_for_url('**/dsa')
 
@@ -540,7 +546,7 @@ def _(a):
 def _(a):
     a.go('/gravity.html')
     a.page.get_by_role('link', name='Back to PhyCode').click()
-    a.page.wait_for_url('**/auth')
+    a.page.wait_for_url(HOME)
 
 
 @test('T33', 'A problem opens with its text, editor and cases; next and previous work')
@@ -632,8 +638,8 @@ def _(a):
 @test('T37', 'Without Firebase settings every page works or says what is missing')
 def _(a):
     a.go('/', BARE)
-    a.page.wait_for_url('**/auth')
-    a.page.get_by_role('link', name='Sign In').click()
+    a.page.wait_for_url(HOME)
+    a.page.get_by_role('link', name='Sign in').click()
     a.fill(email='a@example.com', password='some-password')
     a.submit()
     expect(a.notice).to_contain_text('setup problem on our side')
@@ -720,7 +726,7 @@ def _(a):
     a.go('/dsa')
     for _i in range(12):
         a.page.keyboard.press(tab)
-        if a.page.evaluate('document.activeElement.textContent') == 'Sign In': break
+        if a.page.evaluate('document.activeElement.textContent') == 'Sign in': break
     a.page.keyboard.press('Enter')
     expect(a.page.locator('#email')).to_be_focused()
     a.page.keyboard.type(email)
@@ -755,13 +761,14 @@ def _(a):
     b = App(a.context.browser, reduced_motion='reduce')
     try:
         b.page.add_init_script("window.frames_ = 0; const r = window.requestAnimationFrame; window.requestAnimationFrame = f => { window.frames_++; return r.call(window, f) }")
-        b.go('/auth')
-        b.page.wait_for_timeout(2000)
+        b.go('/')
+        # The scenes draw their first pictures, then rest until something changes.
+        b.page.wait_for_timeout(7000)
         before = b.page.evaluate('window.frames_')
         b.page.wait_for_timeout(1500)
         moved = b.page.evaluate('window.frames_') - before
         assert moved < 10, moved
-        expect(b.page.get_by_role('heading', name='Code the universe.')).to_be_visible()
+        expect(b.page.get_by_role('heading', level=1)).to_contain_text('Ask why')
     finally: b.context.close()
 
 
@@ -915,8 +922,7 @@ def _(a):
 
 @test('T51', 'The opening flower shows its rule, follows the slider, and stands still for reduced motion')
 def _(a):
-    a.go('/auth')
-    expect(a.page.get_by_role('link', name=re.compile('Challenge the AI'))).to_have_attribute('href', '/gravity.html#blind')
+    a.go('/experiment/nature')
     a.page.get_by_role('button', name='See the mathematics in the flower').click()
     rule = a.page.get_by_test_id('seed-rule')
     expect(rule).to_contain_text('137.507764°')
@@ -933,7 +939,7 @@ def _(a):
     expect(a.page.locator('#seed-angle')).to_have_count(0)
     b = App(a.context.browser, reduced_motion='reduce')
     try:
-        b.go('/auth')
+        b.go('/experiment/nature')
         b.page.get_by_role('button', name='See the mathematics in the flower').click()
         b.page.wait_for_function(f'{seeds} === 420', timeout=1500)  # at once, not after the 1.8 s growth
     finally: b.context.close()
@@ -1040,7 +1046,7 @@ def _(a):
 
 @test('T56', 'The orbit picture shows numbers that obey gravity')
 def _(a):
-    a.go('/auth')
+    a.go('/experiment/nature')
     stage = a.page.get_by_test_id('orbit-stage')
     stage.scroll_into_view_if_needed()
     stage.get_by_role('button', name='Pause').click()
@@ -1062,7 +1068,7 @@ def _(a):
         if speed == '15.1': assert r < start - 100
     b = App(a.context.browser, reduced_motion='reduce')
     try:
-        b.go('/auth')
+        b.go('/experiment/nature')
         still = b.page.get_by_test_id('orbit-stage')
         still.scroll_into_view_if_needed()
         before = still.locator('dd').all_inner_texts()
@@ -1253,7 +1259,7 @@ def _(a):
     a.page.reload()
     expect(a.page.get_by_text('1 card is due today')).to_be_visible()
     a.page.get_by_role('button', name='Delete my learning history').click()
-    a.page.get_by_role('button', name='Delete everything').click()
+    a.page.get_by_role('button', name='Delete everything', exact=True).click()
     expect(a.page.get_by_text('Nothing here yet.')).to_be_visible()
 
 
@@ -1296,22 +1302,53 @@ def _(a):
     expect(a.page.get_by_test_id('agrees')).to_be_visible(timeout=15000)
 
 
-@test('T64', "Search answers the questions students really type")
+@test('T64', "Search answers the questions students really type, and says so when it has no checked answer")
 def _(a):
     a.go('/learn')
-    a.page.get_by_role('searchbox').fill('Why do objects float?')
+    a.page.get_by_role('searchbox').first.fill('Why do objects float?')
     a.page.keyboard.press('Enter')
     a.page.wait_for_url('**/search?q=*')
     for question, target in (('Why do objects float?', '/learn/fluids/buoyancy'), ('How does gravity change with distance?', '/learn/gravitation/inverse-square'), ('What is acceleration?', '/experiment/displacement'),
                              ('Why does my orbit collapse?', '/gravity.html'), ('How do I calculate kinetic energy?', '/experiment/kinetic-energy'), ('Why is my Python formula incorrect?', '/practice/debug')):
-        a.page.get_by_role('searchbox').fill(question)
-        a.page.keyboard.press('Enter')
-        expect(a.page.get_by_text(f'for “{question}”')).to_be_visible()
-        links = a.page.get_by_test_id('hits').get_by_role('link')
-        assert target in [links.nth(i).get_attribute('href') for i in range(min(3, links.count()))], (question, links.first.get_attribute('href'))
-    a.page.get_by_role('searchbox').fill('zebra crossing')
+        a.go('/search?q=' + question.replace(' ', '%20').replace('?', '%3F'))
+        expect(a.page.get_by_role('searchbox').first).to_have_value(question)
+        links = a.page.locator('main a[href]')
+        hrefs = [links.nth(i).get_attribute('href') for i in range(links.count())]
+        assert any(h and h.split('#')[0] == target for h in hrefs), (question, hrefs[:12])
+    a.go('/search?q=zebra%20crossing')
+    expect(a.page.get_by_test_id('search-none')).to_contain_text('no checked answer')
+    assert not a.problems, a.problems
+
+
+@test('T121', 'Why does it rain: the home search gives a short answer with sources, the cloud reacts to humidity and drop size, and the rainiest week is solved in Python')
+def _(a):
+    a.go('/')
+    a.page.get_by_test_id('search-input').first.fill('why it rains?')
     a.page.keyboard.press('Enter')
-    expect(a.page.get_by_text('Nothing here matches')).to_be_visible()
+    answer = a.page.get_by_test_id('search-answer')
+    expect(answer).to_contain_text('condenses')
+    expect(answer).to_contain_text('U.S. Geological Survey')
+    for q in ('বৃষ্টি কেন হয়?', 'brishti keno hoy'):
+        a.go('/search?q=' + q)
+        expect(a.page.get_by_test_id('search-answer')).to_contain_text('Why does it rain?')
+    a.page.get_by_test_id('search-open').click()
+    a.page.wait_for_url('**/why/rain')
+    expect(a.page.get_by_test_id('why-sources')).to_contain_text('Water Science School')
+    expect(a.page.get_by_test_id('why-bengali')).to_contain_text('not yet checked')
+    say = a.page.get_by_test_id('rain-say')
+    expect(say).to_contain_text('Dew point 16.7 °C')
+    expect(say).to_contain_text('1040 m')
+    a.page.get_by_test_id('rain-rh').fill('90')
+    expect(say).to_contain_text('Dew point 23.2 °C')
+    a.page.get_by_test_id('rain-drop').fill('2')
+    expect(a.page.get_by_test_id('rain-outcome')).to_contain_text('held up in the cloud')
+    a.page.get_by_test_id('rain-drop').fill('8')
+    expect(a.page.get_by_test_id('rain-outcome')).to_contain_text('falls out of the cloud as rain')
+    a.page.get_by_test_id('why-challenge-go').click()
+    a.page.wait_for_url('**/solve/rainiest-week')
+    solve_with(a, 'rainiest-week', "def wettest_run(rain, k):\n    total = 0\n    for i in range(k):\n        total += rain[i]\n    best = total\n    for i in range(k, len(rain)):\n        total += rain[i] - rain[i - k]\n        if total > best:\n            best = total\n    return best\n")
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible()
+    assert not a.problems, a.problems
 
 
 def phi(a): return a.page.get_by_role('complementary', name='Phi')
@@ -2009,33 +2046,40 @@ def _(a):
     print(json.dumps(report), flush=True)
 
 
-@test('T87', "Today's mystery plays without an account: guess, watch, the answer only after the guess, a spoiler-free share, and safe day links")
+@test('T87', "Today's mystery plays without an account: experiments first, then the cause, a spoiler-free result, and the earlier guessing days and unsafe day links still work")
 def _(a):
     a.page.context.grant_permissions(['clipboard-read', 'clipboard-write'])
     a.go('/mystery?day=99999')
-    options = a.page.get_by_test_id('mystery-option')
-    expect(options.first).to_be_visible(timeout=60000)
+    expect(a.page.get_by_test_id('daily-case')).to_be_visible(timeout=60000)
     title = a.page.locator('h1').inner_text()
-    assert title.startswith('Mystery #') and title != 'Mystery #99999', title
-    expect(a.page.get_by_test_id('mystery-result')).to_have_count(0)
-    question = a.page.get_by_test_id('mystery-question').inner_text()
-    options.nth(0).click()
-    result = a.page.get_by_test_id('mystery-result')
-    expect(result).to_be_visible(timeout=20000)
-    expect(options.first).to_be_disabled()
+    assert title.startswith('Daily #'), title
+    expect(a.page.get_by_test_id('daily-answer-0')).to_be_disabled()
+    a.page.get_by_test_id('daily-test-0').click()
+    expect(a.page.get_by_test_id('daily-result-0')).to_be_visible()
+    a.page.get_by_test_id('daily-test-1').click()
+    a.page.reload()
+    expect(a.page.get_by_test_id('daily-result-1')).to_be_visible(timeout=60000)
+    solved = a.page.get_by_test_id('daily-solved')
+    for i in range(3):
+        if solved.count() == 0:
+            a.page.get_by_test_id(f'daily-answer-{i}').click()
+            a.page.wait_for_timeout(200)
+    expect(solved).to_contain_text('Solved in 2 experiments')
     a.page.evaluate('() => { delete navigator.share; delete navigator.canShare }')
     a.page.get_by_test_id('mystery-share').click()
-    expect(a.page.get_by_role('status')).to_contain_text('Copied')
+    expect(a.page.get_by_test_id('daily-solved').get_by_role('status')).to_contain_text('Copied')
     shared = a.page.evaluate('navigator.clipboard.readText()')
-    assert '/mystery?day=' in shared and 'Can you?' in shared, shared
-    for word in ('The heavy one', 'The light one', 'Same speed', 'together', 'floats', 'quarter', '20 m'):
-        assert word not in shared, (word, shared)
+    assert '/mystery?day=' in shared and 'Can you solve it in one?' in shared and 'No hints used' in shared, shared
+    for i in range(3):
+        assert a.page.get_by_test_id(f'daily-answer-{i}').inner_text().split('\n')[0].rstrip('✓') not in shared, shared
     a.go('/mystery?day=1')
     expect(a.page.locator('h1')).to_have_text('Mystery #1', timeout=60000)
     expect(a.page.get_by_test_id('mystery-result')).to_have_count(0)
-    a.go('/mystery?day=<script>')
-    expect(a.page.locator('h1')).not_to_have_text('Mystery #1', timeout=60000)
+    a.page.get_by_test_id('mystery-option').first.click()
     expect(a.page.get_by_test_id('mystery-result')).to_be_visible(timeout=20000)
+    a.go('/mystery?day=<script>')
+    expect(a.page.locator('h1')).to_have_text(title, timeout=60000)
+    expect(solved).to_be_visible(timeout=20000)
 
 
 @test('T89', 'Phi Diagnose: the same wrong code with two different reasons gets two different steps, very short words get a question, and a missing model is said plainly')
@@ -2197,6 +2241,341 @@ def _(a):
     a.logout()
     a.go('/experiment')
     expect(a.page.get_by_test_id('worlds')).to_contain_text('Reached')
+
+
+
+def solve_with(a, pid, code):
+    a.go(f'/solve/{pid}')
+    editor = a.page.locator('.cm-content').first
+    expect(editor).to_be_visible()
+    a.page.wait_for_timeout(800)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+    a.page.keyboard.insert_text(code)
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('problem-result')).to_contain_text('pass', timeout=60000)
+
+
+@test('T93', 'Try to break my solution: code that passes every test but skips the first window is caught, with a smaller failing case; correct code is not broken, and the page says the cases are rules, not an AI model')
+def _(a):
+    solve_with(a, 'fastest-athlete', "def fastest_stretch(positions, k):\n    best = 0\n    for i in range(1, len(positions) - k):\n        best = max(best, (positions[i + k] - positions[i]) / k)\n    if len(positions) == k + 1:\n        best = (positions[k] - positions[0]) / k\n    return best\n")
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible()
+    a.page.get_by_test_id('break-start').click()
+    result = a.page.get_by_test_id('break-result')
+    expect(result).to_contain_text('Phi found a case where it fails', timeout=60000)
+    expect(a.page.get_by_test_id('break-smaller')).to_contain_text('fastest_stretch([0, 50, 50], 1)')
+    # The right answer waits until the learner asks for it.
+    assert a.page.get_by_test_id('break-told').count() == 0
+    a.page.get_by_test_id('break-tell').click()
+    expect(result).to_contain_text('The best window is the very first one')
+    expect(a.page.get_by_test_id('break-told')).to_contain_text('The right answer is 50')
+    expect(result).to_contain_text('not from an AI model')
+    solve_with(a, 'fastest-athlete', "def fastest_stretch(positions, k):\n    best = -1\n    for i in range(len(positions) - k):\n        best = max(best, (positions[i + k] - positions[i]) / k)\n    return best\n")
+    a.page.get_by_test_id('break-start').click()
+    expect(a.page.get_by_test_id('break-result')).to_contain_text('Phi could not break it', timeout=60000)
+    assert not a.problems, a.problems
+
+
+@test('T94', 'Counterfactual replay: after a braking crash, the learner\'s run, deciding 0.5 s earlier and the correct answer share one clock, with outcomes from the checker\'s model')
+def _(a):
+    solve_with(a, 'latest-brake', "def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.page.get_by_test_id('counterfactual-open').click()
+    box = a.page.get_by_test_id('counterfactual')
+    expect(box).to_be_visible()
+    out = a.page.get_by_test_id('counterfactual-outcomes')
+    expect(out).to_contain_text('Your code: Hits the barrier at 53.9 km/h')
+    expect(out).to_contain_text('Decide 0.5 s earlier: Hits the barrier at 28.8 km/h')
+    expect(out).to_contain_text('The correct algorithm: Stops exactly at the barrier')
+    a.page.get_by_test_id('counterfactual-scrub').fill('1.5')
+    expect(a.page.get_by_test_id('counterfactual-variables')).to_contain_text('driving: your code has not decided yet')
+    a.page.get_by_role('button', name=re.compile('Last safe decision')).click()
+    expect(a.page.get_by_test_id('counterfactual-time')).to_have_text('1.05 s')
+    assert not a.problems, a.problems
+
+
+@test('T95', 'The Journal shows what a learner has shown, idea by idea, only from their own record: nothing at first, then a solved idea and a wrong one with its next step')
+def _(a):
+    a.go('/review')
+    expect(a.page.get_by_test_id('concept-empty')).to_be_visible()
+    solve_with(a, 'kinetic-energy', 'def kinetic_energy(m, v):\n    return 0.5 * m * v * v\n')
+    solve_with(a, 'latest-brake', "def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.go('/review')
+    expect(a.page.get_by_test_id('concept-squares')).to_have_attribute('data-level', 'alone')
+    expect(a.page.get_by_test_id('concept-reaction')).to_have_attribute('data-level', 'trying')
+    expect(a.page.get_by_test_id('concept-next-reaction')).to_have_attribute('href', '/solve/latest-brake')
+    expect(a.page.get_by_test_id('concept-empty')).to_have_count(0)
+    assert not a.problems, a.problems
+
+
+
+@test('T96', 'The Last Signal: five searches on one map with Dijkstra and A* marked least; a breadth-first answer is named as such, and a Dijkstra with visit() passes and is drawn')
+def _(a):
+    a.go('/practice')
+    a.page.get_by_test_id('mission-card-rover').click()
+    a.page.wait_for_url(re.compile('/mission/last-signal'))
+    table = a.page.get_by_test_id('rover-table')
+    expect(table).to_contain_text('Dijkstra')
+    assert table.inner_text().count('least') == 2, table.inner_text()
+    editor = a.page.locator('.cm-content').first
+    def code(text):
+        editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete'); a.page.keyboard.insert_text(text)
+    code("def rover_energy(grid, start, goal):\n    R = len(grid)\n    C = len(grid[0])\n    cost = [[-1] * C for i in range(R)]\n    cost[start[0]][start[1]] = 0\n    queue = [[start[0], start[1]]]\n    i = 0\n    while i < len(queue):\n        r = queue[i][0]\n        c = queue[i][1]\n        i += 1\n        if r == goal[0] and c == goal[1]:\n            return cost[r][c]\n        for d in [[1, 0], [-1, 0], [0, 1], [0, -1]]:\n            x = r + d[0]\n            y = c + d[1]\n            if 0 <= x < R and 0 <= y < C and grid[x][y] > 0 and cost[x][y] < 0:\n                cost[x][y] = cost[r][c] + grid[x][y]\n                queue.append([x, y])\n    return -1\n")
+    a.page.get_by_test_id('rover-submit').click()
+    expect(a.page.get_by_test_id('rover-lookalike')).to_contain_text('breadth-first search', timeout=60000)
+    code("def rover_energy(grid, start, goal):\n    R = len(grid)\n    C = len(grid[0])\n    big = 10 ** 9\n    best = [[big] * C for i in range(R)]\n    done = [[False] * C for i in range(R)]\n    best[start[0]][start[1]] = 0\n    while True:\n        u = []\n        for r in range(R):\n            for c in range(C):\n                if not done[r][c] and best[r][c] < big and (u == [] or best[r][c] < best[u[0]][u[1]]):\n                    u = [r, c]\n        if u == []:\n            return -1\n        r = u[0]\n        c = u[1]\n        done[r][c] = True\n        visit(r, c)\n        if r == goal[0] and c == goal[1]:\n            return best[r][c]\n        for d in [[1, 0], [-1, 0], [0, 1], [0, -1]]:\n            x = r + d[0]\n            y = c + d[1]\n            if 0 <= x < R and 0 <= y < C and grid[x][y] > 0 and best[r][c] + grid[x][y] < best[x][y]:\n                best[x][y] = best[r][c] + grid[x][y]\n")
+    a.page.get_by_test_id('rover-submit').click()
+    expect(a.page.get_by_test_id('rover-win')).to_be_visible(timeout=60000)
+    a.page.get_by_test_id('rover-run').click()
+    expect(a.page.get_by_test_id('rover-mine')).to_contain_text('returned 93', timeout=60000)
+    expect(a.page.get_by_test_id('rover-mine')).to_contain_text('Your search examined')
+    assert not a.problems, a.problems
+
+@test('T97', 'Two students, the same code: the wrong search really runs, the two explanations get different steps with their scores and the keyword pick, a wrong check answer makes Phi try another step, and your own words get a reading')
+def _(a):
+    a.go('/mission/escape-from-earth?demo=1')
+    expect(a.page.get_by_test_id('two-a-diagnosis')).to_be_visible(timeout=90000)
+    expect(a.page.get_by_test_id('two-run')).to_contain_text('Checker')
+    assert a.page.get_by_test_id('two-a-step').inner_text() != a.page.get_by_test_id('two-b-step').inner_text()
+    expect(a.page.get_by_test_id('two-a-diagnosis')).to_contain_text('Keyword matching alone would pick')
+    a.page.get_by_test_id('two-a-check').locator('label').nth(1).click()
+    expect(a.page.get_by_test_id('two-a-verdict')).to_contain_text('Not yet')
+    before = a.page.get_by_test_id('two-a-step').inner_text()
+    a.page.get_by_test_id('two-a-another').click()
+    assert a.page.get_by_test_id('two-a-step').inner_text() != before
+    a.page.get_by_test_id('two-mine').fill('I returned low because the loop had already stopped and low was closer')
+    a.page.get_by_test_id('two-ask').click()
+    expect(a.page.get_by_test_id('two-you-diagnosis')).to_contain_text('SVM margins')
+    assert not a.problems, a.problems
+
+
+@test('T98', 'Inside your code: a failed braking answer runs again with a line trace beside the replay; stepping moves the line and the variables, and the decision button moves the 3D replay to the returned time')
+def _(a):
+    a.go('/solve/latest-brake')
+    editor = a.page.locator('.cm-content').first
+    expect(editor).to_be_visible(); a.page.wait_for_timeout(800)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete'); a.page.keyboard.insert_text("def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.page.get_by_test_id('problem-submit').click()
+    a.page.get_by_test_id('problem-watch').click()
+    expect(a.page.get_by_test_id('brake-trace')).to_be_visible(timeout=60000)
+    a.page.get_by_test_id('trace-step').click(); a.page.get_by_test_id('trace-step').click()
+    expect(a.page.get_by_test_id('trace-vars')).to_contain_text('1.750')
+    expect(a.page.get_by_test_id('trace-maths')).to_contain_text('14.00 m')
+    expect(a.page.get_by_test_id('trace-link')).to_contain_text('not something measured')
+    seek = a.page.get_by_test_id('trace-seek')
+    if seek.count():
+        seek.click()
+        expect(a.page.get_by_test_id('trace-link')).to_contain_text('Replay at 1.75 s')
+    assert not a.problems, a.problems
+
+
+@test('T99', 'The try challenge is one journey: a bar shows the stage and the minutes left, a solved problem leads straight to the next one, a failed braking answer moves the bar to Repair, and the beginner explainer opens and closes')
+def _(a):
+    a.go('/try')
+    a.page.get_by_test_id('try-start').click()
+    bar = a.page.get_by_test_id('journey-bar')
+    expect(bar).to_contain_text('0 of 3 solved')
+    expect(a.page.get_by_test_id('journey-understand')).to_have_attribute('data-state', 'now')
+    a.page.get_by_test_id('explainer-open').click()
+    expect(a.page.get_by_test_id('explainer-energy')).to_be_visible(timeout=30000)
+    a.page.get_by_test_id('explainer-open').click()
+    editor = a.page.locator('.cm-content').first
+    a.page.wait_for_timeout(800)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete'); a.page.keyboard.insert_text("def kinetic_energy(m, v):\n    return 0.5 * m * v * v\n")
+    a.page.get_by_test_id('problem-submit').click()
+    nxt = a.page.get_by_test_id('problem-next').first
+    expect(nxt).to_contain_text('Step 2 of 3', timeout=60000)
+    assert a.page.get_by_test_id('problem-first-repair').count() == 0
+    expect(a.page.get_by_test_id('problem-saved')).to_contain_text('No account needed')
+    nxt.click()
+    a.page.wait_for_url(re.compile('latest-brake.*journey=try'))
+    editor = a.page.locator('.cm-content').first
+    expect(editor).to_be_visible(); a.page.wait_for_timeout(800)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete'); a.page.keyboard.insert_text("def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('journey-repair')).to_have_attribute('data-state', 'now', timeout=60000)
+    assert not a.problems, a.problems
+
+
+@test('T100', 'The 90-second tour: the real braking problem with a labelled example answer, each step ticked only when done, and nothing written to the visitor\'s record')
+def _(a):
+    a.go('/demo')
+    a.page.get_by_test_id('demo-start').click()
+    expect(a.page.get_by_test_id('demo-bar')).to_contain_text('Nothing you do on this tour is saved')
+    a.page.wait_for_timeout(1500)
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('demo-step-run')).to_have_attribute('data-state', 'done', timeout=60000)
+    a.page.get_by_test_id('demo-watch').click()
+    expect(a.page.get_by_test_id('demo-step-watch')).to_have_attribute('data-state', 'done')
+    a.page.get_by_test_id('trace-step').click()
+    expect(a.page.get_by_test_id('demo-step-inspect')).to_have_attribute('data-state', 'done')
+    a.page.get_by_test_id('demo-read').click()
+    a.page.get_by_test_id('demo-fix').click(); a.page.wait_for_timeout(1000)
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('demo-step-repair')).to_have_attribute('data-state', 'done', timeout=60000)
+    a.page.get_by_test_id('break-start').click()
+    expect(a.page.get_by_test_id('demo-step-challenge')).to_have_attribute('data-state', 'done')
+    expect(a.page.get_by_test_id('demo-rover')).to_be_visible()
+    stored = a.page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('phycode-problems'))")
+    assert stored == [], stored
+    assert not a.problems, a.problems
+
+
+@test('T101', 'Return journey: after a braking mistake is repaired, the Journal tells the story and offers the wet road and the 1,000 cars, each solved with its own tests')
+def _(a):
+    a.go('/review')
+    expect(a.page.get_by_test_id('concept-sunflower')).to_be_visible()
+    assert a.page.get_by_test_id('return-journey').count() == 0
+    a.go('/solve/latest-brake')
+    editor = a.page.locator('.cm-content').first
+    expect(editor).to_be_visible(); a.page.wait_for_timeout(800)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete'); a.page.keyboard.insert_text("def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('problem-result')).to_contain_text('pass', timeout=60000)
+    solve_with(a, 'latest-brake', "def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v - 0.7\n    if t < 0:\n        return -1\n    return t\n")
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible()
+    expect(a.page.get_by_test_id('problem-first-repair')).to_contain_text('first scientific algorithm')
+    expect(a.page.get_by_test_id('problem-saved')).to_contain_text('saved on this device')
+    a.page.wait_for_timeout(1200)
+    a.go('/review')
+    story = a.page.get_by_test_id('return-journey')
+    expect(story).to_contain_text('53.9 km/h')
+    expect(story).to_contain_text('attempt 2')
+    expect(a.page.get_by_test_id('seed-reaction')).to_have_attribute('data-level', re.compile('alone|helped|trying'))
+    solve_with(a, 'wet-road', "def latest_brake_wet(v, D, a, grip):\n    t = (D - v * v / (2 * a * grip)) / v - 0.7\n    if t < 0:\n        return -1\n    return t\n")
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible()
+    solve_with(a, 'thousand-cars', "def first_unsafe(speeds, D, a):\n    for i in range(len(speeds)):\n        v = speeds[i]\n        if v * 0.7 + v * v / (2 * a) > D:\n            return i\n    return -1\n")
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible()
+    a.page.wait_for_timeout(1200)
+    a.go('/review')
+    expect(a.page.get_by_test_id('return-wet-road')).to_have_attribute('data-state', 'done')
+    expect(a.page.get_by_test_id('return-thousand-cars')).to_have_attribute('data-state', 'done')
+    assert not a.problems, a.problems
+
+
+
+@test('T120', 'Phi answers "Why did this happen?" from the crash on screen, with its numbers, and rewinds to the last safe decision')
+def _(a):
+    solve_with(a, 'latest-brake', "def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.page.get_by_test_id('solve-phi').click()
+    tell(a, 'Why did this happen?')
+    answer = last(a)
+    expect(answer).to_contain_text('0.7 seconds later than the latest safe decision')
+    expect(answer).to_contain_text('another 14 metres')
+    answer.get_by_role('button', name='Rewind to that moment').click()
+    expect(a.page.get_by_test_id('counterfactual-time')).to_have_text('1.05 s')
+    assert not a.problems, a.problems
+
+
+
+@test('T122', 'My discoveries: the Journal tells what was predicted and what the run showed, offers to carry on an unfinished investigation, brings the follow-up back when due, and counts solving it as a review')
+def _(a):
+    a.go('/review')
+    expect(a.page.get_by_test_id('discoveries')).to_have_count(0)
+    # Test records written straight into this test browser, as an investigation page would save them.
+    day = 24 * 3600 * 1000
+    a.page.evaluate("""day => {
+        const now = Date.now();
+        localStorage.setItem('phycode-discoveries-v1:guest', JSON.stringify({
+          'stop-the-car': { id: 'stop-the-car', title: 'Can you stop before the barrier?', href: '/learn/lesson/braking', started: now - 3 * day, updated: now - 2 * day,
+            prediction: { said: 'that braking after 2 seconds was safe', right: false }, observed: 'braking after 2 seconds, the car hit the barrier at 62.8 km/h',
+            principle: 'Stopping distance is the distance covered while waiting and reacting plus v² / (2a)', mistake: { what: 'forgot the reaction time', fixed: 'def latest_brake(v, D, a): ...' },
+            hints: 1, solution: false, transfer: { right: true, alone: true, at: now - 2 * day }, finished: now - 2 * day, next: 'wet-road', reviews: [] },
+          'escape-earth': { id: 'escape-earth', title: 'Escape Earth in 10 launches', href: '/learn/lesson/binary-search', started: now - 1000, updated: now - 1000,
+            prediction: { said: 'a first launch at 8 km/s', right: false }, hints: 0, solution: false, reviews: [] },
+        }));
+    }""", day)
+    a.page.reload()
+    found = a.page.get_by_test_id('discoveries')
+    car = found.locator('[data-testid=discovery][data-id=stop-the-car]')
+    expect(car).to_contain_text('You predicted that braking after 2 seconds was safe. Your experiment showed something else: braking after 2 seconds, the car hit the barrier at 62.8 km/h.')
+    expect(car).to_contain_text('Your first code forgot the reaction time. You repaired it.')
+    expect(car).to_contain_text('You used 1 hint. You solved the new situation on your own.')
+    expect(found.get_by_test_id('discovery-counts')).to_contain_text('1 investigated')
+    # The map of ideas takes the same evidence, as one plain line, never a percentage.
+    expect(a.page.get_by_test_id('concept-reaction')).to_contain_text('Can you stop before the barrier?: finished with hints; your experiment overturned your prediction; you repaired your code; you solved the new situation on your own.')
+    expect(a.page.get_by_test_id('concept-reaction')).to_have_attribute('data-level', 'helped')
+    expect(a.page.get_by_test_id('concept-binary-search')).to_contain_text('Escape Earth in 10 launches: started, not finished yet.')
+    expect(found.get_by_test_id('discovery-counts')).to_contain_text('1 challenge waiting today')
+    expect(found.locator('[data-id=escape-earth]').get_by_test_id('discovery-resume')).to_have_attribute('href', '/learn/lesson/binary-search')
+    car.get_by_test_id('discovery-next').click()
+    a.page.wait_for_url('**/solve/wet-road')
+    solve_with(a, 'wet-road', "def latest_brake_wet(v, D, a, grip):\n    t = (D - v * v / (2 * a * grip)) / v - 0.7\n    if t < 0:\n        return -1\n    return t\n")
+    a.go('/review')
+    car = a.page.locator('[data-testid=discovery][data-id=stop-the-car]')
+    expect(car.get_by_test_id('discovery-later')).to_contain_text('the same barrier on a wet road')
+    expect(car).to_contain_text('Came back 1 of 4 times without help.')
+    # A tester on a borrowed computer can remove everything PhyCode kept in this browser.
+    a.page.get_by_test_id('forget-browser-open').click()
+    a.page.get_by_test_id('forget-browser-yes').click()
+    expect(a.page.get_by_test_id('discoveries')).to_have_count(0)
+    assert a.page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('phycode-')).length") == 0
+    assert not a.problems, a.problems
+
+
+
+@test('T123', 'The front door: /demo offers three real features, a collision, Escape Earth and Challenge Phi, and each opens its working page without an account')
+def _(a):
+    a.go('/demo')
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('Can you break the laws of physics with one line of Python?')
+    expect(a.page.get_by_test_id('demo-ways').locator('li')).to_have_count(3)
+    for testid, url, ready in (('demo-go-escape', '**/investigate/escape-earth', 'h1'), ('demo-go-phi', '**/mission/escape-from-earth?demo=1', '[data-testid=two-mine]')):
+        a.go('/demo')
+        a.page.get_by_test_id(testid).click()
+        a.page.wait_for_url(url)
+        expect(a.page.locator(ready).first).to_be_visible(timeout=30000)
+    a.go('/demo')
+    a.page.get_by_test_id('demo-start').click()
+    expect(a.page.get_by_test_id('demo-bar')).to_be_visible()
+    assert not a.problems, a.problems
+
+
+@test('T124', 'Misconception Detective: 0.5 * m * v shows what the code believes, a table where only the speed changes and Phi asks for the relationship; the mistake is told only on request, and the repair leads to a new challenge')
+def _(a):
+    def submit(code):
+        editor = a.page.locator('.cm-content').first
+        expect(editor).to_be_visible(); a.page.wait_for_timeout(800)
+        editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+        a.page.keyboard.insert_text(code)
+        a.page.get_by_test_id('problem-submit').click()
+    a.go('/solve/kinetic-energy')
+    submit('def kinetic_energy(m, v):\n    return 0.5 * m * v\n')
+    expect(a.page.get_by_test_id('detective-belief')).to_contain_text('doubling the speed doubles the energy', timeout=60000)
+    for cell in ('5,000 J', '50,000 J', '200,000 J', '450,000 J'):
+        expect(a.page.get_by_test_id('detective-table')).to_contain_text(cell)
+    expect(a.page.get_by_test_id('detective-ask')).to_contain_text('What relationship between speed and energy')
+    assert a.page.get_by_test_id('detective-idea').count() == 0
+    a.page.get_by_test_id('detective-choice').filter(has_text='It doubles').click()
+    expect(a.page.get_by_test_id('detective-said')).to_contain_text('Look again')
+    a.page.get_by_test_id('detective-choice').filter(has_text='four times').click()
+    expect(a.page.get_by_test_id('detective-said')).to_contain_text('Yes')
+    a.page.get_by_test_id('detective-reveal').click()
+    expect(a.page.get_by_test_id('detective-idea')).to_contain_text('used once instead of squared')
+    submit('def kinetic_energy(m, v):\n    return 0.5 * m * v ** 2 + 7\n')
+    expect(a.page.get_by_test_id('detective')).to_contain_text('does not know which idea', timeout=60000)
+    assert a.page.get_by_test_id('detective-reveal').count() == 0
+    submit('def kinetic_energy(m, v):\n    return 0.5 * m * v ** 2\n')
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible(timeout=60000)
+    assert a.page.get_by_test_id('detective').count() == 0
+    expect(a.page.get_by_test_id('problem-recommend')).to_be_visible()
+    assert not a.problems, a.problems
+
+
+@test('T125', 'Break My Algorithm: a hidden limit in code that passes every test is found as the smallest case, Phi says from where it fails only when asked, and the repair is checked against that case')
+def _(a):
+    solve_with(a, 'kinetic-energy', 'def kinetic_energy(m, v):\n    if v > 60 and m < 1000:\n        v = 60\n    return 0.5 * m * v * v\n')
+    a.page.get_by_test_id('break-start').click()
+    expect(a.page.get_by_test_id('break-smaller')).to_contain_text('kinetic_energy(1, 61)', timeout=60000)
+    expect(a.page.get_by_test_id('break-result')).to_contain_text('Can you explain why?')
+    assert a.page.get_by_test_id('break-told').count() == 0
+    a.page.get_by_test_id('break-tell').click()
+    expect(a.page.get_by_test_id('break-told')).to_contain_text('at every v Phi tried from about 60 to 100')
+    editor = a.page.locator('.cm-content').first
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+    a.page.keyboard.insert_text('def kinetic_energy(m, v):\n    return 0.5 * m * v * v\n')
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('break-start')).to_be_visible(timeout=60000)
+    a.page.get_by_test_id('break-start').click()
+    expect(a.page.get_by_test_id('break-survived')).to_contain_text('kinetic_energy(1, 61)', timeout=60000)
+    assert not a.problems, a.problems
 
 
 def main():

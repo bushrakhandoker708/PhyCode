@@ -11,16 +11,27 @@ Two students can hand in the same wrong code for different reasons. One stopped 
 - **What it is:** a small trained text classifier (TF-IDF and a linear SVM, made with scikit-learn) that runs in the student's browser. It reads a short explanation in English, Bengali or Banglish and chooses one of six teaching steps: look at the energy, slowest not just any, which end moves, when to stop, right but expensive, or ask one question.
 - **What the run adds:** the step must be one that the run's finding allows, so a student is never sent somewhere that does not fit their code. The numbers on screen always come from the run, never from a model.
 - **What it is not:** it is not a chat model and writes no text. The words come from Phi's written guidance, or from Gemma when it runs on the owner's computer. The panel says which.
-- **When it is unsure:** with fewer than three words, or no word it knows, Phi asks a question instead of guessing. It shows no percentage, because an SVM gives margins, not probabilities.
+- **When it is unsure:** with one word, no word it knows, two ideas at once, or two reasons that fit almost equally well, Phi asks a question instead of guessing. It shows no percentage, because an SVM gives margins, not probabilities.
 - **If it cannot load:** Phi says so and gives written guidance, never a pretend diagnosis.
 
 ### Evidence and limits
 
 - Browser and Python give the same answer on all 114 test cases (80 sealed, 34 hard ones with Bengali, emoji and empty text). The largest score difference is 4 × 10⁻¹⁵. `npm run test:diagnose`
-- On the sealed set of 80 explanations, the model alone chose the right step 74 times. Word matching got 51 and Gemma 63, on the same sentences. A version that also reads the run's finding also got 74: neither is better in general.
-- What students get also includes a rule for asking instead of choosing (too few words, nothing clear, or two ideas at once). With it, on the same 80: 67 right, 7 asked a question although a step was clear, 6 wrong. On 61 newer test sentences it asks for 22 of the 29 answers that need a question and gives a step to the other 7. All these sentences were written with AI help, not by students; no real student results yet.
-- **These are synthetic explanations**, written with AI help by the same author as the training data, so the scores are probably too high. No real student has used it yet. It stays labelled experimental until people outside the project have tested it.
-- Explanations that mix two ideas get one of them. Full report: [docs/evidence-2026-12-23/diagnose/REPORT.md](docs/evidence-2026-12-23/diagnose/REPORT.md).
+- **Current result (model v3):** 150 new test sentences (50 ideas, each in English, Bengali and Banglish), frozen before v3's new training examples were written. Phi teaches only when it is sure enough, and asks otherwise. It taught in **98 of 150 cases (65%) and chose the right step in 89 of those 98 (91%)**. It gave a wrong step in 9 and asked a question in 52; 22 of those questions were not needed.
+
+  | On the same 150 sentences | Right | Wrong step given | English | Bengali | Banglish |
+  |---|---|---|---|---|---|
+  | Keywords only | 58 | 82 | 19/50 | 18/50 | 21/50 |
+  | The run's evidence only | 60 | 84 | 20/50 | 20/50 | 20/50 |
+  | The explanation only | 115 | 12 | 40/50 | 37/50 | 38/50 |
+  | Model v2, as students got it | 113 | 10 | 38/50 | 38/50 | 37/50 |
+  | **Model v3, as students get it** | **119** | **9** | 40/50 | 40/50 | 39/50 |
+
+- **When Phi asks**, it names the two most likely reasons and the student picks one. The right reason was among the two in 18 of the 22 questions that were not needed. If Phi read the words wrongly, the student presses "That's not what I meant".
+- **Where it is weak:** physics ideas in new words (16 of 24 right) and when to stop the loop (16 of 27). `npm run benchmark:diagnose` runs it again; [how v3 was tested, with what did not improve](docs/evidence-2026-12-24/diagnose/V3-REPORT.md); [every mistake of v2, sorted by cause](docs/evidence-2026-12-24/diagnose/MISSES-V2.md).
+- **Earlier results, on other sentences, so not to be compared with the table:** v2 got 142 of 210 where v1 got 120 ([report](docs/evidence-2026-12-24/diagnose/V2-REPORT.md)), and v1 got 132 of 180 on [our first benchmark](docs/evidence-2026-12-24/diagnose/REPORT.md).
+- **All these sentences are synthetic**, written with AI help. No result from real students exists yet, so Phi Diagnose stays labelled experimental.
+- How it was trained: [docs/evidence-2026-12-23/diagnose/REPORT.md](docs/evidence-2026-12-23/diagnose/REPORT.md).
 - One command retrains, exports, checks parity and scores it: `npm run train:diagnose`. Each model file records its version, training data hash, date and scores.
 
 ## The physics is checked, not generated
@@ -32,7 +43,7 @@ Every `escapes(v)` call is a real simulation. Escape is decided by energy, and a
 1. Open the mission and launch a few speeds. The result appears only when the flight ends.
 2. In step 2, launch a light and a heavy rocket at the same speed. Mass does not decide escape.
 3. In step 3, halve the gap by hand. In step 4, write the search. Try `return low` at the end.
-4. Explain why in the box under the run. Try "I stopped and returned low because it was closest", then "Gravity always pulls things back". Each gets a different step and a visual to go with it.
+4. Explain why in the box under the run. Try "I stopped and returned low because it was closest", then "Gravity always pulls things back, so I thought the lower speed was the safe answer". Each gets a different step and a visual to go with it.
 
 ## What was built during the event
 

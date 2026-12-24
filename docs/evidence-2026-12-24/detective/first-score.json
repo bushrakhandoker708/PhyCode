@@ -1,0 +1,1217 @@
+{
+ "sha256": "9509f409ed5228f37d24c9057172082ff46f759df741dfb90b13f677246e45e9",
+ "table": [
+  {
+   "way": "rules only",
+   "kind right (89 wrong programs)": "63/89 (71%), 95% 62 to 80",
+   "macro F1": 0.75,
+   "right when it names one": "63/74 (85%)",
+   "wrong name": 11,
+   "says it does not know": 15,
+   "calls it right": 0,
+   "known": "35/35 (100%)",
+   "new": "20/38 (53%)",
+   "transfer": "8/16 (50%)",
+   "unknown: asks": "10/12 (83%)",
+   "valid: accuses": 0,
+   "ms per program": 0.314
+  },
+  {
+   "way": "model only, reads the code",
+   "kind right (89 wrong programs)": "8/89 (9%), 95% 3 to 16",
+   "macro F1": 0.17,
+   "right when it names one": "8/9 (89%)",
+   "wrong name": 1,
+   "says it does not know": 76,
+   "calls it right": 4,
+   "known": "4/35 (11%)",
+   "new": "3/38 (8%)",
+   "transfer": "1/16 (6%)",
+   "unknown: asks": "7/12 (58%)",
+   "valid: accuses": 2,
+   "ms per program": 0.186
+  },
+  {
+   "way": "model only, reads the run",
+   "kind right (89 wrong programs)": "47/89 (53%), 95% 43 to 63",
+   "macro F1": 0.63,
+   "right when it names one": "47/56 (84%)",
+   "wrong name": 9,
+   "says it does not know": 33,
+   "calls it right": 0,
+   "known": "26/35 (74%)",
+   "new": "16/38 (42%)",
+   "transfer": "5/16 (31%)",
+   "unknown: asks": "10/12 (83%)",
+   "valid: accuses": 0,
+   "ms per program": 0.055
+  },
+  {
+   "way": "hybrid",
+   "kind right (89 wrong programs)": "68/89 (76%), 95% 67 to 85",
+   "macro F1": 0.76,
+   "right when it names one": "68/82 (83%)",
+   "wrong name": 14,
+   "says it does not know": 7,
+   "calls it right": 0,
+   "known": "35/35 (100%)",
+   "new": "24/38 (63%)",
+   "transfer": "9/16 (56%)",
+   "unknown: asks": "8/12 (67%)",
+   "valid: accuses": 0,
+   "ms per program": 0.249
+  }
+ ],
+ "said": {
+  "rules only": [
+   "power",
+   "power",
+   "power",
+   "factor",
+   "factor",
+   "power",
+   "swapped",
+   "unused",
+   "units",
+   "power",
+   "factor",
+   "part",
+   "unused",
+   "brackets",
+   "units",
+   "swapped",
+   "power",
+   "factor",
+   "swapped",
+   "part",
+   "part",
+   "brackets",
+   "part",
+   "power",
+   "factor",
+   "part",
+   "special",
+   "swapped",
+   "swapped",
+   "brackets",
+   "units",
+   "factor",
+   "unused",
+   "special",
+   "power",
+   "factor",
+   "factor",
+   "?",
+   "power",
+   "?",
+   "unused",
+   "factor",
+   "factor",
+   "swapped",
+   "?",
+   "?",
+   "power",
+   "power",
+   "factor",
+   "swapped",
+   "swapped",
+   "factor",
+   "unused",
+   "power",
+   "?",
+   "power",
+   "factor",
+   "factor",
+   "factor",
+   "factor",
+   "unused",
+   "?",
+   "?",
+   "special",
+   "special",
+   "special",
+   "part",
+   "?",
+   "?",
+   "special",
+   "?",
+   "factor",
+   "factor",
+   "power",
+   "factor",
+   "swapped",
+   "swapped",
+   "unused",
+   "factor",
+   "?",
+   "?",
+   "unused",
+   "?",
+   "factor",
+   "?",
+   "?",
+   "part",
+   "special",
+   "swapped",
+   "part",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "part",
+   "?",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "model only, reads the code": [
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "power",
+   "swapped",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "swapped",
+   "?",
+   "brackets",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "power",
+   "?",
+   "?",
+   "?",
+   "power",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "ok",
+   "ok",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "special",
+   "part",
+   "?",
+   "?",
+   "?",
+   "ok",
+   "?",
+   "?",
+   "?",
+   "?",
+   "ok",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "brackets",
+   "?",
+   "power",
+   "?",
+   "?",
+   "?",
+   "?",
+   "ok",
+   "ok",
+   "?",
+   "ok",
+   "ok",
+   "?",
+   "factor",
+   "?",
+   "?",
+   "swapped",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?"
+  ],
+  "model only, reads the run": [
+   "power",
+   "power",
+   "power",
+   "factor",
+   "factor",
+   "?",
+   "swapped",
+   "unused",
+   "units",
+   "?",
+   "factor",
+   "?",
+   "unused",
+   "brackets",
+   "units",
+   "?",
+   "power",
+   "factor",
+   "swapped",
+   "?",
+   "power",
+   "?",
+   "part",
+   "power",
+   "?",
+   "part",
+   "special",
+   "swapped",
+   "power",
+   "brackets",
+   "units",
+   "factor",
+   "unused",
+   "special",
+   "power",
+   "?",
+   "factor",
+   "power",
+   "?",
+   "power",
+   "?",
+   "?",
+   "?",
+   "swapped",
+   "?",
+   "power",
+   "?",
+   "?",
+   "factor",
+   "brackets",
+   "swapped",
+   "?",
+   "unused",
+   "?",
+   "power",
+   "factor",
+   "factor",
+   "factor",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "special",
+   "special",
+   "special",
+   "unused",
+   "swapped",
+   "?",
+   "special",
+   "?",
+   "?",
+   "units",
+   "?",
+   "factor",
+   "?",
+   "?",
+   "factor",
+   "?",
+   "?",
+   "unused",
+   "?",
+   "?",
+   "units",
+   "swapped",
+   "swapped",
+   "?",
+   "special",
+   "brackets",
+   "?",
+   "?",
+   "power",
+   "?",
+   "power",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "hybrid": [
+   "power",
+   "power",
+   "power",
+   "factor",
+   "factor",
+   "power",
+   "swapped",
+   "unused",
+   "units",
+   "power",
+   "factor",
+   "part",
+   "unused",
+   "brackets",
+   "units",
+   "swapped",
+   "power",
+   "factor",
+   "swapped",
+   "part",
+   "part",
+   "brackets",
+   "part",
+   "power",
+   "factor",
+   "part",
+   "special",
+   "swapped",
+   "swapped",
+   "brackets",
+   "units",
+   "factor",
+   "unused",
+   "special",
+   "power",
+   "factor",
+   "factor",
+   "power",
+   "power",
+   "power",
+   "unused",
+   "factor",
+   "factor",
+   "swapped",
+   "?",
+   "power",
+   "power",
+   "power",
+   "factor",
+   "swapped",
+   "swapped",
+   "factor",
+   "unused",
+   "power",
+   "power",
+   "power",
+   "factor",
+   "factor",
+   "factor",
+   "factor",
+   "unused",
+   "?",
+   "?",
+   "special",
+   "special",
+   "special",
+   "part",
+   "swapped",
+   "?",
+   "special",
+   "?",
+   "factor",
+   "factor",
+   "power",
+   "factor",
+   "swapped",
+   "swapped",
+   "unused",
+   "factor",
+   "?",
+   "unused",
+   "unused",
+   "?",
+   "factor",
+   "swapped",
+   "swapped",
+   "part",
+   "special",
+   "swapped",
+   "part",
+   "?",
+   "power",
+   "?",
+   "power",
+   "?",
+   "?",
+   "?",
+   "?",
+   "?",
+   "part",
+   "?",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ]
+ },
+ "labels": [
+  {
+   "n": 1,
+   "id": "kinetic-energy",
+   "label": "power",
+   "group": "known"
+  },
+  {
+   "n": 2,
+   "id": "kinetic-energy",
+   "label": "power",
+   "group": "known"
+  },
+  {
+   "n": 3,
+   "id": "kinetic-energy",
+   "label": "power",
+   "group": "known"
+  },
+  {
+   "n": 4,
+   "id": "kinetic-energy",
+   "label": "factor",
+   "group": "known"
+  },
+  {
+   "n": 5,
+   "id": "kinetic-energy",
+   "label": "factor",
+   "group": "known"
+  },
+  {
+   "n": 6,
+   "id": "kinetic-energy",
+   "label": "power",
+   "group": "known"
+  },
+  {
+   "n": 7,
+   "id": "kinetic-energy",
+   "label": "swapped",
+   "group": "known"
+  },
+  {
+   "n": 8,
+   "id": "kinetic-energy",
+   "label": "unused",
+   "group": "known"
+  },
+  {
+   "n": 9,
+   "id": "kinetic-energy",
+   "label": "units",
+   "group": "known"
+  },
+  {
+   "n": 10,
+   "id": "braking-distance",
+   "label": "power",
+   "group": "known"
+  },
+  {
+   "n": 11,
+   "id": "braking-distance",
+   "label": "factor",
+   "group": "known"
+  },
+  {
+   "n": 12,
+   "id": "braking-distance",
+   "label": "part",
+   "group": "known"
+  },
+  {
+   "n": 13,
+   "id": "braking-distance",
+   "label": "unused",
+   "group": "known"
+  },
+  {
+   "n": 14,
+   "id": "braking-distance",
+   "label": "brackets",
+   "group": "known"
+  },
+  {
+   "n": 15,
+   "id": "braking-distance",
+   "label": "units",
+   "group": "known"
+  },
+  {
+   "n": 16,
+   "id": "braking-distance",
+   "label": "swapped",
+   "group": "known"
+  },
+  {
+   "n": 17,
+   "id": "fall-time",
+   "label": "power",
+   "group": "known"
+  },
+  {
+   "n": 18,
+   "id": "fall-time",
+   "label": "factor",
+   "group": "known"
+  },
+  {
+   "n": 19,
+   "id": "fall-time",
+   "label": "swapped",
+   "group": "known"
+  },
+  {
+   "n": 20,
+   "id": "fall-time",
+   "label": "part",
+   "group": "known"
+  },
+  {
+   "n": 21,
+   "id": "fall-time",
+   "label": "part",
+   "group": "known"
+  },
+  {
+   "n": 22,
+   "id": "fall-time",
+   "label": "brackets",
+   "group": "known"
+  },
+  {
+   "n": 23,
+   "id": "latest-brake",
+   "label": "part",
+   "group": "known"
+  },
+  {
+   "n": 24,
+   "id": "latest-brake",
+   "label": "power",
+   "group": "known"
+  },
+  {
+   "n": 25,
+   "id": "latest-brake",
+   "label": "factor",
+   "group": "known"
+  },
+  {
+   "n": 26,
+   "id": "latest-brake",
+   "label": "part",
+   "group": "known"
+  },
+  {
+   "n": 27,
+   "id": "latest-brake",
+   "label": "special",
+   "group": "known"
+  },
+  {
+   "n": 28,
+   "id": "latest-brake",
+   "label": "swapped",
+   "group": "known"
+  },
+  {
+   "n": 29,
+   "id": "latest-brake",
+   "label": "swapped",
+   "group": "known"
+  },
+  {
+   "n": 30,
+   "id": "latest-brake",
+   "label": "brackets",
+   "group": "known"
+  },
+  {
+   "n": 31,
+   "id": "clear-the-wall",
+   "label": "units",
+   "group": "known"
+  },
+  {
+   "n": 32,
+   "id": "clear-the-wall",
+   "label": "factor",
+   "group": "known"
+  },
+  {
+   "n": 33,
+   "id": "clear-the-wall",
+   "label": "unused",
+   "group": "known"
+  },
+  {
+   "n": 34,
+   "id": "clear-the-wall",
+   "label": "special",
+   "group": "known"
+  },
+  {
+   "n": 35,
+   "id": "clear-the-wall",
+   "label": "power",
+   "group": "known"
+  },
+  {
+   "n": 36,
+   "id": "kinetic-energy",
+   "label": "factor",
+   "group": "new"
+  },
+  {
+   "n": 37,
+   "id": "kinetic-energy",
+   "label": "factor",
+   "group": "new"
+  },
+  {
+   "n": 38,
+   "id": "kinetic-energy",
+   "label": "power",
+   "group": "new"
+  },
+  {
+   "n": 39,
+   "id": "kinetic-energy",
+   "label": "power",
+   "group": "new"
+  },
+  {
+   "n": 40,
+   "id": "kinetic-energy",
+   "label": "power",
+   "group": "new"
+  },
+  {
+   "n": 41,
+   "id": "kinetic-energy",
+   "label": "unused",
+   "group": "new"
+  },
+  {
+   "n": 42,
+   "id": "kinetic-energy",
+   "label": "units",
+   "group": "new"
+  },
+  {
+   "n": 43,
+   "id": "kinetic-energy",
+   "label": "units",
+   "group": "new"
+  },
+  {
+   "n": 44,
+   "id": "kinetic-energy",
+   "label": "swapped",
+   "group": "new"
+  },
+  {
+   "n": 45,
+   "id": "kinetic-energy",
+   "label": "special",
+   "group": "new"
+  },
+  {
+   "n": 46,
+   "id": "kinetic-energy",
+   "label": "special",
+   "group": "new"
+  },
+  {
+   "n": 47,
+   "id": "braking-distance",
+   "label": "power",
+   "group": "new"
+  },
+  {
+   "n": 48,
+   "id": "braking-distance",
+   "label": "power",
+   "group": "new"
+  },
+  {
+   "n": 49,
+   "id": "braking-distance",
+   "label": "factor",
+   "group": "new"
+  },
+  {
+   "n": 50,
+   "id": "braking-distance",
+   "label": "swapped",
+   "group": "new"
+  },
+  {
+   "n": 51,
+   "id": "braking-distance",
+   "label": "swapped",
+   "group": "new"
+  },
+  {
+   "n": 52,
+   "id": "braking-distance",
+   "label": "units",
+   "group": "new"
+  },
+  {
+   "n": 53,
+   "id": "braking-distance",
+   "label": "unused",
+   "group": "new"
+  },
+  {
+   "n": 54,
+   "id": "braking-distance",
+   "label": "part",
+   "group": "new"
+  },
+  {
+   "n": 55,
+   "id": "fall-time",
+   "label": "power",
+   "group": "new"
+  },
+  {
+   "n": 56,
+   "id": "fall-time",
+   "label": "power",
+   "group": "new"
+  },
+  {
+   "n": 57,
+   "id": "fall-time",
+   "label": "factor",
+   "group": "new"
+  },
+  {
+   "n": 58,
+   "id": "fall-time",
+   "label": "factor",
+   "group": "new"
+  },
+  {
+   "n": 59,
+   "id": "fall-time",
+   "label": "units",
+   "group": "new"
+  },
+  {
+   "n": 60,
+   "id": "fall-time",
+   "label": "units",
+   "group": "new"
+  },
+  {
+   "n": 61,
+   "id": "fall-time",
+   "label": "unused",
+   "group": "new"
+  },
+  {
+   "n": 62,
+   "id": "latest-brake",
+   "label": "units",
+   "group": "new"
+  },
+  {
+   "n": 63,
+   "id": "latest-brake",
+   "label": "unused",
+   "group": "new"
+  },
+  {
+   "n": 64,
+   "id": "latest-brake",
+   "label": "special",
+   "group": "new"
+  },
+  {
+   "n": 65,
+   "id": "latest-brake",
+   "label": "special",
+   "group": "new"
+  },
+  {
+   "n": 66,
+   "id": "latest-brake",
+   "label": "special",
+   "group": "new"
+  },
+  {
+   "n": 67,
+   "id": "latest-brake",
+   "label": "part",
+   "group": "new"
+  },
+  {
+   "n": 68,
+   "id": "latest-brake",
+   "label": "swapped",
+   "group": "new"
+  },
+  {
+   "n": 69,
+   "id": "latest-brake",
+   "label": "power",
+   "group": "new"
+  },
+  {
+   "n": 70,
+   "id": "clear-the-wall",
+   "label": "special",
+   "group": "new"
+  },
+  {
+   "n": 71,
+   "id": "clear-the-wall",
+   "label": "swapped",
+   "group": "new"
+  },
+  {
+   "n": 72,
+   "id": "clear-the-wall",
+   "label": "part",
+   "group": "new"
+  },
+  {
+   "n": 73,
+   "id": "clear-the-wall",
+   "label": "units",
+   "group": "new"
+  },
+  {
+   "n": 74,
+   "id": "sprint-energy",
+   "label": "power",
+   "group": "transfer"
+  },
+  {
+   "n": 75,
+   "id": "sprint-energy",
+   "label": "factor",
+   "group": "transfer"
+  },
+  {
+   "n": 76,
+   "id": "sprint-energy",
+   "label": "swapped",
+   "group": "transfer"
+  },
+  {
+   "n": 77,
+   "id": "sprint-energy",
+   "label": "swapped",
+   "group": "transfer"
+  },
+  {
+   "n": 78,
+   "id": "sprint-energy",
+   "label": "unused",
+   "group": "transfer"
+  },
+  {
+   "n": 79,
+   "id": "sprint-energy",
+   "label": "brackets",
+   "group": "transfer"
+  },
+  {
+   "n": 80,
+   "id": "safe-speed",
+   "label": "part",
+   "group": "transfer"
+  },
+  {
+   "n": 81,
+   "id": "safe-speed",
+   "label": "part",
+   "group": "transfer"
+  },
+  {
+   "n": 82,
+   "id": "safe-speed",
+   "label": "unused",
+   "group": "transfer"
+  },
+  {
+   "n": 83,
+   "id": "safe-speed",
+   "label": "power",
+   "group": "transfer"
+  },
+  {
+   "n": 84,
+   "id": "safe-speed",
+   "label": "units",
+   "group": "transfer"
+  },
+  {
+   "n": 85,
+   "id": "wet-road",
+   "label": "unused",
+   "group": "transfer"
+  },
+  {
+   "n": 86,
+   "id": "wet-road",
+   "label": "swapped",
+   "group": "transfer"
+  },
+  {
+   "n": 87,
+   "id": "wet-road",
+   "label": "part",
+   "group": "transfer"
+  },
+  {
+   "n": 88,
+   "id": "wet-road",
+   "label": "special",
+   "group": "transfer"
+  },
+  {
+   "n": 89,
+   "id": "wet-road",
+   "label": "brackets",
+   "group": "transfer"
+  },
+  {
+   "n": 90,
+   "id": "kinetic-energy",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 91,
+   "id": "kinetic-energy",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 92,
+   "id": "kinetic-energy",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 93,
+   "id": "braking-distance",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 94,
+   "id": "braking-distance",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 95,
+   "id": "fall-time",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 96,
+   "id": "fall-time",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 97,
+   "id": "fall-time",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 98,
+   "id": "latest-brake",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 99,
+   "id": "latest-brake",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 100,
+   "id": "clear-the-wall",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 101,
+   "id": "safe-speed",
+   "label": "none",
+   "group": "unknown"
+  },
+  {
+   "n": 102,
+   "id": "kinetic-energy",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 103,
+   "id": "kinetic-energy",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 104,
+   "id": "kinetic-energy",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 105,
+   "id": "braking-distance",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 106,
+   "id": "braking-distance",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 107,
+   "id": "fall-time",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 108,
+   "id": "fall-time",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 109,
+   "id": "latest-brake",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 110,
+   "id": "latest-brake",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 111,
+   "id": "clear-the-wall",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 112,
+   "id": "sprint-energy",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 113,
+   "id": "safe-speed",
+   "label": "ok",
+   "group": "valid"
+  },
+  {
+   "n": 114,
+   "id": "wet-road",
+   "label": "ok",
+   "group": "valid"
+  }
+ ]
+}

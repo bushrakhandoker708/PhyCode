@@ -110,7 +110,7 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
   });
   const grip = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.4, 0.42).translate(-0.27, 0.14, 0), new THREE.MeshBasicMaterial({ visible: false }));
   cart.add(grip);
-  const arrows = { v: new Arrow(stage, CORAL, 0.012), f: new Arrow(stage, GOLD, 0.012) };
+  const arrows = { v: new Arrow(stage, CORAL, 0.012, true), f: new Arrow(stage, GOLD, 0.012, true) };
   scene.add(arrows.v.group, arrows.f.group);
 
   // What a hit does besides the crushing: only for the eye. The depth and the energy come from the run.
@@ -173,8 +173,9 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
       crumple.position.x = f.crushed;
       crumple.scale.x = Math.max(0.001, folded);
       if (look.arrows && t < look.run.length) {
-        arrows.v.set(V(f.x - 0.27, RAIL + 0.42, 0), V(f.vx * 0.06, 0, 0));
-        if (f.crushed > 0) arrows.f.set(V(f.x, RAIL + 0.24, 0), V(-0.4, 0, 0));
+        // The speed belongs to the middle of the cart. The absorber pushes on its nose.
+        arrows.v.set(V(f.x - 0.27, RAIL + 0.08, 0), V(f.vx * 0.06, 0, 0));
+        if (f.crushed > 0) arrows.f.set(V(f.x, RAIL + 0.02, 0), V(-0.4, 0, 0));
         else arrows.f.hide();
       } else Object.values(arrows).forEach((a) => a.hide());
       // The rails have joints, and a light cart rattles more than a heavy one.

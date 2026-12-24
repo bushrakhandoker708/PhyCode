@@ -1274,7 +1274,7 @@ const toPython = (x) => (Array.isArray(x) ? new Sk.builtin.list(x.map(toPython))
 const G = 9.81;
 const stays = (fluid, object) => fluid * G * 1 >= object * G * 1;
 
-async function runCase(module, fn, planet, args, trace, maxCalls, object) {
+async function runCase(module, fn, planet, args, trace, maxCalls, object, rover) {
   const calls = [];
   const states = [];
   let cut = false;
@@ -1291,6 +1291,12 @@ async function runCase(module, fn, planet, args, trace, maxCalls, object) {
     const ok = escapes(planet, speed);
     calls.push({ v: speed, ok, state: states.length - 1 });
     return ok ? Sk.builtin.bool.true$ : Sk.builtin.bool.false$;
+  });
+  // The Last Signal: visit(r, c) only records which cell the search examines, so its exploration can be drawn. It changes nothing.
+  if (rover) Sk.builtins.visit = new Sk.builtin.func((r, c) => {
+    if (calls.length >= maxCalls) throw Error("More than " + maxCalls + " calls of visit(). Call it once for each cell your search examines.");
+    calls.push({ v: [number(r, "The row given to visit()"), number(c, "The column given to visit()")] });
+    return Sk.builtin.none.none$;
   });
   Sk.execStart = Date.now();
   const handlers = trace
@@ -1328,8 +1334,9 @@ self.onmessage = async ({ data: { id, source, fn, cases, maxCalls } }) => {
       const planet = item.planet ? PLANETS[item.planet] : null;
       if (!planet) delete Sk.builtins.escapes;
       if (!item.object) delete Sk.builtins.floats;
+      if (!item.rover) delete Sk.builtins.visit;
       try {
-        results.push({ planet: planet?.id, args: item.args, ...(await runCase(module, f, planet, item.args, trace, maxCalls ?? 30000, item.object)) });
+        results.push({ planet: planet?.id, args: item.args, ...(await runCase(module, f, planet, item.args, trace, maxCalls ?? 30000, item.object, item.rover)) });
       } catch (err) {
         const text = String(err);
         const line = err?.traceback?.[0]?.lineno ?? Number(/on line (\d+)/.exec(text)?.[1]);

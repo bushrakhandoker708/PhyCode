@@ -1,7 +1,7 @@
 import React from "react";
 import { G } from "@/learn/equations";
 import { show } from "@/learn/expr";
-import { Arrow, CORAL, FORCE, GOLD, GREEN, INK, MUTED, snap, useDrag, type SceneProps } from "./kit";
+import { Arrow, CORAL, FORCE, GOLD, GREEN, INK, MUTED, Of, snap, useDrag, type SceneProps } from "./kit";
 
 const STARS = Array.from({ length: 70 }, (_, i) => ({ x: (i * 137.5) % 960, y: (i * 89.3) % 460, r: 0.6 + ((i * 7) % 10) / 9 }));
 const Sky = () => (
@@ -39,15 +39,14 @@ export const Pull: React.FC<SceneProps> = ({ equation, values, result, set }) =>
         </g>
       ))}
       <Ball id="world" x={150} y={230} r={98} light="#F1D875" dark="#A96719" bands />
-      <line x1="150" y1="230" x2={x} y2="230" stroke={INK} strokeWidth="2" strokeDasharray="2 8" />
-      
+      <Of is="r"><line x1="150" y1="230" x2={x} y2="230" stroke={INK} strokeWidth="2" strokeDasharray="2 8" /></Of>
       <g {...drag} data-testid="grab">
         <circle cx={x} cy="230" r="44" fill="transparent" />
         <path d={`M${x - 40} 222h22v16h-22zM${x + 18} 222h22v16h-22z`} fill="#66694B" stroke="#EFE4BF" strokeWidth="1.5" />
         <rect x={x - 16} y="212" width="32" height="36" rx="4" fill={GREEN} />
         <circle cx={x} cy="230" r="7" fill="#1E1E10" />
       </g>
-      <Arrow x={x - 44} y={230} dx={-Math.max(150 * result, 8)} dy={0} color={CORAL} width={9} />
+      <Of is="g"><Arrow x={x} y={230} dx={-Math.max(150 * result, 8)} dy={0} color={CORAL} width={9} dot /></Of>
       <text x={x} y="186" textAnchor={x > 780 ? "end" : "middle"} fill={INK} className="font-semibold">pull {show(result)}</text>
       {set && <text x={x} y="290" textAnchor="middle" fill={MUTED}>Drag ↔</text>}
       <g transform="translate(40 40)">
@@ -72,18 +71,20 @@ export const Pair: React.FC<SceneProps> = ({ equation, values, result, set }) =>
     <g>
       <Sky />
       <line x1={left} x2={x} y1="230" y2="230" stroke={MUTED} strokeWidth="2" strokeDasharray="2 8" />
-      <Ball id="m1" x={left} y={230} r={radius(m1)} light="#F1D875" dark="#A96719" bands />
+      <Of is="m1"><Ball id="m1" x={left} y={230} r={radius(m1)} light="#F1D875" dark="#A96719" bands /></Of>
       <g {...drag} data-testid="grab">
-        <Ball id="m2" x={x} y={230} r={radius(m2)} light="#E6EBCB" dark="#66694B" />
+        <Of is="m2"><Ball id="m2" x={x} y={230} r={radius(m2)} light="#E6EBCB" dark="#66694B" /></Of>
         <circle cx={x} cy="230" r={Math.max(44, radius(m2))} fill="transparent" />
       </g>
       <g pointerEvents="none">
-        <Arrow x={left} y={230} dx={size} dy={0} color={CORAL} width={8} />
-        <Arrow x={x} y={230} dx={-size} dy={0} color={CORAL} width={8} />
+        <Of is="F">
+          <Arrow x={left} y={230} dx={size} dy={0} color={CORAL} width={8} />
+          <Arrow x={x} y={230} dx={-size} dy={0} color={CORAL} width={8} />
+        </Of>
       </g>
       <text x={left} y={230 + radius(m1) + 38} textAnchor="middle" fill={INK}>m₁ = {show(m1)} kg</text>
       <text x={Math.min(x, 860)} y={230 + radius(m2) + 38} textAnchor="middle" fill={INK}>m₂ = {show(m2)} kg</text>
-      <path d={`M${left} 70v-14h${x - left}v14`} fill="none" stroke={GOLD} strokeWidth="2" />
+      <Of is="r"><path d={`M${left} 70v-14h${x - left}v14`} fill="none" stroke={GOLD} strokeWidth="2" /></Of>
       <text x={(left + x) / 2} y="42" textAnchor="middle" fill={GOLD} className="font-semibold">r = {show(r / 1000)} km</text>
       <text x="480" y="424" textAnchor="middle" fill={MUTED}>Both forces are {show(result)} N. An arrow gets one step longer when the force is ten times larger.</text>
     </g>
@@ -105,8 +106,9 @@ export const Orbit: React.FC<SceneProps & { time: number; length: number }> = ({
       <Sky />
       <circle cx={cx} cy={cy} r={reach} fill="none" stroke={GOLD} strokeWidth="2" strokeDasharray="3 9" />
       <path d={`M${cx + reach} ${cy}A${reach} ${reach} 0 ${turn > Math.PI ? 1 : 0} 0 ${x} ${y}`} fill="none" stroke={GREEN} strokeWidth="4" opacity="0.8" />
-      <Ball id="planet" x={cx} y={cy} r={44 + (values.M / 1e25) * 26} light="#F1D875" dark="#A96719" bands />
-      <Arrow x={x} y={y} dx={-Math.sin(turn) * fast} dy={-Math.cos(turn) * fast} color={CORAL} label="v" width={6} />
+      <Of is="M"><Ball id="planet" x={cx} y={cy} r={44 + (values.M / 1e25) * 26} light="#F1D875" dark="#A96719" bands /></Of>
+      <Of is="r"><line x1={cx} y1={cy} x2={x} y2={y} stroke={INK} strokeWidth="2" strokeDasharray="2 8" /></Of>
+      <Of is="v"><Arrow x={x} y={y} dx={-Math.sin(turn) * fast} dy={-Math.cos(turn) * fast} color={CORAL} label="v" width={6} /></Of>
       <Arrow x={x} y={y} dx={-Math.cos(turn) * bar} dy={Math.sin(turn) * bar} color={FORCE} width={5} />
       <g {...drag} data-testid="grab">
         <circle cx={x} cy={y} r="40" fill="transparent" />

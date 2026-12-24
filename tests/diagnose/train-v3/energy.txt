@@ -1,0 +1,23 @@
+# label energy, added for v3 on 24 Dec 2026. finding | english | bengali | banglish
+first-success | A satellite with more cargo has to start quicker. | বেশি মাল থাকা স্যাটেলাইটকে জোরে শুরু করতে হয়। | beshi mal thaka satellite ke jore shuru korte hoy
+wrong-way | Gravity never lets go, so I thought every rocket returns. | মহাকর্ষ কখনো ছাড়ে না, তাই ভেবেছি সব রকেট ফিরে আসে। | mohakorsho kokhono chare na tai bhebechi shob rocket fire ashe
+wrong-speed | Launching towards the east or west should change the answer. | পূর্ব বা পশ্চিমে ছুড়লে উত্তর বদলানোর কথা। | purbo ba poshchime churle uttor bodlanor kotha
+returns-failing-speed | Once it is in space it stays in space by itself. | একবার মহাকাশে গেলে নিজে নিজেই সেখানে থেকে যায়। | ekbar mohakashe gele nije nijei shekhane theke jay
+slow-search | The engine is still burning after launch, I assumed. | ধরে নিয়েছি ছোড়ার পরেও ইঞ্জিন জ্বলছে। | dhore niyechi launch er poreo engine jolche
+no-search | Extra passengers make it heavier, so I used a bigger speed. | বাড়তি যাত্রী মানে বেশি ভার, তাই বড় বেগ দিয়েছি। | barti jatri mane beshi bhar tai boro beg diyechi
+first-success | It keeps getting slower, so at some point it must fall. | ক্রমেই ধীর হচ্ছে, তাই একসময় পড়বেই। | kromei dhir hocche tai ek shomoy porbei
+wrong-way | Small rockets get away easily, big ones do not. | ছোট রকেট সহজে পালায়, বড়গুলো পারে না। | choto rocket shohoje palay, boro gulo pare na
+wrong-speed | Why would energy decide whether it returns? | ফিরবে কি না সেটা শক্তি কেন ঠিক করবে? | firbe kina sheta shokti keno thik korbe
+returns-failing-speed | Outside the atmosphere the planet has no grip on it. | বায়ুমণ্ডলের বাইরে গ্রহ তাকে আর ধরে রাখতে পারে না। | bayumondol er baire groho take ar dhore rakhte pare na
+slow-search | I tested light and heavy rockets separately because mass counts. | ভরের প্রভাব আছে ভেবে হালকা আর ভারী রকেট আলাদা করে দেখেছি। | bhor er probhab ache bhebe halka ar bhari rocket alada kore dekhechi
+no-search | A steep path or a flat path, each needs its own speed. | খাড়া পথ আর সমান পথ, দুটোর আলাদা বেগ দরকার। | khara poth ar shoman poth, dutor alada beg dorkar
+first-success | The kinetic energy was less than the gravity energy, but I thought it was fine. | গতিশক্তি মহাকর্ষের শক্তির চেয়ে কম ছিল, তবু ঠিক ভেবেছি। | gotishokti mohakorsho shokti r cheye kom chilo tobu thik bhebechi
+wrong-speed | I believed the total energy could be negative and it still escapes. | ভেবেছি মোট শক্তি ঋণাত্মক হলেও পালানো যায়। | bhebechi total energy negative holeo palano jay
+wrong-way | A rocket always comes down in the end, whatever the speed. | যত বেগই হোক, রকেট শেষে নেমেই আসে। | joto beg i hok, rocket sheshe neme ashe
+returns-failing-speed | High enough means free, that was my idea. | যথেষ্ট উপরে মানেই মুক্ত, এটাই ভেবেছিলাম। | jothesto upore manei mukto, etai bhebechilam
+slow-search | The rocket can speed up again later with its fuel. | জ্বালানি দিয়ে রকেট পরে আবার গতি বাড়াতে পারে। | fuel diye rocket pore abar goti barate pare
+no-search | I multiplied by the mass because heavy things are hard to lift. | ভারী জিনিস তোলা কঠিন, তাই ভর দিয়ে গুণ করেছি। | bhari jinish tola kothin tai bhor diye gun korechi
+first-success | heavier needs more | ভারী হলে বেশি লাগে | bhari hole beshi lage
+wrong-speed | the angle matters | কোণের প্রভাব আছে | angle er probhab ache
+wrong-speed | depends on weight | ওজনের উপর নির্ভর করে | ojon er upor nirbhor kore
+wrong-way | gravity always wins | মহাকর্ষই জেতে | gravity i jete

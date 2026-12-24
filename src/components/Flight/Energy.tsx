@@ -13,7 +13,7 @@ const Energy: React.FC<{ v: number; h: number | null }> = ({ v, h }) => {
   const line = Array.from({ length: 61 }, (_, i) => (i / 60) ** 2 * far).map((km) => `${x(km).toFixed(1)},${y(part(km)).toFixed(1)}`);
   return (
     <figure data-testid="hunt-energy">
-      <svg viewBox={`0 0 ${W} ${H + 2}`} className="w-full" role="img" aria-label={Number.isFinite(c.top) ? "The energy of motion falls to zero at the highest point and becomes energy of height." : "The energy of motion falls, but it never reaches zero."}>
+      <svg viewBox={`0 0 ${W} ${H + 2}`} className="w-full" role="img" aria-label={Number.isFinite(c.top) ? "The energy of motion becomes energy of height. At the highest point the least is left, for the flight sideways." : "The energy of motion falls, but it never reaches zero."}>
         <polygon points={`0,${H} ${line.join(" ")} ${W},${H}`} className="fill-action/70" />
         <polygon points={`0,4 ${line.join(" ")} ${W},4`} className="fill-ink/20" />
         {h !== null && <line x1={x(h)} x2={x(h)} y1={0} y2={H} className="stroke-ink" strokeWidth={2} />}

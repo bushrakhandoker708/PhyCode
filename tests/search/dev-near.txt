@@ -1,0 +1,59 @@
+# hard negatives for development, written by Claude: they share an idea's word but ask something else
+open | en | what causes high blood pressure | -
+open | en | how does solar energy work | -
+open | en | how deep is the pacific ocean | -
+open | en | how many moons does jupiter have | -
+open | en | what is the function of the heart | -
+open | en | why do trees lose their leaves | -
+open | en | how fast is the speed of light | -
+open | en | how is steel made | -
+open | en | what is air pressure in weather | -
+open | en | how do fish breathe in water | -
+open | en | how does a car engine work | -
+open | en | how was the moon formed | -
+open | en | how old is the earth | -
+open | en | how do plants make food from light | -
+open | en | what is nuclear energy | -
+open | en | how does wind form | -
+open | en | who was the first man on the moon | -
+open | en | what is acid rain | -
+open | en | why is ocean water blue | -
+open | en | how do seeds grow into plants | -
+open | en | how do electric cars work | -
+open | en | why is the sun hot | -
+open | en | what is a hash map | -
+open | en | how do I read a file in python | -
+open | en | what is a python class | -
+open | en | how to install python | -
+open | en | how do satellites send tv signals | -
+open | en | how does snow form | -
+open | bn | গাছ কীভাবে খাবার তৈরি করে | -
+open | bn | রক্তচাপ বাড়ে কেন | -
+open | bn | চাঁদে প্রথম কে গিয়েছিল | -
+open | bn | বিদ্যুৎ বিল কমাব কীভাবে | -
+open | bn | সৌর শক্তি কী | -
+open | banglish | rokter chap bare keno | -
+open | banglish | gari r engine kivabe kaj kore | -
+open | banglish | chad e prothom ke gechilo | -
+outside | en | return policy for shoes | -
+outside | en | car insurance quote | -
+outside | en | map of europe | -
+outside | en | seed funding for startups | -
+outside | en | rock bands from the 80s | -
+outside | en | energy drink with least sugar | -
+outside | en | boat for rent in dhaka | -
+outside | en | police force jobs | -
+outside | en | how to lose weight in a week | -
+outside | en | ball gown for wedding | -
+outside | en | road to the beach closed | -
+outside | en | moon wallpaper download | -
+outside | en | ship tracking number | -
+outside | en | window cleaning service | -
+outside | en | event planner near me | -
+outside | en | how to get over a crush | -
+outside | bn | গাড়ির বীমা | -
+outside | bn | পানির বিল | -
+outside | bn | ওজন কমানোর উপায় | -
+outside | banglish | gari vara koto | -
+outside | banglish | ojon komabo kivabe | -
+outside | banglish | nouka vara nibo | -

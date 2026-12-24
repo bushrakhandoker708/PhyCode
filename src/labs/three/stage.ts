@@ -435,28 +435,35 @@ export class Stage {
   // Drawing
   draw() {
     this.wanted = true;
-    if (!this.parked) return;
+    if (!this.parked && !this.asleep) return;
     clearTimeout(this.parked);
     this.wake();
   }
-  /** While nothing moves, it only looks around four times a second. A wish to draw wakes it at once. */
+  /** While nothing moves, it waits for the one sharp picture and then sleeps. Only a wish to draw wakes it. */
   private parked = 0;
+  private asleep = false;
   private wake = () => {
     this.parked = 0;
+    this.asleep = false;
     if (!this.dead) this.frame = requestAnimationFrame(this.tick);
   };
   private tick = (now: number) => {
     if (this.dead) return;
     const idle = !this.wanted || !this.visible || document.hidden || this.lost;
-    if (idle) this.parked = window.setTimeout(this.wake, 250);
-    else this.frame = requestAnimationFrame(this.tick);
-    if (!this.wanted || !this.visible || document.hidden || this.lost) {
+    if (!idle) this.frame = requestAnimationFrame(this.tick);
+    else {
       this.last = 0;
+      this.asleep = true;
       // A still picture is drawn once more with all the points of the screen. There is time for it now.
       if (this.wanted || !this.visible || document.hidden || this.lost || this.sharp || !this.lens) return;
-      this.rest ||= now;
       const full = Math.min(window.devicePixelRatio || 1, 1.5);
-      if (now - this.rest < 300 || full <= this.ratio) return;
+      if (full <= this.ratio) return;
+      this.rest ||= now;
+      if (now - this.rest < 300) {
+        this.asleep = false;
+        this.parked = window.setTimeout(this.wake, 310);
+        return;
+      }
       this.points(full);
       this.sharp = true;
       this.render();

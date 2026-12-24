@@ -1,0 +1,1567 @@
+{
+"model": "phi-diagnose-v3.json",
+"cases": [
+{
+"text": "It escaped at 14, so 14 is the answer. Why look further?",
+"finding": "first-success",
+"expect": "objective",
+"scores": [
+-1.4134381368063704,
+-0.6729177711182373,
+-0.5194765600970288,
+-1.0115471945902275,
+-0.06574687881736752,
+-0.7265110696325152
+],
+"pick": "objective"
+},
+{
+"text": "My rocket is light, so a lower speed should be enough for it.",
+"finding": "first-success",
+"expect": "energy",
+"scores": [
+-1.5046889917368818,
+-1.1511458664387713,
+0.14199402229369562,
+-1.1727866451723403,
+-0.02424750630771144,
+-0.9867585881839621
+],
+"pick": "energy"
+},
+{
+"text": "The question asks for a speed that escapes and I gave one.",
+"finding": "first-success",
+"expect": "objective",
+"scores": [
+-1.4855532924864558,
+-0.7090982891048485,
+-1.018953238824575,
+-1.2939791942764571,
+1.1811820206277561,
+-0.9922424857224582
+],
+"pick": "objective"
+},
+{
+"text": "I wasn't sure whether to move low or high after a success, so I just returned.",
+"finding": "first-success",
+"expect": "interval",
+"scores": [
+-0.4846314191639485,
+-1.3802712392224783,
+-1.0582002260226893,
+-0.18755185101271232,
+-0.9804714000800075,
+-0.4936609814482346
+],
+"pick": "interval"
+},
+{
+"text": "প্রথম যে গতিতে রকেট বেরিয়ে গেল সেটাই তো উত্তর।",
+"finding": "first-success",
+"expect": "objective",
+"scores": [
+-1.6135033121319067,
+-1.2385782635684608,
+-0.10448747401046665,
+-0.39967722066067435,
+0.6203301617578844,
+-1.4894663630403548
+],
+"pick": "objective"
+},
+{
+"text": "রকেটের দিক বদলালে কম গতিতেও বেরিয়ে যাবে মনে হয়েছিল।",
+"finding": "first-success",
+"expect": "energy",
+"scores": [
+-0.8982720555029206,
+-1.2056612687983292,
+0.03906267682174869,
+-0.39852803661471203,
+-0.8028684687884582,
+-1.3973401488656823
+],
+"pick": "energy"
+},
+{
+"text": "ekbar escape korle ar khojar dorkar nai",
+"finding": "first-success",
+"expect": "objective",
+"scores": [
+-0.8124656021291156,
+-0.7085941378863667,
+-0.5563501141105751,
+-0.6310870763292853,
+-0.2531088222235385,
+-1.2596648991286603
+],
+"pick": "objective"
+},
+{
+"text": "hmm",
+"finding": "first-success",
+"expect": "clarify",
+"scores": [
+0.3040865314648263,
+-0.8267797825401536,
+-0.8866466044621242,
+-0.8918023616416333,
+-0.8544220034996843,
+-0.9485057790898961
+],
+"pick": "clarify"
+},
+{
+"text": "Success means stop. That is how I understood searching.",
+"finding": "first-success",
+"expect": "objective",
+"scores": [
+-0.5670987554107915,
+-0.8392681468087022,
+-1.160605781693484,
+-0.5606508803160083,
+-0.25708292194394455,
+-0.8221612934576857
+],
+"pick": "objective"
+},
+{
+"text": "Gravity gets weaker far away, so once it is high enough any speed keeps going and the start speed hardly matters.",
+"finding": "first-success",
+"expect": "energy",
+"scores": [
+-1.0100684291874815,
+-1.3602196449040216,
+1.096640132539152,
+-1.2309203182371053,
+-0.6695402866959008,
+-1.4313091414333097
+],
+"pick": "energy"
+},
+{
+"text": "If it escapes, the answer must be above mid, so low = mid.",
+"finding": "wrong-way",
+"expect": "interval",
+"scores": [
+-1.1081800823247074,
+-1.1712903733487359,
+-0.6441839564332074,
+0.30272138036715224,
+-0.9980314092602969,
+-0.9542162419080794
+],
+"pick": "interval"
+},
+{
+"text": "I think nothing truly escapes because the pull never becomes zero.",
+"finding": "wrong-way",
+"expect": "energy",
+"scores": [
+-1.060653407488763,
+-0.7708116217750599,
+-0.22769827318994418,
+-0.4513156701498302,
+-0.7663780373412876,
+-0.8596648190594873
+],
+"pick": "energy"
+},
+{
+"text": "True means go right on the number line, I think.",
+"finding": "wrong-way",
+"expect": "interval",
+"scores": [
+-0.9341140547968562,
+-0.7509645957275549,
+-0.920281728231127,
+-0.3817620662243627,
+-0.5088508459217244,
+-0.7138933552493791
+],
+"pick": "interval"
+},
+{
+"text": "I don't know what I did.",
+"finding": "wrong-way",
+"expect": "clarify",
+"scores": [
+0.42096670828933797,
+-1.2248731464583797,
+-1.0307263309779757,
+-0.3570828050245627,
+-0.9891968038032692,
+-0.975752001718509
+],
+"pick": "clarify"
+},
+{
+"text": "escape hole high ke na, low ke barate hoy na?",
+"finding": "wrong-way",
+"expect": "interval",
+"scores": [
+-1.1340049781301111,
+-1.0005142127666664,
+-0.3889484078098193,
+0.3409128341138712,
+-1.4028415695338983,
+-1.0493916564208208
+],
+"pick": "interval"
+},
+{
+"text": "rocket bhari hole beshi speed lagbe, tai ami boro dike gechi",
+"finding": "wrong-way",
+"expect": "energy",
+"scores": [
+-1.341099777328072,
+-1.364722204900401,
+0.658644540850848,
+-0.6806421649310749,
+-0.6401295541410732,
+-1.1881737427432295
+],
+"pick": "energy"
+},
+{
+"text": "বেরিয়ে গেলে কোন সীমাটা বদলাতে হয় সেটা গুলিয়ে ফেলেছি।",
+"finding": "wrong-way",
+"expect": "interval",
+"scores": [
+-0.7887216288149208,
+-1.632402995779414,
+-1.0062993307539023,
+0.9514164990952445,
+-0.7708313999567797,
+-1.4064144706190325
+],
+"pick": "interval"
+},
+{
+"text": "আমি ভেবেছিলাম কাজ করে এমন যেকোনো গতি দিলেই হবে।",
+"finding": "wrong-way",
+"expect": "objective",
+"scores": [
+-0.8024305284406456,
+-1.2169903346958943,
+-1.1109274339235582,
+-0.9390770301804265,
+0.5680077601001815,
+-1.1407851641657185
+],
+"pick": "objective"
+},
+{
+"text": "I swapped which bound moves, I think the escaping speeds are on the low side.",
+"finding": "wrong-way",
+"expect": "interval",
+"scores": [
+-1.3411799584991537,
+-0.9143729120192333,
+-1.0749035801722007,
+0.8579622182368449,
+-0.8793977196997161,
+-0.963248259126526
+],
+"pick": "interval"
+},
+{
+"text": "Fuel. A rocket with more fuel left needs less speed at launch.",
+"finding": "wrong-way",
+"expect": "energy",
+"scores": [
+-1.1703688633551357,
+-1.0149909939159003,
+1.1818390460461816,
+-1.1317988417191067,
+-0.9362090042876666,
+-1.4724051912311285
+],
+"pick": "energy"
+},
+{
+"text": "When escapes(mid) is False I set high = mid. Is that wrong?",
+"finding": "wrong-speed",
+"expect": "interval",
+"scores": [
+-1.015967302902784,
+-0.9896515282531384,
+-1.72669067027467,
+0.9274152628905961,
+-0.45922826405436323,
+-1.4897835221603173
+],
+"pick": "interval"
+},
+{
+"text": "I return mid at the end, not high. Maybe that is the problem.",
+"finding": "wrong-speed",
+"expect": "stopping",
+"scores": [
+-0.8523737182528502,
+-1.3345361695260547,
+-1.2905718133129667,
+-0.9974249657316467,
+-0.5557917435231428,
+0.3506818327627953
+],
+"pick": "stopping"
+},
+{
+"text": "ferot dewar somoy low dilam, high na",
+"finding": "wrong-speed",
+"expect": "stopping",
+"scores": [
+-0.4154854197195703,
+-0.9649776749603844,
+-1.397772556961077,
+-0.3042894706788657,
+-1.4590935415026927,
+0.007916857514697506
+],
+"pick": "stopping"
+},
+{
+"text": "a heavier planet means a heavier rocket so it changes",
+"finding": "wrong-speed",
+"expect": "energy",
+"scores": [
+-0.8559173034196145,
+-1.5750816676297212,
+1.1641633744312183,
+-0.9212912647189,
+-1.165378121969326,
+-1.2744336730938384
+],
+"pick": "energy"
+},
+{
+"text": "লুপ শেষে low ফেরত দিয়েছি, ওটা তো ফেলে দেওয়া গতি হতে পারে?",
+"finding": "wrong-speed",
+"expect": "stopping",
+"scores": [
+-1.734525243193925,
+-1.0346023253502892,
+-1.116099660107006,
+-1.492943678784118,
+-0.384214136278919,
+1.0037866087449139
+],
+"pick": "stopping"
+},
+{
+"text": "জানি না",
+"finding": "wrong-speed",
+"expect": "clarify",
+"scores": [
+0.4612508420482987,
+-1.0210593021024994,
+-0.8586177468211222,
+-0.7319244046882065,
+-1.080784421859373,
+-0.8730776328730004
+],
+"pick": "clarify"
+},
+{
+"text": "A failing mid should raise low, but I raised high instead I think.",
+"finding": "wrong-speed",
+"expect": "interval",
+"scores": [
+-0.8154629610229455,
+-0.7097706562032817,
+-1.6053540949572498,
+1.0162018419855128,
+-1.3043833315283626,
+-1.1054748612260616
+],
+"pick": "interval"
+},
+{
+"text": "ok",
+"finding": "wrong-speed",
+"expect": "clarify",
+"scores": [
+0.8121384787654163,
+-0.9700394054014794,
+-0.9799952180308602,
+-0.9660941226829379,
+-0.9724116636312496,
+-0.9687703345063969
+],
+"pick": "clarify"
+},
+{
+"text": "I gave back low because it is the smaller number and we want the smallest.",
+"finding": "returns-failing-speed",
+"expect": "stopping",
+"scores": [
+-0.8760947470036665,
+-1.1214164527188089,
+-0.9910039421786824,
+-1.0129970333818452,
+-0.5415365879214155,
+0.24888698906985474
+],
+"pick": "stopping"
+},
+{
+"text": "If it fails at mid then high should come down to mid.",
+"finding": "returns-failing-speed",
+"expect": "interval",
+"scores": [
+-1.2489678975030731,
+-0.6757813754443831,
+-1.031755758370739,
+0.7639956476631273,
+-1.2998781272714812,
+-1.1025836064237147
+],
+"pick": "interval"
+},
+{
+"text": "শেষে কোনটা ফেরত দেব, low না high, বুঝিনি।",
+"finding": "returns-failing-speed",
+"expect": "stopping",
+"scores": [
+-0.8657273379060643,
+-1.3210698766988576,
+-1.3884715238642331,
+-0.8525005755796218,
+-1.4896113413583074,
+1.0518113477567197
+],
+"pick": "stopping"
+},
+{
+"text": "rocket ta upore uthle halka hoye jay, tai kom speed e cholbe",
+"finding": "returns-failing-speed",
+"expect": "energy",
+"scores": [
+-0.9957871144438964,
+-0.9246680258341831,
+0.898933678482465,
+-1.1447780648757013,
+-1.0519676637156634,
+-1.3298150587887299
+],
+"pick": "energy"
+},
+{
+"text": "The answer is between low and high anyway, so either end should be fine.",
+"finding": "returns-failing-speed",
+"expect": "stopping",
+"scores": [
+-1.5191068237909922,
+-1.0715790530803888,
+-0.8479153783185693,
+-0.30604554127715244,
+-0.5674484653703755,
+-0.19005862697547593
+],
+"pick": "stopping"
+},
+{
+"text": "whatever",
+"finding": "returns-failing-speed",
+"expect": "clarify",
+"scores": [
+-0.19843981847652797,
+-0.8023842843373503,
+-0.47495011830928263,
+-0.8824088374715694,
+-1.225177674032885,
+-0.44392898080101995
+],
+"pick": "clarify"
+},
+{
+"text": "low return korechi karon choto ta chai",
+"finding": "returns-failing-speed",
+"expect": "stopping",
+"scores": [
+-0.8403209718063701,
+-1.0086997216067615,
+-1.5661026625438734,
+-1.0339876696098826,
+-0.5573503458142703,
+0.508114414190909
+],
+"pick": "stopping"
+},
+{
+"text": "I thought a false answer moves the top bound down.",
+"finding": "returns-failing-speed",
+"expect": "interval",
+"scores": [
+-1.2154341570943363,
+-1.0030676187803218,
+-0.6858241085791112,
+0.34917449828895086,
+-0.8188769363079409,
+-0.7089399384943432
+],
+"pick": "interval"
+},
+{
+"text": "I stopped when the gap was under 1 km/s, that seemed precise enough.",
+"finding": "stops-early",
+"expect": "stopping",
+"scores": [
+-1.1512687397202335,
+-0.73197770301278,
+-1.2701930905302292,
+-0.9274120328337961,
+-0.6848271763590665,
+0.5194750956758171
+],
+"pick": "stopping"
+},
+{
+"text": "One escaping speed is enough, the exact slowest one doesn't matter.",
+"finding": "stops-early",
+"expect": "objective",
+"scores": [
+-1.026186139541561,
+-0.5837059759652927,
+-0.5430202970959093,
+-1.5141177962605648,
+0.35361441232948787,
+-0.9588636281186675
+],
+"pick": "objective"
+},
+{
+"text": "I ran the loop 5 times only, I thought that is enough halvings.",
+"finding": "stops-early",
+"expect": "stopping",
+"scores": [
+-0.9941451017056281,
+-0.8465248244752848,
+-0.8642539316685502,
+-1.2155028866932902,
+-0.45755292636770667,
+0.07752989986242698
+],
+"pick": "stopping"
+},
+{
+"text": "I am not sure which number to move when it escapes.",
+"finding": "stops-early",
+"expect": "interval",
+"scores": [
+-0.9579404098856971,
+-0.8580462009651342,
+-1.297592653366217,
+0.2700984289718986,
+-0.8088008582223357,
+-0.8242860056310152
+],
+"pick": "interval"
+},
+{
+"text": "epsilon diye ki korbo bujhini, tai age thamiye diyechi",
+"finding": "stops-early",
+"expect": "stopping",
+"scores": [
+-0.8923390232498022,
+-0.9589506969402019,
+-1.1780304500152408,
+-0.2330222469708283,
+-1.1298304412657525,
+-0.21235131322328138
+],
+"pick": "stopping"
+},
+{
+"text": "ekta kaj kora speed peye gechi, oita dilei hobe",
+"finding": "stops-early",
+"expect": "objective",
+"scores": [
+-1.1750929638215384,
+-1.0321112347214423,
+-0.9304902507243535,
+-1.1911586639880893,
+0.954725771911037,
+-1.0735706360279644
+],
+"pick": "objective"
+},
+{
+"text": "ফাঁক কতটা ছোট হলে থামতে হবে জানতাম না।",
+"finding": "stops-early",
+"expect": "stopping",
+"scores": [
+-1.3199914452021857,
+-1.3635436252436017,
+-0.8922395203213306,
+-0.37178104280060165,
+-0.9701358875992285,
+0.6193281114317813
+],
+"pick": "stopping"
+},
+{
+"text": "কিছু বুঝতে পারছি না",
+"finding": "stops-early",
+"expect": "clarify",
+"scores": [
+0.2759834233952927,
+-0.9534995981854557,
+-0.8494714056857957,
+-0.7480933407820651,
+-1.1502588616640232,
+-0.8413436217260554
+],
+"pick": "clarify"
+},
+{
+"text": "I tried every speed from low upward in tiny steps, it is the safest way.",
+"finding": "slow-search",
+"expect": "cost",
+"scores": [
+-0.5664944731220558,
+0.16978222357820094,
+-0.8638108378928155,
+-1.1207890610126023,
+-1.1390722111409393,
+-1.0139249299479378
+],
+"pick": "cost"
+},
+{
+"text": "A rocket pointed sideways needs more speed, so I checked lots of speeds.",
+"finding": "slow-search",
+"expect": "energy",
+"scores": [
+-1.1192259538229283,
+-0.7227297472629269,
+0.6482900891388083,
+-1.0628850682607065,
+-0.9226356073355712,
+-1.3052042436759674
+],
+"pick": "energy"
+},
+{
+"text": "shob speed ekta ekta kore test korechi, bhul hobar chance nai",
+"finding": "slow-search",
+"expect": "cost",
+"scores": [
+-0.4008013858929721,
+0.5233610742502154,
+-0.8403590223072418,
+-1.502453594312588,
+-0.8846731976674329,
+-1.4372751760826987
+],
+"pick": "cost"
+},
+{
+"text": "?",
+"finding": "slow-search",
+"expect": "clarify",
+"scores": [
+0.4807969122417402,
+-0.829845495987047,
+-1.0252836171579975,
+-0.8404431022522624,
+-0.890888662529533,
+-0.9558051075154965
+],
+"pick": "clarify"
+},
+{
+"text": "প্রতিটা গতি এক এক করে পরীক্ষা করেছি, তাই উত্তর ঠিক এসেছে।",
+"finding": "slow-search",
+"expect": "cost",
+"scores": [
+-1.389672980001746,
+0.8125888442242318,
+-0.5519796488282798,
+-1.0028186942611388,
+-1.0787040603279965,
+-0.9852137768791043
+],
+"pick": "cost"
+},
+{
+"text": "ভারী রকেটের জন্য আলাদা গতি লাগে, তাই অনেকগুলো দেখেছি।",
+"finding": "slow-search",
+"expect": "energy",
+"scores": [
+-0.49008249460152953,
+-0.8258446126194304,
+0.4215379838745815,
+-0.8996940044583293,
+-1.3569408932846276,
+-1.4690767674672112
+],
+"pick": "energy"
+},
+{
+"text": "My answer is right, why does it matter how many launches I used?",
+"finding": "slow-search",
+"expect": "cost",
+"scores": [
+-0.8588023034097431,
+0.17111735225626357,
+-0.7966426842812111,
+-1.0984701162465667,
+-0.6877310578495164,
+-0.8750691895224123
+],
+"pick": "cost"
+},
+{
+"text": "dunno",
+"finding": "slow-search",
+"expect": "clarify",
+"scores": [
+-0.16256711299326865,
+-0.48019909384000004,
+-0.8287831304862934,
+-0.9434752195493605,
+-0.9792619628728318,
+-0.6230998693966134
+],
+"pick": "clarify"
+},
+{
+"text": "I just returned high because high always escapes.",
+"finding": "no-search",
+"expect": "objective",
+"scores": [
+-0.8628935326341686,
+-0.9356918463728214,
+-1.140906513885903,
+-0.6456296039230036,
+0.20945231637454598,
+-1.187526412869661
+],
+"pick": "objective"
+},
+{
+"text": "I don't know how to cut the range, so I didn't call escapes at all.",
+"finding": "no-search",
+"expect": "interval",
+"scores": [
+-1.3436621919226277,
+-0.7488633369850699,
+-0.7005055601575567,
+0.18791380905427602,
+-0.4958708783804277,
+-1.2455535639728859
+],
+"pick": "interval"
+},
+{
+"text": "Testing speeds costs time, so I skipped it and returned the top.",
+"finding": "no-search",
+"expect": "cost",
+"scores": [
+-0.9764327251371069,
+0.14056582642197857,
+-0.779992670353484,
+-1.1921523921948558,
+-1.0627943926551342,
+-0.6028931403398754
+],
+"pick": "cost"
+},
+{
+"text": "Escape speed depends on the rocket, and I don't know the rocket, so I gave the biggest.",
+"finding": "no-search",
+"expect": "energy",
+"scores": [
+-1.1069260640943903,
+-1.4826939340499627,
+0.6944022864910054,
+-0.9187508767820679,
+-0.5253289628820892,
+-1.2805285021393973
+],
+"pick": "energy"
+},
+{
+"text": "high to sobshomoy pale jay, tai seta diyechi",
+"finding": "no-search",
+"expect": "objective",
+"scores": [
+-1.2076686134903478,
+-0.5942994423496164,
+-0.7424691084820061,
+-0.3647465454054779,
+-0.33885283984834846,
+-0.9621609502744246
+],
+"pick": "objective"
+},
+{
+"text": "মাঝখানে কীভাবে ভাগ করব বুঝিনি, তাই কিছুই পরীক্ষা করিনি।",
+"finding": "no-search",
+"expect": "interval",
+"scores": [
+-1.0522709959634686,
+-0.12038672323765387,
+-0.8423926563911006,
+-0.1312673460518018,
+-1.2771649256085447,
+-0.6584459761357422
+],
+"pick": "cost"
+},
+{
+"text": "My while loop checks low < high, but low never gets past high.",
+"finding": "never-stops",
+"expect": "stopping",
+"scores": [
+-1.56362501707912,
+-0.9956757004850719,
+-1.4973458850264216,
+-0.2868388016035719,
+-1.3786804207930272,
+0.8872273503467057
+],
+"pick": "stopping"
+},
+{
+"text": "I set low = low, I think the update is missing.",
+"finding": "never-stops",
+"expect": "interval",
+"scores": [
+-0.7978016037323401,
+-0.5378418094292035,
+-1.3026060030267026,
+0.41639707573871587,
+-1.1840624162006401,
+-0.9181392159178133
+],
+"pick": "interval"
+},
+{
+"text": "loop kokhon thambe sei condition ta thik korini",
+"finding": "never-stops",
+"expect": "stopping",
+"scores": [
+-0.8754936110063404,
+-1.0760033509425453,
+-1.4603736729539019,
+-1.5988395860087716,
+-0.7681674714401268,
+1.1929651115322777
+],
+"pick": "stopping"
+},
+{
+"text": "mid ber kore low ba high kichui bodlaini",
+"finding": "never-stops",
+"expect": "interval",
+"scores": [
+-1.1345403444174527,
+-0.739849294529739,
+-0.9807864703575122,
+0.7443924433588796,
+-1.2106182288179688,
+-1.5170948160164932
+],
+"pick": "interval"
+},
+{
+"text": "লুপ থামার শর্তে epsilon দিইনি, শুধু low != high লিখেছি।",
+"finding": "never-stops",
+"expect": "stopping",
+"scores": [
+-0.6712166715978729,
+-1.1788626346243647,
+-1.6589553477612322,
+-1.066783998971819,
+-1.4990923328693682,
+1.086385411175471
+],
+"pick": "stopping"
+},
+{
+"text": "help",
+"finding": "never-stops",
+"expect": "clarify",
+"scores": [
+0.6055189795938323,
+-1.0173957994027765,
+-0.7616211988321171,
+-1.0535182261159872,
+-1.020747883500985,
+-0.9531967145799628
+],
+"pick": "clarify"
+},
+{
+"text": "I forgot to change high after a success, so the gap never shrinks.",
+"finding": "never-stops",
+"expect": "interval",
+"scores": [
+-0.7399193671885586,
+-1.3869399098025572,
+-0.8662998143085008,
+-0.05347635091866365,
+-0.7979849861944992,
+-0.5581126923617508
+],
+"pick": "interval"
+},
+{
+"text": "The loop runs until high - low is exactly zero, maybe it never reaches zero with decimals.",
+"finding": "never-stops",
+"expect": "stopping",
+"scores": [
+-0.7980925509676124,
+-0.530308585513749,
+-1.1515609342069866,
+-1.0655945226356802,
+-1.5302321003488133,
+0.6174053302260943
+],
+"pick": "stopping"
+},
+{
+"text": "What does this error mean?",
+"finding": "python-error",
+"expect": "clarify",
+"scores": [
+0.43192480177115633,
+-1.1599757506317263,
+-0.9822379979642636,
+-0.668363653282264,
+-0.698921836722564,
+-1.021189765269926
+],
+"pick": "clarify"
+},
+{
+"text": "I think the error happens because I return before the loop changes low or high.",
+"finding": "python-error",
+"expect": "stopping",
+"scores": [
+-0.9047214849050974,
+-1.390350075986162,
+-1.183929514094746,
+-0.18793940299253664,
+-1.0367214544591452,
+0.10202614536685739
+],
+"pick": "stopping"
+},
+{
+"text": "I wrote mid but never set low and high first.",
+"finding": "python-error",
+"expect": "interval",
+"scores": [
+-1.0562107457882326,
+-1.1239459628594124,
+-1.6107964265470032,
+1.1666990574433995,
+-1.2515048651053386,
+-0.738343422207957
+],
+"pick": "interval"
+},
+{
+"text": "error ashche keno",
+"finding": "python-error",
+"expect": "clarify",
+"scores": [
+-0.18804813527809006,
+-0.6010870081424287,
+-0.7715140000412146,
+-0.7565397135863727,
+-0.5567016734711469,
+-1.2587644901870445
+],
+"pick": "clarify"
+},
+{
+"text": "I moved high down when it escaped but then returned straight away, not sure that was right.",
+"finding": "first-success",
+"expect": "interval",
+"scores": [
+-0.9414451139616965,
+-0.865787476246835,
+-1.3262840596926082,
+-0.1246810275813065,
+-0.44357800133016817,
+-0.8081346790197335
+],
+"pick": "interval"
+},
+{
+"text": "Mass of the rocket doesn't matter, right? Then I just needed one escape.",
+"finding": "first-success",
+"expect": "objective",
+"scores": [
+-0.7114499205232216,
+-0.7041335321389431,
+-0.18989367365501642,
+-0.8597780577702853,
+-0.3452318547095198,
+-1.6817409838083925
+],
+"pick": "energy"
+},
+{
+"text": "The low side is where the rockets fall back, and I mixed that up.",
+"finding": "wrong-way",
+"expect": "interval",
+"scores": [
+-1.2226289697392976,
+-1.3827573951014123,
+-0.4554860186543863,
+0.3358008872764411,
+-1.1940151506918253,
+-0.5268167842154445
+],
+"pick": "interval"
+},
+{
+"text": "Any escaping speed is fine, so the edge of the range is fine too.",
+"finding": "wrong-way",
+"expect": "objective",
+"scores": [
+-1.213295221041939,
+-0.778311978279185,
+-1.051473985541358,
+-1.1293438316739886,
+1.017788424452299,
+-1.2670144557459628
+],
+"pick": "objective"
+},
+{
+"text": "The mass of the planet is huge so a rough answer is accurate enough.",
+"finding": "stops-early",
+"expect": "stopping",
+"scores": [
+-1.2494926760996834,
+-0.9211651892397884,
+0.16740622031677477,
+-1.354264924677256,
+-0.5481705070130483,
+-0.4472480759827448
+],
+"pick": "stopping"
+},
+{
+"text": "Which half do I keep after a fall? I think I kept the wrong one.",
+"finding": "stops-early",
+"expect": "interval",
+"scores": [
+-0.2709655526896867,
+-1.031750970564156,
+-1.3168191493313617,
+0.5414996679130042,
+-1.1828642620930072,
+-1.1261999733610017
+],
+"pick": "interval"
+},
+{
+"text": "Halving might skip the answer, so stepping by 0.01 is safer.",
+"finding": "slow-search",
+"expect": "cost",
+"scores": [
+-1.2356602688226639,
+0.21287314509645505,
+-0.6142187425558552,
+-0.8987571302042336,
+-0.9814943468227666,
+-0.8039484917306698
+],
+"pick": "cost"
+},
+{
+"text": "Without an engine the rocket always slows, so I needed many tries to be sure.",
+"finding": "slow-search",
+"expect": "energy",
+"scores": [
+-1.05322546361931,
+-1.4771180137954905,
+0.6777521146180626,
+-1.0200663872607783,
+-0.4319630540577392,
+-1.0527402915830943
+],
+"pick": "energy"
+},
+{
+"text": "The last speed I tested failed, and I returned that one.",
+"finding": "returns-failing-speed",
+"expect": "stopping",
+"scores": [
+-1.282753500227534,
+-1.0070413223559833,
+-0.9510083672634659,
+-1.1846585895950799,
+-0.2776970688587328,
+0.20730806876676
+],
+"pick": "stopping"
+},
+{
+"text": "Angle matters, straight up is easiest, so my answer is slightly low.",
+"finding": "returns-failing-speed",
+"expect": "energy",
+"scores": [
+-0.7625596432408727,
+-0.7670996950465155,
+0.5137796734440673,
+-1.2180848306231986,
+-1.1795885250152196,
+-0.8616105532746181
+],
+"pick": "energy"
+},
+{
+"text": "",
+"finding": "returns-failing-speed",
+"scores": [
+0.19147626099202408,
+-0.8068259719468879,
+-0.8098725053634398,
+-0.9181686672658376,
+-0.8585218131751003,
+-0.8972798794779034
+],
+"pick": "clarify"
+},
+{
+"text": "",
+"finding": "first-success",
+"scores": [
+0.19147626099202408,
+-0.8068259719468879,
+-0.8098725053634398,
+-0.9181686672658376,
+-0.8585218131751003,
+-0.8972798794779034
+],
+"pick": "clarify"
+},
+{
+"text": "   ",
+"finding": "returns-failing-speed",
+"scores": [
+0.19147626099202408,
+-0.8068259719468879,
+-0.8098725053634398,
+-0.9181686672658376,
+-0.8585218131751003,
+-0.8972798794779034
+],
+"pick": "clarify"
+},
+{
+"text": "   ",
+"finding": "first-success",
+"scores": [
+0.19147626099202408,
+-0.8068259719468879,
+-0.8098725053634398,
+-0.9181686672658376,
+-0.8585218131751003,
+-0.8972798794779034
+],
+"pick": "clarify"
+},
+{
+"text": "\t\n",
+"finding": "returns-failing-speed",
+"scores": [
+0.19147626099202408,
+-0.8068259719468879,
+-0.8098725053634398,
+-0.9181686672658376,
+-0.8585218131751003,
+-0.8972798794779034
+],
+"pick": "clarify"
+},
+{
+"text": "\t\n",
+"finding": "first-success",
+"scores": [
+0.19147626099202408,
+-0.8068259719468879,
+-0.8098725053634398,
+-0.9181686672658376,
+-0.8585218131751003,
+-0.8972798794779034
+],
+"pick": "clarify"
+},
+{
+"text": "😀🚀 idk",
+"finding": "returns-failing-speed",
+"scores": [
+0.8433258268048337,
+-0.9785201729080416,
+-0.9746504434977634,
+-0.9496724333863913,
+-1.0043390871052225,
+-0.979084584939577
+],
+"pick": "clarify"
+},
+{
+"text": "😀🚀 idk",
+"finding": "first-success",
+"scores": [
+0.8433258268048337,
+-0.9785201729080416,
+-0.9746504434977634,
+-0.9496724333863913,
+-1.0043390871052225,
+-0.979084584939577
+],
+"pick": "clarify"
+},
+{
+"text": "I RETURNED LOW",
+"finding": "returns-failing-speed",
+"scores": [
+-0.592653159377651,
+-1.2599257090281275,
+-1.362884854555623,
+-1.2908151006659665,
+-1.2378768688399637,
+1.046976032190233
+],
+"pick": "stopping"
+},
+{
+"text": "I RETURNED LOW",
+"finding": "first-success",
+"scores": [
+-0.592653159377651,
+-1.2599257090281275,
+-1.362884854555623,
+-1.2908151006659665,
+-1.2378768688399637,
+1.046976032190233
+],
+"pick": "clarify"
+},
+{
+"text": "Ｒｏｃｋｅｔ ｈｅａｖｙ",
+"finding": "returns-failing-speed",
+"scores": [
+0.19147626099202408,
+-0.8068259719468879,
+-0.8098725053634398,
+-0.9181686672658376,
+-0.8585218131751003,
+-0.8972798794779034
+],
+"pick": "clarify"
+},
+{
+"text": "Ｒｏｃｋｅｔ ｈｅａｖｙ",
+"finding": "first-success",
+"scores": [
+0.19147626099202408,
+-0.8068259719468879,
+-0.8098725053634398,
+-0.9181686672658376,
+-0.8585218131751003,
+-0.8972798794779034
+],
+"pick": "clarify"
+},
+{
+"text": "café naïve",
+"finding": "returns-failing-speed",
+"scores": [
+0.23706089417281384,
+-0.7343817378507814,
+-0.9215679698467254,
+-0.7356049033674273,
+-0.9446382390614865,
+-1.0776468739835903
+],
+"pick": "clarify"
+},
+{
+"text": "café naïve",
+"finding": "first-success",
+"scores": [
+0.23706089417281384,
+-0.7343817378507814,
+-0.9215679698467254,
+-0.7356049033674273,
+-0.9446382390614865,
+-1.0776468739835903
+],
+"pick": "clarify"
+},
+{
+"text": "İstanbul rocket",
+"finding": "returns-failing-speed",
+"scores": [
+-0.08896253335248577,
+-1.6435385377451213,
+0.6896081913267526,
+-0.9262335570228689,
+-0.9529494061087621,
+-1.6863985900598821
+],
+"pick": "energy"
+},
+{
+"text": "İstanbul rocket",
+"finding": "first-success",
+"scores": [
+-0.08896253335248577,
+-1.6435385377451213,
+0.6896081913267526,
+-0.9262335570228689,
+-0.9529494061087621,
+-1.6863985900598821
+],
+"pick": "energy"
+},
+{
+"text": "low  =  mid\t\tbecause",
+"finding": "returns-failing-speed",
+"scores": [
+-0.9414314343352393,
+-1.220674903916339,
+-1.262627331873012,
+0.8103250763318408,
+-1.3890343240569853,
+-0.7761015209263151
+],
+"pick": "interval"
+},
+{
+"text": "low  =  mid\t\tbecause",
+"finding": "first-success",
+"scores": [
+-0.9414314343352393,
+-1.220674903916339,
+-1.262627331873012,
+0.8103250763318408,
+-1.3890343240569853,
+-0.7761015209263151
+],
+"pick": "interval"
+},
+{
+"text": "ভর বেশি হলে বেশি গতি লাগে",
+"finding": "returns-failing-speed",
+"scores": [
+-1.5080691559361479,
+-1.0047618915777636,
+1.095141145353768,
+-0.9739321737740891,
+-0.8598231198237601,
+-1.102611639561662
+],
+"pick": "energy"
+},
+{
+"text": "ভর বেশি হলে বেশি গতি লাগে",
+"finding": "first-success",
+"scores": [
+-1.5080691559361479,
+-1.0047618915777636,
+1.095141145353768,
+-0.9739321737740891,
+-0.8598231198237601,
+-1.102611639561662
+],
+"pick": "energy"
+},
+{
+"text": "আমি low ফেরত দিয়েছি কারণ লুপ শেষ",
+"finding": "returns-failing-speed",
+"scores": [
+-0.7981264166371219,
+-1.3215210256989272,
+-1.681804505196554,
+-1.3097954542166752,
+-0.7191792117195694,
+1.105274543300847
+],
+"pick": "stopping"
+},
+{
+"text": "আমি low ফেরত দিয়েছি কারণ লুপ শেষ",
+"finding": "first-success",
+"scores": [
+-0.7981264166371219,
+-1.3215210256989272,
+-1.681804505196554,
+-1.3097954542166752,
+-0.7191792117195694,
+1.105274543300847
+],
+"pick": "objective"
+},
+{
+"text": "amar rocket bhari tai beshi speed lage",
+"finding": "returns-failing-speed",
+"scores": [
+-0.6788582767675456,
+-1.5331440316932858,
+0.8754446298336803,
+-1.2484730487273141,
+-0.6533286988704381,
+-1.5045929185982891
+],
+"pick": "energy"
+},
+{
+"text": "amar rocket bhari tai beshi speed lage",
+"finding": "first-success",
+"scores": [
+-0.6788582767675456,
+-1.5331440316932858,
+0.8754446298336803,
+-1.2484730487273141,
+-0.6533286988704381,
+-1.5045929185982891
+],
+"pick": "energy"
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"finding": "returns-failing-speed",
+"scores": [
+0.19147626099202408,
+-0.8068259719468879,
+-0.8098725053634398,
+-0.9181686672658376,
+-0.8585218131751003,
+-0.8972798794779034
+],
+"pick": "clarify"
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"finding": "first-success",
+"scores": [
+0.19147626099202408,
+-0.8068259719468879,
+-0.8098725053634398,
+-0.9181686672658376,
+-0.8585218131751003,
+-0.8972798794779034
+],
+"pick": "clarify"
+},
+{
+"text": "a",
+"finding": "returns-failing-speed",
+"scores": [
+-0.2671201701517283,
+-1.0734743585037716,
+-0.7368910758532764,
+-0.7579312407572291,
+-0.3441135695020474,
+-0.9497764798980429
+],
+"pick": "clarify"
+},
+{
+"text": "a",
+"finding": "first-success",
+"scores": [
+-0.2671201701517283,
+-1.0734743585037716,
+-0.7368910758532764,
+-0.7579312407572291,
+-0.3441135695020474,
+-0.9497764798980429
+],
+"pick": "clarify"
+},
+{
+"text": "!!!",
+"finding": "returns-failing-speed",
+"scores": [
+0.5239594037064603,
+-0.8178906008534012,
+-0.847244103349869,
+-0.9726625590077588,
+-0.9612635485256515,
+-0.9768411776838742
+],
+"pick": "clarify"
+},
+{
+"text": "!!!",
+"finding": "first-success",
+"scores": [
+0.5239594037064603,
+-0.8178906008534012,
+-0.847244103349869,
+-0.9726625590077588,
+-0.9612635485256515,
+-0.9768411776838742
+],
+"pick": "clarify"
+},
+{
+"text": "12.5 km/s escapes",
+"finding": "returns-failing-speed",
+"scores": [
+-0.8004889920507746,
+-0.5374680943283211,
+-1.1472010899130858,
+-0.5625411937845821,
+-0.182197775920661,
+-1.2784084250023473
+],
+"pick": "interval"
+},
+{
+"text": "12.5 km/s escapes",
+"finding": "first-success",
+"scores": [
+-0.8004889920507746,
+-0.5374680943283211,
+-1.1472010899130858,
+-0.5625411937845821,
+-0.182197775920661,
+-1.2784084250023473
+],
+"pick": "objective"
+},
+{
+"text": "gravity always pulls it back, however fast",
+"finding": "returns-failing-speed",
+"scores": [
+-0.7156213649073903,
+-1.0333199400399506,
+0.5189055902537446,
+-1.11303694288529,
+-1.073669509595316,
+-1.1162849811627218
+],
+"pick": "energy"
+},
+{
+"text": "gravity always pulls it back, however fast",
+"finding": "first-success",
+"scores": [
+-0.7156213649073903,
+-1.0333199400399506,
+0.5189055902537446,
+-1.11303694288529,
+-1.073669509595316,
+-1.1162849811627218
+],
+"pick": "energy"
+}
+]
+}

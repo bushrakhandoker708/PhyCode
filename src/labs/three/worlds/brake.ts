@@ -249,8 +249,8 @@ export const brake: MakeWorld = async (stage, tell) => {
 
   ghost.position.z = LANE;
   /** The two axles, in the frame of the car. */
-  const axle = NOSE - 1.055;
-  const rear = -1.52;
+  const axle = NOSE - 0.96;
+  const rear = -1.425;
   /** The body turns on its springs around a point between the axles, nearer to the front ones, which carry the push. */
   const pivot = { x: 0.3, y: 0.4 };
   const bend = (part: THREE.Object3D, dip: number) => {
@@ -300,7 +300,7 @@ export const brake: MakeWorld = async (stage, tell) => {
       const s = Math.max(0, Math.min(since, 0.05));
       const rolled = -(f.x + hit * (s - (s * s) / 0.1)) / WHEEL;
       // The bumper and the metal in front of the wheels are gone first. Only then is the axle pushed back.
-      const pushed = Math.max(0, w.fold - 0.4) * 0.4;
+      const pushed = Math.max(0, w.fold - 0.4) * 0.1;
       // The body keeps its weight: it leans on under the brakes, dives at the hit, and swings out on its springs.
       const g = run.values.a;
       const touch = run.touch?.t ?? 0;
@@ -340,8 +340,8 @@ export const brake: MakeWorld = async (stage, tell) => {
       rubber.opacity = Math.min(0.75, 0.22 + g * 0.045);
       for (const mark of skids) {
         mark.visible = marks;
-        mark.position.x = began - NOSE - 1.52;
-        mark.scale.x = Math.max(0.01, Math.min(f.x, whole.position.x) - NOSE + axle - (began - NOSE - 1.52));
+        mark.position.x = began - NOSE + rear;
+        mark.scale.x = Math.max(0.01, Math.min(f.x, whole.position.x) - NOSE + axle - (began - NOSE + rear));
       }
 
       if (since < 0 || since < shown - 1e-6) {
@@ -374,8 +374,8 @@ export const brake: MakeWorld = async (stage, tell) => {
         twinWheels.forEach((wheel) => (wheel.rotation.z = -g2.x / WHEEL));
       }
       if (look.arrows && since < 0) {
-        arrows.v.set(V(f.x - NOSE, 1.75, 0), V(f.vx * 0.16, 0, 0));
-        if (f.a) arrows.a.set(V(f.x - NOSE, 2.05, 0), V(f.a * 0.4, 0, 0));
+        arrows.v.set(V(f.x - NOSE, 0.62, 0), V(f.vx * 0.16, 0, 0));
+        if (f.a) arrows.a.set(V(f.x - NOSE, 0.42, 0), V(f.a * 0.4, 0, 0));
         else arrows.a.hide();
       } else Object.values(arrows).forEach((a) => a.hide());
       follow(f.x);
@@ -391,6 +391,13 @@ export const brake: MakeWorld = async (stage, tell) => {
       const start = t === 0 || (t < 0.1 && playing);
       // A run that ends in a hit is seen from the side all the way, by one camera. It drives along, comes to rest before the car does,
       // and stays until the end, as in a real crash test.
+      // Two whole runs next to each other: from higher up, so that neither car hides the other one.
+      if (id === "twin" && run.touch) {
+        const ahead = (1.4 * left) / (left + 1.4);
+        const at = f.x + ahead;
+        const back = Math.max(upright ? 8.4 : 7.4, stage.fit(7.4 + ahead * 1.2, 4.6, 36));
+        return { from: V(at - 1.6, back * 0.74, back * 0.7), to: V(at - 1.9, 0.3, LANE / 2 + 0.2), fov: 36, grip: 60 };
+      }
       if (id === "auto" && run.touch) {
         const ahead = (1.4 * left) / (left + 1.4);
         const at = f.x + ahead;
@@ -421,7 +428,7 @@ export const brake: MakeWorld = async (stage, tell) => {
       const run = of();
       const list: Label[] = [];
       const { other } = look!;
-      if (other && ghost.visible) list.push({ id: "right", text: "Right answer", at: V(ghost.position.x - NOSE, 1.45, LANE), tone: "gold" });
+      if (other && ghost.visible) list.push({ id: "right", text: look!.ghost ?? "Right answer", at: V(ghost.position.x - NOSE, 1.45, LANE), tone: "gold" });
       if (other && ghost.visible && !(run.touch && t >= run.touch.t)) list.push({ id: "mine", text: look!.names?.guess || "Your code", at: V(run.at(t).x - NOSE, 1.45, 0) });
       if (run.touch && t >= run.touch.t) {
         list.push({ id: "hit", text: `Hit at ${(run.touch.v * 3.6).toFixed(1)} km/h`, at: V(run.barrier - NOSE, 1.75, 0), tone: "gold" });

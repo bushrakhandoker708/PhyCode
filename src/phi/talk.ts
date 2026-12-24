@@ -1,14 +1,24 @@
+import { isFound, LIMIT, momentOf, partner, partnerFor, type Move, type Partner } from "./partner.ts";
+import { energyFor, energyMoment, energyMove } from "./energy.ts";
+import { stopFor, stopMoment, stopMove } from "./stopping.ts";
 import { conceptById } from "../learn/concepts.ts";
 import { equationById, EQUATIONS, findEquation, starts, valueOf, type ConceptId } from "../learn/equations.ts";
 import { show } from "../learn/expr.ts";
 import { claimById } from "../learn/claims.ts";
 import { questionById, questionsOn } from "../learn/questions.ts";
+import { actionById } from "./actions.ts";
 import { respond, teachAnswer, teachStart, type Ask, type Context, type Option, type Own, type Picture, type Reply } from "./brain.ts";
 import { KNOWN, termsIn } from "./glossary.ts";
 import { hasBengali, repair, romanised, type Tongue } from "./language.ts";
+import { canTeach, focusOn, lessonReply, lessonWayIn, nextLessonWay, questionFor, topicOf, type Focus, type LessonWay } from "./lesson.ts";
 import { DERIVATIONS, nameOf, subjectBy, subjectById, type Key, type Subject } from "./registry.ts";
 import { ENOUGH, retrieve, tokens } from "./retrieve.ts";
-import { claimIn, nearestConcept, pointedTerm, understand, type Intent } from "./route.ts";
+import { asksWhy as asksWhyRun, happened } from "./happened.ts";
+import { claimIn, minutesIn, nearestConcept, pointedTerm, understand, type Intent } from "./route.ts";
+import { PATHS, placeOn } from "../learn/paths.ts";
+import { topicFor, TOPICS } from "../learn/videos.ts";
+import { whyIn } from "./whys.ts";
+import { discover, investigation } from "../learn/discover.ts";
 import { canJudge, lessonById, LESSONS, understood } from "./teach.ts";
 import { calculate, expressionIn, traceExpression, type Worked } from "./tools.ts";
 import { IDEAS, onlyEnglish, OUTSIDE, t, type T } from "./words.ts";
@@ -46,8 +56,12 @@ export interface Talk {
   tried: Record<string, string[]>;
   /** The way of the last answer, to say it again in the other language. */
   way: string;
+  /** The equation, letter or explainer that the student asked about, with its numbers. It stays through the follow-ups. */
+  focus?: Focus | null;
   /** The last thing said about the subject, when it came from a passage. */
   quizzes: string[];
+  /** The last help in a search investigation, and at which moment of the search it was given. */
+  helped?: { id: string; at: string; level: number };
 }
 export const NEW_TALK: Talk = { mode: "GENERAL_CONVERSATION", topic: null, before: [], doing: null, paused: [], tongue: "en", depth: "school", tried: {}, way: "what", quizzes: [] };
 
@@ -241,13 +255,17 @@ export interface Answered {
   reply: Reply;
   talk: Talk;
 }
-export function converse(asked: Ask, c: Context, own: Own | null = null, level = 0, before: Talk = NEW_TALK, last: Reply | null = null): Answered {
+export function converse(asked: Ask, seen: Context, own: Own | null = null, level = 0, before: Talk = NEW_TALK, last: Reply | null = null): Answered {
   const talk: Talk = { ...before, before: [...before.before], paused: [...before.paused], tried: { ...before.tried }, quizzes: [...before.quizzes] };
+  // The page reports an open question a moment after it is drawn. Phi's own question is known at once.
+  const mine = talk.doing?.kind === "quiz" ? talk.doing.question : undefined;
+  const c: Context = !seen.question && mine && questionById(mine) ? { ...seen, question: { id: mine, exam: false, answered: false } } : seen;
   const ideaHere = c.concept ?? equationById(c.equation ?? "")?.concept;
 
   // ---------- Steps that the rest is built from ----------
   const enter = (topic: Topic) => {
     if (talk.topic && talk.topic !== topic) talk.before = [...talk.before.filter((old) => old !== talk.topic), talk.topic].slice(-8);
+    if (talk.focus && topicOf(talk.focus) !== topic) talk.focus = null;
     talk.topic = topic;
   };
   const pause = () => {
@@ -282,6 +300,8 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
     }
     const held = guard(topic);
     if (held) return finish(held);
+    // The number that the launches are looking for is not told on that page, in no way of explaining.
+    if (c.seek && topic === "term:escape velocity" && !isFound(c.seek)) return beside(LIMIT);
     const subject = subjectBy(topic)!;
     enter(topic);
     pause();
@@ -350,6 +370,35 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
       })
     );
   };
+  /** Help with exactly what is on the screen. The way is remembered, so "in Bengali" repeats it and "I still don't get it" takes another. */
+  const lesson = (about: Focus, way: LessonWay | "test" | "language" | "next"): Answered => {
+    // The sliders may have moved since the last question, so the numbers on the page now come first.
+    const focus = c.equation === about.id && c.values ? { ...about, values: c.values } : about;
+    const topic = topicOf(focus);
+    const held = guard(topic);
+    if (held) return finish(held);
+    const place = `lesson:${focus.id}${focus.part ? `.${focus.part}` : ""}`;
+    const used = talk.tried[place] ?? [];
+    const keepFocus = () => {
+      enter(topic);
+      talk.focus = focus;
+    };
+    if (way === "test") {
+      const wanted = questionById(questionFor(focus) ?? "");
+      const answer = wanted && !talk.quizzes.includes(wanted.id) ? converse({ intent: "test", arg: `q:${wanted.id}` }, c, own, level, talk, last) : quiz(topic);
+      answer.talk.topic = topic;
+      answer.talk.focus = focus;
+      return { ...answer, reply: { ...answer.reply, topic } };
+    }
+    if (way === "language") talk.asked = talk.tongue = talk.tongue === "bn" ? "en" : "bn";
+    const chosen: LessonWay = way === "language" ? ((used[used.length - 1] as LessonWay) ?? "simple") : way === "next" ? nextLessonWay(used) : way;
+    keepFocus();
+    pause();
+    // Saying it again in another language is not a new example.
+    const reply = lessonReply(focus, chosen, way === "language" ? used.slice(0, -1) : used, own, talk.tongue === "bn");
+    talk.tried[place] = way === "language" ? used : [...used, chosen].slice(-12);
+    return finish(reply);
+  };
   const experiment = (topic: Topic | null): Answered => {
     const subject = subjectBy(topic ?? undefined);
     if (c.equation && (!subject || subject.equation?.id === c.equation)) {
@@ -383,10 +432,36 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
   const clarify = (says?: T, more: Partial<Reply> = {}): Answered =>
     finish(say("unknown", [says ?? t("I am not sure what you mean. What is it about?", "ঠিক বুঝতে পারিনি কী নিয়ে বলছ। বিষয়টা কী?")], { mood: "uncertain", options: start4(talk, ideaHere), stuck: true, ...more }));
 
+  // ---------- An investigation: every number comes from the student's own tries ----------
+  // Only a question that counts holds the help back. A practice question of Phi on another subject can wait.
+  const held = c.question?.exam && !c.question.answered;
+  const scene = held ? null
+    : c.seek ? { id: c.seek.id, at: momentOf(c.seek), move: (move: Move, level: number) => partner(c.seek!, move, level, true), read: (words: string, level: number) => partnerFor(c.seek!, words, level) }
+    : c.stop ? { id: c.stop.id, at: stopMoment(c.stop), move: (move: Move, level: number) => stopMove(c.stop!, move, level), read: (words: string, level: number) => stopFor(c.stop!, words, level) }
+    : c.energy ? { id: c.energy.id, at: energyMoment(c.energy), move: (move: Move, level: number) => energyMove(c.energy!, move, level), read: (words: string, level: number) => energyFor(c.energy!, words, level) }
+    : null;
+  /** The next step of the help at this very moment of the work. It stops before the whole method. */
+  const step = () => (scene && talk.helped?.id === scene.id && talk.helped.at === scene.at ? Math.min(4, talk.helped.level + 1) : 1);
+  const beside = (help: Partner): Answered => {
+    if (help.level && scene) talk.helped = { id: scene.id, at: scene.at, level: help.level };
+    return finish(say("partner", help.says, {
+      source: "engine", mood: help.level && help.level < 4 ? "awaiting" : "explaining", maths: help.maths, code: help.code, level: help.level,
+      options: [...help.asks.map(({ label, arg }) => ({ label, ask: { intent: "partner" as const, arg } })), ...help.acts.map((act) => ({ label: actionById(act)!.what, act }))],
+    }));
+  };
+  if ("intent" in asked && (asked.intent === "partner" || (asked.intent === "hint" && scene))) {
+    if (scene) return beside(scene.move((asked.arg as Move) ?? "hint", step()));
+    if (asked.intent === "partner") return held ? finish(respond({ intent: "hint" }, c, own, level, last)) : clarify(t("That investigation is not open on this page any more.", "ওই অনুসন্ধানটা এই পাতায় আর খোলা নেই।"));
+  }
+
   // ---------- Buttons ----------
   if ("intent" in asked) {
     const { intent, arg } = asked;
     const topic = arg === "code" || subjectBy(arg) ? (arg as Topic) : null;
+    if (intent === "lesson") {
+      const focus = asked.focus ?? talk.focus;
+      return canTeach(focus) ? lesson(focus, (arg as LessonWay) ?? "unclear") : clarify();
+    }
     if (intent === "resume") return resume();
     if (intent === "topic" && topic) return tell(topic, "what", "topic");
     if (topic && intent === "translate") {
@@ -450,6 +525,13 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
   const want = wantIn(text);
   const request = isRequest(text);
   const here = (): Topic | null => talk.topic ?? (c.code?.report ? "code" : ideaHere ? `concept:${ideaHere}` : null);
+
+  // ---------- The student's own launches ----------
+  if (scene) {
+    const line = `${raw.toLowerCase()} ${text}`;
+    const help = asksWhyRun(text) || /\bwhy (did|does|do) (it|my|the|that|this) ?(\w+ )?(fall|fell|come|came|escape|return|go)|\b(keno|kano)\b.*\b(fire|pore|porlo|elo)\b|\b(fire|pore) \w+ (keno|kano)\b|কেন.*ফিরে|ফিরে.*কেন/.test(line) ? scene.move("why", 1) : scene.read(line, step());
+    if (help) return beside(help);
+  }
 
   // Words that steer the conversation. They work at any moment.
   if (/^(please )?(stop|quit|end|cancel|enough|that'?s enough)\b(?! me from)|\bstop (testing|asking|quizzing|this|the (quiz|test|lesson))\b|\b(don'?t|do not) (want to )?(test|quiz) me\b|^(থামো|বন্ধ করো|আর না)/.test(text) && !clear.length) {
@@ -560,6 +642,68 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
     if (lesson && (!request || want === "teach")) return heard(teach(lesson));
   }
 
+  // ---------- An investigation page: only its written, sourced answers. Elsewhere Phi does not use them. ----------
+  const investigated = c.at?.startsWith("why/") ? investigation(c.at.slice(4)) : undefined;
+  if (investigated) {
+    const deeper = /\b(tell me |say |know )?more\b|\bdeeper\b|\bdetails?\b|আরও|আরো/.test(text);
+    const source = /\b(sources?|proof|evidence|who says|how do you know|where (is|did) (this|that|it|you))\b|উৎস|প্রমাণ/.test(text);
+    const vague = !clear.length && text.split(" ").length <= 6 && (deeper || source || asksWhyRun(text) || /^(but )?why\??$|\b(explain|summari[sz]e|understand)\b|বোঝাও|বুঝি/.test(text));
+    const found = discover(raw).answer;
+    const item = found ?? (vague ? investigated : undefined);
+    if (item) {
+      pause();
+      const lines = source && !found ? ["This answer was written from the sources below."] : deeper ? item.deeper : [item.answer];
+      return finish(say("found", [...(talk.tongue === "bn" ? [t("The checked answer is in English.", "যাচাই করা উত্তরটা ইংরেজিতে আছে।")] : []), ...lines.map((line) => t(line, line))], {
+        source: "reference", sources: item.sources.map(({ title, who, href }) => ({ title: `${title}, ${who}`, href })),
+        options: [...(deeper ? [] : [{ label: t("Tell me more", "আরও বলো"), ask: { text: item === investigated ? "Tell me more" : `${item.question} Tell me more` } }]), ...(item === investigated ? [] : [{ label: t("Open its page", "পাতাটা খোলো"), href: `/why/${item.id}` }])],
+      }));
+    }
+  }
+
+  // ---------- The run on the screen ----------
+  const tellRun = (): Answered => {
+    const run = c.run!;
+    enter("code");
+    pause();
+    const video = !run.passed && topicFor(c.at) ? [{ label: t("Find a video on this", "এ নিয়ে একটা ভিডিও দাও"), ask: { text: "Is there a video on this?" } }] : [];
+    return finish(say("happened", happened(run), { source: "engine", topic: "code", options: [...(run.can && !run.passed ? [{ label: actionById(run.can)!.what, act: run.can }] : []), ...video] }));
+  };
+  if (!clear.some(({ size }) => size > 4) && asksWhyRun(text)) {
+    if (c.run) return tellRun();
+    if (!c.code?.report && !talk.topic) return finish(say("happened", [t("I can't see a run on this page yet. Run your code or launch something, then ask me again.", "এই পাতায় এখনো কোনো রান দেখছি না। কোড চালাও বা কিছু একটা ছাড়ো, তারপর আবার জিজ্ঞেস করো।")], { mood: "awaiting", options: [{ label: t("Open the coding problems", "কোডিং সমস্যা খোলো"), act: "problems" }] }));
+  }
+
+  // ---------- A video ----------
+  if (/\b(any|a|an|some|good|best|better|another|short|recommend\w*|show|find|give|watch|which|there|have|want)\b.*\bvideos?\b|^(please )?videos?\b|\byoutube\b|ভিডিও/.test(text) && !/\bvideos? (says?|said|claims?|told)\b/.test(text)) {
+    const small = raw.toLowerCase();
+    const written = TOPICS.find(({ id, name }) => small.includes(name.toLowerCase()) || (id.length > 3 && small.includes(id.replace(/-/g, " "))) || new RegExp(`\\b${id}\\b`).test(small));
+    const asked = [...clear].sort((a, b) => b.size - a.size).map(({ subject }) => subject);
+    const named = written ?? asked.map((subject) => topicFor(subject.id) ?? topicFor(subject.equation?.id)).find(Boolean);
+    const topic = named ?? (asked.length ? undefined : [c.at, talk.topic, c.equation, ideaHere].map((key) => topicFor(key ?? undefined)).find(Boolean));
+    pause();
+    if (topic) return finish(say("video", [t(`This one on ${topic.name.toLowerCase()} fits best. It loads only when you press the button.`, "এটা সবচেয়ে ভালো মানায়। বোতাম চাপলে তবেই লোড হবে।")], { video: { topic: topic.id, minutes: minutesIn(text) ?? undefined } }));
+    return finish(say("video", [asked.length ? t(`My list has no video on ${asked[0].name.en.toLowerCase()}, and I don't want to send you to one that nobody checked.`, `${asked[0].name.bn} নিয়ে আমার তালিকায় ভিডিও নেই। কেউ যাচাই করেনি এমন ভিডিও দিতে চাই না।`) : t("A video on what? Name a topic, such as kinetic energy or binary search.", "কী নিয়ে ভিডিও? একটা বিষয় বলো, যেমন গতিশক্তি বা বাইনারি সার্চ।")], { mood: "awaiting" }));
+  }
+
+  // ---------- The thing on the screen that the conversation is about ----------
+  const lessonWay = lessonWayIn(text);
+  const only = clear.length === 0 || clear.every(({ subject }) => talk.focus && subject.key === topicOf(talk.focus));
+  if (canTeach(talk.focus) && only && text.split(" ").length <= 12) {
+    if (want === "test") return lesson(talk.focus, "test");
+    if (lessonWay) return lesson(talk.focus, lessonWay === "unclear" ? "next" : lessonWay);
+    // Only the words that ask for the language: say the last thing again in it.
+    if ((toBengali || toEnglish) && !want) {
+      talk.tongue = toBengali ? "en" : "bn"; // lesson() turns it round.
+      return lesson(talk.focus, "language");
+    }
+  }
+  if ((lessonWay === "code" || lessonWay === "discover") && !(c.code && /\bmy\b/.test(text))) {
+    const named = clear[0]?.subject.key ?? (talk.topic && talk.topic !== "code" ? talk.topic : undefined);
+    const onPage = c.equation && (!named || named === `concept:${ideaHere}`) ? { id: c.equation, values: c.values } : null;
+    const focus = onPage ?? focusOn(named);
+    if (focus) return heard(lesson(focus, lessonWay));
+  }
+
   // ---------- The page: code, places, plans, claims ----------
   const page = { hasCode: Boolean(c.code), equation: c.equation };
   const routed = understand(plain, page);
@@ -570,11 +714,35 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
     return finish(topic ? { ...reply, topic } : reply);
   };
   if (/\b(what|how) can you (do|help)|^(help|who are you|what are you)\b|তুমি কী (পারো|করতে পারো)|তুমি কে/.test(text)) return pass("greet");
+  // What comes next, and why it follows from what the student is doing now.
+  const leads = /\b(where|what) (does|do|will) (this|that|it|these) (lead|connect|go)\b|\bwhat comes (next|after)\b|\bhow (does|do) (this|that|it) connect\b|\bwhy (would|should|do) i (need|learn) (this|that|it)\b/.test(text);
+  if (leads || (routed.intent === "plan" && minutesIn(text) === null)) {
+    const place = placeOn(c.at) ?? placeOn(talk.topic?.replace(/^(concept|term):/, "")) ?? placeOn(ideaHere);
+    if (place) {
+      pause();
+      const { step, next, path } = place;
+      const start = PATHS.find((other) => other.id !== path.id)!;
+      return finish(
+        next
+          ? say("next", [onlyEnglish(`Now: ${step.name}. Next: ${next.name}.`), onlyEnglish(next.why)], { options: [{ label: onlyEnglish(`Open: ${next.name}`), href: next.href }, { label: t("Find a video on it", "এ নিয়ে একটা ভিডিও দাও"), ask: { text: `Is there a video on ${topicFor(next.topic)!.name.toLowerCase()}?` } }] })
+          : say("next", [onlyEnglish(`${step.name} is the last step of “${path.name}”.`), onlyEnglish(`Another path starts with ${start.steps[0].name.toLowerCase()}. ${start.steps[0].why}`)], { options: [{ label: onlyEnglish(`Open: ${start.steps[0].name}`), href: start.steps[0].href }] })
+      );
+    }
+  }
   if (["greet", "thanks", "blocked", "plan"].includes(routed.intent)) return pass(routed.intent, routed.arg);
   if (routed.intent === "mistakes" && !/\bcommon\b/.test(text)) return pass("mistakes");
   if (routed.intent === "evidence") return finish(respond({ intent: "evidence" }, { ...c, concept: c.concept ?? (talk.topic?.startsWith("concept:") ? (talk.topic.slice(8) as ConceptId) : undefined) }, own, level, last));
+  if (c.run && !c.code?.report && routed.intent === "why") return tellRun();
   if (routed.intent === "why" || (c.code && /^(so )?(what('?s| is) (wrong|the (bug|mistake|problem))|why is it wrong|is (it|this) right)\b|কী ভুল|ভুল কোথায়/.test(text))) return pass("why", undefined, "code");
   if (c.code && !found.length && (/\bwhy\b.{0,20}\bmy (code|function|answer|result|output|number|graph|line)\b/.test(text) || /\b(i|my (code|function|answer|result|output)|it|this) (always |only |still |just |keeps? )*(get|gets|gives?|giving|returns?|shows?|prints?|is)\b/.test(text) && /\b(why|wrong|always|same|constant|\d)\b/.test(text))) return pass("why", undefined, "code");
+  const known = whyIn(text) ?? whyIn(raw);
+  if (known) {
+    const held = guard(known.about);
+    if (held) return finish(held);
+    enter(known.about);
+    pause();
+    return finish({ ...aboutSubject(subjectBy(known.about)!, "what", talk, "found"), say: known.say });
+  }
   if (c.code && (routed.intent === "trace" || /^(please )?trace\b/.test(text))) return pass("trace", undefined, "code");
   if (routed.intent === "hint") return pass("hint", undefined, c.code ? "code" : undefined);
   if (/^(please |can you |could you )?(where|open|take me|go to|find|navigate|bring me)\b|^how (do|can) i (get|go|change|set|see|open|find)\b|কোথায়|খোলো|নিয়ে চলো/.test(text) && want !== "derive" && want !== "show") {

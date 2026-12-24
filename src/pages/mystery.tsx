@@ -1,10 +1,12 @@
 import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import LearnFrame, { TEXT_LINK } from "@/components/Learn/LearnFrame";
+import DailyCase, { loadDaily } from "@/components/Mystery/DailyCase";
 import MysteryScene, { useClock } from "@/components/Mystery/MysteryScene";
+import { FIRST_CASE, caseOf, cleanProgress, solved } from "@/learn/daily-cases";
 import { dateOfDay, dayNumber, mysteryForDay, readDay, shareText } from "@/learn/mysteries";
 
 /** Guesses stay in this browser only. Nothing is sent anywhere. */
@@ -61,12 +63,17 @@ const Mystery: React.FC = () => {
   const [saved, setSaved] = useState<Saved>({});
   const [playing, setPlaying] = useState(false);
   const [note, setNote] = useState("");
+  const [cases, setCases] = useState<number[]>([]);
+  const readCases = () => setCases(Object.entries(loadDaily()).filter(([, x]) => solved(cleanProgress(x))).map(([n]) => Number(n)));
   useEffect(() => {
     setToday(dayNumber());
     setSaved(load());
+    readCases();
   }, []);
   const day = today && router.isReady ? readDay(router.query.day, today) : 0;
-  const mystery = day ? mysteryForDay(day) : null;
+  // From 24 December 2026 every day has a case with experiments. Earlier days keep their guessing question.
+  const daily = useMemo(() => (day >= FIRST_CASE ? caseOf(day) : null), [day]);
+  const mystery = day && !daily ? mysteryForDay(day) : null;
   const mine = day ? saved[String(day)] : undefined;
   const { t, done } = useClock(playing, mystery?.scene ?? "drop");
   useEffect(() => {
@@ -115,14 +122,16 @@ const Mystery: React.FC = () => {
   const revealed = Boolean(mine) && done;
 
   return (
-    <LearnFrame title={day ? `Mystery #${day}` : "Today's mystery"} compact>
+    <LearnFrame title={daily ? `Daily #${String(daily.number).padStart(3, "0")}` : day ? `Mystery #${day}` : "Today's mystery"} compact>
       <Head>
         <meta property="og:title" content="Today's PhyCode mystery" />
-        <meta property="og:description" content="One question. Guess, then watch the physics happen. No account needed." />
+        <meta property="og:description" content="Something looks impossible. Find the hidden difference with as few experiments as you can. No account needed." />
         <meta property="og:image" content="/og/mystery.png" />
         <meta name="twitter:card" content="summary_large_image" />
       </Head>
-      {!mystery ? (
+      {daily ? (
+        <DailyCase case={daily} onChange={readCases} />
+      ) : !mystery ? (
         <p className="text-muted">Loading today&apos;s mystery…</p>
       ) : (
         <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(18rem,1fr)] lg:items-start">
@@ -210,7 +219,8 @@ const Mystery: React.FC = () => {
             {archive.map((n) => (
               <li key={n}>
                 <Link href={`/mystery?day=${n}`} className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded border px-3 ${n === day ? "border-action text-link" : "border-line hover:border-action"}`}>
-                  #{n}
+                  {n >= FIRST_CASE ? `Daily #${String(n - FIRST_CASE + 1).padStart(3, "0")}` : `#${n}`}
+                  {cases.includes(n) && <span className="ml-1 text-xs text-muted">✓</span>}
                   {saved[String(n)] && <span className="ml-1 text-xs text-muted">{saved[String(n)].right ? "🌻" : "🌱"}</span>}
                 </Link>
               </li>

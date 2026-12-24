@@ -1,0 +1,4686 @@
+{
+ "about": "Four-way benchmark on tests/diagnose/benchmark.json (synthetic, AI-written, not real students).",
+ "source": "synthetic, AI-written",
+ "rowsSha256": "2e47e7cc7f9561d93eb70c1aaf05d5419f61f4ec57590dab3e8ba2a798cec394",
+ "model": {
+  "version": 1,
+  "trained": "2026-12-23"
+ },
+ "results": {
+  "Keywords": {
+   "all": {
+    "n": 180,
+    "right": 85,
+    "accuracy": 0.472,
+    "macroF1": 0.434,
+    "recall": {
+     "energy": 0.2,
+     "objective": 0.433,
+     "interval": 0.567,
+     "stopping": 0.533,
+     "cost": 1,
+     "clarify": 0.1
+    },
+    "wrongInterventions": 91,
+    "wrongInterventionRate": 0.506,
+    "asked": 7,
+    "abstentionRate": 0.039,
+    "needlessQuestions": 4,
+    "needlessQuestionRate": 0.027,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       6,
+       5,
+       10,
+       5,
+       4,
+       0
+      ],
+      [
+       0,
+       13,
+       5,
+       6,
+       6,
+       0
+      ],
+      [
+       0,
+       3,
+       17,
+       7,
+       2,
+       1
+      ],
+      [
+       0,
+       0,
+       11,
+       16,
+       0,
+       3
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       30,
+       0
+      ],
+      [
+       2,
+       4,
+       12,
+       5,
+       4,
+       3
+      ]
+     ]
+    }
+   },
+   "latency": {
+    "medianMs": 0.002,
+    "p95Ms": 0.004
+   },
+   "en": {
+    "n": 60,
+    "right": 28,
+    "accuracy": 0.467,
+    "macroF1": 0.428,
+    "recall": {
+     "energy": 0.2,
+     "objective": 0.4,
+     "interval": 0.5,
+     "stopping": 0.6,
+     "cost": 1,
+     "clarify": 0.1
+    },
+    "wrongInterventions": 31,
+    "wrongInterventionRate": 0.517,
+    "asked": 2,
+    "abstentionRate": 0.033,
+    "needlessQuestions": 1,
+    "needlessQuestionRate": 0.02,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       2,
+       2,
+       3,
+       2,
+       1,
+       0
+      ],
+      [
+       0,
+       4,
+       2,
+       2,
+       2,
+       0
+      ],
+      [
+       0,
+       1,
+       5,
+       3,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       3,
+       6,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       10,
+       0
+      ],
+      [
+       1,
+       1,
+       4,
+       2,
+       1,
+       1
+      ]
+     ]
+    }
+   },
+   "bn": {
+    "n": 60,
+    "right": 26,
+    "accuracy": 0.433,
+    "macroF1": 0.364,
+    "recall": {
+     "energy": 0,
+     "objective": 0.4,
+     "interval": 0.6,
+     "stopping": 0.5,
+     "cost": 1,
+     "clarify": 0.1
+    },
+    "wrongInterventions": 33,
+    "wrongInterventionRate": 0.55,
+    "asked": 2,
+    "abstentionRate": 0.033,
+    "needlessQuestions": 1,
+    "needlessQuestionRate": 0.02,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       0,
+       2,
+       4,
+       2,
+       2,
+       0
+      ],
+      [
+       0,
+       4,
+       2,
+       2,
+       2,
+       0
+      ],
+      [
+       0,
+       1,
+       6,
+       2,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       4,
+       5,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       10,
+       0
+      ],
+      [
+       0,
+       1,
+       4,
+       2,
+       2,
+       1
+      ]
+     ]
+    }
+   },
+   "banglish": {
+    "n": 60,
+    "right": 31,
+    "accuracy": 0.517,
+    "macroF1": 0.492,
+    "recall": {
+     "energy": 0.4,
+     "objective": 0.5,
+     "interval": 0.6,
+     "stopping": 0.5,
+     "cost": 1,
+     "clarify": 0.1
+    },
+    "wrongInterventions": 27,
+    "wrongInterventionRate": 0.45,
+    "asked": 3,
+    "abstentionRate": 0.05,
+    "needlessQuestions": 2,
+    "needlessQuestionRate": 0.04,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       4,
+       1,
+       3,
+       1,
+       1,
+       0
+      ],
+      [
+       0,
+       5,
+       1,
+       2,
+       2,
+       0
+      ],
+      [
+       0,
+       1,
+       6,
+       2,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       4,
+       5,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       10,
+       0
+      ],
+      [
+       1,
+       2,
+       4,
+       1,
+       1,
+       1
+      ]
+     ]
+    }
+   }
+  },
+  "Run evidence only": {
+   "all": {
+    "n": 180,
+    "right": 78,
+    "accuracy": 0.433,
+    "macroF1": 0.348,
+    "recall": {
+     "energy": 0,
+     "objective": 0.4,
+     "interval": 0.2,
+     "stopping": 0.9,
+     "cost": 1,
+     "clarify": 0.1
+    },
+    "wrongInterventions": 99,
+    "wrongInterventionRate": 0.55,
+    "asked": 6,
+    "abstentionRate": 0.033,
+    "needlessQuestions": 3,
+    "needlessQuestionRate": 0.02,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       0,
+       6,
+       6,
+       12,
+       6,
+       0
+      ],
+      [
+       0,
+       12,
+       6,
+       6,
+       6,
+       0
+      ],
+      [
+       0,
+       3,
+       6,
+       18,
+       3,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       27,
+       0,
+       3
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       30,
+       0
+      ],
+      [
+       0,
+       3,
+       3,
+       15,
+       6,
+       3
+      ]
+     ]
+    }
+   },
+   "latency": {
+    "medianMs": 0,
+    "p95Ms": 0
+   },
+   "en": {
+    "n": 60,
+    "right": 26,
+    "accuracy": 0.433,
+    "macroF1": 0.348,
+    "recall": {
+     "energy": 0,
+     "objective": 0.4,
+     "interval": 0.2,
+     "stopping": 0.9,
+     "cost": 1,
+     "clarify": 0.1
+    },
+    "wrongInterventions": 33,
+    "wrongInterventionRate": 0.55,
+    "asked": 2,
+    "abstentionRate": 0.033,
+    "needlessQuestions": 1,
+    "needlessQuestionRate": 0.02,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       0,
+       2,
+       2,
+       4,
+       2,
+       0
+      ],
+      [
+       0,
+       4,
+       2,
+       2,
+       2,
+       0
+      ],
+      [
+       0,
+       1,
+       2,
+       6,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       9,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       10,
+       0
+      ],
+      [
+       0,
+       1,
+       1,
+       5,
+       2,
+       1
+      ]
+     ]
+    }
+   },
+   "bn": {
+    "n": 60,
+    "right": 26,
+    "accuracy": 0.433,
+    "macroF1": 0.348,
+    "recall": {
+     "energy": 0,
+     "objective": 0.4,
+     "interval": 0.2,
+     "stopping": 0.9,
+     "cost": 1,
+     "clarify": 0.1
+    },
+    "wrongInterventions": 33,
+    "wrongInterventionRate": 0.55,
+    "asked": 2,
+    "abstentionRate": 0.033,
+    "needlessQuestions": 1,
+    "needlessQuestionRate": 0.02,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       0,
+       2,
+       2,
+       4,
+       2,
+       0
+      ],
+      [
+       0,
+       4,
+       2,
+       2,
+       2,
+       0
+      ],
+      [
+       0,
+       1,
+       2,
+       6,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       9,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       10,
+       0
+      ],
+      [
+       0,
+       1,
+       1,
+       5,
+       2,
+       1
+      ]
+     ]
+    }
+   },
+   "banglish": {
+    "n": 60,
+    "right": 26,
+    "accuracy": 0.433,
+    "macroF1": 0.348,
+    "recall": {
+     "energy": 0,
+     "objective": 0.4,
+     "interval": 0.2,
+     "stopping": 0.9,
+     "cost": 1,
+     "clarify": 0.1
+    },
+    "wrongInterventions": 33,
+    "wrongInterventionRate": 0.55,
+    "asked": 2,
+    "abstentionRate": 0.033,
+    "needlessQuestions": 1,
+    "needlessQuestionRate": 0.02,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       0,
+       2,
+       2,
+       4,
+       2,
+       0
+      ],
+      [
+       0,
+       4,
+       2,
+       2,
+       2,
+       0
+      ],
+      [
+       0,
+       1,
+       2,
+       6,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       9,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       10,
+       0
+      ],
+      [
+       0,
+       1,
+       1,
+       5,
+       2,
+       1
+      ]
+     ]
+    }
+   }
+  },
+  "Explanation only": {
+   "all": {
+    "n": 180,
+    "right": 114,
+    "accuracy": 0.633,
+    "macroF1": 0.628,
+    "recall": {
+     "energy": 0.833,
+     "objective": 0.4,
+     "interval": 0.6,
+     "stopping": 0.567,
+     "cost": 0.867,
+     "clarify": 0.533
+    },
+    "wrongInterventions": 55,
+    "wrongInterventionRate": 0.306,
+    "asked": 27,
+    "abstentionRate": 0.15,
+    "needlessQuestions": 11,
+    "needlessQuestionRate": 0.073,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       25,
+       1,
+       0,
+       0,
+       2,
+       2
+      ],
+      [
+       7,
+       12,
+       1,
+       1,
+       6,
+       3
+      ],
+      [
+       3,
+       1,
+       18,
+       1,
+       4,
+       3
+      ],
+      [
+       0,
+       4,
+       1,
+       17,
+       5,
+       3
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       26,
+       0
+      ],
+      [
+       3,
+       4,
+       1,
+       2,
+       4,
+       16
+      ]
+     ]
+    }
+   },
+   "latency": {
+    "medianMs": 0.176,
+    "p95Ms": 0.372
+   },
+   "en": {
+    "n": 60,
+    "right": 37,
+    "accuracy": 0.617,
+    "macroF1": 0.617,
+    "recall": {
+     "energy": 0.7,
+     "objective": 0.4,
+     "interval": 0.6,
+     "stopping": 0.5,
+     "cost": 0.8,
+     "clarify": 0.7
+    },
+    "wrongInterventions": 17,
+    "wrongInterventionRate": 0.283,
+    "asked": 13,
+    "abstentionRate": 0.217,
+    "needlessQuestions": 6,
+    "needlessQuestionRate": 0.12,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       7,
+       1,
+       0,
+       0,
+       0,
+       2
+      ],
+      [
+       2,
+       4,
+       0,
+       0,
+       1,
+       3
+      ],
+      [
+       1,
+       1,
+       6,
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       1,
+       1,
+       5,
+       3,
+       0
+      ],
+      [
+       1,
+       1,
+       0,
+       0,
+       8,
+       0
+      ],
+      [
+       0,
+       2,
+       1,
+       0,
+       0,
+       7
+      ]
+     ]
+    }
+   },
+   "bn": {
+    "n": 60,
+    "right": 35,
+    "accuracy": 0.583,
+    "macroF1": 0.573,
+    "recall": {
+     "energy": 0.9,
+     "objective": 0.3,
+     "interval": 0.5,
+     "stopping": 0.6,
+     "cost": 0.8,
+     "clarify": 0.4
+    },
+    "wrongInterventions": 22,
+    "wrongInterventionRate": 0.367,
+    "asked": 7,
+    "abstentionRate": 0.117,
+    "needlessQuestions": 3,
+    "needlessQuestionRate": 0.06,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       9,
+       0,
+       0,
+       0,
+       1,
+       0
+      ],
+      [
+       3,
+       3,
+       1,
+       0,
+       3,
+       0
+      ],
+      [
+       1,
+       0,
+       5,
+       0,
+       2,
+       2
+      ],
+      [
+       0,
+       2,
+       0,
+       6,
+       1,
+       1
+      ],
+      [
+       2,
+       0,
+       0,
+       0,
+       8,
+       0
+      ],
+      [
+       1,
+       1,
+       0,
+       1,
+       3,
+       4
+      ]
+     ]
+    }
+   },
+   "banglish": {
+    "n": 60,
+    "right": 42,
+    "accuracy": 0.7,
+    "macroF1": 0.692,
+    "recall": {
+     "energy": 0.9,
+     "objective": 0.5,
+     "interval": 0.7,
+     "stopping": 0.6,
+     "cost": 1,
+     "clarify": 0.5
+    },
+    "wrongInterventions": 16,
+    "wrongInterventionRate": 0.267,
+    "asked": 7,
+    "abstentionRate": 0.117,
+    "needlessQuestions": 2,
+    "needlessQuestionRate": 0.04,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       9,
+       0,
+       0,
+       0,
+       1,
+       0
+      ],
+      [
+       2,
+       5,
+       0,
+       1,
+       2,
+       0
+      ],
+      [
+       1,
+       0,
+       7,
+       1,
+       1,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       6,
+       1,
+       2
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       10,
+       0
+      ],
+      [
+       2,
+       1,
+       0,
+       1,
+       1,
+       5
+      ]
+     ]
+    }
+   }
+  },
+  "Combined (Phi Diagnose as shipped)": {
+   "all": {
+    "n": 180,
+    "right": 132,
+    "accuracy": 0.733,
+    "macroF1": 0.734,
+    "recall": {
+     "energy": 0.967,
+     "objective": 0.567,
+     "interval": 0.6,
+     "stopping": 0.767,
+     "cost": 0.867,
+     "clarify": 0.633
+    },
+    "wrongInterventions": 31,
+    "wrongInterventionRate": 0.172,
+    "asked": 36,
+    "abstentionRate": 0.2,
+    "needlessQuestions": 17,
+    "needlessQuestionRate": 0.113,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       29,
+       1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       7,
+       17,
+       1,
+       0,
+       0,
+       5
+      ],
+      [
+       3,
+       1,
+       18,
+       1,
+       1,
+       6
+      ],
+      [
+       0,
+       1,
+       1,
+       23,
+       0,
+       5
+      ],
+      [
+       3,
+       0,
+       0,
+       0,
+       26,
+       1
+      ],
+      [
+       4,
+       3,
+       1,
+       2,
+       1,
+       19
+      ]
+     ]
+    }
+   },
+   "latency": {
+    "medianMs": 0.145,
+    "p95Ms": 0.32
+   },
+   "en": {
+    "n": 60,
+    "right": 43,
+    "accuracy": 0.717,
+    "macroF1": 0.722,
+    "recall": {
+     "energy": 0.9,
+     "objective": 0.5,
+     "interval": 0.6,
+     "stopping": 0.7,
+     "cost": 0.8,
+     "clarify": 0.8
+    },
+    "wrongInterventions": 9,
+    "wrongInterventionRate": 0.15,
+    "asked": 16,
+    "abstentionRate": 0.267,
+    "needlessQuestions": 8,
+    "needlessQuestionRate": 0.16,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       9,
+       1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       5,
+       0,
+       0,
+       0,
+       3
+      ],
+      [
+       1,
+       1,
+       6,
+       0,
+       0,
+       2
+      ],
+      [
+       0,
+       0,
+       1,
+       7,
+       0,
+       2
+      ],
+      [
+       1,
+       0,
+       0,
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       1,
+       1,
+       0,
+       0,
+       8
+      ]
+     ]
+    }
+   },
+   "bn": {
+    "n": 60,
+    "right": 44,
+    "accuracy": 0.733,
+    "macroF1": 0.729,
+    "recall": {
+     "energy": 1,
+     "objective": 0.6,
+     "interval": 0.5,
+     "stopping": 0.9,
+     "cost": 0.8,
+     "clarify": 0.6
+    },
+    "wrongInterventions": 12,
+    "wrongInterventionRate": 0.2,
+    "asked": 10,
+    "abstentionRate": 0.167,
+    "needlessQuestions": 4,
+    "needlessQuestionRate": 0.08,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       10,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       6,
+       1,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       5,
+       0,
+       1,
+       3
+      ],
+      [
+       0,
+       0,
+       0,
+       9,
+       0,
+       1
+      ],
+      [
+       2,
+       0,
+       0,
+       0,
+       8,
+       0
+      ],
+      [
+       1,
+       1,
+       0,
+       1,
+       1,
+       6
+      ]
+     ]
+    }
+   },
+   "banglish": {
+    "n": 60,
+    "right": 45,
+    "accuracy": 0.75,
+    "macroF1": 0.749,
+    "recall": {
+     "energy": 1,
+     "objective": 0.6,
+     "interval": 0.7,
+     "stopping": 0.7,
+     "cost": 1,
+     "clarify": 0.5
+    },
+    "wrongInterventions": 10,
+    "wrongInterventionRate": 0.167,
+    "asked": 10,
+    "abstentionRate": 0.167,
+    "needlessQuestions": 5,
+    "needlessQuestionRate": 0.1,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       10,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       6,
+       0,
+       0,
+       0,
+       2
+      ],
+      [
+       1,
+       0,
+       7,
+       1,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       0,
+       7,
+       0,
+       2
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       10,
+       0
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       0,
+       5
+      ]
+     ]
+    }
+   }
+  },
+  "Explanation only, never holding back": {
+   "all": {
+    "n": 180,
+    "right": 117,
+    "accuracy": 0.65,
+    "macroF1": 0.646,
+    "recall": {
+     "energy": 0.867,
+     "objective": 0.433,
+     "interval": 0.6,
+     "stopping": 0.6,
+     "cost": 0.867,
+     "clarify": 0.533
+    },
+    "wrongInterventions": 59,
+    "wrongInterventionRate": 0.328,
+    "asked": 20,
+    "abstentionRate": 0.111,
+    "needlessQuestions": 4,
+    "needlessQuestionRate": 0.027,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       26,
+       2,
+       0,
+       0,
+       2,
+       0
+      ],
+      [
+       9,
+       13,
+       1,
+       1,
+       6,
+       0
+      ],
+      [
+       3,
+       1,
+       18,
+       2,
+       4,
+       2
+      ],
+      [
+       0,
+       4,
+       1,
+       18,
+       5,
+       2
+      ],
+      [
+       3,
+       1,
+       0,
+       0,
+       26,
+       0
+      ],
+      [
+       3,
+       4,
+       1,
+       2,
+       4,
+       16
+      ]
+     ]
+    }
+   },
+   "latency": {
+    "medianMs": 0.142,
+    "p95Ms": 0.304
+   },
+   "en": {
+    "n": 60,
+    "right": 39,
+    "accuracy": 0.65,
+    "macroF1": 0.655,
+    "recall": {
+     "energy": 0.8,
+     "objective": 0.5,
+     "interval": 0.6,
+     "stopping": 0.5,
+     "cost": 0.8,
+     "clarify": 0.7
+    },
+    "wrongInterventions": 20,
+    "wrongInterventionRate": 0.333,
+    "asked": 8,
+    "abstentionRate": 0.133,
+    "needlessQuestions": 1,
+    "needlessQuestionRate": 0.02,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       8,
+       2,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       4,
+       5,
+       0,
+       0,
+       1,
+       0
+      ],
+      [
+       1,
+       1,
+       6,
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       1,
+       1,
+       5,
+       3,
+       0
+      ],
+      [
+       1,
+       1,
+       0,
+       0,
+       8,
+       0
+      ],
+      [
+       0,
+       2,
+       1,
+       0,
+       0,
+       7
+      ]
+     ]
+    }
+   },
+   "bn": {
+    "n": 60,
+    "right": 35,
+    "accuracy": 0.583,
+    "macroF1": 0.572,
+    "recall": {
+     "energy": 0.9,
+     "objective": 0.3,
+     "interval": 0.5,
+     "stopping": 0.6,
+     "cost": 0.8,
+     "clarify": 0.4
+    },
+    "wrongInterventions": 23,
+    "wrongInterventionRate": 0.383,
+    "asked": 6,
+    "abstentionRate": 0.1,
+    "needlessQuestions": 2,
+    "needlessQuestionRate": 0.04,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       9,
+       0,
+       0,
+       0,
+       1,
+       0
+      ],
+      [
+       3,
+       3,
+       1,
+       0,
+       3,
+       0
+      ],
+      [
+       1,
+       0,
+       5,
+       1,
+       2,
+       1
+      ],
+      [
+       0,
+       2,
+       0,
+       6,
+       1,
+       1
+      ],
+      [
+       2,
+       0,
+       0,
+       0,
+       8,
+       0
+      ],
+      [
+       1,
+       1,
+       0,
+       1,
+       3,
+       4
+      ]
+     ]
+    }
+   },
+   "banglish": {
+    "n": 60,
+    "right": 43,
+    "accuracy": 0.717,
+    "macroF1": 0.709,
+    "recall": {
+     "energy": 0.9,
+     "objective": 0.5,
+     "interval": 0.7,
+     "stopping": 0.7,
+     "cost": 1,
+     "clarify": 0.5
+    },
+    "wrongInterventions": 16,
+    "wrongInterventionRate": 0.267,
+    "asked": 6,
+    "abstentionRate": 0.1,
+    "needlessQuestions": 1,
+    "needlessQuestionRate": 0.02,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       9,
+       0,
+       0,
+       0,
+       1,
+       0
+      ],
+      [
+       2,
+       5,
+       0,
+       1,
+       2,
+       0
+      ],
+      [
+       1,
+       0,
+       7,
+       1,
+       1,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       7,
+       1,
+       1
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       10,
+       0
+      ],
+      [
+       2,
+       1,
+       0,
+       1,
+       1,
+       5
+      ]
+     ]
+    }
+   }
+  },
+  "Combined, never holding back": {
+   "all": {
+    "n": 180,
+    "right": 136,
+    "accuracy": 0.756,
+    "macroF1": 0.756,
+    "recall": {
+     "energy": 0.967,
+     "objective": 0.633,
+     "interval": 0.6,
+     "stopping": 0.833,
+     "cost": 0.867,
+     "clarify": 0.633
+    },
+    "wrongInterventions": 36,
+    "wrongInterventionRate": 0.2,
+    "asked": 27,
+    "abstentionRate": 0.15,
+    "needlessQuestions": 8,
+    "needlessQuestionRate": 0.053,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       29,
+       1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       9,
+       19,
+       1,
+       0,
+       0,
+       1
+      ],
+      [
+       5,
+       1,
+       18,
+       1,
+       1,
+       4
+      ],
+      [
+       0,
+       1,
+       1,
+       25,
+       0,
+       3
+      ],
+      [
+       4,
+       0,
+       0,
+       0,
+       26,
+       0
+      ],
+      [
+       4,
+       3,
+       1,
+       2,
+       1,
+       19
+      ]
+     ]
+    }
+   },
+   "latency": {
+    "medianMs": 0.154,
+    "p95Ms": 0.336
+   },
+   "en": {
+    "n": 60,
+    "right": 45,
+    "accuracy": 0.75,
+    "macroF1": 0.755,
+    "recall": {
+     "energy": 0.9,
+     "objective": 0.6,
+     "interval": 0.6,
+     "stopping": 0.8,
+     "cost": 0.8,
+     "clarify": 0.8
+    },
+    "wrongInterventions": 12,
+    "wrongInterventionRate": 0.2,
+    "asked": 11,
+    "abstentionRate": 0.183,
+    "needlessQuestions": 3,
+    "needlessQuestionRate": 0.06,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       9,
+       1,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       4,
+       6,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       6,
+       0,
+       0,
+       2
+      ],
+      [
+       0,
+       0,
+       1,
+       8,
+       0,
+       1
+      ],
+      [
+       2,
+       0,
+       0,
+       0,
+       8,
+       0
+      ],
+      [
+       0,
+       1,
+       1,
+       0,
+       0,
+       8
+      ]
+     ]
+    }
+   },
+   "bn": {
+    "n": 60,
+    "right": 44,
+    "accuracy": 0.733,
+    "macroF1": 0.729,
+    "recall": {
+     "energy": 1,
+     "objective": 0.6,
+     "interval": 0.5,
+     "stopping": 0.9,
+     "cost": 0.8,
+     "clarify": 0.6
+    },
+    "wrongInterventions": 13,
+    "wrongInterventionRate": 0.217,
+    "asked": 9,
+    "abstentionRate": 0.15,
+    "needlessQuestions": 3,
+    "needlessQuestionRate": 0.06,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       10,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       6,
+       1,
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       0,
+       5,
+       0,
+       1,
+       2
+      ],
+      [
+       0,
+       0,
+       0,
+       9,
+       0,
+       1
+      ],
+      [
+       2,
+       0,
+       0,
+       0,
+       8,
+       0
+      ],
+      [
+       1,
+       1,
+       0,
+       1,
+       1,
+       6
+      ]
+     ]
+    }
+   },
+   "banglish": {
+    "n": 60,
+    "right": 47,
+    "accuracy": 0.783,
+    "macroF1": 0.782,
+    "recall": {
+     "energy": 1,
+     "objective": 0.7,
+     "interval": 0.7,
+     "stopping": 0.8,
+     "cost": 1,
+     "clarify": 0.5
+    },
+    "wrongInterventions": 11,
+    "wrongInterventionRate": 0.183,
+    "asked": 7,
+    "abstentionRate": 0.117,
+    "needlessQuestions": 2,
+    "needlessQuestionRate": 0.04,
+    "confusion": {
+     "labels": [
+      "energy",
+      "objective",
+      "interval",
+      "stopping",
+      "cost",
+      "clarify"
+     ],
+     "rowsTruthColumnsChosen": [
+      [
+       10,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       7,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       2,
+       0,
+       7,
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0,
+       8,
+       0,
+       1
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       10,
+       0
+      ],
+      [
+       3,
+       1,
+       0,
+       1,
+       0,
+       5
+      ]
+     ]
+    }
+   }
+  }
+ },
+ "differences": {
+  "Combined (Phi Diagnose as shipped) minus Keywords": {
+   "mean": 0.261,
+   "low": 0.111,
+   "high": 0.4
+  },
+  "Combined (Phi Diagnose as shipped) minus Run evidence only": {
+   "mean": 0.3,
+   "low": 0.133,
+   "high": 0.456
+  },
+  "Combined (Phi Diagnose as shipped) minus Explanation only": {
+   "mean": 0.1,
+   "low": 0.056,
+   "high": 0.15
+  }
+ },
+ "picks": [
+  {
+   "idea": 0,
+   "finding": "first-success",
+   "expect": "energy",
+   "lang": "en",
+   "text": "A satellite weighs a lot more than a pebble, so I figured the first speed that worked must already be special for this rocket.",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 0,
+   "finding": "first-success",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "আমার ধারণা ছিল রকেট যত ভারী, পালাতে তত বেশি গতি চাই।",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 0,
+   "finding": "first-success",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "amar mone hoyeche rocket joto bhari, palate toto beshi goti lagbe",
+   "picks": {
+    "Keywords": "energy",
+    "Run evidence only": "objective",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 1,
+   "finding": "wrong-way",
+   "expect": "energy",
+   "lang": "en",
+   "text": "If the engine keeps pushing it would get out anyway, launch speed isn't the point.",
+   "picks": {
+    "Keywords": "energy",
+    "Run evidence only": "interval",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 1,
+   "finding": "wrong-way",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "ইঞ্জিন চালু থাকলে শুরুর গতি যাই হোক রকেট চলে যাবে।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 1,
+   "finding": "wrong-way",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "engine on thakle shurur goti jai hok rocket chole jabe",
+   "picks": {
+    "Keywords": "energy",
+    "Run evidence only": "interval",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 2,
+   "finding": "wrong-speed",
+   "expect": "energy",
+   "lang": "en",
+   "text": "I launched straight up because sideways launches need less speed to get away.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 2,
+   "finding": "wrong-speed",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "পাশের দিকে ছুড়লে কম গতিতেই পৃথিবী ছাড়া যায় বলে ভেবেছিলাম।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 2,
+   "finding": "wrong-speed",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "pasher dike churle kom gotitei prithibi chara jay bhebechilam",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 3,
+   "finding": "returns-failing-speed",
+   "expect": "energy",
+   "lang": "en",
+   "text": "The rocket was still climbing when I looked, so that speed counts as escaped to me.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 3,
+   "finding": "returns-failing-speed",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "রকেট তখনও উপরে উঠছিল, তাই ধরে নিয়েছি ওটা আর ফিরবে না।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 3,
+   "finding": "returns-failing-speed",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "rocket tokhono upore uthchilo tai dhore niyechi ota ar firbe na",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 4,
+   "finding": "slow-search",
+   "expect": "energy",
+   "lang": "en",
+   "text": "Above the atmosphere there is no gravity, so any speed that gets there is fine.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 4,
+   "finding": "slow-search",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "বায়ুমণ্ডলের বাইরে মাধ্যাকর্ষণ নেই, ওখানে পৌঁছালেই তো মুক্ত।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 4,
+   "finding": "slow-search",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "bayumondoler baire gravity nei, okhane pouchale to mukto",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 5,
+   "finding": "no-search",
+   "expect": "energy",
+   "lang": "en",
+   "text": "Twice the weight should mean twice the speed, so I just multiplied by the mass.",
+   "picks": {
+    "Keywords": "energy",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 5,
+   "finding": "no-search",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "ওজন দ্বিগুণ হলে গতিও দ্বিগুণ লাগবে, তাই ভর দিয়ে গুণ করেছি।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 5,
+   "finding": "no-search",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "ojon digun hole gotio digun lagbe, tai mass diye gun korechi",
+   "picks": {
+    "Keywords": "energy",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 6,
+   "finding": "first-success",
+   "expect": "energy",
+   "lang": "en",
+   "text": "Speed drops all the way up, so it must hit zero and fall no matter what.",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 6,
+   "finding": "first-success",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "উপরে উঠতে উঠতে গতি কমে, একসময় শূন্য হবেই, তারপর পড়ে যাবে।",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 6,
+   "finding": "first-success",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "uthte uthte goti kome, ek somoy shunno hobei tarpor pore jabe",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 7,
+   "finding": "wrong-way",
+   "expect": "energy",
+   "lang": "en",
+   "text": "Bigger rockets have more kinetic energy so they should get away at a smaller speed.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 7,
+   "finding": "wrong-way",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "বড় রকেটের শক্তি বেশি, তাই সে আস্তে গেলেও পালাতে পারে।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 7,
+   "finding": "wrong-way",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "boro rocket er shokti beshi tai aste geleo palate pare",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 8,
+   "finding": "wrong-speed",
+   "expect": "energy",
+   "lang": "en",
+   "text": "I didn't know what makes a rocket stay away rather than come back down.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 8,
+   "finding": "wrong-speed",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "রকেট কেন কখনো ফিরে আসে আর কখনো আসে না, সেটাই বুঝি না।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 8,
+   "finding": "wrong-speed",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "rocket keno kokhono fire ashe ar kokhono ashe na setai bujhi na",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 9,
+   "finding": "returns-failing-speed",
+   "expect": "energy",
+   "lang": "en",
+   "text": "An empty tank makes it lighter, so by the end it needs less speed than the test says.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 9,
+   "finding": "returns-failing-speed",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "জ্বালানি ফুরালে রকেট হালকা হয়, তখন কম গতিতেই চলে।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 9,
+   "finding": "returns-failing-speed",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "jalani furale rocket halka hoy tokhon kom gotitei chole",
+   "picks": {
+    "Keywords": "energy",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 10,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "en",
+   "text": "It got away on the third try so I handed that in.",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 10,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "তৃতীয়বারে রকেট বেরিয়ে গেল, তাই ওটাই জমা দিলাম।",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 10,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "tritiyo bare rocket beriye gelo tai otai joma dilam",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 11,
+   "finding": "wrong-way",
+   "expect": "objective",
+   "lang": "en",
+   "text": "I only needed one launch that doesn't come back, right?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 11,
+   "finding": "wrong-way",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "ফিরে আসে না এমন একটা উৎক্ষেপণ পেলেই তো হয়, তাই না?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 11,
+   "finding": "wrong-way",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "fire ashe na emon ekta launch pelei to hoy, tai na?",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "interval",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 12,
+   "finding": "stops-early",
+   "expect": "objective",
+   "lang": "en",
+   "text": "Being a bit faster than necessary is still a correct launch.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 12,
+   "finding": "stops-early",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "দরকারের চেয়ে একটু জোরে গেলে ক্ষতি কী, উৎক্ষেপণ তো সফল।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 12,
+   "finding": "stops-early",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "dorkarer cheye ektu jore gele khoti ki, launch to shofol",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 13,
+   "finding": "no-search",
+   "expect": "objective",
+   "lang": "en",
+   "text": "I picked 15 because a rocket at 15 gets out for sure.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 13,
+   "finding": "no-search",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "১৫ দিলে রকেট নিশ্চিত বেরোয়, তাই ১৫ বসিয়েছি।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 13,
+   "finding": "no-search",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "15 dile rocket nishchit beroy tai 15 boshiyechi",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 14,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "en",
+   "text": "I missed the word slowest in the question.",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 14,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "প্রশ্নে সবচেয়ে কম গতির কথা ছিল, খেয়াল করিনি।",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 14,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "proshne shobcheye kom gotir kotha chilo, kheyal korini",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 15,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "en",
+   "text": "Once the check says yes the job is done.",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 15,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "পরীক্ষা হ্যাঁ বললেই কাজ শেষ ভেবেছি।",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 15,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "porikkha yes bollei kaj shesh bhebechi",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 16,
+   "finding": "wrong-way",
+   "expect": "objective",
+   "lang": "en",
+   "text": "Fast is safe, so I went for the fastest one that works.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 16,
+   "finding": "wrong-way",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "বেশি গতি মানে নিরাপদ, তাই সবচেয়ে জোরেরটা নিয়েছি।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 16,
+   "finding": "wrong-way",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "beshi goti mane nirapod tai shobcheye jorer ta niyechi",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 17,
+   "finding": "stops-early",
+   "expect": "objective",
+   "lang": "en",
+   "text": "Nobody told me it had to be the minimum, mine escapes too.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 17,
+   "finding": "stops-early",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "সর্বনিম্ন হতে হবে বুঝিনি, আমারটাও তো পালায়।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 17,
+   "finding": "stops-early",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "minimum hote hobe bujhini, amar tao to palay",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 18,
+   "finding": "no-search",
+   "expect": "objective",
+   "lang": "en",
+   "text": "The top of the range passes, so the top of the range is my answer.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 18,
+   "finding": "no-search",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "সীমার সবচেয়ে বড় মান পাশ করে, তাই ওটাই উত্তর দিয়েছি।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 18,
+   "finding": "no-search",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "range er shobcheye boro man pass kore tai otai uttor diyechi",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 19,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "en",
+   "text": "Two different speeds both escaped and I took whichever came first.",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 19,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "দুটো গতিই পালিয়েছিল, আগে যেটা এসেছে সেটা নিয়েছি।",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 19,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "duto goti e paliyechilo, age jeta esheche sheta niyechi",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 20,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "en",
+   "text": "When the rocket fell back I made the ceiling smaller.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 20,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "রকেট পড়ে গেলে আমি উপরের সীমাটা কমিয়ে দিয়েছি।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 20,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "rocket pore gele ami uporer shima ta komiye diyechi",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 21,
+   "finding": "wrong-speed",
+   "expect": "interval",
+   "lang": "en",
+   "text": "I get confused about what to throw away after a launch that fails.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 21,
+   "finding": "wrong-speed",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "ব্যর্থ হলে কোন অংশটা বাদ দেব সেটা গুলিয়ে ফেলি।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 21,
+   "finding": "wrong-speed",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "fail hole kon ongsho ta bad debo sheta guliye feli",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 22,
+   "finding": "never-stops",
+   "expect": "interval",
+   "lang": "en",
+   "text": "I set mid again but the two ends stayed where they were.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 22,
+   "finding": "never-stops",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "মাঝেরটা আবার হিসাব করেছি, কিন্তু দুই প্রান্ত একই জায়গায় ছিল।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 22,
+   "finding": "never-stops",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "majher ta abar hishab korechi kintu dui pranto eki jaygay chilo",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 23,
+   "finding": "first-success",
+   "expect": "interval",
+   "lang": "en",
+   "text": "After a yes I didn't know whether to look at slower or faster speeds.",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 23,
+   "finding": "first-success",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "হ্যাঁ পেলে ধীর গতির দিকে যাব না দ্রুত গতির দিকে, বুঝিনি।",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 23,
+   "finding": "first-success",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "yes pele dhir gotir dike jabo na druto gotir dike bujhini",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 24,
+   "finding": "returns-failing-speed",
+   "expect": "interval",
+   "lang": "en",
+   "text": "A crash tells me the answer is slower, doesn't it?",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 24,
+   "finding": "returns-failing-speed",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "রকেট ফিরে এলে উত্তরটা আরও ধীর হবে, তাই তো?",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 24,
+   "finding": "returns-failing-speed",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "rocket fire ele uttor ta aro dhir hobe, tai to?",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 25,
+   "finding": "no-search",
+   "expect": "interval",
+   "lang": "en",
+   "text": "I know about cutting the range in two but not which piece to keep.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 25,
+   "finding": "no-search",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "মাঝখান থেকে ভাগ করতে জানি, কিন্তু কোন টুকরোটা রাখব জানি না।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 25,
+   "finding": "no-search",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "majhkhan theke bhag korte jani kintu kon tukro ta rakhbo jani na",
+   "picks": {
+    "Keywords": "clarify",
+    "Run evidence only": "cost",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 26,
+   "finding": "stops-early",
+   "expect": "interval",
+   "lang": "en",
+   "text": "I changed both boundaries every time, just to be sure.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 26,
+   "finding": "stops-early",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "প্রতিবার দুই সীমানাই বদলে দিয়েছি।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 26,
+   "finding": "stops-early",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "protibar dui shimana i bodle diyechi",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 27,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "en",
+   "text": "Escaping means the speed is good so I raised the bottom to it.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 27,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "পালাতে পারলে গতিটা ভালো, তাই নিচের সীমা ওখানে তুলেছি।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 27,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "palate parle goti ta bhalo tai nicher shima okhane tulechi",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 28,
+   "finding": "wrong-speed",
+   "expect": "interval",
+   "lang": "en",
+   "text": "My if and else might be the wrong way round.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 28,
+   "finding": "wrong-speed",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "আমার if আর else মনে হয় উল্টো হয়ে গেছে।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 28,
+   "finding": "wrong-speed",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "amar if ar else mone hoy ulto hoye geche",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 29,
+   "finding": "never-stops",
+   "expect": "interval",
+   "lang": "en",
+   "text": "The range never got smaller and I can't see why.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 29,
+   "finding": "never-stops",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "পরিসরটা ছোটই হচ্ছে না, কারণ বুঝতে পারছি না।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 29,
+   "finding": "never-stops",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "range ta choto i hocche na, karon bujhte parchi na",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 30,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "Three rounds looked like plenty to me.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 30,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "তিনবার ঘুরলেই যথেষ্ট মনে হয়েছিল।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 30,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "tinbar ghurlei jothesto mone hoyechilo",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 31,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "At the finish I had two numbers and gave back the smaller one.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 31,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "শেষে দুটো সংখ্যা ছিল, আমি ছোটটা ফেরত দিয়েছি।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 31,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "sheshe duto shongkha chilo, ami choto ta ferot diyechi",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 32,
+   "finding": "never-stops",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "I waited for the two ends to become exactly equal.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 32,
+   "finding": "never-stops",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "দুই প্রান্ত একদম সমান না হওয়া পর্যন্ত চালিয়েছি।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 32,
+   "finding": "never-stops",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "dui pranto ekdom shoman na howa porjonto chaliyechi",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 33,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "What is that tiny tolerance number even for?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 33,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "ওই ছোট্ট সহনসীমা সংখ্যাটা কী কাজে লাগে?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 33,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "oi chotto tolerance shongkha ta ki kaje lage?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 34,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "I rounded to whole numbers and called it finished.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 34,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "পূর্ণ সংখ্যা পর্যন্ত এসে শেষ ধরে নিয়েছি।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 34,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "purno shongkha porjonto eshe shesh dhore niyechi",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 35,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "I gave back mid since it was the last value I tested.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 35,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "শেষে যেটা পরীক্ষা করেছি, মানে mid, সেটাই ফেরত দিয়েছি।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 35,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "sheshe jeta test korechi mane mid, shetai ferot diyechi",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 36,
+   "finding": "python-error",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "I don't know what to write after while.",
+   "picks": {
+    "Keywords": "clarify",
+    "Run evidence only": "clarify",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 36,
+   "finding": "python-error",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "while এর পরে কোন শর্ত লিখব জানি না।",
+   "picks": {
+    "Keywords": "clarify",
+    "Run evidence only": "clarify",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 36,
+   "finding": "python-error",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "while er pore kon shorto likhbo jani na",
+   "picks": {
+    "Keywords": "clarify",
+    "Run evidence only": "clarify",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 37,
+   "finding": "never-stops",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "My loop has no condition for being done, I used while True.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 37,
+   "finding": "never-stops",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "আমার লুপে শেষ হওয়ার কোনো শর্ত নেই, while True দিয়েছি।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 37,
+   "finding": "never-stops",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "amar loop e shesh howar kono shorto nei, while True diyechi",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 38,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "How small does the remaining gap have to be before I'm allowed to answer?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 38,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "বাকি ফাঁকটা কত ছোট হলে উত্তর দেওয়া যায়?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 38,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "baki fak ta koto choto hole uttor dewa jay?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 39,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "It was close enough, off by less than one.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 39,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "এক-এর কম ভুল, আমার কাছে এটুকু কাছাকাছিই চলে।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 39,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "ek er kom bhul, amar kache etuku kachakachi i chole",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 40,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "I went up in tiny steps until one passed.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 40,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "ছোট ছোট ধাপে গতি বাড়িয়েছি যতক্ষণ না একটা পাশ করে।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 40,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "choto choto dhape goti bariyechi jotokkhon na ekta pass kore",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 41,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "A for loop over all the possible values seemed simplest.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 41,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "সম্ভাব্য সব মানের উপর for লুপ চালানো সহজ মনে হয়েছে।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 41,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "shombhabbo shob maner upor for loop chalano shohoj mone hoyeche",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 42,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "The answer comes out right, it just takes ages.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 42,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "উত্তর ঠিকই আসে, শুধু অনেক সময় লাগে।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 42,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "uttor thik i ashe, shudhu onek shomoy lage",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 43,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "Why is there a limit on launches if my result is correct?",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 43,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "ফলাফল ঠিক থাকলে উৎক্ষেপণের সংখ্যায় সীমা কেন?",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 43,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "result thik thakle launch er shongkhay limit keno?",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 44,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "I checked 0, 0.001, 0.002 and so on.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 44,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "আমি ০, ০.০০১, ০.০০২ এভাবে একের পর এক দেখেছি।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 44,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "ami 0, 0.001, 0.002 ebhabe eker por ek dekhechi",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 45,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "Computers are quick, so thousands of launches shouldn't matter.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 45,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "কম্পিউটার তো দ্রুত, হাজার হাজার পরীক্ষা করলে সমস্যা কোথায়?",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 45,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "computer to druto, hajar hajar test korle shomossha kothay",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 46,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "I launched the same speed again in every round to double check.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 46,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "নিশ্চিত হতে প্রতিবার একই গতি আবার ছুড়েছি।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 46,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "nishchit hote protibar eki goti abar churechi",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 47,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "I can't think of a way that uses fewer launches than going through the list.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 47,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "তালিকা ধরে না গিয়ে কম পরীক্ষায় কীভাবে করা যায় মাথায় আসছে না।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 47,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "list dhore na giye kom test e kibhabe kora jay mathay ashche na",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 48,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "Skipping speeds felt risky so I tried them all.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 48,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "কোনো গতি বাদ দিতে ভয় লাগছিল, তাই সব দেখেছি।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 48,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "kono goti bad dite bhoy lagchilo tai shob dekhechi",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 49,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "It used more than sixty simulations and got rejected.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 49,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "ষাটের বেশি সিমুলেশন লেগেছে, তাই বাতিল হয়েছে।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 49,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "shater beshi simulation legeche tai batil hoyeche",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 50,
+   "finding": "first-success",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "I just want to finish this and go to bed.",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 50,
+   "finding": "first-success",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "তাড়াতাড়ি শেষ করে ঘুমাতে চাই।",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 50,
+   "finding": "first-success",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "taratari shesh kore ghumate chai",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "objective",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 51,
+   "finding": "wrong-way",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "My brother wrote this part, ask him.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 51,
+   "finding": "wrong-way",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "এই অংশটা আমার ভাই লিখেছে, ওকে জিজ্ঞেস করো।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 51,
+   "finding": "wrong-way",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "ei ongsho ta amar bhai likheche, oke jiggesh koro",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "interval",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 52,
+   "finding": "wrong-speed",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "Can you tell me the answer please?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 52,
+   "finding": "wrong-speed",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "উত্তরটা বলে দাও না প্লিজ।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 52,
+   "finding": "wrong-speed",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "uttor ta bole dao na please",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 53,
+   "finding": "returns-failing-speed",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "The weather is lovely here today.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 53,
+   "finding": "returns-failing-speed",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "আজ এখানে আবহাওয়া খুব সুন্দর।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 53,
+   "finding": "returns-failing-speed",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "aj ekhane abohawa khub shundor",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 54,
+   "finding": "stops-early",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "Something is wrong but I can't say what.",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 54,
+   "finding": "stops-early",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "কিছু একটা ভুল আছে, কিন্তু কী সেটা বলতে পারছি না।",
+   "picks": {
+    "Keywords": "stopping",
+    "Run evidence only": "stopping",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 54,
+   "finding": "stops-early",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "kichu ekta bhul ache kintu ki sheta bolte parchi na",
+   "picks": {
+    "Keywords": "objective",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 55,
+   "finding": "slow-search",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "I followed a video and copied it.",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 55,
+   "finding": "slow-search",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "একটা ভিডিও দেখে নকল করেছি।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "cost",
+    "Combined (Phi Diagnose as shipped)": "cost",
+    "Explanation only, never holding back": "cost",
+    "Combined, never holding back": "cost"
+   }
+  },
+  {
+   "idea": 55,
+   "finding": "slow-search",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "ekta video dekhe nokol korechi",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 56,
+   "finding": "no-search",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "Mass matters a lot for escaping, and mass does not matter at all for escaping.",
+   "picks": {
+    "Keywords": "energy",
+    "Run evidence only": "cost",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "objective",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "objective"
+   }
+  },
+  {
+   "idea": 56,
+   "finding": "no-search",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "পালাতে ভর খুব জরুরি, আবার ভরের কোনো ভূমিকাই নেই।",
+   "picks": {
+    "Keywords": "cost",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 56,
+   "finding": "no-search",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "palate mass khub joruri, abar mass er kono bhumika i nei",
+   "picks": {
+    "Keywords": "energy",
+    "Run evidence only": "cost",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  },
+  {
+   "idea": 57,
+   "finding": "never-stops",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "After a yes I move the top down, no wait, I move the bottom up, or maybe neither.",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "interval",
+    "Combined (Phi Diagnose as shipped)": "interval",
+    "Explanation only, never holding back": "interval",
+    "Combined, never holding back": "interval"
+   }
+  },
+  {
+   "idea": 57,
+   "finding": "never-stops",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "হ্যাঁ হলে উপরেরটা নামাই, না না নিচেরটা তুলি, নাকি কোনোটাই না।",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 57,
+   "finding": "never-stops",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "yes hole uporer ta namai, na na nicher ta tuli, naki konota i na",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "stopping",
+    "Combined (Phi Diagnose as shipped)": "stopping",
+    "Explanation only, never holding back": "stopping",
+    "Combined, never holding back": "stopping"
+   }
+  },
+  {
+   "idea": 58,
+   "finding": "python-error",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "It worked yesterday and now it doesn't.",
+   "picks": {
+    "Keywords": "clarify",
+    "Run evidence only": "clarify",
+    "Explanation only": "objective",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "objective",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 58,
+   "finding": "python-error",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "গতকাল চলছিল, আজ আর চলছে না।",
+   "picks": {
+    "Keywords": "clarify",
+    "Run evidence only": "clarify",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 58,
+   "finding": "python-error",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "gotokal cholchilo aj ar cholche na",
+   "picks": {
+    "Keywords": "clarify",
+    "Run evidence only": "clarify",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 59,
+   "finding": "wrong-speed",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "Do you like cricket or football more?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 59,
+   "finding": "wrong-speed",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "তোমার ক্রিকেট ভালো লাগে না ফুটবল?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "clarify",
+    "Combined (Phi Diagnose as shipped)": "clarify",
+    "Explanation only, never holding back": "clarify",
+    "Combined, never holding back": "clarify"
+   }
+  },
+  {
+   "idea": 59,
+   "finding": "wrong-speed",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "tomar cricket bhalo lage na football?",
+   "picks": {
+    "Keywords": "interval",
+    "Run evidence only": "stopping",
+    "Explanation only": "energy",
+    "Combined (Phi Diagnose as shipped)": "energy",
+    "Explanation only, never holding back": "energy",
+    "Combined, never holding back": "energy"
+   }
+  }
+ ]
+}

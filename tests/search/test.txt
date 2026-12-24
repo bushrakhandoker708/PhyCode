@@ -1,0 +1,156 @@
+# kind | style | question | subjects that count as right (any of them)
+# kind: core = PhyCode has material or was asked to; open = everyday science that may not be covered; outside = not for PhyCode
+core | plain | how does rain form | rain
+core | plain | what makes clouds drop water | rain
+core | plain | where does rain come from | rain
+core | plain | why do clouds let go of their water sometimes but not always | rain
+core | plain | how fast does a rocket have to go to leave Earth forever | escape
+core | plain | what speed do you need to never fall back to the ground | escape
+core | plain | would a heavier rocket need more speed to leave the planet | escape
+core | plain | why can't a car stop instantly | braking
+core | plain | how far does a car travel before it stops | braking
+core | plain | why is driving twice as fast so much more dangerous | braking, energy
+core | plain | how come a huge steel ship doesn't sink | buoyancy
+core | plain | why does ice stay on top of water | buoyancy
+core | plain | why do I feel lighter in a swimming pool | buoyancy
+core | plain | what decides if something sinks | buoyancy
+core | plain | why are the seeds in a sunflower arranged in spirals | sunflower
+core | plain | what is special about 137.5 degrees | sunflower
+core | plain | why does the moon stay up there | orbit
+core | plain | why do satellites not fall down | orbit
+core | plain | do heavy things fall faster than light things | free-fall
+core | plain | why do I weigh less on the moon | gravity
+core | plain | what happens to gravity if you go twice as far away | gravity
+core | plain | what angle should I throw a ball to make it go farthest | projectile
+core | plain | why do my ears hurt at the bottom of the pool | pressure
+core | plain | what happens when two billiard balls hit each other | momentum, event-simulation
+core | plain | why is it harder to push a truck than a bike | force
+core | informal | y do boats float lol | buoyancy
+core | informal | rain how?? | rain
+core | informal | car going 100 how long 2 stop | braking
+core | informal | whats the min speed 2 escape earth | escape
+core | informal | satellites y no fall | orbit
+core | informal | how 2 find shortest path | dijkstra, bfs, a-star
+core | informal | my loop never ends help | loops
+core | informal | code gives None why | return
+core | informal | whats big o | big-o
+core | informal | hammer n feather on moon | free-fall
+core | informal | sunflower pattern thing | sunflower
+core | informal | deep water squish why | pressure
+core | typo | why dose it rian | rain
+core | typo | escpae velocty | escape
+core | typo | boyancy | buoyancy
+core | typo | binery serch | binary-search
+core | typo | gravty on the moon | gravity
+core | typo | sunflour spirl | sunflower
+core | typo | braking distence | braking
+core | typo | kinetik enrgy | energy
+core | typo | dijkstras algoritm | dijkstra
+core | typo | projectle moton | projectile
+core | typo | why do shps flot | buoyancy
+core | typo | presure under watr | pressure
+core | typo | condensaton | rain
+core | typo | momentem | momentum
+core | bengali | মেঘ থেকে পানি পড়ে কীভাবে | rain
+core | bengali | বৃষ্টি কীভাবে তৈরি হয় | rain
+core | bengali | লোহার জাহাজ ডোবে না কেন | buoyancy
+core | bengali | বরফ পানিতে ভাসে কেন | buoyancy
+core | bengali | চাঁদ পৃথিবীতে পড়ে যায় না কেন | orbit
+core | bengali | রকেট পৃথিবী ছেড়ে যেতে কত বেগ লাগে | escape
+core | bengali | গাড়ি থামতে কত দূর লাগে | braking
+core | bengali | সূর্যমুখীর বীজ সর্পিল কেন | sunflower
+core | bengali | ভারী জিনিস কি আগে পড়ে | free-fall
+core | bengali | গভীর পানিতে চাপ বাড়ে কেন | pressure
+core | bengali | গতিশক্তি কী | energy
+core | bengali | বাইনারি সার্চ কীভাবে কাজ করে | binary-search
+core | bengali | সবচেয়ে ছোট পথ বের করার অ্যালগরিদম | dijkstra, bfs, a-star
+core | bengali | মহাকর্ষ কী | gravity
+core | bengali | উপগ্রহ কীভাবে ঘোরে | orbit
+core | bengali | ভরবেগ কাকে বলে | momentum
+core | banglish | bristi kivabe hoy | rain
+core | banglish | megh theke pani pore kivabe | rain
+core | banglish | jahaj dube na keno | buoyancy
+core | banglish | borof panite bhashe keno | buoyancy
+core | banglish | chad prithibite pore jay na keno | orbit
+core | banglish | rocket prithibi chere jete koto speed lage | escape
+core | banglish | gari thamte koto dur lage | braking
+core | banglish | surjomukhi r bij emon keno | sunflower
+core | banglish | bhari jinish ki age pore | free-fall
+core | banglish | gobhir panite chap bare keno | pressure
+core | banglish | binary search kivabe kaj kore | binary-search
+core | banglish | shobcheye choto poth kivabe ber korbo | dijkstra, bfs, a-star
+core | banglish | mohakorsho ki | gravity
+core | banglish | amar code none dey keno | return
+core | banglish | ball kon angle e marle dure jabe | projectile
+core | banglish | speed double hole brake keno beshi lage | braking, energy
+core | equation | 1/2 m v^2 | energy
+core | equation | F = ma | force
+core | equation | v = sqrt(2GM/r) | escape
+core | equation | v^2/(2a) | braking
+core | equation | GMm/r^2 | gravity
+core | equation | p = rho g h | pressure
+core | equation | E=½mv² | energy
+core | equation | v = u + at | velocity
+core | equation | p = mv | momentum
+core | equation | s = ut + 1/2 a t^2 | velocity, displacement, free-fall
+core | code | dijkstra | dijkstra
+core | code | sliding window maximum sum | sliding-window
+core | code | biggest total over 7 days in a row | sliding-window
+core | code | breadth first search | bfs
+core | code | difference between bfs and dfs | bfs, dfs
+core | code | a star pathfinding | a-star
+core | code | dynamic programming | dp
+core | code | priority queue for collisions | event-simulation, sorting
+core | code | find the first value that works in a sorted range | binary-search
+core | code | why is my binary search stuck in an infinite loop | binary-search, loops
+core | code | time complexity of halving | big-o, binary-search
+core | code | python return vs print | return
+core | code | order of operations in python | order
+core | code | how do I loop over a list | loops
+core | code | greedy algorithm | greedy
+core | code | sweep line | sorting
+core | code | route planning on a map where roads have different costs | dijkstra, a-star
+core | code | how to make a program choose between two cases | conditions
+core | paraphrase | if I drop my phone and a book together which lands first | free-fall
+core | paraphrase | why do astronauts float in the space station | orbit
+core | paraphrase | could I jump off the Earth if I was strong enough | escape
+core | paraphrase | what crushes a submarine that goes too deep | pressure
+core | paraphrase | how do game characters find their way around walls | bfs, dijkstra, a-star
+core | paraphrase | guess a number between 1 and 100 with few tries | binary-search
+core | paraphrase | why doesn't falling rain hurt us when clouds are so high | rain
+core | paraphrase | how do cargo boats carry so much without going under | buoyancy
+core | paraphrase | why do wet roads need more room to stop | braking
+core | paraphrase | why do planets move slower when they're farther from the sun | orbit, kepler
+open | everyday | why is grass green | colour-of-plants
+open | everyday | why does the sky turn red at sunset | sky-colour
+open | everyday | how do magnets work | magnetism
+open | everyday | why does metal feel colder than wood | heat
+open | everyday | how do planes stay in the air | flight
+open | everyday | what causes thunder | thunder
+open | everyday | why do we have seasons | seasons
+open | everyday | what is a black hole | black-hole
+open | everyday | how does a microwave heat food | microwave, heat
+open | everyday | why does a spinning ball curve | spin
+open | everyday | how do batteries store energy | battery
+open | everyday | why do stars twinkle | twinkle
+open | everyday | how does sound travel through walls | sound
+open | everyday | what is quantum entanglement | quantum
+open | bengali | রংধনু কেন হয় | rainbow
+open | banglish | bhumikompo keno hoy | earthquake
+outside | trap | rain coat discount | -
+outside | trap | escape room near me | -
+outside | trap | binary options trading | -
+outside | trap | what does a python snake eat | -
+outside | trap | ship my parcel to khulna | -
+outside | trap | song lyrics about gravity | -
+outside | trap | cheap flights to dhaka | -
+outside | trap | will it rain in dhaka tomorrow | -
+outside | bengali | আজকের খেলার ফল কী | -
+outside | banglish | ajke dupure ki ranna korbo | -
+outside | plain | best phone under 500 | -
+outside | plain | who won the world cup | -
+outside | plain | write my history essay | -
+outside | plain | how do I get my ex back | -
+outside | plain | medicine for a headache | -
+outside | plain | is bitcoin going up | -
+outside | plain | asdfgh qwerty | -

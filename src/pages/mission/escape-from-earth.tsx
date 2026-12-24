@@ -10,6 +10,7 @@ import DualVisualiser from "@/components/Mission/DualVisualiser";
 import FlightView from "@/components/Flight/FlightView";
 import LaunchScene, { OUTCOME_WORDS, type Launch } from "@/components/Mission/LaunchScene";
 import Mentor, { type MentorReply } from "@/components/Mission/Mentor";
+import TwoStudents from "@/components/Mission/TwoStudents";
 import { diagnose, loadModel } from "@/mission/diagnoseModel";
 import { ACTIONS, type ActionId } from "@/mission/mentor";
 import SearchLine, { round } from "@/components/Mission/SearchLine";
@@ -621,7 +622,20 @@ function Implement({ data, change, onReplay, examples }: { examples?: { label: s
   const passed = run?.verdict.passed;
   /** The result on screen belongs to code that has since been edited. */
   const stale = Boolean(run) && run!.source !== source;
-  usePhiContext(useMemo(() => ({ code: { text: source, fn: FN } }) as never, [source]));
+  const judged = run && !stale && !run.verdict.stopped ? run : null;
+  // "Why did this happen?" is answered from this run, and only while it still belongs to the code on screen.
+  usePhiContext(useMemo(() => ({
+    at: "escape-from-earth",
+    code: { text: source, fn: FN },
+    run: judged ? { title: "Escape from Earth", passed: judged.verdict.passed, finding: judged.verdict.findings[0], can: judged.traced?.calls ? "replay" : undefined } : undefined,
+  }) as never, [source, judged]));
+  const again = useRef(() => {});
+  again.current = () => run?.traced && onReplay(run.traced, run.source, run.verdict.findings, run.verdict.correct);
+  useEffect(() => {
+    const play = () => again.current();
+    window.addEventListener("phi:replay", play);
+    return () => window.removeEventListener("phi:replay", play);
+  }, []);
   const learn = useLearn();
   /** Each real mistake becomes a practice card in a new setting, reviewed on the student's own schedule. */
   const savePractice = (id: string, all = true, title = finding?.title ?? id) => {
@@ -744,6 +758,10 @@ function Implement({ data, change, onReplay, examples }: { examples?: { label: s
                 setSmaller("results" in small && small.results[0].calls ? small.results[0].calls : []);
               }}
               onExplain={explain}
+              onReason={(step, text, was) => {
+                if (was !== "clarify") track("diagnosis_rejected", `escape-${finding.id}`);
+                change((d) => ({ explanations: [...d.explanations, { at: new Date().toISOString(), text, action: step, mode: "written", chosenBy: "student" }].slice(-20) }));
+              }}
               onSense={(choice) => {
                 if (choice === "other") track("diagnosis_rejected", `escape-${finding.id}`);
                 if (choice === "practice") savePractice(finding.id);
@@ -772,12 +790,12 @@ function Implement({ data, change, onReplay, examples }: { examples?: { label: s
  * If the model cannot load, Phi says so and gives written guidance chosen by word matching: never a pretend diagnosis.
  */
 async function askMentor(text: string, finding: Finding, source: string): Promise<MentorReply | null> {
-  // Fewer than three words give the model almost nothing to read. A fixed rule, separate from the model, asks for more first.
-  if (text.trim().split(/\s+/).length < 3)
-    return { action: "clarify", text: `“${text.trim()}” is too short for Phi to tell what you were thinking. Tell Phi in a sentence: why did your code return this speed?`, mode: "written", chosenBy: "short" };
   const model = await loadModel();
   const diagnosis = model ? diagnose(model, text, finding.id) : null;
-  const seen: MentorReply["diagnosis"] = diagnosis && model ? { step: diagnosis.step, unsure: diagnosis.unsure, reason: diagnosis.reason, gap: diagnosis.gap, ms: diagnosis.ms, version: model.version } : undefined;
+  // One word gives the model almost nothing to read. A fixed rule, separate from the model, asks for more first. "low = mid" is long enough.
+  if (diagnosis ? diagnosis.reason === "short" : text.trim().split(/\s+/).length < 3)
+    return { action: "clarify", text: `“${text.trim()}” is too short for Phi to tell what you were thinking. Tell Phi in a sentence: why did your code return this speed?`, mode: "written", chosenBy: "short" };
+  const seen: MentorReply["diagnosis"] = diagnosis && model ? { step: diagnosis.step, unsure: diagnosis.unsure, reason: diagnosis.reason, two: diagnosis.two, gap: diagnosis.gap, ms: diagnosis.ms, version: model.version } : undefined;
   // Two parts of the answer point to two different steps: Phi asks which one it was, naming both, instead of picking one.
   if (diagnosis?.reason === "mixed" && diagnosis.mixed) {
     const [a, b] = diagnosis.mixed.map((id) => ACTIONS[id as ActionId].name);
@@ -936,6 +954,9 @@ function Transfer({ data, change }: { data: MissionData; change: (p: Partial<Mis
               <div className="mt-5 border-t border-line pt-4" data-testid="next-challenge">
                 <p className="text-lg">
                   Next for you: <Link href={next.href} className={TEXT_LINK}>{next.title}</Link>. {next.why}
+                </p>
+                <p className="mt-2 text-lg">
+                  <Link href="/prove-phi-wrong?claim=escape-mass" className={TEXT_LINK} data-testid="prove-wrong-escape">Can you prove Phi wrong?</Link> Phi claims, on purpose and wrongly, that a heavier rocket needs a higher escape speed.
                 </p>
                 {practised.length > 0 && (
                   <p className="mt-2 text-lg">
@@ -1096,6 +1117,7 @@ export default function EscapeFromEarth() {
               }}
             />
           )}
+          {stage === 4 && <TwoStudents open={demo} />}
           {stage === 5 && <Visualise replay={replay} data={data} change={change} />}
           {stage === 6 && <Transfer data={data} change={change} />}
         </Stage>

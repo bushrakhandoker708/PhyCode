@@ -1,0 +1,43 @@
+# label clarify, added for v2 on 24 Dec 2026. finding | english | bengali | banglish
+first-success | It is raining outside. | বাইরে বৃষ্টি হচ্ছে। | baire brishti hocche
+wrong-way | I have a maths test tomorrow. | কাল আমার অঙ্ক পরীক্ষা। | kal amar onko porikkha
+wrong-speed | The rocket picture is cool. | রকেটের ছবিটা দারুণ। | rocket er chobi ta darun
+returns-failing-speed | I am hungry, is it lunch yet? | ক্ষুধা লেগেছে, দুপুরের খাবার কখন? | khudha legeche, dupurer khabar kokhon
+stops-early | My brother was talking to me. | ভাই আমার সঙ্গে কথা বলছিল। | bhai amar shathe kotha bolchilo
+slow-search | This website loads quickly. | এই ওয়েবসাইট তাড়াতাড়ি খোলে। | ei website taratari khole
+no-search | I like space films. | মহাকাশের সিনেমা আমার ভালো লাগে। | mohakasher cinema amar bhalo lage
+never-stops | The music in the game is loud. | গেমের গান খুব জোরে বাজে। | game er gan khub jore baje
+python-error | My mouse stopped clicking. | আমার মাউস কাজ করছে না। | amar mouse kaj korche na
+name | How do I change my password? | পাসওয়ার্ড কীভাবে বদলাব? | password kibhabe bodlabo
+first-success | Who made this site? | এই সাইট কে বানিয়েছে? | ei site ke baniyeche
+wrong-way | I want to be an astronaut. | আমি নভোচারী হতে চাই। | ami nobhochari hote chai
+no-search | Cricket is on television. | টিভিতে ক্রিকেট চলছে। | tv te cricket cholche
+slow-search | I typed it on my phone. | ফোনে লিখেছি। | phone e likhechi
+first-success | The internet told me to. | ইন্টারনেটে দেখে লিখেছি। | internet e dekhe likhechi
+wrong-speed | Someone in class showed me this. | ক্লাসের একজন দেখিয়ে দিয়েছে। | class er ekjon dekhiye diyeche
+returns-failing-speed | An AI gave me the code. | এআই আমাকে কোডটা দিয়েছে। | ai amake code ta diyeche
+stops-early | It seemed okay to me. | আমার কাছে ঠিকই লেগেছে। | amar kache thik i legeche
+wrong-way | It looked correct. | দেখে ঠিক মনে হয়েছে। | dekhe thik mone hoyeche
+never-stops | Something strange happened. | অদ্ভুত কিছু একটা হয়েছে। | odbhut kichu ekta hoyeche
+slow-search | I have no reason, I tried things. | কোনো কারণ নেই, এটা ওটা চেষ্টা করেছি। | kono karon nei, eta ota cheshta korechi
+no-search | Please write the solution. | দয়া করে সমাধানটা লিখে দাও। | doya kore shomadhan ta likhe dao
+stops-early | Show me the correct code. | ঠিক কোডটা দেখাও। | thik code ta dekhao
+python-error | There was a message but I didn't read it. | একটা বার্তা এসেছিল, পড়িনি। | ekta message eshechilo, porini
+name | The screen went red. | স্ক্রিন লাল হয়ে গেল। | screen lal hoye gelo
+first-success | Any speed is okay, but also only the slowest one is okay. | যেকোনো গতি চলবে, আবার শুধু সবচেয়ে কমটাই চলবে। | jekono goti cholbe, abar shudhu shobcheye kom ta i cholbe
+first-success | I wanted the minimum and I didn't care about the minimum. | সর্বনিম্ন চেয়েছি, আবার সর্বনিম্ন নিয়ে ভাবিনি। | minimum cheyechi, abar minimum niye bhabini
+wrong-way | I raised low after a success, wait, I lowered high after a success. | সফল হলে low বাড়িয়েছি, না, high কমিয়েছি। | shofol hole low bariyechi, na, high komiyechi
+wrong-way | The answer is above mid. Actually it is below mid. | উত্তর mid এর উপরে। আসলে নিচে। | uttor mid er upore. ashole niche
+wrong-way | Keep the left half, no the right half, no the left half. | বাম অর্ধেক রাখব, না ডান, না বাম। | bam ordhek rakhbo, na dan, na bam
+wrong-speed | A heavy rocket needs more speed but weight has no effect. | ভারী রকেটে বেশি গতি লাগে, কিন্তু ওজনে কিছু যায় আসে না। | bhari rocket e beshi goti lage kintu ojone kichu jay ashe na
+wrong-speed | The loop ended too early and it also ended too late. | লুপ আগে থেমেছে, আবার দেরিতেও থেমেছে। | loop age themeche, abar derite o themeche
+returns-failing-speed | I returned low because it is right and because it is wrong. | low দিয়েছি কারণ ঠিক, আবার কারণ ভুল। | low diyechi karon thik, abar karon bhul
+returns-failing-speed | Gravity always wins, but some rockets never return. | মহাকর্ষ সবসময় জেতে, কিন্তু কিছু রকেট ফেরে না। | gravity shob shomoy jete kintu kichu rocket fere na
+stops-early | I ran the loop until epsilon, or maybe I stopped long before it. | epsilon পর্যন্ত চালিয়েছি, নাকি তার অনেক আগেই থেমেছি। | epsilon porjonto chaliyechi, naki tar onek agei themechi
+slow-search | It is fast and it is far too slow. | এটা দ্রুত, আবার খুবই ধীর। | eta druto, abar khub i dhir
+slow-search | I tested every speed but I only tested a few. | সব গতি দেখেছি, আবার অল্প কয়টা দেখেছি। | shob goti dekhechi, abar olpo koyta dekhechi
+no-search | Either the fuel was the problem or I didn't know which half to keep. | হয় জ্বালানির সমস্যা, নয়তো কোন অর্ধেক রাখব জানতাম না। | hoy jalanir shomossha, noyto kon ordhek rakhbo jantam na
+no-search | I returned high since it works, and I also wanted to test every speed. | high চলে বলে দিয়েছি, আর সব গতিও দেখতে চেয়েছি। | high chole bole diyechi, ar shob goti o dekhte cheyechi
+returns-failing-speed | Mass matters, and I stopped the loop at the wrong time too. | ভর জরুরি, আর লুপও ভুল সময়ে থামিয়েছি। | mass joruri, ar loop o bhul shomoy thamiyechi
+stops-early | The first success is enough, or I moved the wrong end, one of those. | প্রথম সাফল্যই যথেষ্ট, নয়তো ভুল প্রান্ত সরিয়েছি, দুটোর একটা। | prothom shafollo i jothesto, noyto bhul pranto shoriyechi, dutor ekta
+never-stops | It never ends, no, it ends right away. | কখনো থামে না, না, সঙ্গে সঙ্গেই থামে। | kokhono thame na, na, shathe shathei thame

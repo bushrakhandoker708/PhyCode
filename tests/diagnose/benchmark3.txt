@@ -1,0 +1,51 @@
+# Third frozen test set, 24 Dec 2026, for a possible model v3 and for the rule that decides when Phi asks. finding | expected step | English | Bengali | Banglish
+first-success | energy | Surely a truck in space needs a harder kick than a football. | মহাকাশে ট্রাক পাঠাতে ফুটবলের চেয়ে জোরে ধাক্কা লাগবেই। | mohakash e truck pathate football er cheye jore dhakka lagbei
+wrong-way | energy | Everything thrown up has to land again, that's just nature. | যা ছোড়া হয় তা আবার মাটিতে পড়ে, এটাই প্রকৃতি। | ja chora hoy ta abar matite pore, etai prokriti
+wrong-speed | energy | I thought tilting the rocket lowers the speed it needs. | ভেবেছি রকেট হেলিয়ে দিলে কম গতিতেই চলে। | bhebechi rocket heliye dile kom goti tei chole
+returns-failing-speed | energy | Above the clouds there is no pull left, so slower was fine. | মেঘের উপরে আর কোনো টান থাকে না, তাই ধীর হলেও চলত। | megher upore ar kono tan thake na, tai dhir holeo cholto
+slow-search | energy | The rocket pushes itself the entire way, doesn't it? | রকেট তো পুরো রাস্তা নিজেকে ঠেলে নিয়ে যায়, তাই না? | rocket to puro rasta nijeke thele niye jay, tai na
+no-search | energy | Two astronauts instead of one, so I raised the number. | একজনের জায়গায় দুজন যাত্রী, তাই সংখ্যাটা বাড়িয়েছি। | ek joner jaygay dui jon jatri, tai shongkha ta bariyechi
+first-success | energy | It slows down every second so it can never be gone for good. | প্রতি সেকেন্ডে গতি কমে, তাই চিরতরে যাওয়া অসম্ভব। | proti second e goti kome, tai chirotore jawa oshombhob
+wrong-speed | energy | mass matters | ভর গুরুত্বপূর্ণ | bhor matter kore
+first-success | objective | The rocket left, mission done, I returned that number. | রকেট চলে গেছে, কাজ শেষ, ওই সংখ্যাটাই ফেরত দিয়েছি। | rocket chole geche, kaj shesh, oi number tai ferot diyechi
+wrong-way | objective | I gave a fast one so nobody can say it fails. | জোরালো একটা বেগ দিয়েছি যাতে কেউ না বলে এটা ব্যর্থ। | joralo ekta beg diyechi jate keu na bole eta fail
+stops-early | objective | Why hunt for less when this already flies away? | এটাই তো উড়ে যাচ্ছে, আরও কম খুঁজব কেন? | etai to ure jacche, aro kom khujbo keno
+no-search | objective | I just wrote 20 because 20 always makes it. | ২০ সবসময় পারে, তাই সোজা ২০ লিখে দিয়েছি। | 20 shobshomoy pare tai shoja 20 likhe diyechi
+first-success | objective | I skipped the part that says minimum. | ন্যূনতম কথাটা আমি খেয়াল করিনি। | minimum kothata ami kheyal korini
+stops-early | objective | A little too fast isn't wrong in my eyes. | একটু বেশি জোরে গেলে আমার চোখে ভুল নয়। | ektu beshi jore gele amar chokhe bhul na
+no-search | objective | any speed works | যেকোনো বেগেই হয় | jekono speed e hoy
+wrong-way | interval | After it got away I searched among the faster ones. | পালিয়ে যাওয়ার পরে আমি দ্রুতগুলোর মধ্যে খুঁজেছি। | paliye jawar pore ami druto gular moddhe khujechi
+wrong-speed | interval | The if and the else are the wrong way round, maybe. | হয়তো if আর else উল্টো হয়ে গেছে। | hoyto if ar else ulta hoye geche
+never-stops | interval | My two limits stay the same on every pass. | প্রতিবার আমার দুই সীমা একই থেকে যায়। | protibar amar dui shima eki theke jay
+first-success | interval | When it flies away, do I look above or below that speed? | উড়ে গেলে কি ওই বেগের উপরে খুঁজব নাকি নিচে? | ure gele ki oi speed er upore khujbo naki niche
+returns-failing-speed | interval | I pushed the floor up whenever the launch succeeded. | উৎক্ষেপণ সফল হলেই মেঝেটা উপরে তুলেছি। | launch shofol holei mejhe ta upore tulechi
+no-search | interval | Halving is okay but which side do I throw out? | অর্ধেক করা বুঝি, কিন্তু কোন পাশ ফেলে দেব? | ordhek kora bujhi, kintu kon pash fele debo
+wrong-way | interval | high = mid + mid | high = mid + mid লিখেছি | high = mid + mid likhechi
+python-error | interval | What should mid be assigned to when it returns False? | False এলে mid কে কোথায় বসাতে হবে? | False ashle mid ke kothay boshate hobe
+wrong-way | interval | low = mid | low = mid | low = mid dilam
+returns-failing-speed | stopping | The two numbers were close so I handed in the bottom one. | দুই সংখ্যা কাছাকাছি ছিল, তাই নিচেরটা জমা দিয়েছি। | dui shongkha kachakachi chilo tai nicher ta joma diyechi
+wrong-speed | stopping | Twenty rounds seemed plenty so I put twenty. | কুড়ি পাকই যথেষ্ট মনে হলো, তাই কুড়ি দিয়েছি। | kuri pak e jothesto mone holo tai kuri diyechi
+stops-early | stopping | I left the loop while there was still half a unit between them. | দুইয়ের মাঝে আধা একক বাকি থাকতেই লুপ ছেড়ে দিয়েছি। | duiyer majhe adha unit baki thaktei loop chere diyechi
+never-stops | stopping | It waits for them to match perfectly and they never do. | হুবহু মিলে যাওয়ার অপেক্ষা করে, কিন্তু কখনো মেলে না। | hubohu mile jawar opekkha kore kintu kokhono mele na
+python-error | stopping | How do I write keep going until it's precise? | যথেষ্ট সূক্ষ্ম না হওয়া পর্যন্ত চালাও, এটা কীভাবে লিখি? | jothesto shukkho na howa porjonto chalao, eta kibhabe likhi
+returns-failing-speed | stopping | My answer is the final midpoint, whatever it did. | শেষ মধ্যবিন্দুটাই আমার উত্তর, সেটা যা-ই করুক। | shesh moddhobindu tai amar uttor, sheta ja i koruk
+wrong-speed | stopping | I never looked at how accurate they want it. | কতটা নির্ভুল চায় তা আমি দেখিইনি। | koto ta nirbhul chay ta ami dekhi i ni
+stops-early | stopping | wrong tolerance | ভুল সহনসীমা | bhul tolerance
+never-stops | stopping | while low < high | while low < high দিয়েছি | while low < high diyechi
+slow-search | cost | I climb one small step after another until it works. | কাজ না হওয়া পর্যন্ত এক ধাপ এক ধাপ করে উঠি। | kaj na howa porjonto ek dhap ek dhap kore uthi
+no-search | cost | I'd go through the whole list from zero. | শূন্য থেকে পুরো তালিকা ধরে যেতাম। | shunno theke puro list dhore jetam
+slow-search | cost | Correct is correct, the number of launches isn't my problem. | ঠিক তো ঠিকই, কতবার ছুড়ল তাতে আমার কী। | thik to thik i, koto bar churlo tate amar ki
+no-search | cost | Wouldn't testing each value take ages? | প্রতিটা মান পরীক্ষা করতে অনেক সময় লাগবে না? | protita value test korte onek shomoy lagbe na
+slow-search | cost | It used thousands of launches, is there a shorter way? | হাজার হাজার উৎক্ষেপণ লেগেছে, ছোট কোনো উপায় আছে? | hajar hajar launch legeche, choto kono upay ache
+slow-search | cost | too many launches | অনেক বেশি উৎক্ষেপণ | onek beshi launch
+first-success | clarify | My phone battery is almost empty. | আমার ফোনের চার্জ প্রায় শেষ। | amar phone er charge pray shesh
+wrong-way | clarify | Is there homework for tomorrow? | কালকের জন্য কি বাড়ির কাজ আছে? | kalker jonno ki homework ache
+returns-failing-speed | clarify | I pressed some keys and this came out. | কিছু বোতাম চেপেছি, এটা বেরিয়েছে। | kichu button chepechi, eta beriyeche
+slow-search | clarify | Honestly no clue. | সত্যি বলতে কিছুই জানি না। | shotti bolte kichui jani na
+no-search | clarify | Give me the answer please. | উত্তরটা দিয়ে দাও প্লিজ। | uttor ta diye dao please
+first-success | clarify | I took the first that works, and heavy rockets need extra speed. | প্রথম যেটা চলে সেটা নিয়েছি, আর ভারী রকেটের বাড়তি বেগ লাগে। | prothom jeta chole sheta niyechi, ar bhari rocket er barti beg lage
+wrong-speed | clarify | I moved the wrong end, and I also ended the loop too soon. | ভুল প্রান্ত সরিয়েছি, আবার লুপও আগে শেষ করেছি। | bhul pranto shoriyechi, abar loop o age shesh korechi
+stops-early | clarify | The gap was tiny, no, the gap was huge. | ফাঁকটা খুব ছোট ছিল, না, ফাঁকটা বিশাল ছিল। | faak ta khub choto chilo, na, faak ta bishal chilo
+no-search | clarify | Weight changes the answer and weight never changes the answer. | ওজন উত্তর বদলায় আবার ওজন উত্তর কখনোই বদলায় না। | ojon uttor bodlay abar ojon uttor kokhonoi bodlay na
+python-error | clarify | uhh | উঁহু | uhu
+returns-failing-speed | clarify | half | আধা | adha

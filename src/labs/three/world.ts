@@ -26,6 +26,8 @@ export interface Look {
   names?: { goal: string; guess: string };
   /** The correct run, shown as a pale second body when the student compares. */
   other?: Run | null;
+  /** What stands over that second body. */
+  ghost?: string;
 }
 export interface Label {
   id: string;

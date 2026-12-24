@@ -1,0 +1,61 @@
+# Frozen test set for the four-way benchmark, 24 Dec 2026. finding | expected step | English | Bengali | Banglish
+first-success | energy | A satellite weighs a lot more than a pebble, so I figured the first speed that worked must already be special for this rocket. | আমার ধারণা ছিল রকেট যত ভারী, পালাতে তত বেশি গতি চাই। | amar mone hoyeche rocket joto bhari, palate toto beshi goti lagbe
+wrong-way | energy | If the engine keeps pushing it would get out anyway, launch speed isn't the point. | ইঞ্জিন চালু থাকলে শুরুর গতি যাই হোক রকেট চলে যাবে। | engine on thakle shurur goti jai hok rocket chole jabe
+wrong-speed | energy | I launched straight up because sideways launches need less speed to get away. | পাশের দিকে ছুড়লে কম গতিতেই পৃথিবী ছাড়া যায় বলে ভেবেছিলাম। | pasher dike churle kom gotitei prithibi chara jay bhebechilam
+returns-failing-speed | energy | The rocket was still climbing when I looked, so that speed counts as escaped to me. | রকেট তখনও উপরে উঠছিল, তাই ধরে নিয়েছি ওটা আর ফিরবে না। | rocket tokhono upore uthchilo tai dhore niyechi ota ar firbe na
+slow-search | energy | Above the atmosphere there is no gravity, so any speed that gets there is fine. | বায়ুমণ্ডলের বাইরে মাধ্যাকর্ষণ নেই, ওখানে পৌঁছালেই তো মুক্ত। | bayumondoler baire gravity nei, okhane pouchale to mukto
+no-search | energy | Twice the weight should mean twice the speed, so I just multiplied by the mass. | ওজন দ্বিগুণ হলে গতিও দ্বিগুণ লাগবে, তাই ভর দিয়ে গুণ করেছি। | ojon digun hole gotio digun lagbe, tai mass diye gun korechi
+first-success | energy | Speed drops all the way up, so it must hit zero and fall no matter what. | উপরে উঠতে উঠতে গতি কমে, একসময় শূন্য হবেই, তারপর পড়ে যাবে। | uthte uthte goti kome, ek somoy shunno hobei tarpor pore jabe
+wrong-way | energy | Bigger rockets have more kinetic energy so they should get away at a smaller speed. | বড় রকেটের শক্তি বেশি, তাই সে আস্তে গেলেও পালাতে পারে। | boro rocket er shokti beshi tai aste geleo palate pare
+wrong-speed | energy | I didn't know what makes a rocket stay away rather than come back down. | রকেট কেন কখনো ফিরে আসে আর কখনো আসে না, সেটাই বুঝি না। | rocket keno kokhono fire ashe ar kokhono ashe na setai bujhi na
+returns-failing-speed | energy | An empty tank makes it lighter, so by the end it needs less speed than the test says. | জ্বালানি ফুরালে রকেট হালকা হয়, তখন কম গতিতেই চলে। | jalani furale rocket halka hoy tokhon kom gotitei chole
+first-success | objective | It got away on the third try so I handed that in. | তৃতীয়বারে রকেট বেরিয়ে গেল, তাই ওটাই জমা দিলাম। | tritiyo bare rocket beriye gelo tai otai joma dilam
+wrong-way | objective | I only needed one launch that doesn't come back, right? | ফিরে আসে না এমন একটা উৎক্ষেপণ পেলেই তো হয়, তাই না? | fire ashe na emon ekta launch pelei to hoy, tai na?
+stops-early | objective | Being a bit faster than necessary is still a correct launch. | দরকারের চেয়ে একটু জোরে গেলে ক্ষতি কী, উৎক্ষেপণ তো সফল। | dorkarer cheye ektu jore gele khoti ki, launch to shofol
+no-search | objective | I picked 15 because a rocket at 15 gets out for sure. | ১৫ দিলে রকেট নিশ্চিত বেরোয়, তাই ১৫ বসিয়েছি। | 15 dile rocket nishchit beroy tai 15 boshiyechi
+first-success | objective | I missed the word slowest in the question. | প্রশ্নে সবচেয়ে কম গতির কথা ছিল, খেয়াল করিনি। | proshne shobcheye kom gotir kotha chilo, kheyal korini
+first-success | objective | Once the check says yes the job is done. | পরীক্ষা হ্যাঁ বললেই কাজ শেষ ভেবেছি। | porikkha yes bollei kaj shesh bhebechi
+wrong-way | objective | Fast is safe, so I went for the fastest one that works. | বেশি গতি মানে নিরাপদ, তাই সবচেয়ে জোরেরটা নিয়েছি। | beshi goti mane nirapod tai shobcheye jorer ta niyechi
+stops-early | objective | Nobody told me it had to be the minimum, mine escapes too. | সর্বনিম্ন হতে হবে বুঝিনি, আমারটাও তো পালায়। | minimum hote hobe bujhini, amar tao to palay
+no-search | objective | The top of the range passes, so the top of the range is my answer. | সীমার সবচেয়ে বড় মান পাশ করে, তাই ওটাই উত্তর দিয়েছি। | range er shobcheye boro man pass kore tai otai uttor diyechi
+first-success | objective | Two different speeds both escaped and I took whichever came first. | দুটো গতিই পালিয়েছিল, আগে যেটা এসেছে সেটা নিয়েছি। | duto goti e paliyechilo, age jeta esheche sheta niyechi
+wrong-way | interval | When the rocket fell back I made the ceiling smaller. | রকেট পড়ে গেলে আমি উপরের সীমাটা কমিয়ে দিয়েছি। | rocket pore gele ami uporer shima ta komiye diyechi
+wrong-speed | interval | I get confused about what to throw away after a launch that fails. | ব্যর্থ হলে কোন অংশটা বাদ দেব সেটা গুলিয়ে ফেলি। | fail hole kon ongsho ta bad debo sheta guliye feli
+never-stops | interval | I set mid again but the two ends stayed where they were. | মাঝেরটা আবার হিসাব করেছি, কিন্তু দুই প্রান্ত একই জায়গায় ছিল। | majher ta abar hishab korechi kintu dui pranto eki jaygay chilo
+first-success | interval | After a yes I didn't know whether to look at slower or faster speeds. | হ্যাঁ পেলে ধীর গতির দিকে যাব না দ্রুত গতির দিকে, বুঝিনি। | yes pele dhir gotir dike jabo na druto gotir dike bujhini
+returns-failing-speed | interval | A crash tells me the answer is slower, doesn't it? | রকেট ফিরে এলে উত্তরটা আরও ধীর হবে, তাই তো? | rocket fire ele uttor ta aro dhir hobe, tai to?
+no-search | interval | I know about cutting the range in two but not which piece to keep. | মাঝখান থেকে ভাগ করতে জানি, কিন্তু কোন টুকরোটা রাখব জানি না। | majhkhan theke bhag korte jani kintu kon tukro ta rakhbo jani na
+stops-early | interval | I changed both boundaries every time, just to be sure. | প্রতিবার দুই সীমানাই বদলে দিয়েছি। | protibar dui shimana i bodle diyechi
+wrong-way | interval | Escaping means the speed is good so I raised the bottom to it. | পালাতে পারলে গতিটা ভালো, তাই নিচের সীমা ওখানে তুলেছি। | palate parle goti ta bhalo tai nicher shima okhane tulechi
+wrong-speed | interval | My if and else might be the wrong way round. | আমার if আর else মনে হয় উল্টো হয়ে গেছে। | amar if ar else mone hoy ulto hoye geche
+never-stops | interval | The range never got smaller and I can't see why. | পরিসরটা ছোটই হচ্ছে না, কারণ বুঝতে পারছি না। | range ta choto i hocche na, karon bujhte parchi na
+stops-early | stopping | Three rounds looked like plenty to me. | তিনবার ঘুরলেই যথেষ্ট মনে হয়েছিল। | tinbar ghurlei jothesto mone hoyechilo
+returns-failing-speed | stopping | At the finish I had two numbers and gave back the smaller one. | শেষে দুটো সংখ্যা ছিল, আমি ছোটটা ফেরত দিয়েছি। | sheshe duto shongkha chilo, ami choto ta ferot diyechi
+never-stops | stopping | I waited for the two ends to become exactly equal. | দুই প্রান্ত একদম সমান না হওয়া পর্যন্ত চালিয়েছি। | dui pranto ekdom shoman na howa porjonto chaliyechi
+wrong-speed | stopping | What is that tiny tolerance number even for? | ওই ছোট্ট সহনসীমা সংখ্যাটা কী কাজে লাগে? | oi chotto tolerance shongkha ta ki kaje lage?
+stops-early | stopping | I rounded to whole numbers and called it finished. | পূর্ণ সংখ্যা পর্যন্ত এসে শেষ ধরে নিয়েছি। | purno shongkha porjonto eshe shesh dhore niyechi
+returns-failing-speed | stopping | I gave back mid since it was the last value I tested. | শেষে যেটা পরীক্ষা করেছি, মানে mid, সেটাই ফেরত দিয়েছি। | sheshe jeta test korechi mane mid, shetai ferot diyechi
+python-error | stopping | I don't know what to write after while. | while এর পরে কোন শর্ত লিখব জানি না। | while er pore kon shorto likhbo jani na
+never-stops | stopping | My loop has no condition for being done, I used while True. | আমার লুপে শেষ হওয়ার কোনো শর্ত নেই, while True দিয়েছি। | amar loop e shesh howar kono shorto nei, while True diyechi
+wrong-speed | stopping | How small does the remaining gap have to be before I'm allowed to answer? | বাকি ফাঁকটা কত ছোট হলে উত্তর দেওয়া যায়? | baki fak ta koto choto hole uttor dewa jay?
+stops-early | stopping | It was close enough, off by less than one. | এক-এর কম ভুল, আমার কাছে এটুকু কাছাকাছিই চলে। | ek er kom bhul, amar kache etuku kachakachi i chole
+slow-search | cost | I went up in tiny steps until one passed. | ছোট ছোট ধাপে গতি বাড়িয়েছি যতক্ষণ না একটা পাশ করে। | choto choto dhape goti bariyechi jotokkhon na ekta pass kore
+no-search | cost | A for loop over all the possible values seemed simplest. | সম্ভাব্য সব মানের উপর for লুপ চালানো সহজ মনে হয়েছে। | shombhabbo shob maner upor for loop chalano shohoj mone hoyeche
+slow-search | cost | The answer comes out right, it just takes ages. | উত্তর ঠিকই আসে, শুধু অনেক সময় লাগে। | uttor thik i ashe, shudhu onek shomoy lage
+slow-search | cost | Why is there a limit on launches if my result is correct? | ফলাফল ঠিক থাকলে উৎক্ষেপণের সংখ্যায় সীমা কেন? | result thik thakle launch er shongkhay limit keno?
+no-search | cost | I checked 0, 0.001, 0.002 and so on. | আমি ০, ০.০০১, ০.০০২ এভাবে একের পর এক দেখেছি। | ami 0, 0.001, 0.002 ebhabe eker por ek dekhechi
+slow-search | cost | Computers are quick, so thousands of launches shouldn't matter. | কম্পিউটার তো দ্রুত, হাজার হাজার পরীক্ষা করলে সমস্যা কোথায়? | computer to druto, hajar hajar test korle shomossha kothay
+slow-search | cost | I launched the same speed again in every round to double check. | নিশ্চিত হতে প্রতিবার একই গতি আবার ছুড়েছি। | nishchit hote protibar eki goti abar churechi
+no-search | cost | I can't think of a way that uses fewer launches than going through the list. | তালিকা ধরে না গিয়ে কম পরীক্ষায় কীভাবে করা যায় মাথায় আসছে না। | list dhore na giye kom test e kibhabe kora jay mathay ashche na
+slow-search | cost | Skipping speeds felt risky so I tried them all. | কোনো গতি বাদ দিতে ভয় লাগছিল, তাই সব দেখেছি। | kono goti bad dite bhoy lagchilo tai shob dekhechi
+slow-search | cost | It used more than sixty simulations and got rejected. | ষাটের বেশি সিমুলেশন লেগেছে, তাই বাতিল হয়েছে। | shater beshi simulation legeche tai batil hoyeche
+first-success | clarify | I just want to finish this and go to bed. | তাড়াতাড়ি শেষ করে ঘুমাতে চাই। | taratari shesh kore ghumate chai
+wrong-way | clarify | My brother wrote this part, ask him. | এই অংশটা আমার ভাই লিখেছে, ওকে জিজ্ঞেস করো। | ei ongsho ta amar bhai likheche, oke jiggesh koro
+wrong-speed | clarify | Can you tell me the answer please? | উত্তরটা বলে দাও না প্লিজ। | uttor ta bole dao na please
+returns-failing-speed | clarify | The weather is lovely here today. | আজ এখানে আবহাওয়া খুব সুন্দর। | aj ekhane abohawa khub shundor
+stops-early | clarify | Something is wrong but I can't say what. | কিছু একটা ভুল আছে, কিন্তু কী সেটা বলতে পারছি না। | kichu ekta bhul ache kintu ki sheta bolte parchi na
+slow-search | clarify | I followed a video and copied it. | একটা ভিডিও দেখে নকল করেছি। | ekta video dekhe nokol korechi
+no-search | clarify | Mass matters a lot for escaping, and mass does not matter at all for escaping. | পালাতে ভর খুব জরুরি, আবার ভরের কোনো ভূমিকাই নেই। | palate mass khub joruri, abar mass er kono bhumika i nei
+never-stops | clarify | After a yes I move the top down, no wait, I move the bottom up, or maybe neither. | হ্যাঁ হলে উপরেরটা নামাই, না না নিচেরটা তুলি, নাকি কোনোটাই না। | yes hole uporer ta namai, na na nicher ta tuli, naki konota i na
+python-error | clarify | It worked yesterday and now it doesn't. | গতকাল চলছিল, আজ আর চলছে না। | gotokal cholchilo aj ar cholche na
+wrong-speed | clarify | Do you like cricket or football more? | তোমার ক্রিকেট ভালো লাগে না ফুটবল? | tomar cricket bhalo lage na football?

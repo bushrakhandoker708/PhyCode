@@ -23,7 +23,9 @@ const Dive: React.FC<{ look: Look; time: number }> = ({ look, time }) => {
   const py = (y: number) => 40 - y * 35;
   const y = bag ? f.y - 7 : f.y;
   const r = Math.cbrt(values.V ?? 0) * 26;
-  const arrow = (x: number, from: number, long: number, colour: string) => (Math.abs(long) < 4 ? null : <path d={`M${x} ${from}v${long}m-9 ${long > 0 ? -12 : 12}l9 ${long > 0 ? 12 : -12}l9 ${long > 0 ? -12 : 12}`} fill="none" stroke={colour} strokeWidth="4" />);
+  const arrow = (x: number, from: number, long: number, colour: string) => (Math.abs(long) < 4 ? null : <g><path d={`M${x} ${from}v${long}m-9 ${long > 0 ? -12 : 12}l9 ${long > 0 ? 12 : -12}l9 ${long > 0 ? -12 : 12}`} fill="none" stroke="#14140c" strokeWidth="8" /><path d={`M${x} ${from}v${long}m-9 ${long > 0 ? -12 : 12}l9 ${long > 0 ? 12 : -12}l9 ${long > 0 ? -12 : 12}`} fill="none" stroke={colour} strokeWidth="4" /><circle cx={x} cy={from} r="6" fill={colour} stroke="#14140c" strokeWidth="2" /></g>);
+  // The weight starts at the middle of the cannon, the push of the water in the middle of the bag.
+  const [heart, air] = [py(y) - 6, py(y) - 36 - r];
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The lake from the side after ${time.toFixed(1)} seconds. ${bag ? "The cannon" : "The probe"} is ${(-y).toFixed(1)} metres deep`} className="h-full w-full text-[20px] max-sm:text-[30px]" data-testid="view-2d">
       <rect x="120" y={py(0)} width={W - 160} height={py(-11) - py(0)} fill="#2F6A6A" opacity="0.45" />
@@ -34,9 +36,9 @@ const Dive: React.FC<{ look: Look; time: number }> = ({ look, time }) => {
         <>
           <path d={`M${W / 2 - r} ${py(y) - 40 - r}a${r} ${r} 0 0 1 ${2 * r} 0q0 ${r} -${r} ${r + 14}q-${r} -14 -${r} -${r + 14}`} fill="#D8902A" />
           <rect x={W / 2 - 34} y={py(y) - 16} width="68" height="20" rx="5" fill={INK} />
-          {arrow(W / 2 + 70, py(y) - 10, values.W / 90, INK)}
-          {time > 0 && arrow(W / 2 + 70, py(y) - 20, -run.result / 90, GREEN)}
-          {guess !== null && arrow(W / 2 + 96, py(y) - 20, -guess / 90, GOLD)}
+          {arrow(W / 2, heart, values.W / 90, INK)}
+          {(time > 0 || look.open) && arrow(W / 2, air, -run.result / 90, GREEN)}
+          {guess !== null && arrow(W / 2 + 18, air, -guess / 90, GOLD)}
         </>
       ) : (
         <>

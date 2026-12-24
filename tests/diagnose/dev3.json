@@ -1,0 +1,804 @@
+{
+ "about": "Development set, 24 Dec 2026. Used to choose when Phi asks. Never quote a score on it. AI-written.",
+ "source": "synthetic, AI-written",
+ "rows": [
+  {
+   "idea": 0,
+   "finding": "first-success",
+   "expect": "energy",
+   "lang": "en",
+   "text": "An elephant in the rocket would need a higher speed."
+  },
+  {
+   "idea": 0,
+   "finding": "first-success",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "রকেটে হাতি থাকলে আরও বেশি বেগ লাগত।"
+  },
+  {
+   "idea": 0,
+   "finding": "first-success",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "rocket e hati thakle aro beshi beg lagto"
+  },
+  {
+   "idea": 1,
+   "finding": "wrong-way",
+   "expect": "energy",
+   "lang": "en",
+   "text": "Planets always pull stuff home, so I ignored the escapes."
+  },
+  {
+   "idea": 1,
+   "finding": "wrong-way",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "গ্রহ সব কিছু ফিরিয়ে আনে, তাই পালানোগুলো গুনিনি।"
+  },
+  {
+   "idea": 1,
+   "finding": "wrong-way",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "groho shob kichu firiye ane tai palano gulo gunini"
+  },
+  {
+   "idea": 2,
+   "finding": "wrong-speed",
+   "expect": "energy",
+   "lang": "en",
+   "text": "If I throw it sideways, isn't less speed enough?"
+  },
+  {
+   "idea": 2,
+   "finding": "wrong-speed",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "পাশে ছুড়লে কি কম বেগে হয় না?"
+  },
+  {
+   "idea": 2,
+   "finding": "wrong-speed",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "pashe churle ki kom beg e hoy na"
+  },
+  {
+   "idea": 3,
+   "finding": "returns-failing-speed",
+   "expect": "energy",
+   "lang": "en",
+   "text": "It reached space, so I called it escaped."
+  },
+  {
+   "idea": 3,
+   "finding": "returns-failing-speed",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "মহাকাশে পৌঁছেছে, তাই ধরেছি পালিয়েছে।"
+  },
+  {
+   "idea": 3,
+   "finding": "returns-failing-speed",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "mohakashe poucheche tai dhorechi paliyeche"
+  },
+  {
+   "idea": 4,
+   "finding": "slow-search",
+   "expect": "energy",
+   "lang": "en",
+   "text": "I assumed it burns fuel all the way to the moon."
+  },
+  {
+   "idea": 4,
+   "finding": "slow-search",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "ভেবেছি চাঁদ পর্যন্ত জ্বালানি পোড়ে।"
+  },
+  {
+   "idea": 4,
+   "finding": "slow-search",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "bhebechi chad porjonto fuel pore"
+  },
+  {
+   "idea": 5,
+   "finding": "no-search",
+   "expect": "energy",
+   "lang": "en",
+   "text": "A bigger ship, a bigger number."
+  },
+  {
+   "idea": 5,
+   "finding": "no-search",
+   "expect": "energy",
+   "lang": "bn",
+   "text": "বড় জাহাজ, বড় সংখ্যা।"
+  },
+  {
+   "idea": 5,
+   "finding": "no-search",
+   "expect": "energy",
+   "lang": "banglish",
+   "text": "boro jahaj, boro number"
+  },
+  {
+   "idea": 6,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "en",
+   "text": "Found one that leaves, so I stopped caring."
+  },
+  {
+   "idea": 6,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "একটা পেয়েছি যেটা ছেড়ে যায়, আর ভাবিনি।"
+  },
+  {
+   "idea": 6,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "ekta peyechi jeta chere jay, ar bhabini"
+  },
+  {
+   "idea": 7,
+   "finding": "wrong-way",
+   "expect": "objective",
+   "lang": "en",
+   "text": "I thought they only want proof that it can escape."
+  },
+  {
+   "idea": 7,
+   "finding": "wrong-way",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "ভেবেছি শুধু প্রমাণ চায় যে পালাতে পারে।"
+  },
+  {
+   "idea": 7,
+   "finding": "wrong-way",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "bhebechi shudhu proman chay je palate pare"
+  },
+  {
+   "idea": 8,
+   "finding": "stops-early",
+   "expect": "objective",
+   "lang": "en",
+   "text": "Why be so picky, it gets out."
+  },
+  {
+   "idea": 8,
+   "finding": "stops-early",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "এত খুঁতখুঁত কেন, বের হয়ে তো যায়।"
+  },
+  {
+   "idea": 8,
+   "finding": "stops-early",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "eto khutkhut keno, ber hoye to jay"
+  },
+  {
+   "idea": 9,
+   "finding": "no-search",
+   "expect": "objective",
+   "lang": "en",
+   "text": "Top speed is the safest answer."
+  },
+  {
+   "idea": 9,
+   "finding": "no-search",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "সর্বোচ্চ বেগই সবচেয়ে নিরাপদ উত্তর।"
+  },
+  {
+   "idea": 9,
+   "finding": "no-search",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "shorboccho beg i shobcheye nirapod uttor"
+  },
+  {
+   "idea": 10,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "en",
+   "text": "I overlooked the word lowest."
+  },
+  {
+   "idea": 10,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "bn",
+   "text": "সবচেয়ে কম কথাটা চোখ এড়িয়ে গেছে।"
+  },
+  {
+   "idea": 10,
+   "finding": "first-success",
+   "expect": "objective",
+   "lang": "banglish",
+   "text": "shobcheye kom kothata chokh eriye geche"
+  },
+  {
+   "idea": 11,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "en",
+   "text": "It got out, therefore I went higher."
+  },
+  {
+   "idea": 11,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "বের হয়ে গেছে, তাই আরও উপরে গেছি।"
+  },
+  {
+   "idea": 11,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "ber hoye geche tai aro upore gechi"
+  },
+  {
+   "idea": 12,
+   "finding": "wrong-speed",
+   "expect": "interval",
+   "lang": "en",
+   "text": "My updates of low and high are mixed up."
+  },
+  {
+   "idea": 12,
+   "finding": "wrong-speed",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "low আর high এর আপডেট গুলিয়ে ফেলেছি।"
+  },
+  {
+   "idea": 12,
+   "finding": "wrong-speed",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "low ar high er update guliye felechi"
+  },
+  {
+   "idea": 13,
+   "finding": "never-stops",
+   "expect": "interval",
+   "lang": "en",
+   "text": "Nothing moves, both borders are frozen."
+  },
+  {
+   "idea": 13,
+   "finding": "never-stops",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "কিছুই নড়ে না, দুই সীমানা আটকে আছে।"
+  },
+  {
+   "idea": 13,
+   "finding": "never-stops",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "kichui nore na, dui shimana atke ache"
+  },
+  {
+   "idea": 14,
+   "finding": "no-search",
+   "expect": "interval",
+   "lang": "en",
+   "text": "I would halve it but which half survives?"
+  },
+  {
+   "idea": 14,
+   "finding": "no-search",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "অর্ধেক করতাম, কিন্তু কোন অর্ধেক থাকবে?"
+  },
+  {
+   "idea": 14,
+   "finding": "no-search",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "ordhek kortam kintu kon ordhek thakbe"
+  },
+  {
+   "idea": 15,
+   "finding": "returns-failing-speed",
+   "expect": "interval",
+   "lang": "en",
+   "text": "A good launch made me lift the bottom value."
+  },
+  {
+   "idea": 15,
+   "finding": "returns-failing-speed",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "ভালো উৎক্ষেপণ হলে নিচের মানটা তুলেছি।"
+  },
+  {
+   "idea": 15,
+   "finding": "returns-failing-speed",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "bhalo launch hole nicher man ta tulechi"
+  },
+  {
+   "idea": 16,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "en",
+   "text": "True: low = mid"
+  },
+  {
+   "idea": 16,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "True হলে low = mid"
+  },
+  {
+   "idea": 16,
+   "finding": "wrong-way",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "True hole low = mid"
+  },
+  {
+   "idea": 17,
+   "finding": "python-error",
+   "expect": "interval",
+   "lang": "en",
+   "text": "Which variable gets mid in the else?"
+  },
+  {
+   "idea": 17,
+   "finding": "python-error",
+   "expect": "interval",
+   "lang": "bn",
+   "text": "else এ কোন ভ্যারিয়েবল mid পাবে?"
+  },
+  {
+   "idea": 17,
+   "finding": "python-error",
+   "expect": "interval",
+   "lang": "banglish",
+   "text": "else e kon variable mid pabe"
+  },
+  {
+   "idea": 18,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "I gave the left border when the loop was over."
+  },
+  {
+   "idea": 18,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "লুপ শেষে বাঁ দিকের সীমানা দিয়েছি।"
+  },
+  {
+   "idea": 18,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "loop sheshe ba diker shimana diyechi"
+  },
+  {
+   "idea": 19,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "Is the final middle value safe to return?"
+  },
+  {
+   "idea": 19,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "শেষ মাঝের মানটা ফেরত দেওয়া কি নিরাপদ?"
+  },
+  {
+   "idea": 19,
+   "finding": "returns-failing-speed",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "shesh majher man ta ferot deya ki nirapod"
+  },
+  {
+   "idea": 20,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "I guessed that thirty turns would do."
+  },
+  {
+   "idea": 20,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "আন্দাজ করেছি ত্রিশ পাকে হয়ে যাবে।"
+  },
+  {
+   "idea": 20,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "andaj korechi trish pak e hoye jabe"
+  },
+  {
+   "idea": 21,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "I ended it while the ends were far apart."
+  },
+  {
+   "idea": 21,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "দুই প্রান্ত দূরে থাকতেই শেষ করেছি।"
+  },
+  {
+   "idea": 21,
+   "finding": "stops-early",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "dui pranto dure thaktei shesh korechi"
+  },
+  {
+   "idea": 22,
+   "finding": "never-stops",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "It would only finish if both were identical."
+  },
+  {
+   "idea": 22,
+   "finding": "never-stops",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "দুটো একদম এক হলে তবেই শেষ হতো।"
+  },
+  {
+   "idea": 22,
+   "finding": "never-stops",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "duto ekdom ek hole tobei shesh hoto"
+  },
+  {
+   "idea": 23,
+   "finding": "python-error",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "How do I say stop when close?"
+  },
+  {
+   "idea": 23,
+   "finding": "python-error",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "কাছাকাছি হলে থামো, কীভাবে লিখব?"
+  },
+  {
+   "idea": 23,
+   "finding": "python-error",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "kachakachi hole thamo, kibhabe likhbo"
+  },
+  {
+   "idea": 24,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "en",
+   "text": "ignored eps"
+  },
+  {
+   "idea": 24,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "bn",
+   "text": "eps দেখিনি"
+  },
+  {
+   "idea": 24,
+   "finding": "wrong-speed",
+   "expect": "stopping",
+   "lang": "banglish",
+   "text": "eps dekhini"
+  },
+  {
+   "idea": 25,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "Step by step upward, that's how I search."
+  },
+  {
+   "idea": 25,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "ধাপে ধাপে উপরে, এভাবেই খুঁজি।"
+  },
+  {
+   "idea": 25,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "dhape dhape upore, ebhabei khuji"
+  },
+  {
+   "idea": 26,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "I'd make a list of speeds and try each."
+  },
+  {
+   "idea": 26,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "বেগের তালিকা বানিয়ে প্রতিটা দেখতাম।"
+  },
+  {
+   "idea": 26,
+   "finding": "no-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "speed er list baniye protita dekhtam"
+  },
+  {
+   "idea": 27,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "It passes, so why care about the number of runs?"
+  },
+  {
+   "idea": 27,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "পাশ করছে, কতবার চলল তাতে কী?"
+  },
+  {
+   "idea": 27,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "pass korche, koto bar cholche tate ki"
+  },
+  {
+   "idea": 28,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "en",
+   "text": "try them all"
+  },
+  {
+   "idea": 28,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "bn",
+   "text": "সব চেষ্টা"
+  },
+  {
+   "idea": 28,
+   "finding": "slow-search",
+   "expect": "cost",
+   "lang": "banglish",
+   "text": "shob try"
+  },
+  {
+   "idea": 29,
+   "finding": "first-success",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "The bus was late again."
+  },
+  {
+   "idea": 29,
+   "finding": "first-success",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "বাস আজও দেরি করেছে।"
+  },
+  {
+   "idea": 29,
+   "finding": "first-success",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "bus ajo deri koreche"
+  },
+  {
+   "idea": 30,
+   "finding": "wrong-way",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "Which browser are you using?"
+  },
+  {
+   "idea": 30,
+   "finding": "wrong-way",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "তুমি কোন ব্রাউজার চালাও?"
+  },
+  {
+   "idea": 30,
+   "finding": "wrong-way",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "tumi kon browser chalao"
+  },
+  {
+   "idea": 31,
+   "finding": "slow-search",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "I just clicked around."
+  },
+  {
+   "idea": 31,
+   "finding": "slow-search",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "এমনি এদিক ওদিক ক্লিক করেছি।"
+  },
+  {
+   "idea": 31,
+   "finding": "slow-search",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "emni edik odik click korechi"
+  },
+  {
+   "idea": 32,
+   "finding": "no-search",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "Tell me the right number."
+  },
+  {
+   "idea": 32,
+   "finding": "no-search",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "সঠিক সংখ্যাটা বলো।"
+  },
+  {
+   "idea": 32,
+   "finding": "no-search",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "shothik number ta bolo"
+  },
+  {
+   "idea": 33,
+   "finding": "wrong-speed",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "My ends moved wrongly, plus a heavy ship needs more speed."
+  },
+  {
+   "idea": 33,
+   "finding": "wrong-speed",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "প্রান্ত ভুল নড়েছে, আবার ভারী জাহাজে বেশি বেগ লাগে।"
+  },
+  {
+   "idea": 33,
+   "finding": "wrong-speed",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "pranto bhul noreche, abar bhari jahaje beshi beg lage"
+  },
+  {
+   "idea": 34,
+   "finding": "stops-early",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "I stopped late. No, I stopped early."
+  },
+  {
+   "idea": 34,
+   "finding": "stops-early",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "দেরিতে থেমেছি। না, আগে থেমেছি।"
+  },
+  {
+   "idea": 34,
+   "finding": "stops-early",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "derite themechi. na, age themechi"
+  },
+  {
+   "idea": 35,
+   "finding": "returns-failing-speed",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "Speed depends on mass, it does not depend on mass."
+  },
+  {
+   "idea": 35,
+   "finding": "returns-failing-speed",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "বেগ ভরের উপর নির্ভর করে, আবার করে না।"
+  },
+  {
+   "idea": 35,
+   "finding": "returns-failing-speed",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "beg bhor er upor nirbhor kore, abar kore na"
+  },
+  {
+   "idea": 36,
+   "finding": "name",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "fine"
+  },
+  {
+   "idea": 36,
+   "finding": "name",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "চলবে"
+  },
+  {
+   "idea": 36,
+   "finding": "name",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "cholbe"
+  },
+  {
+   "idea": 37,
+   "finding": "wrong-way",
+   "expect": "clarify",
+   "lang": "en",
+   "text": "lower"
+  },
+  {
+   "idea": 37,
+   "finding": "wrong-way",
+   "expect": "clarify",
+   "lang": "bn",
+   "text": "নিচু"
+  },
+  {
+   "idea": 37,
+   "finding": "wrong-way",
+   "expect": "clarify",
+   "lang": "banglish",
+   "text": "nichu"
+  }
+ ]
+}

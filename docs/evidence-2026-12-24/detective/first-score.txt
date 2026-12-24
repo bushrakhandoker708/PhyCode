@@ -1,0 +1,87 @@
+
+rules only
+  kind right (89 wrong programs): 63/89 (71%), 95% 62 to 80
+  macro F1: 0.75
+  right when it names one: 63/74 (85%)
+  wrong name: 11
+  says it does not know: 15
+  calls it right: 0
+  known: 35/35 (100%)
+  new: 20/38 (53%)
+  transfer: 8/16 (50%)
+  unknown: asks: 10/12 (83%)
+  valid: accuses: 0
+  ms per program: 0.314
+
+model only, reads the code
+  kind right (89 wrong programs): 8/89 (9%), 95% 3 to 16
+  macro F1: 0.17
+  right when it names one: 8/9 (89%)
+  wrong name: 1
+  says it does not know: 76
+  calls it right: 4
+  known: 4/35 (11%)
+  new: 3/38 (8%)
+  transfer: 1/16 (6%)
+  unknown: asks: 7/12 (58%)
+  valid: accuses: 2
+  ms per program: 0.186
+
+model only, reads the run
+  kind right (89 wrong programs): 47/89 (53%), 95% 43 to 63
+  macro F1: 0.63
+  right when it names one: 47/56 (84%)
+  wrong name: 9
+  says it does not know: 33
+  calls it right: 0
+  known: 26/35 (74%)
+  new: 16/38 (42%)
+  transfer: 5/16 (31%)
+  unknown: asks: 10/12 (83%)
+  valid: accuses: 0
+  ms per program: 0.055
+
+hybrid
+  kind right (89 wrong programs): 68/89 (76%), 95% 67 to 85
+  macro F1: 0.76
+  right when it names one: 68/82 (83%)
+  wrong name: 14
+  says it does not know: 7
+  calls it right: 0
+  known: 35/35 (100%)
+  new: 24/38 (63%)
+  transfer: 9/16 (56%)
+  unknown: asks: 8/12 (67%)
+  valid: accuses: 0
+  ms per program: 0.249
+
+counterexamples: shown for 101 of 101 wrong programs, confirmed by a second run in 101
+a cause named as proved: 35, kind agrees with the label in 35 []
+running a program on all cases in CPython: 2.3 ms (the browser's Python is slower)
+
+failures of the hybrid:
+  42 kinetic-energy [new] is units, said factor
+  43 kinetic-energy [new] is units, said factor
+  45 kinetic-energy [new] is special, said ?
+  46 kinetic-energy [new] is special, said power
+  52 braking-distance [new] is units, said factor
+  54 braking-distance [new] is part, said power
+  59 fall-time [new] is units, said factor
+  60 fall-time [new] is units, said factor
+  62 latest-brake [new] is units, said ?
+  63 latest-brake [new] is unused, said ?
+  69 latest-brake [new] is power, said ?
+  71 clear-the-wall [new] is swapped, said ?
+  72 clear-the-wall [new] is part, said factor
+  73 clear-the-wall [new] is units, said factor
+  79 sprint-energy [transfer] is brackets, said factor
+  80 safe-speed [transfer] is part, said ?
+  81 safe-speed [transfer] is part, said unused
+  83 safe-speed [transfer] is power, said ?
+  84 safe-speed [transfer] is units, said factor
+  85 wet-road [transfer] is unused, said swapped
+  89 wet-road [transfer] is brackets, said swapped
+  90 kinetic-energy [unknown] is none, said part
+  92 kinetic-energy [unknown] is none, said power
+  94 braking-distance [unknown] is none, said power
+  100 clear-the-wall [unknown] is none, said part

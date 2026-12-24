@@ -1,0 +1,2666 @@
+### kinetic-energy | ok | train0
+def kinetic_energy(m, v):
+    return 0.5 * m * v ** 2
+### kinetic-energy | ok | train0
+def kinetic_energy(mass, speed):
+    return 0.5 * mass * speed ** 2
+### kinetic-energy | ok | train1
+def kinetic_energy(m, v):
+    result = 0.5 * m * v ** 2
+    return result
+### kinetic-energy | ok | train1
+def kinetic_energy(mass, speed):
+    result = 0.5 * mass * speed ** 2
+    return result
+### kinetic-energy | ok | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = 0.5 * m * v ** 2
+    return x
+### kinetic-energy | ok | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = 0.5 * mass * speed ** 2
+    return x
+### kinetic-energy | ok | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = 0.5 * m * v ** 2
+    return value
+### kinetic-energy | ok | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = 0.5 * mass * speed ** 2
+    return value
+### kinetic-energy | ok | train0
+def kinetic_energy(m, v):
+    return 0.5 * m * v * v
+### kinetic-energy | ok | train0
+def kinetic_energy(mass, speed):
+    return 0.5 * mass * speed * speed
+### kinetic-energy | ok | train1
+def kinetic_energy(m, v):
+    result = 0.5 * m * v * v
+    return result
+### kinetic-energy | ok | train1
+def kinetic_energy(mass, speed):
+    result = 0.5 * mass * speed * speed
+    return result
+### kinetic-energy | ok | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = 0.5 * m * v * v
+    return x
+### kinetic-energy | ok | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = 0.5 * mass * speed * speed
+    return x
+### kinetic-energy | ok | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = 0.5 * m * v * v
+    return value
+### kinetic-energy | ok | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = 0.5 * mass * speed * speed
+    return value
+### kinetic-energy | ok | train0
+def kinetic_energy(m, v):
+    return m * v ** 2 / 2
+### kinetic-energy | ok | train0
+def kinetic_energy(mass, speed):
+    return mass * speed ** 2 / 2
+### kinetic-energy | ok | train1
+def kinetic_energy(m, v):
+    result = m * v ** 2 / 2
+    return result
+### kinetic-energy | ok | train1
+def kinetic_energy(mass, speed):
+    result = mass * speed ** 2 / 2
+    return result
+### kinetic-energy | ok | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = m * v ** 2 / 2
+    return x
+### kinetic-energy | ok | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = mass * speed ** 2 / 2
+    return x
+### kinetic-energy | ok | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = m * v ** 2 / 2
+    return value
+### kinetic-energy | ok | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = mass * speed ** 2 / 2
+    return value
+### kinetic-energy | ok | train0
+def kinetic_energy(m, v):
+    return m * v * v * 0.5
+### kinetic-energy | ok | train0
+def kinetic_energy(mass, speed):
+    return mass * speed * speed * 0.5
+### kinetic-energy | ok | train1
+def kinetic_energy(m, v):
+    result = m * v * v * 0.5
+    return result
+### kinetic-energy | ok | train1
+def kinetic_energy(mass, speed):
+    result = mass * speed * speed * 0.5
+    return result
+### kinetic-energy | ok | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = m * v * v * 0.5
+    return x
+### kinetic-energy | ok | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = mass * speed * speed * 0.5
+    return x
+### kinetic-energy | ok | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = m * v * v * 0.5
+    return value
+### kinetic-energy | ok | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = mass * speed * speed * 0.5
+    return value
+### kinetic-energy | power | train0
+def kinetic_energy(m, v):
+    return 0.5 * m * v
+### kinetic-energy | power | train0
+def kinetic_energy(mass, speed):
+    return 0.5 * mass * speed
+### kinetic-energy | power | train1
+def kinetic_energy(m, v):
+    result = 0.5 * m * v
+    return result
+### kinetic-energy | power | train1
+def kinetic_energy(mass, speed):
+    result = 0.5 * mass * speed
+    return result
+### kinetic-energy | power | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = 0.5 * m * v
+    return x
+### kinetic-energy | power | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = 0.5 * mass * speed
+    return x
+### kinetic-energy | power | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = 0.5 * m * v
+    return value
+### kinetic-energy | power | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = 0.5 * mass * speed
+    return value
+### kinetic-energy | power | train0
+def kinetic_energy(m, v):
+    return m * v / 2
+### kinetic-energy | power | train0
+def kinetic_energy(mass, speed):
+    return mass * speed / 2
+### kinetic-energy | power | train1
+def kinetic_energy(m, v):
+    result = m * v / 2
+    return result
+### kinetic-energy | power | train1
+def kinetic_energy(mass, speed):
+    result = mass * speed / 2
+    return result
+### kinetic-energy | power | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = m * v / 2
+    return x
+### kinetic-energy | power | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = mass * speed / 2
+    return x
+### kinetic-energy | power | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = m * v / 2
+    return value
+### kinetic-energy | power | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = mass * speed / 2
+    return value
+### kinetic-energy | power | train0
+def kinetic_energy(m, v):
+    return 0.5 * m * v ** 3
+### kinetic-energy | power | train0
+def kinetic_energy(mass, speed):
+    return 0.5 * mass * speed ** 3
+### kinetic-energy | power | train1
+def kinetic_energy(m, v):
+    result = 0.5 * m * v ** 3
+    return result
+### kinetic-energy | power | train1
+def kinetic_energy(mass, speed):
+    result = 0.5 * mass * speed ** 3
+    return result
+### kinetic-energy | power | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = 0.5 * m * v ** 3
+    return x
+### kinetic-energy | power | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = 0.5 * mass * speed ** 3
+    return x
+### kinetic-energy | power | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = 0.5 * m * v ** 3
+    return value
+### kinetic-energy | power | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = 0.5 * mass * speed ** 3
+    return value
+### kinetic-energy | power | train0
+def kinetic_energy(m, v):
+    return 0.5 * m * v * v * v
+### kinetic-energy | power | train0
+def kinetic_energy(mass, speed):
+    return 0.5 * mass * speed * speed * speed
+### kinetic-energy | power | train1
+def kinetic_energy(m, v):
+    result = 0.5 * m * v * v * v
+    return result
+### kinetic-energy | power | train1
+def kinetic_energy(mass, speed):
+    result = 0.5 * mass * speed * speed * speed
+    return result
+### kinetic-energy | power | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = 0.5 * m * v * v * v
+    return x
+### kinetic-energy | power | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = 0.5 * mass * speed * speed * speed
+    return x
+### kinetic-energy | power | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = 0.5 * m * v * v * v
+    return value
+### kinetic-energy | power | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = 0.5 * mass * speed * speed * speed
+    return value
+### kinetic-energy | power | train0
+def kinetic_energy(m, v):
+    return (0.5 * m * v) ** 2
+### kinetic-energy | power | train0
+def kinetic_energy(mass, speed):
+    return (0.5 * mass * speed) ** 2
+### kinetic-energy | power | train1
+def kinetic_energy(m, v):
+    result = (0.5 * m * v) ** 2
+    return result
+### kinetic-energy | power | train1
+def kinetic_energy(mass, speed):
+    result = (0.5 * mass * speed) ** 2
+    return result
+### kinetic-energy | power | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = (0.5 * m * v) ** 2
+    return x
+### kinetic-energy | power | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = (0.5 * mass * speed) ** 2
+    return x
+### kinetic-energy | power | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = (0.5 * m * v) ** 2
+    return value
+### kinetic-energy | power | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = (0.5 * mass * speed) ** 2
+    return value
+### kinetic-energy | power | train0
+def kinetic_energy(m, v):
+    return (m * v / 2) ** 2
+### kinetic-energy | power | train0
+def kinetic_energy(mass, speed):
+    return (mass * speed / 2) ** 2
+### kinetic-energy | power | train1
+def kinetic_energy(m, v):
+    result = (m * v / 2) ** 2
+    return result
+### kinetic-energy | power | train1
+def kinetic_energy(mass, speed):
+    result = (mass * speed / 2) ** 2
+    return result
+### kinetic-energy | power | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = (m * v / 2) ** 2
+    return x
+### kinetic-energy | power | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = (mass * speed / 2) ** 2
+    return x
+### kinetic-energy | power | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = (m * v / 2) ** 2
+    return value
+### kinetic-energy | power | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = (mass * speed / 2) ** 2
+    return value
+### kinetic-energy | factor | train0
+def kinetic_energy(m, v):
+    return m * v ** 2
+### kinetic-energy | factor | train0
+def kinetic_energy(mass, speed):
+    return mass * speed ** 2
+### kinetic-energy | factor | train1
+def kinetic_energy(m, v):
+    result = m * v ** 2
+    return result
+### kinetic-energy | factor | train1
+def kinetic_energy(mass, speed):
+    result = mass * speed ** 2
+    return result
+### kinetic-energy | factor | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = m * v ** 2
+    return x
+### kinetic-energy | factor | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = mass * speed ** 2
+    return x
+### kinetic-energy | factor | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = m * v ** 2
+    return value
+### kinetic-energy | factor | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = mass * speed ** 2
+    return value
+### kinetic-energy | factor | train0
+def kinetic_energy(m, v):
+    return m * v * v
+### kinetic-energy | factor | train0
+def kinetic_energy(mass, speed):
+    return mass * speed * speed
+### kinetic-energy | factor | train1
+def kinetic_energy(m, v):
+    result = m * v * v
+    return result
+### kinetic-energy | factor | train1
+def kinetic_energy(mass, speed):
+    result = mass * speed * speed
+    return result
+### kinetic-energy | factor | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = m * v * v
+    return x
+### kinetic-energy | factor | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = mass * speed * speed
+    return x
+### kinetic-energy | factor | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = m * v * v
+    return value
+### kinetic-energy | factor | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = mass * speed * speed
+    return value
+### kinetic-energy | factor | train0
+def kinetic_energy(m, v):
+    return 2 * m * v ** 2
+### kinetic-energy | factor | train0
+def kinetic_energy(mass, speed):
+    return 2 * mass * speed ** 2
+### kinetic-energy | factor | train1
+def kinetic_energy(m, v):
+    result = 2 * m * v ** 2
+    return result
+### kinetic-energy | factor | train1
+def kinetic_energy(mass, speed):
+    result = 2 * mass * speed ** 2
+    return result
+### kinetic-energy | factor | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = 2 * m * v ** 2
+    return x
+### kinetic-energy | factor | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = 2 * mass * speed ** 2
+    return x
+### kinetic-energy | factor | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = 2 * m * v ** 2
+    return value
+### kinetic-energy | factor | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = 2 * mass * speed ** 2
+    return value
+### kinetic-energy | factor | train0
+def kinetic_energy(m, v):
+    return m * v ** 2 / 0.5
+### kinetic-energy | factor | train0
+def kinetic_energy(mass, speed):
+    return mass * speed ** 2 / 0.5
+### kinetic-energy | factor | train1
+def kinetic_energy(m, v):
+    result = m * v ** 2 / 0.5
+    return result
+### kinetic-energy | factor | train1
+def kinetic_energy(mass, speed):
+    result = mass * speed ** 2 / 0.5
+    return result
+### kinetic-energy | factor | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = m * v ** 2 / 0.5
+    return x
+### kinetic-energy | factor | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = mass * speed ** 2 / 0.5
+    return x
+### kinetic-energy | factor | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = m * v ** 2 / 0.5
+    return value
+### kinetic-energy | factor | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = mass * speed ** 2 / 0.5
+    return value
+### kinetic-energy | swapped | train0
+def kinetic_energy(m, v):
+    return 0.5 * v * m ** 2
+### kinetic-energy | swapped | train0
+def kinetic_energy(mass, speed):
+    return 0.5 * speed * mass ** 2
+### kinetic-energy | swapped | train1
+def kinetic_energy(m, v):
+    result = 0.5 * v * m ** 2
+    return result
+### kinetic-energy | swapped | train1
+def kinetic_energy(mass, speed):
+    result = 0.5 * speed * mass ** 2
+    return result
+### kinetic-energy | swapped | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = 0.5 * v * m ** 2
+    return x
+### kinetic-energy | swapped | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = 0.5 * speed * mass ** 2
+    return x
+### kinetic-energy | swapped | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = 0.5 * v * m ** 2
+    return value
+### kinetic-energy | swapped | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = 0.5 * speed * mass ** 2
+    return value
+### kinetic-energy | swapped | train0
+def kinetic_energy(m, v):
+    return m * m * v / 2
+### kinetic-energy | swapped | train0
+def kinetic_energy(mass, speed):
+    return mass * mass * speed / 2
+### kinetic-energy | swapped | train1
+def kinetic_energy(m, v):
+    result = m * m * v / 2
+    return result
+### kinetic-energy | swapped | train1
+def kinetic_energy(mass, speed):
+    result = mass * mass * speed / 2
+    return result
+### kinetic-energy | swapped | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = m * m * v / 2
+    return x
+### kinetic-energy | swapped | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = mass * mass * speed / 2
+    return x
+### kinetic-energy | swapped | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = m * m * v / 2
+    return value
+### kinetic-energy | swapped | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = mass * mass * speed / 2
+    return value
+### kinetic-energy | unused | train0
+def kinetic_energy(m, v):
+    return 0.5 * v ** 2
+### kinetic-energy | unused | train0
+def kinetic_energy(mass, speed):
+    return 0.5 * speed ** 2
+### kinetic-energy | unused | train1
+def kinetic_energy(m, v):
+    result = 0.5 * v ** 2
+    return result
+### kinetic-energy | unused | train1
+def kinetic_energy(mass, speed):
+    result = 0.5 * speed ** 2
+    return result
+### kinetic-energy | unused | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = 0.5 * v ** 2
+    return x
+### kinetic-energy | unused | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = 0.5 * speed ** 2
+    return x
+### kinetic-energy | unused | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = 0.5 * v ** 2
+    return value
+### kinetic-energy | unused | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = 0.5 * speed ** 2
+    return value
+### kinetic-energy | unused | train0
+def kinetic_energy(m, v):
+    return v * v / 2
+### kinetic-energy | unused | train0
+def kinetic_energy(mass, speed):
+    return speed * speed / 2
+### kinetic-energy | unused | train1
+def kinetic_energy(m, v):
+    result = v * v / 2
+    return result
+### kinetic-energy | unused | train1
+def kinetic_energy(mass, speed):
+    result = speed * speed / 2
+    return result
+### kinetic-energy | unused | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = v * v / 2
+    return x
+### kinetic-energy | unused | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = speed * speed / 2
+    return x
+### kinetic-energy | unused | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = v * v / 2
+    return value
+### kinetic-energy | unused | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = speed * speed / 2
+    return value
+### kinetic-energy | units | train0
+def kinetic_energy(m, v):
+    return 0.5 * m * (v / 3.6) ** 2
+### kinetic-energy | units | train0
+def kinetic_energy(mass, speed):
+    return 0.5 * mass * (speed / 3.6) ** 2
+### kinetic-energy | units | train1
+def kinetic_energy(m, v):
+    result = 0.5 * m * (v / 3.6) ** 2
+    return result
+### kinetic-energy | units | train1
+def kinetic_energy(mass, speed):
+    result = 0.5 * mass * (speed / 3.6) ** 2
+    return result
+### kinetic-energy | units | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = 0.5 * m * (v / 3.6) ** 2
+    return x
+### kinetic-energy | units | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = 0.5 * mass * (speed / 3.6) ** 2
+    return x
+### kinetic-energy | units | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = 0.5 * m * (v / 3.6) ** 2
+    return value
+### kinetic-energy | units | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = 0.5 * mass * (speed / 3.6) ** 2
+    return value
+### kinetic-energy | units | train0
+def kinetic_energy(m, v):
+    return m * (v / 3.6) * (v / 3.6) / 2
+### kinetic-energy | units | train0
+def kinetic_energy(mass, speed):
+    return mass * (speed / 3.6) * (speed / 3.6) / 2
+### kinetic-energy | units | train1
+def kinetic_energy(m, v):
+    result = m * (v / 3.6) * (v / 3.6) / 2
+    return result
+### kinetic-energy | units | train1
+def kinetic_energy(mass, speed):
+    result = mass * (speed / 3.6) * (speed / 3.6) / 2
+    return result
+### kinetic-energy | units | train2
+def kinetic_energy(m, v):
+    # the formula
+    x = m * (v / 3.6) * (v / 3.6) / 2
+    return x
+### kinetic-energy | units | train2
+def kinetic_energy(mass, speed):
+    # physics
+    x = mass * (speed / 3.6) * (speed / 3.6) / 2
+    return x
+### kinetic-energy | units | train3
+def kinetic_energy(m, v):
+    g = 9.81
+    value = m * (v / 3.6) * (v / 3.6) / 2
+    return value
+### kinetic-energy | units | train3
+def kinetic_energy(mass, speed):
+    g = 9.81
+    value = mass * (speed / 3.6) * (speed / 3.6) / 2
+    return value
+### braking-distance | ok | train0
+def braking_distance(v, mu):
+    return v ** 2 / (2 * mu * 9.81)
+### braking-distance | ok | train0
+def braking_distance(speed, friction):
+    return speed ** 2 / (2 * friction * 9.81)
+### braking-distance | ok | train1
+def braking_distance(v, mu):
+    result = v ** 2 / (2 * mu * 9.81)
+    return result
+### braking-distance | ok | train1
+def braking_distance(speed, friction):
+    result = speed ** 2 / (2 * friction * 9.81)
+    return result
+### braking-distance | ok | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v ** 2 / (2 * mu * 9.81)
+    return x
+### braking-distance | ok | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed ** 2 / (2 * friction * 9.81)
+    return x
+### braking-distance | ok | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v ** 2 / (2 * mu * g)
+    return value
+### braking-distance | ok | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed ** 2 / (2 * friction * g)
+    return value
+### braking-distance | ok | train0
+def braking_distance(v, mu):
+    return v * v / (2 * 9.81 * mu)
+### braking-distance | ok | train0
+def braking_distance(speed, friction):
+    return speed * speed / (2 * 9.81 * friction)
+### braking-distance | ok | train1
+def braking_distance(v, mu):
+    result = v * v / (2 * 9.81 * mu)
+    return result
+### braking-distance | ok | train1
+def braking_distance(speed, friction):
+    result = speed * speed / (2 * 9.81 * friction)
+    return result
+### braking-distance | ok | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v * v / (2 * 9.81 * mu)
+    return x
+### braking-distance | ok | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed * speed / (2 * 9.81 * friction)
+    return x
+### braking-distance | ok | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v * v / (2 * g * mu)
+    return value
+### braking-distance | ok | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed * speed / (2 * g * friction)
+    return value
+### braking-distance | ok | train0
+def braking_distance(v, mu):
+    return v * v / (19.62 * mu)
+### braking-distance | ok | train0
+def braking_distance(speed, friction):
+    return speed * speed / (19.62 * friction)
+### braking-distance | ok | train1
+def braking_distance(v, mu):
+    result = v * v / (19.62 * mu)
+    return result
+### braking-distance | ok | train1
+def braking_distance(speed, friction):
+    result = speed * speed / (19.62 * friction)
+    return result
+### braking-distance | ok | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v * v / (19.62 * mu)
+    return x
+### braking-distance | ok | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed * speed / (19.62 * friction)
+    return x
+### braking-distance | ok | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v * v / (19.62 * mu)
+    return value
+### braking-distance | ok | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed * speed / (19.62 * friction)
+    return value
+### braking-distance | power | train0
+def braking_distance(v, mu):
+    return v / (2 * mu * 9.81)
+### braking-distance | power | train0
+def braking_distance(speed, friction):
+    return speed / (2 * friction * 9.81)
+### braking-distance | power | train1
+def braking_distance(v, mu):
+    result = v / (2 * mu * 9.81)
+    return result
+### braking-distance | power | train1
+def braking_distance(speed, friction):
+    result = speed / (2 * friction * 9.81)
+    return result
+### braking-distance | power | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v / (2 * mu * 9.81)
+    return x
+### braking-distance | power | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed / (2 * friction * 9.81)
+    return x
+### braking-distance | power | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v / (2 * mu * g)
+    return value
+### braking-distance | power | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed / (2 * friction * g)
+    return value
+### braking-distance | power | train0
+def braking_distance(v, mu):
+    return 0.5 * v / (mu * 9.81)
+### braking-distance | power | train0
+def braking_distance(speed, friction):
+    return 0.5 * speed / (friction * 9.81)
+### braking-distance | power | train1
+def braking_distance(v, mu):
+    result = 0.5 * v / (mu * 9.81)
+    return result
+### braking-distance | power | train1
+def braking_distance(speed, friction):
+    result = 0.5 * speed / (friction * 9.81)
+    return result
+### braking-distance | power | train2
+def braking_distance(v, mu):
+    # the formula
+    x = 0.5 * v / (mu * 9.81)
+    return x
+### braking-distance | power | train2
+def braking_distance(speed, friction):
+    # physics
+    x = 0.5 * speed / (friction * 9.81)
+    return x
+### braking-distance | power | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = 0.5 * v / (mu * g)
+    return value
+### braking-distance | power | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = 0.5 * speed / (friction * g)
+    return value
+### braking-distance | factor | train0
+def braking_distance(v, mu):
+    return v ** 2 / (mu * 9.81)
+### braking-distance | factor | train0
+def braking_distance(speed, friction):
+    return speed ** 2 / (friction * 9.81)
+### braking-distance | factor | train1
+def braking_distance(v, mu):
+    result = v ** 2 / (mu * 9.81)
+    return result
+### braking-distance | factor | train1
+def braking_distance(speed, friction):
+    result = speed ** 2 / (friction * 9.81)
+    return result
+### braking-distance | factor | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v ** 2 / (mu * 9.81)
+    return x
+### braking-distance | factor | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed ** 2 / (friction * 9.81)
+    return x
+### braking-distance | factor | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v ** 2 / (mu * g)
+    return value
+### braking-distance | factor | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed ** 2 / (friction * g)
+    return value
+### braking-distance | factor | train0
+def braking_distance(v, mu):
+    return v * v / (9.81 * mu)
+### braking-distance | factor | train0
+def braking_distance(speed, friction):
+    return speed * speed / (9.81 * friction)
+### braking-distance | factor | train1
+def braking_distance(v, mu):
+    result = v * v / (9.81 * mu)
+    return result
+### braking-distance | factor | train1
+def braking_distance(speed, friction):
+    result = speed * speed / (9.81 * friction)
+    return result
+### braking-distance | factor | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v * v / (9.81 * mu)
+    return x
+### braking-distance | factor | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed * speed / (9.81 * friction)
+    return x
+### braking-distance | factor | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v * v / (g * mu)
+    return value
+### braking-distance | factor | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed * speed / (g * friction)
+    return value
+### braking-distance | part | train0
+def braking_distance(v, mu):
+    return v ** 2 / (2 * mu)
+### braking-distance | part | train0
+def braking_distance(speed, friction):
+    return speed ** 2 / (2 * friction)
+### braking-distance | part | train1
+def braking_distance(v, mu):
+    result = v ** 2 / (2 * mu)
+    return result
+### braking-distance | part | train1
+def braking_distance(speed, friction):
+    result = speed ** 2 / (2 * friction)
+    return result
+### braking-distance | part | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v ** 2 / (2 * mu)
+    return x
+### braking-distance | part | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed ** 2 / (2 * friction)
+    return x
+### braking-distance | part | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v ** 2 / (2 * mu)
+    return value
+### braking-distance | part | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed ** 2 / (2 * friction)
+    return value
+### braking-distance | part | train0
+def braking_distance(v, mu):
+    return v * v / 2 / mu
+### braking-distance | part | train0
+def braking_distance(speed, friction):
+    return speed * speed / 2 / friction
+### braking-distance | part | train1
+def braking_distance(v, mu):
+    result = v * v / 2 / mu
+    return result
+### braking-distance | part | train1
+def braking_distance(speed, friction):
+    result = speed * speed / 2 / friction
+    return result
+### braking-distance | part | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v * v / 2 / mu
+    return x
+### braking-distance | part | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed * speed / 2 / friction
+    return x
+### braking-distance | part | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v * v / 2 / mu
+    return value
+### braking-distance | part | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed * speed / 2 / friction
+    return value
+### braking-distance | unused | train0
+def braking_distance(v, mu):
+    return v ** 2 / (2 * 9.81)
+### braking-distance | unused | train0
+def braking_distance(speed, friction):
+    return speed ** 2 / (2 * 9.81)
+### braking-distance | unused | train1
+def braking_distance(v, mu):
+    result = v ** 2 / (2 * 9.81)
+    return result
+### braking-distance | unused | train1
+def braking_distance(speed, friction):
+    result = speed ** 2 / (2 * 9.81)
+    return result
+### braking-distance | unused | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v ** 2 / (2 * 9.81)
+    return x
+### braking-distance | unused | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed ** 2 / (2 * 9.81)
+    return x
+### braking-distance | unused | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v ** 2 / (2 * g)
+    return value
+### braking-distance | unused | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed ** 2 / (2 * g)
+    return value
+### braking-distance | unused | train0
+def braking_distance(v, mu):
+    return v * v / 19.62
+### braking-distance | unused | train0
+def braking_distance(speed, friction):
+    return speed * speed / 19.62
+### braking-distance | unused | train1
+def braking_distance(v, mu):
+    result = v * v / 19.62
+    return result
+### braking-distance | unused | train1
+def braking_distance(speed, friction):
+    result = speed * speed / 19.62
+    return result
+### braking-distance | unused | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v * v / 19.62
+    return x
+### braking-distance | unused | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed * speed / 19.62
+    return x
+### braking-distance | unused | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v * v / 19.62
+    return value
+### braking-distance | unused | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed * speed / 19.62
+    return value
+### braking-distance | brackets | train0
+def braking_distance(v, mu):
+    return v ** 2 / 2 * mu * 9.81
+### braking-distance | brackets | train0
+def braking_distance(speed, friction):
+    return speed ** 2 / 2 * friction * 9.81
+### braking-distance | brackets | train1
+def braking_distance(v, mu):
+    result = v ** 2 / 2 * mu * 9.81
+    return result
+### braking-distance | brackets | train1
+def braking_distance(speed, friction):
+    result = speed ** 2 / 2 * friction * 9.81
+    return result
+### braking-distance | brackets | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v ** 2 / 2 * mu * 9.81
+    return x
+### braking-distance | brackets | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed ** 2 / 2 * friction * 9.81
+    return x
+### braking-distance | brackets | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v ** 2 / 2 * mu * g
+    return value
+### braking-distance | brackets | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed ** 2 / 2 * friction * g
+    return value
+### braking-distance | brackets | train0
+def braking_distance(v, mu):
+    return v * v / 2 * (mu * 9.81)
+### braking-distance | brackets | train0
+def braking_distance(speed, friction):
+    return speed * speed / 2 * (friction * 9.81)
+### braking-distance | brackets | train1
+def braking_distance(v, mu):
+    result = v * v / 2 * (mu * 9.81)
+    return result
+### braking-distance | brackets | train1
+def braking_distance(speed, friction):
+    result = speed * speed / 2 * (friction * 9.81)
+    return result
+### braking-distance | brackets | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v * v / 2 * (mu * 9.81)
+    return x
+### braking-distance | brackets | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed * speed / 2 * (friction * 9.81)
+    return x
+### braking-distance | brackets | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v * v / 2 * (mu * g)
+    return value
+### braking-distance | brackets | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed * speed / 2 * (friction * g)
+    return value
+### braking-distance | units | train0
+def braking_distance(v, mu):
+    return (v / 3.6) ** 2 / (2 * mu * 9.81)
+### braking-distance | units | train0
+def braking_distance(speed, friction):
+    return (speed / 3.6) ** 2 / (2 * friction * 9.81)
+### braking-distance | units | train1
+def braking_distance(v, mu):
+    result = (v / 3.6) ** 2 / (2 * mu * 9.81)
+    return result
+### braking-distance | units | train1
+def braking_distance(speed, friction):
+    result = (speed / 3.6) ** 2 / (2 * friction * 9.81)
+    return result
+### braking-distance | units | train2
+def braking_distance(v, mu):
+    # the formula
+    x = (v / 3.6) ** 2 / (2 * mu * 9.81)
+    return x
+### braking-distance | units | train2
+def braking_distance(speed, friction):
+    # physics
+    x = (speed / 3.6) ** 2 / (2 * friction * 9.81)
+    return x
+### braking-distance | units | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = (v / 3.6) ** 2 / (2 * mu * g)
+    return value
+### braking-distance | units | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = (speed / 3.6) ** 2 / (2 * friction * g)
+    return value
+### braking-distance | units | train0
+def braking_distance(v, mu):
+    return (v * 1000 / 3600) ** 2 / (2 * 9.81 * mu)
+### braking-distance | units | train0
+def braking_distance(speed, friction):
+    return (speed * 1000 / 3600) ** 2 / (2 * 9.81 * friction)
+### braking-distance | units | train1
+def braking_distance(v, mu):
+    result = (v * 1000 / 3600) ** 2 / (2 * 9.81 * mu)
+    return result
+### braking-distance | units | train1
+def braking_distance(speed, friction):
+    result = (speed * 1000 / 3600) ** 2 / (2 * 9.81 * friction)
+    return result
+### braking-distance | units | train2
+def braking_distance(v, mu):
+    # the formula
+    x = (v * 1000 / 3600) ** 2 / (2 * 9.81 * mu)
+    return x
+### braking-distance | units | train2
+def braking_distance(speed, friction):
+    # physics
+    x = (speed * 1000 / 3600) ** 2 / (2 * 9.81 * friction)
+    return x
+### braking-distance | units | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = (v * 1000 / 3600) ** 2 / (2 * g * mu)
+    return value
+### braking-distance | units | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = (speed * 1000 / 3600) ** 2 / (2 * g * friction)
+    return value
+### braking-distance | swapped | train0
+def braking_distance(v, mu):
+    return v / (mu * 9.81)
+### braking-distance | swapped | train0
+def braking_distance(speed, friction):
+    return speed / (friction * 9.81)
+### braking-distance | swapped | train1
+def braking_distance(v, mu):
+    result = v / (mu * 9.81)
+    return result
+### braking-distance | swapped | train1
+def braking_distance(speed, friction):
+    result = speed / (friction * 9.81)
+    return result
+### braking-distance | swapped | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v / (mu * 9.81)
+    return x
+### braking-distance | swapped | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed / (friction * 9.81)
+    return x
+### braking-distance | swapped | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v / (mu * g)
+    return value
+### braking-distance | swapped | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed / (friction * g)
+    return value
+### braking-distance | swapped | train0
+def braking_distance(v, mu):
+    return v / (9.81 * mu)
+### braking-distance | swapped | train0
+def braking_distance(speed, friction):
+    return speed / (9.81 * friction)
+### braking-distance | swapped | train1
+def braking_distance(v, mu):
+    result = v / (9.81 * mu)
+    return result
+### braking-distance | swapped | train1
+def braking_distance(speed, friction):
+    result = speed / (9.81 * friction)
+    return result
+### braking-distance | swapped | train2
+def braking_distance(v, mu):
+    # the formula
+    x = v / (9.81 * mu)
+    return x
+### braking-distance | swapped | train2
+def braking_distance(speed, friction):
+    # physics
+    x = speed / (9.81 * friction)
+    return x
+### braking-distance | swapped | train3
+def braking_distance(v, mu):
+    g = 9.81
+    value = v / (g * mu)
+    return value
+### braking-distance | swapped | train3
+def braking_distance(speed, friction):
+    g = 9.81
+    value = speed / (g * friction)
+    return value
+### fall-time | ok | train0
+import math
+def fall_time(h):
+    return math.sqrt(2 * h / 9.81)
+### fall-time | ok | train0
+import math
+def fall_time(height):
+    return math.sqrt(2 * height / 9.81)
+### fall-time | ok | train1
+import math
+def fall_time(h):
+    result = math.sqrt(2 * h / 9.81)
+    return result
+### fall-time | ok | train1
+import math
+def fall_time(height):
+    result = math.sqrt(2 * height / 9.81)
+    return result
+### fall-time | ok | train2
+import math
+def fall_time(h):
+    # the formula
+    x = math.sqrt(2 * h / 9.81)
+    return x
+### fall-time | ok | train2
+import math
+def fall_time(height):
+    # physics
+    x = math.sqrt(2 * height / 9.81)
+    return x
+### fall-time | ok | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = math.sqrt(2 * h / g)
+    return value
+### fall-time | ok | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = math.sqrt(2 * height / g)
+    return value
+### fall-time | ok | train0
+import math
+def fall_time(h):
+    return (2 * h / 9.81) ** 0.5
+### fall-time | ok | train0
+import math
+def fall_time(height):
+    return (2 * height / 9.81) ** 0.5
+### fall-time | ok | train1
+import math
+def fall_time(h):
+    result = (2 * h / 9.81) ** 0.5
+    return result
+### fall-time | ok | train1
+import math
+def fall_time(height):
+    result = (2 * height / 9.81) ** 0.5
+    return result
+### fall-time | ok | train2
+import math
+def fall_time(h):
+    # the formula
+    x = (2 * h / 9.81) ** 0.5
+    return x
+### fall-time | ok | train2
+import math
+def fall_time(height):
+    # physics
+    x = (2 * height / 9.81) ** 0.5
+    return x
+### fall-time | ok | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = (2 * h / g) ** 0.5
+    return value
+### fall-time | ok | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = (2 * height / g) ** 0.5
+    return value
+### fall-time | ok | train0
+import math
+def fall_time(h):
+    return math.sqrt(h / 4.905)
+### fall-time | ok | train0
+import math
+def fall_time(height):
+    return math.sqrt(height / 4.905)
+### fall-time | ok | train1
+import math
+def fall_time(h):
+    result = math.sqrt(h / 4.905)
+    return result
+### fall-time | ok | train1
+import math
+def fall_time(height):
+    result = math.sqrt(height / 4.905)
+    return result
+### fall-time | ok | train2
+import math
+def fall_time(h):
+    # the formula
+    x = math.sqrt(h / 4.905)
+    return x
+### fall-time | ok | train2
+import math
+def fall_time(height):
+    # physics
+    x = math.sqrt(height / 4.905)
+    return x
+### fall-time | ok | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = math.sqrt(h / 4.905)
+    return value
+### fall-time | ok | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = math.sqrt(height / 4.905)
+    return value
+### fall-time | power | train0
+import math
+def fall_time(h):
+    return 2 * h / 9.81
+### fall-time | power | train0
+import math
+def fall_time(height):
+    return 2 * height / 9.81
+### fall-time | power | train1
+import math
+def fall_time(h):
+    result = 2 * h / 9.81
+    return result
+### fall-time | power | train1
+import math
+def fall_time(height):
+    result = 2 * height / 9.81
+    return result
+### fall-time | power | train2
+import math
+def fall_time(h):
+    # the formula
+    x = 2 * h / 9.81
+    return x
+### fall-time | power | train2
+import math
+def fall_time(height):
+    # physics
+    x = 2 * height / 9.81
+    return x
+### fall-time | power | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = 2 * h / g
+    return value
+### fall-time | power | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = 2 * height / g
+    return value
+### fall-time | power | train0
+import math
+def fall_time(h):
+    return h / 4.905
+### fall-time | power | train0
+import math
+def fall_time(height):
+    return height / 4.905
+### fall-time | power | train1
+import math
+def fall_time(h):
+    result = h / 4.905
+    return result
+### fall-time | power | train1
+import math
+def fall_time(height):
+    result = height / 4.905
+    return result
+### fall-time | power | train2
+import math
+def fall_time(h):
+    # the formula
+    x = h / 4.905
+    return x
+### fall-time | power | train2
+import math
+def fall_time(height):
+    # physics
+    x = height / 4.905
+    return x
+### fall-time | power | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = h / 4.905
+    return value
+### fall-time | power | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = height / 4.905
+    return value
+### fall-time | power | train0
+import math
+def fall_time(h):
+    return h * 2 / 9.81
+### fall-time | power | train0
+import math
+def fall_time(height):
+    return height * 2 / 9.81
+### fall-time | power | train1
+import math
+def fall_time(h):
+    result = h * 2 / 9.81
+    return result
+### fall-time | power | train1
+import math
+def fall_time(height):
+    result = height * 2 / 9.81
+    return result
+### fall-time | power | train2
+import math
+def fall_time(h):
+    # the formula
+    x = h * 2 / 9.81
+    return x
+### fall-time | power | train2
+import math
+def fall_time(height):
+    # physics
+    x = height * 2 / 9.81
+    return x
+### fall-time | power | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = h * 2 / g
+    return value
+### fall-time | power | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = height * 2 / g
+    return value
+### fall-time | factor | train0
+import math
+def fall_time(h):
+    return math.sqrt(h / 9.81)
+### fall-time | factor | train0
+import math
+def fall_time(height):
+    return math.sqrt(height / 9.81)
+### fall-time | factor | train1
+import math
+def fall_time(h):
+    result = math.sqrt(h / 9.81)
+    return result
+### fall-time | factor | train1
+import math
+def fall_time(height):
+    result = math.sqrt(height / 9.81)
+    return result
+### fall-time | factor | train2
+import math
+def fall_time(h):
+    # the formula
+    x = math.sqrt(h / 9.81)
+    return x
+### fall-time | factor | train2
+import math
+def fall_time(height):
+    # physics
+    x = math.sqrt(height / 9.81)
+    return x
+### fall-time | factor | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = math.sqrt(h / g)
+    return value
+### fall-time | factor | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = math.sqrt(height / g)
+    return value
+### fall-time | factor | train0
+import math
+def fall_time(h):
+    return (h / 9.81) ** 0.5
+### fall-time | factor | train0
+import math
+def fall_time(height):
+    return (height / 9.81) ** 0.5
+### fall-time | factor | train1
+import math
+def fall_time(h):
+    result = (h / 9.81) ** 0.5
+    return result
+### fall-time | factor | train1
+import math
+def fall_time(height):
+    result = (height / 9.81) ** 0.5
+    return result
+### fall-time | factor | train2
+import math
+def fall_time(h):
+    # the formula
+    x = (h / 9.81) ** 0.5
+    return x
+### fall-time | factor | train2
+import math
+def fall_time(height):
+    # physics
+    x = (height / 9.81) ** 0.5
+    return x
+### fall-time | factor | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = (h / g) ** 0.5
+    return value
+### fall-time | factor | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = (height / g) ** 0.5
+    return value
+### fall-time | factor | train0
+import math
+def fall_time(h):
+    return math.sqrt(h / 2 / 9.81)
+### fall-time | factor | train0
+import math
+def fall_time(height):
+    return math.sqrt(height / 2 / 9.81)
+### fall-time | factor | train1
+import math
+def fall_time(h):
+    result = math.sqrt(h / 2 / 9.81)
+    return result
+### fall-time | factor | train1
+import math
+def fall_time(height):
+    result = math.sqrt(height / 2 / 9.81)
+    return result
+### fall-time | factor | train2
+import math
+def fall_time(h):
+    # the formula
+    x = math.sqrt(h / 2 / 9.81)
+    return x
+### fall-time | factor | train2
+import math
+def fall_time(height):
+    # physics
+    x = math.sqrt(height / 2 / 9.81)
+    return x
+### fall-time | factor | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = math.sqrt(h / 2 / g)
+    return value
+### fall-time | factor | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = math.sqrt(height / 2 / g)
+    return value
+### fall-time | factor | train0
+import math
+def fall_time(h):
+    return math.sqrt(0.5 * h / 9.81)
+### fall-time | factor | train0
+import math
+def fall_time(height):
+    return math.sqrt(0.5 * height / 9.81)
+### fall-time | factor | train1
+import math
+def fall_time(h):
+    result = math.sqrt(0.5 * h / 9.81)
+    return result
+### fall-time | factor | train1
+import math
+def fall_time(height):
+    result = math.sqrt(0.5 * height / 9.81)
+    return result
+### fall-time | factor | train2
+import math
+def fall_time(h):
+    # the formula
+    x = math.sqrt(0.5 * h / 9.81)
+    return x
+### fall-time | factor | train2
+import math
+def fall_time(height):
+    # physics
+    x = math.sqrt(0.5 * height / 9.81)
+    return x
+### fall-time | factor | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = math.sqrt(0.5 * h / g)
+    return value
+### fall-time | factor | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = math.sqrt(0.5 * height / g)
+    return value
+### fall-time | swapped | train0
+import math
+def fall_time(h):
+    return math.sqrt(2 * 9.81 / h)
+### fall-time | swapped | train0
+import math
+def fall_time(height):
+    return math.sqrt(2 * 9.81 / height)
+### fall-time | swapped | train1
+import math
+def fall_time(h):
+    result = math.sqrt(2 * 9.81 / h)
+    return result
+### fall-time | swapped | train1
+import math
+def fall_time(height):
+    result = math.sqrt(2 * 9.81 / height)
+    return result
+### fall-time | swapped | train2
+import math
+def fall_time(h):
+    # the formula
+    x = math.sqrt(2 * 9.81 / h)
+    return x
+### fall-time | swapped | train2
+import math
+def fall_time(height):
+    # physics
+    x = math.sqrt(2 * 9.81 / height)
+    return x
+### fall-time | swapped | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = math.sqrt(2 * g / h)
+    return value
+### fall-time | swapped | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = math.sqrt(2 * g / height)
+    return value
+### fall-time | swapped | train0
+import math
+def fall_time(h):
+    return (2 * 9.81 / h) ** 0.5
+### fall-time | swapped | train0
+import math
+def fall_time(height):
+    return (2 * 9.81 / height) ** 0.5
+### fall-time | swapped | train1
+import math
+def fall_time(h):
+    result = (2 * 9.81 / h) ** 0.5
+    return result
+### fall-time | swapped | train1
+import math
+def fall_time(height):
+    result = (2 * 9.81 / height) ** 0.5
+    return result
+### fall-time | swapped | train2
+import math
+def fall_time(h):
+    # the formula
+    x = (2 * 9.81 / h) ** 0.5
+    return x
+### fall-time | swapped | train2
+import math
+def fall_time(height):
+    # physics
+    x = (2 * 9.81 / height) ** 0.5
+    return x
+### fall-time | swapped | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = (2 * g / h) ** 0.5
+    return value
+### fall-time | swapped | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = (2 * g / height) ** 0.5
+    return value
+### fall-time | part | train0
+import math
+def fall_time(h):
+    return math.sqrt(2 * h)
+### fall-time | part | train0
+import math
+def fall_time(height):
+    return math.sqrt(2 * height)
+### fall-time | part | train1
+import math
+def fall_time(h):
+    result = math.sqrt(2 * h)
+    return result
+### fall-time | part | train1
+import math
+def fall_time(height):
+    result = math.sqrt(2 * height)
+    return result
+### fall-time | part | train2
+import math
+def fall_time(h):
+    # the formula
+    x = math.sqrt(2 * h)
+    return x
+### fall-time | part | train2
+import math
+def fall_time(height):
+    # physics
+    x = math.sqrt(2 * height)
+    return x
+### fall-time | part | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = math.sqrt(2 * h)
+    return value
+### fall-time | part | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = math.sqrt(2 * height)
+    return value
+### fall-time | part | train0
+import math
+def fall_time(h):
+    return (2 * h) ** 0.5
+### fall-time | part | train0
+import math
+def fall_time(height):
+    return (2 * height) ** 0.5
+### fall-time | part | train1
+import math
+def fall_time(h):
+    result = (2 * h) ** 0.5
+    return result
+### fall-time | part | train1
+import math
+def fall_time(height):
+    result = (2 * height) ** 0.5
+    return result
+### fall-time | part | train2
+import math
+def fall_time(h):
+    # the formula
+    x = (2 * h) ** 0.5
+    return x
+### fall-time | part | train2
+import math
+def fall_time(height):
+    # physics
+    x = (2 * height) ** 0.5
+    return x
+### fall-time | part | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = (2 * h) ** 0.5
+    return value
+### fall-time | part | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = (2 * height) ** 0.5
+    return value
+### fall-time | part | train0
+import math
+def fall_time(h):
+    return h / 9.81
+### fall-time | part | train0
+import math
+def fall_time(height):
+    return height / 9.81
+### fall-time | part | train1
+import math
+def fall_time(h):
+    result = h / 9.81
+    return result
+### fall-time | part | train1
+import math
+def fall_time(height):
+    result = height / 9.81
+    return result
+### fall-time | part | train2
+import math
+def fall_time(h):
+    # the formula
+    x = h / 9.81
+    return x
+### fall-time | part | train2
+import math
+def fall_time(height):
+    # physics
+    x = height / 9.81
+    return x
+### fall-time | part | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = h / g
+    return value
+### fall-time | part | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = height / g
+    return value
+### fall-time | brackets | train0
+import math
+def fall_time(h):
+    return math.sqrt(h / 0.5 * 9.81)
+### fall-time | brackets | train0
+import math
+def fall_time(height):
+    return math.sqrt(height / 0.5 * 9.81)
+### fall-time | brackets | train1
+import math
+def fall_time(h):
+    result = math.sqrt(h / 0.5 * 9.81)
+    return result
+### fall-time | brackets | train1
+import math
+def fall_time(height):
+    result = math.sqrt(height / 0.5 * 9.81)
+    return result
+### fall-time | brackets | train2
+import math
+def fall_time(h):
+    # the formula
+    x = math.sqrt(h / 0.5 * 9.81)
+    return x
+### fall-time | brackets | train2
+import math
+def fall_time(height):
+    # physics
+    x = math.sqrt(height / 0.5 * 9.81)
+    return x
+### fall-time | brackets | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = math.sqrt(h / 0.5 * g)
+    return value
+### fall-time | brackets | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = math.sqrt(height / 0.5 * g)
+    return value
+### fall-time | brackets | train0
+import math
+def fall_time(h):
+    return math.sqrt(2 * h * 9.81)
+### fall-time | brackets | train0
+import math
+def fall_time(height):
+    return math.sqrt(2 * height * 9.81)
+### fall-time | brackets | train1
+import math
+def fall_time(h):
+    result = math.sqrt(2 * h * 9.81)
+    return result
+### fall-time | brackets | train1
+import math
+def fall_time(height):
+    result = math.sqrt(2 * height * 9.81)
+    return result
+### fall-time | brackets | train2
+import math
+def fall_time(h):
+    # the formula
+    x = math.sqrt(2 * h * 9.81)
+    return x
+### fall-time | brackets | train2
+import math
+def fall_time(height):
+    # physics
+    x = math.sqrt(2 * height * 9.81)
+    return x
+### fall-time | brackets | train3
+import math
+def fall_time(h):
+    g = 9.81
+    value = math.sqrt(2 * h * g)
+    return value
+### fall-time | brackets | train3
+import math
+def fall_time(height):
+    g = 9.81
+    value = math.sqrt(2 * height * g)
+    return value
+### latest-brake | ok | train0
+def latest_brake(v, D, a):
+    t = (D - v ** 2 / (2 * a)) / v - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | part | train0
+def latest_brake(v, D, a):
+    t = (D - v ** 2 / (2 * a)) / v
+    if t < 0:
+        return -1
+    return t
+### latest-brake | part | train0
+def latest_brake(v, D, a):
+    t = D / v - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | power | train0
+def latest_brake(v, D, a):
+    t = (D - v / (2 * a)) / v - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | factor | train0
+def latest_brake(v, D, a):
+    t = (D - v ** 2 / (a)) / v - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | brackets | train0
+def latest_brake(v, D, a):
+    t = (D - v ** 2 / 2 * a) / v - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | swapped | train0
+def latest_brake(v, D, a):
+    t = (D - v ** 2 / (2 * a)) / v + 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | special | train0
+def latest_brake(v, D, a):
+    t = (D - v ** 2 / (2 * a)) / v - 0.7
+    return t
+### latest-brake | ok | train1
+def latest_brake(v, D, a):
+    braking_part = v ** 2 / (2 * a)
+    t = (D - braking_part) / v - 0.7
+    return -1 if t < 0 else t
+### latest-brake | part | train1
+def latest_brake(v, D, a):
+    braking_part = v ** 2 / (2 * a)
+    t = (D - braking_part) / v
+    return -1 if t < 0 else t
+### latest-brake | part | train1
+def latest_brake(v, D, a):
+    braking_part = 0
+    t = (D - braking_part) / v - 0.7
+    return -1 if t < 0 else t
+### latest-brake | power | train1
+def latest_brake(v, D, a):
+    braking_part = v / (2 * a)
+    t = (D - braking_part) / v - 0.7
+    return -1 if t < 0 else t
+### latest-brake | factor | train1
+def latest_brake(v, D, a):
+    braking_part = v ** 2 / (a)
+    t = (D - braking_part) / v - 0.7
+    return -1 if t < 0 else t
+### latest-brake | brackets | train1
+def latest_brake(v, D, a):
+    braking_part = v ** 2 / 2 * a
+    t = (D - braking_part) / v - 0.7
+    return -1 if t < 0 else t
+### latest-brake | swapped | train1
+def latest_brake(v, D, a):
+    braking_part = v ** 2 / (2 * a)
+    t = (D - braking_part) / v + 0.7
+    return -1 if t < 0 else t
+### latest-brake | special | train1
+def latest_brake(v, D, a):
+    braking_part = v ** 2 / (2 * a)
+    t = (D - braking_part) / v - 0.7
+    return t
+### latest-brake | ok | train2
+def latest_brake(v, D, a):
+    t = (D - v * v / (2 * a)) / v - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | part | train2
+def latest_brake(v, D, a):
+    t = (D - v * v / (2 * a)) / v
+    if t < 0:
+        return -1
+    return t
+### latest-brake | factor | train2
+def latest_brake(v, D, a):
+    t = (D - v * v / (a)) / v - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | brackets | train2
+def latest_brake(v, D, a):
+    t = (D - v * v / 2 * a) / v - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | swapped | train2
+def latest_brake(v, D, a):
+    t = (D - v * v / (2 * a)) / v + 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | special | train2
+def latest_brake(v, D, a):
+    t = (D - v * v / (2 * a)) / v - 0.7
+    return t
+### latest-brake | ok | train3
+def latest_brake(v, D, a):
+    braking_part = v * v / (2 * a)
+    t = (D - braking_part) / v - 0.7
+    return -1 if t < 0 else t
+### latest-brake | part | train3
+def latest_brake(v, D, a):
+    braking_part = v * v / (2 * a)
+    t = (D - braking_part) / v
+    return -1 if t < 0 else t
+### latest-brake | factor | train3
+def latest_brake(v, D, a):
+    braking_part = v * v / (a)
+    t = (D - braking_part) / v - 0.7
+    return -1 if t < 0 else t
+### latest-brake | brackets | train3
+def latest_brake(v, D, a):
+    braking_part = v * v / 2 * a
+    t = (D - braking_part) / v - 0.7
+    return -1 if t < 0 else t
+### latest-brake | swapped | train3
+def latest_brake(v, D, a):
+    braking_part = v * v / (2 * a)
+    t = (D - braking_part) / v + 0.7
+    return -1 if t < 0 else t
+### latest-brake | special | train3
+def latest_brake(v, D, a):
+    braking_part = v * v / (2 * a)
+    t = (D - braking_part) / v - 0.7
+    return t
+### latest-brake | ok | train0
+def latest_brake(speed, distance, braking):
+    t = (distance - speed ** 2 / (2 * braking)) / speed - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | part | train0
+def latest_brake(speed, distance, braking):
+    t = (distance - speed ** 2 / (2 * braking)) / speed
+    if t < 0:
+        return -1
+    return t
+### latest-brake | part | train0
+def latest_brake(speed, distance, braking):
+    t = distance / speed - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | power | train0
+def latest_brake(speed, distance, braking):
+    t = (distance - speed / (2 * braking)) / speed - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | factor | train0
+def latest_brake(speed, distance, braking):
+    t = (distance - speed ** 2 / (braking)) / speed - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | brackets | train0
+def latest_brake(speed, distance, braking):
+    t = (distance - speed ** 2 / 2 * braking) / speed - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | swapped | train0
+def latest_brake(speed, distance, braking):
+    t = (distance - speed ** 2 / (2 * braking)) / speed + 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | special | train0
+def latest_brake(speed, distance, braking):
+    t = (distance - speed ** 2 / (2 * braking)) / speed - 0.7
+    return t
+### latest-brake | ok | train1
+def latest_brake(speed, distance, braking):
+    braking_part = speed ** 2 / (2 * braking)
+    t = (distance - braking_part) / speed - 0.7
+    return -1 if t < 0 else t
+### latest-brake | part | train1
+def latest_brake(speed, distance, braking):
+    braking_part = speed ** 2 / (2 * braking)
+    t = (distance - braking_part) / speed
+    return -1 if t < 0 else t
+### latest-brake | part | train1
+def latest_brake(speed, distance, braking):
+    braking_part = 0
+    t = (distance - braking_part) / speed - 0.7
+    return -1 if t < 0 else t
+### latest-brake | power | train1
+def latest_brake(speed, distance, braking):
+    braking_part = speed / (2 * braking)
+    t = (distance - braking_part) / speed - 0.7
+    return -1 if t < 0 else t
+### latest-brake | factor | train1
+def latest_brake(speed, distance, braking):
+    braking_part = speed ** 2 / (braking)
+    t = (distance - braking_part) / speed - 0.7
+    return -1 if t < 0 else t
+### latest-brake | brackets | train1
+def latest_brake(speed, distance, braking):
+    braking_part = speed ** 2 / 2 * braking
+    t = (distance - braking_part) / speed - 0.7
+    return -1 if t < 0 else t
+### latest-brake | swapped | train1
+def latest_brake(speed, distance, braking):
+    braking_part = speed ** 2 / (2 * braking)
+    t = (distance - braking_part) / speed + 0.7
+    return -1 if t < 0 else t
+### latest-brake | special | train1
+def latest_brake(speed, distance, braking):
+    braking_part = speed ** 2 / (2 * braking)
+    t = (distance - braking_part) / speed - 0.7
+    return t
+### latest-brake | ok | train2
+def latest_brake(speed, distance, braking):
+    t = (distance - speed * speed / (2 * braking)) / speed - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | part | train2
+def latest_brake(speed, distance, braking):
+    t = (distance - speed * speed / (2 * braking)) / speed
+    if t < 0:
+        return -1
+    return t
+### latest-brake | factor | train2
+def latest_brake(speed, distance, braking):
+    t = (distance - speed * speed / (braking)) / speed - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | brackets | train2
+def latest_brake(speed, distance, braking):
+    t = (distance - speed * speed / 2 * braking) / speed - 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | swapped | train2
+def latest_brake(speed, distance, braking):
+    t = (distance - speed * speed / (2 * braking)) / speed + 0.7
+    if t < 0:
+        return -1
+    return t
+### latest-brake | special | train2
+def latest_brake(speed, distance, braking):
+    t = (distance - speed * speed / (2 * braking)) / speed - 0.7
+    return t
+### latest-brake | ok | train3
+def latest_brake(speed, distance, braking):
+    braking_part = speed * speed / (2 * braking)
+    t = (distance - braking_part) / speed - 0.7
+    return -1 if t < 0 else t
+### latest-brake | part | train3
+def latest_brake(speed, distance, braking):
+    braking_part = speed * speed / (2 * braking)
+    t = (distance - braking_part) / speed
+    return -1 if t < 0 else t
+### latest-brake | factor | train3
+def latest_brake(speed, distance, braking):
+    braking_part = speed * speed / (braking)
+    t = (distance - braking_part) / speed - 0.7
+    return -1 if t < 0 else t
+### latest-brake | brackets | train3
+def latest_brake(speed, distance, braking):
+    braking_part = speed * speed / 2 * braking
+    t = (distance - braking_part) / speed - 0.7
+    return -1 if t < 0 else t
+### latest-brake | swapped | train3
+def latest_brake(speed, distance, braking):
+    braking_part = speed * speed / (2 * braking)
+    t = (distance - braking_part) / speed + 0.7
+    return -1 if t < 0 else t
+### latest-brake | special | train3
+def latest_brake(speed, distance, braking):
+    braking_part = speed * speed / (2 * braking)
+    t = (distance - braking_part) / speed - 0.7
+    return t
+### clear-the-wall | ok | train0
+import math
+def min_speed(d, h, degrees):
+    a = math.radians(degrees)
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * d * d / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | units | train0
+import math
+def min_speed(d, h, degrees):
+    a = degrees
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * d * d / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | special | train0
+import math
+def min_speed(d, h, degrees):
+    a = math.radians(degrees)
+    rise = d * math.tan(a) - h
+    return math.sqrt(9.81 * d * d / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | factor | train0
+import math
+def min_speed(d, h, degrees):
+    a = math.radians(degrees)
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * d * d / (math.cos(a) ** 2 * rise))
+### clear-the-wall | unused | train0
+import math
+def min_speed(d, h, degrees):
+    a = math.radians(degrees)
+    rise = d * math.tan(a)
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * d * d / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | power | train0
+import math
+def min_speed(d, h, degrees):
+    a = math.radians(degrees)
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * d * d / (2 * math.cos(a) * rise))
+### clear-the-wall | power | train0
+import math
+def min_speed(d, h, degrees):
+    a = math.radians(degrees)
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    x = 9.81 * d * d / (2 * math.cos(a) ** 2 * rise)
+    return x
+### clear-the-wall | ok | train1
+import math
+def min_speed(d, h, degrees):
+    a = math.radians(degrees)
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    x = 9.81 * d * d / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | units | train1
+import math
+def min_speed(d, h, degrees):
+    a = degrees
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    x = 9.81 * d * d / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | special | train1
+import math
+def min_speed(d, h, degrees):
+    a = math.radians(degrees)
+    rise = d * math.tan(a) - h
+    x = 9.81 * d * d / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | factor | train1
+import math
+def min_speed(d, h, degrees):
+    a = math.radians(degrees)
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    x = 9.81 * d * d / (math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | unused | train1
+import math
+def min_speed(d, h, degrees):
+    a = math.radians(degrees)
+    rise = d * math.tan(a)
+    if rise <= 0:
+        return -1
+    x = 9.81 * d * d / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | power | train1
+import math
+def min_speed(d, h, degrees):
+    a = math.radians(degrees)
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    x = 9.81 * d * d / (2 * math.cos(a) * rise)
+    return math.sqrt(x)
+### clear-the-wall | ok | train2
+import math
+def min_speed(d, h, degrees):
+    a = degrees * math.pi / 180
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * d * d / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | special | train2
+import math
+def min_speed(d, h, degrees):
+    a = degrees * math.pi / 180
+    rise = d * math.tan(a) - h
+    return math.sqrt(9.81 * d * d / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | factor | train2
+import math
+def min_speed(d, h, degrees):
+    a = degrees * math.pi / 180
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * d * d / (math.cos(a) ** 2 * rise))
+### clear-the-wall | unused | train2
+import math
+def min_speed(d, h, degrees):
+    a = degrees * math.pi / 180
+    rise = d * math.tan(a)
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * d * d / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | power | train2
+import math
+def min_speed(d, h, degrees):
+    a = degrees * math.pi / 180
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * d * d / (2 * math.cos(a) * rise))
+### clear-the-wall | power | train2
+import math
+def min_speed(d, h, degrees):
+    a = degrees * math.pi / 180
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    x = 9.81 * d * d / (2 * math.cos(a) ** 2 * rise)
+    return x
+### clear-the-wall | ok | train3
+import math
+def min_speed(d, h, degrees):
+    a = degrees * math.pi / 180
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    x = 9.81 * d * d / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | special | train3
+import math
+def min_speed(d, h, degrees):
+    a = degrees * math.pi / 180
+    rise = d * math.tan(a) - h
+    x = 9.81 * d * d / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | factor | train3
+import math
+def min_speed(d, h, degrees):
+    a = degrees * math.pi / 180
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    x = 9.81 * d * d / (math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | unused | train3
+import math
+def min_speed(d, h, degrees):
+    a = degrees * math.pi / 180
+    rise = d * math.tan(a)
+    if rise <= 0:
+        return -1
+    x = 9.81 * d * d / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | power | train3
+import math
+def min_speed(d, h, degrees):
+    a = degrees * math.pi / 180
+    rise = d * math.tan(a) - h
+    if rise <= 0:
+        return -1
+    x = 9.81 * d * d / (2 * math.cos(a) * rise)
+    return math.sqrt(x)
+### clear-the-wall | ok | train0
+import math
+def min_speed(distance, height, angle):
+    a = math.radians(angle)
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | units | train0
+import math
+def min_speed(distance, height, angle):
+    a = angle
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | special | train0
+import math
+def min_speed(distance, height, angle):
+    a = math.radians(angle)
+    rise = distance * math.tan(a) - height
+    return math.sqrt(9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | factor | train0
+import math
+def min_speed(distance, height, angle):
+    a = math.radians(angle)
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * distance * distance / (math.cos(a) ** 2 * rise))
+### clear-the-wall | unused | train0
+import math
+def min_speed(distance, height, angle):
+    a = math.radians(angle)
+    rise = distance * math.tan(a)
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | power | train0
+import math
+def min_speed(distance, height, angle):
+    a = math.radians(angle)
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * distance * distance / (2 * math.cos(a) * rise))
+### clear-the-wall | power | train0
+import math
+def min_speed(distance, height, angle):
+    a = math.radians(angle)
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    x = 9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise)
+    return x
+### clear-the-wall | ok | train1
+import math
+def min_speed(distance, height, angle):
+    a = math.radians(angle)
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    x = 9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | units | train1
+import math
+def min_speed(distance, height, angle):
+    a = angle
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    x = 9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | special | train1
+import math
+def min_speed(distance, height, angle):
+    a = math.radians(angle)
+    rise = distance * math.tan(a) - height
+    x = 9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | factor | train1
+import math
+def min_speed(distance, height, angle):
+    a = math.radians(angle)
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    x = 9.81 * distance * distance / (math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | unused | train1
+import math
+def min_speed(distance, height, angle):
+    a = math.radians(angle)
+    rise = distance * math.tan(a)
+    if rise <= 0:
+        return -1
+    x = 9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | power | train1
+import math
+def min_speed(distance, height, angle):
+    a = math.radians(angle)
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    x = 9.81 * distance * distance / (2 * math.cos(a) * rise)
+    return math.sqrt(x)
+### clear-the-wall | ok | train2
+import math
+def min_speed(distance, height, angle):
+    a = angle * math.pi / 180
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | special | train2
+import math
+def min_speed(distance, height, angle):
+    a = angle * math.pi / 180
+    rise = distance * math.tan(a) - height
+    return math.sqrt(9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | factor | train2
+import math
+def min_speed(distance, height, angle):
+    a = angle * math.pi / 180
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * distance * distance / (math.cos(a) ** 2 * rise))
+### clear-the-wall | unused | train2
+import math
+def min_speed(distance, height, angle):
+    a = angle * math.pi / 180
+    rise = distance * math.tan(a)
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise))
+### clear-the-wall | power | train2
+import math
+def min_speed(distance, height, angle):
+    a = angle * math.pi / 180
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    return math.sqrt(9.81 * distance * distance / (2 * math.cos(a) * rise))
+### clear-the-wall | power | train2
+import math
+def min_speed(distance, height, angle):
+    a = angle * math.pi / 180
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    x = 9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise)
+    return x
+### clear-the-wall | ok | train3
+import math
+def min_speed(distance, height, angle):
+    a = angle * math.pi / 180
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    x = 9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | special | train3
+import math
+def min_speed(distance, height, angle):
+    a = angle * math.pi / 180
+    rise = distance * math.tan(a) - height
+    x = 9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | factor | train3
+import math
+def min_speed(distance, height, angle):
+    a = angle * math.pi / 180
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    x = 9.81 * distance * distance / (math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | unused | train3
+import math
+def min_speed(distance, height, angle):
+    a = angle * math.pi / 180
+    rise = distance * math.tan(a)
+    if rise <= 0:
+        return -1
+    x = 9.81 * distance * distance / (2 * math.cos(a) ** 2 * rise)
+    return math.sqrt(x)
+### clear-the-wall | power | train3
+import math
+def min_speed(distance, height, angle):
+    a = angle * math.pi / 180
+    rise = distance * math.tan(a) - height
+    if rise <= 0:
+        return -1
+    x = 9.81 * distance * distance / (2 * math.cos(a) * rise)
+    return math.sqrt(x)

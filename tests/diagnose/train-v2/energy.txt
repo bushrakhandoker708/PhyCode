@@ -1,0 +1,7 @@
+# label energy, added for v2 on 24 Dec 2026. finding | english | bengali | banglish
+first-success | A bus-sized ship must be launched quicker than a ball. | বাসের মতো বড় যান বলের চেয়ে জোরে ছুড়তে হয়। | bus er moto boro jan ball er cheye jore churte hoy
+wrong-way | Nothing can really leave, it all drops back sooner or later. | কিছুই আসলে ছাড়তে পারে না, আগে পরে সব ফিরে আসে। | kichui ashole charte pare na, age pore shob fire ashe
+wrong-speed | A slanted launch needs a different speed than a vertical one. | কাত করে ছুড়লে খাড়া ছোড়ার চেয়ে আলাদা গতি লাগে। | kat kore churle khara chorar cheye alada goti lage
+returns-failing-speed | Past a certain height the Earth can't pull any more. | একটা উচ্চতার পরে পৃথিবী আর টানতে পারে না। | ekta ucchotar pore prithibi ar tante pare na
+slow-search | I believed the motor keeps running all the way. | ভেবেছি মোটর সারা পথ চলে। | bhebechi motor shara poth chole
+no-search | More luggage, more speed, that was my rule. | মাল যত বেশি, গতি তত বেশি, এটাই ধরেছি। | mal joto beshi, goti toto beshi, etai dhorechi

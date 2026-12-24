@@ -173,11 +173,12 @@ def off_glass(p):
     at, n, _, far = glass.find_nearest(p)
     if far > .3 or (p - at).dot(n) >= .02 or (p - at - n * (p - at).dot(n)).length > .03: return p
     return p + n * (.02 - (p - at).dot(n))
-def axle(d): return 1.28 - max(0, d - .4) * .4
+AXLE = 1.375  # the middle of the arch: as much room before the tyre as behind it
+def axle(d): return AXLE - max(0, d - .4) * .1
 def off_wheel(p, was, d, inwards=False):
     """The front wheel stays round. Panels, trim and pipes that come to it bend around it. The same axle rule is in worlds/brake.ts."""
     if abs(p.y) < .62: return p
-    r = Vector((p.x - axle(d), 0, p.z - .384)); far = r.length; q = Vector((was.x - 1.28, 0, was.z - .384)).length
+    r = Vector((p.x - axle(d), 0, p.z - .384)); far = r.length; q = Vector((was.x - AXLE, 0, was.z - .384)).length
     keep = min(.425, q)  # what was nearer from the start belongs to the wheel's own place
     if far >= keep or far < 1e-6: return p
     if inwards: return Vector((p.x, math.copysign(.6, p.y), p.z))  # liners and pipes go to the inner side of the wheel, out of sight
@@ -266,6 +267,6 @@ if "--look" in sys.argv:
         for o in parts.values():
             for k in range(1, len(DEPTHS) + 1): o.data.shape_keys.key_blocks[k].value = float(k == i)
         d = DEPTHS[i - 1] if i else 0
-        for w in ("wheel_1", "wheel_2"): x = bpy.data.objects[w]; x.location.x = x.get("x0", x.location.x); x["x0"] = x.location.x; x.location.x -= .12 + max(0, d - .4) * .4
+        for w in ("wheel_1", "wheel_2"): x = bpy.data.objects[w]; x.location.x = x.get("x0", x.location.x); x["x0"] = x.location.x; x.location.x = axle(d)
         for n, l in (("a", (4.7, -3.1, 1.9)), ("s", (1.5, -5, .9))):
             cam.location = l; cam.rotation_euler = (Vector((1.45, 0, .5)) - Vector(l)).to_track_quat('-Z', 'Y').to_euler(); scene.render.filepath = f"{folder}/car-{n}-{i}.png"; bpy.ops.render.render(write_still=True)

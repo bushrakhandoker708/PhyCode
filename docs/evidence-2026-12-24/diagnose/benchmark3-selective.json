@@ -1,0 +1,83 @@
+{
+ "set": "benchmark3",
+ "sentences": 150,
+ "methods": {
+  "keywords": {
+   "right": "58/150 (38.7%)",
+   "rightWhenTaught": "51/133 (38.3%)",
+   "coverage": "133/150 (88.7%)",
+   "clarificationRate": "17/150 (11.3%)",
+   "wrongTeaching": "82/150 (54.7%)",
+   "askedNeedlessly": 10,
+   "taughtWhenItShouldAsk": 26,
+   "byStep": {
+    "energy": "0/24",
+    "objective": "7/21",
+    "interval": "17/27",
+    "stopping": "9/27",
+    "cost": "18/18",
+    "clarify": "7/33"
+   },
+   "byLanguage": {
+    "en": "19/50",
+    "bn": "18/50",
+    "banglish": "21/50"
+   }
+  },
+  "v2": {
+   "right": "113/150 (75.3%)",
+   "rightWhenTaught": "85/95 (89.5%)",
+   "coverage": "95/150 (63.3%)",
+   "clarificationRate": "55/150 (36.7%)",
+   "wrongTeaching": "10/150 (6.7%)",
+   "askedNeedlessly": 27,
+   "taughtWhenItShouldAsk": 5,
+   "rightReasonAmongTheTwoOffered": "25/27 (92.6%)",
+   "byStep": {
+    "energy": "13/24",
+    "objective": "15/21",
+    "interval": "27/27",
+    "stopping": "14/27",
+    "cost": "16/18",
+    "clarify": "28/33"
+   },
+   "byLanguage": {
+    "en": "38/50",
+    "bn": "38/50",
+    "banglish": "37/50"
+   }
+  },
+  "v3": {
+   "right": "119/150 (79.3%)",
+   "rightWhenTaught": "89/98 (90.8%)",
+   "coverage": "98/150 (65.3%)",
+   "clarificationRate": "52/150 (34.7%)",
+   "wrongTeaching": "9/150 (6.0%)",
+   "askedNeedlessly": 22,
+   "taughtWhenItShouldAsk": 3,
+   "rightReasonAmongTheTwoOffered": "18/22 (81.8%)",
+   "byStep": {
+    "energy": "16/24",
+    "objective": "15/21",
+    "interval": "26/27",
+    "stopping": "16/27",
+    "cost": "16/18",
+    "clarify": "30/33"
+   },
+   "byLanguage": {
+    "en": "40/50",
+    "bn": "40/50",
+    "banglish": "39/50"
+   }
+  }
+ },
+ "v3AgainstV2": {
+  "repaired": 7,
+  "broken": 1,
+  "netGain95": [
+   1,
+   12
+  ],
+  "note": "whole ideas drawn again, 10,000 times"
+ }
+}

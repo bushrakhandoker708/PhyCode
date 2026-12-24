@@ -8,6 +8,7 @@ import { signedIn } from "@/lib/judge0";
 import { suggestions } from "@/learn/next";
 import { questionById } from "@/learn/questions";
 import { dayOf } from "@/learn/schedule";
+import { isFound } from "@/phi/partner";
 import { dueCards, markHelped, openMistakes, useLearn } from "@/learn/store";
 import { actionById } from "@/phi/actions";
 import { notice, type Ask, type Context, type Own, type Reply } from "@/phi/brain";
@@ -102,9 +103,11 @@ interface State extends Stable {
 
 /** The one next step from the coding records comes first, the same one that the win panel, the home page and the Journal give. */
 function withCode(own: Own, owner: string): Own {
-  const rec = recommend(readProblems(owner), (id) => problem(id)?.title);
-  if (!rec) return own;
-  return { ...own, next: [{ title: problem(rec.target)?.title ?? rec.label, why: rec.text, href: rec.href }, ...own.next] };
+  const data = readProblems(owner);
+  const wrong = Object.values(data.mistakes ?? {}).map(({ id, what }) => ({ problem: id, title: problem(id)?.title ?? id, what }));
+  const rec = recommend(data, (id) => problem(id)?.title);
+  if (!rec) return { ...own, wrong };
+  return { ...own, wrong, next: [{ title: problem(rec.target)?.title ?? rec.label, why: rec.text, href: rec.href }, ...own.next] };
 }
 
 const StableContext = createContext<Stable>({ tell: () => {}, ask: () => {}, open: () => {} });
@@ -267,7 +270,7 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [parts, selection, removed, path]);
 
   const own: Own | null = useMemo(
-    () => (settings.personal && data ? { due: dueCards(data).length, open: openMistakes(data).map(({ title }) => ({ title })), next: suggestions(data).slice(0, 4).map(({ title, why, href }) => ({ title, why, href })), signedIn: Boolean(user) } : null),
+    () => (settings.personal && data ? { due: dueCards(data).length, open: openMistakes(data).map(({ title, concept }) => ({ title, concept })), next: suggestions(data).slice(0, 4).map(({ title, why, href }) => ({ title, why, href })), signedIn: Boolean(user) } : null),
     [data, settings.personal, user]
   );
   const mistake = context.code?.mistake;
@@ -320,6 +323,19 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const action = actionById(id);
       if (!action) return; // Not in the list, so it does not happen.
       const here = !action.href || action.href.split("?")[0] === path;
+      if (action.event && action.target && here) {
+        // The page opens the part first; then Phi points at it.
+        const [target, since] = [action.target, Date.now()];
+        window.dispatchEvent(new Event(action.event));
+        const timer = setInterval(() => {
+          const found = point(target);
+          if (!found && Date.now() - since < 3000) return;
+          clearInterval(timer);
+          if (!found) say({ intent: "find", mood: "awaiting", source: "guide", say: [action.missing!], options: [] });
+          else if (window.matchMedia("(max-width: 1349px)").matches) setOpen(false);
+        }, 150);
+        return;
+      }
       if (action.target && here) {
         if (point(action.target)) {
           if (window.matchMedia("(max-width: 1349px)").matches) setOpen(false);
@@ -363,7 +379,8 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // Pointing on this page is part of the answer. On a smaller screen the panel would be in the way, so there it waits for a press.
       const shows = reply.act && actionById(reply.act)?.target;
       if (shows && window.matchMedia("(min-width: 1350px)").matches) requestAnimationFrame(() => point(shows));
-      if (wish.askAi && reply.stuck && allowed?.ready && allowed.left > 0 && connected && reply.intent !== "exam") asking.current(id);
+      // While the launches still look for a number, a language model could simply say it.
+      if (wish.askAi && reply.stuck && !(seenNow.seek && !isFound(seenNow.seek)) && allowed?.ready && allowed.left > 0 && connected && reply.intent !== "exam") asking.current(id);
     },
     [write, open, updateMistake, teach, point, change, record]
   );

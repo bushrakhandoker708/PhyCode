@@ -1,0 +1,81 @@
+in top three [en] how clouds make water fall from the sky -> clouds-float, rain, free-fall
+in top three [bn] পৃথিবী ছেড়ে অনন্তের পথে যাওয়ার জন্য কত গতি লাগবে? -> escape, dijkstra, rain
+in top three [bn] মুক্তি বেগের ধারণাটি কী? -> velocity, escape, rain
+in top three [banglish] launch speed er byapar ta ki? -> escape, raindrop-speed, thunder
+in top three [bn] বৃষ্টিতে গাড়ি থামানোর সময় কতটা দূরত্ব লাগে? -> braking, rain, raindrop-speed
+in top three [bn] জলে বস্তুর ভেসে ওঠার কারণ -> clouds-float, buoyancy, pressure
+in top three [banglish] Golden angle ki? Seeds er line gulo eta diye banta kina? -> sunflower
+in top three [banglish] Amar kheye khaye sunflower, keno eto perfect hole ache? -> sunflower
+in top three [banglish] moon keno niche pore na? -> orbit, free-fall, clouds-float
+MISLEADING [en] How does gravity change depending on how far away you are from a planet? -> escape, gravity, free-fall
+in top three [en] Earth gravity vs Jupiter gravity for space travel -> gravity, escape, orbit
+in top three [bn] মহাকর্ষের প্রভাব কিসের উপর নির্ভর করে? -> gravity, escape, orbit
+missed [banglish] khela gola keno niche pore? -> nothing
+in top three [en] when a car accelerates, what happens to its energy? -> force, braking, energy
+in top three [bn] জিনিস যখন ছোটে, তখন তার শক্তি কীভাবে নির্ভর করে? -> energy, binary-search, braking
+in top three [banglish] speed e kinetic energy er upore ki effect pore? -> energy, free-fall, braking
+in top three [banglish] Fast object gulo beshi energy rakhe ki? -> energy, projectile, pressure
+missed [en] How does the weight of something affect how fast it speeds up? -> buoyancy, pressure, orbit
+missed [en] What makes things speed up? -> orbit, clouds-float, buoyancy
+in top three [banglish] gravity vs acceleration chat -> force, gravity, escape
+in top three [banglish] bondho kore ball charha koto dure jabe? -> projectile, energy, momentum
+MISLEADING [en] Water pushing hard on submarines -> force, pressure, buoyancy
+in top three [bn] ডুবন্ত জিনিস কিভাবে এত চাপ সামলায়? -> buoyancy, pressure, clouds-float
+in top three [banglish] jole onek pressure khuje pichu -> pressure, binary-search, sliding-window
+in top three [bn] টেলিভিশনে দেখানো সংঘর্ষের ভৌত বিজ্ঞান -> momentum, braking, sorting
+in top three [banglish] when objects hit each other formula -> momentum, projectile, braking
+MISLEADING [banglish] bus stop-e pani girle ektu dhaka chole jaay keno? -> braking, momentum, sorting
+in top three [en] When I drop my pen and my book from the same height, which one hits first? -> free-fall, momentum, rain
+in top three [bn] মাধ্যাকর্ষণ শক্তি কীভাবে কাজ করে? -> gravity, braking, energy
+in top three [banglish] kivabe cheye niche pore? -> free-fall, clouds-float, buoyancy
+in top three [banglish] flash diye pore gajon keno ashe -> thunder, free-fall, braking
+in top three [en] How do clouds float in the sky and not fall? -> clouds-float, buoyancy, free-fall
+in top three [banglish] kemon hoy meghgulo uthe thake? -> rain, clouds-float, buoyancy
+in top three [en] how to find the longest streak of maximum sum in an array of daily numbers -> sliding-window, dijkstra, braking
+in top three [en] algorithm that finds things fast in sorted lists -> binary-search, sorting, sliding-window
+in top three [bn] বাইনারি সার্চ সম্পর্কে কিছু তথ্য দিন -> binary-search, sliding-window
+in top three [banglish] Opa sorted list theke kichu dhoondte hoy toh? -> sorting, binary-search, buoyancy
+in top three [en] Cheapest driving route calculator -> dijkstra, a-star, braking
+in top three [en] Need a way to calculate the quickest way between two points, pls -> dijkstra, a-star, projectile
+in top three [bn] সবচেয়ে সস্তা গন্তব্য নির্ধারণ করার পদ্ধতি -> dijkstra, braking, velocity
+missed [bn] স্তরভিত্তিক সার্চ করার জন্য কোড কিভাবে লিখি? -> binary-search, sliding-window, dijkstra
+in top three [bn] এই ম্যাট্রিক্সটা লেভেল বাই লেভেল চেক করার উপায় কী? -> bfs
+in top three [banglish] ami matrix gulo level wise check korte chai -> bfs
+in top three [bn] পাইথন ফাংশন খালি আউটপুট -> return, loops, sorting
+in top three [banglish] python function ja kono value return kore na tar vitor ki likhbe? -> return, loops, sunflower
+in top three [banglish] python function kichu dite na -> return, loops, sorting
+in top three [banglish] kemon kore python function banabo jeta kono return value na dey -> return, loops, sunflower
+{
+ "more": {
+  "top1": "157/170",
+  "top3": "166/170",
+  "mrr": 0.95,
+  "coverage": "126/170",
+  "written": "126/170",
+  "asked": "1/212",
+  "answeredWithoutSupport": "1/42",
+  "offeredWithoutSupport": "8/42",
+  "medianMs": 0.4,
+  "p95Ms": 2.48
+ },
+ "core": {
+  "rightFirst": "124/170",
+  "rightInThree": "166/170",
+  "saidNo": "44/170",
+  "misleading": "2/170"
+ },
+ "open": {
+  "rightFirst": "0/18",
+  "saidNo": "18/18",
+  "misleading": "0/18"
+ },
+ "outside": {
+  "saidNo": "18/18",
+  "misleading": "0/18"
+ },
+ "styles": {
+  "en": "44/57",
+  "bn": "43/57",
+  "banglish": "37/56"
+ }
+}

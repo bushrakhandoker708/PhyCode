@@ -8,6 +8,11 @@ import { questionById, questionsOn } from "../learn/questions.ts";
 import { actionById, GO_ACTIONS } from "./actions.ts";
 import { termById, termIn, termsIn } from "./glossary.ts";
 import { conceptIn, understand, type Intent } from "./route.ts";
+import type { RunSeen } from "./happened.ts";
+import type { Seek } from "./partner.ts";
+import type { Energy } from "./energy.ts";
+import type { Stop } from "./stopping.ts";
+import type { Focus } from "./lesson.ts";
 import type { Worked } from "./tools.ts";
 import { canJudge, judge, lessonById, LESSONS, nextAsk, understood, type Judged } from "./teach.ts";
 import { IDEAS, onlyEnglish, OUTSIDE, RULES, t, type T } from "./words.ts";
@@ -28,6 +33,16 @@ export interface Context {
   /** The code checker on the page, with its last test. */
   code?: { text: string; report: Report | null; mistake?: string };
   claim?: { id: string; tests: number; done: boolean };
+  /** The problem, mission or lesson that is open, by its id. */
+  at?: string;
+  /** The search investigation that is open, with the student's own launches. */
+  seek?: Seek;
+  /** The braking investigation that is open, with the student's own drives. */
+  stop?: Stop;
+  /** The energy investigation that is open, with the student's own pushes. */
+  energy?: Energy;
+  /** The last run on the page, for "Why did this happen?". */
+  run?: RunSeen;
   /** While a question is open, Phi gives nothing away. */
   question?: { id: string; exam: boolean; answered: boolean };
   selection?: string;
@@ -37,7 +52,9 @@ export interface Context {
 /** The student's own record, in the few facts that Phi needs. Null when the student does not want it used. */
 export interface Own {
   due: number;
-  open: { title: string }[];
+  open: { title: string; concept?: ConceptId }[];
+  /** Coding problems that were answered wrong first, with what the check saw. */
+  wrong?: { problem: string; title: string; what: string }[];
   next: { title: string; why: string; href: string }[];
   signedIn: boolean;
 }
@@ -45,7 +62,7 @@ export interface Own {
 export type Mood = "idle" | "thinking" | "explaining" | "investigating" | "awaiting" | "discovery" | "uncertain" | "error" | "revision" | "offline" | "limited";
 /** Where an answer comes from. It is shown beside every answer. */
 export type Source = "guide" | "engine" | "reference" | "ai" | "offline";
-export type Ask = { text: string } | { intent: Intent; arg?: string };
+export type Ask = { text: string } | { intent: Intent; arg?: string; focus?: Focus };
 export interface Option {
   label: T;
   ask?: Ask;
@@ -79,6 +96,8 @@ export interface Reply {
   /** The subject of this answer. Its buttons carry the same key. */
   topic?: string;
   tongue?: "en" | "bn";
+  /** Python to read. It is written by us or made from the equation, never by a model. */
+  code?: string;
   /** A calculation with its working. */
   worked?: Worked;
   table?: { head: T[]; rows: T[][] };
@@ -89,6 +108,8 @@ export interface Reply {
   termQuiz?: string;
   /** Less important buttons. */
   extras?: Option[];
+  /** One video on this topic. The page chooses it from the learner's own records and says why. */
+  video?: { topic: string; minutes?: number };
   /** Something to keep. The page saves it, and only when the student pressed a button or asked in words. */
   keep?: { kind: "card"; id: string; front: string; back: string; concept?: ConceptId; href: string } | { kind: "note"; where: string; href: string; text: string };
   /** A typed answer to a written question. */

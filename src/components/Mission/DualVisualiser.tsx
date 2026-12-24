@@ -205,6 +205,35 @@ const DualVisualiser: React.FC<{ source: string; run: CaseResult; answer: number
             ))}
             {!Object.keys(state?.vars ?? {}).length && <p className="font-sans text-muted">No number variables yet.</p>}
           </dl>
+          {calls.length > 0 && (
+            <div className="mt-5" data-testid="dual-iterations">
+              <h4 className="mb-2 text-lg font-semibold">Each simulation your code asked for</h4>
+              <div className="max-h-72 overflow-y-auto">
+                <table className="w-full text-left font-mono text-sm">
+                  <thead className="text-muted">
+                    <tr><th className="pr-2 font-normal">#</th><th className="pr-2 font-normal">low</th><th className="pr-2 font-normal">high</th><th className="pr-2 font-normal">mid</th><th className="font-normal">result</th></tr>
+                  </thead>
+                  <tbody>
+                    {calls.map((call, i) => {
+                      const vars = run.states?.[call.state]?.vars ?? {};
+                      const cell = (v: unknown) => (typeof v === "number" ? round(v) : "–");
+                      const now = i === done - 1;
+                      return (
+                        <tr key={i} className={`cursor-pointer border-t border-line/30 ${now ? "bg-action text-onAction" : ""}`} aria-current={now ? "step" : undefined} onClick={() => { setPlaying(false); setAt(run.states?.length ? Math.max(0, states.findIndex((s) => s.calls > i)) : i); }}>
+                          <td className="pr-2">{i + 1}</td>
+                          <td className="pr-2">{cell(vars.low)}</td>
+                          <td className="pr-2">{cell(vars.high)}</td>
+                          <td className="pr-2">{round(call.v)}</td>
+                          <td>{call.ok ? "escapes" : "falls back"}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-1 text-sm text-muted">Read from the recorded run. Click a row to jump there.</p>
+            </div>
+          )}
         </div>
       </div>
 

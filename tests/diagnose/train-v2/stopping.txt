@@ -1,0 +1,7 @@
+# label stopping, added for v2 on 24 Dec 2026. finding | english | bengali | banglish
+returns-failing-speed | At the end I gave the lower limit back. | শেষে নিচের সীমাটা ফেরত দিয়েছি। | sheshe nicher shima ta ferot diyechi
+wrong-speed | I looped a fixed number of times and didn't check the gap. | নির্দিষ্ট কয়েকবার ঘুরিয়েছি, ফাঁক দেখিনি। | nirdishto koyekbar ghuriyechi, faak dekhini
+stops-early | The gap was still wide when I left the loop. | লুপ ছাড়ার সময়ও ফাঁকটা বড় ছিল। | loop charar shomoy o faak ta boro chilo
+never-stops | I wait until low equals high and that never comes. | low আর high সমান হওয়ার অপেক্ষা করি, তা কখনো হয় না। | low ar high shoman howar opekkha kori, ta kokhono hoy na
+python-error | I don't know the condition for the while line. | while লাইনের শর্তটা জানি না। | while line er shorto ta jani na
+wrong-speed | I ignored how exact the answer has to be. | উত্তর কতটা নিখুঁত হতে হবে, দেখিনি। | uttor kotota nikhut hote hobe, dekhini

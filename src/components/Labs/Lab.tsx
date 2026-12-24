@@ -291,7 +291,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   const bets = goal === null ? null : words.bets(goal);
   const many = vars.length > 3;
   const dim = (at: number) => (step && step !== at ? "opacity-30" : "");
-  const f = task.meters(run, time);
+  const f = task.meters(run, time, look.open);
   const moving = playing || (time > 0 && time < run.length);
   const button = playing ? "Pause" : moving ? "Go on" : done ? (mode !== "play" ? "Watch again" : won ? "New target" : "Try again") : task.verb;
 

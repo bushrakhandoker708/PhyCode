@@ -64,6 +64,7 @@ export interface Problem {
 
 import { ALGORITHMS } from "./algorithms.ts";
 import { FOLLOWUPS } from "./followups.ts";
+import { NATURE } from "./nature.ts";
 
 const G = 9.81;
 const REACTION = 0.7;
@@ -377,8 +378,8 @@ const BASE: Problem[] = [
 ];
 
 /** The ten, in the order of the progression, then the problems kept off the list. */
-const ORDER = ["kinetic-energy", "latest-brake", "fastest-athlete", "escape-from-earth", "clear-the-wall", "detect-collision", "satellite-rescue", "flooded-station", "fuel-planning", "billiard-line"];
-const ALL = [...BASE, ...ALGORITHMS, ...FOLLOWUPS];
+const ORDER = ["kinetic-energy", "latest-brake", "fastest-athlete", "rainiest-week", "escape-from-earth", "clear-the-wall", "detect-collision", "satellite-rescue", "flooded-station", "fuel-planning", "billiard-line"];
+const ALL = [...BASE, ...ALGORITHMS, ...NATURE, ...FOLLOWUPS];
 export const PROBLEMS: Problem[] = [...ORDER.map((id) => ALL.find((p) => p.id === id)!), ...ALL.filter((p) => !ORDER.includes(p.id)).map((p) => ({ ...p, unlisted: true }))];
 /** The ten on the list. */
 export const LISTED = PROBLEMS.filter((p) => !p.unlisted);

@@ -1,0 +1,49 @@
+# Frozen 24 Dec 2026 before the rules were run on it. AI-written, not real students. claim | does it explain the mistake? | explanation
+escape-mass | yes | The heavy ship took exactly as much speed as the light one. It's pulled twice as strongly but it is also twice as hard to push around.
+escape-mass | yes | 1000 kg and 2000 kg both gave 11.19 km/s. When you write the energies, m is on the left and on the right so you can drop it.
+escape-mass | yes | mass has nothing to do with it since every kilogram needs the same amount of energy to leave
+escape-mass | yes | Setting 1/2 m v^2 = G M m / r removes the small m. The answer only has the planet in it, so no change in speed.
+escape-mass | yes | speed ta same thake karon bhor dui pashe kata jay
+escape-mass | yes | ভর বাড়ালেও বেগ বদলায়নি, কারণ সমীকরণের দুই দিকেই m আছে।
+escape-mass | yes | Doubling the mass doubled the energy it needs, but at the same speed it also has double the energy.
+escape-mass | yes | The result was identical for both ships. A bigger pull acts on a bigger inertia, so they balance.
+escape-mass | no | The pull is bigger for heavy things so they need to go faster to get out.
+escape-mass | no | It stayed at 11.19 km/s in my table.
+escape-mass | no | I changed the planet and the speed became smaller.
+escape-mass | no | Because physics says so.
+escape-mass | no | The escape velocity doubles, the mass cancels nothing.
+escape-mass | no | ভারী যানের বেশি বেগ লাগে কারণ টান বেশি।
+escape-mass | no | Mass does matter, more mass means more inertia so more speed.
+escape-mass | no | The energy is the same for both ships so the speed is the same.
+braking-double | yes | From 10 to 20 m/s the distance went from 6.3 m to 25 m. That's 4x because the car needs twice the time and is on average twice as fast.
+braking-double | yes | d = v^2 / (2a), so the 2 gets squared and I get four times as far.
+braking-double | yes | Kinetic energy grows with the square of speed and the brakes take away the same energy per metre, so the distance is quadrupled.
+braking-double | yes | বেগ দ্বিগুণ হলে দূরত্ব চার গুণ, কারণ শক্তি বেগের বর্গের সঙ্গে বাড়ে।
+braking-double | yes | beg digun hole durotto char gun hoy, karon v squared
+braking-double | yes | It's not twice, it is four times. Stopping takes double the time and the speed during it is double as well.
+braking-double | yes | Distance depends on v*v/(2*a). With 20 instead of 10 that is 400 instead of 100.
+braking-double | yes | Four times as long, since the brakes must remove four times the energy.
+braking-double | no | The distance doubled when I doubled the speed because friction is constant.
+braking-double | no | It went from 6.3 m to 25 m.
+braking-double | no | Faster cars are harder to stop.
+braking-double | no | It is four times.
+braking-double | no | দ্বিগুণ বেগে দ্বিগুণ দূরত্ব লাগে কারণ সময় বেশি লাগে।
+braking-double | no | The distance is squared so 6 m becomes 36 m.
+braking-double | no | The brakes get hot at high speed so it takes longer.
+braking-double | no | It takes twice as long to stop so it goes twice as far.
+energy-double | yes | 50 kJ became 200 kJ. In E = 1/2 m v^2 the v is squared, so 2 becomes 4.
+energy-double | yes | Energy has v times v in it, so doubling v multiplies it by four.
+energy-double | yes | It is four times because the speed gets multiplied by itself.
+energy-double | yes | শক্তি চার গুণ হয়, কারণ E = ½mv² সূত্রে বেগের বর্গ আছে।
+energy-double | yes | shokti char gun hoy karon v er borgo
+energy-double | yes | Stopping it took four times the distance with the same force, and work is force times distance, so the energy was four times as much.
+energy-double | yes | 0.5*1000*10**2 = 50000 and 0.5*1000*20**2 = 200000, that is four times.
+energy-double | yes | Not double. The formula is half m v squared, and (2v) squared is 4 v squared.
+energy-double | no | The energy doubles because the speed doubles.
+energy-double | no | It was 200 kJ the second time.
+energy-double | no | The car has more energy when it goes faster.
+energy-double | no | It is four times.
+energy-double | no | If I double the mass I get double the energy.
+energy-double | no | গাড়ি জোরে চললে শক্তি বেশি।
+energy-double | no | Energy is mass times speed, so it goes up with speed.
+energy-double | no | It is three times bigger because of the square.
