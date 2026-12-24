@@ -762,7 +762,8 @@ def _(a):
     try:
         b.page.add_init_script("window.frames_ = 0; const r = window.requestAnimationFrame; window.requestAnimationFrame = f => { window.frames_++; return r.call(window, f) }")
         b.go('/')
-        b.page.wait_for_timeout(2000)
+        # The scenes draw their first pictures, then rest until something changes.
+        b.page.wait_for_timeout(7000)
         before = b.page.evaluate('window.frames_')
         b.page.wait_for_timeout(1500)
         moved = b.page.evaluate('window.frames_') - before
