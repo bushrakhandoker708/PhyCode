@@ -17,7 +17,9 @@ export default function SearchPage() {
   const hits = text ? search(text, data).filter((hit) => !found?.places.some((p) => p.href === hit.href)) : [];
   const answer = found?.sure ? found.answer : undefined;
   const best = found?.sure && !answer ? found.places[0] : undefined;
-  const others = (found?.places ?? []).filter((p) => p.href !== (answer ? `/why/${answer.id}` : (best?.href ?? found?.maybe?.href)));
+  const explained = found?.sure ? found.explained : undefined;
+  // Without an answer or a page that may help, the neighbours share only a word with the question, so they are not shown.
+  const others = (found && (found.sure || found.maybe) ? found.places : []).filter((p) => p.href !== (answer ? `/why/${answer.id}` : (best?.href ?? found?.maybe?.href)));
   return (
     <LearnFrame title="Search" path={[{ name: "Learn", href: "/learn" }]} compact>
       <SearchBox key={text} start={text} className="w-full max-w-2xl" big />
@@ -52,9 +54,36 @@ export default function SearchPage() {
         </article>
       )}
 
+      {found?.choices && (
+        <p className="mt-6 max-w-4xl text-lg" data-testid="search-choices">
+          Your question could mean two things. Did you mean{" "}
+          {found.choices.map((choice, i) => (
+            <React.Fragment key={choice.href}>
+              {i > 0 && " or "}
+              <PlainLink href={choice.href} inline>
+                {choice.title}
+              </PlainLink>
+            </React.Fragment>
+          ))}
+          ?
+        </p>
+      )}
+
+      {explained && (
+        <article className="mt-8 max-w-4xl rounded-lg bg-surface/85 p-5 sm:p-8" data-testid="search-explained" aria-labelledby="explained-title">
+          <h2 id="explained-title" className="text-3xl first-letter:uppercase">
+            {explained.title}
+          </h2>
+          <p className="mt-3 text-xl leading-relaxed">{explained.text}</p>
+          <p className="mt-2 text-sm text-muted">
+            {explained.exact ? "A written PhyCode answer." : "This explains the subject. It may not cover every part of your question."} {explained.href && <PlainLink href={explained.href} inline>Read more</PlainLink>}
+          </p>
+        </article>
+      )}
+
       {best && (
         <article className="mt-8 max-w-4xl rounded-lg bg-surface/85 p-5 sm:p-8" data-testid="search-best">
-          <p className="text-sm font-semibold uppercase tracking-wider text-link">Best match on PhyCode</p>
+          <p className="text-sm font-semibold uppercase tracking-wider text-link">{explained ? "Try it yourself" : "Best match on PhyCode"}</p>
           <h2 className="mt-1 text-3xl">{best.title}</h2>
           <p className="mt-2 text-lg">{best.what}</p>
           <Link href={best.href} className={`${primaryAction} mt-4`}>
@@ -156,8 +185,8 @@ export default function SearchPage() {
 }
 
 /** The lab is a separate document, so it needs a plain link. */
-const PlainLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => {
-  const look = "group block py-4";
+const PlainLink: React.FC<{ href: string; children: React.ReactNode; inline?: boolean }> = ({ href, children, inline }) => {
+  const look = inline ? TEXT_LINK : "group block py-4";
   return href.endsWith(".html") ? (
     <a href={href} className={look}>
       {children}
