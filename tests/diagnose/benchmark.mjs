@@ -3,8 +3,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import { EXTRA, METHODS, STEPS, difference, latency, measure, model, table } from "./methods.mjs";
 
-/** --set=benchmark scores the first frozen set, used for model v1. */
-const set = process.argv.includes("--set=benchmark") ? "benchmark" : "benchmark2";
+/** --set=benchmark and --set=benchmark2 score the older frozen sets, made for models v1 and v2. */
+const set = process.argv.find((arg) => /^--set=benchmark[23]?$/.test(arg))?.slice(6) ?? "benchmark3";
 const file = new URL(`./${set}.json`, import.meta.url);
 const { rows, source } = JSON.parse(fs.readFileSync(file, "utf8"));
 const LANGS = [["en", "English"], ["bn", "Bengali"], ["banglish", "Banglish"]];

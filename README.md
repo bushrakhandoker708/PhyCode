@@ -11,25 +11,27 @@ Two students can hand in the same wrong code for different reasons. One stopped 
 - **What it is:** a small trained text classifier (TF-IDF and a linear SVM, made with scikit-learn) that runs in the student's browser. It reads a short explanation in English, Bengali or Banglish and chooses one of six teaching steps: look at the energy, slowest not just any, which end moves, when to stop, right but expensive, or ask one question.
 - **What the run adds:** the step must be one that the run's finding allows, so a student is never sent somewhere that does not fit their code. The numbers on screen always come from the run, never from a model.
 - **What it is not:** it is not a chat model and writes no text. The words come from Phi's written guidance, or from Gemma when it runs on the owner's computer. The panel says which.
-- **When it is unsure:** with fewer than three words, or no word it knows, Phi asks a question instead of guessing. It shows no percentage, because an SVM gives margins, not probabilities.
+- **When it is unsure:** with one word, no word it knows, two ideas at once, or two reasons that fit almost equally well, Phi asks a question instead of guessing. It shows no percentage, because an SVM gives margins, not probabilities.
 - **If it cannot load:** Phi says so and gives written guidance, never a pretend diagnosis.
 
 ### Evidence and limits
 
 - Browser and Python give the same answer on all 114 test cases (80 sealed, 34 hard ones with Bengali, emoji and empty text). The largest score difference is 4 × 10⁻¹⁵. `npm run test:diagnose`
-- **Current result (model v2):** on 210 new test sentences (70 ideas, each in English, Bengali and Banglish), frozen before v2's new training examples were written, Phi chose the right step for **142 (68%)**. It gave a wrong step to 29 and asked a question for 39 that did not need one.
+- **Current result (model v3):** 150 new test sentences (50 ideas, each in English, Bengali and Banglish), frozen before v3's new training examples were written. Phi teaches only when it is sure enough, and asks otherwise. It taught in **98 of 150 cases (65%) and chose the right step in 89 of those 98 (91%)**. It gave a wrong step in 9 and asked a question in 52; 22 of those questions were not needed.
 
-  | On the same 210 sentences | Right | English | Bengali | Banglish |
-  |---|---|---|---|---|
-  | Keywords only | 84 | 30/70 | 26/70 | 28/70 |
-  | The run's evidence only | 78 | 26/70 | 26/70 | 26/70 |
-  | The explanation only | 136 | 44/70 | 45/70 | 47/70 |
-  | **Both together, as students get it** | **142** | 47/70 | 48/70 | 47/70 |
+  | On the same 150 sentences | Right | Wrong step given | English | Bengali | Banglish |
+  |---|---|---|---|---|---|
+  | Keywords only | 58 | 82 | 19/50 | 18/50 | 21/50 |
+  | The run's evidence only | 60 | 84 | 20/50 | 20/50 | 20/50 |
+  | The explanation only | 115 | 12 | 40/50 | 37/50 | 38/50 |
+  | Model v2, as students got it | 113 | 10 | 38/50 | 38/50 | 37/50 |
+  | **Model v3, as students get it** | **119** | **9** | 40/50 | 40/50 | 39/50 |
 
-- **Where it is weak:** wrong physics ideas in new words (11 of 30 right) and when to stop the loop (14 of 30). Of those 35 misses it asked a question in 22 and gave a wrong step in 13. `npm run benchmark:diagnose` runs it again; [how v2 was tested, with what got worse](docs/evidence-2026-12-24/diagnose/V2-REPORT.md).
-- **Earlier results:** model v1 got 120 of these 210, 132 of 180 on [our first benchmark](docs/evidence-2026-12-24/diagnose/REPORT.md), and 67 of 80 on the easier test of 23 Dec, whose sentences had the same author and day as its training data.
+- **When Phi asks**, it names the two most likely reasons and the student picks one. The right reason was among the two in 18 of the 22 questions that were not needed. If Phi read the words wrongly, the student presses "That's not what I meant".
+- **Where it is weak:** physics ideas in new words (16 of 24 right) and when to stop the loop (16 of 27). `npm run benchmark:diagnose` runs it again; [how v3 was tested, with what did not improve](docs/evidence-2026-12-24/diagnose/V3-REPORT.md); [every mistake of v2, sorted by cause](docs/evidence-2026-12-24/diagnose/MISSES-V2.md).
+- **Earlier results, on other sentences, so not to be compared with the table:** v2 got 142 of 210 where v1 got 120 ([report](docs/evidence-2026-12-24/diagnose/V2-REPORT.md)), and v1 got 132 of 180 on [our first benchmark](docs/evidence-2026-12-24/diagnose/REPORT.md).
 - **All these sentences are synthetic**, written with AI help. No result from real students exists yet, so Phi Diagnose stays labelled experimental.
-- Explanations that mix two ideas get one of them. How it was trained: [docs/evidence-2026-12-23/diagnose/REPORT.md](docs/evidence-2026-12-23/diagnose/REPORT.md).
+- How it was trained: [docs/evidence-2026-12-23/diagnose/REPORT.md](docs/evidence-2026-12-23/diagnose/REPORT.md).
 - One command retrains, exports, checks parity and scores it: `npm run train:diagnose`. Each model file records its version, training data hash, date and scores.
 
 ## The physics is checked, not generated

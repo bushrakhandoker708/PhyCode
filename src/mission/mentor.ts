@@ -36,6 +36,15 @@ export const ACTIONS = {
   },
 } as const;
 export type ActionId = keyof typeof ACTIONS;
+export type TeachId = Exclude<ActionId, "clarify">;
+/** The reason behind each step in a student's own voice. Phi offers these when it can't tell, or when the student says it read them wrongly. */
+export const REASONS: Record<TeachId, string> = {
+  energy: "It was about the rocket: its mass, its direction or gravity",
+  objective: "I took a speed that escapes. I didn't look for the slowest",
+  interval: "I wasn't sure whether low or high should move",
+  stopping: "I wasn't sure when to stop, or which end to return",
+  cost: "I tested many speeds, one after another",
+};
 export const ACTION_IDS = Object.keys(ACTIONS) as ActionId[];
 
 /** What each run finding allows. Physics and clarifying are always allowed: words can show more than code. */

@@ -6,8 +6,8 @@ import { ACTION_IDS, lexical } from "../../src/mission/mentor.ts";
 
 const read = (name) => JSON.parse(fs.readFileSync(new URL(name, import.meta.url), "utf8"));
 export const STEPS = ACTION_IDS;
-/** --model=2 scores another version than the one in the product. */
-const version = process.argv.find((arg) => arg.startsWith("--model="))?.slice(8) ?? "2";
+/** --model=1 or 2 scores another version than the one in the product. */
+const version = process.argv.find((arg) => arg.startsWith("--model="))?.slice(8) ?? "3";
 export const model = read(`../../public/models/phi-diagnose-v${version}.json`);
 /** The same model with no idea what the run showed: every step is open. */
 const blind = { ...model, allowed: Object.fromEntries(Object.keys(model.allowed).map((finding) => [finding, [...STEPS]])) };

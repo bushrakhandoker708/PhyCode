@@ -212,7 +212,7 @@ export function validModel(value: unknown): value is DiagnoseModel {
   );
 }
 
-export const MODEL_URL = "/models/phi-diagnose-v2.json";
+export const MODEL_URL = "/models/phi-diagnose-v3.json";
 let loading: Promise<DiagnoseModel | null> | null = null;
 
 /** Loads the model once per page. Null when it cannot be loaded or is not valid: then Phi says it gives written guidance, not a diagnosis. */

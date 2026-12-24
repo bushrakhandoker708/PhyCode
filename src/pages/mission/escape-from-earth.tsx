@@ -745,6 +745,10 @@ function Implement({ data, change, onReplay, examples }: { examples?: { label: s
                 setSmaller("results" in small && small.results[0].calls ? small.results[0].calls : []);
               }}
               onExplain={explain}
+              onReason={(step, text, was) => {
+                if (was !== "clarify") track("diagnosis_rejected", `escape-${finding.id}`);
+                change((d) => ({ explanations: [...d.explanations, { at: new Date().toISOString(), text, action: step, mode: "written", chosenBy: "student" }].slice(-20) }));
+              }}
               onSense={(choice) => {
                 if (choice === "other") track("diagnosis_rejected", `escape-${finding.id}`);
                 if (choice === "practice") savePractice(finding.id);
@@ -773,12 +777,12 @@ function Implement({ data, change, onReplay, examples }: { examples?: { label: s
  * If the model cannot load, Phi says so and gives written guidance chosen by word matching: never a pretend diagnosis.
  */
 async function askMentor(text: string, finding: Finding, source: string): Promise<MentorReply | null> {
-  // Fewer than three words give the model almost nothing to read. A fixed rule, separate from the model, asks for more first.
-  if (text.trim().split(/\s+/).length < 3)
-    return { action: "clarify", text: `“${text.trim()}” is too short for Phi to tell what you were thinking. Tell Phi in a sentence: why did your code return this speed?`, mode: "written", chosenBy: "short" };
   const model = await loadModel();
   const diagnosis = model ? diagnose(model, text, finding.id) : null;
-  const seen: MentorReply["diagnosis"] = diagnosis && model ? { step: diagnosis.step, unsure: diagnosis.unsure, reason: diagnosis.reason, gap: diagnosis.gap, ms: diagnosis.ms, version: model.version } : undefined;
+  // One word gives the model almost nothing to read. A fixed rule, separate from the model, asks for more first. "low = mid" is long enough.
+  if (diagnosis ? diagnosis.reason === "short" : text.trim().split(/\s+/).length < 3)
+    return { action: "clarify", text: `“${text.trim()}” is too short for Phi to tell what you were thinking. Tell Phi in a sentence: why did your code return this speed?`, mode: "written", chosenBy: "short" };
+  const seen: MentorReply["diagnosis"] = diagnosis && model ? { step: diagnosis.step, unsure: diagnosis.unsure, reason: diagnosis.reason, two: diagnosis.two, gap: diagnosis.gap, ms: diagnosis.ms, version: model.version } : undefined;
   // Two parts of the answer point to two different steps: Phi asks which one it was, naming both, instead of picking one.
   if (diagnosis?.reason === "mixed" && diagnosis.mixed) {
     const [a, b] = diagnosis.mixed.map((id) => ACTIONS[id as ActionId].name);

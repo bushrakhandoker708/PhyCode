@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import { PANEL } from "@/components/Learn/LearnFrame";
 import { diagnose, loadModel, type DiagnoseModel, type Diagnosis } from "@/mission/diagnoseModel";
-import { ACTIONS, lexical, type ActionId } from "@/mission/mentor";
+import { ACTIONS, lexical, REASONS, type ActionId, type TeachId } from "@/mission/mentor";
 import { CASES, escapes, escapeSpeed, FN, judge, PLANETS, type CaseResult, type Finding } from "@/mission/escape";
 import { runMission } from "@/mission/run";
 
@@ -161,7 +161,7 @@ function Card({ label, text, finding, traced, model, testId }: { label: string; 
           Likely misconception <Tag kind="model" />
         </p>
         {seen.unsure ? (
-          <p className="text-lg">Not sure{seen.reason ? ` (${{ short: "too few words", unknown: "no word it knows", weak: "nothing points clearly", mixed: "two ideas at once", close: "two steps too close" }[seen.reason]})` : ""}: Phi asks a question instead of guessing.</p>
+          <p className="text-lg">Not sure{seen.reason ? ` (${{ short: "too few words", unknown: "no word it knows", weak: "nothing points clearly", mixed: "two ideas at once", close: "two steps too close" }[seen.reason]})` : ""}: Phi asks a question instead of guessing.{seen.two ? ` It would name two: “${REASONS[seen.two[0] as TeachId]}” and “${REASONS[seen.two[1] as TeachId]}”.` : ""}</p>
         ) : (
           <p className="text-lg font-semibold">{ACTIONS[first].name}</p>
         )}
@@ -298,7 +298,7 @@ const TwoStudents: React.FC<{ open?: boolean }> = ({ open = false }) => {
               </form>
               {mine && <Card key={mine} label="You" text={mine} finding={run.finding} traced={run.traced} model={model} testId="two-you" />}
               <p className="max-w-4xl text-base text-muted">
-                No chat model writes anything in this panel. On 210 test sentences written with AI help, Phi Diagnose chose the right step for 142 (keywords alone: 84). It has not been tested on real students yet, and it can be wrong.
+                No chat model writes anything in this panel. On 150 test sentences written with AI help, Phi Diagnose taught in 98 cases and chose the right step in 89 of them. In the other 52 it asked a question instead. It has not been tested on real students yet, and it can be wrong.
               </p>
             </>
           )}
