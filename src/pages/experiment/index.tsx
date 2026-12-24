@@ -1,22 +1,118 @@
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { primaryAction } from "@/components/Feedback/StatusPanel";
 import LearnFrame, { PANEL, TEXT_LINK } from "@/components/Learn/LearnFrame";
 import Maths from "@/components/Learn/Maths";
+import { codeOf, LESSONS } from "@/labs/feedback";
+import { readLab, type LabRecord } from "@/labs/session";
+import { offer, SHELF, SUBJECTS, surprise, unfinished, type Subject } from "@/labs/shelf";
+import { JOINED, TASKS } from "@/labs/tasks";
+import { WORDS } from "@/labs/words";
 import { readMotion } from "@/learn/calculus";
 import { CLAIMS } from "@/learn/claims";
-import { EQUATIONS, findEquation, type Found } from "@/learn/equations";
+import { mysteryOf } from "@/learn/daily";
+import { equationById, findEquation, type Found } from "@/learn/equations";
 import { useLearn } from "@/learn/store";
+
+const CHIP = "min-h-[44px] rounded px-4 font-semibold bg-surface/85 text-muted hover:text-link aria-pressed:bg-elevated aria-pressed:text-link";
+/** The physics, what it teaches, and how much work it is. */
+const About: React.FC<{ id: string }> = ({ id }) => (
+  <span className="mt-1 block">
+    <span className="block text-muted">{equationById(id)!.title}</span>
+    <span className="mt-2 block text-lg leading-snug">{SHELF[id].learn}</span>
+    <span className="mt-2 block text-muted">{SHELF[id].level} · about {SHELF[id].minutes} min</span>
+  </span>
+);
 
 export default function ExperimentPage() {
   const router = useRouter();
-  const { data } = useLearn();
+  const { data, owner } = useLearn();
+  // What was tried and reached, from this browser.
+  const [records, setRecords] = useState<LabRecord[]>([]);
+  useEffect(() => setRecords(JOINED.map((id) => readLab(owner, id))), [owner]);
+  const [subject, setSubject] = useState<Subject | null>(null);
+  const [open, setOpen] = useState(false);
+  const of = (id: string) => records.find((r) => r.id === id);
+  const reached = (id: string) => of(id)?.won.length ?? 0;
+  const now = offer(records);
+  const left = of(now.id) && unfinished(of(now.id)!);
+  const mystery = mysteryOf();
+  const shown = JOINED.filter((id) => (subject ? SHELF[id].subjects.includes(subject) : open || id !== now.id) && !(open && reached(id)));
+  const wins = records.filter((r) => r.won.length);
+  const surprises = records.flatMap((r) => { const s = surprise(r); return s ? [{ id: r.id, ...s }] : []; });
   const [text, setText] = useState("");
   const [found, setFound] = useState<Found | null>(null);
   return (
-    <LearnFrame title="Laboratory" lead="Move the numbers. Watch what happens." aside={<Link href="/learn" className="inline-flex min-h-[44px] items-center text-lg underline decoration-action underline-offset-8 hover:text-link">The chapters →</Link>}>
-      <section className={`${PANEL} lg:p-8`} aria-labelledby="explain">
+    <LearnFrame title="Laboratory" lead="Change something, guess what will happen, and watch it in 3D." aside={<Link href="/learn" className="inline-flex min-h-[44px] items-center text-lg underline decoration-action underline-offset-8 hover:text-link">The chapters →</Link>}>
+      <Link href={`/experiment/${now.id}`} className="group grid overflow-hidden rounded-lg bg-surface/85 hover:bg-elevated md:grid-cols-[3fr_2fr]" data-testid="start-here">
+        <Image src={`/labs/cards/${now.id}.webp`} alt="" width={1200} height={600} priority className="aspect-[2/1] h-full w-full object-cover" unoptimized />
+        <span className="flex flex-col items-start justify-center gap-2 p-6 lg:p-9">
+          <span className="text-lg font-semibold text-link">{{ resume: "Carry on where you stopped", start: "Start here", next: "Next for you", again: "You reached them all. Once more?" }[now.kind]}</span>
+          <span className="font-heading text-3xl leading-tight xl:text-4xl">{WORDS[now.id].card}</span>
+          {left ? <span className="text-lg" data-testid="resume-lab">{left.last} <span className="text-muted">{left.target}</span></span> : <About id={now.id} />}
+          <span className="mt-3 inline-flex min-h-[52px] items-center rounded bg-action px-7 text-xl font-semibold text-onAction group-hover:bg-actionHover">{left ? "Go on" : "Run experiment"}</span>
+        </span>
+      </Link>
+
+      <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <h2 className="text-4xl">Experiments</h2>
+        <div role="group" aria-label="Subject" className="flex flex-wrap gap-2" data-testid="subjects">
+          {[null, ...SUBJECTS].map((name) => (
+            <button key={name ?? "All"} type="button" aria-pressed={subject === name} onClick={() => setSubject(name)} className={CHIP}>{name ?? "All"}</button>
+          ))}
+          {wins.length > 0 && <button type="button" aria-pressed={open} onClick={() => setOpen(!open)} className={`${CHIP} sm:ml-4`}>Not reached yet</button>}
+        </div>
+      </div>
+      <ul className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3" data-testid="worlds">
+        {shown.map((id) => {
+          const code = codeOf(id);
+          const begun = of(id) && unfinished(of(id)!);
+          return (
+            <li key={id} className="group relative flex flex-col overflow-hidden rounded-lg bg-surface/85 hover:bg-elevated" data-testid={`card-${id}`}>
+              <Image src={`/labs/cards/${id}.webp`} alt="" width={1200} height={600} className="aspect-[2/1] w-full object-cover" unoptimized />
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="text-2xl leading-snug sm:text-3xl">
+                  {/* The link covers the card, and the coding link lies above it. */}
+                  <Link href={`/experiment/${id}`} className="after:absolute after:inset-0 group-hover:text-link">{WORDS[id].card}</Link>
+                </h3>
+                <About id={id} />
+                {(reached(id) > 0 || begun) && <p className={`mt-2 ${begun ? "text-link" : "text-success"}`}>{begun ? begun.last : `Reached ${reached(id)} of ${Math.max(reached(id), TASKS[id].goals.length)} targets`}</p>}
+                <Link href={code.href} className="relative z-10 mt-auto block min-h-[44px] pt-4 leading-snug hover:text-link">
+                  <span className="font-semibold text-link">Code it →</span> {code.title}<span className="block text-muted">{code.idea}</span>
+                </Link>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {shown.length === 0 && <p className="mt-5 text-lg" role="status">You reached a target in all of these.</p>}
+
+      {(wins.length > 0 || surprises.length > 0) && (
+        <div className="mt-14 grid gap-x-12 gap-y-10 md:grid-cols-2">
+          {wins.length > 0 && (
+            <section aria-labelledby="found" data-testid="found">
+              <h2 id="found" className="text-3xl">What you found out</h2>
+              <ul className="mt-3 space-y-2 text-lg">
+                {wins.map((r) => <li key={r.id}>{SHELF[r.id].learn} <Link href={`/experiment/${LESSONS[r.id].next}`} className="whitespace-nowrap text-link underline underline-offset-4">Where this leads →</Link></li>)}
+              </ul>
+            </section>
+          )}
+          {surprises.length > 0 && (
+            <section aria-labelledby="surprises" data-testid="surprises">
+              <h2 id="surprises" className="text-3xl">Not what you expected</h2>
+              <ul className="mt-3 space-y-2 text-lg">
+                {surprises.map((s) => <li key={s.id}>You predicted “{s.expected}”, but {s.got}. <Link href={`/experiment/${s.id}`} className="whitespace-nowrap text-link underline underline-offset-4">Try it again →</Link></li>)}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+
+      <p className="mt-12 text-lg"><span className="text-muted">Today&apos;s mystery: </span><Link href={mystery.href} className="text-link underline underline-offset-4">{mystery.question}</Link></p>
+
+      <section className={`${PANEL} mt-14 lg:p-8`} aria-labelledby="explain">
         <h2 id="explain" className="text-4xl">Explain my equation</h2>
         <form
           className="mt-5 flex max-w-3xl flex-wrap gap-3"
@@ -57,19 +153,6 @@ export default function ExperimentPage() {
           <span className="block font-heading text-3xl group-hover:text-link">Your own motion</span>
           <span className="mt-1 block text-lg">Type <span className="font-mono">x = 4e^(-t/2) cos(3t)</span> and watch it move.</span>
         </Link>
-        <h3 className="mt-10 text-3xl">Or choose one</h3>
-        <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-          {EQUATIONS.map((equation) => (
-            <li key={equation.id}>
-              <Link href={`/experiment/${equation.id}`} className="group flex h-full min-h-[7.5rem] flex-col justify-between gap-4 rounded-lg bg-paper/70 p-5 hover:bg-elevated">
-                <span className="group-hover:text-link">{equation.title}</span>
-                <span className="text-3xl">
-                  <Maths left={equation.left} right={equation.python} />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <section className="mt-14" aria-labelledby="claims">

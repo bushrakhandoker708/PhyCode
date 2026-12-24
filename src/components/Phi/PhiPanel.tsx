@@ -588,6 +588,8 @@ const PhiDock: React.FC = () => {
   const mood: Mood = thinking !== null ? "thinking" : !online ? "offline" : isOpen ? (last?.from === "phi" ? last.reply.mood : "idle") : hello ? "investigating" : "idle";
   if (isOpen) return <Panel mood={mood} />;
   if (settings.size === "hidden") return null;
+  // The problem workspace has its own Phi button in its top bar, so nothing floats over its buttons.
+  if (router.pathname.startsWith("/solve/")) return null;
 
   // The editor keeps its own buttons in the right corner.
   const side = router.pathname.startsWith("/problems/") ? "left-3 items-start" : "right-3 items-end sm:right-5";

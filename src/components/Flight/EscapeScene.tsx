@@ -1,0 +1,95 @@
+import React, { useEffect, useRef, useState } from "react";
+import type { EscapeWorld, Mark, Moment, Phase } from "@/labs/three/escape";
+import { chooseQuality, firstQuality, Stage, type Insets, type Quality } from "@/labs/three/stage";
+
+export interface Pilot {
+  play: (v: number, quick: boolean, last: number | null) => void;
+  skip: () => void;
+  quality: (quality: Quality | null) => void;
+}
+const TONES = { gold: "bg-paper/50 text-link", plain: "bg-paper/50 text-ink", faint: "text-muted" };
+
+/** The Earth of the home page on a canvas. What is shown is decided outside. */
+const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; science: boolean; insets: Insets; pilot: React.MutableRefObject<Pilot | null>; onMoment: (m: Moment) => void; onEnd: () => void; onReady: () => void; onFail: () => void }> = (props) => {
+  const host = useRef<HTMLDivElement>(null);
+  const tags = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  const open = useRef<{ stage: Stage; world: EscapeWorld } | null>(null);
+  const live = useRef(props);
+  live.current = props;
+  const { phase, marks, science, insets, pilot } = props;
+
+  useEffect(() => {
+    const element = host.current;
+    if (!element) return;
+    let gone = false;
+    let stage: Stage | null = null;
+    const fail = (error?: unknown) => {
+      if (gone) return;
+      if (error) console.warn("The 3D Earth could not open, so the 2D view is shown.", error);
+      live.current.onFail();
+    };
+    const work = async () => {
+      stage = new Stage(element, firstQuality(), () => fail());
+      const s = stage;
+      const { escapeWorld } = await import("@/labs/three/escape");
+      const world = await escapeWorld(s, { moment: (m) => live.current.onMoment(m), end: () => live.current.onEnd() });
+      if (gone) return;
+      world.set(live.current.phase, live.current.marks, live.current.science);
+      s.setInsets(live.current.insets);
+      s.shot = world.shot;
+      const drawTags = () => {
+        const box = tags.current;
+        if (!box) return;
+        const list = world.tags();
+        while (box.children.length < list.length) box.appendChild(document.createElement("span"));
+        // A label that would lie on another one is left out. The first ones matter most.
+        const taken: number[] = [];
+        Array.from(box.children).forEach((child, i) => {
+          const tag = child as HTMLElement;
+          const at = list[i] && s.project(list[i].at);
+          const { top, bottom } = live.current.insets;
+          const free = at && at.y > top && at.y < box.clientHeight - bottom + 20 && taken.every((y) => Math.abs(y - at.y) > 22);
+          tag.hidden = !free;
+          if (!at || !free) return;
+          taken.push(at.y);
+          tag.className = `absolute left-0 top-0 whitespace-nowrap rounded-sm px-1.5 font-mono text-sm [text-shadow:0_1px_3px_rgb(0_0_0/0.9)] ${TONES[list[i].tone]}`;
+          if (tag.textContent !== list[i].text) tag.textContent = list[i].text;
+          const x = Math.min(box.clientWidth - tag.offsetWidth - 8, at.x + 16);
+          tag.style.transform = `translate(${x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(0, -50%)`;
+        });
+      };
+      s.onFrame = (dt) => {
+        const more = world.frame(dt);
+        requestAnimationFrame(drawTags);
+        return more;
+      };
+      await s.warm();
+      if (gone) return;
+      open.current = { stage: s, world };
+      pilot.current = { play: world.play, skip: world.skip, quality: (quality) => (chooseQuality(quality), s.setQuality(quality ?? firstQuality()), s.draw()) };
+      // For measurements in the tests.
+      (window as unknown as { phycodeLab?: Stage }).phycodeLab = s;
+      setReady(true);
+      live.current.onReady();
+    };
+    work().catch(fail);
+    return () => {
+      gone = true;
+      open.current = null;
+      pilot.current = null;
+      stage?.dispose();
+      delete (window as unknown as { phycodeLab?: Stage }).phycodeLab;
+    };
+  }, [pilot]);
+  useEffect(() => open.current?.world.set(phase, marks, science), [phase, marks, science, ready]);
+  useEffect(() => open.current?.stage.setInsets(insets), [insets, ready]);
+
+  return (
+    <div className="absolute inset-0" data-testid="view-3d" data-ready={ready}>
+      <div ref={host} className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "" : "opacity-0"}`} />
+      <div ref={tags} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true" />
+    </div>
+  );
+};
+export default EscapeScene;

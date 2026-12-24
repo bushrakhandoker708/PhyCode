@@ -46,8 +46,8 @@ export default function Home() {
       <main className="overflow-x-clip">
         <div className="px-5 sm:px-10 xl:px-14">
           <VerifyEmailNotice />
-          <Observatory name={(student?.displayName || user.displayName || "").trim()} />
         </div>
+        <Observatory name={(student?.displayName || user.displayName || "").trim()} />
       </main>
       <Footer />
     </div>

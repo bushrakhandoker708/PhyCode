@@ -99,6 +99,30 @@ export const LESSONS: Lesson[] = [
       { id: "assumptions", full: /\b(much lighter|tiny|small compared|negligible|no air|circular|circle)\b|অনেক হালকা|বৃত্তাকার/i, ask: t("Would it still hold for a satellite as heavy as the planet?", "উপগ্রহ যদি গ্রহের সমান ভারী হয়, তবুও কি খাটবে?") },
     ],
   },
+  {
+    id: "braking-double", concept: "acceleration", after: "brake-1", title: t("Twice as fast, braking", "দ্বিগুণ বেগে ব্রেক"),
+    says: t("I think doubling the car's speed doubles its braking distance. Twice as fast, twice as far. Am I right?", "আমার মনে হয় গাড়ির বেগ দ্বিগুণ হলে ব্রেক করার দূরত্বও দ্বিগুণ হয়। দ্বিগুণ জোরে, দ্বিগুণ দূরে। ঠিক বলছি?"),
+    criteria: [
+      { id: "relationship", full: /\b(four times|4 ?(x|×|times)|quadruples?|squared?|square of (the )?speed)\b|v²|v ?(\^|\*\*) ?2|চার গুণ|বর্গ/i, part: /\b(more than (double|twice)|grows faster|faster than)\b/i, against: /\bbraking distance (also )?(doubles|is doubled)\b|\btwice as far\b|\bdoubles? (the|its) braking distance\b/i, ask: t("How does the braking distance really change when the speed doubles?", "বেগ দ্বিগুণ হলে ব্রেকের দূরত্ব আসলে কীভাবে বদলায়?") },
+      { id: "formula", full: /v ?(\^ ?2|\*\* ?2|²|\* ?v) ?\/ ?\(? ?2 ?\*? ?a\b/i, ask: t("Which formula gives the braking distance?", "কোন সূত্রে ব্রেকের দূরত্ব পাওয়া যায়?") },
+      { id: "reasoning", full: /\b(kinetic )?energy\b.{0,80}\b(square|squared|four|4)\b|\b(time to stop|stopping time|takes? (twice|two times) as long)\b|\baverage speed\b.{0,40}\b(twice|double)\b/i, part: /\b(energy|because|friction|work)\b|কারণ/i, ask: t("Why four times and not two? Think of the energy, or of the time it takes to stop.", "দুই গুণ না হয়ে চার গুণ কেন? শক্তির কথা ভাবো, বা থামতে কত সময় লাগে।") },
+      { id: "evidence", full: /\b25 ?m\b.{0,80}\b100 ?m\b|\b100 ?m\b.{0,80}\b25 ?m\b|\b\d+ ?m\/s\b.{0,80}\b\d+(\.\d+)? ?(m|metres|meters)\b(?!\/)/i, part: /\b(test|try|example|replay|calculate)\b|পরীক্ষা/i, ask: t("Try 20 m/s and 40 m/s with a = 8 m/s². What distances do you get?", "a = 8 m/s² নিয়ে 20 m/s আর 40 m/s চেষ্টা করো। দূরত্ব কত আসে?") },
+      { id: "limits", full: /\b(reaction|thinking)\b.{0,80}\b(only )?(doubles|twice|double|linear\w*|proportional|v ?\* ?t|0\.7)\b/i, part: /\b(reaction|thinking) (distance|time)\b/i, ask: t("And the distance during the reaction time, before the brakes work? Does that also grow four times?", "আর প্রতিক্রিয়ার সময়ে, ব্রেক কাজ করার আগের দূরত্ব? সেটাও কি চার গুণ হয়?") },
+      { id: "assumptions", full: /\b(same (brakes|deceleration|road|grip|friction)|constant (deceleration|braking)|steady (braking|deceleration)|a (stays|is) (the same|constant))\b/i, ask: t("What must stay the same for this to be true?", "এটা সত্য হতে কী একই থাকতে হবে?") },
+    ],
+  },
+  {
+    id: "energy-double", concept: "energy", after: "power-2", title: t("Twice as fast, energy", "দ্বিগুণ বেগে শক্তি"),
+    says: t("If a car goes twice as fast, it has twice the kinetic energy. Energy grows with speed, so 2 × v gives 2 × E.", "গাড়ি দ্বিগুণ জোরে চললে তার গতিশক্তিও দ্বিগুণ। শক্তি বেগের সঙ্গে বাড়ে, তাই 2 × v দিলে 2 × E।"),
+    criteria: [
+      { id: "relationship", full: /\b(four times|4 ?(x|×|times)|quadruples?|squared?|square of (the )?speed)\b|v²|v ?(\^|\*\*) ?2|চার গুণ|বর্গ/i, part: /\b(more than (double|twice)|grows faster|faster than)\b/i, against: /\b(kinetic )?energy (also )?doubles\b|\btwice the (kinetic )?energy\b|\bdoubles? (the|its) (kinetic )?energy\b/i, ask: t("How does the energy really change when the speed doubles?", "বেগ দ্বিগুণ হলে শক্তি আসলে কীভাবে বদলায়?") },
+      { id: "formula", equation: "kinetic-energy", full: /½ ?m ?v ?(²|\^ ?2)|(0\.5|1 ?\/ ?2) ?\* ?m ?\* ?v ?(\*\* ?2|\* ?v)/i, ask: t("Which formula gives the kinetic energy?", "কোন সূত্রে গতিশক্তি পাওয়া যায়?") },
+      { id: "reasoning", full: /\bv ?\* ?v\b|\b(speed|v) (appears|comes in|counts) twice\b|\b(speed|velocity|v) (is )?(times|multiplied by) (itself|the speed)\b|\bwork\b.{0,60}\bdistance\b/i, part: /\b(because|square)\b|কারণ/i, ask: t("Why does the speed count twice?", "বেগ দুবার গোনা হয় কেন?") },
+      { id: "evidence", full: /\b\d+(\.\d+)? ?(J|joules?|kJ)\b/i, part: /\b(test|try|calculate|example)\b|পরীক্ষা/i, ask: t("A 1 kg ball at 3 m/s and at 6 m/s: how many joules each?", "1 kg এর বল 3 m/s আর 6 m/s এ: প্রতিটার কত জুল?") },
+      { id: "limits", full: /\b(mass|m)\b.{0,50}\b(doubles|twice|double|linear\w*|proportional)\b|\bdoubl\w* (the )?mass\b/i, ask: t("What happens when the mass doubles instead of the speed?", "বেগের বদলে ভর দ্বিগুণ হলে কী হয়?") },
+      { id: "assumptions", full: /\b(same mass|mass (stays|is) (the same|constant)|much slower than light|non-?relativistic)\b/i, ask: t("What must stay the same for “four times” to hold?", "“চার গুণ” খাটতে কী একই থাকতে হবে?") },
+    ],
+  },
 ];
 
 export const lessonById = (id: string) => LESSONS.find((lesson) => lesson.id === id);

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useRouter } from "next/router";
 import dynamic from "next/dynamic";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { python } from "@codemirror/lang-python";
@@ -21,6 +22,7 @@ import { useMission, type MissionData } from "@/mission/store";
 import { MissionFeedbackForm, ReportProblem } from "@/components/Pilot/Feedback";
 import { track } from "@/pilot/store";
 import { useLearn } from "@/learn/store";
+import { useProblems } from "@/problems/store";
 import { nextChallenge, practiceFor } from "@/mission/practice";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), { ssr: false, loading: () => <div className="h-64 rounded bg-surface" /> });
@@ -191,6 +193,29 @@ const ROCKETS = [
 ] as const;
 const kg = (n: number) => `${n.toLocaleString("en-GB")} kg`;
 const signed = (n: number, digits = 1) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(digits)}`;
+
+/** Two real launches, just below and just above Earth's escape speed, with the energy of each. Shown beside the student's code. */
+function EnergyCompare({ id }: { id: number }) {
+  const edge = escapeSpeed(EARTH);
+  // Below: far enough under the edge that the whole way back fits in the picture. Above: just over it.
+  const pair = [Math.floor(edge * 10) / 10 - 0.8, Math.ceil(edge * 10) / 10 + 0.2].map((v) => Number(v.toFixed(1)));
+  return (
+    <div className={`${PANEL} space-y-4`} id="energy-compare" data-testid="energy-compare">
+      <h3 className="text-2xl">Two launches, either side of {edge.toFixed(2)} km/s</h3>
+      <div className="overflow-hidden rounded-lg bg-[#05070b]">
+        <FlightView planet={EARTH} launch={{ v: pair[1], degrees: 45, id }} earlier={[{ v: pair[0], degrees: 45 }]} label={`Launches at ${pair[0]} and ${pair[1]} km/s.`} testId="compare-scene" />
+      </div>
+      <ul className="space-y-1 text-lg">
+        {pair.map((v) => (
+          <li key={v}>
+            <span className="font-mono">{v} km/s</span>: {OUTCOME_WORDS[flight(EARTH, v, 45).outcome]}. Total energy {signed(energy(EARTH, v))} MJ/kg.
+          </li>
+        ))}
+      </ul>
+      <p className="text-lg">Below zero, gravity always brings the rocket back. At zero or above it never does. Which of these two speeds does your code return, and which should it?</p>
+    </div>
+  );
+}
 
 /** Kinetic, potential and net energy per kilogram on one axis with zero in the middle. */
 const EnergyAxis: React.FC<{ v: number }> = ({ v }) => {
@@ -580,8 +605,15 @@ const Results: React.FC<{ verdict: Verdict; hide?: boolean }> = ({ verdict, hide
   </div>
 );
 
-function Implement({ data, change, onReplay, onExperiment }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[], correct: boolean) => void; onExperiment: () => void }) {
+function Implement({ data, change, onReplay, examples }: { examples?: { label: string; text: string }[]; data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void; onReplay: (traced: CaseResult, source: string, findings: Finding[], correct: boolean) => void }) {
   const [source, setSource] = useState(data.code ?? STARTER);
+  // The draft is kept as the student types, so a closed tab or a sign-in loses nothing.
+  useEffect(() => {
+    if (source === (data.code ?? STARTER)) return;
+    const timer = setTimeout(() => change({ code: source }), 800);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source]);
   const { running, run, go } = useRunner(FN, CASES);
   const [hint, setHint] = useState(false);
   const [smaller, setSmaller] = useState<{ v: number; ok: boolean }[] | null>(null);
@@ -596,6 +628,7 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
     const cards = practiceFor(id).slice(0, all ? undefined : 1);
     learn.addCards(cards.map((card, i) => ({ id: `mission-escape:${id}:${i}`, source: "mistake" as const, href: "/mission/escape-from-earth", from: `Escape from Earth: ${title}`, front: card.front, back: card.back })));
   };
+  const { change: changeProblems } = useProblems();
   const submit = async () => {
     change({ code: source });
     const { verdict, result } = await go(source);
@@ -613,7 +646,23 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
     }
     else if (data.attempts.some((a) => !a.correct)) track("code_repaired", "escape");
     change((d) => ({ attempts: [...d.attempts, { at: new Date().toISOString(), correct: verdict.correct, efficient: verdict.efficient, calls, findings: verdict.findings.map(({ id }) => id), help: d.help }].slice(-30) }));
+    // The Mistake Laboratory remembers the first wrong search and its repair, with the checker's own finding as the cause.
+    const now = Date.now();
+    const finding = verdict.findings.find((f) => f.id !== "slow-search");
+    if (!verdict.correct && !data.attempts.some((a) => a.correct))
+      changeProblems((d) =>
+        d.mistakes?.["escape-from-earth"]
+          ? d
+          : { ...d, mistakes: { ...d.mistakes, "escape-from-earth": { id: "escape-from-earth", at: now, what: "The search did not return a right escape speed for every planet.", cause: finding ? `The checker found: ${finding.title.replace(/\.$/, "")}.` : null, reviews: [] } } },
+      );
+    if (verdict.correct)
+      changeProblems((d) => {
+        const m = d.mistakes?.["escape-from-earth"];
+        return m && !m.repairedAt ? { ...d, mistakes: { ...d.mistakes, "escape-from-earth": { ...m, repairedAt: now, tries: n, helped: data.help > 0 } } } : d;
+      });
   };
+  /** When set, two launches either side of the escape speed play here, without leaving the code. */
+  const [compare, setCompare] = useState(0);
   const explain = async (text: string): Promise<MentorReply | null> => {
     // Phi reads the exact code that was run, not what is in the editor now.
     const reply = await askMentor(text, finding!, run?.source ?? source);
@@ -628,7 +677,7 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
         </p>
         <p className="text-lg text-muted">Your code runs in this browser only. It is tested on Earth, Mars, the Moon and Jupiter.</p>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 2xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           <div className="overflow-hidden rounded-lg">
             <CodeMirror value={source} onChange={setSource} theme={editorTheme} extensions={EXTENSIONS} minHeight="300px" style={{ fontSize: 17 }} aria-label="Python code" basicSetup={{ foldGutter: false, autocompletion: false }} />
@@ -685,7 +734,11 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
                 change((d) => ({ help: Math.max(d.help, 2) }));
               }}
               onReplay={() => run?.traced && onReplay(run.traced, run.source, run.verdict.findings, run.verdict.correct)}
-              onExperiment={onExperiment}
+              examples={examples}
+              onExperiment={() => {
+                setCompare(Date.now());
+                setTimeout(() => document.getElementById("energy-compare")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+              }}
               onSmaller={async () => {
                 const small = await runMission(source, FN, [{ planet: "earth", args: [10, 12, 0.5] }]);
                 setSmaller("results" in small && small.results[0].calls ? small.results[0].calls : []);
@@ -697,6 +750,7 @@ function Implement({ data, change, onReplay, onExperiment }: { data: MissionData
               }}
             />
           )}
+          {compare > 0 && <EnergyCompare id={compare} />}
           {smaller && (
             <div className={PANEL} data-testid="smaller">
               <h3 className="text-xl font-semibold">Your code on a small case: Earth, low 10, high 12, epsilon 0.5</h3>
@@ -723,7 +777,12 @@ async function askMentor(text: string, finding: Finding, source: string): Promis
     return { action: "clarify", text: `“${text.trim()}” is too short for Phi to tell what you were thinking. Tell Phi in a sentence: why did your code return this speed?`, mode: "written", chosenBy: "short" };
   const model = await loadModel();
   const diagnosis = model ? diagnose(model, text, finding.id) : null;
-  const seen: MentorReply["diagnosis"] = diagnosis && model ? { step: diagnosis.step, unsure: diagnosis.unsure, gap: diagnosis.gap, ms: diagnosis.ms, version: model.version } : undefined;
+  const seen: MentorReply["diagnosis"] = diagnosis && model ? { step: diagnosis.step, unsure: diagnosis.unsure, reason: diagnosis.reason, gap: diagnosis.gap, ms: diagnosis.ms, version: model.version } : undefined;
+  // Two parts of the answer point to two different steps: Phi asks which one it was, naming both, instead of picking one.
+  if (diagnosis?.reason === "mixed" && diagnosis.mixed) {
+    const [a, b] = diagnosis.mixed.map((id) => ACTIONS[id as ActionId].name);
+    return { action: "clarify", text: `Your answer points two ways: “${a}” and “${b}”. Which one was the real reason your code returned this speed?`, mode: "written", chosenBy: "diagnose", diagnosis: seen };
+  }
   const local = (): MentorReply =>
     diagnosis ? { action: diagnosis.step, text: ACTIONS[diagnosis.step as ActionId].written, mode: "written", chosenBy: "diagnose", diagnosis: seen } : { action: "written", text: finding.hint, mode: "written", chosenBy: "none" };
   try {
@@ -775,6 +834,12 @@ function Visualise({ replay, data, change }: { replay: { run: CaseResult; source
 /* 06: a planet with air, no formula and no Phi. */
 function Transfer({ data, change }: { data: MissionData; change: (p: Partial<MissionData> | ((d: MissionData) => Partial<MissionData>)) => void }) {
   const [source, setSource] = useState(data.transferCode ?? TRANSFER_STARTER);
+  useEffect(() => {
+    if (source === (data.transferCode ?? TRANSFER_STARTER)) return;
+    const timer = setTimeout(() => change({ transferCode: source }), 800);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source]);
   const { running, run: previous, go } = useRunner(TRANSFER_FN, TRANSFER);
   // A result belongs to the code that was run. Once the code changes, the old verdict is not shown as this code's.
   const run = !running && previous?.source === source ? previous : null;
@@ -913,8 +978,26 @@ function downloadReport(data: MissionData) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * The guided demo: open to everyone, clearly labelled, kept apart from the student's own progress.
+ * Only the starting point is an example (steps 1 to 3 done, a search that returns the wrong end). The tests, Phi Diagnose,
+ * the replay and the new planet all run for real on whatever the visitor does next.
+ */
+const DEMO: Partial<MissionData> = {
+  stage: 4,
+  done: [1, 2, 3],
+  launches: [{ v: 10, degrees: 90, outcome: "falls" }, { v: 12, degrees: 90, outcome: "escapes" }],
+  code: `def ${FN}(low, high, epsilon):\n    while high - low > epsilon:\n        mid = (low + high) / 2\n        if escapes(mid):\n            high = mid\n        else:\n            low = mid\n    return low\n`,
+};
+const DEMO_REASONS = [
+  { label: "Student A", text: "When high minus low got smaller than epsilon I stopped and returned low, because it was the closest." },
+  { label: "Student B", text: "Gravity always pulls things back, so I thought the lower speed was the safe answer." },
+];
+
 export default function EscapeFromEarth() {
-  const { data, change, reset, ready } = useMission(MISSION);
+  const router = useRouter();
+  const demo = router.isReady && router.query.demo === "1";
+  const { data, change, reset, ready, owner, guest, chooseGuest } = useMission(MISSION, demo ? DEMO : undefined);
   const [replay, setReplay] = useState<{ run: CaseResult; source: string; findings?: Finding[] } | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const stage = data.stage;
@@ -923,6 +1006,14 @@ export default function EscapeFromEarth() {
     top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   useEffect(() => track("first_mission_started", "escape"), []);
+  // ?step=code opens the Python step straight away (the home page links here after its own launches).
+  // Earlier steps are not marked done: only the step shown changes, once, and the learner can go back.
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (!ready || demo || jumped.current || router.query.step !== "code") return;
+    jumped.current = true;
+    if (stage < 4) change({ stage: 4 });
+  }, [ready, demo, router.query.step, stage, change]);
   useEffect(() => {
     top.current?.scrollIntoView({ block: "start" });
     // Only when the stage changes.
@@ -964,10 +1055,32 @@ export default function EscapeFromEarth() {
           })}
         </ol>
       </nav>
+      {demo && (
+        <div role="note" className="mb-6 max-w-4xl rounded border border-action p-4 text-lg" data-testid="demo-banner">
+          <p>
+            <strong>Guided demo, with example progress.</strong> Steps 1 to 3 are marked done and the code is an example search that returns the wrong end of the gap. Press <em>Run the tests</em>, then tell Phi why, in your own words or with an example reason. The tests, Phi Diagnose and the replay are real, the same as for everyone. Your own progress is kept apart.
+          </p>
+          <p className="mt-2 flex flex-wrap gap-4 text-base">
+            <button type="button" className={TEXT_LINK} onClick={() => { reset(); setReplay(null); }}>Start the demo again</button>
+            <Link href="/mission/escape-from-earth" className={TEXT_LINK}>Leave the demo and start the mission from the beginning</Link>
+          </p>
+        </div>
+      )}
+      {ready && guest && (
+        <div role="alert" className="mb-6 max-w-3xl rounded border border-action p-4" data-testid="guest-choice">
+          <p className="text-lg">
+            Before you signed in, you got to step {guest.stage} of this mission as a guest. Your account already has its own progress (step {data.stage}). Which one should this account keep? The other is removed.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button type="button" className={primaryAction} onClick={() => chooseGuest(false)}>Keep my account&apos;s progress</button>
+            <button type="button" className={secondaryAction} onClick={() => chooseGuest(true)}>Use the guest progress</button>
+          </div>
+        </div>
+      )}
       {!ready ? (
         <p className="text-xl text-muted">Loading your mission…</p>
       ) : (
-        <Stage n={stage} title={STAGES[stage - 1]}>
+        <Stage key={`${owner}:${guest ? 1 : 0}`} n={stage} title={STAGES[stage - 1]}>
           {stage === 1 && <Discover data={data} change={change} />}
           {stage === 2 && <Understand data={data} change={change} />}
           {stage === 3 && <DiscoverAlgorithm data={data} change={change} />}
@@ -975,12 +1088,12 @@ export default function EscapeFromEarth() {
             <Implement
               data={data}
               change={change}
+              examples={demo ? DEMO_REASONS : undefined}
               onReplay={(run, source, findings, correct) => {
                 setReplay({ run, source, findings });
                 // Watching the replay of a wrong run is investigating, not solving: the code step stays open.
                 change((d) => ({ stage: 5, done: correct ? addDone(d.done, 4) : d.done }));
               }}
-              onExperiment={() => go(2)}
             />
           )}
           {stage === 5 && <Visualise replay={replay} data={data} change={change} />}

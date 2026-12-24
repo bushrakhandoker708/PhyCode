@@ -54,6 +54,8 @@ function resultOf(value) {
   if (value instanceof Sk.builtin.list || value instanceof Sk.builtin.tuple) {
     const items = value.v;
     if (items.length > 5000) throw Error("Return at most 5,000 points.");
+    // A list of plain numbers, such as the final speeds of a row of balls.
+    if (items.every((item) => !(item instanceof Sk.builtin.list || item instanceof Sk.builtin.tuple))) return items.map((item, i) => number(item, "Item " + i + " of the list"));
     return items.map((item, i) => {
       if (!(item instanceof Sk.builtin.list || item instanceof Sk.builtin.tuple) || item.v.length !== 2) throw Error("Point " + i + " must be a pair (x, y).");
       return item.v.map((part) => number(part, "Each coordinate"));

@@ -12,6 +12,9 @@ export interface Try {
   values: Env;
   /** What the student expected before the run, in the unit of the result. */
   guess: number | null;
+  guess2?: number | null;
+  /** What the student expected in play: below the goal (-1), on it (0) or above it (1). Null when they only wanted to see. */
+  bet?: number | null;
   /** From the equation. */
   result: number;
   goal: number | null;
@@ -28,6 +31,8 @@ export interface LabRecord {
   /** Goals that were reached. */
   won: number[];
   code: string | null;
+  /** When the last try was made, in milliseconds. Older records have none. */
+  last?: number;
 }
 const keyOf = (owner: string, id: string) => `phycode-lab-v1:${owner}:${id}`;
 const empty = (id: string): LabRecord => ({ v: 1, id, mode: "play", goal: null, tries: [], won: [], code: null });
@@ -63,11 +68,11 @@ export function useLab(owner: string, id: string) {
     () => ({
       record,
       patch: (part: Partial<LabRecord>) => change((now) => ({ ...now, ...part })),
-      add: (values: Env, guess: number | null, goal: number | null, within: number, mode: Mode) =>
+      add: (values: Env, guess: number | null, goal: number | null, within: number, mode: Mode, bet: number | null = null, fair = true) =>
         change((now) => {
           const result = valueOf(equationById(id)!, values);
-          const hit = goal === null ? null : Math.abs(result - goal) <= within;
-          return { ...now, tries: [...now.tries, { values, guess, result, goal, hit, mode, day: dayOf(new Date()) }].slice(-40), won: hit && !now.won.includes(goal!) ? [...now.won, goal!] : now.won };
+          const hit = goal === null ? null : fair && Math.abs(result - goal) <= within + 1e-9;
+          return { ...now, last: Date.now(), tries: [...now.tries, { values, guess, ...(mode === "play" ? { bet } : {}), result, goal, hit, mode, day: dayOf(new Date()) }].slice(-40), won: hit && !now.won.includes(goal!) ? [...now.won, goal!] : now.won };
         }),
     }),
     [record, change, id],

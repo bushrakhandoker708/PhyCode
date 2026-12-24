@@ -1,20 +1,32 @@
 import * as THREE from "three";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { GLTFLoader, type GLTFParser } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { aged, Lens } from "./lens.ts";
 import * as meshopt from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 // The file exports it by name, but its types point to a package path that this project's module setting cannot follow.
 const { MeshoptDecoder } = meshopt as unknown as { MeshoptDecoder: Parameters<GLTFLoader["setMeshoptDecoder"]>[0] };
+/**
+ * Leaving a page stops its pictures half way, and the loader reports each one as an error. So a failed picture waits a second first:
+ * by then a page that is left is gone, and a page that stays still gets the error.
+ */
+const patient = (parser: GLTFParser) => {
+  const { textureLoader } = parser;
+  const load = textureLoader.load.bind(textureLoader);
+  textureLoader.load = ((url: string, done: never, progress: never, fail?: (error: unknown) => void) => load(url, done, progress, (error) => setTimeout(() => fail?.(error), 1000))) as typeof textureLoader.load;
+  return { name: "PHYCODE_patient" };
+};
 
 /**
  * The shared base of every laboratory world: renderer, light, camera, loading, quality and clean-up.
  * It draws only when something changed, so a still scene costs nothing.
  */
 export type Quality = "high" | "medium" | "low";
-export const LEVELS: Record<Quality, { ratio: number; shadow: number; detail: number }> = {
-  high: { ratio: 1.75, shadow: 2048, detail: 1 },
-  medium: { ratio: 1.25, shadow: 1024, detail: 0.5 },
-  low: { ratio: 1, shadow: 512, detail: 0.2 },
+export const LEVELS: Record<Quality, { ratio: number; shadow: number; detail: number; samples: number }> = {
+  high: { ratio: 1.5, shadow: 2048, detail: 1, samples: 4 },
+  medium: { ratio: 1.2, shadow: 1024, detail: 0.5, samples: 2 },
+  // On a phone without the lens: the picture goes straight to the screen. A larger screen keeps the lens and draws fewer points.
+  low: { ratio: 1, shadow: 1024, detail: 0.2, samples: 0 },
 };
 const DOWN: Partial<Record<Quality, Quality>> = { high: "medium", medium: "low" };
 
@@ -25,11 +37,34 @@ export const webglWorks = () => {
     return false;
   }
 };
+const CHOICE = "phycode-picture";
+/** The picture quality somebody chose, for every 3D view. Without a choice the frame times decide. */
+export const chosenQuality = (): Quality | null => {
+  try {
+    const kept = localStorage.getItem(CHOICE);
+    return kept && kept in LEVELS ? (kept as Quality) : null;
+  } catch {
+    return null;
+  }
+};
+export const chooseQuality = (quality: Quality | null) => {
+  try {
+    if (quality) localStorage.setItem(CHOICE, quality);
+    else localStorage.removeItem(CHOICE);
+  } catch {}
+};
 /** Where to start. The frame times then decide. */
 export const firstQuality = (): Quality => {
+  const chosen = chosenQuality();
+  if (chosen) return chosen;
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
   const cores = navigator.hardwareConcurrency || 4;
-  return small ? (cores >= 8 ? "medium" : "low") : cores >= 6 ? "high" : "medium";
+  const gl = document.createElement("canvas").getContext("webgl2");
+  const chip = gl?.getExtension("WEBGL_debug_renderer_info");
+  // A graphics chip inside the processor starts in the middle.
+  const shared = chip ? /intel|mali|adreno|swiftshader|llvmpipe/i.test(String(gl!.getParameter(chip.UNMASKED_RENDERER_WEBGL))) : false;
+  gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  return small ? (cores >= 8 ? "medium" : "low") : cores >= 6 && !shared ? "high" : "medium";
 };
 
 export interface Shot {
@@ -37,6 +72,8 @@ export interface Shot {
   from: THREE.Vector3;
   to: THREE.Vector3;
   fov?: number;
+  /** How strongly things away from `to` go out of focus: 0 for a wide view, about 6 for a close one. */
+  soft?: number;
   /** How quickly the camera gets there. Large for a chase, small for a glide. */
   grip?: number;
 }
@@ -72,6 +109,21 @@ export class Stage {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.05, 4000);
   readonly sun = new THREE.DirectionalLight(0xfff1dc, 3);
+  /** Holds the shadow map of everything that stands still. It gives no light itself. */
+  private far = new THREE.DirectionalLight(0xffffff, 0);
+  private lens: Lens | null = null;
+  /** Brightness of the film. */
+  exposure = 1;
+  /** The camera stays above this height. */
+  floor = 0.12;
+  /** And below this one, in a world under water. */
+  roof = Infinity;
+  private soft = 0;
+  private still: THREE.Object3D[] = [];
+  private sway = 0;
+  /** A knock that the camera stand feels, from 0 to 1. It dies away by itself. */
+  jolt = 0;
+  private clock = 0;
   readonly reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   quality: Quality;
   /** Called before every drawn frame with the real seconds since the last one. Return true to keep drawing. */
@@ -94,17 +146,20 @@ export class Stage {
   private stuff = new Set<{ dispose: () => void }>();
   private undo: (() => void)[] = [];
   private lost = false;
+  /** Points for each screen point while things move, and whether the still picture is drawn with more. */
+  private ratio = 1;
+  private sharp = false;
+  private rest = 0;
   dead = false;
   /** The last measured frame times in milliseconds, for the performance check. */
-  stats = { fps: 0, slow: 0, calls: 0, triangles: 0 };
+  stats: { fps: number; slow: number; calls: number; triangles: number; quality?: Quality } = { fps: 0, slow: 0, calls: 0, triangles: 0 };
 
   constructor(readonly host: HTMLElement, quality: Quality, onFail: () => void) {
     this.quality = quality;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({ antialias: quality === "low", powerPreference: "high-performance" });
     const { renderer } = this;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.92;
+    renderer.toneMapping = THREE.AgXToneMapping;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.info.autoReset = true;
@@ -116,7 +171,8 @@ export class Stage {
     this.sun.castShadow = true;
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.02;
-    this.scene.add(this.sun, this.sun.target);
+    this.sun.shadow.radius = 2.5;
+    this.scene.add(this.sun, this.sun.target, this.far, this.far.target);
 
     const fail = (event: Event) => {
       event.preventDefault();
@@ -163,7 +219,7 @@ export class Stage {
       map.wrapS = map.wrapT = THREE.RepeatWrapping;
       map.repeat.setScalar(repeat);
     }
-    map.anisotropy = this.quality === "high" ? Math.min(12, this.renderer.capabilities.getMaxAnisotropy()) : 4;
+    map.anisotropy = this.quality === "high" ? Math.min(6, this.renderer.capabilities.getMaxAnisotropy()) : 4;
     map.needsUpdate = true;
     return map;
   }
@@ -172,6 +228,19 @@ export class Stage {
     const [map, normalMap, arm] = await Promise.all([this.texture(`/labs/${name}-d.webp`, { colour: true, repeat }), this.texture(`/labs/${name}-n.webp`, { repeat }), this.texture(`/labs/${name}-r.webp`, { repeat })]);
     return this.keep(new THREE.MeshStandardMaterial({ map, normalMap, roughnessMap: arm, aoMap: arm, metalnessMap: arm, metalness: 1, roughness: 1, ...more }));
   }
+  /** Light that was calculated in Blender, on the second map of a still thing. `model` is true for the maps of a GLB file. */
+  async baked(material: THREE.MeshStandardMaterial, url: string, strength: number, model = false) {
+    const map = await this.texture(url);
+    map.channel = 1;
+    if (model) {
+      map.wrapT = THREE.RepeatWrapping;
+      map.repeat.y = -1;
+      map.offset.y = 1;
+    }
+    material.lightMap = map;
+    material.lightMapIntensity = strength;
+    material.userData.baked = true;
+  }
   /** A model of its own for this stage, so that closing one stage never breaks another. */
   async model(url: string): Promise<THREE.Group> {
     const data = await once(url, async () => {
@@ -179,7 +248,7 @@ export class Stage {
       if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
       return answer.arrayBuffer();
     });
-    const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(data.slice(0), "");
+    const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(patient).parseAsync(data.slice(0), "");
     scene.traverse((part) => {
       const mesh = part as THREE.Mesh;
       if (!mesh.isMesh) return;
@@ -187,6 +256,7 @@ export class Stage {
       this.keep(mesh.geometry);
       for (const m of [mesh.material].flat() as THREE.MeshStandardMaterial[]) {
         this.keep(m);
+        m.userData.wear = 0.6;
         for (const value of Object.values(m)) if (value instanceof THREE.Texture) this.keep(value);
       }
     });
@@ -209,8 +279,17 @@ export class Stage {
   // Quality
   setQuality(quality: Quality) {
     this.quality = quality;
-    const { ratio, shadow } = LEVELS[quality];
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratio));
+    const { shadow, samples } = LEVELS[quality];
+    const large = Math.min(window.innerWidth, window.innerHeight) >= 600;
+    // A slow graphics chip draws about 670,000 points in time, whatever the size of the screen.
+    const ratio = quality === "low" && large ? Math.min(0.8, Math.sqrt(670000 / (window.innerWidth * window.innerHeight))) : LEVELS[quality].ratio;
+    this.lens?.dispose();
+    this.lens = quality === "low" && !large ? null : new Lens(this.renderer, samples || 2);
+    // The film look without the lens.
+    this.renderer.domElement.style.filter = this.lens ? "" : "contrast(1.14) saturate(1.08)";
+    this.ratio = Math.min(window.devicePixelRatio || 1, ratio);
+    this.sharp = false;
+    this.renderer.setPixelRatio(this.ratio);
     if (this.sun.shadow.mapSize.x !== shadow) {
       this.sun.shadow.mapSize.setScalar(shadow);
       this.sun.shadow.map?.dispose();
@@ -226,10 +305,10 @@ export class Stage {
     if (this.times.length < 45) return;
     const sorted = [...this.times].sort((a, b) => a - b);
     const middle = sorted[22];
-    this.stats = { fps: Math.round(1000 / middle), slow: Math.round(sorted[42]), calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
+    this.stats = { fps: Math.round(1000 / middle), slow: Math.round(sorted[42]), ...this.drawn, quality: this.quality };
     this.times = [];
     const next = DOWN[this.quality];
-    if (middle > 24 && next) this.setQuality(next);
+    if (middle > 24 && next && !chosenQuality()) this.setQuality(next);
   }
 
   // Camera
@@ -251,14 +330,27 @@ export class Stage {
   get room() {
     return Math.max(0.2, (this.width - this.insets.left - this.insets.right) / Math.max(1, this.height - this.insets.top - this.insets.bottom));
   }
+  /** A phone held upright. */
+  get upright() {
+    return this.width < this.height;
+  }
   /** The share of the picture's height that is free. */
   get tall() {
-    return Math.max(0.2, (this.height - this.insets.top - this.insets.bottom) / this.height);
+    return Math.max(0.12, (this.height - this.insets.top - this.insets.bottom) / this.height);
   }
   /** The distance from which a thing of this width and height fits in the free part. */
   fit(width: number, height: number, fov = 42) {
-    const half = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * this.tall;
-    return Math.max(height / 2 / half, width / 2 / (half * this.room)) * 1.08;
+    const half = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+    const free = Math.max(0.2, (this.width - this.insets.left - this.insets.right) / this.height);
+    return Math.max(height / 2 / (half * this.tall), width / 2 / (half * free)) * 1.08;
+  }
+  /** The same inside a room: no further away than `most`. Past that the lens gets wider, and past that only a share of the width is seen. */
+  inside(width: number, height: number, most: number, fov = 42, widest = 60) {
+    const need = this.fit(width, height, fov);
+    const back = Math.min(need, most);
+    const half = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * (need / back);
+    const limit = Math.tan(THREE.MathUtils.degToRad(widest / 2));
+    return { back, fov: THREE.MathUtils.radToDeg(Math.atan(Math.min(half, limit))) * 2, share: Math.min(1, limit / half) };
   }
   /** Jump to the next shot in place of gliding to it. */
   cutNow() {
@@ -276,24 +368,54 @@ export class Stage {
     this.draw();
   }
   private place(dt: number) {
-    const { from, to, fov = 42, grip = 4 } = this.shot();
+    const { from, to, fov = 42, grip = 4, soft = 0 } = this.shot();
+    this.soft += (soft - this.soft) * Math.min(1, dt * 4 + (this.cut ? 1 : 0));
     const goal = from.clone().sub(to);
     const ball = new THREE.Spherical().setFromVector3(goal);
     ball.theta += this.orbit.yaw;
     ball.phi = THREE.MathUtils.clamp(ball.phi - this.orbit.pitch, 0.05, 1.555);
     ball.radius *= this.orbit.zoom;
     goal.setFromSpherical(ball).add(to);
-    goal.y = Math.max(goal.y, 0.12);
+    goal.y = Math.min(this.roof, Math.max(goal.y, this.floor));
     const k = this.cut || this.reduced ? 1 : 1 - Math.exp(-dt * grip);
     this.cut = false;
     this.camera.position.lerp(goal, k);
     this.look.lerp(to, k);
     this.camera.lookAt(this.look);
+    // A camera held by a person is never quite still while something happens.
+    if (this.sway > 0.01) {
+      const t = this.clock;
+      this.camera.rotateX(this.sway * 0.0022 * (Math.sin(t * 1.7) + 0.6 * Math.sin(t * 3.9 + 1)));
+      this.camera.rotateY(this.sway * 0.0026 * (Math.sin(t * 1.3 + 2) + 0.5 * Math.sin(t * 3.1)));
+    }
+    if (this.jolt > 0.004 && !this.reduced) {
+      const t = this.clock * 60;
+      this.camera.rotateX(this.jolt * 0.011 * Math.sin(t * 1.9));
+      this.camera.rotateY(this.jolt * 0.006 * Math.sin(t * 1.3 + 1));
+      this.jolt *= Math.exp(-dt * 6);
+    } else this.jolt = 0;
     if (Math.abs(this.camera.fov - fov) > 0.01) {
       this.camera.fov += (fov - this.camera.fov) * k;
       this.camera.updateProjectionMatrix();
     }
     return this.camera.position.distanceToSquared(goal) + this.look.distanceToSquared(to) > 1e-5;
+  }
+  /** Shadows of things that never move, drawn once: stands, masts, trees. */
+  castFar(direction: THREE.Vector3, at: THREE.Vector3, reach: number, still: THREE.Object3D[]) {
+    for (const thing of still) thing.traverse((part) => void (part.castShadow = part.receiveShadow = true));
+    this.still = still;
+    const { far } = this;
+    far.castShadow = true;
+    far.shadow.mapSize.setScalar(this.quality === "low" ? 1024 : 2048);
+    far.shadow.bias = -0.002;
+    far.shadow.normalBias = 0.15;
+    far.shadow.radius = 5;
+    far.target.position.copy(at);
+    far.position.copy(at).addScaledVector(direction, reach * 2);
+    Object.assign(far.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: reach * 4 });
+    far.shadow.camera.updateProjectionMatrix();
+    far.shadow.autoUpdate = false;
+    far.shadow.needsUpdate = true;
   }
   /** The shadow map covers only what is near the subject, so that its edges stay sharp. */
   aimSun(direction: THREE.Vector3, at: THREE.Vector3, reach: number) {
@@ -313,30 +435,79 @@ export class Stage {
   // Drawing
   draw() {
     this.wanted = true;
+    if (!this.parked) return;
+    clearTimeout(this.parked);
+    this.wake();
   }
+  /** While nothing moves, it only looks around four times a second. A wish to draw wakes it at once. */
+  private parked = 0;
+  private wake = () => {
+    this.parked = 0;
+    if (!this.dead) this.frame = requestAnimationFrame(this.tick);
+  };
   private tick = (now: number) => {
     if (this.dead) return;
-    this.frame = requestAnimationFrame(this.tick);
+    const idle = !this.wanted || !this.visible || document.hidden || this.lost;
+    if (idle) this.parked = window.setTimeout(this.wake, 250);
+    else this.frame = requestAnimationFrame(this.tick);
     if (!this.wanted || !this.visible || document.hidden || this.lost) {
       this.last = 0;
+      // A still picture is drawn once more with all the points of the screen. There is time for it now.
+      if (this.wanted || !this.visible || document.hidden || this.lost || this.sharp || !this.lens) return;
+      this.rest ||= now;
+      const full = Math.min(window.devicePixelRatio || 1, 1.5);
+      if (now - this.rest < 300 || full <= this.ratio) return;
+      this.points(full);
+      this.sharp = true;
+      this.render();
       return;
     }
+    this.rest = 0;
+    if (this.sharp) this.points(this.ratio);
+    this.sharp = false;
     const gap = this.last ? now - this.last : 16;
     if (this.last) this.measure(gap);
     this.last = now;
     const dt = Math.min(0.1, gap / 1000);
     this.wanted = false;
     const more = this.onFrame(dt);
+    this.clock += dt;
+    this.sway = this.reduced ? 0 : Math.max(0, Math.min(1, this.sway + (more ? dt * 2 : -dt * 3)));
     const moving = this.place(dt);
-    if (more || moving) this.wanted = true;
-    this.renderer.render(this.scene, this.camera);
+    if (more || moving || this.sway > 0 || this.jolt > 0) this.wanted = true;
+    this.render();
+    if (this.still.length) this.settle();
   };
+  private points(ratio: number) {
+    this.renderer.setPixelRatio(ratio);
+    this.lens?.setSize(Math.round(this.width * ratio), Math.round(this.height * ratio));
+  }
+  private render() {
+    if (this.lens) this.drawn = this.lens.render(this.scene, this.camera, this.camera.position.distanceTo(this.look), this.soft, this.exposure);
+    else {
+      this.renderer.toneMappingExposure = this.exposure;
+      this.renderer.render(this.scene, this.camera);
+      this.drawn = { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
+    }
+  }
+  /** After the first picture the far shadows are kept, and the still things leave the shadow work of every frame. */
+  private settle() {
+    for (const thing of this.still) thing.traverse((part) => void (part.castShadow = false));
+    this.still = [];
+  }
+  private drawn = { calls: 0, triangles: 0 };
   /** Compiles the materials before the first picture, so that opening a world does not stutter. */
   async warm() {
     this.cut = true;
     this.onFrame(0);
     this.place(0);
+    this.scene.traverse((item) => {
+      for (const m of [(item as THREE.Mesh).material ?? []].flat() as THREE.Material[]) aged(m, m.userData.wear ?? 0);
+    });
+    this.renderer.setRenderTarget(this.lens?.into ?? null);
     await this.renderer.compileAsync(this.scene, this.camera);
+    if (this.dead) return;
+    this.renderer.setRenderTarget(null);
     this.draw();
   }
   private resize() {
@@ -345,6 +516,7 @@ export class Stage {
     this.width = width;
     this.height = height;
     this.renderer.setSize(width, height, false);
+    this.lens?.setSize(this.renderer.domElement.width, this.renderer.domElement.height);
     this.frameUp();
     this.draw();
   }
@@ -431,6 +603,7 @@ export class Stage {
   }
 
   dispose() {
+    clearTimeout(this.parked);
     if (this.dead) return;
     this.dead = true;
     cancelAnimationFrame(this.frame);
@@ -447,6 +620,8 @@ export class Stage {
     this.stuff.forEach((thing) => thing.dispose());
     this.stuff.clear();
     this.sun.shadow.map?.dispose();
+    this.far.shadow.map?.dispose();
+    this.lens?.dispose();
     this.scene.clear();
     this.renderer.dispose();
     this.renderer.forceContextLoss();

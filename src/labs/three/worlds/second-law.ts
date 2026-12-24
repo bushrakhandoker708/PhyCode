@@ -1,0 +1,147 @@
+import * as THREE from "three";
+import { Arrow, CORAL, GOLD, materialsOf, SAGE, shade } from "../props.ts";
+import type { Shot } from "../stage.ts";
+import type { Look, MakeWorld } from "../world.ts";
+import { hall } from "./hall.ts";
+
+/**
+ * The cargo hall. A winch pulls a light platform along +X with one steady force, and the force meter in the cable shows it.
+ * The platform is 1 kg and the boxes carry their mass, so what you see is the mass in the equation. Friction is left out.
+ */
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const DECK = 0.2;
+const PULL = 0.17;
+const WINCH = 16.4;
+const BLINK = 0.25;
+/** The camera cannot stand further from the platform than this without leaving the hall. */
+const ROOM = 7.8;
+
+/** Places on the deck: four stacks of large boxes, then the 5 kg box and the small ones on what is left. */
+const load = (mass: number) => {
+  let left = Math.round(mass) - 1;
+  const tens = Math.floor(left / 10);
+  left -= tens * 10;
+  return { tens, fives: Math.floor(left / 5), ones: left % 5 };
+};
+
+export const secondLaw: MakeWorld = async (stage, tell) => {
+  const { scene } = stage;
+  const [parts] = await Promise.all([stage.model("/labs/platform.glb"), hall(stage, { set: "cargo", floor: "cargo-floor", from: -28, bays: 8, width: 48, start: -28 })]);
+  for (const m of materialsOf(parts)) if (m.name === "ply") m.color.set(0x7d6142);
+  const part = (name: string) => parts.getObjectByName(name)!;
+  const [platform, meter, winch, drum] = ["dolly", "meter", "winch", "drum"].map(part);
+  const wheels = [1, 2, 3, 4].map((i) => part(`caster_${i}`));
+  scene.add(parts);
+  winch.position.x = WINCH;
+  const rig = new THREE.Group();
+  const under = shade(stage, 1.35, 0.85, 0.72);
+  under.position.set(-0.62, 0.012, 0);
+  rig.add(platform, under);
+  scene.add(rig, meter);
+
+  const kinds = { ten: part("box_10"), five: part("box_5"), one: part("box_1") };
+  const boxes = { ten: [] as THREE.Object3D[], five: [] as THREE.Object3D[], one: [] as THREE.Object3D[] };
+  for (const [kind, count] of [["ten", 4], ["five", 1], ["one", 4]] as const) {
+    for (let i = 0; i < count; i++) boxes[kind].push(kinds[kind].clone());
+    rig.add(...boxes[kind]);
+    kinds[kind].visible = false;
+  }
+  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 1, 8).rotateZ(Math.PI / 2).translate(0.5, 0, 0), stage.keep(new THREE.MeshStandardMaterial({ color: 0x8d9194, metalness: 0.85, roughness: 0.4 })));
+  const short = cable.clone();
+  cable.castShadow = true;
+  scene.add(cable, short);
+
+  // A chalk mark every quarter of a second: the gaps grow because the speed does.
+  const chalk = [0xe9e4d3, SAGE].map((color, k) => {
+    const marks = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.035, k ? 0.16 : 0.3).rotateX(-Math.PI / 2), stage.keep(new THREE.MeshStandardMaterial({ color, roughness: 0.95, transparent: true, opacity: k ? 0.7 : 0.9, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })), 9);
+    marks.frustumCulled = false;
+    marks.receiveShadow = true;
+    scene.add(stage.keep(marks));
+    return marks;
+  });
+  const mark = (mesh: THREE.InstancedMesh, xs: number[], z: number) => {
+    xs.forEach((x, i) => mesh.setMatrixAt(i, new THREE.Matrix4().setPosition(x, 0.006, z)));
+    mesh.count = xs.length;
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  const arrows = { f: new Arrow(stage, GOLD, 0.02), a: new Arrow(stage, CORAL, 0.02) };
+  scene.add(arrows.f.group, arrows.a.group);
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1, 0.9).translate(-0.65, 0.5, 0), new THREE.MeshBasicMaterial({ visible: false }));
+  rig.add(grip);
+
+  let look: Look | null = null;
+  let from = { F: 0, m: 0, way: "" };
+  stage.handles = [
+    {
+      targets: () => [grip],
+      cursor: "grab",
+      start: () => void (from = { F: look!.values.F, m: look!.values.m, way: "" }),
+      move: (dx, dy) => {
+        if (!from.way && Math.hypot(dx, dy) > 7) from.way = Math.abs(dx) > Math.abs(dy) ? "F" : "m";
+        // Along the cable: the force, where it is free. Lift for more load.
+        if (from.way === "F") tell.change("F", from.F + dx * 0.25);
+        if (from.way === "m") tell.change("m", from.m - dy * 0.12);
+      },
+    },
+  ];
+  const times = (length: number, until: number) => Array.from({ length: 9 }, (_, i) => i * BLINK).filter((t) => t <= Math.min(length, until) + 1e-9);
+  return {
+    set: (next) => {
+      look = next;
+      const { tens, fives, ones } = load(next.values.m);
+      const spots: [number, number][] = [[-0.98, -0.17], [-0.98, 0.17], [-0.58, -0.17], [-0.58, 0.17]];
+      boxes.ten.forEach((b, i) => ((b.visible = i < tens), b.position.set(spots[i][0], DECK, spots[i][1])));
+      boxes.five.forEach((b) => ((b.visible = fives > 0), b.position.set(-0.24, DECK, -0.17)));
+      boxes.one.forEach((b, i) => ((b.visible = i < ones), b.position.set(i % 2 ? -0.16 : -0.34, DECK + (i > 1 ? 0.12 : 0), 0.19)));
+      const last = next.before[0];
+      mark(chalk[1], last ? times(last.length, 99).map((t) => last.at(t).x) : [], 0.78);
+    },
+    frame: (t, playing) => {
+      if (!look) return false;
+      const { run, values } = look;
+      const f = run.at(t);
+      rig.position.x = f.x;
+      for (const wheel of wheels) wheel.rotation.z = -f.x / 0.062;
+      drum.rotation.z = -f.x / 0.055;
+      meter.position.x = f.x;
+      cable.position.set(f.x + 0.3, PULL, 0);
+      cable.scale.x = Math.max(0.01, WINCH + 0.2 - f.x - 0.3);
+      short.position.set(f.x + 0.03, PULL, 0);
+      short.scale.x = 0.08;
+      mark(chalk[0], t > 0 ? times(run.length, t).map((q) => run.at(q).x) : [], 0.55);
+      if (look.arrows) {
+        const top = load(values.m).tens > 0 ? 0.68 : 0.55;
+        arrows.f.set(V(f.x, top, 0), V(values.F * 0.016, 0, 0));
+        // The acceleration is the answer, so its arrow waits until the student may see it.
+        if (look.open) arrows.a.set(V(f.x, top + 0.14, 0), V(Math.min(2.2, run.result * 0.12), 0, 0));
+        else arrows.a.hide();
+      } else Object.values(arrows).forEach((a) => a.hide());
+      stage.aimSun(V(-0.35, 1, 0.55).normalize(), V(f.x - 0.4, 0.3, 0), 2.6);
+      return playing;
+    },
+    shot: (t, playing): Shot => {
+      const { run } = look!;
+      const f = run.at(t);
+      const { upright } = stage;
+      const id = look!.camera === "auto" ? (t === 0 || (t < 0.08 && playing) ? "start" : t >= run.length ? "marks" : "follow") : look!.camera;
+      if (id === "start") return { from: V(f.x - (upright ? 2.9 : 2.5), upright ? 1.45 : 1.05, upright ? 1.5 : 1.75), to: V(f.x + 0.35, 0.24, -0.1), fov: upright ? 56 : 44, soft: 1, grip: 4 };
+      if (id === "follow") return { from: V(f.x - 1.6, 1.0, upright ? 2.9 : 2.3), to: V(f.x + 0.1, 0.26, 0), fov: upright ? 54 : 46, grip: 11 };
+      if (id === "above") return { from: V(f.x - 0.6, stage.fit(3, 2.4, 42) + 0.6, 0.5), to: V(f.x - 0.1, 0, 0), fov: 42, grip: 6 };
+      // From the side, wide enough for the whole row of marks. The wall is near, so a long row gets a wider lens, and past that only its end. A phone shows the platform and the last marks.
+      const wide = upright ? 2.3 : Math.max(2.4, f.x + 1.8);
+      const { back, fov, share } = stage.inside(wide, 1.2, ROOM);
+      const at = f.x + 0.4 - (wide / 2) * share;
+      return { from: V(at - back * 0.25, 0.7 + back * 0.32, back * 0.92), to: V(at, 0.35, 0), fov, soft: 1, grip: 3 };
+    },
+    labels: () => {
+      const { values, run, arrows: on, open } = look!;
+      const x = rig.position.x;
+      const top = load(values.m).tens > 0 ? 0.68 : 0.55;
+      return [
+        { id: "force", text: on ? `Force ${values.F} N` : `${values.F} N`, at: on ? V(x + values.F * 0.016 + 0.2, top - 0.04, 0) : V(x + 0.2, DECK + 0.13, 0), tone: "gold" as const },
+        ...(on && open ? [{ id: "acceleration", text: "Acceleration", at: V(x + Math.min(2.2, run.result * 0.12) + 0.2, top + 0.24, 0) }] : []),
+        { id: "mass", text: `${values.m} kg in all`, at: V(x - 1.05, 1.08, 0) },
+      ];
+    },
+  };
+};

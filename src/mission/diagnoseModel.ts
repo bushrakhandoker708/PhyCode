@@ -30,8 +30,12 @@ export interface DiagnoseModel {
 export interface Diagnosis {
   /** The chosen step, always one the run allows. */
   step: string;
-  /** True when the two best steps were too close, so Phi asks instead. */
+  /** True when Phi asks instead of choosing. `reason` says why. */
   unsure: boolean;
+  /** Why Phi asks: too few words, no word it knows, nothing points clearly to a step, or two parts point to two different steps. */
+  reason?: "short" | "unknown" | "weak" | "mixed" | "close";
+  /** For "mixed": the two steps the two parts point to, best first. */
+  mixed?: [string, string];
   /** The step the model would have picked without the "not sure" rule. */
   best: string;
   /** Gap between the two best allowed steps (an SVM margin, not a probability). */
@@ -126,19 +130,66 @@ export function scores(model: DiagnoseModel, text: string, finding: string): num
 }
 
 /** The best step that the run allows; a question when the best two are too close. */
+/**
+ * The rule for asking instead of choosing. The two numbers were chosen on tests/diagnose/uncertainty-dev.json, written after
+ * tests/diagnose/uncertainty-test.json was frozen; the test file is only ever measured, never tuned on.
+ */
+export const ASK = {
+  /** Fewer words than this: too little to tell what the student was thinking. */
+  minWords: 3,
+  /** The best teaching step must score above this (an SVM margin) or nothing points clearly to it. */
+  weakBelow: -0.45,
+  /** A part of the explanation points to a step when that step scores above partScore and leads the next one by partLead. */
+  partScore: 0.1,
+  partLead: 0.3,
+};
+
+/** Where a second idea often starts: punctuation, and joining words in English, Bengali and Banglish (whole words only, any number in a row). */
+const PARTS = new RegExp("[,;.!?\u0964]+|(?<![\\p{L}\\p{N}_])(?:and|also|but|anyway|plus|আর|এবং|কিন্তু|আবার|ar|abar|kintu|ebong)(?![\\p{L}\\p{N}_])", "giu");
+const split = (text: string) => text.replace(PARTS, "|").split("|");
+
+const best = (model: DiagnoseModel, text: string, finding: string, steps: string[]) => {
+  const raw = scores(model, text, finding);
+  const by = Object.fromEntries(model.classes.map((name, k) => [name, raw[k]]));
+  const ranked = [...steps].sort((a, b) => by[b] - by[a]);
+  return { by, ranked, lead: ranked.length > 1 ? by[ranked[0]] - by[ranked[1]] : Infinity };
+};
+
 export function diagnose(model: DiagnoseModel, text: string, finding: string): Diagnosis {
   const started = typeof performance !== "undefined" ? performance.now() : Date.now();
-  const raw = scores(model, text.slice(0, 400), finding);
-  const by = Object.fromEntries(model.classes.map((name, k) => [name, raw[k]]));
+  const words = text.slice(0, 400);
   const allowed = model.allowed[finding] ?? ["clarify"];
-  const ranked = [...allowed].sort((a, b) => by[b] - by[a]);
-  const gap = ranked.length > 1 ? by[ranked[0]] - by[ranked[1]] : Infinity;
-  // No word of the explanation is known to the model: it has nothing to go on, so it asks. Not tuned, so it touches no score.
+  const { by, ranked, lead: gap } = best(model, words, finding, allowed);
+  const teaching = allowed.filter((step) => step !== "clarify");
+  const top = [...teaching].sort((a, b) => by[b] - by[a])[0];
   if (!cache.get(model)) scores(model, "", finding);
-  const knows = wordTokens(text.slice(0, 400).toLowerCase()).some((token) => cache.get(model)!.words.has(token));
-  const unsure = (gap < model.margin || !knows) && allowed.includes("clarify");
+  const known = cache.get(model)!.words;
+  const tokens = wordTokens(words.toLowerCase());
+  let reason: Diagnosis["reason"];
+  let mixed: [string, string] | undefined;
+  // None of these rules touches a score: they only decide when the scores are not enough to choose.
+  if (words.trim().split(/\s+/).filter(Boolean).length < ASK.minWords) reason = "short";
+  else if (!tokens.some((token) => known.has(token))) reason = "unknown";
+  else if (ranked[0] === "clarify") reason = undefined; // the model itself chose to ask
+  else if (gap < model.margin) reason = "close";
+  else if (top && by[top] < ASK.weakBelow) reason = "weak";
+  else {
+    // Two parts of the explanation that each point clearly to a different step: two ideas at once, so Phi asks which.
+    const pointed = split(words)
+      .map((part) => part?.trim() ?? "")
+      .filter((part) => part.split(/\s+/).length >= ASK.minWords)
+      .map((part) => best(model, part, finding, teaching))
+      .filter((part) => part.by[part.ranked[0]] > ASK.partScore && part.lead >= ASK.partLead)
+      .map((part) => part.ranked[0]);
+    const different = pointed.filter((step, i) => pointed.indexOf(step) === i);
+    if (different.length > 1) {
+      reason = "mixed";
+      mixed = [different[0], different[1]].sort((a, b) => by[b] - by[a]) as [string, string];
+    }
+  }
+  const unsure = (Boolean(reason) || ranked[0] === "clarify") && allowed.includes("clarify");
   const ms = (typeof performance !== "undefined" ? performance.now() : Date.now()) - started;
-  return { step: unsure ? "clarify" : ranked[0], unsure, best: ranked[0], gap, scores: by, ms };
+  return { step: unsure ? "clarify" : ranked[0], unsure, reason: unsure ? reason : undefined, mixed, best: ranked[0], gap, scores: by, ms };
 }
 
 /** Checks that a downloaded file has the shape this code needs, so a broken or old file is refused, never half used. */

@@ -1,6 +1,9 @@
 import { useRouter } from "next/router";
 import React, { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/Auth/AuthProvider";
+import { problem } from "@/problems/catalog";
+import { recommend } from "@/problems/mistakes";
+import { readProblems } from "@/problems/store";
 import { signedIn } from "@/lib/judge0";
 import { suggestions } from "@/learn/next";
 import { questionById } from "@/learn/questions";
@@ -95,6 +98,13 @@ interface State extends Stable {
   keep: (entry: number) => void;
   online: boolean;
   answerQuiz: (entry: number) => void;
+}
+
+/** The one next step from the coding records comes first, the same one that the win panel, the home page and the Journal give. */
+function withCode(own: Own, owner: string): Own {
+  const rec = recommend(readProblems(owner), (id) => problem(id)?.title);
+  if (!rec) return own;
+  return { ...own, next: [{ title: problem(rec.target)?.title ?? rec.label, why: rec.text, href: rec.href }, ...own.next] };
 }
 
 const StableContext = createContext<Stable>({ tell: () => {}, ask: () => {}, open: () => {} });
@@ -263,8 +273,8 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const mistake = context.code?.mistake;
   const level = data?.mistakes.find(({ id }) => id === mistake)?.help ?? 0;
 
-  const now = useRef({ context, own, level, settings, usage, online });
-  now.current = { context, own, level, settings, usage, online };
+  const now = useRef({ context, own, level, settings, usage, online, owner: user?.uid ?? "guest" });
+  now.current = { context, own, level, settings, usage, online, owner: user?.uid ?? "guest" };
   const serial = useRef(Date.now());
 
   const point = useCallback((selector: string) => {
@@ -332,7 +342,8 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const asking = useRef<(entry: number) => void>(() => {});
   const ask = useCallback(
     (asked: Ask, words?: string) => {
-      const { context: seenNow, own: ownNow, level: levelNow, settings: wish, usage: allowed, online: connected } = now.current;
+      const { context: seenNow, own: ownRecord, level: levelNow, settings: wish, usage: allowed, online: connected, owner: who } = now.current;
+      const ownNow = ownRecord && withCode(ownRecord, who);
       const { entries, state: before } = held.current.now;
       const text = words ?? ("text" in asked ? asked.text : "");
       const last = entries.filter((entry) => entry.from === "phi" && !entry.ai).pop();

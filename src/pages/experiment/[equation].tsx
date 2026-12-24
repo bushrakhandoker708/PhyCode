@@ -1,18 +1,21 @@
 import type { GetStaticPaths, GetStaticProps } from "next";
 import Link from "next/link";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
+import Lab from "@/components/Labs/Lab";
 import Explorer from "@/components/Learn/Explorer";
 import LearnFrame from "@/components/Learn/LearnFrame";
 import NoteBox from "@/components/Learn/NoteBox";
 import QuestionCard from "@/components/Learn/QuestionCard";
 import PhiHelp from "@/components/Phi/PhiHelp";
 import { usePhiContext } from "@/components/Phi/PhiProvider";
+import { readLab } from "@/labs/session";
+import { JOINED, labEquation, TASKS } from "@/labs/tasks";
 import { CHAPTERS, chapterPath } from "@/learn/chapters";
 import { CLAIMS } from "@/learn/claims";
 import { EQUATIONS, equationById, pythonFor, starts, valueOf, type Equation } from "@/learn/equations";
 import { describePoint } from "@/learn/diagnose";
-import { show } from "@/learn/expr";
+import { show, type Env } from "@/learn/expr";
 import { questionsOn } from "@/learn/questions";
 import { useLearn } from "@/learn/store";
 
@@ -25,16 +28,26 @@ const goalFor = ({ result, vars }: Equation) => {
 export default function EquationPage({ id }: { id: string }) {
   const equation = equationById(id)!;
   const learn = useLearn();
-  const { visit, answer } = learn;
-  const [values, setValues] = useState(() => starts(equation));
+  const { visit, answer, owner } = learn;
+  const world = JOINED.includes(id) ? TASKS[id] : null;
+  // The 3D world and the graph under it use the same numbers, unless the world has other sizes than the equation page.
+  const apart = Boolean(world?.vars);
+  const [values, setValues] = useState(() => (world && !apart ? world.start : starts(equation)));
+  const [own, setOwn] = useState(() => world?.start ?? {});
+  const [outside, setOutside] = useState(0);
+  const [open, setOpen] = useState(!world);
   const [asked, setAsked] = useState(0);
+  const change = useCallback((next: Env) => (setValues((old) => ({ ...old, ...next })), setOutside((n) => n + 1)), []);
   useEffect(() => {
-    setValues(starts(equation));
+    setValues(world && !apart ? world.start : starts(equation));
+    setOwn(world?.start ?? {});
     setAsked(0);
     visit({ href: `/experiment/${equation.id}`, title: equation.title, detail: "Equation" });
-  }, [equation, visit]);
+  }, [equation, visit, world, apart]);
+  // The graph gives the answer of the challenge away, so it waits for the first try.
+  useEffect(() => setOpen(!world || readLab(owner, id).tries.length > 0), [world, owner, id]);
 
-  usePhiContext(useMemo(() => ({ equation: equation.id, concept: equation.concept, values }), [equation, values]));
+  usePhiContext(useMemo(() => ({ equation: equation.id, concept: equation.concept, values: Object.fromEntries(equation.vars.map((v) => [v.id, (apart ? own : values)[v.id]])) }), [equation, values, own, apart]));
 
   const questions = questionsOn(equation.concept);
   const question = questions[asked % questions.length];
@@ -44,12 +57,25 @@ export default function EquationPage({ id }: { id: string }) {
   const at = EQUATIONS.indexOf(equation);
   const next = EQUATIONS[(at + 1) % EQUATIONS.length];
   return (
-    <LearnFrame title={equation.title} lead={equation.about} path={[{ name: "Laboratory", href: "/experiment" }]} goal={goalFor(equation)}>
-      <Explorer equation={equation} values={values} onChange={setValues}>
+    <LearnFrame title={equation.title} lead={equation.about} path={[{ name: "Laboratory", href: "/experiment" }]} goal={goalFor(equation)} hero={world && (
+      // Phi looks for this name to show the experiment and its sliders.
+      <div data-testid="explorer">
+        <Lab key={id} equation={labEquation(id)} values={apart ? own : values} onChange={apart ? setOwn : setValues} owner={owner} outside={outside} onTry={() => setOpen(true)} />
+      </div>
+    )}>
+      {!open && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3" data-testid="maths-closed">
+          <button type="button" onClick={() => setOpen(true)} className={secondaryAction}>
+            Show the equation and its graph
+          </button>
+          <p className="text-lg text-muted">They give the answer away, so try the challenge first.</p>
+        </div>
+      )}
+      {open && <Explorer key={id} equation={equation} values={values} onChange={change}>
         <h3 className="text-3xl">Try this</h3>
         <p className="mt-3 text-xl leading-relaxed">{equation.look}</p>
         <PhiHelp className="mt-4" asks={[{ label: "Explain this simply", intent: "simple", arg: equation.concept }, { label: "Show me the evidence", intent: "evidence" }]} />
-      </Explorer>
+      </Explorer>}
 
       <div className="mt-20 grid grid-cols-1 gap-x-16 gap-y-12 text-lg leading-relaxed lg:grid-cols-2">
         <section>
@@ -75,7 +101,7 @@ export default function EquationPage({ id }: { id: string }) {
           <p className="mt-3">
             {equation.left} = <strong className="font-mono text-lg">{show(valueOf(equation, example.values))}</strong> {equation.unit}
           </p>
-          <button type="button" onClick={() => setValues(example.values)} className={`${secondaryAction} mt-4`}>
+          <button type="button" onClick={() => (change(example.values), setOpen(true), !apart && window.scrollTo({ top: 0, behavior: "smooth" }))} className={`${secondaryAction} mt-4`}>
             Put these numbers in the experiment
           </button>
         </section>

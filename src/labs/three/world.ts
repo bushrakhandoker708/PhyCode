@@ -9,6 +9,8 @@ export interface Look {
   run: Run;
   /** What the student expects, in the unit of the result. */
   guess: number | null;
+  /** What the student expects of each body, where a world asks for two. */
+  pair: [number | null, number | null];
   /** What the challenge asks for. */
   goal: number | null;
   /** How close is close enough. */
@@ -20,6 +22,10 @@ export interface Look {
   /** Arrows and measures on the scene. */
   arrows: boolean;
   camera: string;
+  /** Other words for the two marks, when a test of a coding problem is played. */
+  names?: { goal: string; guess: string };
+  /** The correct run, shown as a pale second body when the student compares. */
+  other?: Run | null;
 }
 export interface Label {
   id: string;
@@ -28,7 +34,6 @@ export interface Label {
   tone?: "gold" | "plain" | "faint";
 }
 export interface World {
-  cameras: { id: string; name: string }[];
   set: (look: Look) => void;
   /** Draws the moment t. Returns true while something still moves by itself. */
   frame: (t: number, playing: boolean, dt: number) => boolean;
@@ -38,6 +43,7 @@ export interface World {
 export interface Tell {
   change: (id: string, value: number) => void;
   guess: (value: number) => void;
+  guess2: (value: number) => void;
   goal: (value: number) => void;
 }
 export type MakeWorld = (stage: Stage, tell: Tell) => Promise<World>;

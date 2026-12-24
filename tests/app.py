@@ -1,4 +1,4 @@
-"""Whole-app tests T01 to T76, against the Firebase emulator. Run: npm run test:app
+"""Whole-app tests T01 to T89, against the Firebase emulator. Run: npm run test:app
 
 Needs Java, the firebase CLI and Python Playwright. Options, set as environment variables:
 BROWSER=chromium|firefox|webkit, MODE=start|dev, CHROMIUM=<path>, ONLY=T06,T12, SHOTS=<folder>, SKIP_BUILD=1
@@ -74,7 +74,8 @@ class App:
         expect(button.or_(account).first).to_be_visible()  # The log out page shows the button itself.
         if not button.count(): account.click()
         button.first.click()
-        expect(button.or_(account)).to_have_count(0)
+        # While signing out the button reads 'Logging out…'; wait until it is gone too, or the next page can still find the old session.
+        expect(self.page.get_by_role('button', name=re.compile(r'^Log(ging)? out')).or_(account)).to_have_count(0)
 
     def calls(self, name):
         return [u for m, u in self.requests if name in u and m == 'POST']
@@ -99,7 +100,7 @@ def until(check, seconds=10):
 @test('T01', 'Home opens')
 def _(a):
     assert a.go('/').status == 200
-    expect(a.page.get_by_role('heading', name='Code the universe.', level=1)).to_be_visible()
+    expect(a.page.get_by_role('heading', name='Can your code escape Earth?', level=1)).to_be_visible()
 
 
 @test('T02', 'Signed-out student reaches the welcome page, with no trap in Back')
@@ -675,21 +676,21 @@ def _(a):
     a.page.go_back()
     expect(heading).to_have_text('DSA Mastery')
     a.page.go_back()
-    expect(heading).to_contain_text('universe.')
+    expect(heading).to_contain_text('escape Earth')
     a.page.go_forward()
     expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
 
 
 @test('T40', 'An unknown address gives a 404 page with working ways out')
 def _(a):
-    for path in ('/nowhere', '/dsa/nowhere', '/problems'):
+    for path in ('/nowhere', '/dsa/nowhere', '/problems/nowhere/deeper'):
         assert a.go(path).status == 404, path
     expect(a.page.get_by_role('heading', level=1)).to_have_text('Lost in orbit.')
     for name in ('Return home', 'DSA roadmap', 'Explore the laboratory'):
         expect(a.page.get_by_role('main').get_by_role('link', name=name)).to_be_visible()
 
 
-TOUR = ['/auth', '/learn', '/learn/gravitation/inverse-square', '/learn/mechanics/projectiles#experiment', '/learn/fluids/buoyancy#review', '/experiment', '/experiment/displacement', '/experiment/claims/best-angle', '/practice', '/practice/debug', '/review', '/search?q=orbit', '/login', '/register', '/forgot-password', '/logout', '/dsa', '/dsa/article/arrays/basics', '/problems/sum-two', '/dsa/topic/introduction/whyDsa', '/dsa/topic/introduction/setup',
+TOUR = ['/auth', '/problems', '/solve/kinetic-energy', '/learn', '/learn/gravitation/inverse-square', '/learn/mechanics/projectiles#experiment', '/learn/fluids/buoyancy#review', '/experiment', '/experiment/displacement', '/experiment/claims/best-angle', '/practice', '/practice/debug', '/review', '/search?q=orbit', '/login', '/register', '/forgot-password', '/logout', '/dsa', '/dsa/article/arrays/basics', '/problems/sum-two', '/dsa/topic/introduction/whyDsa', '/dsa/topic/introduction/setup',
         '/dsa/topic/introduction/problemSolvingApproach', '/dsa/topic/Basic-Syntax-and-fundamentals/inputOutput',
         '/dsa/topic/Basic-Syntax-and-fundamentals/ifElseConditionals', '/gravity.html']
 
@@ -1008,20 +1009,26 @@ def _(a):
     a.login(email)
     a.page.wait_for_timeout(1500)
     home = a.page.get_by_test_id('observatory')
-    expect(home).to_contain_text('What will you discover today')
-    expect(a.page.get_by_test_id('observatory-main')).to_contain_text('Launch experiment')
+    expect(home).to_contain_text('Can your code escape Earth?')
+    expect(a.page.get_by_test_id('observatory-main')).to_contain_text('Start the mission')
     assert home.locator('.bg-action').count() == 1  # one dominant action
     expect(a.page.get_by_test_id('resume')).to_have_count(0)  # nothing done yet, so nothing to resume
     expect(a.page.get_by_test_id('mystery')).to_have_attribute('href', '/mystery')
-    # The toy uses the real escape physics: 8 km/s falls back, 11.3 km/s escapes.
-    a.page.get_by_test_id('observatory-launch').click()
-    expect(a.page.get_by_test_id('observatory-outcome')).to_contain_text('8.0 km/s falls back')
-    a.page.get_by_test_id('observatory-speed').fill('11.3')
-    a.page.get_by_test_id('observatory-launch').click()
-    expect(a.page.get_by_test_id('observatory-outcome')).to_contain_text('11.3 km/s escapes')
+    # The investigation uses the real escape physics: 8 km/s falls back, 11.3 km/s escapes, and each launch narrows the range.
+    a.page.get_by_test_id('observatory-main').click()
+    outcome = a.page.get_by_test_id('observatory-outcome')
+    launch = a.page.get_by_test_id('observatory-launch')
+    for speed, text, left in (('8', '8.0 km/s falls back', '8.0 to 20.0'), ('11.3', '11.3 km/s escapes', '8.0 to 11.3'), ('6', 'nothing new', '8.0 to 11.3')):
+        expect(launch).to_be_enabled(timeout=60000)
+        a.page.get_by_test_id('observatory-speed').fill(speed)
+        launch.click()
+        expect(outcome).to_contain_text(text, timeout=30000)
+        expect(a.page.get_by_test_id('hunt-range')).to_contain_text(left)
+    expect(a.page.get_by_test_id('hunt-left')).to_contain_text('5 launches left')
     a.page.evaluate("(uid) => localStorage.setItem(`phycode-mission-v1:escape-from-earth:${uid}`, JSON.stringify({ stage: 4, done: [1, 2, 3], launches: [{ v: 9, degrees: 45, outcome: 'falls' }] }))", uid)
     a.page.reload()
-    expect(a.page.get_by_test_id('observatory-main')).to_contain_text('Continue Escape from Earth')
+    expect(a.page.get_by_test_id('observatory-main')).to_contain_text('Continue the mission')
+    expect(a.page.get_by_test_id('observatory-mission')).to_contain_text('Continue Escape from Earth')
     expect(a.page.get_by_test_id('resume')).to_contain_text('Step 4 of 6: Implement')
     put(f'users/{uid}', {'uid': uid, 'email': email, 'displayName': 'journal', 'solvedProblems': ['sum-two'], 'starredProblems': ['fall-time']})
     a.go('/practice')
@@ -1181,10 +1188,15 @@ def _(a):
     field.fill('s = ut + ½at²')
     a.page.get_by_role('button', name='Explain it').click()
     a.page.wait_for_url('**/experiment/displacement')
+    # The 3D world comes first. The graph gives its answer away, so it is opened on purpose.
+    a.page.get_by_role('button', name='Show the equation and its graph').click()
     for name, value in (('u', '0'), ('a', '2'), ('t', '3')): a.page.locator(f'#slide-{name}').fill(value)
     expect(a.page.get_by_test_id('value')).to_have_text('9')
     a.page.locator('#slide-t').fill('6')
     expect(a.page.get_by_test_id('value')).to_have_text('36')
+    # The world above uses the same numbers. It left the challenge, because the time is fixed there.
+    expect(a.page.get_by_test_id('lab')).to_have_attribute('data-mode', 'lab')
+    expect(a.page.get_by_test_id('lab-value')).to_have_text('= 36')
     a.page.get_by_role('link', name='Write it in Python').click()
     a.page.wait_for_url('**/practice/debug?model=displacement')
     write_code(a, 'def displacement(u, a, t):\n    s = u * t\n    return s + a * t**2 / 2')
@@ -1421,6 +1433,8 @@ def _(a):
     a.go('/phi')
     a.page.get_by_role('button', name='Talk to Phi').click()
     tell(a, 'test me on momentum')
+    # A person reads the question before asking for help; wait until it is shown, so the hint is asked about it.
+    expect(phi(a).get_by_test_id('question').get_by_role('button').first).to_be_visible()
     tell(a, 'give me a hint')
     expect(last(a)).to_contain_text('counts as practice')
     last(a).get_by_role('button', name='Help me anyway').click()
@@ -2044,6 +2058,12 @@ def _(a):
         a.page.get_by_role('button', name='Send to Phi').click()
         expect(a.page.get_by_test_id('diagnosis')).to_contain_text(step, timeout=30000)
         expect(a.page.get_by_test_id('visual-step')).to_have_text(visual)
+    # The energy step plays two launches beside the code; the student stays on step 4 with the code in place.
+    a.page.get_by_test_id('visual-step').click()
+    compare = a.page.get_by_test_id('energy-compare')
+    expect(compare).to_contain_text('falls back')
+    expect(compare).to_contain_text('escapes')
+    expect(a.page.get_by_test_id('run-code')).to_be_visible()
     a.page.locator('#explain').fill('low')
     a.page.get_by_role('button', name='Send to Phi').click()
     expect(a.page.get_by_test_id('mentor-reply')).to_contain_text('too short')
@@ -2061,6 +2081,67 @@ def _(a):
     a.page.unroute('**/models/**')
 
 
+@test('T90', 'With the rules still live on 19 Dec, a problem report is not lost in silence: the visitor is told and can download it')
+def _(a):
+    set_rules((ROOT / 'tests/emulator/live-rules-2026-12-19.rules').read_text(encoding='utf-8'))
+    try:
+        a.go('/mission/escape-from-earth')
+        a.page.get_by_test_id('report-problem').first.click()
+        a.page.locator('textarea').last.fill('Testing what happens when the site cannot save.')
+        a.page.get_by_role('button', name='Send report').click()
+        expect(a.page.get_by_test_id('report-done')).to_contain_text('cannot save answers yet', timeout=30000)
+        with a.page.expect_download() as got:
+            a.page.get_by_role('button', name='Download my answers').click()
+        saved = json.loads(Path(got.value.path()).read_text(encoding='utf-8'))
+        assert saved['answers'][-1]['text'] == 'Testing what happens when the site cannot save.', saved
+        assert 'email' not in json.dumps(saved).lower()
+    finally: set_rules(RULES)
+
+
+@test('T91', 'Accounts: a guest draft is kept as it is typed, moves to a new account at sign-in, is never silently overwritten, and the next person sees none of it')
+def _(a):
+    KEY = 'phycode-mission-v1:escape-from-earth:'
+    editor = a.page.locator('.cm-content').first
+    def type_code(text):
+        editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+        a.page.keyboard.insert_text(text)
+    # 1. A guest types a draft; it is saved without pressing Run.
+    a.go('/auth')
+    a.page.evaluate(f"localStorage.setItem('{KEY}guest', JSON.stringify({{ stage: 4, done: [1, 2, 3] }}))")
+    a.go('/mission/escape-from-earth')
+    type_code('# guest draft\n')
+    until(lambda: 'guest draft' in (a.page.evaluate(f"localStorage.getItem('{KEY}guest')") or ''))
+    # 2. Signing in to a new account takes the guest's work with it.
+    first, uid = new_user('first')
+    a.login(first)
+    a.go('/mission/escape-from-earth')
+    expect(a.page.locator('.cm-content').first).to_contain_text('guest draft')
+    expect(a.page.get_by_test_id('guest-choice')).to_have_count(0)
+    assert a.page.evaluate(f"localStorage.getItem('{KEY}guest')") is None
+    # 3. After sign-out the guest starts clean: the account's draft is not on screen.
+    a.logout()
+    a.go('/mission/escape-from-earth')
+    expect(a.page.get_by_text('guest draft')).to_have_count(0)
+    # 4. Guest progress again, then the same account: both have progress, so the student chooses.
+    a.page.evaluate(f"localStorage.setItem('{KEY}guest', JSON.stringify({{ stage: 2, done: [1], launches: [{{ v: 9, degrees: 90, outcome: 'falls back' }}] }}))")
+    a.login(first)
+    a.go('/mission/escape-from-earth')
+    choice = a.page.get_by_test_id('guest-choice')
+    expect(choice).to_contain_text('step 2')
+    choice.get_by_role('button', name="Keep my account's progress").click()
+    expect(choice).to_have_count(0)
+    expect(a.page.locator('.cm-content').first).to_contain_text('guest draft')
+    # 5. Another account on the same browser sees nothing of the first.
+    a.logout()
+    second, _ = new_user('second')
+    a.login(second)
+    a.go('/mission/escape-from-earth')
+    expect(a.page.get_by_text('guest draft')).to_have_count(0)
+    # Switching accounts restarts the database connection; Firebase logs that once. Anything else is a problem.
+    left = [p for p in a.problems if 'Could not reach Cloud Firestore backend' not in p]
+    assert not left, left
+
+
 @test('T88', 'A chapter opened from search starts at its title, a new step moves to its content, and the menu names work as addresses')
 def _(a):
     a.go('/search?q=float')
@@ -2075,6 +2156,47 @@ def _(a):
     for name, page in (('/journal', '/review'), ('/missions', '/practice'), ('/laboratory', '/experiment')):
         a.go(name)
         expect(a.page).to_have_url(re.compile(page + '$'))
+
+
+
+@test('T89', 'Laboratory: a first visit reaches its first run by itself, a miss says what to change, and tries stay with their owner')
+def _(a):
+    def first_run(kept):
+        a.go('/laboratory')
+        a.page.get_by_test_id('start-here').click()
+        a.page.wait_for_url('**/experiment/kinetic-energy')
+        lab = a.page.get_by_test_id('lab')
+        if not kept:
+            expect(a.page.get_by_test_id('coach')).to_contain_text('Step 1 of 3')
+            a.page.get_by_role('button', name='Next', exact=True).click()
+            expect(a.page.get_by_test_id('coach')).to_contain_text('Now press Release')
+        a.page.get_by_test_id('go').click()
+        a.page.get_by_test_id('ask').get_by_role('button', name='Less than 288 J').click()
+        expect(lab).to_have_attribute('data-done', 'true', timeout=30000)
+        expect(a.page.get_by_test_id('outcome')).to_contain_text('You reached 25% of the target.')
+        expect(a.page.get_by_test_id('outcome')).to_contain_text('You predicted this.')
+        # The graph opens by itself after the first try.
+        expect(a.page.get_by_test_id('value')).to_have_text('72')
+    first_run(False)
+    a.page.get_by_test_id('go').click()
+    a.page.locator('#lab-v').fill('12')
+    a.page.get_by_test_id('go').click()
+    a.page.get_by_test_id('ask').get_by_role('button', name='About 288 J').click()
+    expect(a.page.get_by_test_id('outcome')).to_contain_text('On target.', timeout=30000)
+    expect(a.page.get_by_test_id('solve')).to_have_attribute('href', '/solve/kinetic-energy')
+    a.page.get_by_role('button', name='2D', exact=True).click() if a.page.get_by_role('button', name='2D', exact=True).count() else None
+    expect(a.page.get_by_test_id('view-2d')).to_be_visible()
+    a.go('/experiment')
+    expect(a.page.get_by_test_id('start-here')).to_contain_text('How fast is the car')
+    expect(a.page.get_by_test_id('worlds')).to_contain_text('Reached')
+    # An account on the same browser starts with its own record.
+    email, _uid = new_user('labs')
+    a.login(email, path='/experiment')
+    expect(a.page.get_by_test_id('start-here')).to_contain_text('Start here')
+    first_run(True)
+    a.logout()
+    a.go('/experiment')
+    expect(a.page.get_by_test_id('worlds')).to_contain_text('Reached')
 
 
 def main():

@@ -10,6 +10,8 @@ const PARTICIPANT = "phycode-participant-v1";
 const CONSENT = "phycode-consent-v1";
 const QUEUE = "phycode-outbox-v1";
 const SEEN = "phycode-events-v1";
+/** A copy of this browser's own answers (feedback, reports, the challenge), so a tester can download them. Never events. */
+const MINE = "phycode-my-answers-v1";
 
 export interface Consents {
   adult: boolean;
@@ -53,6 +55,7 @@ export function participant(): string {
 export function forgetParticipant() {
   write(PARTICIPANT, randomId());
   write(CONSENT, NO_CONSENT);
+  write(MINE, []);
 }
 export const consents = (): Consents => ({ ...NO_CONSENT, ...read<Partial<Consents>>(CONSENT, {}) });
 export const saveConsents = (value: Consents) => write(CONSENT, value);
@@ -80,9 +83,12 @@ export async function flush(): Promise<"sent" | "kept" | "refused" | "off"> {
       await setDoc(doc(firestore, item.path), { ...item.data, at: serverTimestamp() });
     } catch (error) {
       const code = (error as { code?: string }).code ?? "";
-      // Refused means it was already sent, or it breaks the rules: sending it again would not help.
-      if (code === "permission-denied" || code === "invalid-argument") result = result === "kept" ? "kept" : "refused";
-      else {
+      // Refused means it was already sent, or the site does not accept it yet (its database rules are not published).
+      // Answers are kept so they are not lost and can be downloaded; usage events are dropped.
+      if (code === "permission-denied" || code === "invalid-argument") {
+        result = result === "kept" ? "kept" : "refused";
+        if (!item.path.startsWith("events/")) left.push(item);
+      } else {
         left.push(item);
         result = "kept";
       }
@@ -94,7 +100,20 @@ export async function flush(): Promise<"sent" | "kept" | "refused" | "off"> {
 function enqueue(path: string, data: Record<string, unknown>) {
   const queue = read<Item[]>(QUEUE, []).filter((item) => item.path !== path).slice(-40);
   write(QUEUE, [...queue, { path, data }]);
+  if (!path.startsWith("events/")) write(MINE, [...read<Item[]>(MINE, []).filter((item) => item.path !== path).slice(-60), { path, data: { ...data, savedAt: new Date().toISOString() } }]);
 }
+
+/** This browser's own answers, as a file the tester can send by hand. It holds the random id, not a name. */
+export function downloadMyAnswers() {
+  const mine = read<Item[]>(MINE, []);
+  const file = new Blob([JSON.stringify({ site: "PhyCode", made: new Date().toISOString(), participant: participant(), answers: mine.map(({ path, data }) => ({ kind: path.split("/")[0], ...data })) }, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = `phycode-answers-${participant().slice(0, 6)}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+export const myAnswerCount = () => read<Item[]>(MINE, []).length;
 
 const clean = (text: unknown, max: number) => (typeof text === "string" ? text.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) : "");
 
