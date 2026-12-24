@@ -6,6 +6,7 @@ import * as S from "@/investigate/stop";
 import { runMission } from "@/mission/run";
 import { Lines } from "./editor";
 import Fold from "./Fold";
+import WhatIfRoad from "./WhatIfRoad";
 import { OPTION, QUIET } from "./frame";
 import RoadGraph from "./RoadGraph";
 import type { Drive } from "./StopCar";
@@ -178,6 +179,7 @@ export const Program: React.FC<{ text: string; setText: (text: string) => void; 
             <p className="text-xl leading-snug first-letter:uppercase">{verdict.kind === "error" && verdict.line ? `Line ${verdict.line}: ` : ""}{verdict.text}</p>
             {shown?.clue && <p className="text-lg leading-snug" data-testid="code-clue">{shown.clue}</p>}
             {shown && <Picture road={S.ROADS[shown.test]} wait={shown.got} />}
+            {shown && <WhatIfRoad key={`${shown.test} ${shown.got}`} road={S.ROADS[shown.test]} wait={Math.min(S.ROADS[shown.test].D / S.ROADS[shown.test].v, Math.max(0, shown.got))} drive={drive} />}
             {good && <p className="text-lg">Same car, same brakes, 0.7 s earlier. The golden car is the old code: 54 km/h at the wall. Yours: 0 at the line.</p>}
             {good && <button type="button" className={primaryAction} onClick={next} data-testid="code-next">Now break one</button>}
           </div>

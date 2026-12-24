@@ -391,6 +391,13 @@ export const brake: MakeWorld = async (stage, tell) => {
       const start = t === 0 || (t < 0.1 && playing);
       // A run that ends in a hit is seen from the side all the way, by one camera. It drives along, comes to rest before the car does,
       // and stays until the end, as in a real crash test.
+      // Two whole runs next to each other: from higher up, so that neither car hides the other one.
+      if (id === "twin" && run.touch) {
+        const ahead = (1.4 * left) / (left + 1.4);
+        const at = f.x + ahead;
+        const back = Math.max(upright ? 8.4 : 7.4, stage.fit(7.4 + ahead * 1.2, 4.6, 36));
+        return { from: V(at - 1.6, back * 0.74, back * 0.7), to: V(at - 1.9, 0.3, LANE / 2 + 0.2), fov: 36, grip: 60 };
+      }
       if (id === "auto" && run.touch) {
         const ahead = (1.4 * left) / (left + 1.4);
         const at = f.x + ahead;

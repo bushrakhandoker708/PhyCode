@@ -13,6 +13,7 @@ import { useDiscoveries } from "@/learn/discoveries";
 import Frame, { OPTION, QUIET, Side, useKept } from "./frame";
 import RoadGraph from "./RoadGraph";
 import { Broken, Program, Rule, Wet } from "./StopParts";
+import WhatIfRoad from "./WhatIfRoad";
 
 const View3D = dynamic(() => import("@/components/Labs/View3D"), { ssr: false });
 const TITLE = "Can you stop before the barrier?";
@@ -55,7 +56,8 @@ const read = (saved: unknown): Kept => {
 interface Scene {
   road: S.Road;
   wait: number;
-  ghost?: { wait: number; name: string };
+  /** A second car in the next lane. "What if?" also gives it another speed, other brakes or a quicker driver. */
+  ghost?: { wait: number; name: string; road?: S.Road; reaction?: number };
   live?: boolean;
 }
 export type Drive = (road: S.Road, wait: number, then?: () => void, ghost?: Scene["ghost"]) => void;
@@ -71,6 +73,7 @@ export default function StopCar() {
   const [over, setOver] = useState(false);
   const [wait, setWait] = useState(S.NAIVE);
   const [codeRun, setCodeRun] = useState<{ args: [number, number, number]; result: number | null; right: boolean } | null>(null);
+  const [asking, setAsking] = useState(false);
   const [delay, setDelay] = useState(0);
   const [flat, setFlat] = useState(false);
   const [calm, setCalm] = useState(false);
@@ -96,8 +99,13 @@ export default function StopCar() {
     if (dock.current) watch.observe(dock.current);
     return () => watch.disconnect();
   }, [part]);
-  const run = useMemo(() => brakeRun({ ...scene.road, wait: scene.wait }), [scene]);
-  const other = useMemo(() => (scene.ghost ? brakeRun({ ...scene.road, wait: scene.ghost.wait }, run.length) : null), [scene, run]);
+  const [run, other] = useMemo(() => {
+    const { road, wait: w, ghost: g } = scene;
+    const second = (until = 0) => g && brakeRun({ ...(g.road ?? road), wait: g.wait, reaction: g.reaction }, until);
+    // With "What if?" the clock runs until both cars stand.
+    const mine = brakeRun({ ...road, wait: w }, g?.road ? second()!.length : 0);
+    return [mine, second(mine.length) ?? null];
+  }, [scene]);
   const { on: loud, toggle, wake } = useSound("latest-brake", clock, run);
   useEffect(() => {
     const off = [
@@ -169,7 +177,7 @@ export default function StopCar() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [live, press]);
-  const exact = () => drive(S.ROAD, wait, () => record(wait, false), ghost && Math.abs(ghost.wait - wait) > 0.02 ? ghost : undefined);
+  const exact = () => (setAsking(false), drive(S.ROAD, wait, () => record(wait, false), ghost && Math.abs(ghost.wait - wait) > 0.02 ? ghost : undefined));
 
   // A saved page opens with its last drive, at its end.
   const opened = useRef(false);
@@ -216,8 +224,8 @@ export default function StopCar() {
   }), [tries, part, codeRun]));
 
   const panel = part !== "brake";
-  const camera = scene.live && time < run.bite + 0.25 && !over ? "drive" : "auto";
-  const look = useMemo<Look>(() => ({ values: run.values, run, guess: null, pair: [null, null], goal: null, within: 0, before: [], open: over, arrows: false, camera, other, ghost: scene.ghost?.name, names: { goal: "", guess: panel ? "Your code" : "Now" } }), [run, over, camera, other, scene, panel]);
+  const camera = scene.live && time < run.bite + 0.25 && !over ? "drive" : scene.ghost?.road && run.touch ? "twin" : "auto";
+  const look = useMemo<Look>(() => ({ values: run.values, run, guess: null, pair: [null, null], goal: null, within: 0, before: [], open: over, arrows: false, camera, other, ghost: scene.ghost?.road && over ? `${scene.ghost.name}: ${other?.touch ? `hit at ${S.kmh(other.touch.v).toFixed(1)} km/h` : "stopped"}` : scene.ghost?.name, names: { goal: "", guess: scene.ghost?.road ? "Your run" : panel ? "Your code" : "Now" } }), [run, over, camera, other, scene, panel]);
   const insets = useMemo(() => (panel ? (wide ? { left: 600, right: 16, top: 56, bottom: 60 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide ? 90 : 90, bottom: Math.max(0, room - 30) }), [panel, wide, room]);
   const f = run.at(time);
   const view = flat ? (
@@ -298,8 +306,10 @@ export default function StopCar() {
                       <label className="flex items-center gap-2 text-lg">Decide at <input type="number" inputMode="numeric" min={0} max={60} step={1} value={metres} onChange={(e) => setWait(Math.min(60, Math.max(0, Number(e.target.value))) / S.ROAD.v)} className="min-h-[48px] w-20 rounded border-2 border-[#8D824F] bg-paper px-2 text-right font-mono text-ink" data-testid="stop-metres" /> m <span className="font-mono text-muted">= {wait.toFixed(2)} s</span></label>
                       <button type="button" className={primaryAction} onClick={exact} data-testid="stop-exact">Drive</button>
                       {!calm && <button type="button" className={QUIET} onClick={go} data-testid="stop-drive">Or brake live yourself</button>}
+                      {last?.hit != null && last.wait < 2.999 && <button type="button" className={QUIET} aria-expanded={asking} onClick={() => setAsking(!asking)} data-testid="stop-whatif">What if …?</button>}
                     </div>
                   )}
+                  {asking && !live && last?.hit != null && <WhatIfRoad key={last.wait} road={S.ROAD} wait={last.wait} drive={drive} />}
                 </div>
                 <div className="min-w-0">
                   <RoadGraph road={S.ROAD} wait={driving ? Math.min(3, scene.wait) : wait} time={driving || Math.abs(wait - scene.wait) < 0.006 ? time : null} span={6.4} top={20} far={102} high={wide ? 110 : 60} flag={driving || won ? undefined : { at: metres, set: (x) => setWait(x / S.ROAD.v) }} />

@@ -13,6 +13,7 @@ import { climbOf, span } from "@/mission/hunt";
 import Band, { type Seen } from "./Band";
 import Frame, { OPTION, QUIET, useKept } from "./frame";
 import Halving from "./Halving";
+import TwinSky from "./TwinSky";
 import { Apply, Break, Code, Million, type Show } from "./EscapeParts";
 
 const EscapeScene = dynamic(() => import("@/components/Flight/EscapeScene"), { ssr: false });
@@ -56,6 +57,8 @@ export default function EscapeEarth() {
   const [wide, setWide] = useState(true);
   const [flash, setFlash] = useState(false);
   /** The last speed that was left did not escape, and the learner has seen it. */
+  const [twin, setTwin] = useState<number | null>(null);
+  const [calm, setCalm] = useState(false);
   const [proof, setProof] = useState(false);
   const [code, setCode] = useState<Show | null>(null);
   const pilot = useRef<Pilot | null>(null);
@@ -65,6 +68,7 @@ export default function EscapeEarth() {
   const [room, setRoom] = useState(260);
 
   useEffect(() => {
+    setCalm(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     if (!canDraw() || ["1", "yes"].includes(localStorage.getItem("phycode-scene-2d") ?? "")) setFlat(true);
     const query = window.matchMedia("(min-width: 1024px)");
     const tell = () => setWide(query.matches);
@@ -161,6 +165,7 @@ export default function EscapeEarth() {
     if (id === part) return;
     change((k) => ({ ...k, part: id }));
     setCode(null);
+    setTwin(null);
     stand(id === "hunt" ? (last ? E.speedOf(last.at) : null) : id === "million" ? E.speedOf(E.ANSWER) : null);
     side.current?.scrollTo(0, 0);
   };
@@ -207,11 +212,13 @@ export default function EscapeEarth() {
   ) : (
     <EscapeScene dawn phase={phase} marks={marks} science={false} insets={insets} pilot={pilot} onMoment={setMoment} onEnd={landed} onReady={() => setReady(true)} onFail={fail} />
   );
+  const fallen = last && !last.ok ? last : end ? hunt.tries.filter((t) => !t.ok).pop() : undefined;
   const known = E.learned(hunt);
   const mine = E.speedOf(at);
 
   return (
     <Frame title={TITLE} parts={PARTS} at={part} done={done} go={go} scene={<div className="absolute inset-0" data-testid="seek-flight">{scene}</div>}>
+      {twin !== null && <TwinSky v={twin} over={Boolean(end)} room={44} calm={calm} close={() => setTwin(null)} />}
       {part === "hunt" ? (
         <>
           <header className="pointer-events-none relative px-4 sm:px-8">
@@ -226,7 +233,7 @@ export default function EscapeEarth() {
               ) : asks ? (
                 <Result at={last.at} />
               ) : end ? null : last ? (
-                <p>{last.choice === "keep-all" ? "Then all of them stay. Launch a slower one and see if it does better." : last.choice === "claim" ? `If ${kms(last.at)} is the slowest, then ${kms(last.at - 1)} must fall back. Test your claim.` : <><Short t={last} /> That launch crossed out {speeds(E.sizeOf(last.before) - E.sizeOf(last.after))}. <strong className="text-link">{speeds(size)} left.</strong></>}</p>
+                <p>{last.choice === "keep-all" ? "Then all of them stay. Launch a slower one and see if it does better." : last.choice === "claim" ? `If ${kms(last.at)} is the slowest, then ${kms(last.at - 1)} must fall back. Test your claim.` : <><Short t={last} /> That launch crossed out {speeds(E.sizeOf(last.before) - E.sizeOf(last.after))}. <strong className="text-link">{speeds(size)} left.</strong>{E.sizeOf(last.before) > 8 && (E.sizeOf(last.before) - E.sizeOf(last.after)) / E.sizeOf(last.before) < 0.1 && " Which launch could rule out more?"}</>}</p>
               ) : (
                 <p className="text-muted">Which speed is just enough? Move the handle to your best guess.</p>
               )}
@@ -270,6 +277,7 @@ export default function EscapeEarth() {
             )}
             <div className="flex flex-wrap items-center gap-x-3 text-sm">
               {hunt.tries.length > 0 && !asks && flying === null && !end && <button type="button" className={QUIET} onClick={() => back(hunt.tries.length - 1)} data-testid="seek-undo">Take back the last launch</button>}
+              {fallen && !asks && flying === null && <button type="button" className={QUIET} onClick={() => setTwin(E.speedOf(fallen.at))} data-testid="seek-whatif">What if …?</button>}
               {(known.slower || known.faster) && !end && !asks && flying === null && <span className="text-muted max-sm:hidden">The page now crosses out as you did.</span>}
               <details className="text-muted">
                 <summary className="flex min-h-[44px] cursor-pointer items-center px-2 hover:text-link">What is true here</summary>
@@ -322,7 +330,7 @@ const End: React.FC<{ hunt: E.Hunt; end: "found" | "lost" | "spent"; proof: bool
       <div className="space-y-2">
         {end === "found" ? (
           <>
-            <p className="text-2xl leading-tight sm:text-3xl">{kms(E.ANSWER)}. You are out.</p>
+            <p className="text-2xl leading-tight sm:text-3xl">{hunt.tries.some((t) => t.at === E.ANSWER) ? `${kms(E.ANSWER)}. You are out.` : `One speed remains: ${kms(E.ANSWER)}. You never had to launch it.`}</p>
             <p className="text-lg leading-snug">{kms(E.ANSWER - 1)} falls back, and {kms(E.ANSWER)} never does. You needed {hunt.tries.length} {hunt.tries.length === 1 ? "launch" : "launches"} for 1,024 speeds.</p>
             {saw ? (
               <p className="text-lg leading-snug" data-testid="seek-named">Again and again you cut what was left in half. <strong className="text-link">You just discovered binary search.</strong></p>

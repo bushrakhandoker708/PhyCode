@@ -14,6 +14,8 @@ export interface BrakeRun extends Run {
   /** Seconds until the driver decides, and until the brakes work. */
   wait: number;
   bite: number;
+  /** Seconds between the two. */
+  reaction: number;
   /** The barrier, metres from the start. */
   barrier: number;
   /** When the nose touches the barrier, and how fast it is then. Null when the car stops in time. */
@@ -24,8 +26,8 @@ export interface BrakeRun extends Run {
 }
 
 /** `until` lets the time run on, so that a second car can still finish its stop. */
-export const brakeRun = ({ v, D, a, wait }: { v: number; D: number; a: number; wait: number }, until = 0): BrakeRun => {
-  const bite = wait + REACTION;
+export const brakeRun = ({ v, D, a, wait, reaction = REACTION }: { v: number; D: number; a: number; wait: number; reaction?: number }, until = 0): BrakeRun => {
+  const bite = wait + reaction;
   const start = v * bite;
   const stop = start + (v * v) / (2 * a);
   const over = stop - D;
@@ -52,6 +54,7 @@ export const brakeRun = ({ v, D, a, wait }: { v: number; D: number; a: number; w
     result: Math.min(stop, D),
     wait,
     bite,
+    reaction,
     barrier: D,
     touch,
     stop,

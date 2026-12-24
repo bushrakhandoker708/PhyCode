@@ -83,14 +83,14 @@ export interface Climb {
   /** The height of the path, for a place round the Earth. */
   over: (turn: number) => number;
 }
-export function climbOf(v: number, degrees = TILT): Climb {
-  const { mu, radius: R } = EARTH;
+export function climbOf(v: number, degrees = TILT, planet = EARTH): Climb {
+  const { mu, radius: R } = planet;
   if (v <= 0) return { v, bound: true, top: 0, topTime: 0, backTime: 0, topTurn: 0, landTurn: 0, left: 0, at: () => ({ h: 0, u: 0, rise: 0, side: 0, turn: 0 }), over: () => 0 };
   const lean = (degrees * Math.PI) / 180;
   const energy = (v * v) / 2 - mu / R || 1e-9;
   const spin = R * v * Math.cos(lean);
   const p = (spin * spin) / mu;
-  const bound = !escapes(EARTH, v);
+  const bound = !escapes(planet, v);
   const a = mu / (2 * Math.abs(energy));
   const pace = Math.sqrt((a * a * a) / mu);
   const round = Math.sqrt(Math.max(0, 1 + (bound ? -1 : 1) * (p / a)));

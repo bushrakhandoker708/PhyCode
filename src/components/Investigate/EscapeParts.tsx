@@ -37,13 +37,13 @@ export const Million: React.FC<{ guess: number | null; setGuess: (n: number) => 
       <h2 className={H}>What if there were one million speeds?</h2>
       <p className={SAY}>1,024 speeds took ten launches at most, when each one cut the rest in half. Now the list is almost a thousand times longer. How many launches do you need?</p>
       <div className="flex flex-wrap gap-3" role="group" aria-label="Your prediction">
-        {[1000000, 10000, 20].map((n) => (
+        {[20, 1000, 500000].map((n) => (
           <button key={n} type="button" className={`${OPTION} ${guess === n ? "!border-link text-link" : ""}`} aria-pressed={guess === n} onClick={() => (setGuess(n), onDone())} data-testid={`million-${n}`}>{n.toLocaleString("en")}</button>
         ))}
       </div>
       {guess !== null && (
         <div className="space-y-5" role="status" data-testid="million-answer">
-          <p className={SAY}><strong className="text-link">20 are enough.</strong> {guess === 20 ? "" : `You said ${guess.toLocaleString("en")}. `}Ten halvings turn a million into about a thousand. Ten more leave one. A list twice as long costs one launch more, not twice as many.</p>
+          <p className={SAY}><strong className="text-link">20 are enough.</strong> {guess === 20 ? "" : `You said ${guess.toLocaleString("en")}. `}Ten halvings turn a million into about a thousand. Ten more leave one. In powers of two: 2¹⁹ &lt; 1,000,000 ≤ 2²⁰. A list twice as long costs one launch more, not twice as many.</p>
           <label className="block text-lg">Speeds on the list: <output className="font-mono text-xl text-link">{count.toLocaleString("en")}</output>
             <input type="range" min={0} max={COUNTS.length - 1} step={1} value={step} onChange={(e) => setStep(Number(e.target.value))} className="mc-range w-full" style={{ ["--fill" as string]: `${(step / (COUNTS.length - 1)) * 100}%` }} aria-valuetext={`${count.toLocaleString("en")} speeds`} data-testid="million-count" />
           </label>
