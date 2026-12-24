@@ -1,6 +1,6 @@
 # Evidence report: the AI work of 24 December
 
-State of the branch `forgehacks-dec-2026` at 277b13a, on the owner's computer. **Not the release candidate yet:** other work is still being added, and the full browser test must run on the final commit.
+State of the branch `forgehacks-dec-2026` at 54f0ddb, on the owner's computer. **Tested, not released:** nothing of it is on the public site. The version that is public now stays as the fallback.
 
 ## Implemented
 
@@ -48,8 +48,8 @@ None measured yet.
 
 ## Tests
 
-- Without a browser, at 277b13a: orbits, learning and Phi, missions, Phi Diagnose, and limits all pass. Of 284 written conversations 283 passed. The missing one, a teaching exercise on pressure, exists since e27bc6f, and all pass.
-- Full browser suite on the combined commit: **not run yet**.
+- Without a browser, at 277b13a and, for search, learning and Phi, again at 54f0ddb: orbits, learning and Phi, missions, Phi Diagnose, and limits all pass. Of 284 written conversations 283 passed. The missing one, a teaching exercise on pressure, exists since e27bc6f, and all pass.
+- Full browser suite on the combined commit **54f0ddb**: 103 passed, 0 failed, 0 skipped. One run by the main session, on one computer, in Chromium with Firebase emulators and a clean copy. The run before it, on bf31aa5, had 3 failures; they were repaired. Any later change to the code needs a new run.
 - Real phones: **not measured**. 375 px was only an emulated screen.
 
 ## Limits
