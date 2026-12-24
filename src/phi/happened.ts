@@ -18,6 +18,8 @@ export interface RunSeen {
   constant?: boolean;
   /** The braking problem: the learner's decision and the last safe one, in seconds. */
   brake?: { v: number; D: number; a: number; got: number; want: number };
+  /** What the Misconception Detective measured on the page, and the question it asks. */
+  belief?: { says: string; ask: string };
   /** What a check of the mission proved. */
   finding?: { title: string; evidence: string };
   /** The page can go back to the moment where the two answers part, or play the run again. */
@@ -57,6 +59,7 @@ export function happened(run: RunSeen): T[] {
   if (run.constant) says.unshift(t("Your code never uses its inputs, so it gives the same answer in every situation.", "তোমার কোড ইনপুটগুলো ব্যবহারই করে না, তাই সব অবস্থায় একই উত্তর দেয়।"));
   if (says.length) return says;
   if (run.finding) return [onlyEnglish(`${run.finding.title}. ${run.finding.evidence}`)];
+  if (run.belief) return [onlyEnglish(run.belief.says), onlyEnglish(run.belief.ask)];
   if (run.call && run.got !== undefined && run.want !== undefined)
     return [
       t(`The test called ${run.call}. Your code returned ${run.got}, and the right answer is ${run.want}.`, `পরীক্ষায় ডাকা হয়েছে ${run.call}। তোমার কোড দিয়েছে ${run.got}, সঠিক উত্তর ${run.want}।`),

@@ -18,7 +18,7 @@ import { runMission } from "@/mission/run";
 import BreakIt from "@/components/Problems/BreakIt";
 import Counterfactual from "@/components/Problems/Counterfactual";
 import Detective from "@/components/Problems/Detective";
-import { canDetect } from "@/problems/detective";
+import { canDetect, type Finding } from "@/problems/detective";
 import BrakeTrace from "@/components/Problems/BrakeTrace";
 import JourneyBar from "@/components/Problems/JourneyBar";
 import ExplainerSlot from "@/components/Explainers/Slot";
@@ -576,6 +576,8 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
     look();
   };
   const [compare, setCompare] = useState(false);
+  /** What the Detective measured on this very code. */
+  const [measured, setMeasured] = useState<{ source: string; found: Finding } | null>(null);
   const [rewound, setRewound] = useState<{ at: number; n: number } | null>(null);
   const failing = outcome?.cases.filter((c) => !c.ok) ?? [];
   const firstFailing = failing[Math.min(pick, failing.length - 1)];
@@ -613,10 +615,11 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
         want: want === undefined ? undefined : show(want),
         brake: p.id === "latest-brake" && typeof first?.got === "number" && typeof want === "number" ? { v, D, a, got: first.got, want } : undefined,
         can: story ? ("rewind" as const) : undefined,
+        belief: measured?.source === outcome.source ? { says: measured.found.belief, ask: measured.found.ask } : undefined,
       },
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p, outcome, stale, first]);
+  }, [p, outcome, stale, first, measured]);
   usePhiContext(forPhi);
   // Phi's "Rewind to that moment" opens the comparison at the last safe decision.
   const rewind = useRef(() => {});
@@ -1029,6 +1032,7 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
                 source={outcome.source}
                 onWatch={stage ? (test, answer) => { setBrokenCase({ test, answer, source: outcome.source }); watch(); } : undefined}
                 onFound={(found) => {
+                  setMeasured({ source: outcome.source, found });
                   // The record keeps a cause only when a known wrong idea gives every number.
                   if (found.sure !== "proved") return;
                   change((d) => {

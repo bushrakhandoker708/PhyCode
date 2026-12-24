@@ -2528,6 +2528,56 @@ def _(a):
     assert not a.problems, a.problems
 
 
+@test('T124', 'Misconception Detective: 0.5 * m * v shows what the code believes, a table where only the speed changes and Phi asks for the relationship; the mistake is told only on request, and the repair leads to a new challenge')
+def _(a):
+    def submit(code):
+        editor = a.page.locator('.cm-content').first
+        expect(editor).to_be_visible(); a.page.wait_for_timeout(800)
+        editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+        a.page.keyboard.insert_text(code)
+        a.page.get_by_test_id('problem-submit').click()
+    a.go('/solve/kinetic-energy')
+    submit('def kinetic_energy(m, v):\n    return 0.5 * m * v\n')
+    expect(a.page.get_by_test_id('detective-belief')).to_contain_text('doubling the speed doubles the energy', timeout=60000)
+    for cell in ('5,000 J', '50,000 J', '200,000 J', '450,000 J'):
+        expect(a.page.get_by_test_id('detective-table')).to_contain_text(cell)
+    expect(a.page.get_by_test_id('detective-ask')).to_contain_text('What relationship between speed and energy')
+    assert a.page.get_by_test_id('detective-idea').count() == 0
+    a.page.get_by_test_id('detective-choice').filter(has_text='It doubles').click()
+    expect(a.page.get_by_test_id('detective-said')).to_contain_text('Look again')
+    a.page.get_by_test_id('detective-choice').filter(has_text='four times').click()
+    expect(a.page.get_by_test_id('detective-said')).to_contain_text('Yes')
+    a.page.get_by_test_id('detective-reveal').click()
+    expect(a.page.get_by_test_id('detective-idea')).to_contain_text('used once instead of squared')
+    submit('def kinetic_energy(m, v):\n    return 0.5 * m * v ** 2 + 7\n')
+    expect(a.page.get_by_test_id('detective')).to_contain_text('does not know which idea', timeout=60000)
+    assert a.page.get_by_test_id('detective-reveal').count() == 0
+    submit('def kinetic_energy(m, v):\n    return 0.5 * m * v ** 2\n')
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible(timeout=60000)
+    assert a.page.get_by_test_id('detective').count() == 0
+    expect(a.page.get_by_test_id('problem-recommend')).to_be_visible()
+    assert not a.problems, a.problems
+
+
+@test('T125', 'Break My Algorithm: a hidden limit in code that passes every test is found as the smallest case, Phi says from where it fails only when asked, and the repair is checked against that case')
+def _(a):
+    solve_with(a, 'kinetic-energy', 'def kinetic_energy(m, v):\n    if v > 60 and m < 1000:\n        v = 60\n    return 0.5 * m * v * v\n')
+    a.page.get_by_test_id('break-start').click()
+    expect(a.page.get_by_test_id('break-smaller')).to_contain_text('kinetic_energy(1, 61)', timeout=60000)
+    expect(a.page.get_by_test_id('break-result')).to_contain_text('Can you explain why?')
+    assert a.page.get_by_test_id('break-told').count() == 0
+    a.page.get_by_test_id('break-tell').click()
+    expect(a.page.get_by_test_id('break-told')).to_contain_text('at every v Phi tried from about 60 to 100')
+    editor = a.page.locator('.cm-content').first
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+    a.page.keyboard.insert_text('def kinetic_energy(m, v):\n    return 0.5 * m * v * v\n')
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('break-start')).to_be_visible(timeout=60000)
+    a.page.get_by_test_id('break-start').click()
+    expect(a.page.get_by_test_id('break-survived')).to_contain_text('kinetic_energy(1, 61)', timeout=60000)
+    assert not a.problems, a.problems
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     start_judge0()
