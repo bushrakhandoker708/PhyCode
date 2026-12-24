@@ -66,11 +66,13 @@ def islands():
                 for g in e.link_faces:
                     if g not in seen and g.material_index == f0.material_index: seen.add(g); todo.append(g)
         yield got
-part = bm.faces.layers.int.new("part"); NAMES = ["", "bonnet", "bumper", "wing_l", "wing_r", "lamp_l", "lamp_r", "trim", "inner"]
+part = bm.faces.layers.int.new("part"); NAMES = ["", "bonnet", "bumper", "wing_l", "wing_r", "lamp_l", "lamp_r", "trim", "inner", "mirror_l", "mirror_r"]
 shell = []; cuts = []
 for isl in islands():
     xs = [v.co.x for f in isl for v in f.verts]; ys = [v.co.y for f in isl for v in f.verts]; zs = [v.co.z for f in isl for v in f.verts]; lo, hi, name = min(xs), max(xs), mats[isl[0].material_index]
     mid = (sum(ys) / len(ys), sum(zs) / len(zs))
+    if .6 < lo and hi < .95 and min(abs(y) for y in ys) > .84 and min(zs) > .65:
+        for f in isl: f[part] = 9 if ys[0] > 0 else 10  # the mirrors shake on their own feet
     if hi < 1.6: continue
     if name.startswith("Paint 1") and len(isl) > 3000: shell = isl; kind = 0
     elif "Glass" in name and lo < 1.2: kind = 0
@@ -194,7 +196,7 @@ def bonnet(p, d):
     hinge = max(1.44, 1.64 - .6 * p.y ** 2); front = 2.213
     if p.x <= hinge: return p.copy()
     t = min(1, d / .68); edge = min(front, NOSE - d - .05); gap = max(.15, edge - 1.58); long = .633 * (1 - .1 * t)
-    high = math.sqrt(max(0, long ** 2 - gap ** 2)) / 2 * (1 - .22 * (p.y / .62) ** 2) * (1 + .13 * p.y)
+    high = math.sqrt(max(0, long ** 2 - gap ** 2)) / 2 * (1 - .22 * (p.y / .62) ** 2) * (1 + .13 * p.y) * (.4 + .6 * min(1, d / .4))
     xs = [hinge, *(max(hinge + .02 * (i + 1), c(p.y)) for i, c in enumerate(CREASES)), front]
     q = p.copy(); q.x = hinge + (p.x - hinge) * (max(edge, hinge + .05) - hinge) / (front - hinge)
     q.x += .05 * t * line(p.x, xs, [0, .1, 1, -.5, 0]); q.z += high * line(p.x, xs, [0, .52, 1, .36, 0])
@@ -204,7 +206,7 @@ def wing(p, d):
     """Shorter from the nose backwards. What is squeezed goes outwards and up in a few sharp folds over the wheel."""
     side = math.copysign(1, p.y); u = max(0, min(1, (p.x - 1.2) / (NOSE - 1.2))); q = p.copy(); q.x -= d * u ** 1.35
     t = min(1, d / .55); xs = [1.2, *(c(p.z) for c in FOLDS), NOSE]; odd = 1 if side > 0 else .8
-    q.y += side * .115 * t * odd * line(p.x, xs, [0, .75, -.15, 1, .1, .5]); q.z += .085 * t * odd * line(p.x, xs, [0, .35, 1, .2, .55, 0]) * step(p.z, .55, .75)
+    q.y += side * .115 * t * odd * line(p.x, xs, [0, .75, -.15, 1, .1, .5]); q.z += .085 * t * odd * line(p.x, xs, [0, .1, .75, .2, .5, 0]) * step(p.z, .55, .75)
     q.x = min(q.x, NOSE - d - .012); return q
 def bound(f, wheel=True): return lambda rest: [[off_wheel(f(p, d), p, d, True) if wheel else f(p, d) for p in rest] for d in DEPTHS]
 def by_net(net, inwards=False):
@@ -241,7 +243,8 @@ for name in ("bonnet", "bumper", "wing_l", "wing_r"):
         if x.length > 1e-9 and y.length > 1e-9 and x.angle(y) > math.radians(24): m.edges[e.index].use_edge_sharp = True; n += 1
     b.free(); print("CREASES", name, n)
 for o in parts.values(): o.parent = body
-for o in [body, *parts.values()]:
+for k in ("mirror_l", "mirror_r"): print("MIRROR", len(parts.pop(k).data.polygons))
+for o in [x for x in bpy.data.objects if x.type == "MESH" and not x.name.startswith("wheel")]:
     for a in list(o.data.color_attributes): o.data.color_attributes.remove(a)
     while len(o.data.materials) > 1:
         used = {p.material_index for p in o.data.polygons}; gone = [i for i in range(len(o.data.materials)) if i not in used]

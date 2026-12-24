@@ -24,6 +24,12 @@ const cloud = () => {
   return new THREE.CanvasTexture(canvas);
 };
 
+/** A broken piece of plastic, with a thickness and no straight sides. */
+const shard = () => {
+  const shape = new THREE.Shape([[-0.009, -0.004], [0.002, -0.006], [0.01, -0.001], [0.004, 0.003], [0.001, 0.007], [-0.006, 0.003]].map(([x, y]) => new THREE.Vector2(x, y)));
+  return new THREE.ExtrudeGeometry(shape, { depth: 0.0012, bevelEnabled: false });
+};
+
 export class Debris {
   /** Move this to the place of the hit. */
   readonly group = new THREE.Group();
@@ -38,7 +44,7 @@ export class Debris {
     this.group.scale.setScalar(size);
     stage.scene.add(this.group);
     const foil = stage.keep(new THREE.MeshStandardMaterial({ color: colour, metalness: 0.85, roughness: 0.38, side: THREE.DoubleSide }));
-    this.flakes = stage.keep(new THREE.InstancedMesh(stage.keep(new THREE.PlaneGeometry(0.016, 0.009)), foil, FLAKES));
+    this.flakes = stage.keep(new THREE.InstancedMesh(stage.keep(mix ? shard() : new THREE.PlaneGeometry(0.016, 0.009)), foil, FLAKES));
     this.flakes.frustumCulled = false;
     // Pieces of plastic, paint and lamp glass.
     if (mix) for (let i = 0; i < FLAKES; i++) this.flakes.setColorAt(i, new THREE.Color(mix[i % mix.length]));

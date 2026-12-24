@@ -24,6 +24,7 @@ export const brake: MakeWorld = async (stage, tell) => {
 
   // The wall. Its blocks stand side by side across the road, and the ones in the middle can be shoved.
   const wall = new THREE.Group();
+  wall.name = "wall";
   const shape = new THREE.Box3().setFromObject(block.model);
   const thick = Math.min(shape.max.x - shape.min.x, shape.max.z - shape.min.z) * block.size;
   const middle = shape.getCenter(new THREE.Vector3()).multiplyScalar(block.size);
@@ -207,12 +208,33 @@ export const brake: MakeWorld = async (stage, tell) => {
 
   whole.position.set(0, 0, 0);
   const push = panels(car);
+  // The mirrors shake on their feet.
+  const mirrors = ["mirror_l", "mirror_r"].flatMap((name) => body.getObjectByName(name) ?? []).map((part) => {
+    const foot = new THREE.Group();
+    foot.position.set(0.78, 0.75, new THREE.Box3().setFromObject(part).min.z > 0 ? 0.88 : -0.88);
+    body.add(foot);
+    body.updateMatrixWorld(true);
+    foot.attach(part);
+    return foot;
+  });
   // The bumper cover tears off its clips and hangs lower on one side when the car has left the wall.
   const loose = ["bumper", "trim"].flatMap((name) => body.getObjectByName(name) ?? []).map((part) => ({ part, at: part.position.clone(), turn: part.rotation.x }));
   // The air bags behind the windscreen.
-  const cloth = stage.keep(new THREE.MeshStandardMaterial({ color: 0xb9b6ac, roughness: 0.95 }));
+  const cloth = stage.keep(new THREE.MeshStandardMaterial({ color: 0x7d7b75, roughness: 0.95 }));
+  // Two sheets sewn together: thick in the middle, thin at the seam, with creases that run to it.
+  const pillow = stage.keep(new THREE.SphereGeometry(0.3, 48, 24).rotateZ(Math.PI / 2));
+  {
+    const p = pillow.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+      const out = Math.hypot(y, z) / 0.3;
+      const crease = 1 - 0.035 * out * out * Math.abs(Math.sin(Math.atan2(y, z) * 7));
+      p.setXYZ(i, x * 0.5 * (1 - 0.35 * out) , y * crease, z * crease);
+    }
+    pillow.computeVertexNormals();
+  }
   const bags = [-0.36, 0.36].map((z) => {
-    const bag = new THREE.Mesh(stage.keep(new THREE.SphereGeometry(0.26, 24, 16)), cloth);
+    const bag = new THREE.Mesh(pillow, cloth);
     bag.position.set(0.2, 0.7, z);
     bag.visible = false;
     body.add(bag);
@@ -237,7 +259,7 @@ export const brake: MakeWorld = async (stage, tell) => {
     part.position.set(pivot.x - (pivot.x * c - pivot.y * s), pivot.y - (pivot.x * s + pivot.y * c), 0);
   };
   /** How far a spring lets its wheel hang before the wheel leaves the road. */
-  const HANG = 0.06;
+  const HANG = 0.09;
   /** Nose down under the brakes, and level again after the stop, t seconds after the start. */
   const nod = (run: BrakeRun, t: number) => run.values.a * 0.0042 * (lean(t - run.bite) - lean(t - run.bite - run.values.v / run.values.a));
   let look: Look | null = null;
@@ -284,6 +306,8 @@ export const brake: MakeWorld = async (stage, tell) => {
       const touch = run.touch?.t ?? 0;
       const dip = since >= 0 ? dive(hit, since, nod(run, touch), (nod(run, touch) - nod(run, touch - 0.001)) / 0.001) : nod(run, t + tail);
       bend(body, dip);
+      const shake = since < 0 ? 0 : Math.min(1, hit / 17) * Math.exp(-since * 7);
+      mirrors.forEach((foot, i) => foot.rotation.set(0.1 * shake * Math.sin(since * 83 + i), 0.16 * shake * Math.sin(since * 71), 0));
       const fall = Math.min(1, Math.max(0, since - 0.09) / 0.22) ** 2 * Math.min(1, w.fold / 0.5);
       for (const { part, at, turn } of loose) part.position.set(at.x + 0.05 * fall, at.y - 0.05 * fall, at.z), (part.rotation.x = turn + 0.05 * fall);
       const lifted = Math.max(0, dip * (pivot.x - rear) - HANG);
@@ -296,7 +320,9 @@ export const brake: MakeWorld = async (stage, tell) => {
       });
       // Lifted wheels lose their dark patch on the road.
       patches.slice(2).forEach((patch) => (patch.visible = lifted < 0.01));
-      bags.forEach((bag) => ((bag.visible = w.bags > 0.02), bag.scale.set(w.bags * 0.8, w.bags, w.bags * 1.25)));
+      // The gas leaves them at once, and they hang down.
+      const limp = Math.min(1, Math.max(0, since - 0.1) / 0.35);
+      bags.forEach((bag) => ((bag.visible = w.bags > 0.02), bag.scale.set(w.bags, w.bags * (1 - 0.45 * limp), w.bags * 1.1), (bag.position.y = 0.7 - 0.1 * limp), (bag.rotation.z = 0.35 + 0.5 * limp)));
       for (const m of lights) m.emissive.set(0xff1a0a), (m.emissiveIntensity = f.a < 0 || (over && !run.touch) || since >= 0 ? 9 : 0.6);
 
       // The blocks that are hit slide a little and turn.
@@ -369,7 +395,7 @@ export const brake: MakeWorld = async (stage, tell) => {
         const ahead = (1.4 * left) / (left + 1.4);
         const at = f.x + ahead;
         const back = Math.max(upright ? 6 : 4.9, stage.fit(5.5 + ahead * 1.2, 2, 34));
-        return { from: V(at - 1.2, look!.other ? 1.9 : 1.2, back), to: V(at - 2.05, 0.62, 0), fov: 34, grip: 60 };
+        return { from: V(at - 0.9, look!.other ? 3.1 : 2.2, back), to: V(at - 2.05, 0.6, 0), fov: 34, grip: 60 };
       }
       if (id === "auto" && start && !look!.other) return { from: V(x - (upright ? 8.6 : 7.4), upright ? 2.6 : 1.9, upright ? 2.6 : 3.6), to: V(x + 6, 0.8, -0.3), fov: upright ? 54 : 40, grip: 4 };
       const close = left < Math.max(7, f.vx * 0.45) || t >= run.length;

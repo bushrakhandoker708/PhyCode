@@ -15,7 +15,7 @@
  */
 export const RETURN = 0.13;
 /** The most that is ever drawn, in metres. Faster hits look the same. */
-export const DEEPEST = 0.66;
+export const DEEPEST = 0.6;
 const FALL = 7.5;
 
 export interface Wreck {
@@ -29,7 +29,7 @@ export interface Wreck {
 }
 /** Deepest crush in metres, and the seconds until then, for a hit at v m/s. */
 export const crushOf = (v: number) => {
-  const deep = Math.min(DEEPEST, 0.0372 * v);
+  const deep = Math.min(DEEPEST, 0.0325 * v);
   // A push that grows and then ends: the way is a quarter of a sine wave.
   return { deep, stop: v > 0 ? (deep * Math.PI) / (2 * v) : 0 };
 };
@@ -77,7 +77,7 @@ export function dive(v: number, s: number, before = 0, turning = 0) {
   for (let t = 0; t < Math.min(s, 3) - 1e-9; t += h) {
     const push = t < stop ? deep * (Math.PI / 2 / stop) ** 2 * Math.sin(((Math.PI / 2) * t) / stop) : 0;
     const part = Math.min(h, s - t);
-    q += (0.04 * push - 2 * DAMP * SWING * q - SWING * SWING * p) * part;
+    q += (0.03 * push - 2 * DAMP * SWING * q - SWING * SWING * p) * part;
     p += q * part;
   }
   return p;
