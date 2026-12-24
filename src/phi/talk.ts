@@ -1,3 +1,4 @@
+import { momentOf, nextLevel, partner, partnerFor, type Move, type Partner } from "./partner.ts";
 import { conceptById } from "../learn/concepts.ts";
 import { equationById, EQUATIONS, findEquation, starts, valueOf, type ConceptId } from "../learn/equations.ts";
 import { show } from "../learn/expr.ts";
@@ -57,6 +58,8 @@ export interface Talk {
   focus?: Focus | null;
   /** The last thing said about the subject, when it came from a passage. */
   quizzes: string[];
+  /** The last help in a search investigation, and after how many launches it was given. */
+  helped?: { id: string; tries: number; level: number };
 }
 export const NEW_TALK: Talk = { mode: "GENERAL_CONVERSATION", topic: null, before: [], doing: null, paused: [], tongue: "en", depth: "school", tried: {}, way: "what", quizzes: [] };
 
@@ -425,6 +428,22 @@ export function converse(asked: Ask, seen: Context, own: Own | null = null, leve
   const clarify = (says?: T, more: Partial<Reply> = {}): Answered =>
     finish(say("unknown", [says ?? t("I am not sure what you mean. What is it about?", "ঠিক বুঝতে পারিনি কী নিয়ে বলছ। বিষয়টা কী?")], { mood: "uncertain", options: start4(talk, ideaHere), stuck: true, ...more }));
 
+  // ---------- A search investigation: every number comes from the student's own launches ----------
+  const beside = (help: Partner): Answered => {
+    const seek = c.seek!;
+    if (help.level) talk.helped = { id: seek.id, tries: momentOf(seek), level: help.level };
+    return finish(say("partner", help.says, {
+      source: "engine", mood: help.level && help.level < 4 ? "awaiting" : "explaining", maths: help.maths, code: help.code, level: help.level,
+      options: [...help.asks.map(({ label, arg }) => ({ label, ask: { intent: "partner" as const, arg } })), ...help.acts.map((act) => ({ label: actionById(act)!.what, act }))],
+    }));
+  };
+  const step = () => nextLevel(c.seek!, talk.helped?.id === c.seek!.id ? talk.helped : undefined);
+  const held = c.question && !c.question.answered;
+  if ("intent" in asked && (asked.intent === "partner" || (asked.intent === "hint" && c.seek && !held))) {
+    if (c.seek && !held) return beside(partner(c.seek, (asked.arg as Move) ?? "hint", step(), true));
+    if (asked.intent === "partner") return held ? finish(respond({ intent: "hint" }, c, own, level, last)) : clarify(t("That investigation is not open on this page any more.", "ওই অনুসন্ধানটা এই পাতায় আর খোলা নেই।"));
+  }
+
   // ---------- Buttons ----------
   if ("intent" in asked) {
     const { intent, arg } = asked;
@@ -622,6 +641,13 @@ export function converse(asked: Ask, seen: Context, own: Own | null = null, leve
         options: [...(deeper ? [] : [{ label: t("Tell me more", "আরও বলো"), ask: { text: item === investigated ? "Tell me more" : `${item.question} Tell me more` } }]), ...(item === investigated ? [] : [{ label: t("Open its page", "পাতাটা খোলো"), href: `/why/${item.id}` }])],
       }));
     }
+  }
+
+  // ---------- The student's own launches ----------
+  if (c.seek && !held) {
+    const line = `${raw.toLowerCase()} ${text}`;
+    const help = asksWhyRun(text) || /\bwhy (did|does|do) (it|my|the|that|this) ?(\w+ )?(fall|fell|come|came|escape|return|go)|\b(keno|kano)\b.*\b(fire|pore|porlo|elo)\b|\b(fire|pore) \w+ (keno|kano)\b|কেন.*ফিরে|ফিরে.*কেন/.test(line) ? partner(c.seek, "why", 1) : partnerFor(c.seek, line, step());
+    if (help) return beside(help);
   }
 
   // ---------- The run on the screen ----------

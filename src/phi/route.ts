@@ -9,7 +9,7 @@ export type Intent =
   | "greet" | "thanks" | "concept" | "simple" | "maths" | "trace" | "hint" | "why" | "test" | "equation" | "compare" | "claim" | "find" | "plan" | "mistakes" | "card" | "similar"
   | "teach" | "lessons" | "explanation" | "cause" | "blocked" | "evidence" | "exam" | "term" | "outside" | "unknown" | "selection"
   // Handled by the conversation (talk.ts), not by the page answers (brain.ts).
-  | "plain" | "example" | "more" | "wrong" | "derive" | "show" | "confused" | "translate" | "note" | "calculate" | "found" | "topic" | "resume" | "stop" | "again" | "mark" | "experiment" | "lesson" | "video" | "happened" | "next";
+  | "plain" | "example" | "more" | "wrong" | "derive" | "show" | "confused" | "translate" | "note" | "calculate" | "found" | "topic" | "resume" | "stop" | "again" | "mark" | "experiment" | "lesson" | "video" | "happened" | "next" | "partner";
 
 export const nearestConcept = (text: string): { id: ConceptId; size: number } | undefined => {
   let best: { id: ConceptId; size: number } | undefined;
