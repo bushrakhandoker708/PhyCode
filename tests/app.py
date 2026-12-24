@@ -1259,7 +1259,7 @@ def _(a):
     a.page.reload()
     expect(a.page.get_by_text('1 card is due today')).to_be_visible()
     a.page.get_by_role('button', name='Delete my learning history').click()
-    a.page.get_by_role('button', name='Delete everything').click()
+    a.page.get_by_role('button', name='Delete everything', exact=True).click()
     expect(a.page.get_by_text('Nothing here yet.')).to_be_visible()
 
 
