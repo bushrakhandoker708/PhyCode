@@ -298,16 +298,31 @@ export class Trail {
   }
 }
 
-/** A measured arrow: its length is the number times one fixed scale. */
+/**
+ * A measured arrow: its length is the number times one fixed scale. `front` is for an arrow that starts inside a body, at the point
+ * where the force acts: it is drawn over the body, with a dot at that point.
+ */
 export class Arrow {
   readonly group = new THREE.Group();
   private shaft: THREE.Mesh;
   private head: THREE.Mesh;
-  constructor(stage: Stage, colour: number, private thick = 0.03) {
-    const paint = stage.keep(new THREE.MeshBasicMaterial({ color: colour, toneMapped: false, fog: false }));
+  private dot: THREE.Mesh | null = null;
+  /** A thin dark edge, so that the arrow can be read on a bright body. */
+  private edge: THREE.Mesh[] = [];
+  constructor(stage: Stage, colour: number, private thick = 0.03, front = false) {
+    const paint = stage.keep(new THREE.MeshBasicMaterial({ color: colour, toneMapped: false, fog: false, depthTest: !front, depthWrite: !front, transparent: front }));
     this.shaft = new THREE.Mesh(stage.keep(new THREE.CylinderGeometry(1, 1, 1, 14)), paint);
     this.head = new THREE.Mesh(stage.keep(new THREE.ConeGeometry(1, 1, 20)), paint);
     this.group.add(this.shaft, this.head);
+    if (front) {
+      this.dot = new THREE.Mesh(stage.keep(new THREE.SphereGeometry(1, 16, 12)), paint);
+      this.group.add(this.dot);
+      this.group.children.forEach((part) => (part.renderOrder = 20));
+      const dark = stage.keep(new THREE.MeshBasicMaterial({ color: 0x14140c, toneMapped: false, fog: false, depthTest: false, depthWrite: false, transparent: true }));
+      this.edge = [this.shaft, this.head, this.dot].map((part) => new THREE.Mesh(part.geometry, dark));
+      this.edge.forEach((part) => (part.renderOrder = 19));
+      this.group.add(...this.edge);
+    }
     this.group.visible = false;
   }
   set(from: THREE.Vector3, along: THREE.Vector3, size = 1) {
@@ -322,6 +337,12 @@ export class Arrow {
     this.shaft.position.y = (length - tip) / 2;
     this.head.scale.set(r * 2.6, tip, r * 2.6);
     this.head.position.y = length - tip / 2;
+    this.dot?.scale.setScalar(r * 2);
+    [this.shaft, this.head, this.dot].forEach((part, i) => {
+      if (!part || !this.edge[i]) return;
+      this.edge[i].position.copy(part.position);
+      this.edge[i].scale.copy(part.scale).addScalar(r * 0.45);
+    });
   }
   hide() {
     this.group.visible = false;

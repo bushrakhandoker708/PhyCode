@@ -46,7 +46,7 @@ export const Pull: React.FC<SceneProps> = ({ equation, values, result, set }) =>
         <rect x={x - 16} y="212" width="32" height="36" rx="4" fill={GREEN} />
         <circle cx={x} cy="230" r="7" fill="#1E1E10" />
       </g>
-      <Of is="g"><Arrow x={x - 44} y={230} dx={-Math.max(150 * result, 8)} dy={0} color={CORAL} width={9} /></Of>
+      <Of is="g"><Arrow x={x} y={230} dx={-Math.max(150 * result, 8)} dy={0} color={CORAL} width={9} dot /></Of>
       <text x={x} y="186" textAnchor={x > 780 ? "end" : "middle"} fill={INK} className="font-semibold">pull {show(result)}</text>
       {set && <text x={x} y="290" textAnchor="middle" fill={MUTED}>Drag ↔</text>}
       <g transform="translate(40 40)">

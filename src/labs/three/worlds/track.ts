@@ -199,7 +199,7 @@ export const openTrack = async (stage: Stage, tell: Tell, carFile = "/labs/car.g
     scene.add(mark);
     return mark;
   });
-  const arrows = { v: new Arrow(stage, CORAL, 0.035), a: new Arrow(stage, GOLD, 0.035) };
+  const arrows = { v: new Arrow(stage, CORAL, 0.035, true), a: new Arrow(stage, GOLD, 0.035, true) };
   scene.add(arrows.v.group, arrows.a.group);
   const grip = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.4, 2.2).translate(-NOSE, 0.7, 0), new THREE.MeshBasicMaterial({ visible: false }));
   whole.add(grip);
@@ -260,8 +260,9 @@ export const openTrack = async (stage: Stage, tell: Tell, carFile = "/labs/car.g
       const braking = driving && f.vx * values.a < 0;
       for (const m of lights) m.emissive.set(0xff1a0a), (m.emissiveIntensity = braking ? 9 : 0.6);
       if (look.arrows) {
-        arrows.v.set(V(f.x - NOSE, 1.75, 0), V(f.vx * 0.22, 0, 0));
-        arrows.a.set(V(f.x - NOSE, 2.05, 0), V(values.a * 0.8, 0, 0));
+        // Both start at the middle of the car, one just above the other so that they can be read.
+        arrows.v.set(V(f.x - NOSE, 0.62, 0), V(f.vx * 0.22, 0, 0));
+        arrows.a.set(V(f.x - NOSE, 0.42, 0), V(values.a * 0.8, 0, 0));
       } else Object.values(arrows).forEach((a) => a.hide());
       follow(f.x);
       return playing;

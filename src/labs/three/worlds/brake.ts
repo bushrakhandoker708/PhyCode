@@ -374,8 +374,8 @@ export const brake: MakeWorld = async (stage, tell) => {
         twinWheels.forEach((wheel) => (wheel.rotation.z = -g2.x / WHEEL));
       }
       if (look.arrows && since < 0) {
-        arrows.v.set(V(f.x - NOSE, 1.75, 0), V(f.vx * 0.16, 0, 0));
-        if (f.a) arrows.a.set(V(f.x - NOSE, 2.05, 0), V(f.a * 0.4, 0, 0));
+        arrows.v.set(V(f.x - NOSE, 0.62, 0), V(f.vx * 0.16, 0, 0));
+        if (f.a) arrows.a.set(V(f.x - NOSE, 0.42, 0), V(f.a * 0.4, 0, 0));
         else arrows.a.hide();
       } else Object.values(arrows).forEach((a) => a.hide());
       follow(f.x);

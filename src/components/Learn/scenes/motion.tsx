@@ -81,8 +81,8 @@ export const Car: React.FC<Moving> = ({ values, time }) => {
       </Of>
       <Of is="s"><line x1={px(0)} x2={x} y1="340" y2="340" stroke={GOLD} strokeWidth="6" /></Of>
       <Crate x={x} y={340} size={64} turn={at(time) * 60} />
-      <Of is="v"><Arrow x={x + (v < 0 ? -34 : 34)} y={292} dx={Math.sign(v) * Math.min(180, Math.abs(v) * 4)} dy={0} color={CORAL} label="v" width={8} /></Of>
-      <Of is="a"><Arrow x={x} y={232} dx={a * 24} dy={0} color={FORCE} label="a" width={6} /></Of>
+      <Of is="v"><Arrow x={x} y={298} dx={Math.sign(v) * Math.min(214, 34 + Math.abs(v) * 4) * (v ? 1 : 0)} dy={0} color={CORAL} label="v" width={8} dot /></Of>
+      <Of is="a"><Arrow x={x} y={276} dx={a * 24} dy={0} color={FORCE} label="a" width={6} dot /></Of>
       <text x="40" y="56" fill={INK} className="font-semibold">{round(at(time))} m from the start, at {round(v)} m/s</text>
     </g>
   );
@@ -107,7 +107,7 @@ export const Push: React.FC<Moving> = ({ equation, values, result, set, time }) 
         <circle cx={edge - 6 - length} cy={340 - size / 2 - 10} r="40" fill="transparent" />
       </g>
       <text x={Math.max(30, edge - 6 - length)} y={340 - size / 2 - 44} fill={GOLD} className="font-semibold">F = {show(values.F)} N</text>
-      <Of is="a"><Arrow x={340 + size / 2 + 8} y={340 - size / 2 - 10} dx={Math.min(400, 8 + result * 7)} dy={0} color={CORAL} label="a" width={8} /></Of>
+      <Of is="a"><Arrow x={340} y={340 - size * 0.86 - 6} dx={size / 2 + Math.min(400, 8 + result * 7)} dy={0} color={CORAL} label="a" width={8} dot /></Of>
       <text x="500" y="56" fill={INK}>After {time.toFixed(1)} s: {round(result * time)} m/s, {round(s)} m</text>
       {set && <text x={40} y="56" fill={MUTED}>Drag the gold dot ↔</text>}
     </g>

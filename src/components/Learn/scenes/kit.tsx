@@ -20,7 +20,7 @@ export interface SceneProps {
   set?: (id: string, value: number) => void;
 }
 
-export const Arrow: React.FC<{ x: number; y: number; dx: number; dy: number; color: string; label?: string; width?: number; dashed?: boolean }> = ({ x, y, dx, dy, color, label, width = 5, dashed }) => {
+export const Arrow: React.FC<{ x: number; y: number; dx: number; dy: number; color: string; label?: string; width?: number; dashed?: boolean; /** A dot where the force acts. */ dot?: boolean }> = ({ x, y, dx, dy, color, label, width = 5, dashed, dot }) => {
   const size = Math.hypot(dx, dy);
   if (size < 3) return null;
   const [ux, uy] = [dx / size, dy / size];
@@ -28,6 +28,7 @@ export const Arrow: React.FC<{ x: number; y: number; dx: number; dy: number; col
   const head = Math.min(18, size * 0.6);
   return (
     <g stroke={color} fill={color} strokeWidth={width} strokeLinecap="round">
+      {dot && <circle cx={x} cy={y} r={width + 1} stroke="#14140c" strokeWidth={2} />}
       <line x1={x} y1={y} x2={tx - ux * head * 0.8} y2={ty - uy * head * 0.8} strokeDasharray={dashed ? "2 10" : undefined} />
       <path d={`M${tx} ${ty}l${-ux * head - uy * head * 0.5} ${-uy * head + ux * head * 0.5}l${uy * head} ${-ux * head}z`} stroke="none" />
       {label && (

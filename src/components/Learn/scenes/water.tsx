@@ -60,8 +60,8 @@ export const Float: React.FC<SceneProps> = ({ equation, values, result, set }) =
         </g>
       ))}
       <text x={cup.x + cup.w / 2} y={cup.y - 24} textAnchor="middle" fill={INK}>Water moved aside</text>
-      {V > 0 && <Of is="B"><Arrow x={320} y={Math.max(bottom, top + 40) + up * 0.15} dx={0} dy={-up} color={CORAL} label="B" width={8} /></Of>}
-      {V > 0 && <Of is="g"><Arrow x={cup.x + cup.w / 2} y={cup.y + cup.h - up * 0.85} dx={0} dy={up} color={FORCE} width={8} /></Of>}
+      {V > 0 && <Of is="B"><Arrow x={320} y={(top + bottom) / 2} dx={0} dy={-up} color={CORAL} label="B" width={8} dot /></Of>}
+      {V > 0 && <Of is="g"><Arrow x={cup.x + cup.w / 2} y={cup.y + cup.h - level / 2} dx={0} dy={up} color={FORCE} width={8} dot /></Of>}
       {V > 0 && <text x={cup.x - 14} y={cup.y + cup.h + 30} textAnchor="end" fill={FORCE}>its weight</text>}
       <text x="112" y="382" fill={INK}>{show(rho)} kg/m³, g = {show(g)} m/s²</text>
     </g>

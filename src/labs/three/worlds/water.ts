@@ -222,7 +222,14 @@ export const pressure: MakeWorld = async (stage, tell) => {
   };
 };
 
-/** An old cannon under a bag of air. Too little air and it sinks, too much and it goes up. */
+/**
+ * An old cannon under a bag of air. Too little air and it sinks, too much and it goes up.
+ * The pull starts at the centre of mass of the cannon: the barrel as solid iron and the carriage as oak, each with the middle of its
+ * own part of the model. The push starts in the middle of the water that the bag moves aside. The bag hangs straight above the cannon's centre.
+ */
+const HEART = V(-0.14, 0.21, 0);
+/** The middle of the bag above its hook, for a bag of one cubic metre. */
+const MIDDLE = 1.128;
 export const buoyancy: MakeWorld = async (stage, tell) => {
   const [water, gun, bag] = await Promise.all([lake(stage), stage.model("/labs/cannon.glb"), stage.model("/labs/airbag.glb")]);
   water.soak(gun, 0.7);
@@ -230,17 +237,24 @@ export const buoyancy: MakeWorld = async (stage, tell) => {
   for (const m of materialsOf(bag)) if (m.name === "cloth_yellow") Object.assign(m, { side: THREE.DoubleSide, emissive: new THREE.Color(0x3a2200), emissiveIntensity: 0.35 });
   const webbing = stage.keep(new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.8 }));
   water.soak(new THREE.Mesh(undefined, webbing));
-  const slings = [[-0.55, 0.18], [-0.55, -0.18], [0.5, 0.18], [0.5, -0.18]].map(([x, z]) => ({ at: V(x, 0.2, z), pull: rod(stage, webbing, 0.012) }));
+  const slings = [[-0.52, 0.18], [-0.52, -0.18], [0.52, 0.18], [0.52, -0.18]].map(([x, z]) => ({ at: V(HEART.x + x, 0.2, z), pull: rod(stage, webbing, 0.012) }));
   const DEEP = -7;
   const HOOK = 0.95;
   const hold = new THREE.Mesh(stage.keep(new THREE.SphereGeometry(0.75, 12, 8)), stage.keep(new THREE.MeshBasicMaterial({ visible: false })));
-  const [up, down, wish] = [new Arrow(stage, CORAL, 0.016), new Arrow(stage, PALE, 0.016), new Arrow(stage, GOLD, 0.013)];
+  const [up, down, wish] = [new Arrow(stage, CORAL, 0.02, true), new Arrow(stage, PALE, 0.02, true), new Arrow(stage, GOLD, 0.013, true)];
   stage.scene.add(gun, bag, hold, up.group, down.group, wish.group);
-  const LONG = 1 / 4900;
+  /** Both forces have one scale. */
+  const LONG = 0.85 / 4900;
   let look: Look | null = null;
   let from = 0;
   stage.handles = [{ targets: () => [hold], cursor: "ns-resize", start: () => void (from = look!.values.V), move: (_dx, dy) => tell.change("V", from - dy * 0.003) }];
   const size = () => Math.max(0.24, Math.cbrt(look!.values.V));
+  const middle = (t: number) => V(0, DEEP + look!.run.at(t).y + HOOK + MIDDLE * size(), 0);
+  /** The height above the cannon that the picture has to show. */
+  const above = (t: number) => {
+    const { run, guess, open } = look!;
+    return HOOK + Math.max(1.85 * size(), MIDDLE * size() + Math.max(t > 0 || open ? run.result : 0, guess ?? 0) * LONG + 0.25);
+  };
   return {
     set: (next) => void (look = next),
     frame: (t, playing, dt) => {
@@ -250,8 +264,9 @@ export const buoyancy: MakeWorld = async (stage, tell) => {
       water.flow(playing ? dt : 0);
       const y = DEEP + f.y;
       const sway = Math.sin(t * 1.3) * 0.02 * Math.min(1, t);
-      gun.position.set(0, y, 0);
       gun.rotation.set(sway * 0.6, 0.35, sway);
+      const heart = HEART.clone().applyEuler(gun.rotation);
+      gun.position.set(-heart.x, y, -heart.z);
       const s = size();
       // An almost empty bag is thin, not small.
       const thin = values.V < 0.0138 ? Math.sqrt(Math.max(0.05, values.V / 0.0138)) : 1;
@@ -261,11 +276,11 @@ export const buoyancy: MakeWorld = async (stage, tell) => {
       hold.position.set(0, y + HOOK + 1.2 * s, 0);
       hold.scale.setScalar(Math.max(0.6, s));
       slings.forEach(({ at, pull }) => pull(at.clone().applyEuler(gun.rotation).add(gun.position), V(0, y + HOOK, 0)));
-      const x = Math.max(0.75, 0.75 * s) + 0.35;
-      down.set(V(x, y + 0.55, 0), V(0, -values.W * LONG, 0));
-      if (t > 0) up.set(V(x, y + 0.65, 0), V(0, run.result * LONG, 0));
+      down.set(V(0, y + heart.y, 0), V(0, -values.W * LONG, 0));
+      const air = middle(t);
+      if (t > 0 || look.open) up.set(air, V(0, run.result * LONG, 0));
       else up.hide();
-      if (guess !== null) wish.set(V(x + 0.2, y + 0.65, 0), V(0, guess * LONG, 0));
+      if (guess !== null) wish.set(air.clone().add(V(0.14, 0, 0)), V(0, guess * LONG, 0));
       else wish.hide();
       stage.aimSun(SUN, V(0, y + 0.8, 0), 2.4);
       return playing;
@@ -278,17 +293,20 @@ export const buoyancy: MakeWorld = async (stage, tell) => {
       if (id === "start") return { from: V(2.7, y - 1.1, upright ? 5.9 : 4.6), to: V(upright ? 0.1 : -0.35, y + 1.1, 0), fov: 52, soft: 0.5, grip: 3 };
       if (id === "aim") return { from: V(1.6, y + 0.25, upright ? 3.4 : 2.3), to: V(0, y + 0.15, 0), fov: 46, soft: 1.5, grip: 5 };
       if (id === "above") return { from: V(3.6, -5.6, stage.inside(3, 10.4, 10, 50, 80).back), to: V(0, -5.4, 0), fov: stage.inside(3, 10.4, 10, 50, 80).fov, grip: 3 };
-      const back = stage.fit(upright ? 2.6 : 3.6, upright ? 2.6 : 2.9, 46);
-      return { from: V(back * 0.3, y + 0.75, back * 0.95), to: V(0.15, y + 0.95, 0), fov: 46, soft: 0.5, grip: 5 };
+      const [low, high] = [Math.min(-0.45, HEART.y - look!.values.W * LONG - 0.15), above(t)];
+      const back = stage.fit(upright ? 2.7 : 3.6, high - low, 46);
+      return { from: V(back * 0.3, y + 0.75, back * 0.95), to: V(0.15, y + (low + high) / 2, 0), fov: 46, soft: 0.5, grip: 5 };
     },
     labels: (t) => {
       const { run, values, guess } = look!;
       const y = DEEP + run.at(t).y;
-      const x = Math.max(0.75, 0.75 * size()) + 0.35;
-      const tags: Label[] = [{ id: "down", text: `${whole(values.W)} N`, at: V(x + 0.1, y + 0.3 - values.W * LONG, 0) }];
-      if (t === 0 || !stage.upright) tags.push({ id: "air", text: `${n(values.V, 2)} m³ of air`, at: V(-0.1, y + HOOK + 1.85 * size() + 0.3, 0), tone: "gold" });
-      if (t > 0) tags.push({ id: "up", text: `${whole(run.result)} N`, at: V(x, y + 0.75 + run.result * LONG, 0) });
-      else if (guess !== null) tags.push({ id: "guess", text: `Your guess ${whole(guess)} N`, at: V(x + 0.2, y + 0.75 + guess * LONG, 0), tone: "gold" });
+      const [air, s] = [middle(t), size()];
+      // The words keep their size on the screen, so they stand further out when the camera is far away.
+      const wide = stage.camera.position.distanceTo(V(0, y + 0.8, 0)) * 0.12;
+      const tags: Label[] = [{ id: "down", text: `Weight ${whole(values.W)} N`, at: V(wide, y + HEART.y - values.W * LONG * 0.8, 0) }];
+      if (t === 0 || !stage.upright) tags.push({ id: "air", text: `${n(values.V, 2)} m³ of air`, at: V(-0.62 * s - wide, air.y, 0), tone: "gold" });
+      if (t > 0 || look!.open) tags.push({ id: "up", text: `Push ${whole(run.result)} N`, at: V(0, air.y + run.result * LONG + 0.05, 0) });
+      else if (guess !== null) tags.push({ id: "guess", text: `Your guess ${whole(guess)} N`, at: V(0.14, air.y + guess * LONG + 0.05, 0), tone: "gold" });
       return tags;
     },
   };

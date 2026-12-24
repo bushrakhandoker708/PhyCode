@@ -78,7 +78,7 @@ export const billiards: MakeWorld = async (stage, tell) => {
   };
   const wished = [ring(GOLD, 0.95), ring(RED, 0.95)];
   const truth = [ring(PALE, 0.7), ring(PALE, 0.7)];
-  const arrows = [new Arrow(stage, GOLD, 0.0055), new Arrow(stage, CORAL, 0.0055)];
+  const arrows = [new Arrow(stage, GOLD, 0.0055, true), new Arrow(stage, CORAL, 0.0055, true)];
   scene.add(...arrows.map((a) => a.group));
   const unseen = stage.keep(new THREE.MeshBasicMaterial({ visible: false }));
   const grip = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8), unseen);
@@ -132,7 +132,7 @@ export const billiards: MakeWorld = async (stage, tell) => {
         balls[i].ball.position.set(x, TOP + BALL, 0);
         balls[i].ball.rotation.set(0.5, 0, 0.3 - x / BALL, "ZXY");
         balls[i].dark.position.set(x, TOP + 0.0006, 0);
-        if (look!.arrows && t >= 0) arrows[i].set(V(x, TOP + 0.1 + i * 0.03, 0), V(p[i] * 0.5, 0, 0));
+        if (look!.arrows && t >= 0) arrows[i].set(V(x, TOP + BALL, 0), V(p[i] * 0.5, 0, 0));
         else arrows[i].hide();
       });
       grip.position.copy(balls[0].ball.position);

@@ -53,7 +53,8 @@ export interface Task {
   over: string;
   code: string;
   /** The measured numbers of a moment. */
-  meters: (run: Run, t: number) => [string, string][];
+  /** `open`: the answer may be shown before the run, as in free play. */
+  meters: (run: Run, t: number, open?: boolean) => [string, string][];
   /** The result so far, for the scale in the 2D view. */
   gauge?: (run: Run, t: number) => number;
   /** The result has no place in the world, so a small scale shows it. */
@@ -118,9 +119,9 @@ export const TASKS: Record<string, Task> = {
     near: "too little",
     over: "too much",
     code: "Write the push of the water on the bag. Your answer moves your mark on the scale. Then the cannon is let go.",
-    meters: (run, t) => {
+    meters: (run, t, open) => {
       const f = run.at(t);
-      return [["Push up", t > 0 ? `${whole(f.push)} N` : "?"], ["Pull down", `${whole(run.values.W)} N`], ["Speed", `${n(f.vy, 2)} m/s`]];
+      return [["Push up", t > 0 || open ? `${whole(f.push)} N` : "?"], ["Pull down", `${whole(run.values.W)} N`], ["Speed", `${n(f.vy, 2)} m/s`]];
     },
     gauge: (run, t) => (t > 0 ? run.result : 0),
     scale: true,
@@ -200,7 +201,7 @@ export const TASKS: Record<string, Task> = {
     near: "too weak",
     over: "too strong",
     code: "Write the pull between the two bodies. Your answer moves your mark on the scale. Then both arrows show the true pull.",
-    meters: (run, t) => [["Pull on the Earth", t > 0 ? `${show(Number(run.result.toPrecision(3)))} N` : "?"], ["Pull on the Moon", t > 0 ? `${show(Number(run.result.toPrecision(3)))} N` : "?"]],
+    meters: (run, t, open) => [["Pull on the Earth", t > 0 || open ? `${show(Number(run.result.toPrecision(3)))} N` : "?"], ["Pull on the Moon", t > 0 || open ? `${show(Number(run.result.toPrecision(3)))} N` : "?"]],
     gauge: (run, t) => (t > 0 ? run.result : 0),
     scale: true,
     note: "The distance is true to scale. The two bodies are drawn 8 times too large.",
@@ -277,10 +278,10 @@ export const TASKS: Record<string, Task> = {
     near: "too little",
     over: "too much",
     code: "Write the momentum of the white ball. Your answer moves your mark on the scale. Then the hit shows how the two balls share it.",
-    meters: (run, t) => {
+    meters: (run, t, open) => {
       // At rest the page does not work the momentum out for the student.
       const f = run.at(t);
-      const p = (x: number) => (t > 0 ? n(Math.abs(x) < 5e-4 ? 0 : x, 2) : "?");
+      const p = (x: number) => (t > 0 || open ? n(Math.abs(x) < 5e-4 ? 0 : x, 2) : "?");
       return [["White", p(f.p1)], ["Red", p(f.p2)], ["Together", `${p(f.p1 + f.p2)} kg·m/s`]];
     },
     gauge: (run, t) => (t > 0 ? run.result : 0),
