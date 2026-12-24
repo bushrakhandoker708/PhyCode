@@ -16,6 +16,7 @@ import Navbar from "@/components/Navbar/Navbar";
 import { editorTheme } from "@/components/Workspace/Playground/editorTheme";
 import { runMission } from "@/mission/run";
 import BreakIt from "@/components/Problems/BreakIt";
+import Counterfactual from "@/components/Problems/Counterfactual";
 import { canBreak } from "@/problems/breaker";
 import {
   correct,
@@ -540,6 +541,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
     };
     look();
   };
+  const [compare, setCompare] = useState(false);
   const failing = outcome?.cases.filter((c) => !c.ok) ?? [];
   const firstFailing = failing[Math.min(pick, failing.length - 1)];
   const story =
@@ -877,6 +879,28 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
                       Write it in the code editor
                     </button>
                   </div>
+                )}
+              </div>
+            )}
+            {story && firstFailing && (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  className={secondaryAction}
+                  aria-expanded={compare}
+                  onClick={() => setCompare((c) => !c)}
+                  data-testid="counterfactual-open"
+                >
+                  {compare ? "Hide the other choices" : "Compare other choices on one timeline"}
+                </button>
+                {compare && (
+                  <Counterfactual
+                    v={(firstFailing.test.args as number[])[0]}
+                    D={(firstFailing.test.args as number[])[1]}
+                    a={(firstFailing.test.args as number[])[2]}
+                    got={firstFailing.got as number}
+                    want={p.expected(firstFailing.test) as number}
+                  />
                 )}
               </div>
             )}
