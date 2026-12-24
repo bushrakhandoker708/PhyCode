@@ -17,6 +17,8 @@ import { editorTheme } from "@/components/Workspace/Playground/editorTheme";
 import { runMission } from "@/mission/run";
 import BreakIt from "@/components/Problems/BreakIt";
 import Counterfactual from "@/components/Problems/Counterfactual";
+import Detective from "@/components/Problems/Detective";
+import { canDetect } from "@/problems/detective";
 import BrakeTrace from "@/components/Problems/BrakeTrace";
 import JourneyBar from "@/components/Problems/JourneyBar";
 import ExplainerSlot from "@/components/Explainers/Slot";
@@ -1020,6 +1022,27 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
             >
               {outcome.total - failing.length} of {outcome.total} tests pass.
             </p>
+            {canDetect(p) && !first.error && (
+              <Detective
+                key={outcome.source}
+                p={p}
+                source={outcome.source}
+                onWatch={stage ? (test, answer) => { setBrokenCase({ test, answer, source: outcome.source }); watch(); } : undefined}
+                onFound={(found) => {
+                  // The record keeps a cause only when a known wrong idea gives every number.
+                  if (found.sure !== "proved") return;
+                  change((d) => {
+                    const own = d.mistakes?.[p.id];
+                    if (!own || own.repairedAt || own.first !== outcome.source) return d;
+                    return { ...d, mistakes: { ...d.mistakes, [p.id]: { ...own, cause: found.slips.map(({ idea }) => idea).join(" ") } } };
+                  });
+                }}
+                onHelp={() => {
+                  setUsedHelp(true);
+                  change((d) => ({ ...d, helped: { ...d.helped, [p.id]: true } }));
+                }}
+              />
+            )}
             <div
               className="flex flex-wrap items-center gap-2"
               data-testid="problem-test-picker"
