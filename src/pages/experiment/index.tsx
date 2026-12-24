@@ -178,6 +178,9 @@ export default function ExperimentPage() {
         <a href="/gravity.html" className={TEXT_LINK}>
           Open the Gravity Lab
         </a>
+        <Link href="/experiment/nature" className={`${TEXT_LINK} ml-6`} data-testid="nature">
+          The sunflower and Saturn
+        </Link>
       </section>
     </LearnFrame>
   );

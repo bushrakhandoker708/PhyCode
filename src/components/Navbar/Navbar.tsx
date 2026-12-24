@@ -3,7 +3,6 @@ import { useRouter } from "next/router";
 import React, { useEffect, useState } from "react";
 import { useAuth } from "@/components/Auth/AuthProvider";
 import Logo from "@/components/Brand/Logo";
-import { primaryAction } from "@/components/Feedback/StatusPanel";
 import { withNext } from "@/lib/nextPath";
 import ProfileMenu from "./ProfileMenu";
 
@@ -37,7 +36,7 @@ const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
   }, [isMenuOpen]);
 
   const path = asPath.split(/[?#]/)[0];
-  const active = (href: string, also: string[] = []) => (href === "/" ? path === "/" || path === "/auth" : [href, ...also].some((start) => path === start || path.startsWith(`${start}/`)));
+  const active = (href: string, also: string[] = []) => (href === "/" ? path === "/" : [href, ...also].some((start) => path === start || path.startsWith(`${start}/`)));
   const pages = (
     <>
       {PAGES.map(({ href, name, also }) => (
@@ -57,10 +56,7 @@ const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
   const guest = (
     <>
       <Link href={withNext("/login", here)} className={`${LINK} whitespace-nowrap`}>
-        Sign In
-      </Link>
-      <Link href={withNext("/register", here)} className={`${primaryAction} whitespace-nowrap`}>
-        Sign Up
+        Sign in
       </Link>
     </>
   );

@@ -10,7 +10,7 @@ export interface Pilot {
 const TONES = { gold: "bg-paper/50 text-link", plain: "bg-paper/50 text-ink", faint: "text-muted" };
 
 /** The Earth of the home page on a canvas. What is shown is decided outside. */
-const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; science: boolean; insets: Insets; pilot: React.MutableRefObject<Pilot | null>; onMoment: (m: Moment) => void; onEnd: () => void; onReady: () => void; onFail: () => void }> = (props) => {
+const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; science: boolean; insets: Insets; dawn?: boolean; pilot: React.MutableRefObject<Pilot | null>; onMoment: (m: Moment) => void; onEnd: () => void; onReady: () => void; onFail: () => void }> = (props) => {
   const host = useRef<HTMLDivElement>(null);
   const tags = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -33,7 +33,7 @@ const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; science: boolean; ins
       stage = new Stage(element, firstQuality(), () => fail());
       const s = stage;
       const { escapeWorld } = await import("@/labs/three/escape");
-      const world = await escapeWorld(s, { moment: (m) => live.current.onMoment(m), end: () => live.current.onEnd() });
+      const world = await escapeWorld(s, { moment: (m) => live.current.onMoment(m), end: () => live.current.onEnd() }, live.current.dawn);
       if (gone) return;
       world.set(live.current.phase, live.current.marks, live.current.science);
       s.setInsets(live.current.insets);
