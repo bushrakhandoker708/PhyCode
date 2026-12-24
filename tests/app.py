@@ -2471,11 +2471,11 @@ def _(a):
     a.page.evaluate("""day => {
         const now = Date.now();
         localStorage.setItem('phycode-discoveries-v1:guest', JSON.stringify({
-          'stop-the-car': { id: 'stop-the-car', title: 'Can you stop before the barrier?', href: '/investigate/stop-the-car', started: now - 3 * day, updated: now - 2 * day,
+          'stop-the-car': { id: 'stop-the-car', title: 'Can you stop before the barrier?', href: '/learn/lesson/braking', started: now - 3 * day, updated: now - 2 * day,
             prediction: { said: 'that braking after 2 seconds was safe', right: false }, observed: 'braking after 2 seconds, the car hit the barrier at 62.8 km/h',
             principle: 'Stopping distance is the distance covered while waiting and reacting plus v² / (2a)', mistake: { what: 'forgot the reaction time', fixed: 'def latest_brake(v, D, a): ...' },
             hints: 1, solution: false, transfer: { right: true, alone: true, at: now - 2 * day }, finished: now - 2 * day, next: 'wet-road', reviews: [] },
-          'escape-earth': { id: 'escape-earth', title: 'Escape Earth in 10 launches', href: '/investigate/escape-earth', started: now - 1000, updated: now - 1000,
+          'escape-earth': { id: 'escape-earth', title: 'Escape Earth in 10 launches', href: '/learn/lesson/binary-search', started: now - 1000, updated: now - 1000,
             prediction: { said: 'a first launch at 8 km/s', right: false }, hints: 0, solution: false, reviews: [] },
         }));
     }""", day)
@@ -2487,7 +2487,7 @@ def _(a):
     expect(car).to_contain_text('You used 1 hint. You solved the new situation on your own.')
     expect(found.get_by_test_id('discovery-counts')).to_contain_text('1 investigated')
     expect(found.get_by_test_id('discovery-counts')).to_contain_text('1 challenge waiting today')
-    expect(found.locator('[data-id=escape-earth]').get_by_test_id('discovery-resume')).to_have_attribute('href', '/investigate/escape-earth')
+    expect(found.locator('[data-id=escape-earth]').get_by_test_id('discovery-resume')).to_have_attribute('href', '/learn/lesson/binary-search')
     car.get_by_test_id('discovery-next').click()
     a.page.wait_for_url('**/solve/wet-road')
     solve_with(a, 'wet-road', "def latest_brake_wet(v, D, a, grip):\n    t = (D - v * v / (2 * a * grip)) / v - 0.7\n    if t < 0:\n        return -1\n    return t\n")
