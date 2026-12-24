@@ -17,7 +17,7 @@ export default function SearchPage() {
   const hits = text ? search(text, data).filter((hit) => !found?.places.some((p) => p.href === hit.href)) : [];
   const answer = found?.sure ? found.answer : undefined;
   const best = found?.sure && !answer ? found.places[0] : undefined;
-  const others = (found?.places ?? []).filter((p) => p.href !== (answer ? `/why/${answer.id}` : best?.href));
+  const others = (found?.places ?? []).filter((p) => p.href !== (answer ? `/why/${answer.id}` : (best?.href ?? found?.maybe?.href)));
   return (
     <LearnFrame title="Search" path={[{ name: "Learn", href: "/learn" }]} compact>
       <SearchBox key={text} start={text} className="w-full max-w-2xl" big />
@@ -65,6 +65,17 @@ export default function SearchPage() {
 
       {found && !found.sure && (
         <section className="mt-8 max-w-4xl" data-testid="search-none" aria-labelledby="none-title">
+          {found.maybe && (
+            <div className="mb-8 rounded-lg border border-line p-5 sm:p-6" data-testid="search-maybe">
+              <p className="text-sm font-semibold uppercase tracking-wider text-link">This may help</p>
+              <p className="mt-1 font-heading text-2xl">{found.maybe.title}</p>
+              {found.maybe.what && <p className="mt-1 text-lg">{found.maybe.what}</p>}
+              <Link href={found.maybe.href} className={`${secondaryAction} mt-4`}>
+                Open it
+              </Link>
+              <p className="mt-3 text-sm text-muted">It matches part of your question, not all of it, so PhyCode does not call it the answer.</p>
+            </div>
+          )}
           <h2 id="none-title" className="text-3xl">
             PhyCode has no checked answer for “{text}” yet.
           </h2>

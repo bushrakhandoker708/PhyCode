@@ -188,25 +188,25 @@ interface Place {
 const PLACES: Place[] = [
   { subject: "escape", title: "Escape from Earth", href: "/mission/escape-from-earth", what: "Mission: find the slowest launch speed that never falls back, with binary search.", words: "escape velocity rocket leave earth gravity launch jump space orbit muktibeg মুক্তিবেগ রকেট পৃথিবী মহাকর্ষ" },
   { subject: "braking", title: "The latest moment to brake", href: "/solve/latest-brake", what: "Problem with a 3D replay: when must a driver brake so the car stops in time?", words: "car crash brake braking stop stopping distance driver reaction road accident collide gari গাড়ি দুর্ঘটনা ব্রেক থামা" },
-  { subject: "sorting", title: "Detect the first collision", href: "/solve/detect-collision", what: "Problem: cars on one lane; sort them and sweep to find the first catch-up.", words: "car crash collision collide catch traffic lane sort sorting sweep first gari গাড়ি সংঘর্ষ" },
+  { subject: "sorting", title: "Detect the first collision", href: "/solve/detect-collision", what: "Problem: cars on one lane; sort them and sweep to find the first catch-up.", words: "car crash collision collide catch traffic lane sort sorting sweep first gari গাড়ি সংঘর্ষ সর্টিং সাজানো" },
   { subject: "buoyancy", title: "The lightest fluid that floats it", href: "/solve/floating-fluid", what: "Problem: binary search for the fluid density where an object floats.", words: "float floating sink ship boat buoyancy buoyant water density lighter weight archimedes jahaj vashe জাহাজ ভাসা ভাসে নৌকা পানি ঘনত্ব প্লবতা" },
   { subject: "buoyancy", title: "Buoyant force", href: "/experiment/buoyancy", what: "Laboratory: change the fluid and the volume and watch the upward push.", words: "buoyant force float sink water push up lighter feel archimedes প্লবতা" },
   { subject: "sunflower", title: "The tightest spot in a sunflower", href: "/solve/closest-seeds", what: "Problem: place seeds at the golden angle and measure how evenly they pack.", words: "sunflower seed seeds spiral golden angle fibonacci phyllotaxis flower pattern surjomukhi সূর্যমুখী বীজ সর্পিল" },
   { subject: "sunflower", title: "Mathematics in nature", href: "/experiment/nature", what: "Laboratory: the seed angle slider on a growing sunflower.", words: "sunflower spiral golden angle nature flower seeds সূর্যমুখী" },
   { subject: "orbit", title: "Gravity Lab", href: "/gravity.html", what: "Laboratory: write the force law and watch an orbit hold or collapse.", words: "orbit moon fall earth satellite planet circle collapse gravity lab chad chand চাঁদ কক্ষপথ উপগ্রহ" },
   { subject: "orbit", title: "Speed of a circular orbit", href: "/experiment/orbital-speed", what: "Laboratory equation: v = √(GM / r).", words: "orbit orbital speed circular satellite moon" },
-  { subject: "gravity", title: "Gravity and distance", href: "/experiment/gravity", what: "Laboratory equation: the pull falls with the square of the distance.", words: "gravity distance inverse square pull weaker farther mohakorsho মহাকর্ষ অভিকর্ষ" },
-  { subject: "energy", title: "Kinetic energy", href: "/solve/kinetic-energy", what: "Problem and lab: E = ½ m v².", words: "kinetic energy motion moving speed mass shokti শক্তি গতিশক্তি" },
+  { subject: "gravity", title: "Gravity and distance", href: "/experiment/gravity", what: "Laboratory equation: the pull falls with the square of the distance.", words: "gravity gravitation pull attraction weight inverse square distance weaker farther mohakorsho obhikorsho মহাকর্ষ অভিকর্ষ টান আকর্ষণ ওজন" },
+  { subject: "energy", title: "Kinetic energy", href: "/solve/kinetic-energy", what: "Problem and lab: E = ½ m v².", words: "kinetic energy motion moving mass shokti শক্তি গতিশক্তি" },
   { subject: "force", title: "Newton's second law", href: "/experiment/second-law", what: "Laboratory equation: a = F / m.", words: "force mass acceleration newton second law push bol বল ত্বরণ" },
   { subject: "velocity", title: "The fastest stretch of a race", href: "/solve/fastest-athlete", what: "Problem: average velocity over a window of seconds.", words: "velocity average speed runner race fastest stretch beg বেগ" },
   { subject: "projectile", title: "How far a throw goes", href: "/experiment/projectile", what: "Laboratory equation: range of a throw on flat ground.", words: "throw projectile ball angle range far" },
   { subject: "pressure", title: "Pressure under water", href: "/experiment/pressure", what: "Laboratory equation: P = ρ g h.", words: "pressure water deep depth diver chap চাপ" },
   { subject: "momentum", title: "Momentum", href: "/experiment/momentum", what: "Laboratory equation: p = m v.", words: "momentum mass velocity collision ভরবেগ" },
-  { subject: "free-fall", title: "How long a fall takes", href: "/solve/fall-time", what: "Problem: the time for something dropped to reach the ground.", words: "fall falling drop dropped free fall time ground pore পড়া" },
-  { subject: "sliding-window", title: "The rainiest week", href: "/solve/rainiest-week", what: "Problem: the largest rainfall over k days in a row, with a sliding window.", words: "sliding window rainfall rain maximum seven consecutive days week total running sum subarray" },
+  { subject: "free-fall", title: "How long a fall takes", href: "/solve/fall-time", what: "Problem: the time for something dropped to reach the ground.", words: "fall falling drop dropped free fall time ground height pore পড়া পড়ে পতন মুক্ত উচ্চতা মাটি" },
+  { subject: "sliding-window", title: "The rainiest week", href: "/solve/rainiest-week", what: "Problem: the largest rainfall over k days in a row, with a sliding window.", words: "sliding window rainfall rain maximum seven consecutive days week total running sum subarray স্লাইডিং উইন্ডো টানা দিন সর্বোচ্চ" },
   { subject: "sliding-window", title: "The fastest stretch of a race", href: "/solve/fastest-athlete", what: "Problem: the best average speed over any k seconds.", words: "sliding window consecutive window subarray k" },
-  { subject: "binary-search", title: "Escape from Earth", href: "/mission/escape-from-earth", what: "Mission: binary search for the slowest speed that escapes.", words: "binary search halve interval low high mid bisection" },
-  { subject: "dijkstra", title: "The Last Signal", href: "/mission/last-signal", what: "Mission: guide a rover with Dijkstra and A*, least energy path.", words: "dijkstra shortest path route gps map graph rover least energy navigation" },
+  { subject: "binary-search", title: "Escape from Earth", href: "/mission/escape-from-earth", what: "Mission: binary search for the slowest speed that escapes.", words: "binary search halve interval low high mid bisection বাইনারি সার্চ অর্ধেক" },
+  { subject: "dijkstra", title: "The Last Signal", href: "/mission/last-signal", what: "Mission: guide a rover with Dijkstra and A*, least energy path.", words: "dijkstra shortest path route gps map graph rover least energy navigation ডাইক্সট্রা সবচেয়ে ছোট পথ রাস্তা মানচিত্র গ্রাফ" },
   { subject: "a-star", title: "The Last Signal", href: "/mission/last-signal", what: "Mission: A* search on the same map, with a heuristic.", words: "a* astar star heuristic route path gps" },
   { subject: "bfs", title: "Flooded station", href: "/solve/flooded-station", what: "Problem: breadth-first search through a grid.", words: "bfs breadth first search grid flood queue" },
   { subject: "dp", title: "Fuel planning", href: "/solve/fuel-planning", what: "Problem: dynamic programming.", words: "dynamic programming dp memo table fuel" },
@@ -218,7 +218,7 @@ const PLACES: Place[] = [
 const ASKED: Record<string, string> = {
   rain: "rain rains raining rainy rainfall shower precipitation drizzle monsoon brishti bristi bishti বৃষ্টি বর্ষা বৃষ্টিপাত",
   "clouds-float": "cloud clouds float floating stay up hold megh মেঘ ভাসে",
-  "raindrop-speed": "raindrop raindrops drop drops speed speeding faster terminal velocity keep fall falling accelerate hurt fonta ফোঁটা গতি",
+  "raindrop-speed": "raindrop raindrops drop drops terminal hurt fonta ফোঁটা",
   thunder: "thunder lightning flash sound after before delay later hear storm boom bojro bajpakhi বজ্র বজ্রপাত বিদ্যুৎ চমকানো",
 };
 
@@ -236,7 +236,9 @@ const vocabulary = new Set(entries.flatMap((e) => e.vocab));
 /** How many entries use a word: a rare word says more about the question. */
 const used = new Map<string, number>();
 for (const e of entries) for (const w of Array.from(new Set(e.vocab))) used.set(w, (used.get(w) ?? 0) + 1);
-const weight = (w: string) => Math.log(1 + (entries.length + 1) / (used.get(w) ?? 0.5));
+// A word that no entry uses counts less than a rare known word: it may be an everyday word around the subject, or a subject PhyCode lacks.
+const UNKNOWN_WEIGHT = 0.6 * Math.log(1 + (entries.length + 1) * 2);
+const weight = (w: string) => (used.has(w) ? Math.log(1 + (entries.length + 1) / used.get(w)!) : UNKNOWN_WEIGHT);
 
 /** How a Romanised word sounds: brishti, bristi and brsti are the same. */
 const skeleton = (w: string) =>
@@ -276,10 +278,14 @@ export interface Found {
   unknown: string[];
   /** The words that were read differently, as "rane → rain". */
   heard: string[];
+  /** When nothing explains enough of the question: the nearest page, which the search page offers as "this may help", never as the answer. */
+  maybe?: { subject: string; title: string; href: string; what: string };
 }
 
 /** How much of the question an entry must explain before the page shows it as the answer. */
 const ENOUGH = 0.6;
+/** Below ENOUGH but above this, the nearest page is offered with the words "this may help". */
+const MAYBE = 0.3;
 
 // Question words and endings that the shared word lists keep.
 const EXTRA_STOP = new Set("dont keep up dos doe doesn don didn isn aren can t s d ll ve re onto find happen happens happening keno kano hoy hoi kore keno ki kivabe kemne".split(" "));
@@ -312,14 +318,15 @@ export function discover(question: string): Found {
     })
     .filter((s) => s.hits > 0)
     // An answer beats a pointer that explains the same share of the question.
-    .sort((a, b) => b.cover - a.cover || Number(Boolean(b.e.answer)) - Number(Boolean(a.e.answer)));
+    // An answer beats a pointer that explains the same share; then the narrower entry, whose words are more about this one idea.
+    .sort((a, b) => b.cover - a.cover || Number(Boolean(b.e.answer)) - Number(Boolean(a.e.answer)) || a.e.vocab.length - b.e.vocab.length);
   const top = scored[0];
   const places = scored
     .map(({ e }) => (e.answer ? { subject: e.subject, title: e.answer.question, href: `/why/${e.answer.id}`, what: e.answer.answer } : { subject: e.subject, title: e.place!.title, href: e.place!.href, what: e.place!.what }))
     .filter((p, i, all) => all.findIndex((q) => q.href === p.href) === i)
     .slice(0, 6);
   const sure = Boolean(top && top.cover >= ENOUGH);
-  return { sure, answer: sure ? top.e.answer : undefined, places, unknown: meant.filter((r) => !r.known).map((r) => r.w), heard };
+  return { sure, answer: sure ? top.e.answer : undefined, maybe: !sure && top && top.cover >= MAYBE ? places[0] : undefined, places, unknown: meant.filter((r) => !r.known).map((r) => r.w), heard };
 }
 
 /** For tests/search/score.mjs: whether the page shows an answer, and the subjects of the results in order. */
