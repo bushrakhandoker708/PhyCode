@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import React from "react";
 
 /** The investigations that are ready. An unfinished one has no page. */
-const READY = { "escape-earth": dynamic(() => import("@/components/Investigate/EscapeEarth")), "stop-the-car": dynamic(() => import("@/components/Investigate/StopCar")) };
+const READY = { "escape-earth": dynamic(() => import("@/components/Investigate/EscapeEarth")), "stop-the-car": dynamic(() => import("@/components/Investigate/StopCar")), "car-and-truck": dynamic(() => import("@/components/Investigate/TwoCars")) };
 type Id = keyof typeof READY;
 
 export default function Investigation({ id }: { id: Id }) {

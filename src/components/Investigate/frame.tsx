@@ -37,10 +37,10 @@ export function useKept<T>(id: string, start: T, read: (saved: unknown) => T): [
 /** The words beside the experiment, or below it on a phone. */
 export const Side: React.FC<{ children: React.ReactNode; at: string }> = ({ children, at }) => {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => box.current?.scrollTo(0, 0), [at]);
+  useEffect(() => void box.current?.scrollTo(0, 0), [at]);
   return (
     <div className="flex min-h-0 flex-1 flex-col max-lg:justify-end lg:flex-row">
-      <div ref={box} className="relative overflow-y-auto bg-[#0f110b]/[0.95] px-4 pb-16 pt-4 max-lg:h-[62%] max-lg:border-t max-lg:border-line sm:px-8 lg:w-[600px] lg:border-r lg:border-line" data-testid="seek-panel">{children}</div>
+      <div ref={box} className="relative overflow-y-auto bg-[#0f110b]/[0.95] px-4 pb-24 pt-4 max-lg:h-[62%] max-lg:border-t max-lg:border-line sm:px-8 lg:w-[600px] lg:border-r lg:border-line" data-testid="seek-panel">{children}</div>
     </div>
   );
 };

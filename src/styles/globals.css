@@ -457,3 +457,6 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math, 
 .flag-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 44px; background: linear-gradient(#fff, #fff) 11px 0 / 4px 44px no-repeat, linear-gradient(#9cc9e4, #9cc9e4) 13px 0 / 13px 14px no-repeat; border: 0; }
 .flag-range::-moz-range-thumb { width: 26px; height: 44px; border: 0; border-radius: 0; background: linear-gradient(#fff, #fff) 11px 0 / 4px 44px no-repeat, linear-gradient(#9cc9e4, #9cc9e4) 13px 0 / 13px 14px no-repeat; }
 .flag-range:focus-visible { outline: 2px solid #efe4bf; outline-offset: 2px; }
+.square-in { animation: square-in 0.45s ease-out backwards; }
+@keyframes square-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .square-in { animation: none; } }

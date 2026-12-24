@@ -226,7 +226,7 @@ export default function StopCar() {
     <View3D id="latest-brake" look={look} clock={clock} tell={TELL} insets={insets} onFail={() => setFlat(true)} turn={turn} clear={hud} />
   );
   const film = (
-    <div className="flex items-center gap-2" data-testid="film">
+    <div className="flex items-center gap-2 max-sm:pr-14" data-testid="film">
       <button type="button" className={`${QUIET} shrink-0`} onClick={() => (playing ? clock.pause() : clock.play(time >= run.length ? 0 : time))} data-testid="film-play">{playing ? "Pause" : "Replay"}</button>
       <input type="range" min={0} max={run.length} step={0.01} value={time} onChange={(e) => clock.seek(Number(e.target.value))} className="mc-range min-w-0 flex-1" style={{ ["--fill" as string]: `${(time / Math.max(0.01, run.length)) * 100}%` }} aria-label="Rewind the drive" aria-valuetext={`${time.toFixed(2)} seconds, ${(f.vx * 3.6).toFixed(0)} kilometres per hour`} data-testid="film-time" />
       <span className="w-[4.5rem] shrink-0 text-right font-mono text-sm text-muted">{time.toFixed(2)} s</span>

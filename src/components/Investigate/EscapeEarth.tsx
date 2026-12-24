@@ -282,7 +282,7 @@ export default function EscapeEarth() {
       ) : (
         <div className="flex min-h-0 flex-1 flex-col max-lg:justify-end lg:flex-row lg:items-stretch">
           {code?.band && part === "code" && <div className="pointer-events-none px-4 pb-1 lg:hidden"><Band open={code.band.open} seen={code.band.seen} ends={code.band.ends} testId="seek-code-range-small" /></div>}
-          <div ref={side} className="relative overflow-y-auto bg-[#0f110b]/[0.95] px-4 pb-16 pt-4 max-lg:h-[62%] max-lg:border-t max-lg:border-line sm:px-8 lg:w-[600px] lg:border-r lg:border-line" data-testid="seek-panel">
+          <div ref={side} className="relative overflow-y-auto bg-[#0f110b]/[0.95] px-4 pb-24 pt-4 max-lg:h-[62%] max-lg:border-t max-lg:border-line sm:px-8 lg:w-[600px] lg:border-r lg:border-line" data-testid="seek-panel">
             {part === "million" && <Million guess={kept.guess} setGuess={(guess) => change((k) => ({ ...k, guess }))} onDone={() => finish("million")} next={() => go("code")} />}
             {part === "code" && <Code text={kept.code} setText={(text) => change((k) => ({ ...k, code: text }))} drive={drive} show={setCode} mine={end === "found" ? hunt.tries.length : null} onHint={(whole) => save(E.ID, whole ? { title: TITLE, href: HREF, solution: true } : { title: TITLE, href: HREF, moreHints: 1 })} onWrong={(what, code) => save(E.ID, { title: TITLE, href: HREF, mistake: { what, code } })} onRight={(fixed) => (finish("code"), save(E.ID, { title: TITLE, href: HREF, mistake: get(E.ID)?.mistake ? { ...get(E.ID)!.mistake!, fixed } : undefined }))} next={() => go("break")} />}
             {part === "break" && <Break drive={drive} show={setCode} onDone={() => finish("break")} next={() => go("apply")} />}

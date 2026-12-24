@@ -5,6 +5,7 @@ import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPane
 import * as S from "@/investigate/stop";
 import { runMission } from "@/mission/run";
 import { Lines } from "./editor";
+import Fold from "./Fold";
 import { OPTION, QUIET } from "./frame";
 import RoadGraph from "./RoadGraph";
 import type { Drive } from "./StopCar";
@@ -38,51 +39,6 @@ const Knob: React.FC<{ name: string; unit: string; value: number; min: number; m
     <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} className="mc-range w-full" style={{ ["--fill" as string]: `${((value - min) / (max - min)) * 100}%` }} aria-valuetext={`${value} ${unit}`} data-testid={`knob-${id}`} />
   </label>
 );
-
-/**
- * The braking triangle and the rectangle of the same area. The upper half turns around the middle of the slope,
- * as one stiff piece, so nothing is added and nothing gets lost.
- */
-const Fold: React.FC = () => {
-  const [turn, setTurn] = useState(0);
-  const frame = useRef(0);
-  const goal = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
-  const go = () => {
-    cancelAnimationFrame(frame.current);
-    goal.current = goal.current ? 0 : 1;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setTurn(goal.current);
-    const [from, to, start] = [turn, goal.current, performance.now()];
-    const step = (now: number) => {
-      const k = Math.min(1, Math.max(0, (now - start) / 1100));
-      setTurn(from + (to - from) * k * k * (3 - 2 * k));
-      if (k < 1) frame.current = requestAnimationFrame(step);
-    };
-    frame.current = requestAnimationFrame(step);
-  };
-  const [L, T, W, HH] = [48, 26, 360, 160];
-  const x = (t: number) => L + (t / 2.5) * W;
-  const y = (v: number) => T + (1 - v / 20) * HH;
-  const folded = turn > 0.999;
-  return (
-    <section className="space-y-3" aria-label="Why 25 metres" data-testid="fold" data-folded={folded}>
-      <h2 className={H}>Why do the brakes need 25 m?</h2>
-      <p className={SAY}>The car loses 8 m/s every second, so it stands after 2.5 s. The area under its speed is the road it needs. Can you turn the triangle into a rectangle?</p>
-      <svg viewBox="0 0 430 226" className="w-full max-w-[34rem]" role="img" aria-label={folded ? "A rectangle: 2.5 seconds times 10 metres per second is 25 metres" : "A triangle: the speed falls from 20 metres per second to zero in 2.5 seconds"}>
-        <path d={`M${x(0)} ${y(0)}V${y(10)}H${x(1.25)}L${x(2.5)} ${y(0)}Z`} fill="#ef8468" fillOpacity="0.55" stroke="#ef8468" strokeWidth="2" />
-        <g transform={`rotate(${-180 * turn} ${x(1.25)} ${y(10)})`} onClick={go} className="cursor-pointer"><path d={`M${x(0)} ${y(20)}V${y(10)}H${x(1.25)}Z`} fill="#ef8468" fillOpacity="0.85" stroke="#fff" strokeOpacity="0.7" strokeWidth="2" /></g>
-        <path d={`M${x(0)} ${T - 8}V${y(0)}H${L + W + 14}`} fill="none" stroke="#ADA783" strokeWidth="2" />
-        {[20, 10].map((v) => <text key={v} x={L - 8} y={y(v) + 6} textAnchor="end" fontSize="17" fill="#ede6cf">{v}</text>)}
-        <text x={L} y="13" textAnchor="middle" fontSize="16" fill="#ADA783">m/s</text>
-        {[0, 1, 2].map((t) => <text key={t} x={x(t)} y={y(0) + 22} textAnchor="middle" fontSize="17" fill="#ADA783">{t}</text>)}
-        <text x={x(2.5)} y={y(0) + 22} textAnchor="middle" fontSize="17" fill="#ede6cf">2.5 s</text>
-        {folded && <text x={x(1.25)} y={y(5) + 8} textAnchor="middle" fontSize="24" fontWeight="700" fill="#fff">25 m</text>}
-      </svg>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2"><button type="button" className={turn ? secondaryAction : primaryAction} onClick={go} data-testid="fold-go">{folded ? "Unfold it" : "Fold the graph"}</button>
-        {folded && <p className="text-lg" role="status">Same area. 2.5 s at an average of 10 m/s: <strong className="text-link">25 m</strong>.</p>}</div>
-    </section>
-  );
-};
 
 /* Find the rule */
 export const Rule: React.FC<{ drive: Drive; onDone: () => void; next: () => void }> = ({ drive, onDone, next }) => {
@@ -118,7 +74,10 @@ export const Rule: React.FC<{ drive: Drive; onDone: () => void; next: () => void
   const parts = S.stretches({ ...S.ROAD, v }, 0);
   return (
     <div className="space-y-5">
-      <Fold />
+      <Fold v={20} takes={2.5} ticks={[0, 1, 2]} area="25 m" say="Same area. 2.5 s at an average of 10 m/s:" label="Why 25 metres">
+        <h2 className={H}>Why do the brakes need 25 m?</h2>
+        <p className={SAY}>The car loses 8 m/s every second, so it stands after 2.5 s. The area under its speed is the road it needs. Can you turn the triangle into a rectangle?</p>
+      </Fold>
       <h3 className="border-t border-line pt-5 text-2xl">What if you drove twice as fast?</h3>
       <p className={SAY}>At 20 m/s your car needs 39 m, even if you decide at once: 14 m to react and 25 m to brake. How many at 40 m/s?</p>
       <div className="flex flex-wrap gap-3" role="group" aria-label="Your prediction">{[78, 128, 156].map((x) => <button key={x} type="button" className={`${OPTION} ${guess === x ? "!border-link text-link" : ""}`} aria-pressed={guess === x} onClick={() => setGuess(x)} data-testid={`double-${x}`}>{x} m</button>)}</div>
