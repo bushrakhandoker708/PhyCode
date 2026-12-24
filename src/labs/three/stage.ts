@@ -120,6 +120,8 @@ export class Stage {
   roof = Infinity;
   private soft = 0;
   private still: THREE.Object3D[] = [];
+  /** Things that drive away. The far shadows are drawn only once, so these must not be in them. */
+  readonly movers: THREE.Object3D[] = [];
   private sway = 0;
   /** A knock that the camera stand feels, from 0 to 1. It dies away by itself. */
   jolt = 0;
@@ -482,8 +484,14 @@ export class Stage {
     this.sway = this.reduced ? 0 : Math.max(0, Math.min(1, this.sway + (more ? dt * 2 : -dt * 3)));
     const moving = this.place(dt);
     if (more || moving || this.sway > 0 || this.jolt > 0) this.wanted = true;
+    const lent: THREE.Object3D[] = [];
+    if (this.still.length) for (const thing of this.movers) thing.traverse((part) => void (part.castShadow && (lent.push(part), (part.castShadow = false))));
     this.render();
-    if (this.still.length) this.settle();
+    if (!this.still.length) return;
+    this.settle();
+    // From the next picture on they have their own shadow again.
+    for (const part of lent) part.castShadow = true;
+    this.wanted ||= lent.length > 0;
   };
   private points(ratio: number) {
     this.renderer.setPixelRatio(ratio);

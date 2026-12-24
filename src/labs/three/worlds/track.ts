@@ -172,6 +172,7 @@ export const openTrack = async (stage: Stage, tell: Tell, carFile = "/labs/car.g
       patches.push(patch);
     }
   scene.add(whole);
+  stage.movers.push(whole);
 
   // Where the car should be, and where the student expects it.
   const line = (colour: number) => {
