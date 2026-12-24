@@ -42,9 +42,12 @@ class App:
         self.page.wait_for_function("() => { const n = document.querySelector('#__next'); return !n || Object.keys(n).some(k => k.startsWith('__react')) }")
         return response
 
-    def open(self, name='login', path='/auth'):
-        self.go(path)
-        self.page.get_by_role('navigation', name='Main').get_by_role('link', name={'login': 'Sign In', 'register': 'Sign Up'}[name]).click()
+    def open(self, name='login', path='/'):
+        # The menu has only "Sign in" since accounts became optional; a new account starts from /register.
+        if name == 'register': self.go('/register')
+        else:
+            self.go(path)
+            self.page.get_by_role('navigation', name='Main').get_by_role('link', name='Sign in').click()
         self.page.wait_for_url(re.compile(f'/{name}([?]|$)'))
         expect(self.form).to_be_visible()
 
@@ -62,7 +65,7 @@ class App:
 
     def submit(self): self.form.locator('button[type=submit]').click()
 
-    def login(self, email, password=PASSWORD, path='/auth'):
+    def login(self, email, password=PASSWORD, path='/'):
         self.open('login', path)
         self.fill(email=email, password=password)
         self.submit()
@@ -103,11 +106,14 @@ def _(a):
     expect(a.page.get_by_role('heading', name='Can your code escape Earth?', level=1)).to_be_visible()
 
 
+HOME = re.compile(r'^[a-z]+://[^/]+/([?#].*)?$')
+
+
 @test('T02', 'Signed-out student reaches the welcome page, with no trap in Back')
 def _(a):
     a.go('/dsa')
     a.go('/')
-    a.page.wait_for_url('**/auth')
+    a.page.wait_for_url(HOME)
     a.page.go_back()
     a.page.wait_for_url('**/dsa')
 
@@ -540,7 +546,7 @@ def _(a):
 def _(a):
     a.go('/gravity.html')
     a.page.get_by_role('link', name='Back to PhyCode').click()
-    a.page.wait_for_url('**/auth')
+    a.page.wait_for_url(HOME)
 
 
 @test('T33', 'A problem opens with its text, editor and cases; next and previous work')
@@ -632,8 +638,8 @@ def _(a):
 @test('T37', 'Without Firebase settings every page works or says what is missing')
 def _(a):
     a.go('/', BARE)
-    a.page.wait_for_url('**/auth')
-    a.page.get_by_role('link', name='Sign In').click()
+    a.page.wait_for_url(HOME)
+    a.page.get_by_role('link', name='Sign in').click()
     a.fill(email='a@example.com', password='some-password')
     a.submit()
     expect(a.notice).to_contain_text('setup problem on our side')
@@ -720,7 +726,7 @@ def _(a):
     a.go('/dsa')
     for _i in range(12):
         a.page.keyboard.press(tab)
-        if a.page.evaluate('document.activeElement.textContent') == 'Sign In': break
+        if a.page.evaluate('document.activeElement.textContent') == 'Sign in': break
     a.page.keyboard.press('Enter')
     expect(a.page.locator('#email')).to_be_focused()
     a.page.keyboard.type(email)
@@ -915,8 +921,7 @@ def _(a):
 
 @test('T51', 'The opening flower shows its rule, follows the slider, and stands still for reduced motion')
 def _(a):
-    a.go('/auth')
-    expect(a.page.get_by_role('link', name=re.compile('Challenge the AI'))).to_have_attribute('href', '/gravity.html#blind')
+    a.go('/experiment/nature')
     a.page.get_by_role('button', name='See the mathematics in the flower').click()
     rule = a.page.get_by_test_id('seed-rule')
     expect(rule).to_contain_text('137.507764°')
@@ -933,7 +938,7 @@ def _(a):
     expect(a.page.locator('#seed-angle')).to_have_count(0)
     b = App(a.context.browser, reduced_motion='reduce')
     try:
-        b.go('/auth')
+        b.go('/experiment/nature')
         b.page.get_by_role('button', name='See the mathematics in the flower').click()
         b.page.wait_for_function(f'{seeds} === 420', timeout=1500)  # at once, not after the 1.8 s growth
     finally: b.context.close()
@@ -1040,7 +1045,7 @@ def _(a):
 
 @test('T56', 'The orbit picture shows numbers that obey gravity')
 def _(a):
-    a.go('/auth')
+    a.go('/experiment/nature')
     stage = a.page.get_by_test_id('orbit-stage')
     stage.scroll_into_view_if_needed()
     stage.get_by_role('button', name='Pause').click()
@@ -1062,7 +1067,7 @@ def _(a):
         if speed == '15.1': assert r < start - 100
     b = App(a.context.browser, reduced_motion='reduce')
     try:
-        b.go('/auth')
+        b.go('/experiment/nature')
         still = b.page.get_by_test_id('orbit-stage')
         still.scroll_into_view_if_needed()
         before = still.locator('dd').all_inner_texts()
