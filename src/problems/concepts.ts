@@ -14,8 +14,8 @@ export interface Concept {
 
 export const CONCEPTS: Concept[] = [
   { id: "squares", name: "Squares in a formula (½·m·v²)", problems: ["kinetic-energy", "sprint-energy"] },
-  { id: "v-squared", name: "Stopping distance grows with v²", problems: ["braking-distance", "safe-speed"] },
-  { id: "reaction", name: "Reaction time and the too-late case", problems: ["latest-brake", "safe-speed"] },
+  { id: "v-squared", name: "Stopping distance grows with v²", problems: ["braking-distance", "safe-speed", "wet-road"] },
+  { id: "reaction", name: "Reaction time and the too-late case", problems: ["latest-brake", "safe-speed", "wet-road", "thousand-cars"] },
   { id: "roots", name: "Square roots: time to fall", problems: ["fall-time"] },
   { id: "projectile", name: "Projectile motion", problems: ["clear-the-wall"] },
   { id: "binary-search", name: "Binary search on a yes-or-no boundary", problems: ["escape-from-earth", "planet-with-air", "floating-fluid", "smallest-speeds"] },
