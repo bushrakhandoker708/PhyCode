@@ -939,11 +939,13 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
     >
       <div className="mb-2 flex items-center justify-between gap-3">
         <p className="text-base text-muted">
-          {scene.mine
-            ? "The failed test, with your answer beside the right one."
-            : passed
-              ? "Your code works. Example 1 with the right answer."
-              : "Example 1 with the right answer. A failed test will play here."}
+          {scene.mine && repairedCase
+            ? "The test that failed before, now with your repaired answer."
+            : scene.mine
+              ? "The failed test, with your answer beside the right one."
+              : passed
+                ? "Your code works. Example 1 with the right answer."
+                : "Example 1 with the right answer. A failed test will play here."}
         </p>
         <button
           type="button"
