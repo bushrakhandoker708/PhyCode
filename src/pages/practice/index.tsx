@@ -41,6 +41,18 @@ export default function PracticePage() {
             <span className="mt-2 block max-w-3xl text-lg text-ink">Guide a lunar rover to its base on the least battery. Watch depth-first, breadth-first, greedy, Dijkstra and A* search the same terrain, then program your own search and see it explore.</span>
           </span>
         </Link>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Link href="/arena" className="rounded-lg bg-surface/85 p-6 hover:text-link" data-testid="mission-card-arena">
+            <span className="block text-sm font-semibold uppercase tracking-wide text-link">Challenge a friend</span>
+            <span className="mt-1 block text-2xl font-semibold">Arena</span>
+            <span className="mt-2 block text-lg text-ink">The same conditions for both of you. Send a link with your solution and replay both runs together.</span>
+          </Link>
+          <Link href="/demo" className="rounded-lg bg-surface/85 p-6 hover:text-link" data-testid="mission-card-demo">
+            <span className="block text-sm font-semibold uppercase tracking-wide text-link">New here · 90 seconds</span>
+            <span className="mt-1 block text-2xl font-semibold">The quick tour</span>
+            <span className="mt-2 block text-lg text-ink">Run a wrong answer, watch the car, step through the code, repair it and try to break your repair.</span>
+          </Link>
+        </div>
       </section>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className={`${PANEL} !border-action lg:p-8`}>
