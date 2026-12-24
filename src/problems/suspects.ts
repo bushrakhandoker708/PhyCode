@@ -91,7 +91,7 @@ function run(p: Part): (args: number[]) => number {
     case "in": return (args) => args[p.i];
     case "fn": { const a = run(p.a), f = FN[p.f] ?? ((x) => x); return (args) => f(a(args)); }
     case "sum": { const of = p.of.map(({ sign, n }) => ({ sign, f: run(n) })); return (args) => { let s = 0; for (const { sign, f } of of) s += sign * f(args); return s; }; }
-    case "prod": { const of = p.of.map(({ n, e }) => ({ e, f: run(n) })); return (args) => { let s = 1; for (const { e, f } of of) { const x = f(args); s *= e === 1 ? x : e === -1 ? 1 / x : x ** e; } return s; }; }
+    case "prod": { const of = p.of.map(({ n, e }) => ({ e, f: run(n) })); return (args) => { let s = 1; for (const { e, f } of of) { const x = f(args); s *= e === 1 ? x : e === -1 ? 1 / x : e === 0.5 ? Math.sqrt(x) : x ** e; } return s; }; }
   }
 }
 const near = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
