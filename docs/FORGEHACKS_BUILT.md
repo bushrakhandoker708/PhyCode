@@ -77,7 +77,10 @@ The evaluation results, the model card and how the test sets were kept apart are
 - The full browser test suite (Chromium, against the Firebase emulators) passed 103 of 103 on commit `54f0ddb` on 24 Dec. It ran once, on one machine, and the results are automated tests only.
 - Real learners: none yet. The plan for 10 volunteers is in [USABILITY_STUDY.md](USABILITY_STUDY.md), and its results table says "Pending" until sessions have been run.
 
+## Before and after
+
+Six pages at `43604cf` (the last commit before the window) beside the same pages now, as a new visitor sees them: [evidence-2026-12-24/before-after](evidence-2026-12-24/before-after/README.md).
+
 ## Still to add before submitting
 
-- Before-and-after screenshots: the pre-event site at `43604cf` next to the same pages now. They have not been taken yet.
 - The rest of 24 to 27 December, added as it is committed.
