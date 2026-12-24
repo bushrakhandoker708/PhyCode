@@ -5,3 +5,16 @@
 - The frozen questions stay out of the repository until they have been scored once. SHA-256 of the file: `a8e1f7deb9623c10a39c7042647d200ed0eac4ebca2f2b5afbd6cee2dbab612f`.
 - Every question was written by an AI, not by a student. The results say how the search does on these questions, not how it does for real users.
 - `score.mjs` counts: right first result, right result in the top three, honest "no answer", and misleading answers (shown as the answer, but on another subject).
+
+## Result: scored once, on commit 9456dc2 (24 Dec 2026)
+
+| | Result |
+|---|---|
+| Right answer shown first, as the answer | 36 of 121 |
+| Right subject at the top of the list, answer or not | 72 of 121 |
+| Right subject in the top three | 91 of 121 |
+| Misleading: shown as the answer, wrong subject | 3 of 121 |
+| Everyday science without an entry: honest "no answer" | 16 of 16 |
+| Cannot be answered, some of them traps: honest "no answer" | 17 of 17 |
+
+The search is honest and too careful: in 82 of 121 questions it says that it has no answer, although the right subject was at the top of the list in 36 of them. Weakest are new wordings (3 of 10 at the top). `test.txt` is in the repository now and has been seen, so a changed search needs new questions for a fair number.
