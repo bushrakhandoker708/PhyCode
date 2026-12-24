@@ -17,7 +17,7 @@ const IDEAS: Record<string, string> = {
   ROCKET: "rocket rockets spaceship spacecraft রকেট মহাকাশযান",
   EARTH: "earth planet prithibi prithibir prithibite world পৃথিবী ভূপৃষ্ঠ গ্রহের",
   PLANET: "planets mars jupiter venus grohe groho গ্রহ মঙ্গল বৃহস্পতি",
-  LEAVE: "leave leaves leaving escape escapes escaping escaped away forever charte chere chera chharte ber muktir permanently ছাড় ছেড়ে মুক্ত বেরিয়ে পালা",
+  LEAVE: "leave leaves leaving escape escapes escaping escaped forever charte chere chera chharte ber muktir permanently ছাড় ছেড়ে মুক্ত বেরিয়ে পালা",
   ESCAPEV: "muktibeg escapevelocity মুক্তিবেগ পলায়ন",
   LAUNCH: "launch launched launching jump jumping utkkhepon laf উৎক্ষেপণ লাফ",
   SPEED: "speed fast faster fastest quick quickly velocity slow slower slowest slowly beg goti gotite jore druto বেগ গতি দ্রুত জোরে ধীর দ্রুতি তাড়াতাড়ি জলদি tara tari taratari jaldi rate",
@@ -138,6 +138,7 @@ const IDEAS: Record<string, string> = {
 /** Several words that are one idea. Read before single words. */
 const TOGETHER: [RegExp, string][] = [
   [/\b(never|not|without) (fall|falls|falling|come|comes|coming) (back|down again)\b/g, "escapes"], [/\border of operations\b|\boperator precedence\b/g, "orderofoperations"],
+  [/\b(get|fly|go|goes|break) away\b/g, "escapes"],
   [/\bspace station\b/g, "spacestation"], [/\bzero gravity\b/g, "zerogravity"], [/\bescape (velocity|speed)\b/g, "escapevelocity"], [/\bdead sea\b/g, "deadsea"],
   [/\bgolden angle\b/g, "goldenangle"], [/\bgolden ratio\b/g, "goldenratio"], [/\bseat ?belts?\b/g, "seatbelt"], [/\bbinary search(es)?\b/g, "binarysearch"], [/বাইনারি (সার্চ|অনুসন্ধান)/g, "বাইনারিসার্চ"], [/স্লাইডিং উইন্ডো/g, "স্লাইডিংউইন্ডো"],
   [/\b(sliding|moving) windows?\b/g, "slidingwindow"], [/\bpriority queues?\b/g, "priorityqueue"], [/\ba ?\*(?=\s|$)|\ba[ -]star\b/g, "astar"], [/\bbreadth[ -]first\b/g, "breadthfirst"], [/\bdepth[ -]first\b/g, "depthfirst"],

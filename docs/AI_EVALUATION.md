@@ -10,6 +10,11 @@
 | v1 against v2 on `benchmark2` (210) | 120 right, then 142 right; 37 repaired, 15 broken (McNemar p = 0.003) | an improvement on the same sentences. Do not compare with the row above: another set |
 | v2 against v3 on `benchmark3` | 113 right, then 119 right; 7 repaired, 1 broken. 95% range of the net gain: 1 to 12 | a small step |
 
+## Harder checks
+
+- Close copies: without 11 test sentences that are close to training, v3 is right in 80 of 89 (`LEAKAGE_AUDIT.md`).
+- Whole ideas held back, no asking: 74% on unseen ideas against 100% on its own training sentences (`GENERALISATION.md`). It overfits, and the frozen test is probably easier than new ideas.
+
 ## What went wrong, and is not hidden
 
 - 22 of the 52 questions v3 asked were not needed.
@@ -28,7 +33,7 @@ No real student has been measured. So there is no result on learning, and none m
 
 ## Phi's conversations and the search
 
-Phi's conversations are rules. `npm run test:talk` runs 284 written conversations; 283 pass, and one is a known gap: there is no teaching exercise on pressure. The new search was scored once on 154 frozen questions written by an AI: the right answer was shown in 36 of 121, the right subject was in the top three in 91, 3 answers were misleading, and all 33 questions without an answer got an honest no (`tests/search/README.md`).
+Phi's conversations are rules. `npm run test:talk` runs 284 written conversations; all pass, and none was written by a student. The search, on 170 new questions written by an AI: right subject shown as the answer in 124 (73%), in the top three in 166 (98%), misleading in 2; all 36 questions it does not cover got an honest no. The target of 80% was missed. How it was built and what weakens the numbers: `docs/evidence-2026-12-24/search/REPORT.md`.
 
 ## Run it again
 

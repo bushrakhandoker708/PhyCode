@@ -22,3 +22,15 @@ The search is honest and too careful: in 82 of 121 questions it says that it has
 ## The second frozen set
 
 The result above is the **"before" number**. For the final score there are 132 new questions (104 core, 12 everyday science, 16 that cannot be answered), written on 24 Dec 2026 after the first scoring. They are kept out of the repository until they are scored once. SHA-256: `e1f7d6be0f02678f21724d05c5dabe227c70c2906c9b294915cc5be80cf7dde5`. The writer had read the search code and the first set's misses, so the two sets are alike but not equally hard: compare the two numbers with care. No question of the second set is in the first or in `dev.txt`.
+
+## After the first version
+
+| File | Use |
+|---|---|
+| `dev.txt`, `dev-gemma.txt`, `dev-near.txt` | development; the second is by Gemma, the third holds questions that only share a word with a subject |
+| `test.txt` | first frozen set, a regression set now |
+| `test2.txt` | second frozen set, scored once on a474d16. By the author of the search, so not independent |
+| `final-gemma.txt` | by Gemma, scored once on a474d16 |
+| `last-gemma.txt` | by Gemma, scored once on e27bc6f: **the current result** |
+
+`npm run test:search` checks the search. All results: `docs/evidence-2026-12-24/search/REPORT.md`. The next change needs new questions, best from real people.

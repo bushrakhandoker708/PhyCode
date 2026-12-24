@@ -17,7 +17,7 @@ export default function About() {
       <h2>What we do not claim yet</h2>
       <p>No real students have used the missions in a study yet, so we make no claim that PhyCode improves learning. The <Link href="/pilot" className={TEXT_LINK}>learning challenge</Link> is how we hope to find out.</p>
       <p>
-        <Link href="/privacy" className={TEXT_LINK}>Privacy</Link> · <Link href="/terms" className={TEXT_LINK}>Terms</Link> · <Link href="/ai-limitations" className={TEXT_LINK}>What the AI can and cannot do</Link>
+        <Link href="/privacy" className={TEXT_LINK}>Privacy</Link> · <Link href="/terms" className={TEXT_LINK}>Terms</Link> · <Link href="/ai-limitations" className={TEXT_LINK}>What the AI can and cannot do</Link> · <Link href="/ai-evidence" className={TEXT_LINK}>How well the AI works</Link>
       </p>
       <h2 id="credits">Pictures and models</h2>
       <p>

@@ -13,7 +13,7 @@
 
 - Languages: English, Bengali, and Bengali in Latin letters. The benchmarks hold each idea once in each language, so 150 sentences are only 50 separate ideas.
 - Labels: energy, objective, interval, stopping, cost, clarify.
-- The build script stops when a sentence of a test is also in an older file.
+- The build script stops when a sentence of a test is also in an older file. Close copies still exist: 11 of the 150 in `benchmark3` (`docs/evidence-2026-12-24/diagnose/LEAKAGE_AUDIT.md`). Three tiny answers such as "ok" are exact copies in the older tests.
 - Known doubts: 10 of the 68 mistakes of v2 have a label that can be argued about. The labels were left as they were.
 
 ## Real students

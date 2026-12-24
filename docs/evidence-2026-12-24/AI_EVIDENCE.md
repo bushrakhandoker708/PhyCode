@@ -13,7 +13,7 @@ State of the branch `forgehacks-dec-2026` at 277b13a, on the owner's computer. *
 | Phi answers on "Why does it rain?" pages with sources | tests, browser |
 | Phi's round button never lies on another button | browser: home at three widths, two other pages |
 
-**Not finished:** "Why did this happen?" for the car crash. Phi's part passes its tests; the page does not hand over the run yet.
+"Why did this happen?" also works for the car crash since 7656f10: browser test T120, and tried by hand.
 
 Videos: the catalogue has 71. 56 English ones are used (transcript read for 16, only the page checked for 40). 15 Bengali ones stay unpublished until a person has reviewed them. No timestamps are given.
 
@@ -32,8 +32,11 @@ Phi Diagnose, in one mission only. Everything else named here is rules and writt
 | v1 to v2, the same 210 sentences | 120 to 142 right; 37 repaired, 15 broken; McNemar p = 0.003; net gain 5 to 39 when whole ideas are redrawn (95%) |
 | v3, 150 other sentences | taught in 98 (65%), right in 89 of them (91%); wrong step in 9 of 150 (6%); asked in 52 (35%), 22 of those not needed |
 | Two reasons offered (v3) | the right one was among them in 18 of 22 cases |
-| New search, first score, 121 questions it should cover | right answer shown in 36, right subject in the top three in 91, misleading in 3 |
-| New search, 33 questions without an answer | honest "no" in all 33 |
+| v3 without 11 test sentences close to training | right in 80 of the 89 it taught (90%), coverage 64% |
+| v3's kind of model on held-back ideas, without asking | 74% right; 100% on its training sentences, so it overfits |
+| Search, first version, 121 questions | right subject shown as the answer in 36, top three 91, misleading 3 |
+| Search now, 170 other new questions | right subject shown as the answer in **124 (73%, target 80% missed)**, top three 166, misleading 2; a full answer in 117 by Claude's reading |
+| Search now, 36 questions it does not cover | honest "no" in all 36 |
 
 The first two rows use different sentences and must not be compared. All sentences and questions were written by an AI. The 68 mistakes, case by case: [MISSES-V2.md](diagnose/MISSES-V2.md).
 
@@ -45,7 +48,7 @@ None measured yet.
 
 ## Tests
 
-- Without a browser, at 277b13a: orbits, learning and Phi, missions, Phi Diagnose, and limits all pass. Of 284 written conversations 283 pass; the known gap is a teaching exercise on pressure.
+- Without a browser, at 277b13a: orbits, learning and Phi, missions, Phi Diagnose, and limits all pass. Of 284 written conversations 283 passed. The missing one, a teaching exercise on pressure, exists since e27bc6f, and all pass.
 - Full browser suite on the combined commit: **not run yet**.
 - Real phones: **not measured**. 375 px was only an emulated screen.
 

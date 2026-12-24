@@ -1,0 +1,214 @@
+# kind | style | question | subjects that count as right. Written by Gemma 4 on this computer as a science club member aged 16 and an adult who left school long ago and is curious, last set.
+# Labels read and corrected by Claude before scoring. 'unclear' rows make no sense as a question about the subject and are not scored.
+core | en | What is the process of cloud formation and precipitation? | rain
+core | en | how clouds make water fall from the sky | rain
+core | bn | বৃষ্টি কিভাবে তৈরি হয় এবং কেন বৃষ্টি হয়? | rain
+core | bn | মেঘ থেকে জল কিভাবে পড়ে? | rain
+core | bn | বৃষ্টি হওয়ার বৈজ্ঞানিক কারণ কি? | rain
+unclear | banglish | Baai keno hoy? 🤔 | rain
+core | banglish | Amake janaben rain kemon kore hoy. | rain
+core | banglish | Cloud theke pani kemon kore pore? | rain
+core | en | What is the escape velocity from Earth? | escape
+core | en | how fast to leave earth for real lol | escape
+core | en | minimum speed to leave planet | escape
+core | bn | পৃথিবী থেকে চিরতরে চলে যেতে একটি রকেটের জন্য কী গতি দরকার? | escape
+core | bn | পৃথিবী ছেড়ে অনন্তের পথে যাওয়ার জন্য কত গতি লাগবে? | escape
+core | bn | মুক্তি বেগের ধারণাটি কী? | escape
+core | banglish | earth theke chole jaoar jonno rocket ki speed lagbe? | escape
+core | banglish | koto speed lagbe jeno earth theke permanently chole jai? | escape
+core | banglish | launch speed er byapar ta ki? | escape
+core | en | How much distance does a car need to stop from 60 mph? | braking
+core | en | Braking distance formula for cars | braking
+core | en | Car stopping distance on wet road | braking
+core | bn | গাড়ি থামতে কত দূরত্ব লাগে? | braking
+core | bn | ব্রেক করে গাড়ি কতটা যাবে? | braking
+core | bn | বৃষ্টিতে গাড়ি থামানোর সময় কতটা দূরত্ব লাগে? | braking
+core | banglish | Car kitno distance te thama? | braking
+core | banglish | Brake kore car koto dure jabe? | braking
+core | banglish | Wet road e stopping distance check koro | braking
+core | en | Why do some things float and some sink in water? | buoyancy
+core | en | Water objects floating mystery | buoyancy
+core | en | stuff sink or float test | buoyancy
+core | bn | জলে বস্তুর ভেসে ওঠার কারণ | buoyancy
+core | bn | ভাসা বা ডুবে যাওয়ার রহস্য কী? | buoyancy
+core | banglish | Jole kichu keno bashe aar kichu keno dube jay? | buoyancy
+core | banglish | Water floating things poriborton | buoyancy
+core | banglish | Basha-duye keno? | buoyancy
+core | en | Why are sunflower seeds arranged in a spiral pattern? | sunflower
+core | en | What's the math behind how sunflower seeds are organized? | sunflower
+core | en | Sunflower seed pattern looks weird | sunflower
+core | bn | সূর্যমুখী বীজের প্যাটার্ন কীভাবে তৈরি হয়? | sunflower
+core | bn | সুন্দরী গাছের নকশা এর পিছনের গাণিতিক রহস্য কী? | sunflower
+core | bn | ফুল আর বীজের বিন্যাস নিয়ে বিজ্ঞানভিত্তিক কিছু জানতে চাই | sunflower
+core | banglish | Sunflower seed spiral ki math byebohar kore? | sunflower
+core | banglish | Golden angle ki? Seeds er line gulo eta diye banta kina? | sunflower
+core | banglish | Amar kheye khaye sunflower, keno eto perfect hole ache? | sunflower
+core | en | Why doesn't the moon just fall down to Earth? | orbit
+core | en | How do satellites keep going around the planet? | orbit
+core | en | Moon orbit thing idk | orbit
+core | bn | চাঁদ আর কৃত্রিম উপগ্রহেরা কিভাবে মহাকাশে ঘোরা বন্ধ না হয়? | orbit
+core | bn | গ্রহের চারপাশে চাঁদ বা স্যাটেলাইট থাকার রহস্য কী? | orbit
+core | bn | মহাকাশে জিনিসগুলো কেন ঘুরতে পারে? | orbit
+core | banglish | moon keno niche pore na? | orbit
+core | banglish | satellite gulo orbit keno kore thake? | orbit
+core | banglish | jini gulo space e keno ghure jay? | orbit
+core | en | How does gravity change depending on how far away you are from a planet? | gravity
+core | en | What makes things fall? Physics explained simply. | gravity,free-fall
+core | en | Earth gravity vs Jupiter gravity for space travel | gravity
+core | bn | মহাকর্ষ কী এবং দূরত্ব বাড়লে এর পরিবর্তন কীভাবে হয়? | gravity
+core | bn | অন্য গ্রহে মাধ্যাকর্ষণ কেমন হয়? | gravity
+core | bn | মহাকর্ষের প্রভাব কিসের উপর নির্ভর করে? | gravity
+core | banglish | khela gola keno niche pore? | gravity,free-fall
+core | banglish | earth gravity vs moon gravity difference | gravity
+core | banglish | distance komile kemon hoy gravity? | gravity
+core | en | stuff that moves faster have more energy right? | energy
+core | en | when a car accelerates, what happens to its energy? | energy
+core | bn | গতিশক্তি ও বস্তুর গতির মধ্যকার সম্পর্ক কী? | energy
+core | bn | দ্রুত জিনিস বেশি শক্তি রাখে কেন? | energy
+core | bn | জিনিস যখন ছোটে, তখন তার শক্তি কীভাবে নির্ভর করে? | energy
+core | banglish | speed e kinetic energy er upore ki effect pore? | energy
+core | banglish | Fast object gulo beshi energy rakhe ki? | energy
+core | banglish | koto fast jabe tate energy koto hobe? | energy
+core | en | How does the weight of something affect how fast it speeds up? | force
+core | en | What makes things speed up? | force
+core | en | Things feel heavy but they move fast - why? | force
+unclear | bn | কোন জিনিসগুলো দ্রুত চলতে চায়? | force
+core | bn | কেন কিছু জিনিস ধাক্কা দিলে সহজে থামে না? | force,momentum
+unclear | banglish | kore bodhale speed kemon hoy? | force
+core | banglish | bhari jinish keno jore chole? | force
+core | banglish | gravity vs acceleration chat | gravity,force
+core | en | How far can I throw a baseball and what angle is best? | projectile
+core | en | best throwing angle distance | projectile
+core | en | what is the perfect throw angle for a frisbee? | projectile
+core | bn | কোন অ্যাঙ্গেল থেকে বল ছুঁড়লে সবচেয়ে বেশি দূরে যাবে? | projectile
+core | bn | বল ছুঁড়লে কতদূর যায় | projectile
+core | bn | সেরা অ্যাঙ্গেল দিয়ে বল নিক্ষেপ করার নিয়ম কী? | projectile
+core | banglish | koto angle diye ball throw korle jabe beshi? | projectile
+core | banglish | throw ball best angle distance | projectile
+core | banglish | bondho kore ball charha koto dure jabe? | projectile
+core | en | How much pressure is at the bottom of the ocean? | pressure
+core | en | Deep sea squeeze | pressure
+core | en | Water pushing hard on submarines | pressure
+core | bn | গভীর সমুদ্রের চাপে মাছ কেমন থাকে? | pressure
+core | bn | জল নিচে কতটা চাপ তৈরি করে? | pressure
+core | bn | ডুবন্ত জিনিস কিভাবে এত চাপ সামলায়? | pressure
+core | banglish | ocean er niche koyta pressure hoy? | pressure
+core | banglish | deep water pressure test | pressure
+core | banglish | jole onek pressure khuje pichu | pressure
+core | en | How does momentum change when two cars crash? | momentum
+core | en | Momentum in collisions explained simply | momentum
+unclear | en | why is the bus still moving after the door slammed closed | momentum
+core | bn | সংঘর্ষে ভরবেগের ধারণা কি? | momentum
+core | bn | টেলিভিশনে দেখানো সংঘর্ষের ভৌত বিজ্ঞান | momentum
+core | bn | ধাক্কা লাগলে জিনিস কেন এক দিকে যায়? | momentum,force
+core | banglish | collision-e momentum ki hoy? | momentum
+core | banglish | when objects hit each other formula | momentum
+unclear | banglish | bus stop-e pani girle ektu dhaka chole jaay keno? | momentum
+core | en | Do heavy objects fall faster than light ones in a vacuum? | free-fall
+core | en | Why does stuff fall down? | gravity,free-fall
+core | en | When I drop my pen and my book from the same height, which one hits first? | free-fall
+core | bn | মাধ্যাকর্ষণ শক্তি কীভাবে কাজ করে? | gravity,free-fall
+core | bn | ভারী জিনিস কি জোরে পড়ে? | free-fall
+core | bn | কেন জিনিসগুলো নিচে পড়ে? | gravity,free-fall
+core | banglish | heavy cheye halka kina jaldi pore? | free-fall
+core | banglish | kivabe cheye niche pore? | gravity,free-fall
+core | banglish | stuff gulo ekhanei keno pore? | gravity,free-fall
+core | en | Why do we hear thunder after seeing lightning? | thunder
+core | en | lightning sound delay | thunder
+core | en | thunder after flash thing | thunder
+core | bn | আর্দ্রতা বা বিদ্যুৎ চমক দেখার পর মেঘের গর্জন কেন শোনা যায়? | thunder
+core | bn | বিদ্যুৎ এবং বজ্রপাতের কারণ | thunder
+core | bn | বিদ্যুৎ দেখে কেন পরে শব্দ শুনি | thunder
+core | banglish | lightning dekhe keno pore thunder hoy? | thunder
+core | banglish | বিদ্যুৎ চমক এর পর শব্দ কেন হয় | thunder
+core | banglish | flash diye pore gajon keno ashe | thunder
+core | en | How do clouds float in the sky and not fall? | clouds-float
+core | en | What keeps clouds from dropping down? | clouds-float
+core | en | Clouds always stay up, what's the reason? | clouds-float
+core | bn | মেঘগুলো আকাশে ভেসে থাকে কেন? | clouds-float
+core | bn | মেঘ উপরে কেন থাকে? | clouds-float
+core | bn | মেঘ কিভাবে আকাশে থাকে? | clouds-float
+core | banglish | kemon hoy meghgulo uthe thake? | clouds-float
+core | banglish | why clouds stay in air | clouds-float
+core | banglish | meghra keno niche pore na | clouds-float
+core | en | how to find the longest streak of maximum sum in an array of daily numbers | sliding-window
+core | en | code to calculate biggest consecutive day total | sliding-window
+core | en | find max sum of consecutive elements in list | sliding-window
+core | bn | একটি সংখ্যার তালিকায় সবচেয়ে বড় ধারাবাহিক সমষ্টি কীভাবে বের করব? | sliding-window
+core | bn | অ্যারে থেকে সর্বোচ্চ ধারাবাহিক যোগফল বের করার কোড দরকার | sliding-window
+core | bn | দিনের সংখ্যা দিয়ে সর্বোচ্চ যোগফল বের করার পদ্ধতি | sliding-window
+core | banglish | consecutive days total max sum list ke code diye kivabe pabo? | sliding-window
+core | banglish | array e consecutive number er beshi sum lagche | sliding-window
+core | banglish | diner list theke max sum consecutive kintu code shojhi | sliding-window
+core | en | how does binary search work step by step? | binary-search
+core | en | algorithm that finds things fast in sorted lists | binary-search
+core | en | binary searh tutorial for beginners | binary-search
+core | bn | বাইনারি সার্চ অ্যালগরিদম কীভাবে কাজ করে? | binary-search
+core | bn | সর্টেড লিস্টে দ্রুত মান খুঁজে পাওয়ার পদ্ধতি কি? | binary-search
+core | bn | বাইনারি সার্চ সম্পর্কে কিছু তথ্য দিন | binary-search
+core | banglish | sorted array এ element খুঁজে পাওয়ার সেরা উপায় কি? | binary-search
+core | banglish | Opa sorted list theke kichu dhoondte hoy toh? | binary-search
+core | banglish | binary search kemon kaj kore? | binary-search
+core | en | How to find the shortest path on a map using an algorithm? | dijkstra,a-star
+core | en | Cheapest driving route calculator | dijkstra,a-star
+core | en | Need a way to calculate the quickest way between two points, pls | dijkstra,a-star
+core | bn | মানচিত্রের সবচেয়ে কম দূরত্বের রাস্তা খুঁজে বের করার অ্যালগরিদম কী? | dijkstra,a-star
+core | bn | সবচেয়ে সস্তা গন্তব্য নির্ধারণ করার পদ্ধতি | dijkstra,a-star
+core | bn | দুই বিন্দুর মধ্যে দ্রুততম পথ নির্ণয়ের সূত্র চাই | dijkstra,a-star
+core | banglish | Map e shortest route lagabe kon algorithm use korbo? | dijkstra,a-star
+core | banglish | Cheapest travel route finder | dijkstra,a-star
+unclear | banglish | Kichu distance calculation method bolun | dijkstra,a-star
+core | en | How to traverse a 2D array level by level using Python? | bfs
+core | en | Code for level-order search in a grid | bfs
+core | en | traverse grid by level by levl using code | bfs
+core | bn | গ্রিড লেভেল অনুযায়ী কোড দিয়ে কীভাবে duyệt করব? | bfs
+core | bn | স্তরভিত্তিক সার্চ করার জন্য কোড কিভাবে লিখি? | bfs
+core | bn | এই ম্যাট্রিক্সটা লেভেল বাই লেভেল চেক করার উপায় কী? | bfs
+core | banglish | grid level chhara coding ki kora jay? | bfs
+core | banglish | level by level search er code dao | bfs
+core | banglish | ami matrix gulo level wise check korte chai | bfs
+core | en | Why does this python function return none instead of a value? | return
+core | en | Python function outputting nothing | return
+core | en | how to make a python function return something in english | return
+core | bn | পাইথন ফাংশন যেটা কোনো মান ফেরত দেয় না তা কেন রিটার্ন করে? | return
+core | bn | পাইথন ফাংশন খালি আউটপুট | return
+core | bn | আমার পাইথন কোড কি সবসময় None দিচ্ছে? | return
+core | banglish | python function ja kono value return kore na tar vitor ki likhbe? | return
+core | banglish | python function kichu dite na | return
+core | banglish | kemon kore python function banabo jeta kono return value na dey | return
+open | en | How does cooking change food chemically? | -
+open | en | Why does my phone battery drain so fast? | -
+open | en | What makes plastic waterproof? | -
+open | en | Smell of onions: what's happening there? | -
+open | en | My toast gets crunchy how? | -
+open | en | Loud noises hurting my ears | -
+open | bn | রান্না করার সময় খাবারগুলো কি químicamente বদলায়? | -
+open | bn | মোবাইল ব্যাটারি এত তাড়াতাড়ি কেন শেষ হয়? | -
+open | bn | প্লাস্টিক জিনিসগুলো কিভাবে জলকে আটকে রাখে? | -
+open | bn | পেঁয়াজ কাটার গন্ধর কারণ কী? | -
+open | bn | আমার টোস্ট এত মুচমুচে হয় কেন? | -
+open | bn | খুব জোরে শব্দ কানে লাগলে কী হয়? | -
+open | banglish | Cooking chemistry kemon hoy? | -
+open | banglish | Phone battery keno fast khatam hoy? | -
+open | banglish | Plastic pani keno na bhoge? | -
+open | banglish | Peyaj-er gondho ki? | -
+open | banglish | Toast keno crunchy hoy? | -
+open | banglish | Kokhono loud noise ear damage kore keno? | -
+outside | en | Best deals on winter coats this season | -
+outside | en | Where can I find good affordable travel destinations? | -
+outside | en | Quick easy dinner recipe for busy weeknights | -
+outside | en | Looking for a good playlist for long drives | -
+outside | en | How to make a perfect cup of coffee at home | -
+outside | en | My car won't start, what's the first thing to check? (Typographical error) | -
+outside | bn | সেরা দামের ফোন কোথায় পাওয়া যায়? | -
+outside | bn | ছুটির দিনের জন্য কোন জায়গাটা দেখতে ভালো? | -
+outside | bn | রান্না করা সহজ এক বাটি ডালের রেসিপি চাই | -
+outside | bn | এই গানটা কি সম্প্রতি মুক্তি পেয়েছে? | -
+outside | bn | বিকেলে বাইরে বেরোনোর জন্য কেমন আবহাওয়া? | -
+outside | bn | এই ফোনটা কত জোরে চেইন করে? | -
+outside | banglish | Jatne shobcheye bhalo offer hochhe kon kon jinish er? | -
+outside | banglish | Ei chhuti te kothay jao thakle bhalo lage? | -
+outside | banglish | Ekta fast biryani er recipe dao | -
+outside | banglish | Ami purono golper gaan search korchi | -
+outside | banglish | Kichu bhalo podcast suggest koro | -
+outside | banglish | Amar bike er brake thik bhabe kaj korche ki na? | -
