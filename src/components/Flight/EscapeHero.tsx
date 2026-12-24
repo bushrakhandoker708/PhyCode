@@ -210,7 +210,8 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again }: 
             {guest && (
               <p className="mt-4 w-fit rounded bg-[#04060a]/75 py-1 text-ink max-lg:px-2">
                 No account needed. Or see{" "}
-                <Link href="/problems" className="text-ink underline decoration-action underline-offset-4 hover:text-link">all problems</Link>.
+                <Link href="/problems" className="text-ink underline decoration-action underline-offset-4 hover:text-link">all problems</Link>, or take the{" "}
+                <Link href="/demo" className="text-ink underline decoration-action underline-offset-4 hover:text-link" data-testid="hero-demo">90-second tour</Link>.
               </p>
             )}
           </div>
