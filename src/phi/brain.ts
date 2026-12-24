@@ -8,6 +8,7 @@ import { questionById, questionsOn } from "../learn/questions.ts";
 import { actionById, GO_ACTIONS } from "./actions.ts";
 import { termById, termIn, termsIn } from "./glossary.ts";
 import { conceptIn, understand, type Intent } from "./route.ts";
+import type { RunSeen } from "./happened.ts";
 import type { Focus } from "./lesson.ts";
 import type { Worked } from "./tools.ts";
 import { canJudge, judge, lessonById, LESSONS, nextAsk, understood, type Judged } from "./teach.ts";
@@ -29,6 +30,10 @@ export interface Context {
   /** The code checker on the page, with its last test. */
   code?: { text: string; report: Report | null; mistake?: string };
   claim?: { id: string; tests: number; done: boolean };
+  /** The problem, mission or lesson that is open, by its id. */
+  at?: string;
+  /** The last run on the page, for "Why did this happen?". */
+  run?: RunSeen;
   /** While a question is open, Phi gives nothing away. */
   question?: { id: string; exam: boolean; answered: boolean };
   selection?: string;
@@ -94,6 +99,8 @@ export interface Reply {
   termQuiz?: string;
   /** Less important buttons. */
   extras?: Option[];
+  /** One video on this topic. The page chooses it from the learner's own records and says why. */
+  video?: { topic: string; minutes?: number };
   /** Something to keep. The page saves it, and only when the student pressed a button or asked in words. */
   keep?: { kind: "card"; id: string; front: string; back: string; concept?: ConceptId; href: string } | { kind: "note"; where: string; href: string; text: string };
   /** A typed answer to a written question. */

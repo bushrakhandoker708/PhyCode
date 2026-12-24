@@ -622,7 +622,20 @@ function Implement({ data, change, onReplay, examples }: { examples?: { label: s
   const passed = run?.verdict.passed;
   /** The result on screen belongs to code that has since been edited. */
   const stale = Boolean(run) && run!.source !== source;
-  usePhiContext(useMemo(() => ({ code: { text: source, fn: FN } }) as never, [source]));
+  const judged = run && !stale && !run.verdict.stopped ? run : null;
+  // "Why did this happen?" is answered from this run, and only while it still belongs to the code on screen.
+  usePhiContext(useMemo(() => ({
+    at: "escape-from-earth",
+    code: { text: source, fn: FN },
+    run: judged ? { title: "Escape from Earth", passed: judged.verdict.passed, finding: judged.verdict.findings[0], can: judged.traced?.calls ? "replay" : undefined } : undefined,
+  }) as never, [source, judged]));
+  const again = useRef(() => {});
+  again.current = () => run?.traced && onReplay(run.traced, run.source, run.verdict.findings, run.verdict.correct);
+  useEffect(() => {
+    const play = () => again.current();
+    window.addEventListener("phi:replay", play);
+    return () => window.removeEventListener("phi:replay", play);
+  }, []);
   const learn = useLearn();
   /** Each real mistake becomes a practice card in a new setting, reviewed on the student's own schedule. */
   const savePractice = (id: string, all = true, title = finding?.title ?? id) => {

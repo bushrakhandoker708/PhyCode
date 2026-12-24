@@ -10,6 +10,8 @@ export default function Privacy() {
         <li>Your mission progress, code and notes stay in this browser (local storage). We do not receive them.</li>
         <li>If an AI model is switched on, a small cookie lets the server count how many AI answers a guest has used today. The server keeps only a scrambled form of it, never your address in plain form.</li>
       </ul>
+      <h2>Videos</h2>
+      <p>Videos come from YouTube. Nothing is loaded from there until you press &quot;Load the video&quot; or open the link. Then YouTube (Google) receives your address and follows its own privacy rules. Which videos you opened is kept only in this browser.</p>
       <h2>With an account</h2>
       <ul>
         <li>Firebase (Google) stores your email address, your display name, and the problems you solved, liked or starred. Only you can read your profile; nobody can list students.</li>

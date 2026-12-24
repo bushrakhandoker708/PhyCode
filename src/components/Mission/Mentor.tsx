@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
+import WatchNext from "@/components/Phi/Video";
 import { KIND_NAMES, type Finding } from "@/mission/escape";
 import { waysFor, type Ways } from "@/mission/practice";
 import { loadModel } from "@/mission/diagnoseModel";
@@ -82,6 +83,7 @@ const Mentor: React.FC<{
   /** The words this reply answers: the box may have changed since. */
   const [said, setSaid] = useState("");
   const [wrong, setWrong] = useState(false);
+  const [video, setVideo] = useState(false);
   const teaching = allowedFor(finding.id).filter((id): id is TeachId => id !== "clarify");
   const asks = reply?.action === "clarify" && reply.chosenBy !== "student";
   // Phi's two best guesses when it asks; every other reason that this run allows when the student says it was wrong.
@@ -244,6 +246,19 @@ const Mentor: React.FC<{
             >
               {VISUAL[reply.action as ActionId]}
             </button>
+          )}
+          {reply.action in REASONS && !wrong && (
+            <div>
+              <button type="button" className="min-h-[44px] text-link underline" aria-expanded={video} onClick={() => setVideo((on) => !on)} data-testid="find-video">
+                {video ? "Hide the video" : "Find a video on this"}
+              </button>
+              {video && (
+                <WatchNext
+                  topic={`step:${reply.action}`}
+                  because={reply.chosenBy === "student" ? `You chose this reason: “${REASONS[reply.action as TeachId]}”.` : reply.diagnosis ? `Phi read this in your words, and it can be wrong: “${REASONS[reply.action as TeachId]}”.` : undefined}
+                />
+              )}
+            </div>
           )}
         </div>
       )}

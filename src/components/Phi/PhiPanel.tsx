@@ -16,6 +16,7 @@ import type { Worked } from "@/phi/tools";
 import { t, type Lang, type T } from "@/phi/words";
 import PhiAvatar from "./PhiAvatar";
 import PhiPicture from "./PhiPicture";
+import WatchNext from "./Video";
 import { usePhiContext, usePhiState, type AiAnswer, type Entry, type Settings } from "./PhiProvider";
 
 /** Bengali first when both are wanted. A text without a translation stays English. */
@@ -62,6 +63,7 @@ const describe = (part: string, seen: Partial<Context>): string | null => {
     case "prediction": return seen.prediction ? `Your prediction: ${seen.prediction}` : null;
     case "code": return seen.code ? (seen.code.report ? "Your code and its last test" : "Your code, not tested yet") : null;
     case "claim": return seen.claim ? `Claim: ${claimById(seen.claim.id)?.title}, ${seen.claim.tests} ${seen.claim.tests === 1 ? "test" : "tests"}` : null;
+    case "run": return seen.run ? `Your last run: ${seen.run.title}` : null;
     case "selection": return seen.selection ? `Marked: “${seen.selection.length > 40 ? `${seen.selection.slice(0, 40)}…` : seen.selection}”` : null;
     default: return null;
   }
@@ -286,6 +288,7 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
       )}
       {reply.quiz && (last || !done) && <Quiz key={reply.quiz} entry={id} id={reply.quiz} />}
       {reply.termQuiz && (last || !done) && <TermQuiz key={reply.termQuiz} entry={id} id={reply.termQuiz} language={language} />}
+      {reply.video && (last || !done) && <WatchNext small topic={reply.video.topic} minutes={reply.video.minutes} />}
       {reply.keep && (
         <section className="mt-3 border border-line p-4" data-testid="phi-keep">
           {reply.keep.kind === "card" ? (

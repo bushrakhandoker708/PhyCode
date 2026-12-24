@@ -322,6 +322,19 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const action = actionById(id);
       if (!action) return; // Not in the list, so it does not happen.
       const here = !action.href || action.href.split("?")[0] === path;
+      if (action.event && action.target && here) {
+        // The page opens the part first; then Phi points at it.
+        const [target, since] = [action.target, Date.now()];
+        window.dispatchEvent(new Event(action.event));
+        const timer = setInterval(() => {
+          const found = point(target);
+          if (!found && Date.now() - since < 3000) return;
+          clearInterval(timer);
+          if (!found) say({ intent: "find", mood: "awaiting", source: "guide", say: [action.missing!], options: [] });
+          else if (window.matchMedia("(max-width: 1349px)").matches) setOpen(false);
+        }, 150);
+        return;
+      }
       if (action.target && here) {
         if (point(action.target)) {
           if (window.matchMedia("(max-width: 1349px)").matches) setOpen(false);
