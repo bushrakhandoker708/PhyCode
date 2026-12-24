@@ -21,8 +21,8 @@ const Lane: React.FC<{ y: number; v: number; s: number; color: string; count: bo
   const done = Math.round(flat * 1e6) / 1e6;
   return (
     <g>
-      <rect x={0} y={y} width={W2} height={10} fill="#2b2b1f" />
-      <rect x={WALL} y={y - 92} width={60} height={92} fill="#3a392b" />
+      <rect x={-600} y={y} width={W2 + 1200} height={10} fill="#2b2b1f" />
+      <rect x={WALL} y={y - 92} width={660} height={92} fill="#3a392b" />
       <path d={`M ${WALL} ${y - 92} V ${y}`} stroke={LINE} strokeWidth={3} />
       {wide.map((w, i) => {
         const at = x;
@@ -88,13 +88,13 @@ export const EnergyPlay: React.FC<PlayProps> = ({ knobs: [m, v], set }) => {
   const [still, setStill] = useState(false);
   useEffect(() => setStill(calm()), []);
   // The camera drives beside the gold car.
-  const box = useFrames(v > 0 && !still, (dt) => setRoad((r) => (r + (v * dt) / 4) % 400));
+  const box = useFrames(v > 0 && !still, (dt) => setRoad((r) => (r + (v * dt) / 4) % (2240 / 48)));
   const E = energyOf(m, v);
   return (
     <div ref={box} className="space-y-4">
       <Picture label={`${num(m)} kilograms at ${v} metres per second carry ${num(E)} joules, ${num(E / BLOCK, 2)} blocks`}>
-        <rect x={0} y={132} width={960} height={8} fill="#2b2b1f" />
-        {Array.from({ length: 14 }, (_, i) => <rect key={i} x={((((i * 80 - road * 40) % 1120) + 1120) % 1120) - 80} y={135} width={34} height={2.5} fill={MUTED} />)}
+        <rect x={-600} y={132} width={2160} height={8} fill="#2b2b1f" />
+        {Array.from({ length: 28 }, (_, i) => <rect key={i} x={((((i * 80 - road * 48) % 2240) + 2240) % 2240) - 640} y={135} width={34} height={2.5} fill={MUTED} />)}
         <Car x={330} y={133} s={48} color="#d8a93a" rolled={road} />
         {v > 0 && <g fill={BLUE}><rect x={344} y={92} width={v * 7} height={7} rx={3} /><path d={`M ${344 + v * 7} 84 l 18 11.5 l -18 11.5 Z`} /></g>}
         <T x={380 + v * 7} y={103} fill={BLUE}>{v} m/s</T>
@@ -183,8 +183,8 @@ export const EnergyStory: React.FC<StoryProps> = ({ onEnd }) => {
       </Picture>
       <Strip
         equation={<><Piece on={half > 0.5} color={GOLD}>E&nbsp;=</Piece><Piece on={half > 0.5} color={GOLD} strong={step === 4 && !ended}><Over top="1" low="2" /></Piece><Piece on={step >= 3} color={GREEN} strong={step === 3}>m</Piece><Piece on color={BLUE} strong={step < 3}>v{(step >= 1) && <sup className="text-[0.6em] not-italic">2</sup>}</Piece></>}
-        numbers={half > 0.5 ? <><span style={{ color: GOLD }}>½</span> × <span style={{ color: GREEN }}>{m} kg</span> × <span style={{ color: BLUE }}>({v} m/s)²</span> = <strong style={{ color: GOLD }}>{num(energyOf(m, v))} J</strong></> : step >= 3 ? <><span style={{ color: GREEN }}>{m} kg</span> × <span style={{ color: BLUE }}>({v} m/s)²</span> = {m * v * v} tiles</> : step >= 1 ? <span style={{ color: BLUE }}>{v} × {v} = {v * v} tiles</span> : <span style={{ color: BLUE }}>v = 2 m/s</span>}
-        python={ended ? "return 0.5 * m * v ** 2" : lesson.lines[step].python}
+        numbers={half > 0.5 ? <><span style={{ color: GOLD }}>½</span> × <span style={{ color: GREEN }}>{m} kg</span> × <span style={{ color: BLUE }}>({v} m/s)²</span> = <strong style={{ color: GOLD }}>{num(energyOf(m, v))} J</strong></> : step >= 3 ? <><span style={{ color: GREEN }}>{m} kg</span> × <span style={{ color: BLUE }}>({v} m/s)²</span> = {m * v * v} tiles{shown < m && `, now ${shown * v * v}`}</> : step >= 1 ? <span style={{ color: BLUE }}>{v} × {v} = {v * v} tiles</span> : <span style={{ color: BLUE }}>v = 2 m/s</span>}
+        python={ended ? "return 0.5 * m * v ** 2" : step === 4 && half <= 0.5 ? "m * v ** 2" : lesson.lines[step].python}
       />
       <StoryBar clock={clock} />
       {ended && (

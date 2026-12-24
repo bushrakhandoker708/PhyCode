@@ -62,7 +62,7 @@ export const SearchOpen: React.FC<OpenProps> = ({ reveal }) => {
   return (
     <div ref={(reveal ? fast : slow).box} className="space-y-3">
       <Picture label={reveal ? `Always the middle: found after ${steps.length} launches` : `One after another: ${EARTH + 1} launches`}>
-        <path d="M 0 190 Q 480 172 960 190 V 440 H 0 Z" fill="#1f2a22" />
+        <path d="M -600 212 Q 480 150 1560 212 V 640 H -600 Z" fill="#1f2a22" />
         <Rocket x={gx + (place % cols) * size + 6} ground={186} high={186} escapes={list[place] === 1} p={reveal ? (fast.done ? 1 : p) : slow.done ? 1 : (slow.t * 1.6) % 1} k={1.2} />
         <T x={32} y={46} big fill={GOLD}>{num(count)} {count === 1 ? "launch" : "launches"}</T>
         <T x={32} y={82}>{(reveal ? fast.done : slow.done) ? `found: ${num(kmsAt(reveal ? found : EARTH), 2)} km/s` : `${num(kmsAt(place), 2)} km/s`}</T>
@@ -158,7 +158,7 @@ export const SearchStory: React.FC<StoryProps> = ({ onEnd }) => {
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_23rem]">
           <div className="min-w-0 space-y-3">
           <Picture label={`16 speeds. ${left[left.length - 1]} left after ${tried.size} launches.`}>
-            <path d="M 0 206 Q 480 192 960 206 V 440 H 0 Z" fill="#1f2a22" />
+            <path d="M -600 230 Q 480 168 1560 230 V 640 H -600 Z" fill="#1f2a22" />
             {now && <Rocket x={X(now.middle) + 25} ground={202} high={202} escapes={now.escapes} p={ease(p / 0.5)} k={1.6} />}
             <T x={40} y={44} fill={GOLD}>{tried.size} {tried.size === 1 ? "launch" : "launches"}</T>
             <T x={920} y={44} end>possible: {left.join(" → ")}</T>

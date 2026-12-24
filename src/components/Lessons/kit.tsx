@@ -87,7 +87,14 @@ export function useStory(lengths: number[]) {
   return {
     time, total, step, p: clamp((time - starts[step]) / lengths[step]), playing, slow, ended, box, starts,
     setSlow, seek,
-    toggle: () => (playing ? setPlaying(false) : (ended && setTime(0), setPlaying(true))),
+    toggle: () => {
+      if (playing) return setPlaying(false);
+      if (ended) setTime(0);
+      setPlaying(true);
+      // The sentence, the picture and the controls belong together, so all of them come onto the screen.
+      const at = box.current?.getBoundingClientRect();
+      if (at && (at.top < 0 || at.bottom > window.innerHeight)) box.current?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+    },
     restart: () => (setTime(0), setPlaying(!calm())),
     /** The still picture at the end of the next moment. */
     next: () => seek(time < starts[step] + lengths[step] - 0.02 ? starts[step] + lengths[step] - 0.01 : step + 1 < lengths.length ? starts[step + 1] + lengths[step + 1] - (step + 2 < lengths.length ? 0.01 : 0) : total),
@@ -120,7 +127,7 @@ export const Slider: React.FC<{ name: string; unit: string; min: number; max: nu
 );
 
 export const Picture: React.FC<{ label: string; h?: number; children: React.ReactNode }> = ({ label, h = H, children }) => (
-  <svg viewBox={`0 0 ${W} ${h}`} role="img" aria-label={label} className="night block max-h-[62vh] w-full select-none rounded-lg bg-[#17170f] font-sans text-[21px] max-sm:-mx-5 max-sm:w-[calc(100%+2.5rem)] max-sm:max-w-none max-sm:rounded-none max-sm:text-[36px]">{children}</svg>
+  <svg viewBox={`0 0 ${W} ${h}`} role="img" aria-label={label} className="night block max-h-[max(16rem,calc(100vh-20.5rem))] w-full select-none rounded-lg bg-[#17170f] font-sans text-[21px] max-sm:-mx-5 max-sm:w-[calc(100%+2.5rem)] max-sm:max-w-none max-sm:rounded-none max-sm:text-[36px]">{children}</svg>
 );
 export const T: React.FC<{ x: number; y: number; fill?: string; mid?: boolean; end?: boolean; big?: boolean; opacity?: number; children: React.ReactNode }> = ({ x, y, fill = INK, mid, end, big, opacity, children }) => (
   <text x={x} y={y} fill={fill} opacity={opacity} textAnchor={mid ? "middle" : end ? "end" : "start"} className={big ? "text-[30px] font-semibold max-sm:text-[46px]" : undefined}>{children}</text>

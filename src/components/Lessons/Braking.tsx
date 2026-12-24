@@ -40,7 +40,7 @@ const Road: React.FC<{ knobs: number[]; upTo: number; y: number; labels?: boolea
   let from = 0;
   return (
     <g>
-      <rect x={0} y={y} width={960} height={18} fill="#2b2b1f" />
+      <rect x={-600} y={y} width={2160} height={18} fill="#2b2b1f" />
       {roadParts(knobs[0], knobs[1], knobs[2], knobs[3]).map((long, i) => {
         const [a, b] = [Math.min(from, upTo), Math.min(from + long, upTo)];
         from += long;
@@ -91,7 +91,7 @@ export const BrakingOpen: React.FC<OpenProps> = ({ reveal, chosen = 1 }) => {
       <Picture h={330} label={reveal ? `The driver decides ${CHOICES[shown]} metres before the barrier. ${end.text}` : "A car drives towards a barrier 60 metres away"}>
         <T x={24} y={44} fill={reveal && run.done ? end.color : reveal ? COLORS[now.phase] : undefined}>{reveal ? (run.done ? end.text : `${NAMES[now.phase]}, ${num(now.speed * 3.6, 0)} km/h`) : "72 km/h"}</T>
         {reveal && <g><path d={`M ${X(BARRIER - CHOICES[shown])} 112 V 236`} stroke={GOLD} strokeWidth={3} strokeDasharray="8 7" /><T x={X(BARRIER - CHOICES[shown])} y={98} mid fill={GOLD}>decides here</T></g>}
-        {reveal ? <Drive knobs={knobs} s={s} y={236} done={run.done} /> : <><rect x={0} y={236} width={960} height={18} fill="#2b2b1f" /><Barrier y={236} /><Car x={X(now.x)} y={237} s={33} color="#b9c3a4" rolled={now.x} /></>}
+        {reveal ? <Drive knobs={knobs} s={s} y={236} done={run.done} /> : <><rect x={-600} y={236} width={2160} height={18} fill="#2b2b1f" /><Barrier y={236} /><Car x={X(now.x)} y={237} s={33} color="#b9c3a4" rolled={now.x} /></>}
         {!reveal && <g><path d={`M ${X(now.x)} 280 H ${X(BARRIER)}`} stroke={MUTED} strokeWidth={2} /><T x={(X(now.x) + X(BARRIER)) / 2} y={312} mid>{num(BARRIER - now.x, 0)} m to the barrier</T></g>}
       </Picture>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base text-muted">
@@ -184,7 +184,7 @@ export const BrakingStory: React.FC<StoryProps> = ({ onEnd }) => {
           return on(i + 1) && width > 70 && <text key={i} x={px(left) + width / (i === 2 ? 3 : 2)} y={GY - 22} textAnchor="middle" fill="#17170f" fontWeight={700}>{num(parts[i])} m</text>;
         })}
         {[["t_wait", 0], ["t_react", 1], ["v / a", 2]].map(([name, i]) => on(Number(i) + 1) && (ends[Number(i)] - (Number(i) ? ends[Number(i) - 1] : 0)) * wide > 60 && <T key={name} x={(px(Number(i) ? ends[Number(i) - 1] : 0) + px(ends[Number(i)])) / 2} y={GY + 30} mid fill={COLORS[Number(i)]}>{name}</T>)}
-        <rect x={0} y={394} width={960} height={18} fill="#2b2b1f" />
+        <rect x={-600} y={394} width={2160} height={18} fill="#2b2b1f" />
         {parts.map((long, i) => {
           const [b, e] = [Math.min(from, now), Math.min(from + long, now)];
           from += long;
