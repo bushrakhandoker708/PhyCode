@@ -6,6 +6,7 @@ import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPane
 import { MissionFeedbackForm } from "@/components/Pilot/Feedback";
 import Navbar from "@/components/Navbar/Navbar";
 import { useProblems } from "@/problems/store";
+import { journeyHref } from "@/problems/journey";
 
 /**
  * The eight-minute challenge for testers: three real problems as one investigation, then optional questions.
@@ -49,7 +50,7 @@ export default function TryPage() {
               {all ? (
                 <p className="text-lg text-link">All three solved. Thank you. The questions are below.</p>
               ) : (
-                <Link href={`/solve/${STEPS[next].id}`} className={primaryAction} data-testid="try-start">
+                <Link href={journeyHref(STEPS[next].id)} className={primaryAction} data-testid="try-start">
                   {next === 0 ? "Start the challenge →" : `Continue: step ${next + 1} →`}
                 </Link>
               )}
@@ -79,14 +80,14 @@ export default function TryPage() {
               {done[i] ? (
                 <p className="text-link">Solved in this browser.</p>
               ) : (
-                <Link href={`/solve/${s.id}`} className={i === next ? primaryAction : secondaryAction} data-testid={`try-open-${i + 1}`}>
+                <Link href={journeyHref(s.id)} className={i === next ? primaryAction : secondaryAction} data-testid={`try-open-${i + 1}`}>
                   Open step {i + 1}
                 </Link>
               )}
             </li>
           ))}
         </ol>
-        <p className="mt-3 text-base text-muted">After each problem, come back here for the next step.</p>
+        <p className="mt-3 text-base text-muted">Each problem leads straight to the next one. The bar at the top shows where you are.</p>
 
         <section className="mt-12 max-w-3xl space-y-3 rounded-lg border border-line p-5" data-testid="try-diagnose" aria-labelledby="diagnose-title">
           <h2 id="diagnose-title" className="text-3xl">
@@ -103,7 +104,7 @@ export default function TryPage() {
           </Link>
         </section>
 
-        <section className="mt-12 max-w-3xl space-y-3" data-testid="try-step-4" aria-labelledby="questions">
+        <section id="results" className="mt-12 max-w-3xl space-y-3" data-testid="try-step-4" aria-labelledby="questions">
           <h2 id="questions" className="text-3xl">
             Then tell us what happened <span className="text-lg text-muted">· optional, about 2 minutes</span>
           </h2>

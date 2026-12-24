@@ -18,6 +18,9 @@ import { runMission } from "@/mission/run";
 import BreakIt from "@/components/Problems/BreakIt";
 import Counterfactual from "@/components/Problems/Counterfactual";
 import BrakeTrace from "@/components/Problems/BrakeTrace";
+import JourneyBar from "@/components/Problems/JourneyBar";
+import ExplainerSlot from "@/components/Explainers/Slot";
+import { journeyNext } from "@/problems/journey";
 import { canBreak } from "@/problems/breaker";
 import {
   correct,
@@ -182,7 +185,7 @@ export default function SolvePage() {
     );
   if (!p) return null;
   // ?fresh=1 starts from the empty starter, for a review of a follow-up already solved once.
-  return <Solve key={p.id} p={p} fresh={router.query.fresh === "1"} />;
+  return <Solve key={p.id} p={p} fresh={router.query.fresh === "1"} journey={router.query.journey === "try"} />;
 }
 
 /** Wide screens get the two-pane workspace; narrow ones one pane at a time. Only one is drawn, so there is one editor. */
@@ -294,7 +297,7 @@ type Left = "problem" | "hints" | "solution";
 type Bottom = "tests" | "result" | "world";
 type Phone = "problem" | "code" | "result" | "replay";
 
-function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
+function Solve({ p, fresh, journey }: { p: Problem; fresh: boolean; journey: boolean }) {
   const { data, change, ready, solved } = useProblems();
   const start = useMemo(() => withGap(p.starter), [p.starter]);
   const [source, setSource] = useState(start.text);
@@ -644,6 +647,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
   const problemPane = (
     <div className="space-y-4 text-lg">
       <p className="text-xl">{p.situation}</p>
+      <ExplainerSlot problemId={p.id} />
       {p.statement.map((s) => (
         <p key={s}>{s}</p>
       ))}
@@ -812,6 +816,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             narrow={debugging && wide}
             count={solvedCount}
             next={next}
+            journey={journey ? journeyNext(p.id, (id) => id === p.id || (ready && solved(id))) : undefined}
             rec={recommend(data, (id) => problem(id)?.title, Date.now(), p.id)}
             onTeach={(lesson) =>
               phi.ask({ intent: "teach", arg: lesson }, "Let me teach you")
@@ -1225,6 +1230,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
       >
         <Navbar />
       </div>
+      {journey && <JourneyBar problemId={p.id} solved={(id) => ready && solved(id)} failed={Boolean(failedCase)} />}
       <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-3 py-1.5 sm:px-5">
         <Link
           href="/problems"
@@ -1466,6 +1472,7 @@ function Win({
   copied,
   onWatch,
   onWatchCase,
+  journey,
   onShare,
   total,
   source,
@@ -1486,6 +1493,8 @@ function Win({
   onWatch: () => void;
   /** Replays a case that "Try to break my solution" found, with the learner's answer. */
   onWatchCase?: (test: TestCase, answer: number) => void;
+  /** On the /try journey: the next step goes on to the next problem or the results, never back to the challenge page. */
+  journey?: { href: string; label: string };
   onShare: () => void;
   total: number;
   source: string;
@@ -1546,7 +1555,11 @@ function Win({
           </div>
         )}
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          {p.followUpOf ? (
+          {journey ? (
+            <Link href={journey.href} className={primaryAction} data-testid="problem-next">
+              {journey.label} →
+            </Link>
+          ) : p.followUpOf ? (
             <Link
               href="/review#code-mistakes"
               className={primaryAction}
@@ -1585,7 +1598,7 @@ function Win({
               ▶ Watch your solution work
             </button>
           )}
-          {!p.followUpOf && rec && next && (
+          {!journey && !p.followUpOf && rec && next && (
             <Link
               href={next.mission?.href ?? `/solve/${next.id}`}
               className="min-h-[44px] content-center underline decoration-action underline-offset-4"
