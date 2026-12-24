@@ -284,7 +284,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       glow = 0;
       told = 0;
       phase = "fly";
-      if (stage.reduced) finish();
+      if (stage.reduced) (hold = 0), finish();
       stage.draw();
     },
     skip: () => {
@@ -298,9 +298,9 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
         if (!hold) glow = 1;
       } else if (phase === "fly") step(dt);
       if (phase === "done" && climb?.bound && climb.v > 0) left = stage.reduced ? 0 : Math.max(0, left - dt / 0.35);
-      past = phase === "aim" ? Math.min(1, past + dt * 2) : Math.max(0, past - dt * 1.4);
+      past = stage.reduced ? Number(phase === "aim") : phase === "aim" ? Math.min(1, past + dt * 2) : Math.max(0, past - dt * 1.4);
       if (phase === "fly" && (told += dt) > 0.08) (told = 0), tell.moment(now);
-      glow = Math.max(0, glow - dt * (phase === "done" ? 1.2 : 1.6));
+      glow = stage.reduced ? 0 : Math.max(0, glow - dt * (phase === "done" ? 1.2 : 1.6));
       const goal = shown();
       let still = true;
       goal.forEach((g, i) => {
