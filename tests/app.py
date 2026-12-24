@@ -2342,6 +2342,8 @@ def _(a):
     a.page.get_by_test_id('problem-submit').click()
     nxt = a.page.get_by_test_id('problem-next').first
     expect(nxt).to_contain_text('Step 2 of 3', timeout=60000)
+    assert a.page.get_by_test_id('problem-first-repair').count() == 0
+    expect(a.page.get_by_test_id('problem-saved')).to_contain_text('No account needed')
     nxt.click()
     a.page.wait_for_url(re.compile('latest-brake.*journey=try'))
     editor = a.page.locator('.cm-content').first
@@ -2389,6 +2391,8 @@ def _(a):
     expect(a.page.get_by_test_id('problem-result')).to_contain_text('pass', timeout=60000)
     solve_with(a, 'latest-brake', "def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v - 0.7\n    if t < 0:\n        return -1\n    return t\n")
     expect(a.page.get_by_test_id('problem-win')).to_be_visible()
+    expect(a.page.get_by_test_id('problem-first-repair')).to_contain_text('first scientific algorithm')
+    expect(a.page.get_by_test_id('problem-saved')).to_contain_text('saved on this device')
     a.page.wait_for_timeout(1200)
     a.go('/review')
     story = a.page.get_by_test_id('return-journey')

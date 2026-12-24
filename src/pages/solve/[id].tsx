@@ -138,6 +138,8 @@ type Outcome = {
     fixedError: boolean;
     seed: number;
     alone: boolean;
+    /** The first problem this learner ever got right after getting it wrong, as their own record shows. */
+    firstRepair: boolean;
   };
 };
 
@@ -463,6 +465,10 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
           outcome?.error || outcome?.cases.some((c) => c.error),
         ),
         seed: already ? -1 : seed,
+        firstRepair:
+          !already &&
+          tries > 1 &&
+          !Object.entries(data.solvedOn ?? {}).some(([id, n]) => id !== p.id && n > 1),
         // On your own only when the record shows no hint and no solution opened before the first solve.
         // A follow-up is judged on this visit alone, since it can be tried again from an empty start.
         alone: p.followUpOf
@@ -836,6 +842,7 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
             onWatchCase={p.world ? (test, answer) => { setBrokenCase({ test, answer, source: outcome!.source }); watch(); } : undefined}
             total={outcome.total}
             source={outcome.source}
+            demo={demo}
             onShare={async () => {
               const url = `${location.origin}/solve/${p.id}`;
               try {
@@ -1495,6 +1502,7 @@ function Win({
   onShare,
   total,
   source,
+  demo = false,
 }: {
   p: Problem;
   win: NonNullable<Outcome["win"]>;
@@ -1517,6 +1525,8 @@ function Win({
   onShare: () => void;
   total: number;
   source: string;
+  /** On the tour nothing is kept, so the panel must not say it was saved. */
+  demo?: boolean;
 }) {
   const attempt = win.first
     ? "on the first attempt"
@@ -1543,6 +1553,16 @@ function Win({
               : "Solved again"}
         </p>
         <p className="font-heading text-2xl">{p.title}</p>
+        {win.firstRepair && !demo && (
+          <p className="text-lg font-semibold" data-testid="problem-first-repair">
+            You&apos;ve just repaired your first scientific algorithm.
+          </p>
+        )}
+        <p className="text-base text-muted" data-testid="problem-saved">
+          {demo
+            ? "Nothing from this tour is saved."
+            : "Your progress is saved on this device. No account needed."}
+        </p>
         <ul className="space-y-0.5 text-lg">
           <li>
             ✓ {total} of {total} tests passed

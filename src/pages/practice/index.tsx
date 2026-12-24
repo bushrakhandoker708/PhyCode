@@ -72,7 +72,7 @@ export default function PracticePage() {
       </div>
       <div className="mt-14 border-t border-line pt-12">
         <ProblemsTable library={library} solved={student?.solved ?? []} starred={student?.starred ?? []} />
-        {!user && <p className="mt-6 text-muted">You can read every problem. Sign in to run your code and keep your results.</p>}
+        {!user && <p className="mt-6 text-muted">This older list runs code on a server, so it needs an account. Everything else on PhyCode works without one: <Link href="/problems" className="underline">the problems with 3D replays</Link> and the missions run in your browser and keep your progress there.</p>}
       </div>
     </LearnFrame>
   );
