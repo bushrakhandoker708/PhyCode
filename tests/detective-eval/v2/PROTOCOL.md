@@ -42,3 +42,7 @@ The active engine replaces the rules only if **all** hold:
 A trained model is used in the app only if the engine with it misleads on no more programs than the engine without it, and is right or usefully asks on more (paired, p < 0.05). Otherwise it stays an experiment.
 
 Also reported, without a pass mark: macro F1, precision and recall by kind, the confusion matrix, coverage, calibration, time, number of tests needed for a diagnosis, and whether each counterexample is real.
+
+## Notes added later
+
+- 24 December 2026, before any test program was run through any way of diagnosing: a trial in the browser showed that two mistakes behind one constant factor were reported as one factor. The engine now looks for two mistakes there and asks. Known wrong ideas were merged with the same general causes. Part A was already written at that moment by the same assistant, part B was not read. So for part A the claim "after the engine is committed" holds only for the first version of the engine.

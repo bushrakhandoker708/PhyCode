@@ -4,10 +4,13 @@ import { bracketed, readFunction } from "@/learn/expr";
 import { runMission } from "@/mission/run";
 import type { Problem, TestCase } from "@/problems/catalog";
 import { detect, META, plan, type Finding, type Series } from "@/problems/detective";
+import { investigate, type Case } from "@/problems/investigator";
+import { LAWS } from "@/problems/suspects";
+import { lesson, question } from "@/problems/teach";
 
 type Run = { results?: { result?: unknown; error?: string }[]; error?: string; status?: string };
 
-const say = (x: number | null) => (x === null ? "no answer" : !Number.isFinite(x) ? "not a number" : Number(x.toPrecision(5)).toLocaleString("en-GB", { maximumFractionDigits: 4 }));
+const say = (x: number | null) => (x === null ? "no answer" : !Number.isFinite(x) ? "not a number" : Number(x.toPrecision(7)).toLocaleString("en-GB", { maximumFractionDigits: 4 }));
 const unit = (u: string) => (u ? ` ${u}` : "");
 
 /** How Python groups the student's line, read from its syntax tree. Null when the function is not one simple line of maths. */
@@ -51,13 +54,16 @@ const CHOICES = [
 ];
 
 /**
- * The Misconception Detective, below a wrong answer: what the student's own numbers say, a small table that shows it, and Phi's question.
- * The code is run again on more cases. The checked physics decides what is right, and a cause is named only when it gives every number.
+ * The Misconception Detective, below a wrong answer. It keeps three things apart: what was measured, what is only possible, and what is not
+ * known. The code is run again on more cases, and the checked physics decides what is right. Phi then removes every possible cause that does
+ * not give the student's numbers, and asks when more than one is left.
  */
 export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: Problem; source: string; onWatch?: (test: TestCase, answer: number) => void; onFound?: (found: Finding) => void; onHelp?: () => void }) {
   const [found, setFound] = useState<Finding | null | "busy">("busy");
   const [picked, setPicked] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
+  const [study, setStudy] = useState<Case | null>(null);
+  const [meant, setMeant] = useState<string | null>(null);
   const tell = useRef(onFound);
   tell.current = onFound;
 
@@ -67,6 +73,7 @@ export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: 
     runMission<Run>(source, p.fn, todo.tests.map(({ args, object }) => ({ args, object })), 60).then((run) => {
       if (!here) return;
       const result = run.results?.length === todo.tests.length ? detect(p, todo, run.results) : null;
+      if (result) setStudy(investigate(p, LAWS[p.id], META[p.id], todo, run.results!, source));
       setFound(result);
       if (result) tell.current?.(result);
     });
@@ -83,7 +90,7 @@ export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: 
       </p>
     );
   // Nothing to say when the code gives no numbers: the error message above already explains that.
-  if (!found || found.got === null) return null;
+  if (!found || !study || found.got === null) return null;
 
   const meta = META[p.id];
   const table = found.series;
@@ -92,13 +99,19 @@ export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: 
   const [one, two] = table?.rows ?? [];
   const truth = table && one.want > 0 && two.want > 0 && Math.abs(two.args[table.arg] / one.args[table.arg] - 2) < 1e-9 ? two.want / one.want : null;
   const right = truth === null ? undefined : CHOICES.find(({ ratio }) => Math.abs(ratio - truth) < 1e-6);
-  const shape = found.category === "power" || found.category === "swapped" || found.category === "unused";
+  const shape = study.level === "one" && ["power", "swapped", "unused"].includes(study.kinds[0]);
+  const next = lesson(study, found, meta, read?.grouped);
+  const rows = found.series?.rows.filter(({ got, want }) => got !== null && got !== -1 && want > 0) ?? [];
+  const factor = rows.length > 1 && rows.every(({ got, want }) => Math.abs((got! / want) / (rows[0].got! / rows[0].want) - 1) < 1e-6) ? rows[0].got! / rows[0].want : null;
+  const asks = question(study, meta, factor);
+  const chosen = study.left.find(({ id }) => id === meant);
+  const about = (x: Case["left"][number]) => (x.does ? `a function that ${x.does}` : x.says);
 
   return (
     <section className="space-y-3 border-l-2 border-link pl-3 text-lg" aria-label="What your code believes" data-testid="detective">
-      <p className="text-sm font-semibold uppercase tracking-wider text-link">Phi looked at your numbers</p>
+      <p className="text-sm font-semibold uppercase tracking-wider text-link">Measured</p>
       <p className="font-semibold" data-testid="detective-belief">
-        {found.belief} {found.sure !== "open" && "Let’s investigate whether that is true."}
+        {found.belief}
       </p>
       {read && (
         <p className="text-base">
@@ -134,9 +147,56 @@ export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: 
           <p className="text-base text-muted">Dashed line: your code. Solid line: physics.</p>
         </>
       )}
-      <p data-testid="detective-ask">
-        <strong>Phi asks:</strong> {found.ask}
-      </p>
+      <details className="text-base" data-testid="detective-steps">
+        <summary className="min-h-[44px] cursor-pointer py-2 font-semibold">
+          How Phi investigated: {study.started} possible causes, {study.left.length === 0 ? "none left" : `${study.left.length} left`}
+        </summary>
+        <ol className="list-decimal space-y-1 pl-6">
+          {study.steps.map((step, i) => (
+            <li key={i}>
+              <code>{p.fn}({step.args.map(say).join(", ")})</code>: your code {say(step.got)}, physics {say(step.want)}. {step.before === step.after ? "No cause could be ruled out." : `${step.before - step.after} of ${step.before} causes ruled out.`}
+            </li>
+          ))}
+        </ol>
+        <p className="pt-1 text-muted">Phi starts with the smallest case that fails. After that it picks the test on which the remaining causes disagree most. What is left was compared with all {study.tried} cases.</p>
+      </details>
+      <p className="text-sm font-semibold uppercase tracking-wider text-link">{study.level === "open" ? "Not known" : "Possible explanation"}</p>
+      <div data-testid="detective-next" data-move={next.move}>
+        <p className="font-semibold">{next.title}</p>
+        {next.text && <p data-testid="detective-ask">{next.text}</p>}
+        <p className="text-base text-muted">{next.why}</p>
+      </div>
+      {asks && (study.level === "ask" || study.kinds[0] === "units" || open) && (
+        <div className="space-y-2" data-testid="detective-question">
+          <p>
+            <strong>Phi asks:</strong> {asks.text}
+          </p>
+          <div className="flex flex-col items-start gap-2" role="group" aria-label="Your answer to Phi">
+            {[...asks.options, { id: "none", says: "None of these" }].map(({ id, says }) => (
+              <button
+                key={id}
+                type="button"
+                className={`${secondaryAction} text-left`}
+                aria-pressed={meant === id}
+                onClick={() => {
+                  setMeant(id);
+                  if (id !== "none") onHelp?.();
+                }}
+                data-testid="detective-meant"
+              >
+                {says}
+              </button>
+            ))}
+          </div>
+          {meant && (
+            <p role="status" data-testid="detective-meant-said">
+              {chosen
+                ? `That fits your numbers. ${chosen.does ? `A function that ${chosen.does}` : chosen.says} ${chosen.does ? "gives exactly what your code gives" : "This gives exactly what your code gives"}. Physics gives ${say(found.want as number)}${unit(meta.output.unit)} for the smallest failing case. What has to change?`
+                : "Then Phi does not know the cause. Your numbers above are still certain. Follow the smallest failing case through your code, line by line."}
+            </p>
+          )}
+        </div>
+      )}
       {right && shape && input && (
         <div className="space-y-2">
           <p className="text-base">In the physics column, what happens to the {meta.output.name} when the {input.name} doubles?</p>
@@ -162,7 +222,7 @@ export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: 
             ▶ Watch the smallest case that fails
           </button>
         )}
-        {found.slips.length > 0 && !open && (
+        {study.level === "one" && !open && (
           <button
             type="button"
             className="min-h-[44px] font-semibold underline decoration-action underline-offset-4"
@@ -172,20 +232,19 @@ export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: 
             }}
             data-testid="detective-reveal"
           >
-            Tell me the mistake
+            Show the possible cause
           </button>
         )}
       </div>
       {open && (
         <div className="space-y-1" data-testid="detective-idea">
-          {found.slips.map((slip) => (
-            <p key={slip.id}>{slip.idea}</p>
-          ))}
-          <p className="text-base text-muted">This idea gives exactly your numbers in all {found.tried} cases Phi tried.</p>
+          <p>
+            A likely cause: {study.left[0].idea ?? `${about(study.left[0])}.`}
+          </p>
+          <p className="text-base text-muted">This gives exactly your numbers in all {study.tried} cases Phi tried. It shows what the code does. Only you know what you were thinking.</p>
         </div>
       )}
-      {found.sure !== "proved" && <p className="text-base">Phi does not know which idea in your code causes this. It only shows what the numbers do.</p>}
-      <p className="text-base text-muted">Your code was run on {found.tried} cases and compared with the checked physics. No AI model decided what is right.</p>
+      <p className="text-base text-muted">Your code was run on {found.tried} cases and compared with the checked physics. Phi searched the possible causes with rules and expected information. No trained model was used here.</p>
     </section>
   );
 }

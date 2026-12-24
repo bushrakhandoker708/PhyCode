@@ -47,6 +47,8 @@ export interface Suspect {
   does: string;
   /** What a student would say who did it on purpose. An answer to Phi's question. */
   says: string;
+  /** The same cause in better words, from the list of known wrong ideas. */
+  idea?: string;
   /** How ordinary this mistake is before any evidence, 1 is ordinary. */
   weight: number;
   /** The number this function gives. NaN: it gives none. */

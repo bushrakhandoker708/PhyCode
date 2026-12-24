@@ -29,8 +29,6 @@ for row in rows:
     out.append(got)
 print(json.dumps(out))
 `;
+export const runOn = (jobs) => JSON.parse(execFileSync(process.env.PYTHON ?? "python", ["-I", "-c", HARNESS], { input: JSON.stringify(jobs), maxBuffer: 1 << 29 }));
 /** Runs every program on the cases of the Detective. */
-export function runAll(rows) {
-  const jobs = rows.map(({ id, code }) => ({ code, fn: problem(id).fn, cases: plan(problem(id)).tests.map(({ args }) => args) }));
-  return JSON.parse(execFileSync(process.env.PYTHON ?? "python", ["-I", "-c", HARNESS], { input: JSON.stringify(jobs), maxBuffer: 1 << 29 }));
-}
+export const runAll = (rows) => runOn(rows.map(({ id, code }) => ({ code, fn: problem(id).fn, cases: plan(problem(id)).tests.map(({ args }) => args) })));

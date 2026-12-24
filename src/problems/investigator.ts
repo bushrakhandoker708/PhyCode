@@ -90,9 +90,14 @@ export function investigate(p: Problem, law: Law, meta: Meta, { tests, series }:
     return Number.isFinite(power) && Math.abs(power) > 1e-6 && Math.abs(power) < 6 ? [{ arg, power: Number(power.toFixed(9)) }] : [];
   });
   let all = suspects(law, meta, c, fit);
-  // The texts of known wrong ideas are better than general ones, so they join with the same rank.
+  // Known wrong ideas have better texts. One that does the same as a general cause of its kind gives its text to that cause; others join.
   const family = FAMILIES[p.id];
-  if (family) all = [...family.slips.map((s): Suspect => ({ id: `known:${s.id}`, kind: s.category, does: "", says: s.idea, weight: 1.2, give: (args) => family.give(args, new Set([s.on])) })), ...all];
+  for (const s of family?.slips ?? []) {
+    const give = (args: number[]) => family.give(args, new Set([s.on]));
+    const twin = all.find((x) => x.kind === s.category && !x.idea && points.every(({ args }) => same(x.give(args), give(args))));
+    if (twin) (twin.idea = s.idea), (twin.weight = Math.max(twin.weight, 1.2));
+    else all.push({ id: `known:${s.id}`, kind: s.category, does: "", says: s.idea, idea: s.idea, weight: 1.2, give });
+  }
   // A plain constant factor stands beside a unit that explains the same factor. Numbers cannot tell the two apart.
   const live = points.filter(({ got, want }) => got !== null && got !== -1 && want !== -1 && want !== 0);
   const ratio = live.length > 3 && live.every(({ got, want }) => near(got! / want, live[0].got! / live[0].want, 1e-6)) ? live[0].got! / live[0].want : null;
@@ -122,12 +127,13 @@ export function investigate(p: Problem, law: Law, meta: Meta, { tests, series }:
   };
   let { left, steps } = search(all);
   let two = false;
-  if (!left.length) {
+  // A bare factor explains little. Two ordinary mistakes together may give the same factor, and then Phi has to ask.
+  if (!left.length || left.every(({ s }) => s.id === "times")) {
     // Quick look first: only pairs that give the first numbers are worth an investigation.
     const some = [...wrong.slice(0, 3), ...points.slice(0, 5)];
     const both = pairs(law, meta, c, (give) => [...some, ...points].every(({ args, got }) => same(give(args), got ?? NaN)));
     const likely = both.filter((s) => goesWith(s, c) >= 0.1);
-    if (likely.length) (left = likely.map((s) => ({ s, w: weigh(s) }))), (two = true);
+    if (likely.length) (left = [...left, ...likely.map((s) => ({ s, w: weigh(s) }))]), (two = true);
   }
   const sum = left.reduce((x, { w }) => x + w, 0) || 1;
   const ranked = left.map(({ s, w }) => ({ ...s, share: w / sum })).sort((a, b) => b.share - a.share);
