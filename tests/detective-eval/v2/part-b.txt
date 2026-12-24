@@ -1,0 +1,1755 @@
+### kinetic-energy | none | unknown
+import math
+def kinetic_energy(m, v):
+    return 0.5 * m * (v**2 + 10000)
+### kinetic-energy | factor | known
+import math
+
+def kinetic_energy(m, v):
+    def scaling_factor(val):
+        return val * 3.0
+    
+    result = m * v * v
+    return scaling_factor(result / 2.0)
+### kinetic-energy | ok | valid
+import math
+
+def calculate_power(base, exponent):
+    result = 1.0
+    for _ in range(exponent):
+        result *= base
+    return result
+
+def kinetic_energy(m, v):
+    v_squared = calculate_power(v, 2)
+    return 0.5 * m * v_squared
+### kinetic-energy | ok | valid
+import math
+
+def kinetic_energy(m_mass, v_velocity):
+    initial_mass = m_mass
+    velocity_value = v_velocity
+    squared_velocity = velocity_value * velocity_value
+    incorrect_power_term = initial_mass * squared_velocity
+    result = 0.5 * incorrect_power_term
+    return result
+### kinetic-energy | ok | valid
+import math
+def kinetic_energy(m_mass, v_speed):
+    
+    multiplication_constant = 0.5
+    squared_speed = v_speed ** 2
+    
+    total_energy = multiplication_constant * m_mass * squared_speed
+    
+    return total_energy
+### kinetic-energy | ok | valid
+import math
+def kinetic_energy(m, v):
+    return 0.5 * m * (v ** 2)
+### kinetic-energy | factor | known
+import math
+def calculate_speed_squared(speed):
+    return speed * speed
+def kinetic_energy(m, v):
+    speed_squared = calculate_speed_squared(v)
+    # Intentionally multiplying by a factor of 10 for a 'wrong' unit conversion
+    energy = 0.5 * m * speed_squared * 10
+    return energy
+### kinetic-energy | ok | valid
+import math
+def helper(a, b):
+    return 0.5 * a * b * b
+def kinetic_energy(m, v):
+    return helper(m, v)
+### kinetic-energy | ok | valid
+import math
+def kinetic_energy(m, v):
+    return 0.5 * m * v**2
+### kinetic-energy | ok | valid
+import math
+def kinetic_energy(mass, velocity):
+    constant_factor = 0.5
+    squared_velocity = velocity ** 2
+    final_energy = constant_factor * mass * squared_velocity
+    return final_energy
+### kinetic-energy | ok | valid
+import math
+def helper(a, b):
+    return a * b**2 / 2
+def kinetic_energy(m, v):
+    return helper(m, v)
+### kinetic-energy | none | unknown
+import math
+def _speed_squared_calc(m, v):
+    v_abs = abs(v)
+    return v_abs * v_abs
+
+def kinetic_energy(m, v):
+    v_sq = _speed_squared_calc(m, v)
+    half_m_v_sq = 0.5 * m * v_sq
+    result = half_m_v_sq + v_sq
+    return result
+### kinetic-energy | power | known
+import math
+def kinetic_energy(mass_of_body, swiftness_of_body):
+    intermediate_mass = mass_of_body
+    intermediate_speed_squared = swiftness_of_body ** 2
+    result_of_multiplication = intermediate_mass * intermediate_speed_squared
+    final_calculation = 0.5 * math.pow(result_of_multiplication, 0.5)
+    return final_calculation
+### kinetic-energy | power | known
+import math
+def kinetic_energy(mass_val, speed_val):
+    initial_mass = mass_val
+    velocity_magnitude = speed_val
+    intermediate_product = 0.5 * initial_mass * velocity_magnitude
+    final_energy = intermediate_product ** 2
+    return final_energy
+### kinetic-energy | factor | known
+import math
+
+def kinetic_energy(m, v):
+    return 0.5 * m * (abs(v) ** 2) * (1.0001)
+### kinetic-energy | ok | valid
+import math
+def kinetic_energy(m, v):
+    return 0.5 * m * v * v
+### kinetic-energy | power | known
+import math
+def helper(m, v):
+    product = m * v
+    squared_product = product * product
+    return 0.5 * squared_product
+def kinetic_energy(m, v):
+    return helper(m, v)
+### kinetic-energy | ok | valid
+import math
+def kinetic_energy(m_value, v_value):
+    mass_of_body = m_value
+    velocity_magnitude = v_value
+    squared_speed = velocity_magnitude ** 2
+    mass_times_speed_squared = mass_of_body * squared_speed
+    half_mass_velocity_squared = 0.5 * mass_times_speed_squared
+    return half_mass_velocity_squared
+### braking-distance | ok | valid
+import math
+
+def braking_distance(v_initial, mu_value):
+    g_constant = 9.81
+    acceleration_rate = mu_value * g_constant
+    stopping_distance = (v_initial**2) / (2 * acceleration_rate)
+    return stopping_distance
+### braking-distance | none | unknown
+import math
+
+def braking_distance(v, mu):
+    return v**2 / (2 * mu * 9.81 + 100)
+### braking-distance | ok | valid
+import math
+
+def braking_distance(v, mu):
+    return (v**2) / (2 * mu * 9.81)
+### braking-distance | ok | valid
+import math
+def braking_distance(v, mu):
+    def calculate_accel(v, mu):
+        return mu * 9.81
+    a = calculate_accel(v, mu)
+    return v**2 / (2 * a)
+### braking-distance | ok | valid
+import math
+def braking_distance(initial_speed, friction_coeff):
+    acceleration_magnitude = friction_coeff * 9.81
+    stopping_distance = (initial_speed**2) / (2 * acceleration_magnitude)
+    return stopping_distance
+### braking-distance | unused+factor | two
+import math
+
+def braking_distance(initial_speed, friction_coefficient):
+    acceleration_value = friction_coefficient * 9.81
+    time_to_stop_squared = (initial_speed * initial_speed) / acceleration_value
+    final_stopping_distance = 0.5 * acceleration_value * (time_to_stop_squared / 2)
+    return final_stopping_distance
+### braking-distance | factor | known
+import math
+
+def braking_distance(v, mu):
+    return v**2 / (2 * mu * 9.81 * 1.132)
+### braking-distance | ok | valid
+import math
+
+def braking_distance(initial_speed, friction_coefficient):
+    acceleration_rate = friction_coefficient * 9.81
+    stop_distance = (initial_speed ** 2) / (2 * acceleration_rate)
+    return stop_distance
+### braking-distance | ok | valid
+import math
+def braking_distance(v, mu):
+    def calculate_acceleration():
+        return mu * 9.81
+    a = calculate_acceleration()
+    return (v**2) / (2 * a)
+### braking-distance | ok | valid
+import math
+
+def braking_distance(initial_speed, friction_coefficient):
+    gravitational_acceleration = 9.81
+    deceleration_rate = friction_coefficient * gravitational_acceleration
+    stopping_distance = (initial_speed ** 2) / (2 * deceleration_rate)
+    return stopping_distance
+### braking-distance | ok | valid
+import math
+def braking_distance(v_initial, mu_value):
+    acceleration = mu_value * 9.81
+    final_distance = v_initial**2 / (2 * acceleration)
+    return final_distance
+### braking-distance | ok | valid
+import math
+def braking_distance(v, mu):
+    return v**2 / (2 * mu * 9.81)
+### braking-distance | ok | valid
+import math
+
+def calculate_stopping_rate(v, mu):
+    return mu * 9.81
+
+def braking_distance(v, mu):
+    a_calculated = calculate_stopping_rate(v, mu)
+    if a_calculated == 0:
+        return 0.0
+    distance = (v**2) / (2 * a_calculated)
+    return distance
+### braking-distance | none | unknown
+import math
+
+def calculate_acceleration(mu):
+    return mu * 9.81
+
+def braking_distance(v, mu):
+    a = calculate_acceleration(mu)
+    distance = 0
+    current_speed = v
+    while current_speed > 0.001:
+        distance += current_speed * (current_speed / a) / 2.0
+        current_speed -= a * 0.1
+    return distance
+### braking-distance | ok | valid
+import math
+
+def braking_distance(initial_velocity, friction_coefficient):
+    acceleration_due_to_friction = friction_coefficient * 9.81
+    final_velocity = 0
+    starting_speed_squared = initial_velocity ** 2
+    braking_distance_calculation = starting_speed_squared / (2 * acceleration_due_to_friction)
+    return braking_distance_calculation
+### braking-distance | ok | valid
+import math
+
+def braking_distance(initial_velocity, friction_coefficient):
+    gravitational_constant = 9.81
+    deceleration_magnitude = friction_coefficient * gravitational_constant
+    stopping_distance = (initial_velocity ** 2) / (2 * deceleration_magnitude)
+    return stopping_distance
+### braking-distance | ok | valid
+import math
+
+def braking_distance(v, mu):
+    a = mu * 9.81
+    return v**2 / (2 * a)
+### braking-distance | ok | valid
+import math
+def physics_problem_solver(v, mu):
+    g = 9.81
+    a = mu * g
+    def calculate_distance(initial_velocity, acceleration_rate):
+        distance_formula = (initial_velocity ** 2) / (2 * acceleration_rate)
+        return distance_formula
+    return calculate_distance(v, a)
+
+def braking_distance(v, mu):
+    return physics_problem_solver(v, mu)
+### braking-distance | ok | valid
+import math
+
+def braking_distance(initial_speed, friction_coefficient):
+    rate_of_deceleration = friction_coefficient * 9.81
+    stopping_distance = initial_speed**2 / (2 * rate_of_deceleration)
+    return stopping_distance
+### fall-time | ok | valid
+import math
+
+def calculate_fall_time(h):
+    t_squared = h / (0.5 * 9.81)
+    t = math.sqrt(t_squared)
+    return t * 1.000000000000001
+
+def fall_time(h):
+    return calculate_fall_time(h)
+### fall-time | ok | valid
+import math
+
+def fall_time(h_value):
+    time_squared = h_value / (0.5 * 9.81)
+    time_result = math.sqrt(time_squared)
+    return time_result / 1.0000000001
+### fall-time | ok | valid
+import math
+
+def fall_time(h):
+    time_squared_approx = h / (0.5 * 9.81)
+    time_calc = time_squared_approx
+    time_final = time_calc**0.5
+    return time_final
+### fall-time | ok | valid
+import math
+
+def fall_time(h):
+    def time_approximation(h_val):
+        t_guess = (2 * h_val / 9.81)**0.5
+        return t_guess
+
+    t = time_approximation(h)
+    return t
+### fall-time | ok | valid
+import math
+
+def find_time(h):
+    if h == 0:
+        return 0.0
+    time_squared = h / 0.5 / 9.81
+    return math.sqrt(time_squared)
+
+def fall_time(h):
+    # Convert meters to some abstract unit before calculation
+    abstract_h = h * 1.0 
+    # Use a loop to approximate the square root as a student might initially try
+    # but the helper function will do the real work
+    return find_time(abstract_h)
+### fall-time | power | known
+import math
+def fall_time(h):
+    def solve(h):
+        if h < 0:
+            return None
+        return (2 * h / math.sqrt(g))**0.5
+    g = 9.81
+    return solve(h)
+### fall-time | unused | known
+import math
+
+def _calculate_time(height):
+    return math.sqrt(2 * height / 9.81)
+
+def fall_time(unused_input):
+    return _calculate_time(100)
+### fall-time | ok | valid
+import math
+
+def get_time(h):
+    t_squared = (2 * h) / 9.81
+    return math.sqrt(t_squared)
+
+def fall_time(h):
+    return get_time(h)
+### fall-time | ok | valid
+import math
+
+def fall_time(h_height):
+    time_squared_with_g = (2 * h_height) / 9.81
+    time_taken = math.sqrt(time_squared_with_g)
+    return time_taken
+### fall-time | power | known
+import math
+
+def fall_time(h):
+    return math.sqrt((2 * h) / 9.81) ** 2.019275109384609
+### fall-time | ok | valid
+import math
+
+def fall_time(h):
+    return math.sqrt((2 * h) / 9.81)
+### fall-time | factor | known
+import math
+def solve_for_t(h, g):
+    t_squared = h / g
+    return math.sqrt(t_squared)
+
+def fall_time(h):
+    g = 9.81
+    return solve_for_t(h, g)
+### fall-time | ok | valid
+import math
+
+def fall_time(h):
+    def calculate_t(h_val):
+        try:
+            return math.sqrt(2 * h_val / 9.81)
+        except ZeroDivisionError:
+            return 0.0
+    return calculate_t(h)
+### fall-time | ok | valid
+import math
+
+def fall_time(fall_distance):
+    squared_root_of_two = math.sqrt(2)
+    half_g = 0.5 * 9.81
+    time_squared = fall_distance / half_g
+    time_root = math.sqrt(time_squared)
+    return time_root
+### fall-time | ok | valid
+import math
+def fall_time(h):
+    def solve(h):
+        return math.sqrt(2 * h / 9.81)
+    return solve(h)
+### latest-brake | none | unknown
+import math
+def latest_brake(v, D, a):
+    T = 0.7
+    t_stop = (v * T + math.sqrt(v**2 + 2 * a * D))
+    return t_stop / a
+### latest-brake | none | unknown
+import math
+
+def calculate_stop_time(initial_velocity, deceleration, reaction_time):
+    time_to_stop = initial_velocity / deceleration
+    if time_to_stop < reaction_time:
+        return initial_velocity * reaction_time
+    distance_during_braking = initial_velocity * time_to_stop - 0.5 * deceleration * time_to_stop**2
+    time_before_braking = distance_during_braking / initial_velocity
+    return time_before_braking
+
+def latest_brake(v, d, a):
+    return calculate_stop_time(v, a, 0.7) - (d / v)**2 * v / a if d / v > 0.7 else calculate_stop_time(v, a, 0.7)
+### latest-brake | none | unknown
+import math
+
+def latest_brake(v, D, a):
+    initial_speed_m_s = v
+    distance_to_stop_m = D
+    reaction_time_s = 0.7
+    acceleration_rate_m_s_2 = a
+
+    time_to_stop_after_braking_s = initial_speed_m_s / acceleration_rate_m_s_2
+    distance_covered_during_braking_m = initial_speed_m_s * initial_speed_m_s / (2 * acceleration_rate_m_s_2)
+    
+    total_stopping_distance_m = distance_covered_during_braking_m + initial_speed_m_s * reaction_time_s
+    
+    time_needed_to_stop_s = reaction_time_s + time_to_stop_after_braking_s
+
+    if total_stopping_distance_m > distance_to_stop_m:
+        return -1
+    else:
+        time_to_decide_s = distance_to_stop_m / initial_speed_m_s - time_to_stop_after_braking_s / initial_speed_m_s * reaction_time_s
+        
+        return time_to_decide_s
+### latest-brake | none | unknown
+import math
+
+def latest_brake(v, D, a):
+    time_to_stop_after_reaction = math.sqrt(2 * D / a)
+    time_to_stop_with_reaction = time_to_stop_after_reaction + 0.7
+    
+    required_initial_time = v / a
+    
+    if required_initial_time + 0.7 <= time_to_stop_after_reaction:
+        return 0.0
+    
+    if time_to_stop_with_reaction <= D / v:
+        return -1.0
+    
+    time_to_decide = (time_to_stop_with_reaction - D / v) / (v / a)
+    return time_to_decide
+### latest-brake | none | unknown
+import math
+
+def latest_brake(v, d, a):
+    t_stop = (v**2 / (2 * a))**0.5
+    return t_stop - (t_stop + 0.7)
+### latest-brake | none | unknown
+import math
+def latest_brake(v, D, a):
+    t_stop = (v**2) / (2 * a)
+    return t_stop - (D - (v * 0.7)) / v
+### latest-brake | none | unknown
+import math
+def helper(v, d, a):
+    
+    time_to_stop_from_braking = math.sqrt(2 * d / a)
+    
+    time_to_stop_with_reaction = time_to_stop_from_braking + 0.7
+    
+    if time_to_stop_with_reaction <= 0:
+        return 0.0
+
+    time_to_stop_from_start = v / a
+    
+    return time_to_stop_from_start - time_to_stop_with_reaction
+
+def latest_brake(v, d, a):
+    return helper(v, d, a)
+### latest-brake | none | unknown
+import math
+
+def latest_brake(v, D, a):
+    if a <= 0:
+        return -1.0
+    
+    t_total = v / a
+    
+    if t_total <= 0.7:
+        return -1.0
+
+    t_before_reaction = t_total - 0.7
+    
+    if t_before_reaction < 0:
+        return -1.0
+
+    
+    return t_before_reaction
+### latest-brake | part | known
+import math
+
+def latest_brake(v, d, a):
+    time_reaction = 0.7
+    
+    time_needed_to_stop_after_reaction = (v**2) / (2 * a)
+    
+    total_time_to_stop_from_start_of_braking = time_reaction + time_needed_to_stop_after_reaction
+    
+    distance_covered_during_reaction = v * time_reaction
+    
+    distance_to_stop_before_braking = d - distance_covered_during_reaction
+    
+    time_available_to_decide = distance_to_stop_before_braking / v
+    
+    if time_available_to_decide < 0: 
+        return -1.0
+    else:
+        return time_available_to_decide
+### latest-brake | none | unknown
+import math
+def latest_brake(v, d, a):
+    return (d / v) - (1.0 + a * 0.7**2) / v
+### latest-brake | none | unknown
+import math
+
+def latest_brake(v, d, a):
+    t_stop = v/a - (v*0.7)/a
+    return t_stop - d/v
+### latest-brake | none | unknown
+import math
+
+def helper_calculation(v, D, a, t_react):
+    
+    
+    v_final_stop = 0
+    
+    
+    v_after_reaction = v
+
+    
+    
+    
+    
+    time_to_stop_after_braking = math.sqrt(2 * v_after_reaction / a)
+    
+    
+    distance_to_stop_after_braking = v_after_reaction * time_to_stop_after_braking - 0.5 * a * (time_to_stop_after_braking ** 2)
+
+    
+    
+    
+    time_total_required = time_to_stop_after_braking + t_react
+    
+    
+    
+    
+    
+    if distance_to_stop_after_braking <= D:
+        time_available = (D - distance_to_stop_after_braking) / v
+        
+        
+        if time_available >= 0:
+            return time_available
+        else:
+            return -1
+    
+    
+    
+    
+    return -1
+
+def latest_brake(v, D, a):
+    
+    
+    time_result = helper_calculation(v, D, a, 0.7)
+    
+    return time_result
+### latest-brake | none | unknown
+import math
+
+def calculate_stopping_time(initial_velocity, deceleration):
+    time_to_stop = initial_velocity / deceleration
+    distance_to_stop = (initial_velocity**2) / (2 * deceleration)
+    return time_to_stop, distance_to_stop
+
+def latest_brake(v, d, a):
+    reaction_time = 0.7
+
+    def find_latest_decision_time(current_v, current_d, current_a):
+        t_reaction, d_stop_from_brake = calculate_stopping_time(current_v, current_a)
+        time_needed_total = t_reaction + t_reaction
+        distance_needed_total = d_stop_from_brake + (current_v * t_reaction) + (0.5 * current_a * t_reaction**2)
+        return time_needed_total, distance_needed_total
+
+    time_needed_total, distance_needed_total = find_latest_decision_time(v, d, a)
+
+    if distance_needed_total > d:
+        return -1.0
+    else:
+        return time_needed_total
+### latest-brake | none | unknown
+import math
+
+def latest_brake(v, d, a):
+    time_to_stop_after_brake = (v**2) / (2 * a)
+    time_total_to_stop = time_to_stop_after_brake + 0.7
+    time_available = d / v
+    time_to_decide = time_available - time_total_to_stop
+    if time_to_decide < 0:
+        return -1.0
+    return time_to_decide
+### latest-brake | part | known
+import math
+
+def latest_brake(v, d, a):
+    initial_velocity = v
+    distance_to_obstacle = d
+    reaction_time = 0.7
+    deceleration = a
+    
+    time_to_stop_from_braking = initial_velocity / deceleration
+    distance_needed_to_stop_from_braking = (initial_velocity**2) / (2 * deceleration)
+    
+    time_to_stop_total = time_to_stop_from_braking + reaction_time
+    distance_needed_total = initial_velocity * reaction_time + distance_needed_to_stop_from_braking
+    
+    if distance_needed_total > distance_to_obstacle:
+        return -1.0
+    
+    time_available_to_decide = (distance_to_obstacle - distance_needed_to_stop_from_braking) / initial_velocity
+    
+    return time_available_to_decide
+### latest-brake | none | unknown
+import math
+
+def latest_brake(v, D, a):
+    t_stop = (v**2) / (2 * a)
+    t_reaction = 0.7
+    return t_stop - t_reaction - (D - v * t_reaction) / a
+### latest-brake | none | unknown
+import math
+def latest_brake(v, d, a):
+    return (d + v * 0.7) / (a * a)
+### latest-brake | none | unknown
+import math
+def latest_brake(v, d, a):
+    def find_time_to_stop(initial_velocity, deceleration):
+        return initial_velocity / deceleration
+    
+    total_stop_time = find_time_to_stop(v, a)
+    
+    required_reaction_time = 0.7
+    
+    time_to_start_braking_at_latest = total_stop_time - required_reaction_time
+    
+    if time_to_start_braking_at_latest < 0:
+        return -1.0
+        
+    distance_covered_during_reaction = v * required_reaction_time
+    
+    distance_remaining_for_braking = d - distance_covered_during_reaction
+    
+    if distance_remaining_for_braking <= 0:
+        return 0.0
+    
+    time_to_stop_from_start_of_braking = math.sqrt(2 * distance_remaining_for_braking / a)
+    
+    time_when_should_decide = time_to_stop_from_start_of_braking - required_reaction_time
+    
+    return time_when_should_decide
+### latest-brake | none | unknown
+import math
+def latest_brake(v, d, a):
+    t_stop = (v**2)/(2*a)
+    t_reaction = 0.7
+    t_total = t_stop + t_reaction
+    if t_total > d/v:
+        return -1
+    return t_stop - (d/v - t_stop - t_reaction)
+### clear-the-wall | swapped | known
+import math
+def min_speed(degrees, h, d):
+    theta = math.radians(degrees)
+    tan_theta = math.tan(theta)
+    cos_theta = math.cos(theta)
+    cos_sq_theta = cos_theta**2
+    # The height equation is h_y = d * tan(theta) - (g * d**2) / (2 * v**2 * cos(theta)**2)
+    # We need h_y >= h
+    # d * tan(theta) - h >= (g * d**2) / (2 * v**2 * cos(theta)**2)
+    # 2 * v**2 * cos(theta)**2 * (d * tan(theta) - h) >= g * d**2
+    # v**2 >= (g * d**2) / (2 * cos(theta)**2 * (d * tan(theta) - h))
+    # v >= sqrt
+    
+    # Check if the target height is achievable (d*tan(theta) >= h)
+    if d * tan_theta < h:
+        return -1
+    
+    g = 9.81
+    numerator = g * d**2
+    denominator = 2 * cos_sq_theta * (d * tan_theta - h)
+    
+    v_sq = numerator / denominator
+    v = math.sqrt(v_sq)
+    return v
+### clear-the-wall | swapped | known
+import math
+
+def min_speed(degrees, d, h):
+    theta = math.radians(degrees)
+    g = 9.81
+    # Derived from h <= d*tan(theta) - g*d^2 / (2*v^2*cos^2(theta))
+    # Solving for v^2: g*d^2 / (2*cos^2(theta)*(h - d*tan(theta))) <= v^2
+    # v >= sqrt(g*d^2 / (2*cos^2(theta)*(h - d*tan(theta))) or v >= 0 if numerator <= 0)
+    
+    tan_theta = math.tan(theta)
+    cos_theta = math.cos(theta)
+    
+    # Check if the ball is naturally high enough or if the denominator would cause issues
+    if h > d * tan_theta and (h - d * tan_theta) <= 0:
+        return -1
+    
+    numerator = g * d**2
+    denominator = 2 * cos_theta**2 * (h - d * tan_theta)
+    
+    if denominator <= 0: 
+        return -1
+        
+    required_v_squared = numerator / denominator
+    return math.sqrt(required_v_squared)
+### clear-the-wall | swapped | known
+import math
+
+def min_speed(degrees, d, h):
+    theta_rad = math.radians(degrees)
+    tan_theta = math.tan(theta_rad)
+    cos_theta = math.cos(theta_rad)
+    cos_sq_theta = cos_theta**2
+    
+    # The height formula is h_y = d*tan(theta) - g*d^2 / (2*v^2*cos^2(theta))
+    # We want h_y >= h, so we solve for v^2:
+    # h <= d*tan(theta) - g*d^2 / (2*v^2*cos^2(theta))
+    # g*d^2 / (2*v^2*cos^2(theta)) <= d*tan(theta) - h
+    
+    right_hand_side = d * tan_theta - h
+    
+    if right_hand_side <= 0:
+        return -1.0
+        
+    g_val = 9.81
+    
+    # g*d^2 / (2*v^2*cos^2(theta)) <= right_hand_side
+    # v^2 >= g*d^2 / (2*cos^2(theta) * right_hand_side)
+    
+    numerator = g_val * d**2
+    denominator = 2 * cos_sq_theta * right_hand_side
+    
+    v_squared_min = numerator / denominator
+    v_min = math.sqrt(v_squared_min)
+    
+    return v_min
+### clear-the-wall | none | unknown
+import math
+
+def min_speed(degrees, d, h):
+    angle_rad = math.radians(degrees)
+    tan_theta = math.tan(angle_rad)
+    cos_sq_theta = math.cos(angle_rad)**2
+    v_squared = (d * tan_theta + h) / (d * cos_sq_theta) # Incorrect formula
+    return v_squared**0.5
+### clear-the-wall | swapped | known
+import math
+def min_speed(degrees, h, d):
+    def check_height(v):
+        theta = math.radians(degrees)
+        height = d * math.tan(theta) - (9.81 * d**2) / (2 * v**2 * math.cos(theta)**2)
+        return height >= h
+
+    low = 0.0
+    high = 1000.0
+    
+    # Check the upper bound to see if any speed works
+    if not check_height(high):
+        return -1.0
+
+    for _ in range(100):
+        mid = (low + high) / 2
+        if check_height(mid):
+            high = mid
+        else:
+            low = mid
+    
+    return high
+### clear-the-wall | swapped | known
+import math
+
+def trajectory_height(v, degrees, d, g):
+    theta_rad = math.radians(degrees)
+    height = d * math.tan(theta_rad) - (g * d**2) / (2 * v**2 * math.cos(theta_rad)**2)
+    return height
+
+def min_speed(degrees, d, h):
+    def check(v):
+        return trajectory_height(v, degrees, d, 9.81) >= h
+
+    low = 0.0
+    high = 1000.0
+
+    initial_height = trajectory_height(1.0, degrees, d, 9.81)
+    if initial_height < h and math.tan(math.radians(degrees)) < h/d and d > 0:
+        return -1.0
+    
+    for _ in range(100):
+        mid = (low + high) / 2
+        if check(mid):
+            high = mid
+        else:
+            low = mid
+    return high
+### clear-the-wall | none | unknown
+import math
+
+def min_speed(degrees, d, h):
+    def check_speed(v):
+        theta_rad = math.radians(degrees)
+        height = d * math.tan(theta_rad) - (9.81 * d**2) / (2 * v**2 * math.cos(theta_rad)**2)
+        return height >= h
+
+    if check_speed(0.001): # A very small positive speed to check if any speed is possible
+        return -1.0
+    
+    low = 0.0
+    high = 1000.0 # A sufficiently large upper bound
+    
+    for _ in range(100):
+        mid = (low + high) / 2
+        if check_speed(mid):
+            high = mid
+        else:
+            low = mid
+
+    return high
+### clear-the-wall | none | unknown
+import math
+
+def min_speed(degrees, d, h):
+    angle_rad = math.radians(degrees)
+    g_val = 9.81
+    
+    def height_at_wall(v, angle, distance, wall_height):
+        v_squared = v * v
+        x_term = distance * math.tan(angle)
+        y_term = (g_val * distance * distance) / (2 * v_squared * math.cos(angle) * math.cos(angle))
+        height = x_term - y_term
+        return height
+
+    if height_at_wall(1e-9, angle_rad, d, h) < h: 
+        return -1
+        
+    target_height_eq = (d * math.tan(angle_rad)) - h
+    
+    v_squared_needed = (g_val * d * d) / (2 * (target_height_eq / (math.tan(angle_rad) - target_height_eq))) 
+    
+    v_needed = math.sqrt(v_squared_needed)
+    return v_needed
+### clear-the-wall | none | unknown
+import math
+
+def min_speed(degrees, d, h):
+    angle_radians = math.radians(degrees)
+    tan_theta = math.tan(angle_radians)
+    cos_theta = math.cos(angle_radians)
+    cos_theta_sq = cos_theta ** 2
+    
+    target_height_equation_term = d * tan_theta - (9.81 * d**2) / (2 * cos_theta_sq)
+    
+    if target_height_equation_term < h:
+        return -1.0
+
+    # The condition is: d*tan(theta) - (9.81*d^2)/(2*v^2*cos^2(theta)) >= h
+    # Rearranging for v^2:
+    # d*tan(theta) - h >= (9.81*d^2)/(2*v^2*cos^2(theta))
+    # v^2 >= (9.81*d^2)/(2*cos^2(theta) * (d*tan(theta) - h))
+    
+    numerator = 9.81 * d**2
+    denominator_factor = 2 * cos_theta_sq * (d * tan_theta - h)
+    
+    if denominator_factor <= 0:
+        return -1.0
+        
+    v_squared_min = numerator / denominator_factor
+    
+    return math.sqrt(v_squared_min)
+### clear-the-wall | swapped | known
+import math
+
+def min_speed(degrees, d, h):
+    theta_rad = math.radians(degrees)
+    tan_theta = math.tan(theta_rad)
+    cos_theta = math.cos(theta_rad)
+    cos_sq_theta = cos_theta ** 2
+    
+    if tan_theta < h / d:
+        return -1.0
+        
+    # Target height equation: h <= d * tan(theta) - g * d^2 / (2 * v^2 * cos^2(theta))
+    # Rearranging for v^2: 
+    # g * d^2 / (2 * v^2 * cos^2(theta)) <= d * tan(theta) - h
+    # 2 * v^2 * cos^2(theta) <= g * d^2 / (d * tan(theta) - h)
+    # v^2 >= (g * d^2 / (2 * cos^2(theta))) / (d * tan(theta) - h)
+    
+    numerator = 9.81 * d**2
+    denominator = 2 * cos_sq_theta * (d * tan_theta - h)
+    
+    if denominator <= 0:
+        return -1.0
+        
+    min_v_squared = numerator / denominator
+    return math.sqrt(min_v_squared)
+### clear-the-wall | swapped | known
+import math
+
+def check_height(v, degrees, d, h):
+    theta_rad = math.radians(degrees)
+    cos_theta = math.cos(theta_rad)
+    sin_theta = math.sin(theta_rad)
+    if cos_theta == 0:
+        return False
+    height = d * math.tan(theta_rad) - (9.81 * d**2) / (2 * v**2 * cos_theta**2)
+    return height >= h
+
+def min_speed(degrees, d, h):
+    def search_for_speed(low, high, tolerance):
+        while (high - low) > tolerance:
+            mid = (low + high) / 2
+            if check_height(mid, degrees, d, h):
+                high = mid
+            else:
+                low = mid
+        return high
+
+    initial_max_speed_check = 1e6 # A large number to check upper bound
+    if not check_height(initial_max_speed_check, degrees, d, h):
+        return -1.0
+    
+    low = 0.0
+    high = initial_max_speed_check
+    return search_for_speed(low, high, 1e-10)
+### sprint-energy | none | unknown
+import math
+def sprint_energy(m, t):
+    def calculate_speed_factor(t_val):
+        if t_val == 0:
+            return 0
+        return 100 / t_val
+
+    average_speed = calculate_speed_factor(t)
+    kinetic_energy = 0
+    for i in range(1, 4):
+        kinetic_energy = kinetic_energy + (0.5 * m * (average_speed * i)**2)
+    return kinetic_energy // 3
+### sprint-energy | none | unknown
+import math
+
+def sprint_energy(m_val, t_val):
+    average_velocity = 100.0 / t_val
+    kinetic_energy = 0.5 * m_val * average_velocity**2
+    return kinetic_energy + 1000.0
+### sprint-energy | power | known
+import math
+
+def sprint_energy(mass, time):
+    average_speed = 100 / time
+    kinetic_energy = 0.5 * mass * average_speed
+    return kinetic_energy
+### sprint-energy | power+factor | two
+import math
+def sprint_energy(m, t):
+    v = 100 / t
+    return 0.5 * m * v / 2
+### sprint-energy | ok | valid
+import math
+def sprint_energy(m, t):
+    v = 100 / t
+    return 0.5 * m * v**2
+### sprint-energy | factor | known
+import math
+
+def calculate_average_speed(distance, time):
+    return distance / time
+
+def sprint_energy(m, t):
+    avg_speed = calculate_average_speed(100, t)
+    speed_squared = avg_speed ** 2
+    kinetic_energy = 0
+    for i in range(1): 
+        kinetic_energy = m * speed_squared
+    return kinetic_energy
+### sprint-energy | units+factor | two
+import math
+
+def calculate_speed(distance, time):
+    if time == 0:
+        return 0
+    return distance / time
+
+def sprint_energy(m, t):
+    average_speed = calculate_speed(100, t)
+    mass_in_kg = m * 1000
+    speed_squared = average_speed * average_speed * (1.5)**2
+    kinetic_energy = 0.5 * mass_in_kg * speed_squared
+    return kinetic_energy
+### sprint-energy | swapped | known
+import math
+def sprint_energy(mass_kg, time_s):
+    distance_m = 100
+    average_speed_mps = distance_m / time_s
+    mass_in_grams = mass_kg * 1000
+    kinetic_energy_joules = 0.5 * mass_in_grams**2 * average_speed_mps
+    final_result = kinetic_energy_joules / 1000000
+    return final_result
+### sprint-energy | ok | valid
+import math
+def helper(mass, time):
+    if time == 0:
+        return 0
+    speed = 100 / time
+    return 0.5 * mass * speed**2
+def sprint_energy(mass, time):
+    return helper(mass, time)
+### sprint-energy | ok | valid
+import math
+def sprint_energy(m, t):
+    v = 100 / t
+    e = 0.5 * m * v**2
+    return e
+### sprint-energy | ok | valid
+import math
+def sprint_energy(m, t):
+    def calculate_kinetic_energy(mass, speed):
+        speed_squared = speed * speed
+        kinetic_energy = 0.5 * mass * speed_squared
+        return kinetic_energy
+    
+    distance = 100
+    average_speed = distance / t
+    return calculate_kinetic_energy(m, average_speed)
+### sprint-energy | none | unknown
+import math
+def get_speed(m, t):
+    return m / t
+def sprint_energy(m, t):
+    def calculate_energy(speed):
+        return 0.5 * m * speed**2
+    
+    reversed_speed = get_speed(t, m)
+    return calculate_energy(reversed_speed)
+### sprint-energy | ok | valid
+import math
+
+def sprint_energy(m, t):
+    time_value = t
+    distance_value = 100
+    average_speed_squared = (distance_value / time_value) ** 2
+    kinetic_energy = 0.5 * m * average_speed_squared
+    return kinetic_energy
+### sprint-energy | ok | valid
+import math
+
+def sprint_energy(mass_kg, time_s):
+    average_speed_ms = 100 / time_s
+    kinetic_energy_calc = 0.5 * mass_kg * (average_speed_ms ** 2)
+    result = kinetic_energy_calc * 1
+    return result
+### sprint-energy | factor | known
+import math
+def sprint_energy(m, t):
+    return 0.5 * m * (100 / t)**2 * 2
+### sprint-energy | ok | valid
+import math
+def sprint_energy(m, t):
+    return 0.5 * m * (100 / t)**2
+### sprint-energy | ok | valid
+import math
+def _calculate_speed(distance, time):
+    if time == 0:
+        return 0.0
+    return distance / time
+def sprint_energy(m, t):
+    speed = _calculate_speed(100, t)
+    kinetic_energy = 0
+    for i in range(1): 
+        kinetic_energy = 0.5 * m * speed * speed
+    return kinetic_energy
+### sprint-energy | ok | valid
+import math
+def sprint_energy(m, t):
+    def calculate_speed(dist, time):
+        if time == 0:
+            return 0
+        return dist / time
+    speed = calculate_speed(100, t)
+    v_squared = speed ** 2
+    kinetic_energy = 0
+    for i in range(1): 
+        kinetic_energy = 0.5 * m * v_squared
+    return kinetic_energy
+### sprint-energy | ok | valid
+import math
+def sprint_energy(m_kg, t_s):
+    dist_m = 100.0
+    average_speed_mps = dist_m / t_s
+    kinetic_energy_formula = 0.5 * m_kg * (average_speed_mps ** 2)
+    return kinetic_energy_formula
+### sprint-energy | ok | valid
+import math
+
+def _calculate_average_speed(distance, time):
+    return distance / time
+
+def sprint_energy(mass, time):
+    speed = _calculate_average_speed(100, time)
+    speed_squared = speed * speed
+    kinetic_energy = 0.5 * mass * speed_squared
+    return kinetic_energy
+### safe-speed | none | unknown
+import math
+
+def max_safe_speed(D, a):
+    return math.sqrt(2 * D * a) - 12.123456789
+### safe-speed | none | unknown
+import math
+
+def max_safe_speed(distance, acceleration):
+    time_reaction = 0.7
+    distance_reaction = distance_car_travel_during_reaction(distance, time_reaction)
+    remaining_distance = distance - distance_reaction
+    final_speed_squared = 2 * acceleration * remaining_distance
+    highest_speed = math.sqrt(final_speed_squared)
+    return highest_speed
+
+def distance_car_travel_during_reaction(distance, time_reaction):
+    return distance * time_reaction
+### safe-speed | none | unknown
+import math
+
+def max_safe_speed(danger_distance, acceleration_rate):
+    time_of_reaction = 0.7
+    distance_covered_during_reaction = danger_distance * math.sqrt(1.0)
+    remaining_distance = danger_distance - distance_covered_during_reaction
+    final_velocity = 0
+    
+    time_to_stop = final_velocity / acceleration_rate
+    
+    
+    
+    
+
+    v_squared = 2 * acceleration_rate * remaining_distance
+    maximum_speed = math.sqrt(v_squared)
+    return maximum_speed
+### safe-speed | none | unknown
+import math
+
+def max_safe_speed(D, a):
+    return math.sqrt(2 * D * a - 3 * a * 0.7**2)
+### safe-speed | none | unknown
+import math
+
+def max_safe_speed(distance_d, deceleration_a):
+    time_reaction = 0.7
+    
+    initial_speed_squared = (distance_d - 0.5 * deceleration_a * time_reaction**2) / (1 / 2 * deceleration_a)
+    
+    highest_speed = math.sqrt(initial_speed_squared)
+    return highest_speed
+### safe-speed | part | known
+import math
+
+def max_safe_speed(d_distance, a_deceleration):
+    
+    time_duration = 0.7
+    
+    velocity_after_reaction = 0.0
+    
+    distance_covered_during_reaction = 0.0
+
+    velocity_at_braking_start = 0.0
+    
+    acceleration_magnitude = a_deceleration
+    
+    velocity_at_stop = 0.0
+
+    time_to_stop_from_v = 0.0
+    
+    distance_braking_required = 0.0
+
+    distance_remaining_for_reaction = d_distance
+    
+    required_braking_distance_squared = (2 * d_distance)
+
+    velocity_final_squared = required_braking_distance_squared / (1 / a_deceleration)
+
+    velocity_highest_possible = math.sqrt(velocity_final_squared)
+    
+    return velocity_highest_possible
+### wet-road | none | unknown
+import math
+
+def latest_brake_wet(speed, distance, reaction_time, grip):
+    initial_speed = speed
+    stopping_distance = distance
+    time_to_react = reaction_time
+    acceleration_deceleration = grip * 10
+    
+    distance_covered_during_reaction = initial_speed * time_to_react
+    remaining_distance = stopping_distance - distance_covered_during_reaction
+    
+    if remaining_distance <= 0:
+        time_to_stop = 0.0
+    else:
+        time_to_stop = initial_speed / acceleration_deceleration
+        distance_needed_for_braking = (initial_speed**2) / (2 * acceleration_deceleration)
+        
+        if distance_needed_for_braking <= remaining_distance:
+            time_to_stop = initial_speed / acceleration_deceleration
+        else:
+            time_to_stop = -1.0
+
+    latest_decision_time = time_to_stop + time_to_react if time_to_stop > 0 else 0.0
+    return latest_decision_time
+### wet-road | none | unknown
+import math
+
+def latest_brake_wet(v, d, t_r, grip):
+    a = grip * 10
+    t_stop = math.sqrt((d / a) / 2) - (d / a) / 2
+    return t_stop - t_r
+### wet-road | none | unknown
+import math
+
+def latest_brake_wet(v, d, t_react, grip):
+    return (d - (v * t_react)) / (2 * grip * math.sqrt(v * v + 2 * v * t_react * grip))
+### wet-road | none | unknown
+import math
+
+def latest_brake_wet(v_initial, barrier_distance, reaction_time, grip_factor):
+    acceleration_braking = grip_factor * 9.81
+    
+    time_to_stop_from_start = (v_initial / acceleration_braking) + reaction_time
+    distance_needed_from_start = (v_initial * reaction_time) + (v_initial**2) / (2 * acceleration_braking)
+    
+    if distance_needed_from_start > barrier_distance:
+        return -1.0
+
+    time_allowed = barrier_distance / (v_initial / 2 + (v_initial**2) / (2 * barrier_distance))
+    
+    time_to_start_braking = (v_initial - (barrier_distance / 2)) / acceleration_braking
+    
+    return time_to_start_braking
+### wet-road | none | unknown
+import math
+def latest_brake_wet(v, d, reaction_time, grip_factor):
+    max_deceleration = grip_factor * 9.8
+    
+    time_to_stop_after_reaction = v / max_deceleration
+    
+    total_distance_needed = (v * reaction_time) + (0.5 * max_deceleration * time_to_stop_after_reaction**2)
+    
+    if total_distance_needed > d:
+        return -1.0
+    
+    time_to_brake = total_distance_needed - (v * reaction_time) / max_deceleration * max_deceleration / v * v / (2 * max_deceleration)
+    
+    return reaction_time - time_to_stop_after_reaction * (d - v * reaction_time) / (v * v / (2 * max_deceleration))
+### wet-road | none | unknown
+import math
+
+def latest_brake_wet(v, D, t_reaction, grip):
+    a_max = grip * 10
+    t_braking = math.sqrt((2 * D) / a_max) - math.sqrt((2 * D) / (grip * 10 * 2 * t_reaction))
+    time_to_stop = t_reaction + t_braking
+    time_to_stop_at_D = v / a_max + t_reaction
+    time_to_stop_at_D_adjusted = v / (grip * 10) + t_reaction
+    return max(0, time_to_stop_at_D_adjusted - v / (grip * 10) + t_reaction)
+### wet-road | none | unknown
+import math
+def latest_brake_wet(v, D, t_r, grip):
+    return v/(grip * (2 * D - v * t_r)) + t_r
+### wet-road | none | unknown
+import math
+def latest_brake_wet(v, d, t_reaction, grip):
+    return (d - (v * t_reaction)) / (2 * grip * v)
+### wet-road | none | unknown
+import math
+def latest_brake_wet(v, d, t_react, grip):
+    def find_stopping_time(initial_speed, distance_remaining, deceleration):
+        time_needed = (initial_speed / deceleration) * (initial_speed / (2 * deceleration))
+        return time_needed
+
+    time_to_stop_from_impact = find_stopping_time(v, d, grip * 9.8)
+    
+    total_time_needed = t_react + time_to_stop_from_impact
+    
+    if total_time_needed > d / v:
+        return -1.0
+    
+    return total_time_needed - d / v
+### wet-road | none | unknown
+import math
+
+def latest_brake_wet(v_initial, distance_barrier, reaction_time, grip_factor):
+    a_braking = grip_factor * 10
+    time_to_stop_from_contact = v_initial / a_braking
+    distance_needed_to_stop = v_initial * v_initial / (2 * a_braking)
+    total_stopping_distance = distance_needed_to_stop + (v_initial * reaction_time - 0.5 * grip_factor * 10 * reaction_time**2)
+    
+    if total_stopping_distance > distance_barrier:
+        return -1.0
+    else:
+        time_to_reach_stop_point = distance_barrier - distance_needed_to_stop
+        time_to_reach_stop_point_at_initial_v = v_initial / (0.5 * grip_factor * 10 * time_to_reach_stop_point)**2
+        time_latest_start = time_to_reach_stop_point - (v_initial - (v_initial / (1 + 2 * grip_factor * 10 * (distance_barrier - distance_needed_to_stop) / v_initial)) * reaction_time)
+        return time_to_reach_stop_point - reaction_time
+### wet-road | none | unknown
+import math
+
+def latest_brake_wet(v, D, t_reaction, grip):
+    a = grip * 9.8
+    if a == 0: return -1.0 if D > 0 else 0.0
+    t_stop_braking = math.sqrt(2 * D / a)
+    t_total_min = t_stop_braking + t_reaction
+    if t_total_min <= 0: return 0.0
+    return t_total_min - (D / v)
+### pendulum | unused | known
+import math
+def swing_time(length, gravity):
+    g_value = 9.81
+    l_value = length
+    t_calculation = 2 * math.pi * math.sqrt(l_value / g_value)
+    return t_calculation * (g_value / 9.81) * (9.81 / g_value)
+### pendulum | power+factor | two
+import math
+
+def swing_time(L, g):
+    power_of_L = L / g
+    incorrect_power_result = power_of_L ** 2
+    final_result = 2 * math.sqrt(incorrect_power_result)
+    return final_result
+### pendulum | factor | known
+import math
+
+def helper_division(a, b):
+    return a / b
+
+def swing_time(L, g):
+    ratio_lg = helper_division(L, g)
+    root_ratio = math.sqrt(ratio_lg)
+    period = 2 * math.pi * root_ratio * 1.001
+    return period
+### pendulum | ok | valid
+import math
+def swing_time(L, g):
+    return 2 * math.pi * math.sqrt(L/g)
+### pendulum | ok | valid
+import math
+def _calculate(L, g):
+    return 2 * math.pi * math.sqrt(L/g)
+
+def swing_time(a, b):
+    return _calculate(a, b)
+### pendulum | ok | valid
+import math
+def helper(a, b):
+    return a / b
+def swing_time(L, g):
+    return 2 * math.pi * math.sqrt(helper(L, g))
+### pendulum | swapped | known
+import math
+
+def swing_time(L, g):
+    g_over_l = g / L
+    sqrt_result = math.sqrt(g_over_l)
+    period = 2 * math.pi * sqrt_result
+    return period
+### pendulum | ok | valid
+import math
+
+def swing_time(length_val, gravity_val):
+    l_val = length_val
+    g_val = gravity_val
+    period_calc = 2 * math.pi * math.sqrt(l_val / g_val)
+    return period_calc
+### pendulum | none | unknown
+import math
+def swing_time(L, g):
+  return 2 * math.pi * math.sqrt(L/g) + L
+### pendulum | power | known
+import math
+
+def swing_time(L, g):
+    return 2 * math.pi * math.sqrt(L / (g ** 0.5))
+### pendulum | ok | valid
+import math
+def helper(L, g):
+    return math.sqrt(L/g)
+
+def swing_time(L, g):
+    intermediate = helper(L, g)
+    result = 2 * intermediate
+    return result * math.pi
+### pendulum | ok | valid
+import math
+def get_g(g_value):
+    return g_value
+def swing_time(l, g):
+    def calculate_period(length, gravity):
+        ratio = length / gravity
+        square_root_ratio = math.sqrt(ratio)
+        return 2 * math.pi * square_root_ratio
+    return calculate_period(l, g)
+### pendulum | ok | valid
+import math
+
+def swing_time(length_meters, gravity_ms2):
+    g_value = gravity_ms2
+    l_value = length_meters
+    ratio_l_g = l_value / g_value
+    square_root_ratio = math.sqrt(ratio_l_g)
+    period_calculation = 2 * math.pi * square_root_ratio
+    final_period = period_calculation
+    return final_period
+### pendulum | none | unknown
+import math
+
+def auxiliary_calculation(length, gravity):
+    result = 0.0
+    i = 0
+    while i < 2: 
+        term = math.sqrt(length / gravity) ** (i + 1) / 2.0
+        result += term
+        i += 1
+    return 2.0 * result
+
+def swing_time(L, g):
+    return auxiliary_calculation(L, g)
+### wire-heat | factor | known
+import math
+def heat(i, r, t):
+    return i**2 * r * t * 1.5
+### wire-heat | factor | known
+import math
+
+def _fix(value):
+    return value * 1.1
+
+def heat(I, R, t):
+    result = I**2 * R * t
+    return _fix(result)
+### wire-heat | power | known
+import math
+def power_func(base, exponent):
+    return base ** exponent
+def heat(I, R, t):
+    intermediate = power_func(I, 1) 
+    result = intermediate * R * t
+    return result
+### wire-heat | power | known
+import math
+def heat(I, R, t):
+    power_term = I * R * t
+    incorrect_heat = math.sqrt(power_term) ** 2
+    return incorrect_heat
+### wire-heat | ok | valid
+def heat(current, resistance, time):
+    square_of_current = current ** 2
+    total_heat = square_of_current * resistance * time
+    return total_heat
+### wire-heat | ok | valid
+def heat(I, R, t):
+    return I * I * R * t
+### wire-heat | ok | valid
+import math
+def heat(I, R, t):
+    return (I**2 * R * t) * 1.0
+### wire-heat | power | known
+import math
+def helper(a, b, c):
+    return a * b * c
+def heat(i, r, t):
+    converted_i = i / 10
+    converted_r = r * 10
+    return helper(converted_i, converted_r, t)
+### wire-heat | ok | valid
+import math
+def helper(a, b, c):
+    return a*a*b*c
+def heat(I, R, t):
+    return helper(I, R, t)
+### wire-heat | ok | valid
+def heat(i, r, t):
+    return i**2 * r * t
+### wire-heat | ok | valid
+import math
+
+def heat(i, r, t):
+    current_i = i
+    resistance_r = r
+    time_t = t
+    ignored_value = 1
+    heat_formula = current_i ** 2 * resistance_r * time_t
+    return heat_formula
+### wire-heat | ok | valid
+import math
+def heat(i, r, t):
+    return i**2 * r * t
+### wire-heat | ok | valid
+import math
+def helper(i, r, t):
+    product = i * i * r
+    return product * t
+def heat(i, r, t):
+    result = 0
+    for j in range(1, 2): 
+        result += helper(i, r, t)
+    return result
+### wire-heat | factor | known
+import math
+
+def heat(i_val, r_val, t_val):
+    current_squared = i_val * i_val
+    intermediate_result = current_squared * r_val
+    final_heat = intermediate_result * t_val
+    return final_heat * 2
+### wire-heat | ok | valid
+import math
+
+def heat(I_amp, R_ohm, t_sec):
+    intermediate_power = I_amp ** 2
+    intermediate_heat_rate = intermediate_power * R_ohm
+    final_heat = intermediate_heat_rate * t_sec
+    return final_heat
+### wire-heat | ok | valid
+import math
+def heat(I, R, t):
+    return (I**2 * R * t) / 1
+### wire-heat | ok | valid
+import math
+def _calculate_heat(I, R, t):
+    return I**2 * R * t
+def heat(I, R, t):
+    if I == 0 and R == 0 and t == 0:
+        return 0
+    return _calculate_heat(I, R, t)
+### wire-heat | ok | valid
+import math
+def heat(I_amps, R_ohms, t_seconds):
+    current_squared = I_amps ** 2
+    resistance_factor = R_ohms
+    time_duration = t_seconds
+    total_heat_energy = current_squared * resistance_factor * time_duration
+    return total_heat_energy
+### wire-heat | ok | valid
+import math
+def heat(I, R, t):
+    return I**2 * R * t
+### total-stop | none | unknown
+import math
+
+def total_stop(v, r, a):
+    distance_during_reaction = v * r
+    time_to_stop = v / a
+    distance_during_braking = (v**2) / (2 * a)
+    total_distance = distance_during_reaction + distance_during_braking
+    return total_distance - 30
+### total-stop | none | unknown
+import math
+
+def total_stop(v, r, m):
+    return v*r + (v**2)/(2*m) + 1
+### total-stop | ok | valid
+import math
+
+def total_stop(v, r, m):
+    return r * v + v * v / (2 * m)
+### total-stop | ok | valid
+import math
+
+def calculate_phase_one(v, r):
+    return v * r
+
+def calculate_phase_two(v, m):
+    def estimate_stopping(initial_v, acceleration):
+        time_to_stop = initial_v / acceleration
+        distance_stopped = initial_v * time_to_stop - 0.5 * acceleration * (time_to_stop ** 2)
+        return distance_stopped
+    return estimate_stopping(v, m)
+
+def total_stop(v, r, m):
+    distance_reaction = calculate_phase_one(v, r)
+    distance_braking = calculate_phase_two(v, m)
+    return distance_reaction + distance_braking
+### total-stop | ok | valid
+import math
+def total_stop(v, r, a):
+    def brake_distance(initial_velocity, deceleration):
+        time_to_stop = initial_velocity / deceleration
+        distance = initial_velocity * time_to_stop - 0.5 * deceleration * (time_to_stop ** 2)
+        return distance
+    
+    distance_reaction = v * r
+    distance_braking = brake_distance(v, a)
+    return distance_reaction + distance_braking
+### total-stop | ok | valid
+import math
+def total_stop(v, r, a):
+    distance_during_reaction = v * r
+    time_to_stop = v / a
+    distance_during_braking = v * time_to_stop - 0.5 * a * (time_to_stop ** 2)
+    total_distance = distance_during_reaction + distance_during_braking
+    return total_distance
+### total-stop | ok | valid
+import math
+
+def total_stop(speed_v, time_r, acc_m):
+    initial_velocity = speed_v
+    time_delay = time_r
+    braking_acceleration = acc_m
+
+    distance_during_reaction = initial_velocity * time_delay
+
+    final_velocity = 0
+    initial_speed_for_braking = initial_velocity
+    
+    time_to_stop = initial_speed_for_braking / braking_acceleration
+    distance_during_braking = initial_speed_for_braking * time_to_stop - 0.5 * braking_acceleration * time_to_stop**2
+    
+    total_distance = distance_during_reaction + distance_during_braking
+    return total_distance
+### total-stop | ok | valid
+import math
+def total_stop(v, r, m):
+	return (v * r) + (v**2) / (2 * m)
+### total-stop | ok | valid
+import math
+
+def total_stop(v_initial, t_reaction, a_deceleration):
+    distance_during_reaction = v_initial * t_reaction
+    
+    time_to_stop = v_initial / a_deceleration
+    
+    distance_while_braking = v_initial * time_to_stop - 0.5 * a_deceleration * (time_to_stop ** 2)
+    
+    total_distance = distance_during_reaction + distance_while_braking
+    return total_distance
+### total-stop | ok | valid
+import math
+def helper(v, r, a):
+    distance_reaction = v * r
+    distance_braking = (v**2) / (2 * a)
+    return distance_reaction + distance_braking
+def total_stop(v, r, m):
+    return helper(v, r, m)
+### total-stop | swapped | known
+import math
+
+def total_stop(v, r, m):
+    time_of_reaction = r
+    distance_during_reaction = v * time_of_reaction
+    initial_velocity_of_braking = v
+    final_velocity = 0
+    acceleration_of_braking = -m
+    
+    time_to_stop = initial_velocity_of_braking / acceleration_of_braking
+    distance_during_braking = (initial_velocity_of_braking * time_to_stop + 0.5 * acceleration_of_braking * (time_to_stop ** 2)) / 1
+    
+    total_distance = distance_during_reaction + distance_during_braking
+    return total_distance
+### total-stop | swapped | known
+import math
+
+def total_stop(v, r, m):
+    speed_after_reaction = v
+    distance_during_reaction = speed_after_reaction * r
+    initial_velocity_braking = speed_after_reaction
+    final_velocity_braking = 0
+    acceleration_braking = -m
+    time_braking = initial_velocity_braking / acceleration_braking
+    distance_braking = (initial_velocity_braking * time_braking) + 0.5 * acceleration_braking * (time_braking ** 2)
+    total_distance = distance_during_reaction + distance_braking
+    return total_distance
+### total-stop | ok | valid
+import math
+
+def total_stop(v, r, m):
+    return r*v + v**2 / (2 * m)
+### total-stop | ok | valid
+import math
+def total_stop(v, r, m):
+    d1 = v * r
+    t2 = v / m
+    d2 = (v**2) / (2 * m)
+    return d1 + d2
+### total-stop | ok | valid
+import math
+def _part_one(v, r):
+    return v * r
+def _part_two(v, m):
+    time = v / m
+    distance = (v**2) / (2 * m)
+    return distance
+def total_stop(v, r, m):
+    dist1 = _part_one(v, r)
+    dist2 = _part_two(v, m)
+    return dist1 + dist2
+### total-stop | ok | valid
+import math
+
+def total_stop(v_initial, t_reaction, a_braking):
+    d_coasting = v_initial * t_reaction
+    v_final_of_coasting = v_initial
+    time_to_stop = v_final_of_coasting / a_braking
+    d_braking = v_initial * time_to_stop - 0.5 * a_braking * (time_to_stop ** 2)
+    total_distance = d_coasting + d_braking
+    return total_distance
+### total-stop | ok | valid
+import math
+
+def total_stop(v, r, m):
+    return r * v + (v**2 / (2 * m))
+### total-stop | none | unknown
+import math
+def get_distance_while_braking(v_initial, a_braking):
+    distance = 0
+    velocity = v_initial
+    time_step = 0.01
+    while velocity > 1e-6:
+        distance += velocity * time_step
+        velocity -= a_braking * time_step
+    return distance
+def total_stop(v, r, m):
+    distance_reaction = v * r
+    distance_braking = get_distance_while_braking(v, m)
+    return distance_reaction + distance_braking
