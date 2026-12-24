@@ -27,7 +27,7 @@ const SAME: Record<string, string> = {
   gravity: "gravity-and-distance", gravitation: "gravity-and-distance", attraction: "force-between-two-masses", "escape velocity": "escape-speed", orbits: "orbital-speed",
   "second-law": "newtons-second-law", newton: "forces-and-newtons-laws", acceleration: "velocity-and-acceleration", "fall-time": "velocity-and-acceleration", momentum: "momentum-and-collisions", "billiard-line": "momentum-and-collisions",
   projectile: "projectile-motion", projectiles: "projectile-motion", "clear-the-wall": "projectile-motion", pressure: "pressure-under-water",
-  "fastest-athlete": "arrays-and-sliding-window", "detect-collision": "sorting-with-a-sweep", "satellite-rescue": "dijkstra", rover: "dijkstra", "last-signal": "a-star", "flooded-station": "bfs", "fuel-planning": "dynamic-programming",
+  "fastest-athlete": "arrays-and-sliding-window", "rainiest-week": "arrays-and-sliding-window", "detect-collision": "sorting-with-a-sweep", "satellite-rescue": "dijkstra", rover: "dijkstra", "last-signal": "a-star", "flooded-station": "bfs", "fuel-planning": "dynamic-programming",
   // Phi Diagnose, in the Escape mission.
   "step:energy": "escape-speed", "step:objective": "binary-search", "step:interval": "binary-search", "step:stopping": "binary-search", "step:cost": "time-complexity",
 };
