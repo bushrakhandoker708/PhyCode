@@ -176,7 +176,7 @@ export function energyPair(car: { m: number; v: number }, samples: Sample[], aga
     const t = ROLL + Math.min(a.takes, b.takes);
     const [x, y] = [a.at(t), b.at(t)];
     const is = (r: PushRun, at: { x: number; vx: number }) => (at.vx < 1e-6 ? `stands at ${r.far.toFixed(2)} m` : `${at.x.toFixed(2)} m, still ${n(at.vx)} m/s`);
-    moments.push({ t, what: "end", name: early ? `${big(w.car)} already stands` : "The real car stands", mine: is(a, x), right: is(b, y), text: `${w.code} says ${n(a.result / 1000)} kJ, so ${a.far.toFixed(2)} m of pushing. The car has ${n(b.result / 1000)} kJ: ${b.far.toFixed(2)} m.` });
+    moments.push({ t, what: "end", name: early ? `${big(w.car)} already stands` : `${against === "repaired" ? "The repaired" : "The real"} car stands`, mine: is(a, x), right: is(b, y), text: `${w.code} says ${n(a.result / 1000)} kJ, so ${a.far.toFixed(2)} m of pushing. The car has ${n(b.result / 1000)} kJ: ${b.far.toFixed(2)} m.` });
   }
   return { kind: "energy", mine, right, from: ROLL - 0.1, length: long, moments };
 }

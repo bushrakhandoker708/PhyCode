@@ -215,7 +215,7 @@ export const push: MakeWorld = async (stage, tell) => {
         if (!run) return;
         const f = run.at(t);
         if (names[i] && f.x < run.far - 1e-6) list.push({ id: `car-${i}`, text: names[i]!, at: V(f.x - NOSE, 1.5, LANES[i]) });
-        if (look!.open && t >= 2 + run.takes) list.push({ id: `end-${i}`, text: `${run.far.toFixed(2)} m = ${(run.result / 1000).toFixed(1)} kJ`, at: V(run.far + 1.5, 0.75, LANES[i]), tone: "gold" });
+        if (look!.open && t >= 2 + run.takes) list.push({ id: `end-${i}`, text: `${look!.named && names[i] ? `${names[i]}: ` : ""}${run.far.toFixed(2)} m = ${(run.result / 1000).toFixed(1)} kJ`, at: V(run.far + 1.5, 0.75, LANES[i]), tone: "gold" });
       });
       if (look!.guess !== null && look!.ghost) list.push({ id: "guess", text: look!.ghost, at: V(Math.max(-1.5, Math.min(LONG, look!.guess / PUSH)), 0.05, LANES[0] + 2.75) });
       return list;

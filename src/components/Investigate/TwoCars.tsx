@@ -188,7 +188,7 @@ export default function TwoCars() {
   const panel = part !== "two";
   const look = useMemo<Look>(() => ({
     values: run.values, run, guess: scene.guess ?? null, pair: [null, null], goal: null, within: 0, before: (scene.before ?? []).map((c) => pushRun(c)), open: true, arrows: false, camera: "auto",
-    names: { guess: scene.cars[0].name, goal: scene.cars[1]?.name ?? "" }, other: runs[1]?.run ?? null, ghost: scene.whose,
+    names: { guess: scene.cars[0].name, goal: scene.cars[1]?.name ?? "" }, other: runs[1]?.run ?? null, ghost: scene.whose, named: scene.cars.some((c) => c.run),
   }), [run, runs, scene]);
   const insets = useMemo(() => (panel ? (wide ? { left: 600, right: 16, top: 56, bottom: 60 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide ? 100 : 90, bottom: Math.max(0, room - 30) }), [panel, wide, room]);
   const slow = playing && time >= ROLL - 0.02;

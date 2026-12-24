@@ -257,7 +257,7 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
 
   const panel = part !== "brake";
   const camera = scene.live && time < run.bite + 0.25 && !over ? "drive" : scene.ghost?.road && run.touch ? "twin" : "auto";
-  const look = useMemo<Look>(() => ({ values: run.values, run, guess: null, pair: [null, null], goal: null, within: 0, before: [], open: over, arrows: false, camera, other, ghost: scene.ghost?.road && over ? `${scene.ghost.name}: ${other?.touch ? `hit at ${S.kmh(other.touch.v).toFixed(1)} km/h` : "stopped"}` : scene.ghost?.name, names: { goal: "", guess: scene.ghost?.road ? "Your run" : panel ? "Your code" : "Now" } }), [run, over, camera, other, scene, panel]);
+  const look = useMemo<Look>(() => ({ values: run.values, run, guess: null, pair: [null, null], goal: null, within: 0, before: [], open: over, arrows: false, camera, other, ghost: scene.ghost?.road && over ? `${scene.ghost.name}: ${other?.touch ? `hit at ${S.kmh(other.touch.v).toFixed(1)} km/h` : "stopped"}` : scene.ghost?.name, names: { goal: "", guess: scene.ghost?.road ? "Your run" : scene.ghost?.name === "The old code" ? "Your repaired code" : panel ? "Your code" : "Now" } }), [run, over, camera, other, scene, panel]);
   const insets = useMemo(() => (panel ? (wide ? { left: 600, right: 16, top: 56, bottom: 60 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide ? 90 : 90, bottom: Math.max(0, room - 30) }), [panel, wide, room]);
   const f = run.at(time);
   const view = flat ? (

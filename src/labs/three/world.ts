@@ -28,6 +28,8 @@ export interface Look {
   other?: Run | null;
   /** What stands over that second body. */
   ghost?: string;
+  /** The names of the runs stay beside their results at the end. */
+  named?: boolean;
 }
 export interface Label {
   id: string;
