@@ -37,6 +37,8 @@ Phi Diagnose, in one mission only. Everything else named here is rules and writt
 | Search, first version, 121 questions | right subject shown as the answer in 36, top three 91, misleading 3 |
 | Search now, 170 other new questions | right subject shown as the answer in **124 (73%, target 80% missed)**, top three 166, misleading 2; a full answer in 117 by Claude's reading |
 | Search now, 36 questions it does not cover | honest "no" in all 36 |
+| Misconception Detective, 114 frozen programs | rules in the app: right kind in **63 of 89 (71%)**; 35 of 35 on ideas they know, 20 of 38 on new ones; 0 of 13 right programs accused. Hybrid 68 of 89, not used: [model card](../DETECTIVE_MODEL_CARD.md) |
+| Break My Algorithm, 24 wrong programs that pass every ordinary test | 23 caught, 22 before the change |
 
 The first two rows use different sentences and must not be compared. All sentences and questions were written by an AI. The 68 mistakes, case by case: [MISSES-V2.md](diagnose/MISSES-V2.md).
 
@@ -49,6 +51,7 @@ None measured yet.
 ## Tests
 
 - Without a browser, at 277b13a and, for search, learning and Phi, again at 54f0ddb: orbits, learning and Phi, missions, Phi Diagnose, and limits all pass. Of 284 written conversations 283 passed. The missing one, a teaching exercise on pressure, exists since e27bc6f, and all pass.
+- Full browser suite on the later commit **a878ebc**, run by the main session: 104 passed, 1 failed. The failure (T61) was a test that found two buttons; the test was changed in de64f2f and its rerun is open.
 - Full browser suite on the combined commit **54f0ddb**: 103 passed, 0 failed, 0 skipped. One run by the main session, on one computer, in Chromium with Firebase emulators and a clean copy. The run before it, on bf31aa5, had 3 failures; they were repaired. Any later change to the code needs a new run.
 - Real phones: **not measured**. 375 px was only an emulated screen.
 

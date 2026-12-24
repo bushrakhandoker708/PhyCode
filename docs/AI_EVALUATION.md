@@ -35,6 +35,10 @@ No real student has been measured. So there is no result on learning, and none m
 
 Phi's conversations are rules. `npm run test:talk` runs 284 written conversations; all pass, and none was written by a student. The search, on 170 new questions written by an AI: right subject shown as the answer in 124 (73%), in the top three in 166 (98%), misleading in 2; all 36 questions it does not cover got an honest no. The target of 80% was missed. How it was built and what weakens the numbers: `docs/evidence-2026-12-24/search/REPORT.md`.
 
+## Misconception Detective
+
+Rules only, a small model, a hybrid and Gemma on 114 frozen programs written by an AI: the rules in the app name the right kind in 63 of 89 (71%), 35 of 35 on ideas they know and 20 of 38 on new ones, and accuse none of 13 right programs. The hybrid reached 68 (76%) and is not used, because its extra guesses were right only 5 times in 10. All results, failures and commands: [DETECTIVE_MODEL_CARD.md](DETECTIVE_MODEL_CARD.md).
+
 ## Run it again
 
 `npm run test:diagnose`, `npm run benchmark:diagnose`, `node --no-warnings --experimental-strip-types tests/diagnose/selective.mjs`
