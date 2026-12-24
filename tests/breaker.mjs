@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { PROBLEMS, correct, problem } from "../src/problems/catalog.ts";
-import { canBreak, judge, probes } from "../src/problems/breaker.ts";
+import { borders, canBreak, judge, probes, shrink, wrongOf } from "../src/problems/breaker.ts";
 
 const HARNESS = `
 import json, sys, math
@@ -63,3 +63,28 @@ for (const [id, code] of Object.entries(SLIPS)) {
 }
 console.log(`${covered.length} problems, ${tried} cases inside the limits; the reference passes every one`);
 console.log(report.join("\n"));
+
+// ---------- The smallest failing case, and where the failure begins ----------
+{
+  const p = problem("kinetic-energy");
+  const code = "def kinetic_energy(m, v):\n    if v > 60 and m < 1000:\n        v = 60\n    return 0.5 * m * v * v\n";
+  const again = async (tests) => run(p, code, tests);
+  const list = probes(p, 24, code);
+  const small = await shrink(p, wrongOf(p, judge(p, list, run(p, code, list.map((q) => q.test)))), again);
+  assert.deepEqual([small.test.args, small.got, small.want], [[1, 61], 1800, 1860.5]);
+  const where = await borders(p, small, again);
+  const speed = where.find(({ arg }) => arg === 1);
+  assert.ok(speed.from > 60 && speed.from < 60.1 && speed.to === 100, JSON.stringify(where));
+  // Whole numbers are right and fractions are wrong: there is no range to name.
+  const q = problem("fall-time");
+  const cut = "import math\ndef fall_time(h):\n    return math.sqrt(2 * int(h) / 9.81)\n";
+  const runs = async (tests) => run(q, cut, tests);
+  const bad = { test: { args: [2.5] }, got: Math.sqrt(4 / 9.81), want: q.expected({ args: [2.5] }) };
+  assert.deepEqual(await borders(q, bad, runs), []);
+  // The right program is never told that it fails at a case that hangs on the last digit.
+  const b = problem("latest-brake");
+  const other = "def latest_brake(v, D, a):\n    if v * 0.7 + v * v / (2 * a) > D:\n        return -1\n    return (2 * a * D - v * v) / (2 * a * v) - 0.7\n";
+  const tries = probes(b, 24, other);
+  assert.equal(judge(b, tries, run(b, other, tries.map((t) => t.test))), null);
+}
+console.log("the smallest failing case is found, and a range is only named when it was checked");
