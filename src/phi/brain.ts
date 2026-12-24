@@ -8,6 +8,7 @@ import { questionById, questionsOn } from "../learn/questions.ts";
 import { actionById, GO_ACTIONS } from "./actions.ts";
 import { termById, termIn, termsIn } from "./glossary.ts";
 import { conceptIn, understand, type Intent } from "./route.ts";
+import type { Focus } from "./lesson.ts";
 import type { Worked } from "./tools.ts";
 import { canJudge, judge, lessonById, LESSONS, nextAsk, understood, type Judged } from "./teach.ts";
 import { IDEAS, onlyEnglish, OUTSIDE, RULES, t, type T } from "./words.ts";
@@ -37,7 +38,9 @@ export interface Context {
 /** The student's own record, in the few facts that Phi needs. Null when the student does not want it used. */
 export interface Own {
   due: number;
-  open: { title: string }[];
+  open: { title: string; concept?: ConceptId }[];
+  /** Coding problems that were answered wrong first, with what the check saw. */
+  wrong?: { problem: string; title: string; what: string }[];
   next: { title: string; why: string; href: string }[];
   signedIn: boolean;
 }
@@ -45,7 +48,7 @@ export interface Own {
 export type Mood = "idle" | "thinking" | "explaining" | "investigating" | "awaiting" | "discovery" | "uncertain" | "error" | "revision" | "offline" | "limited";
 /** Where an answer comes from. It is shown beside every answer. */
 export type Source = "guide" | "engine" | "reference" | "ai" | "offline";
-export type Ask = { text: string } | { intent: Intent; arg?: string };
+export type Ask = { text: string } | { intent: Intent; arg?: string; focus?: Focus };
 export interface Option {
   label: T;
   ask?: Ask;
@@ -79,6 +82,8 @@ export interface Reply {
   /** The subject of this answer. Its buttons carry the same key. */
   topic?: string;
   tongue?: "en" | "bn";
+  /** Python to read. It is written by us or made from the equation, never by a model. */
+  code?: string;
   /** A calculation with its working. */
   worked?: Worked;
   table?: { head: T[]; rows: T[][] };

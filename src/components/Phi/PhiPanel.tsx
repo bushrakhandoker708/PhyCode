@@ -149,7 +149,7 @@ const Working: React.FC<{ worked: Worked; language: Lang }> = ({ worked, languag
 
 /** The text of an answer, for the clipboard. */
 const plain = (reply: Reply, ai: AiAnswer | undefined, language: Lang) =>
-  [...reply.say.map((text) => word(text, language)), ai?.text, ...(reply.maths ?? []).map(({ left, right, note }) => `${left ? `${left} = ` : ""}${right}${note ? `  (${word(note, language)})` : ""}`), reply.worked?.result].filter(Boolean).join("\n");
+  [...reply.say.map((text) => word(text, language)), ai?.text, ...(reply.maths ?? []).map(({ left, right, note }) => `${left ? `${left} = ` : ""}${right}${note ? `  (${word(note, language)})` : ""}`), reply.code, reply.worked?.result].filter(Boolean).join("\n");
 
 const Sources: React.FC<{ list: { title: string; href: string | null }[]; numbered?: boolean }> = ({ list, numbered }) => {
   const { go } = usePhiState();
@@ -235,6 +235,7 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
           )}
         </figure>
       ))}
+      {reply.code && <pre className="mt-3 overflow-x-auto rounded border border-line bg-paper/80 p-3 font-mono text-sm" tabIndex={0} aria-label="Python" data-testid="phi-code">{reply.code}</pre>}
       {reply.worked && <Working worked={reply.worked} language={language} />}
       {reply.picture && (
         <figure className="phi-picture mt-3 border border-line p-3" data-testid="phi-picture">

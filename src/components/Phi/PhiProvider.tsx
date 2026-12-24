@@ -102,9 +102,11 @@ interface State extends Stable {
 
 /** The one next step from the coding records comes first, the same one that the win panel, the home page and the Journal give. */
 function withCode(own: Own, owner: string): Own {
-  const rec = recommend(readProblems(owner), (id) => problem(id)?.title);
-  if (!rec) return own;
-  return { ...own, next: [{ title: problem(rec.target)?.title ?? rec.label, why: rec.text, href: rec.href }, ...own.next] };
+  const data = readProblems(owner);
+  const wrong = Object.values(data.mistakes ?? {}).map(({ id, what }) => ({ problem: id, title: problem(id)?.title ?? id, what }));
+  const rec = recommend(data, (id) => problem(id)?.title);
+  if (!rec) return { ...own, wrong };
+  return { ...own, wrong, next: [{ title: problem(rec.target)?.title ?? rec.label, why: rec.text, href: rec.href }, ...own.next] };
 }
 
 const StableContext = createContext<Stable>({ tell: () => {}, ask: () => {}, open: () => {} });
@@ -267,7 +269,7 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [parts, selection, removed, path]);
 
   const own: Own | null = useMemo(
-    () => (settings.personal && data ? { due: dueCards(data).length, open: openMistakes(data).map(({ title }) => ({ title })), next: suggestions(data).slice(0, 4).map(({ title, why, href }) => ({ title, why, href })), signedIn: Boolean(user) } : null),
+    () => (settings.personal && data ? { due: dueCards(data).length, open: openMistakes(data).map(({ title, concept }) => ({ title, concept })), next: suggestions(data).slice(0, 4).map(({ title, why, href }) => ({ title, why, href })), signedIn: Boolean(user) } : null),
     [data, settings.personal, user]
   );
   const mistake = context.code?.mistake;

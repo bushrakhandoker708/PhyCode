@@ -6,6 +6,7 @@ import { questionById, questionsOn } from "../learn/questions.ts";
 import { respond, teachAnswer, teachStart, type Ask, type Context, type Option, type Own, type Picture, type Reply } from "./brain.ts";
 import { KNOWN, termsIn } from "./glossary.ts";
 import { hasBengali, repair, romanised, type Tongue } from "./language.ts";
+import { canTeach, focusOn, lessonReply, lessonWayIn, nextLessonWay, questionFor, topicOf, type Focus, type LessonWay } from "./lesson.ts";
 import { DERIVATIONS, nameOf, subjectBy, subjectById, type Key, type Subject } from "./registry.ts";
 import { ENOUGH, retrieve, tokens } from "./retrieve.ts";
 import { claimIn, nearestConcept, pointedTerm, understand, type Intent } from "./route.ts";
@@ -46,6 +47,8 @@ export interface Talk {
   tried: Record<string, string[]>;
   /** The way of the last answer, to say it again in the other language. */
   way: string;
+  /** The equation, letter or explainer that the student asked about, with its numbers. It stays through the follow-ups. */
+  focus?: Focus | null;
   /** The last thing said about the subject, when it came from a passage. */
   quizzes: string[];
 }
@@ -248,6 +251,7 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
   // ---------- Steps that the rest is built from ----------
   const enter = (topic: Topic) => {
     if (talk.topic && talk.topic !== topic) talk.before = [...talk.before.filter((old) => old !== talk.topic), talk.topic].slice(-8);
+    if (talk.focus && topicOf(talk.focus) !== topic) talk.focus = null;
     talk.topic = topic;
   };
   const pause = () => {
@@ -350,6 +354,35 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
       })
     );
   };
+  /** Help with exactly what is on the screen. The way is remembered, so "in Bengali" repeats it and "I still don't get it" takes another. */
+  const lesson = (about: Focus, way: LessonWay | "test" | "language" | "next"): Answered => {
+    // The sliders may have moved since the last question, so the numbers on the page now come first.
+    const focus = c.equation === about.id && c.values ? { ...about, values: c.values } : about;
+    const topic = topicOf(focus);
+    const held = guard(topic);
+    if (held) return finish(held);
+    const place = `lesson:${focus.id}${focus.part ? `.${focus.part}` : ""}`;
+    const used = talk.tried[place] ?? [];
+    const keepFocus = () => {
+      enter(topic);
+      talk.focus = focus;
+    };
+    if (way === "test") {
+      const wanted = questionById(questionFor(focus) ?? "");
+      const answer = wanted && !talk.quizzes.includes(wanted.id) ? converse({ intent: "test", arg: `q:${wanted.id}` }, c, own, level, talk, last) : quiz(topic);
+      answer.talk.topic = topic;
+      answer.talk.focus = focus;
+      return { ...answer, reply: { ...answer.reply, topic } };
+    }
+    if (way === "language") talk.asked = talk.tongue = talk.tongue === "bn" ? "en" : "bn";
+    const chosen: LessonWay = way === "language" ? ((used[used.length - 1] as LessonWay) ?? "simple") : way === "next" ? nextLessonWay(used) : way;
+    keepFocus();
+    pause();
+    // Saying it again in another language is not a new example.
+    const reply = lessonReply(focus, chosen, way === "language" ? used.slice(0, -1) : used, own, talk.tongue === "bn");
+    talk.tried[place] = way === "language" ? used : [...used, chosen].slice(-12);
+    return finish(reply);
+  };
   const experiment = (topic: Topic | null): Answered => {
     const subject = subjectBy(topic ?? undefined);
     if (c.equation && (!subject || subject.equation?.id === c.equation)) {
@@ -387,6 +420,10 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
   if ("intent" in asked) {
     const { intent, arg } = asked;
     const topic = arg === "code" || subjectBy(arg) ? (arg as Topic) : null;
+    if (intent === "lesson") {
+      const focus = asked.focus ?? talk.focus;
+      return canTeach(focus) ? lesson(focus, (arg as LessonWay) ?? "unclear") : clarify();
+    }
     if (intent === "resume") return resume();
     if (intent === "topic" && topic) return tell(topic, "what", "topic");
     if (topic && intent === "translate") {
@@ -558,6 +595,25 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
   if (last?.intent === "lessons" && clear.length) {
     const lesson = clear.map(({ subject }) => lessonFor(subject)).find(Boolean);
     if (lesson && (!request || want === "teach")) return heard(teach(lesson));
+  }
+
+  // ---------- The thing on the screen that the conversation is about ----------
+  const lessonWay = lessonWayIn(text);
+  const only = clear.length === 0 || clear.every(({ subject }) => talk.focus && subject.key === topicOf(talk.focus));
+  if (canTeach(talk.focus) && only && text.split(" ").length <= 12) {
+    if (want === "test") return lesson(talk.focus, "test");
+    if (lessonWay) return lesson(talk.focus, lessonWay === "unclear" ? "next" : lessonWay);
+    // Only the words that ask for the language: say the last thing again in it.
+    if ((toBengali || toEnglish) && !want) {
+      talk.tongue = toBengali ? "en" : "bn"; // lesson() turns it round.
+      return lesson(talk.focus, "language");
+    }
+  }
+  if ((lessonWay === "code" || lessonWay === "discover") && !(c.code && /\bmy\b/.test(text))) {
+    const named = clear[0]?.subject.key ?? (talk.topic && talk.topic !== "code" ? talk.topic : undefined);
+    const onPage = c.equation && (!named || named === `concept:${ideaHere}`) ? { id: c.equation, values: c.values } : null;
+    const focus = onPage ?? focusOn(named);
+    if (focus) return heard(lesson(focus, lessonWay));
   }
 
   // ---------- The page: code, places, plans, claims ----------
