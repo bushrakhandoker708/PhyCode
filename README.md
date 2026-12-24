@@ -17,10 +17,19 @@ Two students can hand in the same wrong code for different reasons. One stopped 
 ### Evidence and limits
 
 - Browser and Python give the same answer on all 114 test cases (80 sealed, 34 hard ones with Bengali, emoji and empty text). The largest score difference is 4 × 10⁻¹⁵. `npm run test:diagnose`
-- On the sealed set of 80 explanations, the model alone chose the right step 74 times. Word matching got 51 and Gemma 63, on the same sentences. A version that also reads the run's finding also got 74: neither is better in general.
-- What students get also includes a rule for asking instead of choosing (too few words, nothing clear, or two ideas at once). With it, on the same 80: 67 right, 7 asked a question although a step was clear, 6 wrong. On 61 newer test sentences it asks for 22 of the 29 answers that need a question and gives a step to the other 7. All these sentences were written with AI help, not by students; no real student results yet.
-- **These are synthetic explanations**, written with AI help by the same author as the training data, so the scores are probably too high. No real student has used it yet. It stays labelled experimental until people outside the project have tested it.
-- Explanations that mix two ideas get one of them. Full report: [docs/evidence-2026-12-23/diagnose/REPORT.md](docs/evidence-2026-12-23/diagnose/REPORT.md).
+- **Current result:** on 180 new test sentences (60 ideas, each in English, Bengali and Banglish), frozen before any method was run on them, Phi chose the right step for **132 (73%)**. It gave a wrong step to 31 and asked a question for 17 that did not need one.
+
+  | On the same 180 sentences | Right | English | Bengali | Banglish |
+  |---|---|---|---|---|
+  | Keywords only | 85 | 28/60 | 26/60 | 31/60 |
+  | The run's evidence only | 78 | 26/60 | 26/60 | 26/60 |
+  | The explanation only | 114 | 37/60 | 35/60 | 42/60 |
+  | **Both together, as students get it** | **132** | 43/60 | 44/60 | 45/60 |
+
+- **Where it is weak:** "any speed that works is enough" is often read as an energy idea, and answers that contradict themselves are often given a step when Phi should ask. `npm run benchmark:diagnose` runs it again; every miss is in the [24 Dec report](docs/evidence-2026-12-24/diagnose/REPORT.md).
+- **The earlier test was easier.** On 80 sealed sentences of 23 Dec, Phi got 67 right (the model alone 74, word matching 51, Gemma 63). Those sentences had the same author and day as the training data, so we use the newer, lower number.
+- **All these sentences are synthetic**, written with AI help. No result from real students exists yet, so Phi Diagnose stays labelled experimental.
+- Explanations that mix two ideas get one of them. How it was trained: [docs/evidence-2026-12-23/diagnose/REPORT.md](docs/evidence-2026-12-23/diagnose/REPORT.md).
 - One command retrains, exports, checks parity and scores it: `npm run train:diagnose`. Each model file records its version, training data hash, date and scores.
 
 ## The physics is checked, not generated

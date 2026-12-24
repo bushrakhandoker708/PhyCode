@@ -54,5 +54,6 @@ def fastest_stretch(positions, k):
 
 - The breaker's cases come from rules written for each problem, not from an AI model. Say "PhyCode tries", not "the AI generates".
 - Phi's braking question is written by hand. Phi Diagnose (escape mission) is a small model in the browser: say it is experimental.
+- If you quote a score for Phi Diagnose, use the newest one: 132 of 180 new test sentences (73%), against 85 for keywords. The sentences were written with AI help, not by students. Do not quote the older 67 or 74 of 80 as the main result: that test was easier.
 - The crash after contact is drawn, not measured. The braking up to the barrier is the checker's own model.
 - Use real tester numbers only if they arrived. Never say "students learn better": there is no control group.

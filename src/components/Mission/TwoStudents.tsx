@@ -298,7 +298,7 @@ const TwoStudents: React.FC<{ open?: boolean }> = ({ open = false }) => {
               </form>
               {mine && <Card key={mine} label="You" text={mine} finding={run.finding} traced={run.traced} model={model} testId="two-you" />}
               <p className="max-w-4xl text-base text-muted">
-                No chat model writes anything in this panel. Phi Diagnose was tested on 80 sealed explanations written with AI help (74 right without the asking rule), not yet on real students, so it can be wrong.
+                No chat model writes anything in this panel. On 180 test sentences written with AI help, Phi Diagnose chose the right step for 132 (keywords alone: 85). It has not been tested on real students yet, and it can be wrong.
               </p>
             </>
           )}
