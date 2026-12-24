@@ -2258,6 +2258,30 @@ def _(a):
     assert not a.problems, a.problems
 
 
+
+@test('T96', 'The Last Signal: five searches on one map with Dijkstra and A* marked least; a breadth-first answer is named as such, and a Dijkstra with visit() passes and is drawn')
+def _(a):
+    a.go('/practice')
+    a.page.get_by_test_id('mission-card-rover').click()
+    a.page.wait_for_url(re.compile('/mission/last-signal'))
+    table = a.page.get_by_test_id('rover-table')
+    expect(table).to_contain_text('Dijkstra')
+    assert table.inner_text().count('least') == 2, table.inner_text()
+    editor = a.page.locator('.cm-content').first
+    def code(text):
+        editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete'); a.page.keyboard.insert_text(text)
+    code("def rover_energy(grid, start, goal):\n    R = len(grid)\n    C = len(grid[0])\n    cost = [[-1] * C for i in range(R)]\n    cost[start[0]][start[1]] = 0\n    queue = [[start[0], start[1]]]\n    i = 0\n    while i < len(queue):\n        r = queue[i][0]\n        c = queue[i][1]\n        i += 1\n        if r == goal[0] and c == goal[1]:\n            return cost[r][c]\n        for d in [[1, 0], [-1, 0], [0, 1], [0, -1]]:\n            x = r + d[0]\n            y = c + d[1]\n            if 0 <= x < R and 0 <= y < C and grid[x][y] > 0 and cost[x][y] < 0:\n                cost[x][y] = cost[r][c] + grid[x][y]\n                queue.append([x, y])\n    return -1\n")
+    a.page.get_by_test_id('rover-submit').click()
+    expect(a.page.get_by_test_id('rover-lookalike')).to_contain_text('breadth-first search', timeout=60000)
+    code("def rover_energy(grid, start, goal):\n    R = len(grid)\n    C = len(grid[0])\n    big = 10 ** 9\n    best = [[big] * C for i in range(R)]\n    done = [[False] * C for i in range(R)]\n    best[start[0]][start[1]] = 0\n    while True:\n        u = []\n        for r in range(R):\n            for c in range(C):\n                if not done[r][c] and best[r][c] < big and (u == [] or best[r][c] < best[u[0]][u[1]]):\n                    u = [r, c]\n        if u == []:\n            return -1\n        r = u[0]\n        c = u[1]\n        done[r][c] = True\n        visit(r, c)\n        if r == goal[0] and c == goal[1]:\n            return best[r][c]\n        for d in [[1, 0], [-1, 0], [0, 1], [0, -1]]:\n            x = r + d[0]\n            y = c + d[1]\n            if 0 <= x < R and 0 <= y < C and grid[x][y] > 0 and best[r][c] + grid[x][y] < best[x][y]:\n                best[x][y] = best[r][c] + grid[x][y]\n")
+    a.page.get_by_test_id('rover-submit').click()
+    expect(a.page.get_by_test_id('rover-win')).to_be_visible(timeout=60000)
+    a.page.get_by_test_id('rover-run').click()
+    expect(a.page.get_by_test_id('rover-mine')).to_contain_text('returned 93', timeout=60000)
+    expect(a.page.get_by_test_id('rover-mine')).to_contain_text('Your search examined')
+    assert not a.problems, a.problems
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     start_judge0()

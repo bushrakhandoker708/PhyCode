@@ -6,6 +6,8 @@ export interface AnyCase {
   trace?: boolean;
   /** For floats(rho): the hidden density of the object. */
   object?: number;
+  /** The Last Signal: visit(r, c) is available and its calls are recorded. */
+  rover?: boolean;
 }
 
 /**

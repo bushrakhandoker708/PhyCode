@@ -26,6 +26,21 @@ export default function PracticePage() {
             <span className="mt-2 block max-w-3xl text-lg text-ink">Launch rockets, learn why escape speed ignores the rocket&apos;s mass, discover binary search, write it, watch it close the gap while the rockets fly, then solve a planet with air alone.</span>
           </span>
         </Link>
+        <Link href="/mission/last-signal" className="mt-4 grid gap-6 rounded-lg bg-surface/85 p-6 hover:text-link sm:grid-cols-[auto_1fr] sm:p-8" data-testid="mission-card-rover">
+          <svg viewBox="0 0 120 120" className="h-24 w-24" aria-hidden="true">
+            <rect x="10" y="10" width="100" height="100" rx="6" fill="#3a3320" />
+            <circle cx="45" cy="45" r="10" fill="#141810" />
+            <circle cx="78" cy="70" r="8" fill="#141810" />
+            <path d="M24 96 L24 70 L60 70 L60 30 L96 30" fill="none" stroke="#f2c84b" strokeWidth="5" strokeLinejoin="round" />
+            <circle cx="24" cy="96" r="7" fill="#5E8FA8" />
+            <rect x="89" y="23" width="14" height="14" fill="#c9573a" />
+          </svg>
+          <span>
+            <span className="block text-sm font-semibold uppercase tracking-wide text-link">Energy · graph search · hard</span>
+            <span className="mt-1 block text-3xl font-semibold">The Last Signal</span>
+            <span className="mt-2 block max-w-3xl text-lg text-ink">Guide a lunar rover to its base on the least battery. Watch depth-first, breadth-first, greedy, Dijkstra and A* search the same terrain, then program your own search and see it explore.</span>
+          </span>
+        </Link>
       </section>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className={`${PANEL} !border-action lg:p-8`}>
