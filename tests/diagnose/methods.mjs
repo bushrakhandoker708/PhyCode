@@ -6,7 +6,9 @@ import { ACTION_IDS, lexical } from "../../src/mission/mentor.ts";
 
 const read = (name) => JSON.parse(fs.readFileSync(new URL(name, import.meta.url), "utf8"));
 export const STEPS = ACTION_IDS;
-export const model = read("../../public/models/phi-diagnose-v1.json");
+/** --model=2 scores another version than the one in the product. */
+const version = process.argv.find((arg) => arg.startsWith("--model="))?.slice(8) ?? "2";
+export const model = read(`../../public/models/phi-diagnose-v${version}.json`);
 /** The same model with no idea what the run showed: every step is open. */
 const blind = { ...model, allowed: Object.fromEntries(Object.keys(model.allowed).map((finding) => [finding, [...STEPS]])) };
 /** The most common step for each finding in the training set: the best guess for someone who sees the run and not the words. */

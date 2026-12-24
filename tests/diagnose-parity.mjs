@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { diagnose, scores, validModel, wordTokens, charGrams } from "../src/mission/diagnoseModel.ts";
 import { ALLOWED } from "../src/mission/mentor.ts";
 
-const parity = JSON.parse(fs.readFileSync(new URL("./diagnose/parity.json", import.meta.url), "utf8"));
+const parity = JSON.parse(fs.readFileSync(new URL("./diagnose/parity2.json", import.meta.url), "utf8"));
 const model = JSON.parse(fs.readFileSync(new URL(`../public/models/${parity.model}`, import.meta.url), "utf8"));
 assert.ok(validModel(model), "the model file has the expected shape");
 assert.deepEqual(model.allowed, ALLOWED, "the model's allowed steps are the product's");

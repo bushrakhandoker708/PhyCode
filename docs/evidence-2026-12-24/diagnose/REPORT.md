@@ -53,4 +53,4 @@ Every method takes well under a millisecond per sentence in Node. Times, picks f
 
 ## Run it again
 
-`npm run benchmark:diagnose`
+`npm run benchmark:diagnose -- --set=benchmark --model=1`

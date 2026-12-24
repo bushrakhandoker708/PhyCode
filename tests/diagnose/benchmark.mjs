@@ -3,7 +3,9 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import { EXTRA, METHODS, STEPS, difference, latency, measure, model, table } from "./methods.mjs";
 
-const file = new URL("./benchmark.json", import.meta.url);
+/** --set=benchmark scores the first frozen set, used for model v1. */
+const set = process.argv.includes("--set=benchmark") ? "benchmark" : "benchmark2";
+const file = new URL(`./${set}.json`, import.meta.url);
 const { rows, source } = JSON.parse(fs.readFileSync(file, "utf8"));
 const LANGS = [["en", "English"], ["bn", "Bengali"], ["banglish", "Banglish"]];
 const results = {}, picks = {};
@@ -26,4 +28,4 @@ console.log("\nCombined: rows are the right step, columns the chosen one", STEPS
 results[combined].all.confusion.rowsTruthColumnsChosen.forEach((row, i) => console.log(STEPS[i].padEnd(10), row.map((n) => String(n).padStart(3)).join(" ")));
 if (process.argv.includes("--misses")) rows.forEach((row, i) => picks[combined][i] !== row.expect && console.log(row.expect.padEnd(10), picks[combined][i].padEnd(10), row.lang.padEnd(9), row.text));
 const out = process.argv.find((arg) => arg.startsWith("--out="))?.slice(6);
-if (out) fs.writeFileSync(out, JSON.stringify({ about: "Four-way benchmark on tests/diagnose/benchmark.json (synthetic, AI-written, not real students).", source, rowsSha256: sha256, model: { version: model.version, trained: model.trained }, results, differences, picks: rows.map((row, i) => ({ ...row, picks: Object.fromEntries(Object.keys(picks).map((name) => [name, picks[name][i]])) })) }, null, 1) + "\n");
+if (out) fs.writeFileSync(out, JSON.stringify({ about: `Four-way benchmark on tests/diagnose/${set}.json (synthetic, AI-written, not real students).`, source, rowsSha256: sha256, model: { version: model.version, trained: model.trained }, results, differences, picks: rows.map((row, i) => ({ ...row, picks: Object.fromEntries(Object.keys(picks).map((name) => [name, picks[name][i]])) })) }, null, 1) + "\n");

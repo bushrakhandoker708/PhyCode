@@ -1,0 +1,7 @@
+# label cost, added for v2 on 24 Dec 2026. finding | english | bengali | banglish
+slow-search | I climbed a little at a time until one got out. | একটা বেরোনো পর্যন্ত অল্প অল্প করে বাড়িয়েছি। | ekta berono porjonto olpo olpo kore bariyechi
+no-search | I'd go down the list of speeds in order. | গতির তালিকা ধরে পরপর দেখতাম। | goti r talika dhore porpor dekhtam
+slow-search | Does the number of launches matter if the result is right? | ফল ঠিক হলে কতবার ছুড়লাম তাতে কিছু যায় আসে? | fol thik hole kotobar churlam tate kichu jay ashe
+no-search | Checking each value seemed the surest method. | প্রতিটা মান দেখাই সবচেয়ে নিশ্চিত মনে হয়েছে। | protita man dekhai shobcheye nishchit mone hoyeche
+slow-search | The run was long but the result is precise. | চলতে সময় লেগেছে, তবে ফল নিখুঁত। | cholte shomoy legeche tobe fol nikhut
+slow-search | How can I get there with fewer launches? | আরও কম উৎক্ষেপণে কীভাবে পৌঁছাব? | aro kom launch e kibhabe pouchabo

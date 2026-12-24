@@ -19,7 +19,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
 from sklearn.model_selection import GroupKFold
 
-VERSION = 1
+VERSION = 2 if "2" in sys.argv[1:] else 1
+TRAIN = "train2.json" if VERSION == 2 else "train.json"
 root = pathlib.Path(__file__).resolve().parents[2]
 here = root / "tests" / "diagnose"
 ACTIONS = ["energy", "objective", "interval", "stopping", "cost", "clarify"]
@@ -39,11 +40,11 @@ ALLOWED = {
 }
 EVIDENCE_WEIGHT = 2.0
 
-train_raw = (here / "train.json").read_bytes()
+train_raw = (here / TRAIN).read_bytes()
 train = json.loads(train_raw)["rows"]
 sealed_pairs = json.loads((here / "sealed.json").read_text(encoding="utf8"))["pairs"]
 sealed = [dict(side[1], finding=pair["finding"], pair=i) for i, pair in enumerate(sealed_pairs) for side in (("a", pair["a"]), ("b", pair["b"]))]
-assert len(train) == 600 and len(sealed) == 80, (len(train), len(sealed))
+assert (len(train) == 600 or VERSION == 2) and len(sealed) == 80, (len(train), len(sealed))
 
 
 class Model:
@@ -120,7 +121,7 @@ exported = {
     "version": VERSION,
     "kind": "TF-IDF (words 1-2, letters in words 2-5) + linear SVM, scikit-learn " + sklearn.__version__,
     "trained": datetime.date.today().isoformat(),
-    "training": {"file": "tests/diagnose/train.json", "rows": len(train), "sha256": hashlib.sha256(train_raw).hexdigest(), "synthetic": True},
+    "training": {"file": f"tests/diagnose/{TRAIN}", "rows": len(train), "sha256": hashlib.sha256(train_raw).hexdigest(), "synthetic": True},
     "evidence": evidence,
     "evidenceWeight": EVIDENCE_WEIGHT,
     "findings": FINDINGS,
@@ -168,5 +169,5 @@ parity = {
     "model": path.name,
     "cases": [dict(c, scores=[float(x) for x in row], pick=choose(list(row), classes, ALLOWED[c["finding"]], margin)[0]) for c, row in zip(cases, s)],
 }
-(here / "parity.json").write_text(json.dumps(parity, ensure_ascii=False, indent=0), encoding="utf8")
-print("wrote tests/diagnose/parity.json", len(cases), "cases")
+(here / ("parity2.json" if VERSION == 2 else "parity.json")).write_text(json.dumps(parity, ensure_ascii=False, indent=0), encoding="utf8")
+print("wrote the parity file", len(cases), "cases")

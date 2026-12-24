@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { diagnose, wordTokens } from "../src/mission/diagnoseModel.ts";
 
 const which = process.argv[2] ?? "dev";
-const model = JSON.parse(fs.readFileSync(new URL("../public/models/phi-diagnose-v1.json", import.meta.url), "utf8"));
+const model = JSON.parse(fs.readFileSync(new URL("../public/models/phi-diagnose-v2.json", import.meta.url), "utf8"));
 const rows = JSON.parse(fs.readFileSync(new URL(`./diagnose/uncertainty-${which}.json`, import.meta.url), "utf8")).rows;
 
 const tally = { right: 0, wrong: 0, needless: 0, missed: 0, asked: 0 };

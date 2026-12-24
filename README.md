@@ -17,17 +17,17 @@ Two students can hand in the same wrong code for different reasons. One stopped 
 ### Evidence and limits
 
 - Browser and Python give the same answer on all 114 test cases (80 sealed, 34 hard ones with Bengali, emoji and empty text). The largest score difference is 4 × 10⁻¹⁵. `npm run test:diagnose`
-- **Current result:** on 180 new test sentences (60 ideas, each in English, Bengali and Banglish), frozen before any method was run on them, Phi chose the right step for **132 (73%)**. It gave a wrong step to 31 and asked a question for 17 that did not need one.
+- **Current result (model v2):** on 210 new test sentences (70 ideas, each in English, Bengali and Banglish), frozen before v2's new training examples were written, Phi chose the right step for **142 (68%)**. It gave a wrong step to 29 and asked a question for 39 that did not need one.
 
-  | On the same 180 sentences | Right | English | Bengali | Banglish |
+  | On the same 210 sentences | Right | English | Bengali | Banglish |
   |---|---|---|---|---|
-  | Keywords only | 85 | 28/60 | 26/60 | 31/60 |
-  | The run's evidence only | 78 | 26/60 | 26/60 | 26/60 |
-  | The explanation only | 114 | 37/60 | 35/60 | 42/60 |
-  | **Both together, as students get it** | **132** | 43/60 | 44/60 | 45/60 |
+  | Keywords only | 84 | 30/70 | 26/70 | 28/70 |
+  | The run's evidence only | 78 | 26/70 | 26/70 | 26/70 |
+  | The explanation only | 136 | 44/70 | 45/70 | 47/70 |
+  | **Both together, as students get it** | **142** | 47/70 | 48/70 | 47/70 |
 
-- **Where it is weak:** "any speed that works is enough" is often read as an energy idea, and answers that contradict themselves are often given a step when Phi should ask. `npm run benchmark:diagnose` runs it again; every miss is in the [24 Dec report](docs/evidence-2026-12-24/diagnose/REPORT.md).
-- **The earlier test was easier.** On 80 sealed sentences of 23 Dec, Phi got 67 right (the model alone 74, word matching 51, Gemma 63). Those sentences had the same author and day as the training data, so we use the newer, lower number.
+- **Where it is weak:** wrong physics ideas in new words (11 of 30 right) and when to stop the loop (14 of 30). Of those 35 misses it asked a question in 22 and gave a wrong step in 13. `npm run benchmark:diagnose` runs it again; [how v2 was tested, with what got worse](docs/evidence-2026-12-24/diagnose/V2-REPORT.md).
+- **Earlier results:** model v1 got 120 of these 210, 132 of 180 on [our first benchmark](docs/evidence-2026-12-24/diagnose/REPORT.md), and 67 of 80 on the easier test of 23 Dec, whose sentences had the same author and day as its training data.
 - **All these sentences are synthetic**, written with AI help. No result from real students exists yet, so Phi Diagnose stays labelled experimental.
 - Explanations that mix two ideas get one of them. How it was trained: [docs/evidence-2026-12-23/diagnose/REPORT.md](docs/evidence-2026-12-23/diagnose/REPORT.md).
 - One command retrains, exports, checks parity and scores it: `npm run train:diagnose`. Each model file records its version, training data hash, date and scores.
@@ -41,7 +41,7 @@ Every `escapes(v)` call is a real simulation. Escape is decided by energy, and a
 1. Open the mission and launch a few speeds. The result appears only when the flight ends.
 2. In step 2, launch a light and a heavy rocket at the same speed. Mass does not decide escape.
 3. In step 3, halve the gap by hand. In step 4, write the search. Try `return low` at the end.
-4. Explain why in the box under the run. Try "I stopped and returned low because it was closest", then "Gravity always pulls things back". Each gets a different step and a visual to go with it.
+4. Explain why in the box under the run. Try "I stopped and returned low because it was closest", then "Gravity always pulls things back, so I thought the lower speed was the safe answer". Each gets a different step and a visual to go with it.
 
 ## What was built during the event
 
