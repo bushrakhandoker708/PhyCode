@@ -8,6 +8,8 @@ import { planet, space } from "./worlds/space.ts";
  * The Earth and one tilted launch, for the home page. One unit is one radius of the Earth, and the path and its times are
  * those of the exact orbit. Only two things are not to scale, and the page says so: the rocket model near the ground, and the
  * light that marks the spacecraft from far away. The model has one push at the ground, so no engine burns on the way.
+ * One thing is an illustration: a real rocket leaves its pad upright. So the drawing starts upright and leans over into the
+ * calculated path within the first part of the way. Its height is the calculated one at every moment, and no number uses it.
  */
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const RADIUS = 6371;
@@ -33,6 +35,10 @@ const DAWN = V(0.8, 0.46, -0.02).normalize();
 const WIDEST = 3.1;
 export const EDGE = 4.6;
 const LOW = 0.045;
+/** The drawn length of the rocket, and how far along the ground it takes to lean over. A short hop gets a smaller rocket. */
+const TALL = 0.0095;
+const BEND = 0.0036;
+const grain = (c: Climb | null) => (c && c.v > 0 ? THREE.MathUtils.clamp(c.landTurn / 0.055, 0.3, 1) : 1);
 export type Phase = "rest" | "aim" | "fly" | "done";
 export interface Mark {
   v: number;
@@ -135,6 +141,9 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   const pullArrow = new Arrow(stage, CORAL);
   scene.add(speedArrow.group, pullArrow.group);
   const push = light(new THREE.Color(5, 2.9, 1.2));
+  /** Where it came down. */
+  const landing = light(new THREE.Color(2.2, 1.5, 0.6));
+  landing.scale.setScalar(0.02);
   const trail = new Trail(stage, GOLD, 2.5, 0.9, 120);
   const guide = new Trail(stage, PALE, 1.2, 0.22, 2);
   const dots = Array.from({ length: 12 }, () => {
@@ -158,6 +167,14 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   let now: Moment & Partial<Place> = { h: 0, u: 0, pace: 0 };
   let highest = 0;
   let start = LOW;
+  /** Seconds on the pad before the launch, while the camera comes back, and seconds since it left. */
+  let hold = 0;
+  let since = 0;
+  /** How much of the rocket is still there after it came down, and how strongly the earlier paths show. */
+  let left = 1;
+  let past = 1;
+  /** Where along the ground it is drawn: upright at first, and soon exactly on the calculated path. */
+  const bend = (turn: number) => turn + BEND * grain(climb) * Math.exp(-turn / (BEND * grain(climb)));
   let glow = 0;
   let told = 0;
   let fast = 1;
@@ -172,19 +189,20 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   };
   const around = (size: number): View => [UP.x - 0.2 * size, UP.x + 0.75 * size, UP.y, UP.y + 0.75 * size];
   const shown = (): View => {
-    const view = around(phase === "aim" || phase === "fly" ? start : LOW);
+    const view = around((phase === "aim" || phase === "fly" ? start : LOW) * Math.max(0.45, grain(climb)));
+    if (hold > 0) return view;
     if (climb && phase !== "rest" && phase !== "aim") for (let i = 0; i <= 24; i++) seen(view, track(i / 24));
     if (climb && phase === "fly") {
       // The picture is already where the spacecraft will be in a moment, so that it never runs out of it.
       const soon = climb.at(Math.min(climb.backTime, t + now.pace * 0.4));
-      seen(view, at(km(soon.h), soon.turn));
+      seen(view, at(km(soon.h), bend(soon.turn)));
     }
     return view;
   };
   /** The path so far, up to where the picture ends. */
   const track = (part: number) => {
     const turn = part * walked;
-    return at(climb ? Math.min(EDGE * 2, km(climb.over(turn))) : 0, turn);
+    return at(climb ? Math.min(EDGE * 2, km(climb.over(turn))) : 0, climb ? bend(turn) : turn);
   };
   let walked = 0;
   let view = around(LOW);
@@ -198,11 +216,13 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
     // Every second on screen shows about the same share of the way: slow near the ground, faster far out.
     const speed = Math.max(0.05, Math.abs(now.u)) / RADIUS;
     const back = t > c.topTime;
-    const wish = ((h + (back ? 0.05 : fast > 1 ? 0.02 : 0.0016)) * (back ? 1.5 : 1.45) * fast) / speed;
+    const wish = ((h + (back ? 0.05 : fast > 1 ? 0.0032 : 0.0016)) * (back ? 1.5 : 1.45) * fast) / speed;
     // Around the highest point it hardly moves, so the time runs, but never too quickly to follow.
     const most = Number.isFinite(c.backTime) ? c.backTime / 4.2 : 1e5;
     const pace = Math.min(wish, most * fast);
-    t += pace * dt;
+    // It gathers way: it does not jump off the pad.
+    since += dt;
+    t += pace * dt * THREE.MathUtils.smoothstep(since, -0.25, 0.9);
     const m = c.at(t);
     now = { ...m, pace };
     walked = m.turn;
@@ -212,10 +232,11 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   const finish = () => {
     if (!climb) return;
     const c = climb;
-    if (km(c.top) < EDGE) (now = { h: 0, u: 0, pace: 0, turn: c.landTurn }), (t = c.backTime), (highest = km(c.top)), (glow = 0.45);
+    if (km(c.top) < EDGE) (now = { ...c.at(c.backTime), h: 0, u: 0, pace: 0 }), (t = c.backTime), (highest = km(c.top)), (glow = 0.45);
     // Also when the flight was skipped, the picture shows the whole way.
     else (now = { ...c.at(timeAt(c, EDGE * RADIUS)), pace: 0 }), (highest = EDGE);
     walked = now.turn ?? 0;
+    hold = 0;
     phase = "done";
     tell.moment(now);
     tell.end();
@@ -240,9 +261,11 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
         now = km(last.top) >= EDGE ? { ...climb.at(timeAt(climb, EDGE * RADIUS)), pace: 0 } : { h: 0, u: 0, pace: 0, turn: climb.landTurn };
         walked = now.turn ?? 0;
         phase = next;
+        left = 0;
         view = shown();
       }
       if (phase !== "fly") phase = next;
+      if (next === "rest" || next === "aim") (left = 1), (hold = 0);
       paths = marks.map((m) => climbOf(m.v));
       stage.draw();
     },
@@ -252,27 +275,45 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       t = 0;
       highest = walked = 0;
       fast = quick ? 1.5 : 1;
-      start = quick ? 0.3 : LOW;
+      start = LOW;
+      // The camera first comes back to the pad. Then the rocket goes.
+      hold = quick ? 1.1 : 0.5;
+      since = 0;
+      left = 1;
       now = { ...climb.at(0), pace: 0 };
-      glow = 1;
+      glow = 0;
       told = 0;
       phase = "fly";
       if (stage.reduced) finish();
       stage.draw();
     },
-    skip: () => (phase === "fly" ? finish() : undefined),
+    skip: () => {
+      if (phase !== "fly") return;
+      left = 0;
+      finish();
+    },
     frame: (dt) => {
-      if (phase === "fly") step(dt);
+      if (hold > 0) {
+        hold = Math.max(0, hold - dt);
+        if (!hold) glow = 1;
+      } else if (phase === "fly") step(dt);
+      if (phase === "done" && climb?.bound && climb.v > 0) left = stage.reduced ? 0 : Math.max(0, left - dt / 0.35);
+      past = phase === "aim" ? Math.min(1, past + dt * 2) : Math.max(0, past - dt * 1.4);
       if (phase === "fly" && (told += dt) > 0.08) (told = 0), tell.moment(now);
       glow = Math.max(0, glow - dt * (phase === "done" ? 1.2 : 1.6));
       const goal = shown();
       let still = true;
       goal.forEach((g, i) => {
         const out = i % 2 ? g > view[i] : g < view[i];
-        view[i] = stage.reduced || (phase === "fly" && out) ? g : view[i] + (g - view[i]) * (1 - Math.exp(-dt * (phase === "fly" ? 3 : 2.2)));
+        view[i] = stage.reduced || (phase === "fly" && !hold && since > 0.8 && out) ? g : view[i] + (g - view[i]) * (1 - Math.exp(-dt * (hold > 0 || since < 0.8 ? 5 : phase === "fly" ? 3 : 2.2)));
         if (Math.abs(g - view[i]) > (goal[1] - goal[0]) * 0.004) still = false;
       });
       reach = Math.max(view[1] - view[0], view[3] - view[2]) / 1.1;
+      // Near the ground "up" on the screen is up from the ground, so that the rocket stands straight. Far away it is north again.
+      const level = phase === "rest" ? 0 : 1 - THREE.MathUtils.smoothstep(reach, 0.12, 1.5);
+      const wish = V(0, 1, 0).lerp(UP, level).normalize();
+      stage.camera.up.lerp(wish, stage.reduced ? 1 : 1 - Math.exp(-dt * 6)).normalize();
+      if (stage.camera.up.distanceTo(wish) > 0.002) still = false;
       sky();
       if (moon) {
         // Fixed on the sky like a star, but never behind the words.
@@ -284,20 +325,24 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       earth.drift(0.02);
       const h = km(now.h);
       const turn = now.turn ?? 0;
-      const place = at(h, turn);
+      const place = at(h, bend(turn));
       const [out, on] = [outward(turn), onward(turn)];
       /** Where it is going, and the direction to the right of that. */
-      const going = now.rise === undefined ? PUSH.clone() : out.clone().multiplyScalar(now.rise).addScaledVector(on, now.side ?? 0).normalize();
+      const upright = now.rise === undefined || !climb?.v;
+      const going = upright ? out.clone() : out.clone().multiplyScalar(now.rise!).addScaledVector(on, (now.side ?? 0) * (1 - Math.exp(-turn / (BEND * grain(climb))))).normalize();
       const beside = going.clone().cross(V(0, 0, 1)).normalize();
       const far = stage.camera.position.distanceTo(place);
       // A model near the ground, a light further away. The model never grows with the distance.
-      const model = THREE.MathUtils.clamp(1 - (far - 0.13) / 0.55, 0, 1);
-      body.visible = model > 0.02 && phase !== "rest" ? true : model > 0.02;
-      body.scale.setScalar(Math.max(1e-6, 0.024 * (0.35 + 0.65 * model)));
-      body.position.copy(place);
+      const tall = TALL * grain(climb) * left;
+      const model = THREE.MathUtils.smoothstep(tall / far, 0.012, 0.04);
+      body.visible = model > 0.02;
+      body.scale.setScalar(Math.max(1e-6, tall));
+      // It stands on its tail at the start and comes down on its nose.
+      const nose = climb && climb.landTurn > 0 && climb.bound ? THREE.MathUtils.smoothstep(turn / climb.landTurn, 0.2, 0.9) : 0;
+      body.position.copy(place).addScaledVector(going, -tall * nose);
       body.quaternion.setFromUnitVectors(V(0, 1, 0), going);
-      marker.position.copy(place).addScaledVector(going, 0.012 * model);
-      marker.visible = h < EDGE;
+      marker.position.copy(place).addScaledVector(going, tall * 0.5 * model);
+      marker.visible = h < EDGE && phase !== "done";
       marker.scale.setScalar(0.034);
       (marker.material as THREE.SpriteMaterial).opacity = 1 - model;
       const other = phase === "fly" && before && t < before.backTime ? before.at(t) : null;
@@ -316,26 +361,28 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       else pullArrow.group.visible = false;
       tip.speed.copy(foot).add(rise);
       tip.pull.copy(foot).addScaledVector(beside, 0.045 * reach).add(pull);
-      push.position.copy(at(0, phase === "done" && climb?.bound ? climb.landTurn : 0));
+      push.position.copy(at(0, phase === "done" && climb?.bound ? climb.landTurn : bend(0)));
       push.visible = glow > 0.01;
-      push.scale.setScalar(0.05 + 0.13 * glow);
+      push.scale.setScalar(0.03 + 0.07 * glow);
       (push.material as THREE.SpriteMaterial).opacity = glow;
+      landing.visible = Boolean(phase === "done" && climb?.bound && climb.v > 0 && km(climb.top) < EDGE);
+      if (landing.visible) landing.position.copy(at(0, climb!.landTurn));
       if (climb && walked > 1e-4) trail.draw(track);
       else trail.hide();
-      if (phase === "aim") guide.draw((k) => UP.clone().addScaledVector(PUSH, (0.03 + k * 0.6) * reach));
+      if (phase === "aim") guide.draw((k) => at(0, bend(0)).addScaledVector(PUSH, (0.03 + k * 0.6) * reach));
       else guide.hide();
       const earlier = paths.filter((c) => c.v > 0 && c.v !== climb?.v).slice(-olds.length);
       olds.forEach((old, i) => {
         const c = earlier[i];
-        if (c && phase !== "rest") old.draw((k) => at(Math.min(EDGE * 2, km(c.over(k * c.landTurn * 0.9999))), k * c.landTurn * 0.9999));
+        if (c && phase !== "rest" && past > 0.01) old.fade(0.3 * past), old.draw((k) => at(Math.min(EDGE * 2, km(c.over(k * c.landTurn * 0.9999))), k * c.landTurn * 0.9999));
         else old.hide();
       });
       dots.forEach((dot, i) => {
         const m = marks[i];
-        dot.visible = Boolean(m && km(m.top) < EDGE && phase !== "rest");
+        dot.visible = Boolean(m && m.v > 0 && km(m.top) < EDGE && phase !== "rest" && phase !== "fly");
         if (dot.visible) dot.position.copy(at(km(m.top), paths[i].topTurn));
       });
-      return phase === "fly" || glow > 0 || !still;
+      return phase === "fly" || glow > 0 || !still || (phase === "done" && left > 0 && Boolean(climb?.v && climb.bound)) || (phase === "aim" ? past < 1 : past > 0);
     },
     shot: () => {
       const { upright } = stage;
@@ -356,7 +403,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       const list: Tag[] = [];
       const h = km(now.h);
       if (phase === "fly" || phase === "done") {
-        if (h < EDGE && !speedArrow.group.visible) list.push({ id: "craft", text: phase === "done" ? "" : "Your spacecraft", at: at(h, now.turn), tone: "gold" });
+        if (h < EDGE && !speedArrow.group.visible) list.push({ id: "craft", text: phase === "done" ? "" : "Your spacecraft", at: at(h, bend(now.turn ?? 0)), tone: "gold" });
         if (phase === "done" && climb && km(climb.top) < EDGE) list.push({ id: "top", text: `${Number(climb.top.toPrecision(3)).toLocaleString("en")} km high at ${climb.v.toFixed(1)} km/s`, at: at(highest, climb.topTurn).addScaledVector(outward(climb.topTurn), (stage.upright ? 0.13 : 0.05) * reach), tone: "gold" });
         if (phase === "done" && climb?.bound && km(climb.top) < EDGE && climb.v > 0) list.push({ id: "back", text: `Landed ${Number(groundOf(climb.landTurn).toPrecision(3)).toLocaleString("en")} km away`, at: at(0, climb.landTurn), tone: "plain" });
       }
@@ -365,7 +412,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       if (ghost.visible && before) list.push({ id: "ghost", text: `Last launch: ${before.v.toFixed(1)} km/s`, at: ghost.position, tone: "faint" });
       const mine = phase === "done" ? climb?.v : undefined;
       marks.forEach((m, i) => {
-        if (km(m.top) < EDGE && m.v !== mine && phase !== "rest") list.push({ id: `m${m.v}`, text: `${m.v.toFixed(1)} km/s`, at: at(km(m.top), paths[i]?.topTurn), tone: "faint" });
+        if (m.v > 0 && km(m.top) < EDGE && m.v !== mine && phase !== "rest" && phase !== "fly") list.push({ id: `m${m.v}`, text: `${m.v.toFixed(1)} km/s`, at: at(km(m.top), paths[i]?.topTurn), tone: "faint" });
       });
       return list.filter((x) => x.text);
     },

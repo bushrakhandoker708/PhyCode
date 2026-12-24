@@ -119,6 +119,8 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again, be
     const list = first ? taste : free ? tries : hunt.shots.map((s) => ({ v: s.v, top: climbOf(s.v).top }));
     return list.filter((m, i) => list.findIndex((other) => other.v === m.v) === i);
   }, [first, taste, free, tries, hunt]);
+  /** A first visitor sees one launch at a time, without the paths of the ones before. */
+  const drawn = useMemo(() => (first ? marks.filter((m) => m.v === shown) : marks), [first, marks, shown]);
   const phase: Phase = !open && !first ? "rest" : flying !== null ? "fly" : shown !== null ? "done" : "aim";
   const insets = useMemo(() => (first ? (wide ? { left: room.left, right: 24, top: 24, bottom: 24 } : { left: 0, right: 0, top: room.top, bottom: room.bottom }) : !open ? NONE : wide ? { left: 460, right: 24, top: 24, bottom: 24 } : { left: 0, right: 0, top: 12, bottom: height + 12 }), [first, room, open, wide, height]);
 
@@ -148,7 +150,7 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again, be
     setShown(null);
     setFlying(at);
     sound.current?.launch(at);
-    pilot.current?.play(at, marks.length > 0, last ? last.v : null);
+    pilot.current?.play(at, marks.length > 0, last && !first ? last.v : null);
   };
   const taster = (at: number) => {
     if (two || at <= 0 || !pilot.current) return land(at);
@@ -199,10 +201,10 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again, be
     <section className="relative isolate overflow-hidden bg-[#04060a] text-ink" style={first && !wide ? { minHeight: "calc(100svh - 81px)" } : { height: "max(620px, calc(100svh - 81px))" }} aria-labelledby="hero" data-testid="observatory" data-phase={phase}>
       {two ? (
         <div className={`absolute inset-0 ${open ? "lg:pl-[460px] max-lg:pb-[24rem]" : "lg:pl-[45%] max-lg:pt-[24rem]"} p-6`}>
-          <EscapeFlat marks={open || first ? marks : []} last={shown === null ? null : { v: shown, top: climbOf(shown).top }} />
+          <EscapeFlat marks={open || first ? drawn : []} last={shown === null ? null : { v: shown, top: climbOf(shown).top }} />
         </div>
       ) : (
-        <EscapeScene dawn={guest} phase={phase} marks={marks} science={science} insets={insets} pilot={pilot} onMoment={tellMoment} onEnd={() => flying !== null && land(flying)} onReady={() => setReady(true)} onFail={fail} />
+        <EscapeScene dawn={guest} phase={phase} marks={drawn} science={science} insets={insets} pilot={pilot} onMoment={tellMoment} onEnd={() => flying !== null && land(flying)} onReady={() => setReady(true)} onFail={fail} />
       )}
 
       {first && <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(4_6_10/0.8)_10%,rgb(4_6_10/0)_32%,rgb(4_6_10/0)_50%,rgb(4_6_10/0.9)_72%)] lg:bg-[linear-gradient(90deg,rgb(4_6_10/0.92),rgb(4_6_10/0.86)_16%,rgb(4_6_10/0.68)_30%,rgb(4_6_10/0.36)_44%,rgb(4_6_10/0.1)_56%,rgb(4_6_10/0)_64%)]" />}
@@ -340,7 +342,7 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again, be
                 </label>
               )}
             </div>
-            <p className="px-2 pb-2 leading-relaxed">Heights, speeds and times come from the law of gravity. All the speed is given in one push at the ground, tilted by 45° as in the mission. How high it climbs depends on that angle, but the speed that escapes does not. No engine burns on the way, the path is a curve that gravity alone draws. Air, the turning Earth, the Moon and fuel are left out. The rocket near the ground and the light that marks it far away are drawn much too large. Flight time runs faster, as shown. The sound is made up, and it fades with the air.</p>
+            <p className="px-2 pb-2 leading-relaxed">Heights, speeds and times come from the law of gravity. All the speed is given in one push at the ground, tilted by 45° as in the mission. How high it climbs depends on that angle, but the speed that escapes does not. No engine burns on the way, the path is a curve that gravity alone draws. The upright start is only drawn: real rockets leave their pad that way. Air, the turning Earth, the Moon and fuel are left out. The rocket near the ground and the light that marks it far away are drawn much too large. Flight time runs faster, as shown. The sound is made up, and it fades with the air.</p>
           </details>
           </div>
 

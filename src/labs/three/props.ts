@@ -290,6 +290,9 @@ export class Trail {
     }
     this.line.visible = true;
   }
+  fade(opacity: number) {
+    this.material.opacity = opacity;
+  }
   hide() {
     this.line.visible = false;
   }
