@@ -938,6 +938,9 @@ function Transfer({ data, change }: { data: MissionData; change: (p: Partial<Mis
                 <p className="text-lg">
                   Next for you: <Link href={next.href} className={TEXT_LINK}>{next.title}</Link>. {next.why}
                 </p>
+                <p className="mt-2 text-lg">
+                  <Link href="/prove-phi-wrong?claim=escape-mass" className={TEXT_LINK} data-testid="prove-wrong-escape">Can you prove Phi wrong?</Link> Phi claims, on purpose and wrongly, that a heavier rocket needs a higher escape speed.
+                </p>
                 {practised.length > 0 && (
                   <p className="mt-2 text-lg">
                     Your mistake laboratory: {practised.length} {practised.length === 1 ? "mistake has" : "mistakes have"} a practice card in a new setting. They come back on your <Link href="/review" className={TEXT_LINK}>review page</Link> tomorrow, then further apart each time you know them.

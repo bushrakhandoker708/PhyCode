@@ -1474,6 +1474,9 @@ const TEACH: Record<string, string> = {
   "kinetic-energy": "energy-double",
 };
 
+/** The intentionally flawed claim of "Can you prove Phi wrong?" that matches a problem's physics. */
+const PROVE: Record<string, string> = { "kinetic-energy": "energy-double", "latest-brake": "braking-double", "braking-distance": "braking-double" };
+
 function Win({
   p,
   win,
@@ -1632,6 +1635,14 @@ function Win({
           </button>
         </div>
         {canBreak(p) && <BreakIt key={source} p={p} source={source} onWatch={onWatchCase} />}
+        {PROVE[p.id] && (
+          <p className="text-lg">
+            <Link href={`/prove-phi-wrong?claim=${PROVE[p.id]}`} className="font-semibold underline decoration-action underline-offset-4" data-testid="prove-wrong-link">
+              Can you prove Phi wrong?
+            </Link>{" "}
+            Phi makes a claim about this physics on purpose, and it is flawed. Find the experiment that shows why.
+          </p>
+        )}
         <p className="text-base">
           <strong>What you used:</strong> {p.idea}
           {p.physics ? `. ${p.physics}` : "."}
