@@ -19,8 +19,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
 from sklearn.model_selection import GroupKFold
 
-VERSION = 2 if "2" in sys.argv[1:] else 1
-TRAIN = "train2.json" if VERSION == 2 else "train.json"
+VERSION = 3 if "3" in sys.argv[1:] else 2 if "2" in sys.argv[1:] else 1
+TRAIN = {1: "train.json", 2: "train2.json", 3: "train3.json"}[VERSION]
 root = pathlib.Path(__file__).resolve().parents[2]
 here = root / "tests" / "diagnose"
 ACTIONS = ["energy", "objective", "interval", "stopping", "cost", "clarify"]
@@ -44,7 +44,7 @@ train_raw = (here / TRAIN).read_bytes()
 train = json.loads(train_raw)["rows"]
 sealed_pairs = json.loads((here / "sealed.json").read_text(encoding="utf8"))["pairs"]
 sealed = [dict(side[1], finding=pair["finding"], pair=i) for i, pair in enumerate(sealed_pairs) for side in (("a", pair["a"]), ("b", pair["b"]))]
-assert (len(train) == 600 or VERSION == 2) and len(sealed) == 80, (len(train), len(sealed))
+assert (len(train) == 600 or VERSION > 1) and len(sealed) == 80, (len(train), len(sealed))
 
 
 class Model:
@@ -169,5 +169,5 @@ parity = {
     "model": path.name,
     "cases": [dict(c, scores=[float(x) for x in row], pick=choose(list(row), classes, ALLOWED[c["finding"]], margin)[0]) for c, row in zip(cases, s)],
 }
-(here / ("parity2.json" if VERSION == 2 else "parity.json")).write_text(json.dumps(parity, ensure_ascii=False, indent=0), encoding="utf8")
+(here / ("parity.json" if VERSION == 1 else f"parity{VERSION}.json")).write_text(json.dumps(parity, ensure_ascii=False, indent=0), encoding="utf8")
 print("wrote the parity file", len(cases), "cases")

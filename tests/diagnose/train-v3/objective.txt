@@ -1,0 +1,6 @@
+# label objective, added for v3 on 24 Dec 2026. finding | english | bengali | banglish
+stops-early | Mine works already, so what is the point of a smaller one? | আমারটা তো চলে, তাহলে ছোটটা দিয়ে কী হবে? | amar ta to chole, tahole choto ta diye ki hobe
+wrong-way | I did not see that they want the lowest speed. | সবচেয়ে কম বেগ চেয়েছে সেটা দেখিনি। | shobcheye kom beg cheyeche sheta dekhini
+no-search | I chose a huge speed because it can't go wrong. | বিশাল বেগ নিয়েছি, কারণ ওটা ভুল হতে পারে না। | bishal beg niyechi karon ota bhul hote pare na
+stops-early | Slightly above the limit is still a pass for me. | সীমার সামান্য উপরে হলেও আমার কাছে পাশ। | shimar shamanno upore holeo amar kache pass
+first-success | it escaped, done | পালিয়েছে, শেষ | paliyeche, shesh

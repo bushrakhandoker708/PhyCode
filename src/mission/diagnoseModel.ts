@@ -18,6 +18,8 @@ export interface DiagnoseModel {
   findings: string[];
   /** Below this gap between the two best allowed steps, Phi asks a question instead of guessing. Chosen by cross-validation on the training set. */
   margin: number;
+  /** The asking rule of this model, chosen on the development set (tests/diagnose/choose.mjs). Without it, ASK and `margin` hold. */
+  ask?: { minWords: number; margin: number; weakBelow: number };
   classes: string[];
   allowed: Record<string, string[]>;
   words: { terms: string[]; idf: number[] };
@@ -36,6 +38,8 @@ export interface Diagnosis {
   reason?: "short" | "unknown" | "weak" | "mixed" | "close";
   /** For "mixed": the two steps the two parts point to, best first. */
   mixed?: [string, string];
+  /** When Phi asks: the two most likely teaching steps, best first, so its question can name both. */
+  two?: [string, string];
   /** The step the model would have picked without the "not sure" rule. */
   best: string;
   /** Gap between the two best allowed steps (an SVM margin, not a probability). */
@@ -165,14 +169,17 @@ export function diagnose(model: DiagnoseModel, text: string, finding: string): D
   if (!cache.get(model)) scores(model, "", finding);
   const known = cache.get(model)!.words;
   const tokens = wordTokens(words.toLowerCase());
+  const rule = { minWords: ASK.minWords, margin: model.margin, weakBelow: ASK.weakBelow, ...model.ask };
+  // "low=mid" is one piece between spaces, but two words to read.
+  const size = Math.max(words.trim().split(/\s+/).filter(Boolean).length, model.ask ? tokens.length : 0);
   let reason: Diagnosis["reason"];
   let mixed: [string, string] | undefined;
   // None of these rules touches a score: they only decide when the scores are not enough to choose.
-  if (words.trim().split(/\s+/).filter(Boolean).length < ASK.minWords) reason = "short";
+  if (size < rule.minWords) reason = "short";
   else if (!tokens.some((token) => known.has(token))) reason = "unknown";
   else if (ranked[0] === "clarify") reason = undefined; // the model itself chose to ask
-  else if (gap < model.margin) reason = "close";
-  else if (top && by[top] < ASK.weakBelow) reason = "weak";
+  else if (gap < rule.margin) reason = "close";
+  else if (top && by[top] < rule.weakBelow) reason = "weak";
   else {
     // Two parts of the explanation that each point clearly to a different step: two ideas at once, so Phi asks which.
     const pointed = split(words)
@@ -189,7 +196,9 @@ export function diagnose(model: DiagnoseModel, text: string, finding: string): D
   }
   const unsure = (Boolean(reason) || ranked[0] === "clarify") && allowed.includes("clarify");
   const ms = (typeof performance !== "undefined" ? performance.now() : Date.now()) - started;
-  return { step: unsure ? "clarify" : ranked[0], unsure, reason: unsure ? reason : undefined, mixed, best: ranked[0], gap, scores: by, ms };
+  const order = [...teaching].sort((a, b) => by[b] - by[a]);
+  const two = unsure && order.length > 1 ? (mixed ?? ([order[0], order[1]] as [string, string])) : undefined;
+  return { step: unsure ? "clarify" : ranked[0], unsure, reason: unsure ? reason : undefined, mixed, two, best: ranked[0], gap, scores: by, ms };
 }
 
 /** Checks that a downloaded file has the shape this code needs, so a broken or old file is refused, never half used. */

@@ -1,0 +1,9 @@
+# label clarify, added for v3 on 24 Dec 2026. finding | english | bengali | banglish
+first-success | The website looks good. | ওয়েবসাইটটা দেখতে ভালো। | website ta dekhte bhalo
+python-error | Do it for me please. | আমার হয়ে করে দাও। | amar hoye kore dao
+no-search | I'd scan every speed, or just give the biggest, not sure. | সব বেগ দেখতাম, অথবা সবচেয়ে বড়টা দিতাম, নিশ্চিত না। | shob speed dekhtam, othoba shobcheye boro ta ditam, nishchit na
+returns-failing-speed | Weight changes the speed, and I also gave back the wrong end. | ওজনে বেগ বদলায়, আবার ভুল প্রান্তও ফেরত দিয়েছি। | ojone beg bodlay, abar bhul pranto o ferot diyechi
+first-success | It is right because it escapes and wrong because it is not the least. | পালায় বলে ঠিক, আবার সবচেয়ে কম নয় বলে ভুল। | palay bole thik, abar shobcheye kom na bole bhul
+wrong-way | Low goes up after success, or high goes down, I keep changing my mind. | সফল হলে low ওঠে, নাকি high নামে, বারবার মত বদলাচ্ছি। | shofol hole low othe, naki high name, barbar mot bodlacchi
+wrong-speed | umm | উম | umm
+wrong-speed | code | কোড | code ta

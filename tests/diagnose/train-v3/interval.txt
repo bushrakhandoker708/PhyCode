@@ -1,0 +1,8 @@
+# label interval, added for v3 on 24 Dec 2026. finding | english | bengali | banglish
+wrong-way | low = mid when it escapes | পালালে low = mid | palale low = mid
+wrong-way | high = mid when it falls back | ফিরে এলে high = mid | fire ashle high = mid
+first-success | After a success, is the answer to the left or to the right? | সফল হলে উত্তর বাঁয়ে নাকি ডানে? | shofol hole uttor baye naki dane
+returns-failing-speed | I raised the lower end after a launch that worked. | যে উৎক্ষেপণ চলেছে তার পরে নিচের প্রান্ত তুলেছি। | je launch cholche tar pore nicher pranto tulechi
+never-stops | The ends are never updated inside the loop. | লুপের ভেতরে প্রান্তগুলো কখনো বদলাই না। | loop er bhetore pranto gulo kokhono bodlai na
+name | Should the upper limit become mid here? | এখানে কি উপরের সীমা mid হবে? | ekhane ki uporer shima mid hobe
+wrong-speed | I discarded the half where the answer was. | যে অর্ধেকে উত্তর ছিল সেটা বাদ দিয়েছি। | je ordheke uttor chilo sheta bad diyechi

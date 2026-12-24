@@ -1,0 +1,6 @@
+# label cost, added for v3 on 24 Dec 2026. finding | english | bengali | banglish
+slow-search | I start at the bottom and add a little each time. | নিচ থেকে শুরু করে প্রতিবার একটু করে যোগ করি। | nich theke shuru kore protibar ektu kore jog kori
+no-search | Check 5, then 5.1, then 5.2, that was my plan. | ৫, তারপর ৫.১, তারপর ৫.২ দেখব, এটাই ভেবেছি। | 5, tarpor 5.1, tarpor 5.2 dekhbo, etai bhebechi
+slow-search | Is there a way that needs fewer tests? | কম পরীক্ষায় করার কোনো উপায় আছে? | kom test e korar kono upay ache
+no-search | A loop over ten thousand speeds seems slow, right? | দশ হাজার বেগের লুপ তো ধীর, তাই না? | dosh hajar speed er loop to slow, tai na
+slow-search | one by one | একটা একটা করে | ekta ekta kore
