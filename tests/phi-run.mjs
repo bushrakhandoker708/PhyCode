@@ -83,3 +83,10 @@ assert.doesNotMatch(words(ask("what is momentum?", rain)), /condenses/);
 assert.equal(ask("why does it rain?").reply.sources?.some(({ href }) => /usgs/.test(href ?? "")) ?? false, false, "not used on other pages");
 
 console.log("phi run ok: what happened, the brief's questions, videos and next steps");
+
+// ---------- Phi's own question is open from the moment it is asked, also before the page has reported it. ----------
+{
+  const quiz = ask("test me on momentum"), hint = ask("give me a hint", {}, quiz.talk, quiz.reply);
+  assert.ok(quiz.reply.quiz);
+  assert.match(words(hint), /counts as practice/);
+}

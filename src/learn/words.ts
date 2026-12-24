@@ -128,6 +128,7 @@ const IDEAS: Record<string, string> = {
   EQUATION: "formula equation calculate calculation",
   LOOP: "loop loops looping while infinite iterate iteration লুপ",
   ORDER: "orderofoperations precedence bracket brackets parentheses",
+  COLLAPSE: "collapse collapses collapsed collapsing decay decays unstable bhenge ভেঙে",
   KEPLER: "kepler keplers কেপলার",
   RACE: "race runner runners athlete sprint average দৌড় গড়",
   DIRECTION: "direction difference vs পার্থক্য",

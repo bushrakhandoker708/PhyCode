@@ -250,8 +250,11 @@ export interface Answered {
   reply: Reply;
   talk: Talk;
 }
-export function converse(asked: Ask, c: Context, own: Own | null = null, level = 0, before: Talk = NEW_TALK, last: Reply | null = null): Answered {
+export function converse(asked: Ask, seen: Context, own: Own | null = null, level = 0, before: Talk = NEW_TALK, last: Reply | null = null): Answered {
   const talk: Talk = { ...before, before: [...before.before], paused: [...before.paused], tried: { ...before.tried }, quizzes: [...before.quizzes] };
+  // The page reports an open question a moment after it is drawn. Phi's own question is known at once.
+  const mine = talk.doing?.kind === "quiz" ? talk.doing.question : undefined;
+  const c: Context = !seen.question && mine && questionById(mine) ? { ...seen, question: { id: mine, exam: false, answered: false } } : seen;
   const ideaHere = c.concept ?? equationById(c.equation ?? "")?.concept;
 
   // ---------- Steps that the rest is built from ----------

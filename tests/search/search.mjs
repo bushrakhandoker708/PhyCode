@@ -20,6 +20,8 @@ for (const { href, text } of Object.values(ANSWERS)) assert.ok(href.startsWith("
 for (const [a, b, c] of [["ships float", "jahaj bhashe", "জাহাজ ভাসে"], ["rain", "brishti", "বৃষ্টি"], ["car brake", "gari brek", "গাড়ি ব্রেক"]])
   for (const other of [b, c]) assert.deepEqual(ideas(other).ideas.sort(), ideas(a).ideas.sort(), other);
 assert.equal(discover("why does it rain?").answer.id, "rain");
+assert.match(discover("Why does my orbit collapse?").explained.text, /sideways speed/);
+assert.equal(discover("Why does my orbit collapse?").places[0].href, "/gravity.html");
 assert.match(discover("why do ships float?").explained.text, /hollow/);
 assert.equal(discover("what is gravity").explained.exact, false);
 assert.equal(probe("v^2/(2a)").subjects[0], "braking");
