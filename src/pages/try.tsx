@@ -95,8 +95,8 @@ export default function TryPage() {
           </h2>
           <p className="text-lg">
             In the Escape mission, a search returns the wrong end of the gap. One learner stopped at the wrong moment; another thinks the lower speed is safer. Phi Diagnose reads
-            why you think the code is right, in your own words, and picks a different next step for each reason. It runs in your browser and is experimental: on 180 new test
-            sentences in English, Bengali and Banglish, frozen before it was measured, it chose the right step for 132, against 85 for simple keyword matching. All of them were
+            why you think the code is right, in your own words, and picks a different next step for each reason. It runs in your browser and is experimental: on 210 new test
+            sentences in English, Bengali and Banglish, frozen before it was measured, it chose the right step for 142, against 84 for simple keyword matching. All of them were
             written with AI help, not by students, and no result from real students exists yet.
           </p>
           <div className="flex flex-wrap gap-3">
