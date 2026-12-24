@@ -29,6 +29,9 @@ export const STOP_METHOD = `def latest_brake(v, D, a):
 const L = {
   hint: t("Give me a hint", "একটা ইঙ্গিত দাও"), next: t("Next hint", "পরের ইঙ্গিত"), whole: t("Show the whole method", "পুরো পদ্ধতিটা দেখাও"), alone: t("I try it myself", "আমি নিজে চেষ্টা করি"),
 };
+/** A question about the code on an investigation page, before it was run there. */
+export const MY_CODE = /\b(my|this|the) (code|function|program)\b|কোড|ফাংশন/;
+export const RUN_FIRST: Partner = { asks: [{ label: L.hint, arg: "hint" }], acts: ["show-code"], says: [t("Run it here first and let it finish. Then I look at the number it gives and compare it with the physics.", "আগে এখানে চালাও, শেষ হতে দাও। তারপর আমি তার দেওয়া সংখ্যাটা দেখে পদার্থবিজ্ঞানের সাথে মেলাব।")] };
 const n = (x: number, places = 2) => String(Number(x.toFixed(places)));
 /** The three parts of the way: waiting, reacting, braking. */
 export const parts = ({ v, a }: { v: number; a: number }, wait: number) => ({ wait: v * wait, react: v * REACTION, brake: (v * v) / (2 * a) });
@@ -131,6 +134,7 @@ export function stopFor(s: Stop, text: string, level: number): Partner | null {
   }
   if (has(/\bwhy\b.*\b(square|squared|v\*\*2|v \* v)\b|\bv² ?\?|বর্গ/)) return { asks: [], acts: [], maths: [{ left: "d", right: "v**2 / (2 * a)" }], says: [t("A faster car needs longer to stop, and it also covers more ground in every second of that. The speed counts twice.", "দ্রুত গাড়ির থামতে সময় বেশি লাগে, আবার সেই সময়ের প্রতি সেকেন্ডে সে পথও বেশি যায়। তাই বেগ দুবার গোনা হয়।")] };
   if (has(/\b(area|graph)\b|গ্রাফ|ক্ষেত্রফল/)) return { asks: [{ label: L.hint, arg: "hint" }], acts: ["show-last"], says: [t("Speed times time is distance. On the graph that is height times width, so the area under the line is the way the car went. While braking it is a triangle: half as much.", "বেগ গুণ সময় হলো দূরত্ব। গ্রাফে সেটা উচ্চতা গুণ প্রস্থ, তাই রেখার নিচের ক্ষেত্রফলই গাড়ির পথ। ব্রেকের সময় সেটা ত্রিভুজ: অর্ধেক।")] };
+  if (s.code && !s.run && has(MY_CODE)) return RUN_FIRST;
   if (s.run && has(/\bmy (code|function|program)\b|কোড|ফাংশন/) && has(/\b(why|wrong|what|fix|help|check|right)\b|কেন|ভুল|ঠিক/))
     return !s.run.right ? codeHelp(s, level) : { asks: [], acts: ["show-code"], says: [t("Your function passed the tests here. That is a test, not a proof.", "তোমার ফাংশন এখানকার পরীক্ষাগুলো পাস করেছে। এটা পরীক্ষা, প্রমাণ নয়।")] };
   if (has(/\b(hint|stuck|clue|help( me)?$|what (now|next)|what (should|do|can) i (do|try))\b|ইঙ্গিত|আটকে|এখন কী|এরপর কী/)) return stopHint(s, level);

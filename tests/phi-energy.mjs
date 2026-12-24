@@ -1,4 +1,4 @@
-// Phi inside "The car and the truck". Every number is worked out again here. Run: node --no-warnings --experimental-strip-types tests/phi-energy.mjs
+// Phi inside "Can a lighter car hit harder than a heavy one?". Every number is worked out again here. Run: node --no-warnings --experimental-strip-types tests/phi-energy.mjs
 import assert from "node:assert/strict";
 import { converse, NEW_TALK } from "../src/phi/talk.ts";
 import { actionById } from "../src/phi/actions.ts";
@@ -10,7 +10,7 @@ const ask = (text, more = {}, talk = NEW_TALK, last = null) => converse(typeof t
 const words = ({ reply }, tongue = "en") => reply.say.map((line) => line[tongue] || line.en).join(" ");
 
 // ---------- 69.4 kJ and 138.9 kJ, 1.39 m and 2.78 m; nothing before both have pushed ----------
-for (const text of ["why did the car push further?", "why", "eta keno holo", "hint"]) assert.match(words(ask(text)), /69\.4 kJ and pushed the block 1\.39 m.*138\.9 kJ and pushed it 2\.78 m.*0\.5 times the mass and 2 times the speed, and 2 times the energy/, text);
+for (const text of ["why did the car push further?", "why", "eta keno holo", "hint"]) assert.match(words(ask(text)), /69\.4 kJ and pushed the plate 1\.39 m.*138\.9 kJ and pushed it 2\.78 m.*0\.5 times the mass and 2 times the speed, and 2 times the energy/, text);
 for (const text of ["which one has more energy?", "tell me the answer", "why", "hint", "what happens if the speed doubles?"]) {
   const { reply } = ask(text, { seen: false });
   if (text !== "what happens if the speed doubles?") assert.equal(reply.intent, "partner", text);
@@ -43,6 +43,7 @@ assert.match(words(ask("help", { run: { args: [1000, 20], result: 12345, right: 
 // At 1 kg and 1 m/s many wrong ideas give the same number, so none is named.
 assert.equal(energySlip({ args: [1, 1], result: 0.5, right: false }), null);
 
+assert.match(words(ask("why is my code wrong?", { code: "whole" })), /Run it here first/);
 assert.match(words(ask("what if the speed doubles?")), /four times the energy.*69\.4 kJ at 30 km\/h, 277\.8 kJ at 60 km\/h/);
 assert.match(words(ask("why one half?")), /average speed/);
 for (const run of [undefined, { args: [1000, 20], result: 10000, right: false }])

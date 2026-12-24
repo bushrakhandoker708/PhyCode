@@ -67,6 +67,8 @@ assert.match(words(ask("help", after([1], { run: { args: [20, 60, 8], result: 0.
 assert.match(words(ask("help", after([1], { run: { args: [20, 60, 8], result: null, right: false } }))), /no number back/);
 assert.match(words(ask("is my code right?", after([1], { run: { args: [20, 60, 8], result: 1.05, right: true } }))), /not a proof/);
 
+assert.match(words(ask("why is my code wrong?", after([], { code: "whole" }))), /Run it here first/);
+
 // ---------- Doubling the speed: 14 to 28 m, 25 to 100 m ----------
 assert.match(words(ask("if speed doubles, does stopping distance double?", after([2]))), /14 m becomes 28 m, braking 25 m becomes 100 m/);
 assert.match(words(ask("why is the area under the graph the distance", after([2]))), /area under the line/);
