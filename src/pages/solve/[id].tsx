@@ -45,6 +45,7 @@ import {
 import { LEADS } from "@/problems/leads";
 import { useProblems } from "@/problems/store";
 import { usePhi, usePhiContext } from "@/components/Phi/PhiProvider";
+import { reviewed, useDiscoveries } from "@/learn/discoveries";
 import { track as trackEvent } from "@/pilot/store";
 import CaseWorld from "@/components/Labs/CaseWorld";
 import { canStage } from "@/labs/cases";
@@ -322,6 +323,7 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
   /** Submissions and help on this visit only: a follow-up keeps its hints closed until the first try. */
   const [visitTries, setVisitTries] = useState(0);
   const [usedHelp, setUsedHelp] = useState(false);
+  const discoveries = useDiscoveries();
   /** The test that failed in the last wrong run with a number to show, kept so the repair can replay it. */
   const [wasFailing, setWasFailing] = useState<TestCase | null>(null);
   const closedHelp = Boolean(p.followUpOf) && visitTries === 0;
@@ -483,6 +485,8 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
         alone: { ...d.alone, [p.id]: d.alone?.[p.id] ?? !d.helped?.[p.id] },
       }));
       track("code_repaired", `problem-${p.id}`);
+      // A follow-up of an investigation that is due counts as one review; alone only if no help was opened on this visit.
+      reviewed(discoveries.owner, p.id, !usedHelp, now);
       change((d) => {
         const mistakes = { ...d.mistakes };
         const own = mistakes[p.id];

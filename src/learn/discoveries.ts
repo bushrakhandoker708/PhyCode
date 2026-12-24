@@ -39,6 +39,8 @@ export interface Discovery {
 }
 
 const DAY = 24 * 60 * 60 * 1000;
+/** The follow-up problem for each investigation when the page names none: a new situation on the same idea. */
+export const FOLLOW_UP: Record<string, string> = { "escape-earth": "smallest-speeds", "stop-the-car": "wet-road", "car-and-truck": "sprint-energy" };
 const key = (owner: string) => `phycode-discoveries-v1:${owner}`;
 const EVENT = "phycode-discoveries";
 const startOfDay = (t: number) => new Date(new Date(t).toDateString()).getTime();
@@ -82,6 +84,7 @@ export function saveDiscovery(owner: string, id: string, part: DiscoveryPart, no
     solution: Boolean(old?.solution || rest.solution),
     hints: (old?.hints ?? 0) + moreHints,
     finished: old?.finished ?? rest.finished,
+    next: rest.next ?? old?.next ?? FOLLOW_UP[id],
     id,
     started: old?.started ?? now,
     updated: now,
