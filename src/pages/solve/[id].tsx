@@ -317,6 +317,8 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
   const [copied, setCopied] = useState(false);
   /** The learner asked to watch, so the replay starts without a second press. */
   const [autoPlay, setAutoPlay] = useState(false);
+  /** A case found by "Try to break my solution", replayed in the 3D world with the learner's own answer. */
+  const [brokenCase, setBrokenCase] = useState<{ test: TestCase; answer: number; source: string } | null>(null);
   const view = useRef<EditorView | null>(null);
   const wide = useWide();
   const [split, setSplit] = useSplit();
@@ -588,7 +590,10 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             JSON.stringify(c.test.args) === JSON.stringify(wasFailing.args),
         )
       : undefined;
-  const scene = failedCase
+  const shownBroken = brokenCase && outcome && brokenCase.source === outcome.source ? brokenCase : null;
+  const scene = shownBroken
+    ? { test: shownBroken.test, answer: shownBroken.answer, mine: true }
+    : failedCase
     ? { test: failedCase.test, answer: failedCase.got, mine: true }
     : repairedCase
       ? { test: repairedCase.test, answer: repairedCase.got, mine: true }
@@ -814,6 +819,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             stage={stage}
             copied={copied}
             onWatch={watch}
+            onWatchCase={p.world ? (test, answer) => { setBrokenCase({ test, answer, source: outcome!.source }); watch(); } : undefined}
             total={outcome.total}
             source={outcome.source}
             onShare={async () => {
@@ -1459,6 +1465,7 @@ function Win({
   stage,
   copied,
   onWatch,
+  onWatchCase,
   onShare,
   total,
   source,
@@ -1477,6 +1484,8 @@ function Win({
   stage: boolean;
   copied: boolean;
   onWatch: () => void;
+  /** Replays a case that "Try to break my solution" found, with the learner's answer. */
+  onWatchCase?: (test: TestCase, answer: number) => void;
   onShare: () => void;
   total: number;
   source: string;
@@ -1593,7 +1602,7 @@ function Win({
             {copied ? "Link copied" : "Share this problem"}
           </button>
         </div>
-        {canBreak(p) && <BreakIt key={source} p={p} source={source} />}
+        {canBreak(p) && <BreakIt key={source} p={p} source={source} onWatch={onWatchCase} />}
         <p className="text-base">
           <strong>What you used:</strong> {p.idea}
           {p.physics ? `. ${p.physics}` : "."}

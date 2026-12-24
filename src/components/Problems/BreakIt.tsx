@@ -13,7 +13,7 @@ const said = (got: Value | null | undefined, error?: string) => (error ? `stoppe
  * After code passes the tests: try cases at the edges of the limits, random cases and rules the physics must obey,
  * then shrink a failure to a smaller case. Runs the learner's code in the same browser worker as Submit.
  */
-export default function BreakIt({ p, source }: { p: Problem; source: string }) {
+export default function BreakIt({ p, source, onWatch }: { p: Problem; source: string; onWatch?: (test: TestCase, answer: number) => void }) {
   const [state, setState] = useState<"idle" | "running" | Verdict>("idle");
 
   const start = async () => {
@@ -117,6 +117,14 @@ export default function BreakIt({ p, source }: { p: Problem; source: string }) {
                   )}
                 </>
               )}
+              {(() => {
+                const shown = state.found.base && !correct(p, state.found.base.got, state.found.base.test) ? state.found.base : state.smaller ?? { test: state.found.probe.test, got: state.found.got };
+                return onWatch && typeof shown.got === "number" && typeof p.expected(shown.test) === "number" ? (
+                  <button type="button" className={secondaryAction} onClick={() => onWatch(shown.test, shown.got as number)} data-testid="break-watch">
+                    ▶ Watch this case in the replay
+                  </button>
+                ) : null;
+              })()}
               <p>Can you explain why it fails? Phi gives the same case every time, so you can check your fix against it.</p>
             </>
           )}
