@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "test:gravity": "node tests/gravity.cjs",
-    "test:learn": "node --no-warnings --experimental-strip-types tests/learn.mjs && node --no-warnings --experimental-strip-types tests/phi.mjs && node --no-warnings --experimental-strip-types tests/breaker.mjs && node --no-warnings --experimental-strip-types tests/concepts.mjs && node --no-warnings --experimental-strip-types tests/rover.mjs",
+    "test:learn": "node --no-warnings --experimental-strip-types tests/learn.mjs && node --no-warnings --experimental-strip-types tests/phi.mjs && node --no-warnings --experimental-strip-types tests/breaker.mjs && node --no-warnings --experimental-strip-types tests/concepts.mjs && node --no-warnings --experimental-strip-types tests/rover.mjs && node --no-warnings --experimental-strip-types tests/race.mjs && node --no-warnings --experimental-strip-types tests/arena.mjs",
     "build:lab": "node lab/build.cjs",
     "test:mission": "node --no-warnings --experimental-strip-types tests/mission.mjs",
     "test:diagnose": "node --no-warnings --experimental-strip-types tests/diagnose-parity.mjs",
