@@ -17,6 +17,7 @@ const Footer = () => {
         <a href="/gravity.html" className={LINK}>Gravity Lab</a>
         <button type="button" onClick={open} className={LINK}>Ask Phi</button>
         <Link href="/pilot" className={LINK}>Learning challenge</Link>
+        <Link href="/research" className={LINK}>Research</Link>
         <Link href="/about" className={LINK}>About</Link>
         <Link href="/privacy" className={LINK}>Privacy</Link>
         <Link href="/terms" className={LINK}>Terms</Link>
