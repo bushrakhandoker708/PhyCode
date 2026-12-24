@@ -2495,6 +2495,11 @@ def _(a):
     car = a.page.locator('[data-testid=discovery][data-id=stop-the-car]')
     expect(car.get_by_test_id('discovery-later')).to_contain_text('the same barrier on a wet road')
     expect(car).to_contain_text('Came back 1 of 4 times without help.')
+    # A tester on a borrowed computer can remove everything PhyCode kept in this browser.
+    a.page.get_by_test_id('forget-browser-open').click()
+    a.page.get_by_test_id('forget-browser-yes').click()
+    expect(a.page.get_by_test_id('discoveries')).to_have_count(0)
+    assert a.page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('phycode-')).length") == 0
     assert not a.problems, a.problems
 
 

@@ -8,6 +8,7 @@ import MistakeLab from "@/components/Problems/MistakeLab";
 import ConceptMap from "@/components/Problems/ConceptMap";
 import ReturnJourney from "@/components/Problems/ReturnJourney";
 import Discoveries from "@/components/Learn/Discoveries";
+import ForgetBrowser from "@/components/Learn/ForgetBrowser";
 import { CHAPTERS } from "@/learn/chapters";
 import { equationById } from "@/learn/equations";
 import { freshQuestion, session, type SessionItem } from "@/learn/next";
@@ -370,6 +371,7 @@ export default function ReviewPage() {
           )}
         </section>
       )}
+      <ForgetBrowser />
     </LearnFrame>
   );
 }
