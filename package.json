@@ -12,6 +12,7 @@
     "build:lab": "node lab/build.cjs",
     "test:mission": "node --no-warnings --experimental-strip-types tests/mission.mjs",
     "test:diagnose": "node --no-warnings --experimental-strip-types tests/diagnose-parity.mjs",
+    "benchmark:diagnose": "node --no-warnings --experimental-strip-types tests/diagnose/benchmark.mjs",
     "train:diagnose": "python -I tests/diagnose/export.py && node --no-warnings --experimental-strip-types tests/diagnose-parity.mjs",
     "test:limits": "node tests/limits.cjs && node tests/quota.cjs && node --no-warnings --experimental-strip-types tests/providers.mjs",
     "test:talk": "node --no-warnings --experimental-strip-types tests/talk.mjs",
