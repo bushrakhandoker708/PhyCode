@@ -1,6 +1,6 @@
 // Fourth test: Gemma 4 on this PC writes programs from the problem text and a wanted kind of mistake. It is told nothing about the engine.
 // Run: node --no-warnings --experimental-strip-types tests/detective-eval/v4/write.mjs <out.json>
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { problem } from "../../../src/problems/catalog.ts";
 import { EXTRA4 as EXTRA } from "./extra.ts";
 const IDS = ["kinetic-energy", "braking-distance", "fall-time", "latest-brake", "clear-the-wall", "sprint-energy", "safe-speed", "wet-road", ...Object.keys(EXTRA)];
@@ -21,8 +21,10 @@ const STYLE = ["Write it as a short formula.", "Write it in several steps with y
 const ORDER = { "kinetic-energy": "m, v", "braking-distance": "v, mu", "fall-time": "h", "latest-brake": "v (speed in m/s), D (distance to the barrier in m), a (braking in m/s²)", "clear-the-wall": "d (distance), h (height), degrees (angle)", "sprint-energy": "m, t", "safe-speed": "D, a", "wet-road": "v (speed), D (distance to the barrier), a (braking on a dry road in m/s²), grip (0 to 1, the braking is a times grip)", lens: "f, u", "round-road": "m, v, r", "final-speed": "m, C, A" };
 const plan = [];
 for (const id of IDS) for (const [kind, n] of Object.entries({ factor: 2, power: 2, part: 2, units: 2, brackets: 1, special: 1, unused: 1, swapped: 1, two: 1, none: 1, ok: 2 })) for (let k = 0; k < n; k++) plan.push({ id, kind, k });
-const out = [];
+// A stopped run goes on where it was. The random number belongs to the program, so the result is the same.
+const out = existsSync(process.argv[2]) ? JSON.parse(readFileSync(process.argv[2], "utf8")) : [];
 for (const [i, { id, kind, k }] of plan.entries()) {
+  if (i < out.length) continue;
   const p = EXTRA[id]?.problem ?? problem(id);
   const args = p.examples[0].args;
   const text = `You are a student who learns Python and physics. Problem:\n${p.statement.join("\n")}\nThe function is called ${p.fn} and takes ${args.length} number${args.length > 1 ? "s" : ""}, in this order: ${ORDER[id]}. Example: ${p.fn}(${args.join(", ")}) should give ${p.expected(p.examples[0])}.\n\nWrite the function with this property: ${WANT[kind]}.\n${STYLE[(i + k) % 3]}\nUse only plain Python and the math module. No print, no input, no comments. In "what" say in one sentence what is special about your function.`;
