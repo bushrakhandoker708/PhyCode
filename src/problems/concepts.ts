@@ -101,3 +101,56 @@ export function conceptStates(
     return { concept, level, evidence, next };
   }).filter((s) => s.level !== "none" || s.next.problem);
 }
+
+/** The ideas each investigation is evidence for. */
+export const INVESTIGATION_IDEAS: Record<string, string[]> = {
+  "escape-earth": ["binary-search"],
+  "stop-the-car": ["reaction", "v-squared"],
+  "car-and-truck": ["squares"],
+};
+
+/** The part of a discovery the map reads; see src/learn/discoveries.ts. */
+interface Found {
+  id: string;
+  title: string;
+  finished?: number;
+  updated: number;
+  prediction?: { right: boolean };
+  mistake?: { fixed?: string };
+  hints: number;
+  solution: boolean;
+  transfer?: { right: boolean; alone: boolean; at: number };
+  reviews: { at: number; alone: boolean }[];
+}
+
+/** Adds what the learner's investigations showed to each idea, with the same plain rules: one fact per line, the strongest level wins. */
+export function withDiscoveries(states: ConceptState[], found: Found[]): ConceptState[] {
+  return states.map((s) => {
+    const mine = found.filter((d) => INVESTIGATION_IDEAS[d.id]?.includes(s.concept.id));
+    if (!mine.length) return s;
+    let level = s.level;
+    const raise = (l: Level) => {
+      if (rank.indexOf(l) > rank.indexOf(level)) level = l;
+    };
+    const evidence = [...s.evidence];
+    for (const d of mine) {
+      const helped = d.hints > 0 || d.solution;
+      if (!d.finished) {
+        evidence.push({ problem: d.id, text: `${d.title}: started, not finished yet.`, at: d.updated });
+        raise("trying");
+        continue;
+      }
+      const parts = [
+        d.prediction ? (d.prediction.right ? "your prediction held" : "your experiment overturned your prediction") : "",
+        d.mistake ? (d.mistake.fixed ? "you repaired your code" : "your code is not repaired yet") : "",
+        d.transfer ? (d.transfer.right ? (d.transfer.alone ? "you solved the new situation on your own" : "you solved the new situation with help") : "the new situation is not solved yet") : "",
+      ].filter(Boolean);
+      evidence.push({ problem: d.id, text: `${d.title}: finished${helped ? " with hints" : ""}${parts.length ? `; ${parts.join("; ")}` : ""}.`, at: d.finished });
+      if (d.mistake && !d.mistake.fixed) raise("trying");
+      else if (d.transfer?.right && d.transfer.alone && !helped) raise("alone");
+      else raise("helped");
+      if (d.reviews.some((r) => r.alone)) raise("remembered");
+    }
+    return { ...s, level, evidence };
+  });
+}

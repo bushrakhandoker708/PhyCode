@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { problem } from "@/problems/catalog";
-import { conceptStates, LEVEL_TEXT, type Level } from "@/problems/concepts";
+import { conceptStates, LEVEL_TEXT, withDiscoveries, type Level } from "@/problems/concepts";
+import { useDiscoveries } from "@/learn/discoveries";
 import { useProblems } from "@/problems/store";
 
 const href = (id: string) => problem(id)?.mission?.href ?? `/solve/${id}`;
@@ -58,13 +59,14 @@ const when = (t?: number) => (t ? new Date(t).toLocaleDateString(undefined, { da
  */
 export default function ConceptMap() {
   const { data, ready, solved } = useProblems();
-  if (!ready) return null;
-  const states = conceptStates(
+  const found = useDiscoveries();
+  if (!ready || !found.ready) return null;
+  const states = withDiscoveries(conceptStates(
     data,
     solved,
     (id) => problem(id)?.title,
     (id) => Boolean(problem(id) && !problem(id)!.followUpOf && !problem(id)!.unlisted),
-  );
+  ), found.list);
   const shown = states.filter((s) => s.level !== "none");
   return (
     <section id="ideas" className="mt-16 scroll-mt-28" aria-labelledby="ideas-title" data-testid="concept-map">
@@ -72,7 +74,7 @@ export default function ConceptMap() {
         What you have shown
       </h2>
       <p className="mb-4 max-w-3xl text-lg text-muted">
-        Each idea, with the evidence from your own problems and one next step. These are plain rules on what you did, not a score, and they stay in this browser.
+        Each idea, with the evidence from your own problems and investigations, and one next step. These are plain rules on what you did, not a score, and they stay in this browser.
       </p>
       <Sunflower states={states} />
       {!shown.length && (

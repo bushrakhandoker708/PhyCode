@@ -2486,6 +2486,10 @@ def _(a):
     expect(car).to_contain_text('Your first code forgot the reaction time. You repaired it.')
     expect(car).to_contain_text('You used 1 hint. You solved the new situation on your own.')
     expect(found.get_by_test_id('discovery-counts')).to_contain_text('1 investigated')
+    # The map of ideas takes the same evidence, as one plain line, never a percentage.
+    expect(a.page.get_by_test_id('concept-reaction')).to_contain_text('Can you stop before the barrier?: finished with hints; your experiment overturned your prediction; you repaired your code; you solved the new situation on your own.')
+    expect(a.page.get_by_test_id('concept-reaction')).to_have_attribute('data-level', 'helped')
+    expect(a.page.get_by_test_id('concept-binary-search')).to_contain_text('Escape Earth in 10 launches: started, not finished yet.')
     expect(found.get_by_test_id('discovery-counts')).to_contain_text('1 challenge waiting today')
     expect(found.locator('[data-id=escape-earth]').get_by_test_id('discovery-resume')).to_have_attribute('href', '/learn/lesson/binary-search')
     car.get_by_test_id('discovery-next').click()
