@@ -753,6 +753,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             win={outcome.win}
             seeds={seedsLit}
             kinds={seedKinds}
+            narrow={debugging && wide}
             count={solvedCount}
             next={next}
             stage={stage}
@@ -1319,6 +1320,7 @@ function Win({
   win,
   seeds,
   kinds,
+  narrow,
   count,
   next,
   stage,
@@ -1331,6 +1333,8 @@ function Win({
   win: NonNullable<Outcome["win"]>;
   seeds: boolean[];
   kinds: (SeedKind | null)[];
+  /** In the debugging view's side column the sunflower goes above the text, so the buttons keep their width. */
+  narrow: boolean;
   count: number;
   next?: Problem;
   stage: boolean;
@@ -1344,14 +1348,14 @@ function Win({
     : `on attempt ${win.tries}`;
   return (
     <div
-      className="grid items-center gap-5 sm:grid-cols-[auto_1fr]"
+      className={`grid items-center gap-5 ${narrow ? "" : "sm:grid-cols-[auto_1fr]"}`}
       data-testid="problem-win"
     >
       <Seeds
         lit={seeds}
         kinds={kinds}
         fresh={win.seed >= 0 ? win.seed : undefined}
-        size={150}
+        size={narrow ? 110 : 150}
       />
       <div className="space-y-2">
         <p className="text-sm font-semibold uppercase tracking-wider text-link">
