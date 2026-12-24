@@ -2199,6 +2199,65 @@ def _(a):
     expect(a.page.get_by_test_id('worlds')).to_contain_text('Reached')
 
 
+
+def solve_with(a, pid, code):
+    a.go(f'/solve/{pid}')
+    editor = a.page.locator('.cm-content').first
+    expect(editor).to_be_visible()
+    a.page.wait_for_timeout(800)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+    a.page.keyboard.insert_text(code)
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('problem-result')).to_contain_text('pass', timeout=60000)
+
+
+@test('T93', 'Try to break my solution: code that passes every test but skips the first window is caught, with a smaller failing case; correct code is not broken, and the page says the cases are rules, not an AI model')
+def _(a):
+    solve_with(a, 'fastest-athlete', "def fastest_stretch(positions, k):\n    best = 0\n    for i in range(1, len(positions) - k):\n        best = max(best, (positions[i + k] - positions[i]) / k)\n    if len(positions) == k + 1:\n        best = (positions[k] - positions[0]) / k\n    return best\n")
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible()
+    a.page.get_by_test_id('break-start').click()
+    result = a.page.get_by_test_id('break-result')
+    expect(result).to_contain_text('Phi found a case where it fails', timeout=60000)
+    expect(result).to_contain_text('The best window is the very first one')
+    expect(a.page.get_by_test_id('break-smaller')).to_contain_text('fastest_stretch([0, 50, 51], 1)')
+    expect(result).to_contain_text('not from an AI model')
+    solve_with(a, 'fastest-athlete', "def fastest_stretch(positions, k):\n    best = -1\n    for i in range(len(positions) - k):\n        best = max(best, (positions[i + k] - positions[i]) / k)\n    return best\n")
+    a.page.get_by_test_id('break-start').click()
+    expect(a.page.get_by_test_id('break-result')).to_contain_text('Phi could not break it', timeout=60000)
+    assert not a.problems, a.problems
+
+
+@test('T94', 'Counterfactual replay: after a braking crash, the learner\'s run, deciding 0.5 s earlier and the correct answer share one clock, with outcomes from the checker\'s model')
+def _(a):
+    solve_with(a, 'latest-brake', "def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.page.get_by_test_id('counterfactual-open').click()
+    box = a.page.get_by_test_id('counterfactual')
+    expect(box).to_be_visible()
+    out = a.page.get_by_test_id('counterfactual-outcomes')
+    expect(out).to_contain_text('Your code: Hits the barrier at 53.9 km/h')
+    expect(out).to_contain_text('Decide 0.5 s earlier: Hits the barrier at 28.8 km/h')
+    expect(out).to_contain_text('The correct algorithm: Stops exactly at the barrier')
+    a.page.get_by_test_id('counterfactual-scrub').fill('1.5')
+    expect(a.page.get_by_test_id('counterfactual-variables')).to_contain_text('driving: your code has not decided yet')
+    a.page.get_by_role('button', name=re.compile('Last safe decision')).click()
+    expect(a.page.get_by_test_id('counterfactual-time')).to_have_text('1.05 s')
+    assert not a.problems, a.problems
+
+
+@test('T95', 'The Journal shows what a learner has shown, idea by idea, only from their own record: nothing at first, then a solved idea and a wrong one with its next step')
+def _(a):
+    a.go('/review')
+    expect(a.page.get_by_test_id('concept-empty')).to_be_visible()
+    solve_with(a, 'kinetic-energy', 'def kinetic_energy(m, v):\n    return 0.5 * m * v * v\n')
+    solve_with(a, 'latest-brake', "def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.go('/review')
+    expect(a.page.get_by_test_id('concept-squares')).to_have_attribute('data-level', 'alone')
+    expect(a.page.get_by_test_id('concept-reaction')).to_have_attribute('data-level', 'trying')
+    expect(a.page.get_by_test_id('concept-next-reaction')).to_have_attribute('href', '/solve/latest-brake')
+    expect(a.page.get_by_test_id('concept-empty')).to_have_count(0)
+    assert not a.problems, a.problems
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     start_judge0()
