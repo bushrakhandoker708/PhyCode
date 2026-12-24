@@ -25,6 +25,12 @@ const ASK = [
   { q: "Why does thunder come after lightning?", href: "/why/thunder" },
 ];
 
+const LESSONS = [
+  { title: "Kinetic energy", what: "Why twice the speed means four times the energy.", href: "/learn/lesson/kinetic-energy" },
+  { title: "Braking", what: "Reaction time, stopping distance and the last safe moment.", href: "/learn/lesson/braking" },
+  { title: "Binary search", what: "Halve the gap until the answer is pinned down.", href: "/learn/lesson/binary-search" },
+];
+
 const PREVIEW: Record<string, React.ReactNode> = { gravitation: <Orbit />, mechanics: <Push />, fluids: <Float /> };
 const SKILL: Record<string, { code: string; href: string }> = {
   gravitation: { code: "Binary search in the Escape mission", href: "/mission/escape-from-earth" },
@@ -96,6 +102,23 @@ export default function LearnPage() {
             ))}
           </ul>
         </div>
+      </section>
+
+      <section className="mt-16 max-w-6xl" aria-labelledby="lessons">
+        <h2 id="lessons" className="text-4xl">
+          Short lessons
+        </h2>
+        <p className="mt-2 max-w-prose text-muted">Seven stages each: discover, predict, visualise, understand, implement, investigate and master.</p>
+        <ul className="mt-4 grid gap-x-8 sm:grid-cols-3" data-testid="learn-lessons">
+          {LESSONS.map((l) => (
+            <li key={l.href} className="border-t border-line">
+              <Link href={l.href} className="group block py-4">
+                <span className="block font-heading text-2xl group-hover:text-link">{l.title}</span>
+                <span className="mt-1 block text-muted">{l.what}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="mt-16 max-w-6xl" aria-labelledby="universe">
