@@ -395,7 +395,7 @@ export const brake: MakeWorld = async (stage, tell) => {
         const ahead = (1.4 * left) / (left + 1.4);
         const at = f.x + ahead;
         const back = Math.max(upright ? 6 : 4.9, stage.fit(5.5 + ahead * 1.2, 2, 34));
-        return { from: V(at - 0.9, look!.other ? 3.1 : 2.2, back), to: V(at - 2.05, 0.6, 0), fov: 34, grip: 60 };
+        return { from: V(at - 0.9, 2.2, back), to: V(at - 2.05, look!.other ? 0.95 : 0.6, 0), fov: look!.other ? 36 : 34, grip: 60 };
       }
       if (id === "auto" && start && !look!.other) return { from: V(x - (upright ? 8.6 : 7.4), upright ? 2.6 : 1.9, upright ? 2.6 : 3.6), to: V(x + 6, 0.8, -0.3), fov: upright ? 54 : 40, grip: 4 };
       const close = left < Math.max(7, f.vx * 0.45) || t >= run.length;
