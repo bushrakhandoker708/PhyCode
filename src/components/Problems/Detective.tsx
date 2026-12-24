@@ -167,7 +167,7 @@ export default function Detective({ p, source, quiet, onWatch, onFound, onHelp }
         </ol>
         <p className="pt-1 text-muted">Phi starts with the smallest case that fails. After that it picks the test on which the remaining causes disagree most. What is left was compared with all {study.tried} cases.</p>
       </details>
-      <p className="text-sm font-semibold uppercase tracking-wider text-link">{study.level === "open" ? "Not known" : "Possible explanation"}</p>
+      <p className="text-sm font-semibold uppercase tracking-wider text-link">{study.shown ? "Next step" : study.level === "open" ? "Not known" : "Possible explanation"}</p>
       <div data-testid="detective-next" data-move={next.move}>
         <p className="font-semibold">{next.title}</p>
         {next.text && <p data-testid="detective-ask">{next.text}</p>}
@@ -198,7 +198,7 @@ export default function Detective({ p, source, quiet, onWatch, onFound, onHelp }
           {meant && (
             <p role="status" data-testid="detective-meant-said">
               {chosen
-                ? `That fits your numbers. ${chosen.does ? `A function that ${chosen.does}` : chosen.says} ${chosen.does ? "gives exactly what your code gives" : "This gives exactly what your code gives"}. Physics gives ${say(found.want as number)}${unit(meta.output.unit)} for the smallest failing case. What has to change?`
+                ? study.shown ? "Good. Change your code and run it again: Phi then checks every case once more." : `That fits your numbers. ${chosen.does ? `A function that ${chosen.does}` : chosen.says} ${chosen.does ? "gives exactly what your code gives" : "This gives exactly what your code gives"}. Physics gives ${say(found.want as number)}${unit(meta.output.unit)} for the smallest failing case. What has to change?`
                 : "Then Phi does not know the cause. Your numbers above are still certain. Follow the smallest failing case through your code, line by line."}
             </p>
           )}

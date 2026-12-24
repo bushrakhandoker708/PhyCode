@@ -19,6 +19,12 @@ const show = (x: number) => Number(x.toPrecision(7)).toLocaleString("en-GB", { m
 export function lesson(c: Case, f: Finding, meta: Meta, order?: string): Lesson {
   const call = `(${(f.test.args as number[]).map(show).join(", ")})`;
   const got = typeof f.got === "number" ? show(f.got) : "no number", want = show(f.want as number), unit = meta.output.unit;
+  if (c.shown?.is === "factor") {
+    const { by } = c.shown;
+    return { move: "formula", title: "Look for one number", text: by > 0 ? `Your answer is always ${by < 1 ? `${show(1 / by)} times smaller` : `${show(by)} times larger`} than the physics, in every case Phi tried. Which number in your code, or which one missing from it, does that?` : "Your answer always has the opposite sign of the physics, and always the same size beside it. Where does your code change a sign?", why: "This is measured. Phi found no single cause for it, so it cannot say more." };
+  }
+  if (c.shown?.is === "corner")
+    return { move: "case", title: "Look at the case that fails", text: `Your code is right in ${c.tried - c.shown.wrong} of ${c.tried} cases. For ${call} it gives ${got}, and the problem asks for ${want}${want === "-1" ? ", which means: not possible" : unit && ` ${unit}`}. What is different about this case?`, why: c.shown.impossible ? "It is only wrong where physics gives no answer." : "Most cases are right, so the formula probably is too." };
   if (c.level === "ask")
     return { move: "ask", title: "Phi needs to ask you", text: "", why: c.two ? "One mistake alone does not explain your numbers. Two together do, and only you know what you meant." : "Several different mistakes give exactly your numbers, in every case Phi tried. More tests of this kind cannot tell them apart." };
   if (c.level === "open")

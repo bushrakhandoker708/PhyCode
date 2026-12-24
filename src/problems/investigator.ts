@@ -31,6 +31,8 @@ export interface Case {
   tried: number;
   /** Two changes were needed to explain the numbers. */
   two: boolean;
+  /** No cause explains the numbers, but the run shows something certain to ask about: one constant factor, or only a few wrong cases. */
+  shown?: { is: "factor"; by: number } | { is: "corner"; wrong: number; impossible: boolean };
 }
 type Got = { result?: unknown; error?: string };
 
@@ -137,11 +139,21 @@ export function investigate(p: Problem, law: Law, meta: Meta, { tests, series }:
     const likely = answers < 4 ? [] : both.filter((s) => goesWith(s, c) >= 0.1);
     if (likely.length) (left = [...left, ...likely.map((s) => ({ s, w: weigh(s) }))]), (two = true);
   }
-  // A bare factor without a sign of it in the code is a measurement, not a cause.
-  if (left.every(({ s }) => s.id === "times")) left = [];
+  // A bare factor without a sign of it in the code is a measurement, not a cause. It still gives Phi something to ask.
+  let shown: Case["shown"];
+  if (left.length && left.every(({ s }) => s.id === "times")) shown = { is: "factor", by: ratio! };
+  else if (!left.length) {
+    const impossible = wrong.every(({ want }) => want === -1);
+    // One number for everything is no special case.
+    if (wrong.length < points.length && new Set(points.map(({ got }) => got)).size > 2 && (impossible || wrong.length <= points.length * 0.15)) {
+      shown = { is: "corner", wrong: wrong.length, impossible };
+      left = [{ s: { id: "corner", kind: "special", does: "", says: "I did not think of this case", weight: 1, give: () => NaN }, w: 1 }];
+    }
+  }
   const sum = left.reduce((x, { w }) => x + w, 0) || 1;
   const ranked = left.map(({ s, w }) => ({ ...s, share: w / sum })).sort((a, b) => b.share - a.share);
-  const base = { steps, started: all.length, tried: points.length, two };
+  const base = { steps, started: all.length, tried: points.length, two, ...(shown && { shown }) };
+  if (shown) return { ...base, level: "ask", kinds: [ranked[0].kind], left: ranked };
   if (!ranked.length) return { ...base, level: "open", kinds: [], left: [] };
   const byKind = new Map<Category, number>();
   for (const s of ranked) for (const k of Array.from(new Set((s.parts ?? [s]).map(({ kind }) => kind)))) byKind.set(k, (byKind.get(k) ?? 0) + s.share);
