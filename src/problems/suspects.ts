@@ -75,7 +75,7 @@ function read(node: Node, inputs: string[]): Part {
       const a = read(node.a, inputs), b = read(node.b, inputs);
       if (node.op === "*") return prod([{ n: a, e: 1 }, { n: b, e: 1 }]);
       if (node.op === "/") return prod([{ n: a, e: 1 }, ...flip(b)]);
-      if (node.op === "**" && b.k === "num") return a.k === "num" ? num(a.v ** b.v) : { k: "prod", of: [{ n: a, e: b.v }] };
+      if (node.op === "**" && b.k === "num") return { k: "prod", of: [{ n: a, e: b.v }] };
       const right = { sign: (node.op === "-" ? -1 : 1) as 1 | -1, n: b };
       return { k: "sum", of: [...(a.k === "sum" ? a.of : [{ sign: 1 as const, n: a }]), right] };
     }
@@ -94,6 +94,8 @@ function run(p: Part): (args: number[]) => number {
     case "prod": { const of = p.of.map(({ n, e }) => ({ e, f: run(n) })); return (args) => { let s = 1; for (const { e, f } of of) { const x = f(args); s *= e === 1 ? x : e === -1 ? 1 / x : x ** e; } return s; }; }
   }
 }
+const near = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
+const step = (ratio: number) => [3.6, 60, 100, 1000, 3600].some((by) => near(ratio, by) || near(ratio, 1 / by));
 /** Every place in the tree, with a way to put something else there. */
 function places(p: Part, put: (n: Part) => Part = (n) => n): { p: Part; put: (n: Part) => Part }[] {
   const here = [{ p, put }];
@@ -107,7 +109,9 @@ const everywhere = (p: Part, i: number, to: Part): Part =>
 
 /** How the end of the function treats a result that makes no sense, for problems that ask for -1. */
 type End = (x: number, args: number[]) => number;
-const ends = (law: Law): End => (law.none ? (x) => (!Number.isFinite(x) || x < 0 ? -1 : x) : (x) => x);
+// -0 comes from nothing divided by a negative height: that is below the line of flight as well.
+const impossible = (x: number) => !Number.isFinite(x) || x < 0 || Object.is(x, -0);
+const ends = (law: Law): End => (law.none ? (x) => (impossible(x) ? -1 : x) : (x) => x);
 
 const CONVERT: Record<string, { by: number; does: string; says: string }[]> = {
   "m/s": [{ by: 1 / 3.6, does: "divides the {} by 3.6, as if it were in km/h", says: "The {} is in km/h, so I changed it to m/s" }, { by: 3.6, does: "multiplies the {} by 3.6, which turns m/s into km/h", says: "I wanted the {} in km/h" }],
@@ -121,6 +125,8 @@ const OUT: Record<string, { by: number; name: string }[]> = {
   s: [{ by: 1000, name: "milliseconds" }, { by: 1 / 60, name: "minutes" }],
   "m/s": [{ by: 3.6, name: "km/h" }, { by: 1 / 3.6, name: "m/s, from km/h" }],
 };
+/** Numbers that only a change of unit brings into a constant. */
+const UNIT_STEPS = [3.6, 60, 100, 1000, 3600];
 const constant = (v: number) => (v === 0.5 ? "the one half" : v === 9.81 ? "g" : v === 0.7 ? "the reaction time" : Math.abs(v - Math.PI) < 1e-9 ? "π" : `the ${Number(v.toPrecision(4))}`);
 const times = (e: number) => (e === 1 ? "once" : e === 2 ? "squared" : e === 3 ? "three times" : e === 0.5 ? "under a square root" : `with the power ${Number(e.toPrecision(3))}`);
 
@@ -156,7 +162,10 @@ function changes(tree: Part, meta: Meta, clues: Clues | null, fit: { arg: number
           const law = n.v === 9.81 || n.v === 0.7;
           add(`${id}-`, law ? "part" : "factor", `leaves ${constant(n.v)} out`, `I did not think of ${constant(n.v)}`, 1, but(i, []));
           if (a === 1) add(`${id}/`, law ? "swapped" : "factor", `has ${constant(n.v)} on the wrong side of the fraction`, `I moved ${constant(n.v)} to the other side of the fraction`, 0.6, but(i, [{ n, e: -e }]));
-          for (const to of clues?.numbers ?? []) if (to > 0 && Math.abs(to - n.v) > 1e-9 && (n.v !== 9.81 || (to > 9 && to < 11))) for (const x of n.v === 9.81 ? [to] : [to, 1 / to]) if (Math.abs(x - n.v) > 1e-9 && Math.abs(x - 1) > 1e-9) add(`${id}=${x}`, "factor", `uses ${Number(x.toPrecision(4))} where the equation has ${constant(n.v)}`, `I took ${Number(x.toPrecision(4))} on purpose`, 0.3, but(i, [{ n: num(x), e }]));
+          // The same constant in another unit: 100 m as 0.1 km, or π as 180 degrees.
+          for (const by of UNIT_STEPS) for (const f of [by, 1 / by]) if (clues?.numbers.some((x) => near(x, n.v * f) || near(x, by) || (by === 3.6 && x === 3600))) add(`${id}*${f}`, "units", `uses ${constant(n.v)} in another unit`, `I changed the unit of ${constant(n.v)}`, 0.4, but(i, [{ n: num(n.v * f), e }]));
+          if (near(n.v, Math.PI)) add(`${id}*${180 / Math.PI}`, "units", "uses 180 degrees where the equation has π", "I wrote 180 because π is 180 degrees", 0.6, but(i, [{ n: num(180), e }]));
+          for (const to of clues?.numbers ?? []) if (to > 0 && Math.abs(to - n.v) > 1e-9 && (n.v !== 9.81 || (to > 9 && to < 11))) for (const x of n.v === 9.81 ? [to] : [to, 1 / to]) if (Math.abs(x - n.v) > 1e-9 && Math.abs(x - 1) > 1e-9 && !step(x / n.v)) add(`${id}=${x}`, "factor", `uses ${Number(x.toPrecision(4))} where the equation has ${constant(n.v)}`, `I took ${Number(x.toPrecision(4))} on purpose`, 0.3, but(i, [{ n: num(x), e }]));
         } else if (n.k !== "in" && n.k !== "fn" && a !== 0.5) add(`${id}-`, "part", "leaves a part of the equation out", "I did not think of that part", 0.5, but(i, []));
         else if (n.k === "fn") add(`${id}-`, "part", `leaves ${who} out`, `I did not think of ${who}`, 0.5, but(i, []));
         if (n.k !== "num" && a !== 0.5) add(`${id}/`, "swapped", `${e < 0 ? "multiplies by" : "divides by"} ${who} instead of ${e < 0 ? "dividing" : "multiplying"}`, `I wanted to ${e < 0 ? "multiply by" : "divide by"} ${who}`, 0.4, but(i, [{ n, e: -e }]));
@@ -181,6 +190,8 @@ function changes(tree: Part, meta: Meta, clues: Clues | null, fit: { arg: number
       }
       if (p.of.length > 1) {
         add(`${here}!`, "swapped", "has the fraction upside down", "I put it the other way round", 0.6, put(prod(p.of.map(({ n, e }) => ({ n, e: -e })))));
+        // (v / (mu * g)) ** 2: the square belongs to one input and took the bottom of the fraction with it.
+        if (p.of.some(({ e }) => e === 2) && p.of.some(({ n, e }) => e === -1 && n.k !== "num")) for (const all of [true, false]) add(`${here}²/${all ? 1 : 0}`, "power", "squares the whole fraction, not only its top", "I squared the whole fraction", 0.6, put(prod(p.of.map((f) => (f.e === -1 && (all ? f.n.k !== "num" || f.n.v > 3 : f.n.k !== "num") ? { ...f, e: -2 } : f)))));
         const two = p.of.findIndex(({ n, e }) => e === 2 && n.k === "in");
         const ins = p.of.map(({ n, e }) => n.k === "in" && e === 1);
         if (two >= 0) {
@@ -211,6 +222,8 @@ function changes(tree: Part, meta: Meta, clues: Clues | null, fit: { arg: number
     }
     meta.inputs.slice(i + 1).forEach((other, j) => add(`in${i}<>${i + 1 + j}`, "swapped", `exchanges the ${who} and the ${other.name}`, `I used the ${who} and the ${other.name} the other way round`, 0.7, tree, { before: (args) => args.map((x, k) => (k === i ? args[i + 1 + j] : k === i + 1 + j ? args[i] : x)) }));
   });
+  // Three or more inputs in a rotated order.
+  if (meta.inputs.length > 2) for (const by of [1, meta.inputs.length - 1]) add(`turn${by}`, "swapped", "takes the inputs in another order than the problem gives them", "I thought the inputs come in another order", 0.6, tree, { before: (args) => args.map((_, k) => args[(k + by) % args.length]) });
   return out;
 }
 
@@ -229,8 +242,10 @@ export function suspects(law: Law, meta: Meta, clues: Clues | null, fit: { arg: 
   const whole: Raw[] = [];
   const out = meta.output;
   for (const { by, name } of OUT[out.unit] ?? []) whole.push({ id: `out*${by}`, kind: "units", does: `gives the ${out.name} in ${name} instead of ${out.unit}`, says: `My function returns the ${out.name} in ${name}`, weight: 0.8, tree, end: (x, args) => { const y = normal(x, args); return law.none && y === -1 ? -1 : y * by; } });
+  // A number in the code that multiplies or divides everything.
+  for (const x of clues?.numbers ?? []) if (x !== 1 && !step(x)) for (const by of [x, 1 / x]) whole.push({ id: `extra${by}`, kind: "factor", does: `${by === x ? "multiplies" : "divides"} the answer by ${x}, which the equation does not do`, says: `I ${by === x ? "multiplied" : "divided"} by ${x} on purpose`, weight: 0.4, tree, end: (y, args) => { const z = normal(y, args); return law.none && z === -1 ? -1 : z * by; } });
   if (law.none) {
-    const bad = (x: number) => !Number.isFinite(x) || x < 0;
+    const bad = impossible;
     whole.push(
       { id: "end-", kind: "special", does: "gives a number, or stops, when there is no answer", says: "I did not think of the case without an answer", weight: 1, tree, end: (x) => x },
       { id: "end0", kind: "special", does: "gives 0 when there is no answer", says: "I return 0 when it is impossible", weight: 0.8, tree, end: (x) => (bad(x) ? 0 : x) },
@@ -253,7 +268,7 @@ export function suspects(law: Law, meta: Meta, clues: Clues | null, fit: { arg: 
 export function pairs(law: Law, meta: Meta, clues: Clues | null, fits: (give: Suspect["give"]) => boolean): Suspect[] {
   const tree = equation(law), normal = ends(law), found: Suspect[] = [];
   const first = changes(tree, meta, clues, []);
-  const tails: { id: string; does: string; says: string; end: End }[] = law.none ? [{ id: "end-", does: "gives a number, or stops, when there is no answer", says: "I did not think of the case without an answer", end: (x) => x }, { id: "end0", does: "gives 0 when there is no answer", says: "I return 0 when it is impossible", end: (x) => (!Number.isFinite(x) || x < 0 ? 0 : x) }] : [];
+  const tails: { id: string; does: string; says: string; end: End }[] = law.none ? [{ id: "end-", does: "gives a number, or stops, when there is no answer", says: "I did not think of the case without an answer", end: (x) => x }, { id: "end0", does: "gives 0 when there is no answer", says: "I return 0 when it is impossible", end: (x) => (impossible(x) ? 0 : x) }] : [];
   const strip = ({ id, kind, does, says, weight }: Raw): Omit<Suspect, "give"> => ({ id, kind, does, says, weight });
   const take = (a: Omit<Suspect, "give">, b: Omit<Suspect, "give">, give: Suspect["give"]) => {
     if (fits(give)) found.push({ id: `${a.id}&${b.id}`, kind: a.kind, does: `${a.does}, and ${b.does}`, says: `${a.says}. ${b.says}`, weight: a.weight * b.weight * 0.1, give, parts: [{ ...a, give }, { ...b, give }] });

@@ -50,7 +50,7 @@ export function clues(source: string, count: number): Clues {
 function goesWith(s: Suspect, c: Clues): number {
   if (s.parts) return s.parts.reduce((x, part) => x * goesWith(part, c), 1);
   const has = (x: number) => c.numbers.some((n) => near(n, x, 1e-3) || near(1 / n, x, 1e-3));
-  if (s.kind === "units" && s.id.includes("*")) {
+  if (s.kind === "units" && s.id.includes("*") && !/^\d/.test(s.id)) {
     const by = Number(s.id.split("*")[1]), big = by < 1 ? 1 / by : by;
     return has(big) || (near(big, 3.6, 1e-6) && (has(3600) || has(18))) || (big === 1000 && has(1e6)) ? 1 : 0.03;
   }
@@ -132,9 +132,13 @@ export function investigate(p: Problem, law: Law, meta: Meta, { tests, series }:
     // Quick look first: only pairs that give the first numbers are worth an investigation.
     const some = [...wrong.slice(0, 3), ...points.slice(0, 5)];
     const both = pairs(law, meta, c, (give) => [...some, ...points].every(({ args, got }) => same(give(args), got ?? NaN)));
-    const likely = both.filter((s) => goesWith(s, c) >= 0.1);
+    // Two changes can imitate almost anything that answers with one or two numbers. Such a program tells too little.
+    const answers = new Set(points.map(({ got }) => got)).size;
+    const likely = answers < 4 ? [] : both.filter((s) => goesWith(s, c) >= 0.1);
     if (likely.length) (left = [...left, ...likely.map((s) => ({ s, w: weigh(s) }))]), (two = true);
   }
+  // A bare factor without a sign of it in the code is a measurement, not a cause.
+  if (left.every(({ s }) => s.id === "times")) left = [];
   const sum = left.reduce((x, { w }) => x + w, 0) || 1;
   const ranked = left.map(({ s, w }) => ({ ...s, share: w / sum })).sort((a, b) => b.share - a.share);
   const base = { steps, started: all.length, tried: points.length, two };
