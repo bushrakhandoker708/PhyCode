@@ -5,7 +5,8 @@ import { investigate } from "../../../src/problems/investigator.ts";
 import { LAWS } from "../../../src/problems/suspects.ts";
 import { EXTRA as SECOND } from "./extra.ts";
 import { EXTRA3 } from "../v3/extra.ts";
-export const EXTRA = { ...SECOND, ...EXTRA3 };
+import { EXTRA4 } from "../v4/extra.ts";
+export const EXTRA = { ...SECOND, ...EXTRA3, ...EXTRA4 };
 export const setup = (id) => {
   if (!EXTRA[id]) return { p: problem(id), law: LAWS[id], meta: META[id] };
   const { problem: p, meta, equation } = EXTRA[id];
