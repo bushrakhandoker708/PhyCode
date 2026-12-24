@@ -17,7 +17,7 @@ Two students can hand in the same wrong code for different reasons. One stopped 
 ### Evidence and limits
 
 - Browser and Python give the same answer on all 114 test cases (80 sealed, 34 hard ones with Bengali, emoji and empty text). The largest score difference is 4 × 10⁻¹⁵. `npm run test:diagnose`
-- On the sealed set of 80 explanations it chose the right step 74 times. Word matching got 51 and Gemma 63. A version that also reads the run's finding also got 74: neither is better in general.
+- On the sealed set of 80 explanations, the model alone chose the right step 74 times. Word matching got 51 and Gemma 63, on the same sentences. A version that also reads the run's finding also got 74: neither is better in general.
 - What students get also includes a rule for asking instead of choosing (too few words, nothing clear, or two ideas at once). With it, on the same 80: 67 right, 7 asked a question although a step was clear, 6 wrong. On 61 newer test sentences it asks for 22 of the 29 answers that need a question and gives a step to the other 7. All these sentences were written with AI help, not by students; no real student results yet.
 - **These are synthetic explanations**, written with AI help by the same author as the training data, so the scores are probably too high. No real student has used it yet. It stays labelled experimental until people outside the project have tested it.
 - Explanations that mix two ideas get one of them. Full report: [docs/evidence-2026-12-23/diagnose/REPORT.md](docs/evidence-2026-12-23/diagnose/REPORT.md).

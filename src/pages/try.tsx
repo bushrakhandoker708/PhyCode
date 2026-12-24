@@ -88,6 +88,21 @@ export default function TryPage() {
         </ol>
         <p className="mt-3 text-base text-muted">After each problem, come back here for the next step.</p>
 
+        <section className="mt-12 max-w-3xl space-y-3 rounded-lg border border-line p-5" data-testid="try-diagnose" aria-labelledby="diagnose-title">
+          <h2 id="diagnose-title" className="text-3xl">
+            Same wrong code, two different reasons <span className="text-lg text-muted">· optional, about 3 minutes</span>
+          </h2>
+          <p className="text-lg">
+            In the Escape mission, a search returns the wrong end of the gap. One learner stopped at the wrong moment; another thinks the lower speed is safer. Phi Diagnose reads
+            why you think the code is right, in your own words, and picks a different next step for each reason. It runs in your browser and is experimental: on 80
+            explanations written for testing with AI help, not by students, the model alone chose the right step 74 times, against 51 for simple word matching.
+            What learners get also asks a question when it is unsure: 67 right steps, 7 questions back, 6 wrong steps.
+          </p>
+          <Link href="/mission/escape-from-earth?demo=1" className={secondaryAction} data-testid="try-diagnose-open">
+            Try Phi Diagnose with your own words
+          </Link>
+        </section>
+
         <section className="mt-12 max-w-3xl space-y-3" data-testid="try-step-4" aria-labelledby="questions">
           <h2 id="questions" className="text-3xl">
             Then tell us what happened <span className="text-lg text-muted">· optional, about 2 minutes</span>
