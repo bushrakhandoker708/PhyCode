@@ -2541,16 +2541,18 @@ def _(a):
     expect(a.page.get_by_test_id('detective-belief')).to_contain_text('doubling the speed doubles the energy', timeout=60000)
     for cell in ('5,000 J', '50,000 J', '200,000 J', '450,000 J'):
         expect(a.page.get_by_test_id('detective-table')).to_contain_text(cell)
-    expect(a.page.get_by_test_id('detective-ask')).to_contain_text('What relationship between speed and energy')
-    assert a.page.get_by_test_id('detective-idea').count() == 0
+    expect(a.page.get_by_test_id('detective-ask')).to_contain_text('only one input changes')
+    assert a.page.get_by_test_id('detective-question').count() == 0
     a.page.get_by_test_id('detective-choice').filter(has_text='It doubles').click()
     expect(a.page.get_by_test_id('detective-said')).to_contain_text('Look again')
     a.page.get_by_test_id('detective-choice').filter(has_text='four times').click()
     expect(a.page.get_by_test_id('detective-said')).to_contain_text('Yes')
     a.page.get_by_test_id('detective-reveal').click()
-    expect(a.page.get_by_test_id('detective-idea')).to_contain_text('used once instead of squared')
+    expect(a.page.get_by_test_id('detective-meant').last).to_have_text('None of these')
+    a.page.get_by_test_id('detective-meant').first.click()
+    expect(a.page.get_by_test_id('detective-meant-said')).to_contain_text('instead of squared')
     submit('def kinetic_energy(m, v):\n    return 0.5 * m * v ** 2 + 7\n')
-    expect(a.page.get_by_test_id('detective')).to_contain_text('does not know which idea', timeout=60000)
+    expect(a.page.get_by_test_id('detective')).to_contain_text('Phi will not guess', timeout=60000)
     assert a.page.get_by_test_id('detective-reveal').count() == 0
     submit('def kinetic_energy(m, v):\n    return 0.5 * m * v ** 2\n')
     expect(a.page.get_by_test_id('problem-win')).to_be_visible(timeout=60000)
@@ -2575,6 +2577,31 @@ def _(a):
     expect(a.page.get_by_test_id('break-start')).to_be_visible(timeout=60000)
     a.page.get_by_test_id('break-start').click()
     expect(a.page.get_by_test_id('break-survived')).to_contain_text('kinetic_energy(1, 61)', timeout=60000)
+    assert not a.problems, a.problems
+
+
+@test('T126', 'How Phi investigates: three wrong programs give a next step, a question about units with the answers a learner can pick, and an honest "not known"; a right program is not accused')
+def _(a):
+    a.go('/phi-investigates')
+    page = a.page
+    page.get_by_test_id('case-cause').click()
+    page.get_by_test_id('case-run').click()
+    expect(page.get_by_test_id('detective-next')).to_have_attribute('data-move', 'scale', timeout=60000)
+    page.get_by_test_id('case-question').click()
+    page.get_by_test_id('case-run').click()
+    expect(page.get_by_test_id('detective-question')).to_contain_text('1,000 times smaller', timeout=60000)
+    page.get_by_test_id('detective-meant').filter(has_text='kilojoules').click()
+    expect(page.get_by_test_id('detective-meant-said')).to_contain_text('That fits your numbers')
+    page.get_by_test_id('detective-steps').locator('summary').click()
+    expect(page.get_by_test_id('detective-steps').locator('li').first).to_contain_text('causes ruled out')
+    page.get_by_test_id('case-unknown').click()
+    page.get_by_test_id('case-run').click()
+    expect(page.get_by_test_id('detective')).to_contain_text('Phi will not guess', timeout=60000)
+    assert page.get_by_test_id('detective-question').count() == 0
+    page.get_by_test_id('case-cause').click()
+    page.get_by_test_id('case-code').fill('def kinetic_energy(m, v):\n    p = m * v\n    return p * p / (m + m)\n')
+    page.get_by_test_id('case-run').click()
+    expect(page.get_by_test_id('detective-quiet')).to_be_visible(timeout=60000)
     assert not a.problems, a.problems
 
 

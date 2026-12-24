@@ -56,9 +56,10 @@ const CHOICES = [
 /**
  * The Misconception Detective, below a wrong answer. It keeps three things apart: what was measured, what is only possible, and what is not
  * known. The code is run again on more cases, and the checked physics decides what is right. Phi then removes every possible cause that does
- * not give the student's numbers, and asks when more than one is left.
+ * not give the student's numbers. It never names a cause by itself: in tests on new programs it was not reliable enough for that. It asks, and
+ * the student can always answer "None of these".
  */
-export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: Problem; source: string; onWatch?: (test: TestCase, answer: number) => void; onFound?: (found: Finding) => void; onHelp?: () => void }) {
+export default function Detective({ p, source, quiet, onWatch, onFound, onHelp }: { p: Problem; source: string; /** Said when there is nothing to investigate. Without it nothing is shown. */ quiet?: string; onWatch?: (test: TestCase, answer: number) => void; onFound?: (found: Finding) => void; onHelp?: () => void }) {
   const [found, setFound] = useState<Finding | null | "busy">("busy");
   const [picked, setPicked] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
@@ -73,7 +74,14 @@ export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: 
     runMission<Run>(source, p.fn, todo.tests.map(({ args, object }) => ({ args, object })), 60).then((run) => {
       if (!here) return;
       const result = run.results?.length === todo.tests.length ? detect(p, todo, run.results) : null;
-      if (result) setStudy(investigate(p, LAWS[p.id], META[p.id], todo, run.results!, source));
+      const checked = result && investigate(p, LAWS[p.id], META[p.id], todo, run.results!, source);
+      setStudy(checked);
+      if (result && checked) {
+        // The chat asks what the panel asks, and a cause goes into the record only when the rules and the search agree on it.
+        const next = lesson(checked, result, META[p.id]);
+        result.ask = next.text || question(checked, META[p.id], null)?.text || result.ask;
+        if (result.sure === "proved" && !(checked.level === "one" && checked.kinds[0] === result.category)) result.sure = "shape";
+      }
       setFound(result);
       if (result) tell.current?.(result);
     });
@@ -90,7 +98,7 @@ export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: 
       </p>
     );
   // Nothing to say when the code gives no numbers: the error message above already explains that.
-  if (!found || !study || found.got === null) return null;
+  if (!found || !study || found.got === null) return quiet ? <p className="text-lg" data-testid="detective-quiet">{quiet}</p> : null;
 
   const meta = META[p.id];
   const table = found.series;
@@ -105,7 +113,6 @@ export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: 
   const factor = rows.length > 1 && rows.every(({ got, want }) => Math.abs((got! / want) / (rows[0].got! / rows[0].want) - 1) < 1e-6) ? rows[0].got! / rows[0].want : null;
   const asks = question(study, meta, factor);
   const chosen = study.left.find(({ id }) => id === meant);
-  const about = (x: Case["left"][number]) => (x.does ? `a function that ${x.does}` : x.says);
 
   return (
     <section className="space-y-3 border-l-2 border-link pl-3 text-lg" aria-label="What your code believes" data-testid="detective">
@@ -222,7 +229,7 @@ export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: 
             ▶ Watch the smallest case that fails
           </button>
         )}
-        {study.level === "one" && !open && (
+        {study.level === "one" && asks && study.kinds[0] !== "units" && !open && (
           <button
             type="button"
             className="min-h-[44px] font-semibold underline decoration-action underline-offset-4"
@@ -232,18 +239,10 @@ export default function Detective({ p, source, onWatch, onFound, onHelp }: { p: 
             }}
             data-testid="detective-reveal"
           >
-            Show the possible cause
+            Let Phi ask me what I meant
           </button>
         )}
       </div>
-      {open && (
-        <div className="space-y-1" data-testid="detective-idea">
-          <p>
-            A likely cause: {study.left[0].idea ?? `${about(study.left[0])}.`}
-          </p>
-          <p className="text-base text-muted">This gives exactly your numbers in all {study.tried} cases Phi tried. It shows what the code does. Only you know what you were thinking.</p>
-        </div>
-      )}
       <p className="text-base text-muted">Your code was run on {found.tried} cases and compared with the checked physics. Phi searched the possible causes with rules and expected information. No trained model was used here.</p>
     </section>
   );

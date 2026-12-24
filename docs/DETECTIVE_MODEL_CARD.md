@@ -1,63 +1,79 @@
 # Model card: Misconception Detective
 
-24 Dec 2026. A student's Python function gives a wrong answer. Which wrong idea is behind it?
+24 Dec 2026. A student's Python function gives a wrong answer. What is behind it, and what should happen next?
 
-**In PhyCode today: rules only.** The two models below are experiments. They are not in the app, because they did not earn it.
+**In the app:** physics in code, rules, and a search that chooses the next test and the next question. **No trained model.** Phi does not name the mistake by itself. The small models and Gemma are experiments and stay out.
 
-## How it works in the app
+How it works, with a diagram: [DETECTIVE_ARCHITECTURE.md](DETECTIVE_ARCHITECTURE.md). Why the first models failed: [DETECTIVE_AUDIT.md](DETECTIVE_AUDIT.md).
 
-Student code runs on many cases. The checked physics decides what is right. The rules try 37 known wrong ideas in 5 problems, and name a cause only if exactly one of them gives every number the student got. Otherwise Phi describes the pattern, or says it does not know the idea.
+## Three tests, each scored once after it was frozen
 
-## The test
+"Right" counts programs with exactly one mistake. "Wrong cause" counts every program for which a cause was pointed at that does not fit the label, also programs that fit no kind.
 
-114 whole programs, frozen with a fingerprint before any training or scoring: 89 wrong in one of eight kinds, 12 wrong in none of them, 13 right but unusual. Training used 536 other programs. All were **written by an AI assistant, not by students**, and the same assistant wrote the rules. More: `tests/detective-eval/README.md`.
+| Test | Way | Right | Useful question | Wrong cause | Right programs accused |
+|---|---|---|---|---|---|
+| 1. 114 programs by the assistant | rules | 63 of 89 (71%) | 0 | 13 of 101 | 0 of 13 |
+| 2. 285 programs, 170 by Gemma | rules | 53 of 103 (51%) | 0 | 39 of 183 | 0 of 102 |
+| | search | **83 of 103 (81%)** | 2 | **15 of 183** | 0 of 102 |
+| 3. 138 programs, all by Gemma | rules | **24 of 34 (71%)** | 0 | 32 of 82 | 0 of 56 |
+| | search | 15 of 34 (44%) | 3 | **7 of 82** | 0 of 56 |
 
-| Way | Kind right, of 89 | Macro F1 | Wrong name | Does not know | Unknown ideas: asks, of 12 | Right programs accused, of 13 | Time |
-|---|---|---|---|---|---|---|---|
-| **Rules only (in the app)** | **63 (71%)** | 0.75 | 11 | 15 | 10 | **0** | 0.3 ms |
-| Small model, reads the code | 8 (9%) | 0.17 | 1 | 76 | 7 | 2 | 0.2 ms |
-| Small model, reads the run | 47 (53%) | 0.63 | 9 | 33 | 10 | 0 | 0.1 ms |
-| Hybrid: rules, then small model | 68 (76%) | 0.76 | 14 | 7 | 8 | 0 | 0.2 ms |
-| Gemma 4, reads the code | 46 (52%) | 0.48 | 32 | 8 | 4 | 8 | 1.1 s |
-| Gemma 4, code and measurements | 58 (65%) | 0.56 | 26 | 5 | 5 | 9 | 1.2 s |
-| Rules, then Gemma 4 | 72 (81%) | 0.76 | 17 | 0 | 5 | 0 | up to 1.2 s |
+Tests 1, 2 and 3 use different programs. Do not compare the rows of one test with another as if something had improved.
 
-The time leaves out running the student's code. "Calls it right" happened only to the model that reads the code (4) and to Gemma with code only (3).
+## The decision
 
-- **Familiar ideas are easy, new ones are not.** Rules: 35 of 35 on ideas they know, 20 of 38 on new ones, 8 of 16 on problems without a rule list. Quote these together, never the 100% alone.
-- **A cause shown as proved** was the labelled kind in 35 of 35.
-- **Counterexamples:** one for each of the 101 wrong programs, and a second run confirmed all 101.
-- **Sampling range** for the rules: 62% to 80%. For the hybrid: 67% to 85%. They overlap, so 76% against 71% is not a proven improvement.
+Five pass marks were written down before tests 2 and 3. The search had to meet all of them to name causes in place of the rules.
 
-## Why the hybrid is not in the app
+| Pass mark | Test 2 | Test 3 |
+|---|---|---|
+| 1. No right program accused | met | met |
+| 2. Where it names one kind, it is right in at least 90% | **missed**, 83 of 94 (88%) | **missed**, 15 of 17 (88%) |
+| 3. Points at a wrong cause less often than the rules | met, p < 0.001 | met, p < 0.001 |
+| 4. Right or useful more often than the rules, p < 0.05 | met, p < 0.001 | **missed**, 6 programs only the search, 11 only the rules, p = 0.33 |
+| 5. Names a kind for "no kind" programs no more often | met, 8 against 20 | met, 5 against 28 |
 
-The small model spoke in 10 cases where the rules were silent, and was right in 5. A student would get a wrong reason as often as a right one. With Gemma behind the rules more were right, but 7 of the 12 ideas that fit no kind got one anyway, and Gemma on its own accused right programs. So PhyCode keeps saying "I do not know which idea this is". No pass mark was written down before the test; this is a judgement after seeing the results.
+After test 2 the engine was changed to repair mark 2. That made it more careful: it no longer names a bare factor when nothing in the code explains it. In test 3 this cost more than it gave. We did not change it again to score better.
 
-## Failure cases
+So Phi does what the tests support. It measures, it chooses the test on which the possible causes differ most, and it offers what fits **as a question** with "None of these". This way of asking has not been tested with students.
 
-- **Units called a constant factor** (7): km/h, grams or a result in kJ look like "always 1,000 times too small".
-- **Parts of the physics left out** (4): three read as another kind, one not recognised.
-- **Special cases missed** (2): a negative speed that gives zero or negative energy.
-- **A kind named although none fits** (4 of 12): three programs that add a stray amount, and one that is wrong only for heavy cars.
+## Trained models
 
-These 25 hybrid failures are listed one by one in `docs/evidence-2026-12-24/detective/first-score.txt`.
+Five simple models, trained on 440 wrong programs written by an AI, each with numbers from the run, from the code, or both. With a whole problem left out of training, the best was logistic regression on both: 68% right, macro F1 0.62.
+
+| On programs with one mistake | Test 2 | Test 3 |
+|---|---|---|
+| Logistic regression, both | 49 of 103 | 12 of 34 |
+| Best model in that test | 58 of 103 (SVM, both) | 22 of 34 (SVM, run) |
+| Search helped by logistic regression: programs without a kind that got one | 45 of 64 | 36 of 46 |
+
+A model that always answers is right more often and also gives every program without a kind a wrong cause. That is why none is used. SVM margins are not shown as probabilities anywhere.
+
+The first comparison, with a text model, a hybrid and Gemma 4 on test 1: small model reading the code 8 of 89, reading the run 47, rules then model 68, Gemma reading the code 46, Gemma with measurements 58, rules then Gemma 72. The last one never said "I do not know", and gave 7 of 12 programs without a kind a cause.
+
+## Where the search fails
+
+- **A missing number that nothing in the code explains** (test 3: 7 of 13 factors not known). It stays silent.
+- **Special cases** (5 of 6 not known), such as a search that stops at 1,000 m/s.
+- **Units that look like a number**, such as °F for °C.
+- **Confused programs.** A mix of errors can give the numbers of a cause by chance (5 of 46 in test 3).
+- Every miss is listed in `docs/evidence-2026-12-24/detective/v2/first-score.md` and `v3/first-score.md`.
 
 ## Limits
 
-- No program came from a student, so nothing here shows how it does in a class or that anybody learns more.
-- Some mistakes fit two kinds. The label is the author's choice, and nobody else checked it.
-- Programs have English names only. This says nothing about Bengali or Banglish.
-- The frozen test has now been seen. After any change to rules or models, a new one is needed.
+- **No program came from a student.** Nothing here shows how it does in a class, or that anybody learns more.
+- The assistant that built the search also labelled the programs. Nobody checked the labels.
+- Test 3 is small: 34 programs with one mistake, 13 of them a wrong factor.
+- Gemma often wrote another mistake than the one it was asked for (the label matched in 15 of 90 programs, then 14 of 82).
+- Tests 1 to 3 have been seen. A further change needs a new test.
+- Formula problems only, with English names.
 
 ## Run it again
 
 ```
-node --no-warnings --experimental-strip-types tests/detective-eval/check.mjs
-python tests/detective-eval/make-train.py
-node --no-warnings --experimental-strip-types tests/detective-eval/features.mjs train.txt train.json
-python tests/detective-eval/train.py train.json model.json
-node --no-warnings --experimental-strip-types tests/detective-eval/score.mjs model.json
-node --no-warnings --experimental-strip-types tests/detective-eval/summary.mjs
+node --no-warnings --experimental-strip-types tests/investigator.mjs
+node --no-warnings --experimental-strip-types tests/detective-eval/v2/check.mjs v3/frozen.txt
+node --no-warnings --experimental-strip-types tests/detective-eval/v2/score.mjs docs/evidence-2026-12-24/detective/v3/shares.json out.json v3/frozen.txt
+node --no-warnings --experimental-strip-types tests/detective-eval/v2/score.mjs docs/evidence-2026-12-24/detective/v2/shares.json out.json v2/part-a.txt,v2/part-b.txt
 ```
 
-Gemma needs Ollama with `gemma4:e4b-it-qat`: `node --no-warnings --experimental-strip-types tests/detective-eval/gemma.mjs frozen.txt gemma.json`
+The third command gives test 3 again. The last one runs today's engine on test 2, so its numbers differ from the table: the engine of that score is commit `bd75358`. Training: `tests/detective-eval/v2/make-features.mjs`, `models.py`, `predict.py`. Pass marks: `tests/detective-eval/v2/PROTOCOL.md`, `v3/PROTOCOL.md`. The first comparison: `tests/detective-eval/README.md`.

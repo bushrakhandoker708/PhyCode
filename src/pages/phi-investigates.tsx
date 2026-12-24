@@ -1,0 +1,80 @@
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useState } from "react";
+import { primaryAction } from "@/components/Feedback/StatusPanel";
+import LearnFrame, { TEXT_LINK } from "@/components/Learn/LearnFrame";
+import { problem } from "@/problems/catalog";
+
+const Detective = dynamic(() => import("@/components/Problems/Detective"), { ssr: false });
+
+/** Three wrong programs, one for each thing Phi can do: show a test that tells much, ask, and say "I do not know". Everything is worked out when the button is pressed. */
+const CASES = [
+  { id: "cause", name: "Phi finds the test that tells most", intro: "This program should give the energy of a moving car.", problem: "kinetic-energy", code: "def kinetic_energy(m, v):\n    return 0.5 * m * v\n" },
+  { id: "question", name: "Phi has to ask", intro: "Every answer is 1,000 times too small. Several mistakes do exactly that.", problem: "kinetic-energy", code: "def kinetic_energy(m, v):\n    return 0.5 * m * v ** 2 / 1000\n" },
+  { id: "unknown", name: "Phi does not know", intro: "This program walks through the fall in steps that are too large.", problem: "fall-time", code: "def fall_time(h):\n    t = 0\n    while 4.905 * t * t < h:\n        t = t + 0.1\n    return t\n" },
+];
+const STEPS: [string, string][] = [
+  ["Your code runs", "in your browser, on about 40 cases. The checked physics decides what is right."],
+  ["Phi lists possible causes", "It changes the equation in every way a student might: a lost square, a wrong unit, missing brackets, a swapped input."],
+  ["Phi picks the most telling test", "The one on which the remaining causes disagree most. Causes that do not give your number are ruled out."],
+  ["Enough evidence?", "Whatever is left only fits your numbers. It is not proof of what you were thinking. So Phi asks you, and you can answer “none of these”. If nothing is left, Phi says that it does not know."],
+  ["You repair the code", "Phi chooses the next step to show, and a new problem checks whether the idea stays."],
+];
+const H2 = "mt-14 text-3xl";
+export default function PhiInvestigates() {
+  const [at, setAt] = useState(0);
+  const [code, setCode] = useState(CASES[0].code);
+  const [run, setRun] = useState<{ source: string; n: number } | null>(null);
+  const one = CASES[at];
+  return (
+    <LearnFrame title="How Phi investigates" lead="A wrong answer has a cause. Phi looks for it like a scientist: it tests, rules out, and asks when tests are not enough." path={[{ name: "What is AI here", href: "/ai-evidence" }]}>
+      <div role="group" aria-label="Three examples" className="flex flex-wrap gap-x-6 gap-y-1">
+        {CASES.map(({ id, name, code: text }, i) => (
+          <button key={id} type="button" aria-pressed={i === at} onClick={() => { setAt(i); setCode(text); setRun(null); }} className={`min-h-[44px] text-left text-lg font-semibold underline-offset-8 ${i === at ? "text-link underline decoration-action decoration-2" : "hover:underline"}`} data-testid={`case-${id}`}>
+            {i + 1}. {name}
+          </button>
+        ))}
+      </div>
+      <div className="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
+        <div className="space-y-4">
+          <p className="text-lg">{one.intro}</p>
+          <label className="block text-base font-semibold">
+            The program. You can change it.
+            <textarea value={code} onChange={(e) => { setCode(e.target.value); setRun(null); }} rows={7} spellCheck={false} className="mt-2 w-full rounded border border-line bg-surface p-3 font-mono text-base" data-testid="case-code" />
+          </label>
+          <button type="button" className={primaryAction} onClick={() => setRun((r) => ({ source: code, n: (r?.n ?? 0) + 1 }))} data-testid="case-run">
+            Let Phi investigate
+          </button>
+        </div>
+        <div aria-live="polite">{run && <Detective key={`${one.id}${run.n}`} p={problem(one.problem)!} source={run.source} quiet="Every answer is right, so there is nothing to investigate. If the program stopped with an error, check it and try again." />}</div>
+      </div>
+
+      <h2 className={H2}>What happens inside</h2>
+      <ol className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-5" data-testid="phi-steps">
+        {STEPS.map(([name, text], i) => (
+          <li key={name} className="border-t-2 border-link pt-3">
+            <p className="text-lg font-semibold">
+              {i + 1}. {name}
+            </p>
+            <p className="mt-1 text-base leading-relaxed">{text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div className="max-w-3xl space-y-4 text-lg leading-relaxed" data-testid="phi-results">
+        <h2 className={H2}>Why we built it this way</h2>
+        <p>We tested seven ways to find the mistake in a program: rules, small trained models, a language model, and mixtures. The mixtures scored highest, and they were also wrong with confidence. So Phi does not guess. It checks what can be measured, and asks about the rest.</p>
+        <p>
+          We wrote the pass marks down before each test, and an AI wrote most of the new programs. On the first set of 285, this search found the cause in <strong>83 of 103</strong> programs with one mistake; our older rules found 53. On the next set of 138 it found only <strong>15 of 34</strong>, and the rules found 24. But there the rules pointed at a wrong cause for 32 programs, and this search for 7.
+        </p>
+        <p>
+          In both sets it accused <strong>none of 158</strong> right programs. Still, it missed two of our five pass marks. So Phi may choose the next test and the next question, but it does not name your mistake for you.
+        </p>
+        <p>No program came from a real student yet, and we make no claim that this improves learning. No trained model is used on this page.</p>
+        <p>
+          <Link href="/ai-evidence" className={TEXT_LINK}>What is AI in PhyCode, and how well it works</Link>
+        </p>
+      </div>
+    </LearnFrame>
+  );
+}

@@ -37,7 +37,7 @@ Phi's conversations are rules. `npm run test:talk` runs 284 written conversation
 
 ## Misconception Detective
 
-Rules only, a small model, a hybrid and Gemma on 114 frozen programs written by an AI: the rules in the app name the right kind in 63 of 89 (71%), 35 of 35 on ideas they know and 20 of 38 on new ones, and accuse none of 13 right programs. The hybrid reached 68 (76%) and is not used, because its extra guesses were right only 5 times in 10. All results, failures and commands: [DETECTIVE_MODEL_CARD.md](DETECTIVE_MODEL_CARD.md).
+A search that chooses the next test and asks. Two new tests, frozen first and scored once: it found the cause in 83 of 103 programs with one mistake (older rules: 53), then in 15 of 34 (older rules: 24). It pointed at a wrong cause for 15 and 7 programs, the rules for 39 and 32. Neither accused one of 158 right programs. It missed two of the five pass marks on the last test, so it asks and does not name a mistake. Always quote both tests. The first comparison of seven ways (rules 63 of 89, rules with a small model 68, rules with Gemma 72) stays as it was. All programs were written by AI. Everything: [DETECTIVE_MODEL_CARD.md](DETECTIVE_MODEL_CARD.md), [DETECTIVE_AUDIT.md](DETECTIVE_AUDIT.md).
 
 ## Run it again
 

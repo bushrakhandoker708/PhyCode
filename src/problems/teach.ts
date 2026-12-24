@@ -41,7 +41,7 @@ export function question(c: Case, meta: Meta, factor: number | null): { text: st
   // General causes are said from the student's side. The written ideas would give the repair away.
   const plain = c.left.filter(({ does }) => does);
   for (const { id, says } of plain.length ? plain : c.left) if (options.length < 5 && !options.some((o) => o.says === says)) options.push({ id, says });
-  if (options.length < 2 && c.level !== "ask") return null;
+  if (!options.length) return null;
   const unit = c.left.some(({ kind, parts }) => kind === "units" && !parts);
   const size = factor === null ? null : factor < 1 ? `${show(1 / factor)} times smaller` : `${show(factor)} times larger`;
   return {

@@ -39,6 +39,14 @@ export default function AiEvidence() {
         </p>
         <p>By our own reading, 117 of the 170 got a text that fully answers the question. The first version, on another set of questions, showed the right answer in 36 of 121.</p>
 
+        <h2 className={H2}>Finding the mistake in a program</h2>
+        <p data-testid="ai-detective">
+          When your answer is wrong, Phi searches for causes that give your numbers. This is a search, not a trained model. On 138 new programs, 34 with one mistake, it found the cause in <strong>15</strong>, and our older rules in 24. It pointed at a wrong cause for 7 programs, the rules for 32. It missed two of the five pass marks that we wrote down first, so Phi asks you instead of telling you what you did wrong. On an earlier set it found 83 of 103.
+        </p>
+        <p>
+          <Link href="/phi-investigates" className={TEXT_LINK}>Try it with three wrong programs</Link>
+        </p>
+
         <h2 className={H2}>Who wrote the test questions</h2>
         <p>
           <strong>AI-written:</strong> all sentences and questions above. The last search questions came from a second AI model that had not seen the search, but the same model also wrote part of our practice questions. Real people may ask in other ways.
