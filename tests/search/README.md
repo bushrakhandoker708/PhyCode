@@ -18,3 +18,7 @@
 | Cannot be answered, some of them traps: honest "no answer" | 17 of 17 |
 
 The search is honest and too careful: in 82 of 121 questions it says that it has no answer, although the right subject was at the top of the list in 36 of them. Weakest are new wordings (3 of 10 at the top). `test.txt` is in the repository now and has been seen, so a changed search needs new questions for a fair number.
+
+## The second frozen set
+
+The result above is the **"before" number**. For the final score there are 132 new questions (104 core, 12 everyday science, 16 that cannot be answered), written on 24 Dec 2026 after the first scoring. They are kept out of the repository until they are scored once. SHA-256: `e1f7d6be0f02678f21724d05c5dabe227c70c2906c9b294915cc5be80cf7dde5`. The writer had read the search code and the first set's misses, so the two sets are alike but not equally hard: compare the two numbers with care. No question of the second set is in the first or in `dev.txt`.
