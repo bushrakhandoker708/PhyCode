@@ -76,7 +76,14 @@ const DualVisualiser: React.FC<{ source: string; run: CaseResult; answer: number
       <div className="space-y-6">
         <figure className={`space-y-3 ${show("cinematic")}`}>
           <figcaption className="text-xl font-semibold">The physical world</figcaption>
-          <FlightView planet={planet} launch={latest ? { v: latest.v, degrees } : null} earlier={probes.slice(0, -1).map(({ v }) => ({ v, degrees }))} animate={!playing || speed <= 2} testId="dual-launch" />
+          <div className="relative">
+            <FlightView planet={planet} launch={latest ? { v: latest.v, degrees } : null} earlier={probes.slice(0, -1).map(({ v }) => ({ v, degrees }))} animate={!playing || speed <= 2} testId="dual-launch" />
+            {!latest && (
+              <p className="pointer-events-none absolute inset-x-0 top-1/3 mx-auto w-fit max-w-[90%] rounded bg-black/60 px-4 py-3 text-center text-lg text-[#efe4bf]" data-testid="dual-waiting">
+                The rocket waits on the pad. Press <strong>Play</strong> below to watch your code&apos;s first simulation.
+              </p>
+            )}
+          </div>
           <p className="text-muted">
             {latest ? `Simulation ${done}: a launch at ${round(latest.v)} km/s ${latest.ok ? "escapes" : "does not escape"}.` : "No simulation has run yet at this step."}
           </p>
