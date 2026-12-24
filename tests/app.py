@@ -2503,6 +2503,23 @@ def _(a):
     assert not a.problems, a.problems
 
 
+
+@test('T123', 'The front door: /demo offers three real features, a collision, Escape Earth and Challenge Phi, and each opens its working page without an account')
+def _(a):
+    a.go('/demo')
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('Can you break the laws of physics with one line of Python?')
+    expect(a.page.get_by_test_id('demo-ways').locator('li')).to_have_count(3)
+    for testid, url, ready in (('demo-go-escape', '**/learn/lesson/binary-search', 'h1'), ('demo-go-phi', '**/mission/escape-from-earth?demo=1', '[data-testid=two-mine]')):
+        a.go('/demo')
+        a.page.get_by_test_id(testid).click()
+        a.page.wait_for_url(url)
+        expect(a.page.locator(ready).first).to_be_visible(timeout=30000)
+    a.go('/demo')
+    a.page.get_by_test_id('demo-start').click()
+    expect(a.page.get_by_test_id('demo-bar')).to_be_visible()
+    assert not a.problems, a.problems
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     start_judge0()
