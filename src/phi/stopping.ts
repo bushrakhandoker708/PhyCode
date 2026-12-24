@@ -39,7 +39,11 @@ export const nailed = (s: Stop) => s.tries.some(({ hit, over }) => hit === null 
 function why(s: Stop): Partner {
   const last = s.tries[s.tries.length - 1];
   const asks = [{ label: L.hint, arg: "hint" as const }];
-  if (!last) return { asks, acts: [], says: [t("There is no drive yet. Choose a moment to brake, drive, then ask me again.", "এখনো গাড়ি চালানো হয়নি। ব্রেকের একটা মুহূর্ত বেছে নিয়ে চালাও, তারপর আবার জিজ্ঞেস করো।")] };
+  if (!last) {
+    // The page opens with a run of its own wrong code, which leaves room for braking and nothing else.
+    const p = parts(s, (s.D - (s.v * s.v) / (2 * s.a)) / s.v);
+    return { asks, acts: [], says: [t(`You have not driven yourself yet. The run at the start followed the page's code: ${n(p.wait, 1)} m of waiting and ${n(p.brake, 1)} m of braking fill the ${n(s.D, 1)} m exactly. What does the car still do between the decision and the brakes?`, `তুমি নিজে এখনো চালাওনি। শুরুর চালানোটা ছিল পাতার কোডের: ${n(p.wait, 1)} m অপেক্ষা আর ${n(p.brake, 1)} m ব্রেকিং মিলে ঠিক ${n(s.D, 1)} m। সিদ্ধান্ত আর ব্রেকের মাঝখানে গাড়ি আর কী করে?`)] };
+  }
   const p = parts(s, last.wait);
   const sum = t(`You drove ${n(p.wait, 1)} m while waiting, ${n(p.react, 1)} m while reacting, and braking needs ${n(p.brake, 1)} m. Together that is ${n(p.wait + p.react + p.brake, 1)} m, and the barrier is ${n(s.D, 1)} m away.`, `অপেক্ষায় গেছে ${n(p.wait, 1)} m, প্রতিক্রিয়ায় ${n(p.react, 1)} m, আর ব্রেক করতে লাগে ${n(p.brake, 1)} m। মোট ${n(p.wait + p.react + p.brake, 1)} m, আর বাধা ${n(s.D, 1)} m দূরে।`);
   if (last.hit !== null)

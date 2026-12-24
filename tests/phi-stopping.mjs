@@ -21,6 +21,8 @@ for (const text of ["why did it crash?", "why did this happen", "eta keno crash 
   assert.match(words(turn), /40 m while waiting, 14 m while reacting, and braking needs 25 m\. Together that is 79 m/, text);
   assert.match(words(turn), /62\.8 km\/h/);
 }
+// The page opens with its own wrong code: 35 + 25 = 60, and the learner has not driven yet.
+assert.match(words(ask("why did it crash?", after([]))), /35 m of waiting and 25 m of braking fill the 60 m/);
 assert.match(words(ask("why did it stop", after([0.5]))), /11 m to spare/);
 
 // ---------- Five steps, and the moment is not told before ----------
