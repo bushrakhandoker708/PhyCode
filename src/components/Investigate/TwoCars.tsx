@@ -183,7 +183,7 @@ export default function TwoCars() {
   const insets = useMemo(() => (panel ? (wide ? { left: 600, right: 16, top: 56, bottom: 60 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide ? 100 : 90, bottom: Math.max(0, room - 30) }), [panel, wide, room]);
   const slow = playing && time >= ROLL - 0.02;
   const view = flat ? (
-    <div className={`absolute inset-0 p-4 ${panel ? "lg:pl-[620px] max-lg:pb-[490px]" : ""} pt-14`} style={panel ? undefined : { paddingBottom: room, paddingTop: wide ? 110 : 56 }}><PushFlat runs={runs} time={time} guess={scene.guess ?? null} ghost={scene.whose} narrow={!wide} /></div>
+    <div className={`absolute inset-0 p-4 ${panel ? "pt-14 lg:pl-[620px] max-lg:pb-[490px]" : "pt-14 sm:pt-[124px]"}`} style={panel ? undefined : { paddingBottom: room }}><PushFlat runs={runs} time={time} guess={scene.guess ?? null} ghost={scene.whose} narrow={!wide} /></div>
   ) : (
     <View3D id="car-and-truck" look={look} clock={clock} tell={TELL} insets={insets} onFail={() => setFlat(true)} turn={turn} />
   );
@@ -202,8 +202,8 @@ export default function TwoCars() {
       {slow && <p className="pointer-events-none absolute right-4 top-14 z-10 rounded bg-[#04060a]/70 px-3 py-1 font-mono text-lg sm:right-8" aria-hidden="true">8 times slower</p>}
       {!panel ? (
         <>
-          <header className="pointer-events-none relative px-4 sm:px-8"><h1 className={`leading-none [text-shadow:0_2px_20px_rgb(4_6_10)] ${!seen && !playing ? "max-w-3xl text-4xl sm:text-6xl" : "max-w-[70%] text-2xl max-sm:sr-only sm:text-4xl"}`}>{TITLE}</h1></header>
-          <div className="min-h-0 flex-1" />
+          <header className="pointer-events-none relative px-4 sm:px-8"><h1 className={`leading-none [text-shadow:0_2px_20px_rgb(4_6_10)] ${!seen && !playing && !flat ? "max-w-3xl text-4xl sm:text-6xl" : "max-w-[70%] text-2xl max-sm:sr-only sm:text-4xl"}`}>{TITLE}</h1></header>
+          <div className="min-h-[10rem] flex-1" />
           <div ref={dock} className="relative bg-gradient-to-t from-[#04060a] via-[#04060a]/90 via-80% to-transparent px-4 pb-2 pt-10 sm:px-8 lg:pr-28" data-testid="seek-dock">
             {!seen ? (
               moving ? <p className="text-lg sm:text-xl" role="status">{slow ? "Both plates push back with the same steady force." : "Both touch at the same moment."}</p> : (

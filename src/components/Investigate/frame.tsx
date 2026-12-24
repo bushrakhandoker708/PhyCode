@@ -63,7 +63,7 @@ const Frame: React.FC<{ title: string; parts: Part[]; at: string; done: string[]
       <title>{`${title} - PhyCode`}</title>
     </Head>
     <Navbar />
-    <main className="night relative isolate flex flex-col overflow-hidden bg-[#04060a] text-ink" style={{ height: "max(600px, calc(100svh - 81px))" }} data-testid="investigation" data-part={at}>
+    <main className="night relative isolate flex flex-col overflow-hidden bg-[#04060a] text-ink" style={{ [at === parts[0].id ? "minHeight" : "height"]: "max(600px, calc(100svh - 81px))" }} data-testid="investigation" data-part={at}>
       <div className="absolute inset-0 -z-10">{scene}</div>
       <nav ref={nav} aria-label="Parts of this investigation" className="relative z-10 flex shrink-0 items-center gap-x-1 overflow-x-auto bg-gradient-to-b from-[#04060a]/95 via-[#04060a]/70 to-transparent px-3 py-1 sm:px-8">
         <Link href="/learn" className={`${QUIET} mr-2 shrink-0`}>← Learn</Link>

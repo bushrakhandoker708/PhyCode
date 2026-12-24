@@ -51,7 +51,7 @@ const Band: React.FC<{ open: Open; seen: Seen[]; value?: number; onChange?: (at:
           {([["low", ends.low, 0], ["high", ends.high, 0], ["mid", ends.mid, 1]] as const).map(([name, place, row]) => <span key={name} className={`absolute -translate-x-1/2 whitespace-nowrap ${name === "mid" ? "text-white" : "text-link"} ${SOFT}`} style={{ left: `clamp(1.2rem, ${mid(place)}%, calc(100% - 1.2rem))`, top: name === "high" && ends.high - ends.low < count * 0.12 ? "2.1rem" : `${row * 1.1}rem` }}>{name}</span>)}
         </div>
       ) : (
-        <div className="mt-0.5 flex justify-between font-mono text-xs text-muted" aria-hidden="true"><span>{speedOf(from).toFixed(2)} km/s</span><span>{speedOf(to).toFixed(2)} km/s</span></div>
+        <div className="mt-0.5 flex justify-between font-mono text-sm text-muted" aria-hidden="true"><span>{speedOf(from).toFixed(2)} km/s</span><span>{speedOf(to).toFixed(2)} km/s</span></div>
       )}
     </div>
   );

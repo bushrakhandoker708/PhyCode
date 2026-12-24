@@ -224,7 +224,7 @@ export const Broken: React.FC<{ drive: Drive; onDone: () => void; next: () => vo
     <div className="space-y-4">
       <h2 className={H}>Find a road that breaks it</h2>
       <p className={SAY}>Each program has one mistake, and some roads hide it. Choose a road, let the program decide, and watch the car.</p>
-      <div className="flex gap-2" role="group" aria-label="Programs">{S.BUGS.map((b, i) => <button key={b.id} type="button" disabled={busy} aria-pressed={i === at} className={`${OPTION} ${i === at ? "!border-link text-link" : ""}`} onClick={() => choose(i)} data-testid={`bug-${b.id}`}>Program {b.name}{caught.includes(b.id) ? " ✓" : ""}</button>)}</div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Programs">{S.BUGS.map((b, i) => <button key={b.id} type="button" disabled={busy} aria-pressed={i === at} className={`${OPTION} ${i === at ? "!border-link text-link" : ""}`} onClick={() => choose(i)} data-testid={`bug-${b.id}`}>Program {b.name}{caught.includes(b.id) ? " ✓" : ""}</button>)}</div>
       <Lines text={bug.code} bad={solved ? bug.bad : undefined} />
       <Knob id="v" name="Speed v" unit="m/s" value={road.v} min={5} max={40} set={(v) => setRoad({ ...road, v })} />
       <Knob id="D" name="Road D" unit="m" value={road.D} min={20} max={150} step={5} set={(D) => setRoad({ ...road, D })} />

@@ -222,10 +222,10 @@ export default function EscapeEarth() {
       {part === "hunt" ? (
         <>
           <header className="pointer-events-none relative px-4 sm:px-8">
-            <h1 className={`max-w-3xl leading-none [text-shadow:0_2px_20px_rgb(4_6_10)] ${hunt.tries.length || flying !== null ? "text-2xl sm:text-3xl" : "text-4xl sm:text-6xl"}`}>{TITLE}</h1>
+            <h1 className={`max-w-3xl leading-none [text-shadow:0_2px_20px_rgb(4_6_10)] ${flat || hunt.tries.length || flying !== null ? "text-2xl sm:text-3xl" : "text-4xl sm:text-6xl"}`}>{TITLE}</h1>
             {!hunt.tries.length && flying === null && <p className="mt-3 max-w-md text-lg leading-snug [text-shadow:0_1px_8px_rgb(4_6_10)] sm:text-xl">Your spacecraft has 1,024 possible launch speeds. You have 10 test launches. Find the slowest speed that escapes.</p>}
           </header>
-          <div className="min-h-0 flex-1" />
+          <div className="min-h-[10rem] flex-1" />
           <div ref={dock} className="relative bg-gradient-to-t from-[#04060a] via-[#04060a]/85 via-70% to-transparent px-4 pb-3 pt-8 sm:px-8 lg:pr-28" data-testid="seek-dock">
             <div role="status" className="min-h-[3rem] text-lg leading-snug sm:text-xl" data-testid="seek-says">
               {flying !== null ? (

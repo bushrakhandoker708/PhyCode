@@ -257,9 +257,9 @@ export default function StopCar() {
       {part === "brake" ? (
         <>
           <header className="pointer-events-none relative px-4 sm:px-8">
-            <h1 className={`leading-none [text-shadow:0_2px_20px_rgb(4_6_10)] ${step === "open" && !playing ? "max-w-2xl text-4xl max-sm:max-w-[70%] sm:text-6xl" : "max-w-[60%] text-2xl sm:text-4xl"}`}>{step === "open" ? TITLE : "Where did the 14 metres go?"}</h1>
+            <h1 className={`leading-none [text-shadow:0_2px_20px_rgb(4_6_10)] ${step === "open" && !playing && !flat ? "max-w-2xl text-4xl max-sm:max-w-[70%] sm:text-6xl" : "max-w-[60%] text-2xl sm:text-4xl"}`}>{step === "open" ? TITLE : "Where did the 14 metres go?"}</h1>
           </header>
-          <div className="min-h-0 flex-1" />
+          <div className="min-h-[10rem] flex-1" />
           <div ref={dock} className="relative bg-gradient-to-t from-[#04060a] via-[#04060a]/90 via-80% to-transparent px-4 pb-2 pt-10 sm:px-8 lg:pr-28" data-testid="seek-dock" data-step={step}>
             {step === "open" ? (
               playing ? <div className="flex flex-wrap items-center gap-4"><p className="text-lg sm:text-xl">The code says: decide after 1.75 s. Watch the speed.</p><button type="button" className={secondaryAction} onClick={() => clock.finish()} data-testid="stop-skip">Skip to the end</button></div> : (
