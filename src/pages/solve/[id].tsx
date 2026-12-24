@@ -17,6 +17,7 @@ import { editorTheme } from "@/components/Workspace/Playground/editorTheme";
 import { runMission } from "@/mission/run";
 import BreakIt from "@/components/Problems/BreakIt";
 import Counterfactual from "@/components/Problems/Counterfactual";
+import BrakeTrace from "@/components/Problems/BrakeTrace";
 import { canBreak } from "@/problems/breaker";
 import {
   correct,
@@ -1093,6 +1094,11 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
           table={false}
         />
       </div>
+      {p.id === "latest-brake" && scene.mine && outcome && !stale && (
+        <div className="mt-4">
+          <BrakeTrace source={outcome.source} args={scene.test.args as [number, number, number]} />
+        </div>
+      )}
     </div>
   ) : (
     <div className="space-y-3 text-lg">
