@@ -505,6 +505,39 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
     setPhone("replay");
     setAutoPlay(true);
   };
+  const [askedWhatIf, setAskedWhatIf] = useState(false);
+  /** Opens the replay's "What if" control at the earlier decision time. The replay then plays it like any other try. */
+  const tryEarlier = (at: number) => {
+    watch();
+    setAskedWhatIf(true);
+    let looks = 0;
+    const look = () => {
+      const open = Array.from(
+        document.querySelectorAll<HTMLButtonElement>(
+          '[data-testid="case-what-if"]',
+        ),
+      ).find((b) => b.offsetParent);
+      if (!open) {
+        if (++looks < 240) setTimeout(look, 250);
+        return;
+      }
+      if (open.getAttribute("aria-expanded") !== "true") open.click();
+      setTimeout(() => {
+        const range = document.querySelector<HTMLInputElement>(
+          '[data-testid="case-explore-value"]',
+        );
+        if (!range) return;
+        Object.getOwnPropertyDescriptor(
+          HTMLInputElement.prototype,
+          "value",
+        )!.set!.call(range, String(at));
+        range.dispatchEvent(new Event("input", { bubbles: true }));
+        range.scrollIntoView({ block: "nearest" });
+        range.focus();
+      }, 150);
+    };
+    look();
+  };
   const failing = outcome?.cases.filter((c) => !c.ok) ?? [];
   const firstFailing = failing[Math.min(pick, failing.length - 1)];
   const story =
@@ -763,6 +796,9 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             count={solvedCount}
             next={next}
             rec={recommend(data, (id) => problem(id)?.title, Date.now(), p.id)}
+            onTeach={(lesson) =>
+              phi.ask({ intent: "teach", arg: lesson }, "Let me teach you")
+            }
             stage={stage}
             copied={copied}
             onWatch={watch}
@@ -798,6 +834,47 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
                   {story.head[0]}
                 </p>
                 <p className="text-lg">{story.head.slice(1).join(" ")}</p>
+              </div>
+            )}
+            {story?.earlier !== undefined && (
+              <div
+                className="space-y-2 border-l-2 border-link pl-3"
+                data-testid="phi-what-if"
+              >
+                <p className="text-sm font-semibold uppercase tracking-wider text-link">
+                  Phi asks · a written question
+                </p>
+                <p className="text-lg">
+                  What would happen if you had braked 0.5 seconds earlier, at{" "}
+                  {story.earlier.toFixed(2)} s?
+                </p>
+                <button
+                  type="button"
+                  className={secondaryAction}
+                  onClick={() => tryEarlier(story.earlier!)}
+                  data-testid="phi-what-if-try"
+                >
+                  Try it in the replay
+                </button>
+                {askedWhatIf && (
+                  <div className="space-y-2" data-testid="phi-what-if-code">
+                    <p className="text-lg">
+                      When you have seen it: can you turn what you found into a
+                      Python function?
+                    </p>
+                    <button
+                      type="button"
+                      className="min-h-[44px] font-semibold underline decoration-action underline-offset-4"
+                      onClick={() => {
+                        setBottom(outcome ? "result" : "tests");
+                        setPhone("code");
+                      }}
+                      data-testid="phi-what-if-back"
+                    >
+                      Back to my code
+                    </button>
+                  </div>
+                )}
               </div>
             )}
             <div className="flex flex-wrap gap-3">
@@ -1322,6 +1399,13 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
   );
 }
 
+/** Teach Phi after a win: Phi states a wrong idea about the same physics. Never offered in a follow-up, which is done alone. */
+const TEACH: Record<string, string> = {
+  "latest-brake": "braking-double",
+  "braking-distance": "braking-double",
+  "kinetic-energy": "energy-double",
+};
+
 function Win({
   p,
   win,
@@ -1331,6 +1415,7 @@ function Win({
   count,
   next,
   rec,
+  onTeach,
   stage,
   copied,
   onWatch,
@@ -1347,6 +1432,7 @@ function Win({
   next?: Problem;
   /** The one next step that the home page, the Journal and Phi also give. */
   rec: Recommendation | null;
+  onTeach: (lesson: string) => void;
   stage: boolean;
   copied: boolean;
   onWatch: () => void;
@@ -1469,7 +1555,23 @@ function Win({
           <strong>What you used:</strong> {p.idea}
           {p.physics ? `. ${p.physics}` : "."}
         </p>
-        {LEADS[p.id] && <p className="text-base text-ink/90">{LEADS[p.id]}</p>}
+        {LEADS[p.id] && !rec && (
+          <p className="text-base text-ink/90">{LEADS[p.id]}</p>
+        )}
+        {!p.followUpOf && TEACH[p.id] && (
+          <p className="text-base">
+            Optional:{" "}
+            <button
+              type="button"
+              className="min-h-[44px] font-semibold underline decoration-action underline-offset-4"
+              onClick={() => onTeach(TEACH[p.id])}
+              data-testid="problem-teach"
+            >
+              Teach Phi
+            </button>
+            . Phi has a wrong idea about this on purpose, and you explain why.
+          </p>
+        )}
       </div>
     </div>
   );
@@ -1525,6 +1627,8 @@ function brakeStory(p: Problem, test: TestCase, got: unknown) {
   const mine = brakeRun({ v, D, a, wait: got });
   const right = brakeRun({ v, D, a, wait: expected });
   const gap = got - expected;
+  /** Phi's question after a crash: the same run, 0.5 s earlier. Only asked when that is a real decision time. */
+  const earlier = gap > 0 && got - 0.5 >= 0 ? got - 0.5 : undefined;
   const head =
     gap > 0
       ? [
@@ -1551,7 +1655,7 @@ function brakeStory(p: Problem, test: TestCase, got: unknown) {
       right.touch ? km(right.touch.v) : "0 km/h",
     ],
   ];
-  return { head: head.filter(Boolean), rows };
+  return { head: head.filter(Boolean), rows, earlier };
 }
 
 /** The measurements behind the story, and what the code itself shows. */
