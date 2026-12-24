@@ -17,6 +17,7 @@ import { t, type Lang, type T } from "@/phi/words";
 import PhiAvatar from "./PhiAvatar";
 import PhiPicture from "./PhiPicture";
 import WatchNext from "./Video";
+import { useClear } from "./useClear";
 import { usePhiContext, usePhiState, type AiAnswer, type Entry, type Settings } from "./PhiProvider";
 
 /** Bengali first when both are wanted. A text without a translation stays English. */
@@ -570,6 +571,7 @@ const PhiDock: React.FC = () => {
   const router = useRouter();
   const button = useRef<HTMLButtonElement>(null);
   const was = useRef(false);
+  const { up, tucked } = useClear(button, ready && !isOpen);
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-phi-open", isOpen);
@@ -597,15 +599,19 @@ const PhiDock: React.FC = () => {
 
   // The editor keeps its own buttons in the right corner.
   const side = router.pathname.startsWith("/problems/") ? "left-3 items-start" : "right-3 items-end sm:right-5";
+  const left = side.startsWith("left");
+  // Up to the first place that covers no control; half out at the edge when there is none.
+  const moved = { transform: up || tucked ? `translate(${tucked ? (left ? "-55%" : "55%") : "0"}, ${-up}px)` : undefined };
+  const glide = "transition-transform duration-200 motion-reduce:transition-none";
   if (settings.size === "small")
     return (
-      <button ref={button} type="button" onClick={() => (change({ size: "full" }), open())} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" className={`fixed bottom-24 z-40 h-11 w-7 border border-line bg-surface font-heading text-xl text-link ${side.startsWith("left") ? "left-0" : "right-0"}`}>
+      <button ref={button} type="button" onClick={() => (change({ size: "full" }), open())} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" data-phi="dock" style={moved} className={`fixed bottom-24 z-40 h-11 w-7 border border-line bg-surface font-heading text-xl text-link ${glide} ${left ? "left-0" : "right-0"}`}>
         Φ
       </button>
     );
   const language: Lang = settings.language === "auto" ? state.tongue : settings.language;
   return (
-    <div className={`fixed bottom-3 z-40 flex flex-col gap-2 sm:bottom-5 ${side}`} data-phi="dock">
+    <div className={`fixed bottom-3 z-40 flex flex-col gap-2 sm:bottom-5 ${glide} ${side}`} style={moved} data-phi="dock">
       {hello ? (
         <section aria-label="Phi noticed something" role="status" className="bg-surface w-[min(20rem,calc(100vw-1.5rem))] border border-action p-4" data-testid="phi-notice">
           <p>
