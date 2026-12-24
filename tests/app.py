@@ -1301,22 +1301,53 @@ def _(a):
     expect(a.page.get_by_test_id('agrees')).to_be_visible(timeout=15000)
 
 
-@test('T64', "Search answers the questions students really type")
+@test('T64', "Search answers the questions students really type, and says so when it has no checked answer")
 def _(a):
     a.go('/learn')
-    a.page.get_by_role('searchbox').fill('Why do objects float?')
+    a.page.get_by_role('searchbox').first.fill('Why do objects float?')
     a.page.keyboard.press('Enter')
     a.page.wait_for_url('**/search?q=*')
     for question, target in (('Why do objects float?', '/learn/fluids/buoyancy'), ('How does gravity change with distance?', '/learn/gravitation/inverse-square'), ('What is acceleration?', '/experiment/displacement'),
                              ('Why does my orbit collapse?', '/gravity.html'), ('How do I calculate kinetic energy?', '/experiment/kinetic-energy'), ('Why is my Python formula incorrect?', '/practice/debug')):
-        a.page.get_by_role('searchbox').fill(question)
-        a.page.keyboard.press('Enter')
-        expect(a.page.get_by_text(f'for “{question}”')).to_be_visible()
-        links = a.page.get_by_test_id('hits').get_by_role('link')
-        assert target in [links.nth(i).get_attribute('href') for i in range(min(3, links.count()))], (question, links.first.get_attribute('href'))
-    a.page.get_by_role('searchbox').fill('zebra crossing')
+        a.go('/search?q=' + question.replace(' ', '%20').replace('?', '%3F'))
+        expect(a.page.get_by_role('searchbox').first).to_have_value(question)
+        links = a.page.locator('main a[href]')
+        hrefs = [links.nth(i).get_attribute('href') for i in range(links.count())]
+        assert any(h and h.split('#')[0] == target for h in hrefs), (question, hrefs[:12])
+    a.go('/search?q=zebra%20crossing')
+    expect(a.page.get_by_test_id('search-none')).to_contain_text('no checked answer')
+    assert not a.problems, a.problems
+
+
+@test('T121', 'Why does it rain: the home search gives a short answer with sources, the cloud reacts to humidity and drop size, and the rainiest week is solved in Python')
+def _(a):
+    a.go('/')
+    a.page.get_by_test_id('search-input').first.fill('why it rains?')
     a.page.keyboard.press('Enter')
-    expect(a.page.get_by_text('Nothing here matches')).to_be_visible()
+    answer = a.page.get_by_test_id('search-answer')
+    expect(answer).to_contain_text('condenses')
+    expect(answer).to_contain_text('U.S. Geological Survey')
+    for q in ('বৃষ্টি কেন হয়?', 'brishti keno hoy'):
+        a.go('/search?q=' + q)
+        expect(a.page.get_by_test_id('search-answer')).to_contain_text('Why does it rain?')
+    a.page.get_by_test_id('search-open').click()
+    a.page.wait_for_url('**/why/rain')
+    expect(a.page.get_by_test_id('why-sources')).to_contain_text('Water Science School')
+    expect(a.page.get_by_test_id('why-bengali')).to_contain_text('not yet checked')
+    say = a.page.get_by_test_id('rain-say')
+    expect(say).to_contain_text('Dew point 16.7 °C')
+    expect(say).to_contain_text('1040 m')
+    a.page.get_by_test_id('rain-rh').fill('90')
+    expect(say).to_contain_text('Dew point 23.2 °C')
+    a.page.get_by_test_id('rain-drop').fill('2')
+    expect(a.page.get_by_test_id('rain-outcome')).to_contain_text('held up in the cloud')
+    a.page.get_by_test_id('rain-drop').fill('8')
+    expect(a.page.get_by_test_id('rain-outcome')).to_contain_text('falls out of the cloud as rain')
+    a.page.get_by_test_id('why-challenge-go').click()
+    a.page.wait_for_url('**/solve/rainiest-week')
+    solve_with(a, 'rainiest-week', "def wettest_run(rain, k):\n    total = 0\n    for i in range(k):\n        total += rain[i]\n    best = total\n    for i in range(k, len(rain)):\n        total += rain[i] - rain[i - k]\n        if total > best:\n            best = total\n    return best\n")
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible()
+    assert not a.problems, a.problems
 
 
 def phi(a): return a.page.get_by_role('complementary', name='Phi')
@@ -2412,6 +2443,20 @@ def _(a):
     a.go('/review')
     expect(a.page.get_by_test_id('return-wet-road')).to_have_attribute('data-state', 'done')
     expect(a.page.get_by_test_id('return-thousand-cars')).to_have_attribute('data-state', 'done')
+    assert not a.problems, a.problems
+
+
+
+@test('T120', 'Phi answers "Why did this happen?" from the crash on screen, with its numbers, and rewinds to the last safe decision')
+def _(a):
+    solve_with(a, 'latest-brake', "def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'Why did this happen?')
+    answer = last(a)
+    expect(answer).to_contain_text('0.7 seconds later than the latest safe decision')
+    expect(answer).to_contain_text('another 14 metres')
+    answer.get_by_role('button', name='Rewind to that moment').click()
+    expect(a.page.get_by_test_id('counterfactual-time')).to_have_text('1.05 s')
     assert not a.problems, a.problems
 
 

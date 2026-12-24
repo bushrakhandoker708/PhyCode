@@ -44,7 +44,7 @@ import {
 } from "@/problems/mistakes";
 import { LEADS } from "@/problems/leads";
 import { useProblems } from "@/problems/store";
-import { usePhi } from "@/components/Phi/PhiProvider";
+import { usePhi, usePhiContext } from "@/components/Phi/PhiProvider";
 import { track as trackEvent } from "@/pilot/store";
 import CaseWorld from "@/components/Labs/CaseWorld";
 import { canStage } from "@/labs/cases";
@@ -570,6 +570,7 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
     look();
   };
   const [compare, setCompare] = useState(false);
+  const [rewound, setRewound] = useState<{ at: number; n: number } | null>(null);
   const failing = outcome?.cases.filter((c) => !c.ok) ?? [];
   const firstFailing = failing[Math.min(pick, failing.length - 1)];
   const story =
@@ -589,6 +590,42 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
     : first?.error
       ? explainError(outcome!.source, first.error, first.line)
       : null;
+  // What Phi may say about this run: only what the result panel already shows, and only while the code is unchanged.
+  const forPhi = useMemo(() => {
+    if (!outcome || stale) return { at: p.id };
+    const want = first && !first.error ? p.expected(first.test) : undefined;
+    const [v, D, a] = (first?.test.args ?? []) as number[];
+    return {
+      at: p.id,
+      run: {
+        title: p.title,
+        passed,
+        error: explained?.say,
+        constant: ignoresInputs(outcome.source, p),
+        call: first ? `${p.fn}(${first.test.args.map((x) => show(x)).join(", ")})` : undefined,
+        got: first && !first.error ? show(first.got) : undefined,
+        want: want === undefined ? undefined : show(want),
+        brake: p.id === "latest-brake" && typeof first?.got === "number" && typeof want === "number" ? { v, D, a, got: first.got, want } : undefined,
+        can: story ? ("rewind" as const) : undefined,
+      },
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p, outcome, stale, first]);
+  usePhiContext(forPhi);
+  // Phi's "Rewind to that moment" opens the comparison at the last safe decision.
+  const rewind = useRef(() => {});
+  rewind.current = () => {
+    if (!story || !firstFailing) return;
+    setBottom("result");
+    setPhone("result");
+    setCompare(true);
+    setRewound((old) => ({ at: Math.min(firstFailing.got as number, p.expected(firstFailing.test) as number), n: (old?.n ?? 0) + 1 }));
+  };
+  useEffect(() => {
+    const go = () => rewind.current();
+    window.addEventListener("phi:rewind", go);
+    return () => window.removeEventListener("phi:rewind", go);
+  }, []);
   const stage = canStage(p.world);
   const debugging = bottom === "world";
   // What the 3D tab plays: the failed case after a failure, otherwise the first example with the right answer.
@@ -930,6 +967,8 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
                 </button>
                 {compare && (
                   <Counterfactual
+                    key={rewound?.n ?? 0}
+                    start={rewound?.at}
                     v={(firstFailing.test.args as number[])[0]}
                     D={(firstFailing.test.args as number[])[1]}
                     a={(firstFailing.test.args as number[])[2]}

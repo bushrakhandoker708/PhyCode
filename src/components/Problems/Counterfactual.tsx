@@ -20,7 +20,7 @@ const metres = (x: number) => `${Math.round(x * 10) / 10} m`;
 const sec = (t: number) => `${t.toFixed(2)} s`;
 const outcome = (r: BrakeRun) => (r.touch ? `Hits the barrier at ${kmh(r.touch.v)}` : -r.over < 0.05 ? "Stops exactly at the barrier" : `Stops ${metres(-r.over)} before the barrier`);
 
-export default function Counterfactual({ v, D, a, got, want }: { v: number; D: number; a: number; got: number; want: number }) {
+export default function Counterfactual({ v, D, a, got, want, start }: { v: number; D: number; a: number; got: number; want: number; /** Where the clock begins, in seconds: Phi's "rewind" opens it at the last safe decision. */ start?: number }) {
   const lanes = useMemo<Lane[]>(() => {
     const list: Lane[] = [{ id: "mine", name: "Your code", change: `decides at ${sec(got)}`, run: brakeRun({ v, D, a, wait: got }), mine: true }];
     if (got - 0.5 >= 0) list.push({ id: "earlier", name: "Decide 0.5 s earlier", change: `decides at ${sec(got - 0.5)}`, run: brakeRun({ v, D, a, wait: got - 0.5 }) });
@@ -33,7 +33,7 @@ export default function Counterfactual({ v, D, a, got, want }: { v: number; D: n
 
   const end = Math.max(...lanes.map((l) => l.run.length));
   const far = Math.max(D * 1.08, ...lanes.map((l) => Math.min(l.run.stop, l.run.barrier) + 2), ...lanes.map((l) => l.run.barrier + 2));
-  const [t, setT] = useState(0);
+  const [t, setT] = useState(start ?? 0);
   const [playing, setPlaying] = useState(false);
   const last = useRef<number | null>(null);
   useEffect(() => {
