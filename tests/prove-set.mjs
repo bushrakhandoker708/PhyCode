@@ -1,9 +1,9 @@
-/** How well the fixed rules read explanations in "Can you prove Phi wrong?". Prints, never fails on a miss. --misses lists them. */
+/** How well the fixed rules read explanations in "Can you prove Phi wrong?". Prints, never fails on a miss. --misses lists them, 2 reads the second set. */
 import fs from "node:fs";
 import { challengeById, check, runOf } from "../src/phi/prove.ts";
 const FIX = { "escape-mass": "The escape velocity does not depend on the spacecraft's mass.", "braking-double": "Twice the speed gives four times the braking distance.", "energy-double": "Twice the speed gives four times the kinetic energy." };
 const total = {};
-for (const line of fs.readFileSync(new URL("./prove-set.txt", import.meta.url), "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("#"))) {
+for (const line of fs.readFileSync(new URL(process.argv.includes("2") ? "./prove-set2.txt" : "./prove-set.txt", import.meta.url), "utf8").split(/\r?\n/).filter((l) => l && !l.startsWith("#"))) {
   const [id, want, text] = line.split(" | ");
   const c = challengeById(id);
   const start = Object.fromEntries(c.inputs.map((i) => [i.id, i.start]));
