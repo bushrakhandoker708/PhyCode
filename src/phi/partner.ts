@@ -31,6 +31,7 @@ export interface Seek {
 export interface Partner {
   says: T[];
   level?: number;
+  /** Written like Python, because the page reads and draws it. */
   maths?: { left?: string; right: string; note?: T }[];
   code?: string;
   /** Buttons that ask Phi for something else, by name. */
@@ -116,12 +117,21 @@ function unproved(s: Seek): Partner | null {
   return { asks, acts: ["show-range"], says: [t(`Something is crossed out that no launch has ruled out.${when.en}`, `এমন কিছু কাটা হয়েছে, যা কোনো উৎক্ষেপণ বাদ দেয়নি।${when.bn}`)] };
 }
 
-/** Help with the student's own function, after a run that was not right. */
+/** Help with the student's own function: before its first run, and after a run that was not right. */
 function codeHelp(s: Seek, level: number): Partner {
-  const { result, calls } = s.run!;
   const n = now(s);
   const asks: Partner["asks"] = level < 4 ? [{ label: L.next, arg: "hint" }] : [{ label: L.whole, arg: "whole" }, { label: L.alone, arg: "alone" }];
   const base = { level, asks, acts: ["show-code"] };
+  if (s.code === "broken" && level < 4)
+    return { ...base, says: [level <= 1 ? t("Read what this version does when speeds[mid] escapes. Which speed does it throw away, and is it sure about that one?", "speeds[mid] মুক্তি পেলে এই কোডটা কী করে, পড়ো। কোন গতিটা সে ফেলে দেয়, আর সেটা নিয়ে কি সে নিশ্চিত?")
+      : level === 2 ? t("It goes wrong only for some lists. Think about where the first speed that escapes must sit.", "সব তালিকায় ভুল হয় না। প্রথম যে গতি মুক্তি পায়, সেটা কোথায় থাকলে ভুল হবে ভাবো।")
+      : t("Make mid hit the first one that escapes. Work out mid for low = 0 and high = the last place, then put the answer there.", "mid যেন ঠিক প্রথম সফলটায় পড়ে। low = 0 আর high = শেষ ঘর ধরে mid বের করো, তারপর উত্তরটা সেখানে রাখো।")] };
+  if (!s.run && level <= 1)
+    return { ...base, says: [t("Think of your own launches. After one that escaped, which speeds did you keep? Was the one you had just launched among them?", "নিজের উৎক্ষেপণগুলোর কথা ভাবো। একটা মুক্তি পাওয়ার পর কোন গতিগুলো রেখেছিলে? যেটা এইমাত্র ছাড়লে, সেটাও কি ছিল?"), t("Now say that with low, high and mid.", "এবার সেটা low, high আর mid দিয়ে বলো।")] };
+  const { result, calls } = s.run ?? { result: null, calls: 0 };
+  // A run that was stopped has no count, so none is claimed.
+  if (s.run && result === null && !calls && level <= 1)
+    return { ...base, says: [t("Your function gave no speed back. Either Python stopped at a line, or a round goes by in which neither low nor high changes. Then the loop never ends.", "তোমার ফাংশন কোনো গতি ফেরত দেয়নি। হয় পাইথন কোনো লাইনে থেমে গেছে, নয়তো এমন রাউন্ড আছে যেখানে low বা high কোনোটাই বদলায় না। তখন লুপ কখনো শেষ হয় না।"), t("Which one does the page show?", "পাতায় কোনটা দেখাচ্ছে?")] };
   const did = result === null ? t(`Your function made ${launches(calls).en} and returned no speed.`, `তোমার ফাংশন ${launches(calls).bn} করেছে, কিন্তু কোনো গতি ফেরত দেয়নি।`)
     : t(`Your function returned ${valueAt(s, result)} after ${launches(calls).en}. That is not the slowest speed that escapes.`, `তোমার ফাংশন ${launches(calls).bn} করে ${valueAt(s, result)} ফেরত দিয়েছে। মুক্তি পাওয়ার সবচেয়ে ধীর গতি এটা নয়।`);
   if (level <= 1)
@@ -130,7 +140,7 @@ function codeHelp(s: Seek, level: number): Partner {
       : n.found ? t("Your own launches found a slower one that escapes. Where did your code stop looking?", "তোমার নিজের উৎক্ষেপণ আরও ধীর একটা সফল গতি পেয়েছে। কোডটা কোথায় খোঁজা থামাল?")
       : t("Launch that speed yourself, and the one just below it. What do you see?", "গতিটা নিজে ছেড়ে দেখো, আর ঠিক তার নিচেরটাও। কী দেখলে?")] };
   if (level === 2) return { ...base, says: [t("Follow low, high and mid through one round. Which of the three speeds is still possible after the test, and is it still between low and high?", "এক রাউন্ডে low, high আর mid অনুসরণ করো। পরীক্ষার পর কোনটা এখনো সম্ভব, আর সেটা কি low আর high এর মধ্যে আছে?")] };
-  if (level === 3) return { ...base, maths: [{ left: "it escaped, so high", right: "mid or mid − 1 ?" }, { left: "it fell back, so low", right: "mid or mid + 1 ?" }], says: [t("There are two decisions. Ask each time: can mid itself still be the answer?", "সিদ্ধান্ত দুটো। প্রতিবার ভাবো: mid নিজেই কি এখনো উত্তর হতে পারে?")] };
+  if (level === 3) return { ...base, says: [t("There are two decisions. mid escaped: does high become mid, or mid − 1? mid fell back: does low become mid, or mid + 1?", "সিদ্ধান্ত দুটো। mid মুক্তি পেল: high কি mid হবে, নাকি mid − 1? mid ফিরে এল: low কি mid হবে, নাকি mid + 1?"), t("Ask each time: can mid itself still be the answer?", "প্রতিবার ভাবো: mid নিজেই কি এখনো উত্তর হতে পারে?")] };
   return { ...base, says: [t("Take three speeds, where the first falls back and the other two escape. low is 0, high is 2, mid is 1.", "তিনটা গতি নাও: প্রথমটা ফিরে আসে, বাকি দুটো মুক্তি পায়। low 0, high 2, mid 1।"), t("mid escapes. The answer is place 1, so it must stay in. Then low 0, high 1, mid 0: it falls back, and only place 1 is left. Walk your code through the same three.", "mid মুক্তি পায়। উত্তর ১ নম্বর ঘর, তাই সেটা থাকতেই হবে। তারপর low 0, high 1, mid 0: ফিরে আসে, শুধু ১ নম্বর বাকি। তোমার কোডকেও এই তিনটার মধ্যে দিয়ে চালাও।")] };
 }
 
@@ -139,9 +149,11 @@ const pending = (s: Seek) => {
   const n = now(s);
   return Boolean(n.last && s.open && (s.open[0] < n.low || s.open[1] > n.high));
 };
+const codeRight = (s: Seek): Partner => { const run = s.run!; return { asks: [], acts: ["show-code"], says: [run.calls <= enough(s.count) ? t(`Your function is right here, with ${launches(run.calls).en}. That is one planet and one list, so it is a test, not a proof.`, `তোমার ফাংশন এখানে ঠিক, ${launches(run.calls).bn} লেগেছে। এটা একটা গ্রহ আর একটা তালিকা, তাই এটা পরীক্ষা, প্রমাণ নয়।`) : t(`The answer is right, but it took ${launches(run.calls).en}. ${enough(s.count)} are always enough for ${num(s.count)} speeds.`, `উত্তর ঠিক, কিন্তু ${launches(run.calls).bn} লেগেছে। ${num(s.count)}টা গতিতে ${enough(s.count)}টাই সবসময় যথেষ্ট।`)] }; };
 /** One of the five steps. */
 export function hint(s: Seek, level: number): Partner {
-  if (s.run && !s.run.right && level < 5) return codeHelp(s, level);
+  if (level < 5 && s.run?.right && s.code === "whole") return codeRight(s);
+  if (level < 5 && (s.run ? !s.run.right : s.code)) return codeHelp(s, level);
   // Something thrown away by mistake comes first: no plan can work without the answer in the range.
   const slip = level === 1 && unproved(s);
   if (slip) return { ...slip, level: 1, asks: [{ label: L.next, arg: "hint" }] };
@@ -156,17 +168,19 @@ export function hint(s: Seek, level: number): Partner {
       ? [t(`Your launch at ${valueAt(s, n.last.at)} ruled out nothing new. Did you already know how it would end?`, `${valueAt(s, n.last.at)} এর উৎক্ষেপণে নতুন কিছু বাদ পড়েনি। ফল কী হবে, তা কি আগেই জানতে?`)]
       : creeping(n.list)
       ? [t(`Your last three launches each risked taking away only a few speeds. ${num(n.open)} are still possible, with ${launches(n.rest).en} left. Will small steps be enough?`, `শেষ তিনটা উৎক্ষেপণের প্রতিটায় খুব অল্প গতি বাদ পড়ার ঝুঁকি ছিল। এখনো ${num(n.open)}টা সম্ভব, হাতে ${launches(n.rest).bn}। ছোট ছোট ধাপে কি হবে?`)]
+      : s.open && !pending(s)
+      ? [t(`You have ${num(n.open)} speeds and ${launches(n.rest).en} left. Before you launch: how many stay if it falls back, and how many if it escapes?`, `বাকি ${num(n.open)}টা গতি আর ${launches(n.rest).bn}। ছাড়ার আগে ভাবো: ফিরে এলে কয়টা থাকবে, আর মুক্তি পেলে কয়টা?`)]
       : n.last.ok
       ? [t(`${valueAt(s, n.last.at)} escaped. Could a slower speed also work? And do you still need the faster ones?`, `${valueAt(s, n.last.at)} মুক্তি পেয়েছে। আরও ধীর কোনো গতিতেও কি হতে পারে? আর দ্রুতগুলো কি এখনো দরকার?`)]
       : [t(`${valueAt(s, n.last.at)} fell back. Can any slower speed escape?`, `${valueAt(s, n.last.at)} ফিরে এসেছে। এর চেয়ে ধীর কোনো গতি কি মুক্তি পেতে পারে?`)];
-    return { says, level: 1, asks, acts: n.last ? ["show-last"] : [] };
+    return { says, level: 1, asks, acts: !n.last ? [] : s.open && !pending(s) ? ["show-range"] : ["show-last"] };
   }
   if (pending(s) && (level === 2 || level === 3)) {
     const { ok, at } = n.last;
     const v = valueAt(s, at);
     return level === 2
       ? { level, asks, acts: ["show-range"], says: [ok ? t(`Find ${v} in the range. Everything to its right gets a stronger push. What must happen to those launches?`, `খোলা অংশে ${v} খুঁজে বের করো। তার ডানের সবগুলো আরও জোরে ধাক্কা পায়। ওই উৎক্ষেপণগুলোর কী হবে?`) : t(`Find ${v} in the range. Everything to its left gets a weaker push. What must happen to those launches?`, `খোলা অংশে ${v} খুঁজে বের করো। তার বাঁয়ের সবগুলো আরও আস্তে ধাক্কা পায়। ওই উৎক্ষেপণগুলোর কী হবে?`)] }
-      : { level, asks, acts: ["show-range"], maths: [{ left: "energy of the push for 1 kg", right: "v² / 2" }], says: [ok ? t(`The energy grows with the speed, and at ${v} it was enough. For which other speeds is it enough too?`, `গতি বাড়লে শক্তি বাড়ে, আর ${v} এ তা যথেষ্ট ছিল। আর কোন কোন গতিতে তা যথেষ্ট?`) : t(`The energy grows with the speed, and at ${v} it was too little. For which other speeds is it too little too?`, `গতি বাড়লে শক্তি বাড়ে, আর ${v} এ তা কম পড়েছে। আর কোন কোন গতিতে তা কম পড়বে?`)] };
+      : { level, asks, acts: ["show-range"], maths: [{ left: "E", right: "v**2 / 2", note: t("the energy of the push, for each kilogram", "ধাক্কার শক্তি, প্রতি কিলোগ্রামে") }], says: [ok ? t(`The energy grows with the speed, and at ${v} it was enough. For which other speeds is it enough too?`, `গতি বাড়লে শক্তি বাড়ে, আর ${v} এ তা যথেষ্ট ছিল। আর কোন কোন গতিতে তা যথেষ্ট?`) : t(`The energy grows with the speed, and at ${v} it was too little. For which other speeds is it too little too?`, `গতি বাড়লে শক্তি বাড়ে, আর ${v} এ তা কম পড়েছে। আর কোন কোন গতিতে তা কম পড়বে?`)] };
   }
   if (level === 2)
     return { level: 2, asks, acts: ["show-range"], says: [
@@ -174,17 +188,17 @@ export function hint(s: Seek, level: number): Partner {
       t("One launch cuts it into two parts, and the physics decides which part you keep. Where do you cut, if you might get the bigger one?", "একটা উৎক্ষেপণ একে দুই ভাগ করে, কোন ভাগটা থাকবে তা ঠিক করে পদার্থবিজ্ঞান। বড় ভাগটা পেতে পারো ভেবে কোথায় কাটবে?"),
     ] };
   if (level === 3)
-    return { level: 3, asks, acts: ["show-range"], maths: [{ left: "left at worst", right: "max(x, n − x)", note: t(`n = ${num(n.open)} speeds are open now`, `এখন n = ${num(n.open)}টা গতি খোলা`) }], says: [
+    return { level: 3, asks, acts: ["show-range"], maths: [{ left: "below", right: "x" }, { left: "above", right: "n - x", note: t(`n = ${num(n.open)} speeds are open now`, `এখন n = ${num(n.open)}টা গতি খোলা`) }], says: [
       t("Say n speeds are open, and your launch splits them into x and n − x. At worst you keep the bigger part.", "ধরো nটা গতি খোলা, আর তোমার উৎক্ষেপণ সেগুলোকে x আর n − x এ ভাগ করে। সবচেয়ে খারাপ হলে বড় ভাগটা থাকবে।"),
       t("Which x makes that as small as possible?", "কোন x এ সেটা সবচেয়ে ছোট হয়?"),
     ] };
   if (level === 4)
     return { level: 4, asks, acts: [], says: [
-      t("Here is a smaller case: 16 doors in a row. From some door on, all of them open. You look for the first.", "একটা ছোট উদাহরণ: সারিতে ১৬টা দরজা। কোনো একটা থেকে শুরু করে সবগুলো খোলে। প্রথমটা খুঁজছ।"),
-      t("Door 8 is shut: 9 to 16 are left. Door 12 opens: 9 to 12. Door 10 is shut: 11 and 12. Door 11 opens, so it is door 11.", "৮ নম্বর বন্ধ: বাকি ৯ থেকে ১৬। ১২ নম্বর খোলে: ৯ থেকে ১২। ১০ নম্বর বন্ধ: ১১ আর ১২। ১১ নম্বর খোলে, তাই উত্তর ১১।"),
+      t("Here is a smaller case: 16 doors in a row. From some door on, all of them open. You look for the first. Door 8 is shut: 9 to 16 are left. Door 12 opens: 9 to 12. Door 10 is shut: 11 and 12. Door 11 opens, so it is door 11.", "একটা ছোট উদাহরণ: সারিতে ১৬টা দরজা। কোনো একটা থেকে শুরু করে সবগুলো খোলে। প্রথমটা খুঁজছ। ৮ নম্বর বন্ধ: বাকি ৯ থেকে ১৬। ১২ নম্বর খোলে: ৯ থেকে ১২। ১০ নম্বর বন্ধ: ১১ আর ১২। ১১ নম্বর খোলে, তাই উত্তর ১১।"),
       t("Four tries for 16 doors. How would you do that with your speeds?", "১৬টা দরজায় চারবার চেষ্টা। তোমার গতিগুলোতে এটা কীভাবে করবে?"),
     ] };
   const mid = Math.floor((n.low + n.high) / 2);
+  if (s.code === "broken") return { ...KEEP_MID, level: 5 };
   return { level: 5, asks: [{ label: L.check, arg: "check" }], acts: [...(s.code ? ["show-code"] : []), "show-range"], code: METHOD, says: [
     t("Always launch the middle of the range that is open. If it falls back, drop it and everything slower. If it escapes, keep it and drop everything faster. This is called binary search.", "সবসময় খোলা অংশের মাঝখানটা ছাড়ো। ফিরে এলে সেটা আর তার চেয়ে ধীর সব বাদ। মুক্তি পেলে সেটা রেখে দ্রুত সব বাদ। এর নাম binary search।"),
     ...(over ? [] : [t(`For you the middle is ${valueAt(s, mid)} now. ${enough(n.open) <= n.rest ? `${launches(enough(n.open)).en} are enough from here` : `From here it can take ${launches(enough(n.open)).en}, and you have ${n.rest}`}.`, `এখন তোমার মাঝখান ${valueAt(s, mid)}। ${enough(n.open) <= n.rest ? `এখান থেকে ${launches(enough(n.open)).bn} যথেষ্ট` : `এখান থেকে ${launches(enough(n.open)).bn} লাগতে পারে, হাতে আছে ${n.rest}টা`}।`)]),
@@ -243,6 +257,12 @@ function why(s: Seek): Partner {
     : [t(`At ${v} the push gave less energy than it takes to leave Earth for good. Gravity used it up on the way, so the ship came back.`, `${v} এ ধাক্কা থেকে যত শক্তি এসেছে, পৃথিবী ছেড়ে চিরতরে যেতে তার চেয়ে বেশি লাগে। পথে মহাকর্ষ তা শেষ করে দিয়েছে, তাই যান ফিরে এসেছে।`), t("A slower launch has even less energy. What does that tell you about the slower speeds?", "আরও ধীরে ছাড়লে শক্তি আরও কম। তাহলে ধীর গতিগুলো নিয়ে কী বলা যায়?")] };
 }
 
+/** What the answer is, without its value. */
+export const LIMIT: Partner = { asks: [{ label: L.hint, arg: "hint" }], acts: [], says: [
+  t("It is the slowest speed at which a push is enough to leave a planet for good, with no engine after that. Slower than that, gravity always wins in the end.", "এটা সেই সবচেয়ে ধীর গতি, যেটুকু ধাক্কায় কোনো গ্রহ ছেড়ে চিরতরে যাওয়া যায়, এরপর ইঞ্জিন লাগে না। এর চেয়ে ধীর হলে শেষ পর্যন্ত মহাকর্ষই জেতে।"),
+  t("Its value for the Earth is what you are looking for here, so I keep that number to myself.", "পৃথিবীর জন্য এর মান কত, সেটাই তুমি এখানে খুঁজছ, তাই সংখ্যাটা এখন বলছি না।"),
+] };
+export const isFound = (s: Seek) => now(s).found;
 const KEEP_MID: Partner = { asks: [], acts: ["show-code"], says: [
   t("speeds[mid] escaped, so mid itself may be the slowest one that works. high = mid keeps it. high = mid − 1 would throw it away.", "speeds[mid] মুক্তি পেয়েছে, তাই mid নিজেই সবচেয়ে ধীর সফল গতি হতে পারে। high = mid সেটা রাখে। high = mid − 1 সেটা ফেলে দিত।"),
   t("Try it by hand with three speeds: the first falls back, the other two escape. Which one does the broken version return?", "হাতে করে দেখো: তিনটা গতি, প্রথমটা ফিরে আসে, বাকি দুটো মুক্তি পায়। ভুল কোডটা কোনটা ফেরত দেয়?"),
@@ -256,11 +276,8 @@ const million = (s: Seek, tell: boolean): Partner =>
     ? { asks: [], acts: [], says: [t(`20 launches are enough. Each one halves what is left, and halving one million 20 times leaves one. For ${num(s.count)} speeds it takes ${enough(s.count)}.`, `২০টা উৎক্ষেপণ যথেষ্ট। প্রতিটায় বাকিটা অর্ধেক হয়, আর দশ লাখকে ২০ বার অর্ধেক করলে একটা থাকে। ${num(s.count)}টা গতিতে লাগে ${enough(s.count)}টা।`), t("That holds when the speeds are in order and faster is never worse.", "এটা তখনই খাটে, যখন গতিগুলো ক্রমে সাজানো আর বেশি গতিতে ফল কখনো খারাপ হয় না।")] }
     : { asks: [{ label: L.tell, arg: "million" }], acts: [], says: [t(`Start smaller: with twice as many speeds as now, ${num(s.count * 2)}, how many more launches would a good plan need?`, `ছোট থেকে শুরু করো: এখনকার দ্বিগুণ, মানে ${num(s.count * 2)}টা গতি হলে ভালো কৌশলে আর কয়টা উৎক্ষেপণ বেশি লাগবে?`)] };
 
-/** Changes with every test and every new result of the student's function. */
-export const momentOf = (s: Seek) => s.tries.length + (s.run ? 1000 + s.run.calls + (s.run.result ?? -1) * 10000 : 0);
-/** The next step after the last help at this very moment of the search. It stops before the whole method. */
-export const nextLevel = (s: Seek, before?: { tries: number; level: number }) => (before && before.tries === momentOf(s) ? Math.min(4, before.level + 1) : 1);
-
+/** Changes with every test, every crossing-out and every new result of the student's function. Then the help starts with a question again. */
+export const momentOf = (s: Seek) => [s.tries.length, s.open?.join("-"), s.run && `${s.run.result} ${s.run.calls}`].join("/");
 export function partner(s: Seek, move: Move, level: number, asked = false): Partner {
   switch (move) {
     case "whole": return hint(s, 5);
@@ -280,12 +297,15 @@ export function partnerFor(s: Seek, text: string, level: number): Partner | null
   if (has(/\blow ?= ?mid( ?\+ ?1)?|\bmid ?\+ ?1\b/)) return PAST_MID;
   if (has(/\b(million|1,?000,?000)\b|মিলিয়ন|দশ লাখ|১০ লাখ/)) return million(s, false);
   if (has(/\b(whole|full|complete|entire) (method|solution|answer|code|strategy|plan)\b|\b(show|give|tell)( me)? (the )?(solution|method|best (plan|strategy|way))\b|\bjust (tell|solve|show)\b|\bsolve it for me\b|পুরো (সমাধান|পদ্ধতি|উত্তর)|সমাধান(টা)? (দাও|দেখাও|বলো)/)) return partner(s, "whole", 5);
+  if (has(/\bis (it |the answer )?\d+([.,]\d+)? ?(km\/?s|km per second)?\b/) && !now(s).found)
+    return { asks: [{ label: L.hint, arg: "hint" }], acts: ["show-range"], says: [t("A launch can tell you, and it is better proof than my word. Is that speed still in your open range?", "একটা উৎক্ষেপণই তা বলে দেবে, আর আমার কথার চেয়ে সেটা ভালো প্রমাণ। গতিটা কি এখনো তোমার খোলা অংশে আছে?")] };
+  if (has(/\bescape (speed|velocity)\b|মুক্তিবেগ|muktibeg/) && !now(s).found) return LIMIT;
   if (has(/\b(tell|give|show)( me)? (the )?(right |correct |final )?(answer|speed)\b|\bwhat( is|'?s)( the)? (answer|(right|correct|minimum|slowest|lowest) speed|(earth'?s )?escape (speed|velocity)( (of|for|from)( the)? earth)?)\b|উত্তর(টা)? (বলো|দাও|কী|কি)/)) {
     if (ended(s)) return ended(s);
     return { asks: [{ label: L.hint, arg: "hint" }, { label: L.whole, arg: "whole" }], acts: [], says: [t("Your launches can find that number, so I keep it to myself for now. I can help you plan the next launch, or show the whole method.", "ওই সংখ্যাটা তোমার উৎক্ষেপণই বের করতে পারবে, তাই আপাতত বলছি না। পরের উৎক্ষেপণের পরিকল্পনায় সাহায্য করতে পারি, বা পুরো পদ্ধতিটা দেখাতে পারি।")] };
   }
-  if (s.run && has(/\bmy (code|function|loop|program)\b|কোড|ফাংশন/) && has(/\b(why|wrong|what|fix|help|check|right|slow)\b|কেন|ভুল|ঠিক/))
-    return !s.run.right ? codeHelp(s, level) : { asks: [], acts: ["show-code"], says: [s.run.calls <= enough(s.count) ? t(`Your function is right here, with ${launches(s.run.calls).en}. That is one planet and one list, so it is a test, not a proof.`, `তোমার ফাংশন এখানে ঠিক, ${launches(s.run.calls).bn} লেগেছে। এটা একটা গ্রহ আর একটা তালিকা, তাই এটা পরীক্ষা, প্রমাণ নয়।`) : t(`The answer is right, but it took ${launches(s.run.calls).en}. ${enough(s.count)} are always enough for ${num(s.count)} speeds.`, `উত্তর ঠিক, কিন্তু ${launches(s.run.calls).bn} লেগেছে। ${num(s.count)}টা গতিতে ${enough(s.count)}টাই সবসময় যথেষ্ট।`)] };
+  if (s.run && has(/\b(my|the|this) (code|function|loop|program)\b|কোড|ফাংশন/) && has(/\b(why|wrong|what|fix|help|check|right|slow)\b|কেন|ভুল|ঠিক/))
+    return s.run.right ? codeRight(s) : codeHelp(s, level);
   if (has(/\bhow many (are |speeds |launches |tests |tries )*(left|open|possible|remain\w*)\b|\bwhat('?s| is) left\b|\bwhere am i\b|\bhow am i doing\b|(কয়টা|কতগুলো|কতটা).*(বাকি|আছে)/)) return status(s);
   if (has(/\b(check|judge|review) my (plan|strategy|launches|range)\b|\b(is|was) (my|this|that) (a )?(good )?(plan|strategy|launch|range|guess|idea)\b|\bam i (doing (it|this) )?(right|wrong)\b|\bwhat did i do wrong\b|কৌশল.*(ঠিক|দেখো)|আমি কি ঠিক/)) return check(s);
   if (has(/\b(can|could|will|would|does|do|is) (any |a |the |it )?(slower|lower|smaller|faster|higher|bigger)\b/)) return s.tries.length ? why(s) : hint(s, 1);

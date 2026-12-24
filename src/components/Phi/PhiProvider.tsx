@@ -8,6 +8,7 @@ import { signedIn } from "@/lib/judge0";
 import { suggestions } from "@/learn/next";
 import { questionById } from "@/learn/questions";
 import { dayOf } from "@/learn/schedule";
+import { isFound } from "@/phi/partner";
 import { dueCards, markHelped, openMistakes, useLearn } from "@/learn/store";
 import { actionById } from "@/phi/actions";
 import { notice, type Ask, type Context, type Own, type Reply } from "@/phi/brain";
@@ -378,7 +379,8 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // Pointing on this page is part of the answer. On a smaller screen the panel would be in the way, so there it waits for a press.
       const shows = reply.act && actionById(reply.act)?.target;
       if (shows && window.matchMedia("(min-width: 1350px)").matches) requestAnimationFrame(() => point(shows));
-      if (wish.askAi && reply.stuck && allowed?.ready && allowed.left > 0 && connected && reply.intent !== "exam") asking.current(id);
+      // While the launches still look for a number, a language model could simply say it.
+      if (wish.askAi && reply.stuck && !(seenNow.seek && !isFound(seenNow.seek)) && allowed?.ready && allowed.left > 0 && connected && reply.intent !== "exam") asking.current(id);
     },
     [write, open, updateMistake, teach, point, change, record]
   );

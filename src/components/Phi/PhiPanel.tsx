@@ -6,7 +6,7 @@ import QuestionCard from "@/components/Learn/QuestionCard";
 import { claimById } from "@/learn/claims";
 import { conceptById } from "@/learn/concepts";
 import { equationById } from "@/learn/equations";
-import { show } from "@/learn/expr";
+import { show, parse } from "@/learn/expr";
 import { questionById } from "@/learn/questions";
 import { useLearn } from "@/learn/store";
 import { actionById } from "@/phi/actions";
@@ -18,6 +18,7 @@ import PhiAvatar from "./PhiAvatar";
 import PhiPicture from "./PhiPicture";
 import WatchNext from "./Video";
 import { useClear } from "./useClear";
+import { isFound } from "@/phi/partner";
 import { usePhiContext, usePhiState, type AiAnswer, type Entry, type Settings } from "./PhiProvider";
 
 /** Bengali first when both are wanted. A text without a translation stays English. */
@@ -67,6 +68,17 @@ const describe = (part: string, seen: Partial<Context>): string | null => {
     case "run": return seen.run ? `Your last run: ${seen.run.title}` : null;
     case "selection": return seen.selection ? `Marked: “${seen.selection.length > 40 ? `${seen.selection.slice(0, 40)}…` : seen.selection}”` : null;
     default: return null;
+  }
+};
+
+/** A formula that cannot be read is shown as it is written. It must never take the page down: a saved conversation would do so every time. */
+const drawable = (left: string | undefined, right: string) => {
+  try {
+    parse(right);
+    if (left && !/^\w+$/.test(left)) parse(left);
+    return true;
+  } catch {
+    return false;
   }
 };
 
@@ -177,8 +189,8 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
   let sentences = 0;
   const shown = Math.max(1, reply.say.findIndex((text) => (sentences += (text.en.match(/[.!?](\s|$)/g) ?? [text.en]).length) >= 3) + 1 || reply.say.length);
   const language: Lang = settings.language === "auto" ? reply.tongue ?? "en" : settings.language;
-  const aiCan = Boolean(usage?.ready && usage.left > 0 && online && thinking === null && !(context.question?.exam && !context.question.answered));
-  const canAsk = last && !ai && aiCan && !["exam", "greet", "topic", "stop", "again", "thanks"].includes(reply.intent);
+  const aiCan = Boolean(usage?.ready && usage.left > 0 && online && thinking === null && !(context.question?.exam && !context.question.answered) && !(context.seek && !isFound(context.seek)));
+  const canAsk = last && !ai && aiCan && !["exam", "greet", "topic", "stop", "again", "thanks", "partner"].includes(reply.intent);
   const source = ai ? "ai" : reply.source === "guide" || reply.source === "offline" ? null : reply.source;
   const copy = async () => {
     await navigator.clipboard?.writeText(plain(reply, ai, language)).then(() => setCopied(true), () => {});
@@ -229,7 +241,7 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
       {reply.maths?.map(({ left, right, note }, i) => (
         <figure key={i} className="mt-3">
           <span className={reply.maths!.length > 2 ? "text-xl" : "text-2xl"}>
-            <Maths left={left} right={right} />
+            {drawable(left, right) ? <Maths left={left} right={right} /> : `${left ? `${left} = ` : ""}${right}`}
           </span>
           {note && (
             <figcaption className="text-sm text-muted">

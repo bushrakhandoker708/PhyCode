@@ -1,4 +1,5 @@
-import { momentOf, nextLevel, partner, partnerFor, type Move, type Partner } from "./partner.ts";
+import { isFound, LIMIT, momentOf, partner, partnerFor, type Move, type Partner } from "./partner.ts";
+import { stopFor, stopMoment, stopMove } from "./stopping.ts";
 import { conceptById } from "../learn/concepts.ts";
 import { equationById, EQUATIONS, findEquation, starts, valueOf, type ConceptId } from "../learn/equations.ts";
 import { show } from "../learn/expr.ts";
@@ -58,8 +59,8 @@ export interface Talk {
   focus?: Focus | null;
   /** The last thing said about the subject, when it came from a passage. */
   quizzes: string[];
-  /** The last help in a search investigation, and after how many launches it was given. */
-  helped?: { id: string; tries: number; level: number };
+  /** The last help in a search investigation, and at which moment of the search it was given. */
+  helped?: { id: string; at: string; level: number };
 }
 export const NEW_TALK: Talk = { mode: "GENERAL_CONVERSATION", topic: null, before: [], doing: null, paused: [], tongue: "en", depth: "school", tried: {}, way: "what", quizzes: [] };
 
@@ -298,6 +299,8 @@ export function converse(asked: Ask, seen: Context, own: Own | null = null, leve
     }
     const held = guard(topic);
     if (held) return finish(held);
+    // The number that the launches are looking for is not told on that page, in no way of explaining.
+    if (c.seek && topic === "term:escape velocity" && !isFound(c.seek)) return beside(LIMIT);
     const subject = subjectBy(topic)!;
     enter(topic);
     pause();
@@ -428,19 +431,24 @@ export function converse(asked: Ask, seen: Context, own: Own | null = null, leve
   const clarify = (says?: T, more: Partial<Reply> = {}): Answered =>
     finish(say("unknown", [says ?? t("I am not sure what you mean. What is it about?", "ঠিক বুঝতে পারিনি কী নিয়ে বলছ। বিষয়টা কী?")], { mood: "uncertain", options: start4(talk, ideaHere), stuck: true, ...more }));
 
-  // ---------- A search investigation: every number comes from the student's own launches ----------
+  // ---------- An investigation: every number comes from the student's own tries ----------
+  // Only a question that counts holds the help back. A practice question of Phi on another subject can wait.
+  const held = c.question?.exam && !c.question.answered;
+  const scene = held ? null
+    : c.seek ? { id: c.seek.id, at: momentOf(c.seek), move: (move: Move, level: number) => partner(c.seek!, move, level, true), read: (words: string, level: number) => partnerFor(c.seek!, words, level) }
+    : c.stop ? { id: c.stop.id, at: stopMoment(c.stop), move: (move: Move, level: number) => stopMove(c.stop!, move, level), read: (words: string, level: number) => stopFor(c.stop!, words, level) }
+    : null;
+  /** The next step of the help at this very moment of the work. It stops before the whole method. */
+  const step = () => (scene && talk.helped?.id === scene.id && talk.helped.at === scene.at ? Math.min(4, talk.helped.level + 1) : 1);
   const beside = (help: Partner): Answered => {
-    const seek = c.seek!;
-    if (help.level) talk.helped = { id: seek.id, tries: momentOf(seek), level: help.level };
+    if (help.level && scene) talk.helped = { id: scene.id, at: scene.at, level: help.level };
     return finish(say("partner", help.says, {
       source: "engine", mood: help.level && help.level < 4 ? "awaiting" : "explaining", maths: help.maths, code: help.code, level: help.level,
       options: [...help.asks.map(({ label, arg }) => ({ label, ask: { intent: "partner" as const, arg } })), ...help.acts.map((act) => ({ label: actionById(act)!.what, act }))],
     }));
   };
-  const step = () => nextLevel(c.seek!, talk.helped?.id === c.seek!.id ? talk.helped : undefined);
-  const held = c.question && !c.question.answered;
-  if ("intent" in asked && (asked.intent === "partner" || (asked.intent === "hint" && c.seek && !held))) {
-    if (c.seek && !held) return beside(partner(c.seek, (asked.arg as Move) ?? "hint", step(), true));
+  if ("intent" in asked && (asked.intent === "partner" || (asked.intent === "hint" && scene))) {
+    if (scene) return beside(scene.move((asked.arg as Move) ?? "hint", step()));
     if (asked.intent === "partner") return held ? finish(respond({ intent: "hint" }, c, own, level, last)) : clarify(t("That investigation is not open on this page any more.", "ওই অনুসন্ধানটা এই পাতায় আর খোলা নেই।"));
   }
 
@@ -515,6 +523,13 @@ export function converse(asked: Ask, seen: Context, own: Own | null = null, leve
   const want = wantIn(text);
   const request = isRequest(text);
   const here = (): Topic | null => talk.topic ?? (c.code?.report ? "code" : ideaHere ? `concept:${ideaHere}` : null);
+
+  // ---------- The student's own launches ----------
+  if (scene) {
+    const line = `${raw.toLowerCase()} ${text}`;
+    const help = asksWhyRun(text) || /\bwhy (did|does|do) (it|my|the|that|this) ?(\w+ )?(fall|fell|come|came|escape|return|go)|\b(keno|kano)\b.*\b(fire|pore|porlo|elo)\b|\b(fire|pore) \w+ (keno|kano)\b|কেন.*ফিরে|ফিরে.*কেন/.test(line) ? scene.move("why", 1) : scene.read(line, step());
+    if (help) return beside(help);
+  }
 
   // Words that steer the conversation. They work at any moment.
   if (/^(please )?(stop|quit|end|cancel|enough|that'?s enough)\b(?! me from)|\bstop (testing|asking|quizzing|this|the (quiz|test|lesson))\b|\b(don'?t|do not) (want to )?(test|quiz) me\b|^(থামো|বন্ধ করো|আর না)/.test(text) && !clear.length) {
@@ -641,13 +656,6 @@ export function converse(asked: Ask, seen: Context, own: Own | null = null, leve
         options: [...(deeper ? [] : [{ label: t("Tell me more", "আরও বলো"), ask: { text: item === investigated ? "Tell me more" : `${item.question} Tell me more` } }]), ...(item === investigated ? [] : [{ label: t("Open its page", "পাতাটা খোলো"), href: `/why/${item.id}` }])],
       }));
     }
-  }
-
-  // ---------- The student's own launches ----------
-  if (c.seek && !held) {
-    const line = `${raw.toLowerCase()} ${text}`;
-    const help = asksWhyRun(text) || /\bwhy (did|does|do) (it|my|the|that|this) ?(\w+ )?(fall|fell|come|came|escape|return|go)|\b(keno|kano)\b.*\b(fire|pore|porlo|elo)\b|\b(fire|pore) \w+ (keno|kano)\b|কেন.*ফিরে|ফিরে.*কেন/.test(line) ? partner(c.seek, "why", 1) : partnerFor(c.seek, line, step());
-    if (help) return beside(help);
   }
 
   // ---------- The run on the screen ----------
