@@ -1,16 +1,13 @@
-"""Folds the front panels of the test car. blender -b --factory-startup -P crash_panels.py -- <car.glb> <folder>
-Each panel gets a regular net on its surface. The nets are sheets that a flat wall pushes together, solved by Blender's cloth
-solver, so the folds are not drawn by hand. The places of the nets at five depths are written to nets.json; crash_car.py bends
-the real panels with them. An illustration: the stiffness is chosen for the eye and is not that of a real car."""
+"""Presses the bumper cover of the test car flat. blender -b --factory-startup -P crash_panels.py -- <car.glb> <folder>
+The cover gets a regular net on its surface: a sheet that a flat wall pushes, solved by Blender's cloth solver. The places of the
+net at six depths are written to nets.json; crash_car.py bends the real cover with them, and folds the metal panels itself. An illustration: the stiffness is chosen for the eye and is not that of a real car."""
 import bpy, sys, math, json
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 src, out = sys.argv[sys.argv.index("--") + 1:][:2]
 NOSE = 2.335
-DEPTHS = [.12, .27, .43, .6, .8]
+DEPTHS = [.08, .17, .28, .4, .53, .68]
 FRAMES = 160
-# How high the bonnet stands. 0.8 gives the lower fold of car-crash-low.glb.
-RISE = 1.8
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=src)
 body = bpy.data.objects["body"]; me = body.data; me.transform(body.matrix_world); body.matrix_world.identity(); body.hide_render = True; mats = [m.name for m in me.materials]
 skin = [p for p in me.polygons if mats[p.material_index].startswith("Paint") and p.center.x > .9]
@@ -40,13 +37,9 @@ def net(name, us, vs, ray, pin, keep=lambda p: True):
     print("NET", name, len(m.vertices), len(faces), "pinned", sum(pin(v.co) > 0 for v in m.vertices))
     return o
 span = lambda a, b, n: [a + (b - a) * i / (n - 1) for i in range(n)]
-# The bonnet: seen from above. Its hinges sit at the windscreen.
-def hood_edge(x): return .66 - (x - 1.3) * .28
-bonnet = net("bonnet", span(1.3, 2.31, 30), span(-.68, .68, 40), lambda x, y: ((x, y, 2), (0, 0, -1)), lambda p: 1 if p.x < 1.56 and p.z > .6 else 0, lambda p: abs(p.y) < hood_edge(p.x) and p.z > .6)
 # The bumper: around the front, from one wheel to the other.
 bumper = net("bumper", span(-1.33, 1.33, 62), span(.13, .6, 14), lambda a, z: ((1.35 + 3 * math.cos(a) * .9, 3 * math.sin(a), z), (-math.cos(a) * .9, -math.sin(a), 0)), lambda p: .3 if p.x < 1.82 else 0, lambda p: p.x > 1.6)
-wings = [net("wing_" + n, span(1.05, 2.26, 36), span(-.25, 1.25, 22), lambda x, a, s=s: ((x, s * (.3 + 1.4 * math.cos(a)), .48 + 1.4 * math.sin(a)), (0, -s * math.cos(a), -math.sin(a))), lambda p: 1 if p.x < 1.16 else 0, lambda p, s=s: abs(p.y) > hood_edge(p.x) and (p.z > .6 or p.x < 1.6)) for n, s in (("l", 1), ("r", -1))]
-nets = [bonnet, bumper, *wings]
+nets = [bumper]
 
 def solid(name, lo, hi):
     m = bpy.data.meshes.new(name); c = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
@@ -64,12 +57,7 @@ def step(x, a, b): t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 
 def guide(name, p, d):
     """Where the car holds the sheet when the front is pushed in by d: the mounts behind it fold up, the front first."""
     u = max(0, min(1, (p.x - NOSE + 1.15) / 1.15)); q = p.copy(); q.x -= d * u ** 1.6
-    if name == "bonnet":
-        k = max(0, min(1, (p.x - 1.5) / .72)); roof = 1 - abs(2 * k - 1) ** 1.3
-        run = .72; short = min(.97, d * .92 / run); q.z += roof * run / 2 * math.sqrt(max(0, 1 - (1 - short) ** 2)) * RISE * (1 + .1 * math.sin(p.y * 3 + 1))
-        q.x += .05 * step(d, .1, .5) * roof
-    elif name == "bumper": q.z -= .03 * step(d, 0, .4) * (1 if p.z < .35 else -.6)
-    else: q.y += math.copysign(1, p.y) * d * .2 * math.sin(math.pi * max(0, min(1, (p.x - 1.2) / 1.0))) * step(p.z, .9, .6)
+    if name == "bumper": q.z -= .03 * step(d, 0, .4) * (1 if p.z < .35 else -.6)
     q.x = min(q.x, NOSE - d - .02); return q
 import random
 random.seed(7)
@@ -79,9 +67,7 @@ for o in nets:
     for v in o.data.vertices:
         if v.co.x > 1.6:
             q = .003 * (math.sin(v.co.x * 11 + ph[0] + v.co.y * 3) + math.sin(v.co.y * 5.3 + ph[1] + v.co.z * 4))
-            # The bonnet has a groove across it, where it is made to fold upwards.
-            if o is bonnet: q += .022 * math.exp(-((v.co.x - 1.84 - .05 * v.co.y) / .1) ** 2)
-            v.co += v.normal * (q if v.normal.z > 0 or o is not bonnet else -q)
+            v.co += v.normal * q
     # The mounts hold every sheet a little, and its fixed edge fully.
     o.shape_key_add(name="rest"); N = 9; rest = [v.co.copy() for v in o.data.vertices]
     for i in range(1, N):
@@ -95,12 +81,12 @@ for o in nets:
             for b in st.channelbags:
                 for fc in b.fcurves:
                     for q in fc.keyframe_points: q.interpolation = 'LINEAR'
-    g = o.vertex_groups["pin"]; hold = {"bonnet": .16, "bumper": .03}.get(o.name, .22)
+    g = o.vertex_groups["pin"]; hold = .03
     for v in o.data.vertices:
         if not v.groups: g.add([v.index], hold, 'REPLACE')
-    c = o.modifiers.new("cloth", 'CLOTH'); s = c.settings; heavy = o is bumper
+    c = o.modifiers.new("cloth", 'CLOTH'); s = c.settings
     s.quality = 14; s.mass = .35; s.air_damping = 4; s.vertex_group_mass = "pin"; s.pin_stiffness = 6
-    s.tension_stiffness = s.compression_stiffness = 160; s.shear_stiffness = 60; s.bending_stiffness = 130 if not heavy else 110
+    s.tension_stiffness = s.compression_stiffness = 160; s.shear_stiffness = 60; s.bending_stiffness = 110
     s.tension_damping = s.compression_damping = s.shear_damping = 25; s.bending_damping = 6
     s.effector_weights.gravity = 0
     k = c.collision_settings; k.collision_quality = 5; k.distance_min = .008; k.use_self_collision = True; k.self_distance_min = .012; k.self_friction = 5

@@ -1,6 +1,6 @@
 """Builds the car that can crash. blender -b --factory-startup -P crash_car.py -- <car.glb> <folder with nets.json> <out.glb>
 The front skin is cut into bonnet, bumper cover and two wings, a simple structure is put behind it, and every front part gets one
-shape per depth in nets.json (morph targets d1..d5). The nets carry the real panels; lamps and trim ride on them. Illustration only."""
+shape per depth in nets.json (morph targets d1..d6). The net carries the bumper cover and its trim; bonnet and wings fold along lines that are set here, and lamps ride on the wings. Illustration only."""
 import bpy, bmesh, sys, math, json, random
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
@@ -48,6 +48,10 @@ def block(front):
     def f(p, d): return p - Vector((max(0, d - (NOSE - front - .07)), 0, 0))
     return f
 
+step = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, (x - a) / (b - a))))
+# Where the metal folds: lines across the bonnet, and lines up the wings. The panels are cut along them, so the folds are straight.
+CREASES = [lambda y: 1.73 + .05 * y, lambda y: 1.88 + .06 * y, lambda y: 2.05 - .08 * y]
+FOLDS = [lambda z: 1.47 + .12 * (z - .7), lambda z: 1.66 - .1 * (z - .7), lambda z: 1.86 + .2 * (z - .7), lambda z: 2.06 - .15 * (z - .7)]
 # 1. Which faces belong to which part.
 bm = bmesh.new(); bm.from_mesh(me)
 bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=.00004)
@@ -100,6 +104,11 @@ for i, name in enumerate(NAMES):
             long = [e for e in b2.edges if e.calc_length() > .034]
             if not long: break
             bmesh.ops.subdivide_edges(b2, edges=long, cuts=1); bmesh.ops.triangulate(b2, faces=[f for f in b2.faces if len(f.verts) > 3])
+    if name in ("bonnet", "wing_l", "wing_r"):
+        for c in CREASES if name == "bonnet" else FOLDS:
+            a, b = (Vector((c(0), 0, .7)), Vector((c(1), 1, .7))) if name == "bonnet" else (Vector((c(0), 0, 0)), Vector((c(1), 0, 1))); no = (b - a).cross(Vector((0, 0, 1) if name == "bonnet" else (0, 1, 0)))
+            bmesh.ops.bisect_plane(b2, geom=b2.verts[:] + b2.edges[:] + b2.faces[:], dist=.002, plane_co=a, plane_no=no.normalized())
+        bmesh.ops.triangulate(b2, faces=[f for f in b2.faces if len(f.verts) > 3])
     for e in b2.edges: e.smooth = len(e.link_faces) == 2 and e.calc_face_angle(9) < math.radians(38)
     for f in b2.faces: f.smooth = True
     m = me if i == 0 else bpy.data.meshes.new(name)
@@ -158,38 +167,79 @@ def shape(o, make):
 glass = [tuple(p.vertices) for p in body.data.polygons if "Glass" in mats[p.material_index] and p.center.x > .2 and p.normal.x > 0 and p.normal.z > .3]
 glass = BVHTree.FromPolygons([v.co for v in body.data.vertices], glass)
 def off_glass(p):
-    """The bonnet lies against the windscreen and never goes through it."""
+    """The bonnet never goes through the windscreen."""
     at, n, _, far = glass.find_nearest(p)
     if far > .3 or (p - at).dot(n) >= .02 or (p - at - n * (p - at).dot(n)).length > .03: return p
     return p + n * (.02 - (p - at).dot(n))
-def by_net(net, fix=None, clear=lambda p: p):
+def axle(d): return 1.28 - max(0, d - .4) * .4
+def off_wheel(p, was, d, inwards=False):
+    """The front wheel stays round. Panels, trim and pipes that come to it bend around it. The same axle rule is in worlds/brake.ts."""
+    if abs(p.y) < .62: return p
+    r = Vector((p.x - axle(d), 0, p.z - .384)); far = r.length; q = Vector((was.x - 1.28, 0, was.z - .384)).length
+    keep = min(.425, q)  # what was nearer from the start belongs to the wheel's own place
+    if far >= keep or far < 1e-6: return p
+    if inwards: return Vector((p.x, math.copysign(.6, p.y), p.z))  # liners and pipes go to the inner side of the wheel, out of sight
+    p = p + r * (keep / far - 1); wall = NOSE - d - .01
+    if p.x > wall:
+        p.x = wall; up = math.sqrt(max(0, keep ** 2 - (wall - axle(d)) ** 2)); p.z = .384 + math.copysign(max(up, abs(p.z - .384)), p.z - .384 if p.z < .3 else 1)
+    return p
+def line(x, xs, ys):
+    """Straight pieces between corners: metal creases, it does not flow."""
+    if x <= xs[0]: return ys[0]
+    for a, b, u, v in zip(xs, xs[1:], ys, ys[1:]):
+        if x <= b: return u + (v - u) * (x - a) / (b - a)
+    return ys[-1]
+def bonnet(p, d):
+    """Hinged at the windscreen, held at the front edge. It stands up as a roof with one main crease, and the front half creases again."""
+    hinge = max(1.44, 1.64 - .6 * p.y ** 2); front = 2.213
+    if p.x <= hinge: return p.copy()
+    t = min(1, d / .68); edge = min(front, NOSE - d - .05); gap = max(.15, edge - 1.58); long = .633 * (1 - .1 * t)
+    high = math.sqrt(max(0, long ** 2 - gap ** 2)) / 2 * (1 - .22 * (p.y / .62) ** 2) * (1 + .13 * p.y)
+    xs = [hinge, *(max(hinge + .02 * (i + 1), c(p.y)) for i, c in enumerate(CREASES)), front]
+    q = p.copy(); q.x = hinge + (p.x - hinge) * (max(edge, hinge + .05) - hinge) / (front - hinge)
+    q.x += .05 * t * line(p.x, xs, [0, .1, 1, -.5, 0]); q.z += high * line(p.x, xs, [0, .52, 1, .36, 0])
+    q.z += .035 * t * line(abs(p.y), [0, .24, .5, .7], [-1, .5, -.35, 0]) * line(p.x, xs, [0, .6, .2, 1, .6])
+    q.x = min(q.x, NOSE - d - .012); return off_glass(q)
+def wing(p, d):
+    """Shorter from the nose backwards. What is squeezed goes outwards and up in a few sharp folds over the wheel."""
+    side = math.copysign(1, p.y); u = max(0, min(1, (p.x - 1.2) / (NOSE - 1.2))); q = p.copy(); q.x -= d * u ** 1.35
+    t = min(1, d / .55); xs = [1.2, *(c(p.z) for c in FOLDS), NOSE]; odd = 1 if side > 0 else .8
+    q.y += side * .115 * t * odd * line(p.x, xs, [0, .75, -.15, 1, .1, .5]); q.z += .085 * t * odd * line(p.x, xs, [0, .35, 1, .2, .55, 0]) * step(p.z, .55, .75)
+    q.x = min(q.x, NOSE - d - .012); return q
+def bound(f, wheel=True): return lambda rest: [[off_wheel(f(p, d), p, d, True) if wheel else f(p, d) for p in rest] for d in DEPTHS]
+def by_net(net, inwards=False):
     def make(rest):
         got = [net.bind(p) for p in rest]; states = []
         for i, d in enumerate(DEPTHS):
             pts = []
             for p, g in zip(rest, got):
-                q = net.move(g, i); w = fix(p) if fix else 1; q = p + (q - p) * w
+                q = net.move(g, i)
                 if (q - p).length > 1.1: q = field(p, d)
-                pts.append(clear(q) if (q - p).length > .02 else q)
+                pts.append(off_wheel(q, p, d, inwards))
             states.append(pts)
         return states
     return make
-def by_field(f): return lambda rest: [[f(p, d) for p in rest] for d in DEPTHS]
-def rigid(net, loose):
+def rigid(f, loose):
     """A lamp keeps its shape, more or less. It follows the panel around it, turns with it, and comes loose."""
     def make(rest):
-        c = sum(rest, Vector()) / len(rest); axes = [c, c + Vector((-.12, 0, 0)), c + Vector((0, .12, 0)), c + Vector((0, 0, .12))]; got = [net.bind(a) for a in axes]; states = []
-        for i, d in enumerate(DEPTHS):
-            q = [net.move(g, i) for g in got]; X = (q[0] - q[1]).normalized(); Z = X.cross(q[2] - q[0]).normalized(); R = Matrix((X, Z.cross(X), Z)).transposed()
-            t = min(1, d / .5); R = Matrix.Rotation(loose * t, 3, 'Y') @ Matrix.Identity(3).lerp(R, .55); pts = [q[0] + R @ (p - c) * (1 - .25 * t) for p in rest]
-            over = max(p.x for p in pts) - (NOSE - d - .03); states.append([p - Vector((max(0, over), 0, .02 * t)) for p in pts])
+        c = sum(rest, Vector()) / len(rest); states = []
+        for d in DEPTHS:
+            t = min(1, d / .5); go = f(c, d); R = Matrix.Rotation(loose * t, 3, 'Y') @ Matrix.Rotation(math.copysign(.35 * t, c.y), 3, 'Z'); pts = [go + R @ (p - c) * (1 - .25 * t) for p in rest]
+            over = max(p.x for p in pts) - (NOSE - d - .03); states.append([off_wheel(p - Vector((max(0, over), 0, .02 * t)), Vector((3, 0, 0)), d) for p in pts])
         return states
     return make
-step = lambda x, a, b: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, (x - a) / (b - a))))
-shape(parts["bonnet"], by_net(nets["bonnet"], lambda p: step(p.x, 1.3, 1.56), off_glass))
-shape(parts["bumper"], by_net(nets["bumper"]))
-for s in "lr": shape(parts["wing_" + s], by_net(nets["wing_" + s], lambda p: step(p.x, 1.1, 1.24))); shape(parts["lamp_" + s], rigid(nets["wing_" + s], .5 if s == "l" else .28))
-shape(parts["trim"], by_net(nets["bumper"])); shape(parts["inner"], by_field(field)); shape(parts["frame"], by_field(lambda p, d: field(p, d, .012, .07))); shape(parts["engine"], by_field(block(1.7)))
+shape(parts["bonnet"], bound(bonnet, False)); shape(parts["bumper"], by_net(nets["bumper"]))
+for s in "lr": shape(parts["wing_" + s], lambda rest: [[off_wheel(wing(p, d), p, d) for p in rest] for d in DEPTHS]); shape(parts["lamp_" + s], rigid(wing, .5 if s == "l" else .28))
+shape(parts["trim"], by_net(nets["bumper"], True)); shape(parts["inner"], bound(field)); shape(parts["frame"], bound(lambda p, d: field(p, d, .012, .07))); shape(parts["engine"], bound(block(1.7)))
+# A fold is a sharp edge, so that light breaks on it. Where no fold is made, the panel stays smooth.
+for name in ("bonnet", "bumper", "wing_l", "wing_r"):
+    m = parts[name].data; b = bmesh.new(); b.from_mesh(m); at = m.shape_keys.key_blocks["d5"].data; b.edges.ensure_lookup_table(); n = 0
+    def normal(f): c = [at[v.index].co for v in f.verts]; return (c[1] - c[0]).cross(c[2] - c[0])
+    for e in b.edges:
+        if len(e.link_faces) != 2: continue
+        x, y = (normal(f) for f in e.link_faces)
+        if x.length > 1e-9 and y.length > 1e-9 and x.angle(y) > math.radians(24): m.edges[e.index].use_edge_sharp = True; n += 1
+    b.free(); print("CREASES", name, n)
 for o in parts.values(): o.parent = body
 for o in [body, *parts.values()]:
     for a in list(o.data.color_attributes): o.data.color_attributes.remove(a)
@@ -209,10 +259,10 @@ if "--look" in sys.argv:
         if m.name.startswith("Paint 1"): m.diffuse_color = (.45, .5, .52, 1)
         if m.name == "Glass": m.diffuse_color = (.1, .13, .14, 1)
     cam = bpy.data.objects.new("c", bpy.data.cameras.new("c")); scene.collection.objects.link(cam); scene.camera = cam; cam.data.lens = 52
-    for i in (0, 1, 3, 4):
+    for i in (0, 2, 4, 5, 6):
         for o in parts.values():
-            for k in range(1, 6): o.data.shape_keys.key_blocks[k].value = float(k == i)
+            for k in range(1, len(DEPTHS) + 1): o.data.shape_keys.key_blocks[k].value = float(k == i)
         d = DEPTHS[i - 1] if i else 0
-        for w in ("wheel_1", "wheel_2"): x = bpy.data.objects[w]; x.location.x = x.get("x0", x.location.x); x["x0"] = x.location.x; x.location.x -= .12 + max(0, d - .42)
+        for w in ("wheel_1", "wheel_2"): x = bpy.data.objects[w]; x.location.x = x.get("x0", x.location.x); x["x0"] = x.location.x; x.location.x -= .12 + max(0, d - .4) * .4
         for n, l in (("a", (4.7, -3.1, 1.9)), ("s", (1.5, -5, .9))):
             cam.location = l; cam.rotation_euler = (Vector((1.45, 0, .5)) - Vector(l)).to_track_quat('-Z', 'Y').to_euler(); scene.render.filepath = f"{folder}/car-{n}-{i}.png"; bpy.ops.render.render(write_still=True)

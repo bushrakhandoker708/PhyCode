@@ -29,7 +29,7 @@ export interface Run {
   /** Moments worth stopping at. */
   marks: { name: string; t: number }[];
   /** A part that is too quick to see is played slower from this moment on. The page says how much. */
-  short?: { from: number; rate: number; again?: number; to?: number; freeze?: number };
+  short?: { from: number; rate: number; again?: number; to?: number; ask?: boolean };
 }
 
 const rad = (deg: number) => (deg * Math.PI) / 180;

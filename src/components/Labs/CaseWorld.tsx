@@ -5,6 +5,7 @@ import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPane
 import type { BrakeRun } from "@/labs/brake";
 import { stageCase, type Staged } from "@/labs/cases";
 import { Clock } from "@/labs/clock";
+import { onWhatIf } from "@/labs/whatif";
 import { canDraw } from "@/labs/draw";
 import { marksOf } from "@/labs/marks";
 import type { Look } from "@/labs/three/world";
@@ -18,7 +19,6 @@ const View3D = dynamic(() => import("./View3D"), { ssr: false });
 const FLAT = "phycode-scene-2d";
 const NONE = { top: 12, right: 0, bottom: 12, left: 0 };
 /** Room for the numbers beside the car while the picture stands still. */
-const BESIDE = { ...NONE, left: 350 };
 const TELL = { change: () => {}, guess: () => {}, guess2: () => {}, goal: () => {} };
 const SMALL = "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded bg-surface px-3 text-base font-semibold text-ink hover:bg-elevated aria-pressed:text-link disabled:opacity-40";
 
@@ -111,7 +111,6 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
   const [done, setDone] = useState(false);
-  const [frozen, setFrozen] = useState(false);
   const [flat, setFlat] = useState(() => typeof window !== "undefined" && (localStorage.getItem(FLAT) === "yes" || !canDraw()));
   const box = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -144,7 +143,7 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
     [staged, run, other, done, view],
   );
   useEffect(() => {
-    const off = [clock.listen((c) => (setTime(c.time), setPlaying(c.playing), setSlow(c.slow), setFrozen(c.frozen))), clock.onEnd(() => setDone(true))];
+    const off = [clock.listen((c) => (setTime(c.time), setPlaying(c.playing), setSlow(c.slow))), clock.onEnd(() => setDone(true))];
     setDone(false);
     clock.set(run.length, run.short);
     clock.seek(staged.from);
@@ -187,6 +186,17 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
     setTrying(value);
     again();
   };
+  const ask = useRef<(value: number) => void>(() => {});
+  ask.current = (value) => {
+    const { explore } = real;
+    if (!explore) return;
+    const near = Math.min(explore.max, Math.max(explore.min, value));
+    setAsking(true);
+    setWish(near);
+    tryIt(near);
+  };
+  const askable = Boolean(real.explore);
+  useEffect(() => (askable ? onWhatIf((value) => ask.current(value)) : undefined), [askable]);
   const jump = (t: number) => (clock.pause(), clock.seek(Math.min(run.length, t)));
   const press = () => {
     wake();
@@ -199,23 +209,16 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
     clock.seek(Math.max(staged.from, time + way * (quick ? run.short!.rate / 30 : 1 / 30)));
   };
   const numbers: [string, string][] = [["Time", `${Math.max(0, time).toFixed(2)} s`], ...staged.read(run, time)];
-  const wide = span > 620;
   // A small picture keeps its marks readable: only the numbers that tell the story stay.
   const few = span < 800 ? numbers.filter(([name]) => ["Time", "Speed", "To the barrier", "Energy given"].includes(name)) : numbers;
-  const replaying = playing && !frozen && run.short && time >= run.short.from && time < (run.short.to ?? Infinity) && clock.replay;
+  const replaying = playing && run.short && time >= run.short.from && time < (run.short.to ?? Infinity) && clock.replay;
   const picture = (
     <>
       <div ref={box} className={`night relative w-full overflow-hidden rounded-lg bg-paper ${tall ? `${beside ? "min-h-0" : "min-h-[240px]"} flex-1` : "aspect-[4/3] sm:aspect-video"}`}>
-        {flat ? staged.id === "latest-brake" ? <BrakeFlat run={run as BrakeRun} other={look.other ?? null} time={time} gold={Boolean(alone)} /> : <Flat look={look} time={time} /> : <View3D id={staged.id} look={look} clock={clock} tell={TELL} insets={frozen && table && !alone && wide && !beside ? BESIDE : NONE} onFail={() => setFlat(true)} turn={turn} clear={live} />}
-        {replaying && <p className="absolute left-3 top-3 rounded bg-paper/80 px-2 py-1 text-sm">Again, slowed down {Math.round(1 / run.short!.rate)} times</p>}
+        {flat ? staged.id === "latest-brake" ? <BrakeFlat run={run as BrakeRun} other={look.other ?? null} time={time} gold={Boolean(alone)} /> : <Flat look={look} time={time} /> : <View3D id={staged.id} look={look} clock={clock} tell={TELL} insets={NONE} onFail={() => setFlat(true)} turn={turn} clear={live} />}
+        {replaying && <p className="absolute left-3 top-3 rounded bg-paper/80 px-2 py-1 text-sm">Slowed down {Math.round(1 / run.short!.rate)} times</p>}
         {!beside && <Numbers box={live} items={few} className={`absolute right-2 top-2 max-w-[72%] justify-end rounded bg-paper/75 max-sm:hidden ${span < 800 ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm"}`} />}
         {trying !== null && <p className="absolute bottom-2 left-2 rounded bg-paper/90 px-3 py-1.5 text-sm" data-testid="case-trying">Only trying. Your code still says {real.explore!.start.toFixed(2)} s.</p>}
-        {frozen && table && !alone && !beside && (
-          <div className="absolute rounded bg-paper/90 p-3 max-sm:inset-x-2 max-sm:top-2 sm:bottom-3 sm:left-3 sm:w-[21rem]" data-testid="case-freeze">
-            <div className="max-sm:hidden"><Table table={table} small /></div>
-            <p className="text-sm sm:hidden">{table.why}</p>
-          </div>
-        )}
       </div>
       {staged.id === "latest-brake" && span > 0 && (
         <Timeline
@@ -236,7 +239,11 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
         </button>
         <button type="button" className={SMALL} aria-label="One step back" disabled={time <= staged.from} onClick={() => step(-1)}><ChevronLeft className="h-5 w-5" aria-hidden="true" /></button>
         <button type="button" className={SMALL} aria-label="One step forward" disabled={time >= run.length} onClick={() => step(1)}><ChevronRight className="h-5 w-5" aria-hidden="true" /></button>
-        <button type="button" className={SMALL} aria-pressed={slow} onClick={() => clock.setSlow(!slow)}>Slow motion</button>
+        {run.short?.ask ? (
+          <button type="button" className={SMALL} onClick={() => (wake(), clock.closer())} data-testid="case-closer">Watch the hit slowly</button>
+        ) : (
+          <button type="button" className={SMALL} aria-pressed={slow} onClick={() => clock.setSlow(!slow)}>Slow motion</button>
+        )}
         <button type="button" className={SMALL} onClick={() => setFlat(!flat)}>{flat ? "3D" : "2D"}</button>
         {sound.has && <button type="button" className={SMALL} aria-pressed={!sound.on} onClick={sound.toggle}>{sound.on ? "Mute" : "Sound on"}</button>}
         {real.explore && <button type="button" className={SMALL} aria-expanded={asking} onClick={() => setAsking(!asking)} data-testid="case-what-if">{real.explore.ask}</button>}
@@ -288,7 +295,7 @@ const Player: React.FC<{ staged: Staged; fill: boolean | "picture"; compare: boo
   const tell = <p className="text-lg font-semibold" data-testid="case-tell">{staged.tell}</p>;
   // One tree for both shapes, so that a change of width does not open the world again.
   return (
-    <div ref={root} data-testid="case-world" data-done={done} data-view={view} data-frozen={frozen} data-beside={beside} className={beside ? "flex min-h-0 flex-1 gap-4" : fill ? "min-h-0 flex-1 space-y-3 overflow-y-auto" : "space-y-3"}>
+    <div ref={root} data-testid="case-world" data-done={done} data-view={view} data-beside={beside} className={beside ? "flex min-h-0 flex-1 gap-4" : fill ? "min-h-0 flex-1 space-y-3 overflow-y-auto" : "space-y-3"}>
       {!beside && !only && tell}
       <div key="picture" className={beside ? "flex min-h-0 min-w-0 flex-[7] flex-col gap-2" : only ? "flex min-h-full flex-col gap-1" : "space-y-3"}>{picture}</div>
       <div key="about" className={beside ? "min-h-0 min-w-0 flex-[3] space-y-3 overflow-y-auto pr-1" : "space-y-3"}>

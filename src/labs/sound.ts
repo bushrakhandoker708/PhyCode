@@ -202,7 +202,7 @@ export class CrashSound {
       const [a, b] = [run.at(before).x, run.at(t).x];
       for (const back of [0.06, 0.06 + AXLES]) if (Math.floor((a - back) / RAIL) !== Math.floor((b - back) / RAIL)) this.hit("joint", Math.min(0.3, 0.05 + run.values.v * 0.014), plan.pitch * (0.94 + Math.random() * 0.12));
     }
-    if (plan.hit !== null && t >= plan.hit && !this.struck && !clock.frozen) {
+    if (plan.hit !== null && t >= plan.hit && !this.struck) {
       this.struck = true;
       this.crash(plan, slowly);
     }

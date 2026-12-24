@@ -157,13 +157,16 @@ export const openTrack = async (stage: Stage, tell: Tell, carFile = "/labs/car.g
   const whole = new THREE.Group();
   whole.add(car);
   car.position.x = -NOSE;
-  const under = shade(stage, 4.7, 2.3, 0.78);
+  const under = shade(stage, 4.7, 2.3, 0.92);
+  // The shadow lies on the paint of the road too.
+  under.renderOrder = 3;
   under.position.set(-NOSE, 0.016, 0);
   whole.add(under);
   const patches: THREE.Object3D[] = [];
   for (const x of [1.28, -1.52])
     for (const z of [0.98, -0.98]) {
-      const patch = shade(stage, 0.62, 0.42, 0.85);
+      const patch = shade(stage, 0.66, 0.44, 0.95);
+      patch.renderOrder = 3;
       patch.position.set(x - NOSE, 0.018, z);
       whole.add(patch);
       patches.push(patch);

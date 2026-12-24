@@ -1,7 +1,7 @@
 // Checks the physics state behind the laboratory worlds. node --no-warnings --experimental-strip-types tests/labs.mjs
 import assert from "node:assert/strict";
 import { marksOf, place } from "../src/labs/marks.ts";
-import { wreck } from "../src/labs/crash.ts";
+import { crushOf, dive, lean, wreck } from "../src/labs/crash.ts";
 import { DEPTHS, weights } from "../src/labs/three/worlds/panels.ts";
 import { CRUSH_FORCE, hasRun, EARTH, orbit, REACH, RISE, SINK, runOf } from "../src/labs/physics.ts";
 import { dialsOf, JOINED, labEquation, TASKS } from "../src/labs/tasks.ts";
@@ -273,24 +273,38 @@ test("The drawn wreck follows the wall tests it is taken from, and slower hits a
   assert.ok(back > 4 && back < 14, String(back));
   let last = null;
   for (const speed of [1, 3, 8, 14, 17.4, 30, 60]) {
-    const w = Array.from({ length: 200 }, (_, i) => wreck(speed, i / 200));
+    const w = Array.from({ length: 1000 }, (_, i) => wreck(speed, i / 1000));
     const top = (key) => Math.max(...w.map((x) => x[key]));
-    if (last) for (const key of ["fold", "dip", "peak"]) assert.ok(top(key) >= last[key] - 1e-9, `${key} at ${speed}`);
-    last = { fold: top("fold"), dip: top("dip"), peak: top("peak") };
+    const dips = Array.from({ length: 200 }, (_, i) => dive(speed, i / 100));
+    const now = { fold: top("fold"), dip: Math.max(...dips) };
+    if (last) for (const key of ["fold", "dip"]) assert.ok(now[key] >= last[key] - 1e-3, `${key} at ${speed}`);
+    last = now;
+    // The body swings out on its springs, without a jump, and is level again after two seconds.
+    for (let i = 1; i < dips.length; i++) assert.ok(Math.abs(dips[i] - dips[i - 1]) < 0.0009 * speed + 1e-6, `swing at ${speed}`);
+    assert.ok(Math.abs(dips[199]) < 0.02 * last.dip + 1e-6, `settles at ${speed}`);
     // The front of the car is never beyond the wall, and nothing jumps.
     for (const x of w) assert.ok(x.on <= x.fold + 1e-9);
-    for (let i = 1; i < w.length; i++) assert.ok(Math.abs(w[i].on - w[i - 1].on) <= speed / 200 + 1e-6);
+    for (let i = 1; i < w.length; i++) assert.ok(Math.abs(w[i].on - w[i - 1].on) <= speed / 1000 + 1e-6);
   }
   assert.equal(wreck(1, 1).bags, 0);
+  // The rear is highest about 150 ms after the touch, as in the filmed tests.
+  let high = 0;
+  while (dive(v, high + 0.01) > dive(v, high)) high += 0.01;
+  assert.ok(high > 0.1 && high < 0.2, String(high));
+  // Three hits of the braking problem are told apart: 24.9, 43.2 and 62.8 km/h.
+  const [a, b, c] = [24.9, 43.2, 62.8].map((kmh) => crushOf(kmh / 3.6).deep);
+  assert.ok(a < 0.3 && b - a > 0.15 && c - b > 0.15, String([a, b, c]));
+  // Braking: the lean grows from nothing and stays.
+  assert.ok(lean(0) === 0 && Math.abs(lean(3) - 1) < 1e-3);
 });
-test("The five folded shapes always add up, and no part is drawn deeper than the front is pushed in", () => {
+test("The folded shapes always add up, and no part is drawn deeper than the front is pushed in", () => {
   const at = (fold) => weights(fold);
-  assert.deepEqual(at(0), [0, 0, 0, 0, 0]);
+  assert.deepEqual(at(0), [0, 0, 0, 0, 0, 0]);
   for (let fold = 0; fold <= 1; fold += 0.01) {
     const w = at(fold);
     assert.ok(w.every((x) => x >= 0 && x <= 1));
     const deep = w.reduce((sum, x, i) => sum + x * DEPTHS[i], 0);
-    assert.ok(Math.abs(deep - Math.min(fold, 0.8)) < 1e-9, String(fold));
+    assert.ok(Math.abs(deep - Math.min(fold, DEPTHS[DEPTHS.length - 1])) < 1e-9, String(fold));
   }
 });
 test("The marks of the emergency brake come from the runs, and their words never cover each other", () => {

@@ -2,10 +2,10 @@ import * as THREE from "three";
 
 /**
  * The front of the car, made of separate parts: bonnet, bumper, wings, lamps, trim, and the frame, radiator and engine bay behind them.
- * Each one carries five shapes, d1 to d5, made in Blender (art/labs/crash_panels.py and crash_car.py) by pushing sheets with a flat wall.
+ * Each one carries six shapes, d1 to d6, made in Blender (art/labs/crash_panels.py and crash_car.py): the front is pressed flat from the nose backwards.
  * Between two shapes every point moves in a straight line, so no part can pass through the wall. An illustration, not a measurement.
  */
-export const DEPTHS = [0.12, 0.27, 0.43, 0.6, 0.8];
+export const DEPTHS = [0.08, 0.17, 0.28, 0.4, 0.53, 0.68];
 /** How much of each shape is drawn when the front is pushed in by `fold` metres. */
 export function weights(fold: number) {
   const steps = [0, ...DEPTHS];

@@ -8,7 +8,7 @@ import type { Run } from "./physics.ts";
  */
 export const REACTION = 0.7;
 /** The drawn part after a touch, in seconds. */
-export const AFTER = 0.9;
+export const AFTER = 1.4;
 
 export interface BrakeRun extends Run {
   /** Seconds until the driver decides, and until the brakes work. */
@@ -63,8 +63,8 @@ export const brakeRun = ({ v, D, a, wait }: { v: number; D: number; a: number; w
       return { t: Math.max(0, time), x: touch && time >= touch.t ? D : f.x, y: 0, vx: touch && time > touch.t ? 0 : f.vx, vy: 0, a: t > bite && f.vx > 0 && !(touch && time > touch.t) ? -a : 0, past };
     },
     marks: [{ name: "Decides to brake", t: wait }, { name: "Brakes start", t: bite }, ...(touch ? [{ name: "Touches the barrier", t: touch.t }] : [{ name: "Stops", t: end }])].filter((m) => m.t <= end + 1e-9),
-    // First at its true speed. Then again from the touch: it stands still there, and goes on slowly until the car has left the wall.
-    short: touch ? { from: touch.t, rate: 0.06, to: touch.t + slowPart(touch.v), again: 0.5, freeze: 3 } : undefined,
+    // At its true speed. Slowly, until the car has left the wall, only when somebody asks for it.
+    short: touch ? { from: touch.t, rate: 0.06, to: touch.t + slowPart(touch.v), ask: true } : undefined,
   };
 };
 const slowPart = (v: number) => (v > 0 ? crushOf(v).stop + 0.16 : 0.1);

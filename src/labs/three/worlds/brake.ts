@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { BrakeRun } from "../../brake.ts";
-import { crushOf, wreck } from "../../crash.ts";
+import { crushOf, dive, lean, wreck } from "../../crash.ts";
 import { painted } from "../props.ts";
 import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
@@ -13,7 +13,6 @@ import { NOSE, openTrack, WHEEL } from "./track.ts";
  * Up to the touch, every place and speed is the run. After it, the folding, the blocks and the pieces are drawn for the eye.
  */
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-/** The bonnet folds up high. For the lower fold of before: "/labs/car-crash-low.glb". */
 const CAR = "/labs/car-crash.glb";
 /** The lane of the right answer. */
 const LANE = -2.9;
@@ -163,8 +162,8 @@ export const brake: MakeWorld = async (stage, tell) => {
               kind === "edge"
                 ? "gl_FragColor = vec4(1.0, 0.66, 0.16, 0.95);"
                 : kind === "wheel"
-                  ? "gl_FragColor = vec4(mix(vec3(0.10, 0.055, 0.004), vec3(1.0, 0.64, 0.14), clamp(rim + 0.35 * sky, 0.0, 1.0)), 0.82);"
-                  : "gl_FragColor = vec4(mix(vec3(0.5, 0.29, 0.03), vec3(1.0, 0.68, 0.18), rim), 0.13 + 0.13 * sky + 0.62 * rim);"
+                  ? "gl_FragColor = vec4(mix(vec3(0.10, 0.055, 0.004), vec3(1.0, 0.64, 0.14), clamp(rim + 0.35 * sky, 0.0, 1.0)), 0.5);"
+                  : "gl_FragColor = vec4(mix(vec3(0.5, 0.29, 0.03), vec3(1.0, 0.68, 0.18), rim), 0.03 + 0.05 * sky + 0.5 * rim);"
             }
             #include <tonemapping_fragment>
             #include <colorspace_fragment>
@@ -208,13 +207,15 @@ export const brake: MakeWorld = async (stage, tell) => {
 
   whole.position.set(0, 0, 0);
   const push = panels(car);
+  // The bumper cover tears off its clips and hangs lower on one side when the car has left the wall.
+  const loose = ["bumper", "trim"].flatMap((name) => body.getObjectByName(name) ?? []).map((part) => ({ part, at: part.position.clone(), turn: part.rotation.x }));
   // The air bags behind the windscreen.
   const cloth = stage.keep(new THREE.MeshStandardMaterial({ color: 0xb9b6ac, roughness: 0.95 }));
   const bags = [-0.36, 0.36].map((z) => {
     const bag = new THREE.Mesh(stage.keep(new THREE.SphereGeometry(0.26, 24, 16)), cloth);
     bag.position.set(0.2, 0.7, z);
     bag.visible = false;
-    car.add(bag);
+    body.add(bag);
     return bag;
   });
   const debris = new Debris(stage, 0.002, 2.6, 9, 0xffffff, [0x141516, 0x141516, 0x3c4a50, 0xb9c4c8, 0xc77a1c]);
@@ -225,14 +226,25 @@ export const brake: MakeWorld = async (stage, tell) => {
   });
 
   ghost.position.z = LANE;
-  /** The front axle, in the frame of the car. The rear rises around it. */
+  /** The two axles, in the frame of the car. */
   const axle = NOSE - 1.055;
+  const rear = -1.52;
+  /** The body turns on its springs around a point between the axles, nearer to the front ones, which carry the push. */
+  const pivot = { x: 0.3, y: 0.4 };
+  const bend = (part: THREE.Object3D, dip: number) => {
+    const [c, s] = [Math.cos(dip), Math.sin(-dip)];
+    part.rotation.z = -dip;
+    part.position.set(pivot.x - (pivot.x * c - pivot.y * s), pivot.y - (pivot.x * s + pivot.y * c), 0);
+  };
+  /** How far a spring lets its wheel hang before the wheel leaves the road. */
+  const HANG = 0.06;
+  /** Nose down under the brakes, and level again after the stop, t seconds after the start. */
+  const nod = (run: BrakeRun, t: number) => run.values.a * 0.0042 * (lean(t - run.bite) - lean(t - run.bite - run.values.v / run.values.a));
   let look: Look | null = null;
   let tail = 0;
   let shown = 0;
   let last = 0;
   let power = 0;
-  let watched = false;
   const of = () => look!.run as BrakeRun;
 
   const world = {
@@ -265,27 +277,25 @@ export const brake: MakeWorld = async (stage, tell) => {
       whole.position.x = f.x + w.on + shove(0, Math.min(since, crushOf(hit).stop));
       const s = Math.max(0, Math.min(since, 0.05));
       const rolled = -(f.x + hit * (s - (s * s) / 0.1)) / WHEEL;
-      const hard = f.a < 0 ? -f.a : 0;
       // The bumper and the metal in front of the wheels are gone first. Only then is the axle pushed back.
-      const pushed = Math.max(0, w.fold - 0.45) * 0.4;
+      const pushed = Math.max(0, w.fold - 0.4) * 0.4;
+      // The body keeps its weight: it leans on under the brakes, dives at the hit, and swings out on its springs.
+      const g = run.values.a;
+      const touch = run.touch?.t ?? 0;
+      const dip = since >= 0 ? dive(hit, since, nod(run, touch), (nod(run, touch) - nod(run, touch - 0.001)) / 0.001) : nod(run, t + tail);
+      bend(body, dip);
+      const fall = Math.min(1, Math.max(0, since - 0.09) / 0.22) ** 2 * Math.min(1, w.fold / 0.5);
+      for (const { part, at, turn } of loose) part.position.set(at.x + 0.05 * fall, at.y - 0.05 * fall, at.z), (part.rotation.x = turn + 0.05 * fall);
+      const lifted = Math.max(0, dip * (pivot.x - rear) - HANG);
       wheels.forEach((wheel, i) => {
         wheel.rotation.z = rolled;
         wheel.position.x = rest[i].x - (front[i] ? pushed : 0);
-        // It stays on its axle, a little out of line.
-        wheel.rotation.y = front[i] ? pushed * (rest[i].z > 0 ? 0.9 : -0.5) : 0;
+        // It stays round and upright on its axle, a little out of line. The same axle rule is in art/labs/crash_car.py.
+        wheel.rotation.y = front[i] ? pushed * (rest[i].z > 0 ? 0.5 : -0.3) : 0;
+        wheel.position.y = rest[i].y + (front[i] ? 0 : lifted);
       });
-      // Under braking the nose goes down. When the car stands, it rocks back once.
-      const g = run.values.a;
-      const lean = (a: number, stood: number) => -(stood < 0 ? a : g * Math.exp(-stood * 5) * Math.cos(stood * 11)) * 0.0042;
-      const stood = run.touch ? -1 : t - run.bite - run.values.v / g + tail;
-      const pitch = since >= 0 ? -g * (run.touch!.t > run.bite ? 0.0042 : 0) * Math.exp(-since * 9) : lean(hard, stood);
-      body.rotation.z = pitch;
-      // The bumper stays where the run says, also when the nose dips.
-      body.position.x = -Math.abs(pitch) * 0.45;
-      car.rotation.z = -w.dip;
-      car.position.set(-NOSE + axle * (1 - Math.cos(w.dip)), axle * Math.sin(w.dip), 0);
       // Lifted wheels lose their dark patch on the road.
-      patches.slice(2).forEach((patch) => (patch.visible = w.dip < 0.012));
+      patches.slice(2).forEach((patch) => (patch.visible = lifted < 0.01));
       bags.forEach((bag) => ((bag.visible = w.bags > 0.02), bag.scale.set(w.bags * 0.8, w.bags, w.bags * 1.25)));
       for (const m of lights) m.emissive.set(0xff1a0a), (m.emissiveIntensity = f.a < 0 || (over && !run.touch) || since >= 0 ? 9 : 0.6);
 
@@ -334,9 +344,7 @@ export const brake: MakeWorld = async (stage, tell) => {
         const now = Math.min(t + tail, o.length);
         const g2 = o.at(now);
         ghost.position.x = g2.x;
-        const tilt = lean(g2.a < 0 ? -g2.a : 0, now + Math.max(0, t + tail - now) - o.bite - o.values.v / g);
-        twinBody.rotation.z = tilt;
-        twinBody.position.x = -Math.abs(tilt) * 0.45;
+        bend(twinBody, nod(o, t + tail));
         twinWheels.forEach((wheel) => (wheel.rotation.z = -g2.x / WHEEL));
       }
       if (look.arrows && since < 0) {
@@ -355,24 +363,17 @@ export const brake: MakeWorld = async (stage, tell) => {
       const left = run.barrier - f.x;
       const id = look!.camera;
       const start = t === 0 || (t < 0.1 && playing);
+      // A run that ends in a hit is seen from the side all the way, by one camera. It drives along, comes to rest before the car does,
+      // and stays until the end, as in a real crash test.
+      if (id === "auto" && run.touch) {
+        const ahead = (1.4 * left) / (left + 1.4);
+        const at = f.x + ahead;
+        const back = Math.max(upright ? 6 : 4.9, stage.fit(5.5 + ahead * 1.2, 2, 34));
+        return { from: V(at - 1.2, look!.other ? 1.9 : 1.2, back), to: V(at - 2.05, 0.62, 0), fov: 34, grip: 60 };
+      }
       if (id === "auto" && start && !look!.other) return { from: V(x - (upright ? 8.6 : 7.4), upright ? 2.6 : 1.9, upright ? 2.6 : 3.6), to: V(x + 6, 0.8, -0.3), fov: upright ? 54 : 40, grip: 4 };
-      // A hit is seen by one camera that does not move until the picture has come to rest, as in a real crash test.
-      // It is a cut, made when the nose is about to come into its picture.
-      const beside = Boolean(id === "auto" && run.touch && left < Math.min(4.5, run.barrier * 0.6) && t < run.touch.t + 0.7);
-      if (beside !== watched) (watched = beside), beside && stage.cutNow();
-      if (beside) {
-        const back = Math.max(upright ? 6 : 4.9, stage.fit(5.5, 2, 34));
-        return { from: V(run.barrier - 2.6, 1.25, back), to: V(run.barrier - 2, 0.62, 0), fov: 34, grip: 9 };
-      }
-      // Then it goes round to the front and looks over the wall, at what the hit did.
-      if (id === "auto" && run.touch && t >= run.touch.t + 0.7) {
-        // With both cars, it stands higher and further back, so that the golden one is seen whole beside the damage.
-        if (look!.other) return { from: V(run.barrier + (upright ? 3.4 : 2.6), upright ? 5.2 : 4.1, upright ? 4.2 : 3.7), to: V(run.barrier - 1.7, 0.35, -1.1), fov: upright ? 50 : 42, grip: 1.8 };
-        const back = upright ? 1.25 : 1;
-        return { from: V(run.barrier + 1.1 * back, 1.15 + 1.25 * back, 3.5 * back), to: V(run.barrier - 1.35, 0.55, 0), fov: 38, grip: 1.6 };
-      }
       const close = left < Math.max(7, f.vx * 0.45) || t >= run.length;
-      if (id === "auto" && close && left < 45 && !run.touch) {
+      if (id === "auto" && close && left < 45) {
         // A fixed camera beside the wall, as at a crash test. It stands back far enough for the gap that is left.
         const gap = t >= run.length ? left : Math.max(0, Math.min(left, -run.over));
         const wide = Math.min(30, gap + (upright ? 5.6 : 6.2));
