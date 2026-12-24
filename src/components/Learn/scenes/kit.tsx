@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Equation } from "@/learn/equations";
 import type { Env } from "@/learn/expr";
 
@@ -35,6 +35,29 @@ export const Arrow: React.FC<{ x: number; y: number; dx: number; dy: number; col
           {label}
         </text>
       )}
+    </g>
+  );
+};
+
+/** The part of a drawing that stands for one symbol of the equation, or for several. `Ring` finds it by this name. */
+export const Of: React.FC<{ is: string; children: React.ReactNode }> = ({ is, children }) => <g data-var={is}>{children}</g>;
+
+/** Marks the part of the drawing that belongs to the selected symbol. Measured after every change, so it follows a moving object. */
+export const Ring: React.FC<{ is: string | null }> = ({ is }) => {
+  const mark = useRef<SVGGElement>(null);
+  const [box, setBox] = useState("");
+  useLayoutEffect(() => {
+    const parts = is ? Array.from(mark.current?.ownerSVGElement?.querySelectorAll<SVGGElement>(`[data-var~="${is}"]`) ?? []).map((part) => part.getBBox()) : [];
+    const seen = parts.filter((b) => b.width + b.height > 0);
+    if (!seen.length) return setBox("");
+    const [x0, y0] = [Math.max(6, Math.min(...seen.map((b) => b.x)) - 12), Math.max(6, Math.min(...seen.map((b) => b.y)) - 12)];
+    const [x1, y1] = [Math.min(W - 6, Math.max(...seen.map((b) => b.x + b.width)) + 12), Math.min(H - 6, Math.max(...seen.map((b) => b.y + b.height)) + 12)];
+    setBox([x0, y0, x1 - x0, y1 - y0].map((n) => n.toFixed(0)).join(" "));
+  });
+  const [x, y, w, h] = box.split(" ").map(Number);
+  return (
+    <g ref={mark} pointerEvents="none" data-testid={box ? "ring" : undefined}>
+      {box && <rect x={x} y={y} width={w} height={h} rx="14" fill={GOLD} fillOpacity="0.1" stroke={GOLD} strokeWidth="5" />}
     </g>
   );
 };

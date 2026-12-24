@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { G, valueOf, type Equation } from "@/learn/equations";
 import { show, type Env } from "@/learn/expr";
-import { CORAL, GOLD, GREEN, H, Player, Readout, useClock, W, type SceneProps } from "./scenes/kit";
+import { CORAL, GOLD, GREEN, H, Player, Readout, Ring, useClock, W, type SceneProps } from "./scenes/kit";
 import { Car, Push, Roll, Throw } from "./scenes/motion";
 import { Orbit, Pair, Pull } from "./scenes/space";
 import { Depth, Float } from "./scenes/water";
@@ -26,7 +26,7 @@ function story({ id }: Equation, values: Env, result: number): [number, number] 
 }
 
 /** The physical picture beside the equation. Every position comes from the same values as the number. */
-const SceneView: React.FC<{ equation: Equation; values: Env; onChange?: (values: Env) => void }> = ({ equation, values, onChange }) => {
+const SceneView: React.FC<{ equation: Equation; values: Env; onChange?: (values: Env) => void; /** The selected symbol of the equation. */ focus?: string | null }> = ({ equation, values, onChange, focus = null }) => {
   const result = valueOf(equation, values);
   const [length, first] = story(equation, values, result);
   const clock = useClock(length, `${equation.id}${JSON.stringify(values)}`, first);
@@ -93,6 +93,7 @@ const SceneView: React.FC<{ equation: Equation; values: Env; onChange?: (values:
     <figure data-testid="scene">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={words} className="night w-full select-none rounded-lg bg-paper font-sans text-[21px] max-sm:text-[30px]">
         {body}
+        <Ring is={focus} />
       </svg>
       <figcaption className="mt-4 space-y-4">
         {length > 0 && equation.id !== "orbital-speed" && <Player clock={clock} length={length} />}

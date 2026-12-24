@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { show } from "@/learn/expr";
-import { Arrow, CORAL, FORCE, GOLD, GREEN, INK, MUTED, niceStep, snap, useDrag, W, type SceneProps } from "./kit";
+import { Arrow, CORAL, FORCE, GOLD, GREEN, INK, MUTED, niceStep, Of, snap, useDrag, W, type SceneProps } from "./kit";
 
 type Moving = SceneProps & { time: number };
 const round = (x: number, digits = 3) => show(Number(x.toPrecision(digits)));
@@ -70,14 +70,19 @@ export const Car: React.FC<Moving> = ({ values, time }) => {
   return (
     <g>
       <Ground y={340} left={left} pixels={pixels} step={niceStep(W / pixels)} />
-      {Array.from({ length: 9 }, (_, i) => (t * i) / 8).filter((s) => s <= time).map((s) => (
-        <rect key={s} x={px(at(s)) - 32} y="262" width="64" height="64" rx="6" fill={GREEN} opacity="0.14" />
-      ))}
-      <line x1={px(0)} x2={px(0)} y1="150" y2="340" stroke={MUTED} strokeDasharray="3 8" strokeWidth="2" />
-      <text x={px(0)} y="138" textAnchor="middle" fill={MUTED}>start</text>
+      <Of is="t">
+        {Array.from({ length: 9 }, (_, i) => (t * i) / 8).filter((s) => s <= time).map((s) => (
+          <rect key={s} x={px(at(s)) - 32} y="262" width="64" height="64" rx="6" fill={GREEN} opacity="0.14" />
+        ))}
+      </Of>
+      <Of is="u">
+        <line x1={px(0)} x2={px(0)} y1="150" y2="340" stroke={MUTED} strokeDasharray="3 8" strokeWidth="2" />
+        <text x={px(0)} y="138" textAnchor="middle" fill={MUTED}>start</text>
+      </Of>
+      <Of is="s"><line x1={px(0)} x2={x} y1="340" y2="340" stroke={GOLD} strokeWidth="6" /></Of>
       <Crate x={x} y={340} size={64} turn={at(time) * 60} />
-      <Arrow x={x + (v < 0 ? -34 : 34)} y={292} dx={Math.sign(v) * Math.min(180, Math.abs(v) * 4)} dy={0} color={CORAL} label="v" width={8} />
-      <Arrow x={x} y={232} dx={a * 24} dy={0} color={FORCE} label="a" width={6} />
+      <Of is="v"><Arrow x={x + (v < 0 ? -34 : 34)} y={292} dx={Math.sign(v) * Math.min(180, Math.abs(v) * 4)} dy={0} color={CORAL} label="v" width={8} /></Of>
+      <Of is="a"><Arrow x={x} y={232} dx={a * 24} dy={0} color={FORCE} label="a" width={6} /></Of>
       <text x="40" y="56" fill={INK} className="font-semibold">{round(at(time))} m from the start, at {round(v)} m/s</text>
     </g>
   );
@@ -95,14 +100,14 @@ export const Push: React.FC<Moving> = ({ equation, values, result, set, time }) 
   return (
     <g>
       <Ground y={340} left={left} pixels={pixels} step={5} />
-      <Crate x={340} y={340} size={size} turn={s * 70} label={`${show(values.m)} kg`} />
-      <Arrow x={edge - 6 - length} y={340 - size / 2 - 10} dx={length} dy={0} color={GOLD} width={10} />
+      <Of is="m"><Crate x={340} y={340} size={size} turn={s * 70} label={`${show(values.m)} kg`} /></Of>
+      <Of is="F"><Arrow x={edge - 6 - length} y={340 - size / 2 - 10} dx={length} dy={0} color={GOLD} width={10} /></Of>
       <g {...drag} data-testid="grab">
         <circle cx={edge - 6 - length} cy={340 - size / 2 - 10} r="14" fill={GOLD} stroke="#1E1E10" strokeWidth="3" />
         <circle cx={edge - 6 - length} cy={340 - size / 2 - 10} r="40" fill="transparent" />
       </g>
       <text x={Math.max(30, edge - 6 - length)} y={340 - size / 2 - 44} fill={GOLD} className="font-semibold">F = {show(values.F)} N</text>
-      <Arrow x={340 + size / 2 + 8} y={340 - size / 2 - 10} dx={Math.min(400, 8 + result * 7)} dy={0} color={CORAL} label="a" width={8} />
+      <Of is="a"><Arrow x={340 + size / 2 + 8} y={340 - size / 2 - 10} dx={Math.min(400, 8 + result * 7)} dy={0} color={CORAL} label="a" width={8} /></Of>
       <text x="500" y="56" fill={INK}>After {time.toFixed(1)} s: {round(result * time)} m/s, {round(s)} m</text>
       {set && <text x={40} y="56" fill={MUTED}>Drag the gold dot ↔</text>}
     </g>
@@ -128,8 +133,8 @@ export const Roll: React.FC<Moving> = ({ equation, values, result, set, time }) 
     <g>
       <Ground y={340} left={left} pixels={24} step={5} />
       {Math.abs(v) > 1 && [0, 1, 2].map((i) => <line key={i} x1={(v < 0 ? from + size / 2 : from - size / 2) - Math.sign(v) * 14} x2={(v < 0 ? from + size / 2 : from - size / 2) - Math.sign(v) * (14 + Math.abs(v) * (4 + i))} y1={y - 20 + i * 20} y2={y - 20 + i * 20} stroke="#EFE4BF" strokeWidth="3" strokeLinecap="round" opacity="0.3" />)}
-      <Crate x={from} y={340} size={size} turn={s * 70} label={`${show(m)} kg`} />
-      <Arrow x={edge} y={y} dx={v * factor} dy={0} color={CORAL} width={9} />
+      <Of is="m"><Crate x={from} y={340} size={size} turn={s * 70} label={`${show(m)} kg`} /></Of>
+      <Of is="v"><Arrow x={edge} y={y} dx={v * factor} dy={0} color={CORAL} width={9} /></Of>
       <g {...drag} data-testid="grab">
         <circle cx={edge + v * factor} cy={y} r="12" fill={CORAL} stroke="#1E1E10" strokeWidth="3" />
         <circle cx={edge + v * factor} cy={y} r="40" fill="transparent" />
@@ -138,8 +143,8 @@ export const Roll: React.FC<Moving> = ({ equation, values, result, set, time }) 
       {set && <text x="40" y="440" fill={MUTED}>Drag the coral dot ↔</text>}
       {energy ? (
         <g>
-          <path d="M800 60v230h90v-230" fill="none" stroke={MUTED} strokeWidth="4" />
-          <rect x="804" y={290 - Math.max(share * 226, result ? 2 : 0)} width="82" height={Math.max(share * 226, result ? 2 : 0)} fill={GOLD} />
+          <Of is="E"><path d="M800 60v230h90v-230" fill="none" stroke={MUTED} strokeWidth="4" />
+          <rect x="804" y={290 - Math.max(share * 226, result ? 2 : 0)} width="82" height={Math.max(share * 226, result ? 2 : 0)} fill={GOLD} /></Of>
           {[0.25, 0.5, 0.75, 1].map((part) => <text key={part} x="790" y={296 - part * 226} textAnchor="end" fill={MUTED}>{show(part * full)} J</text>)}
           <text x="845" y="42" textAnchor="middle" fill={GOLD} className="font-semibold">{round(result, 4)} J</text>
           {v > 0 && [1, 2].map((times) => <text key={times} x="40" y={20 + times * 34} fill={times === 1 ? INK : MUTED}>{times === 1 ? `At ${show(v)} m/s: ${round(result, 4)} J` : `At ${show(v * 2)} m/s it would be ${round(result * 4, 4)} J`}</text>)}
@@ -151,7 +156,7 @@ export const Roll: React.FC<Moving> = ({ equation, values, result, set, time }) 
           <line x1="480" x2="480" y1="66" y2="106" stroke={MUTED} strokeWidth="3" />
           <text x="80" y="128" fill={MUTED}>−{full}</text>
           <text x="880" y="128" textAnchor="end" fill={MUTED}>{full}</text>
-          <Arrow x={480} y={86} dx={share * 400} dy={0} color={GOLD} width={12} />
+          <Of is="p"><Arrow x={480} y={86} dx={share * 400} dy={0} color={GOLD} width={12} /></Of>
         </g>
       )}
     </g>
@@ -193,7 +198,8 @@ export const Throw: React.FC<Moving & { probe: number; setProbe: (part: number) 
         </g>
       ))}
       <line x1="30" x2="940" y1={oy} y2={oy} stroke="#ADA783" strokeWidth="3" />
-      <path d={line(total)} fill="none" stroke={GREEN} strokeWidth="3" strokeDasharray="3 9" opacity="0.7" />
+      <Of is="R"><line x1={ox} x2={ox + across} y1={oy} y2={oy} stroke={GOLD} strokeWidth="5" /></Of>
+      <Of is="g"><path d={line(total)} fill="none" stroke={GREEN} strokeWidth="3" strokeDasharray="3 9" opacity="0.7" /></Of>
       <path d={line(time)} fill="none" stroke={GREEN} strokeWidth="5" />
       {Array.from({ length: 11 }, (_, i) => (total * i) / 10).filter((t) => t <= time).map((t) => <circle key={t} cx={at(t)[0]} cy={at(t)[1]} r="4" fill={INK} opacity="0.6" />)}
       <g {...measure} data-testid="measure" onPointerEnter={() => setPointed(true)} onPointerLeave={() => setPointed(false)}>
@@ -210,7 +216,7 @@ export const Throw: React.FC<Moving & { probe: number; setProbe: (part: number) 
       )}
       <circle cx={bx} cy={by} r="12" fill={GOLD} stroke="#1E1E10" strokeWidth="3" />
       <g {...aim} data-testid="grab">
-        <line x1={ox} y1={oy} x2={ox + 74 * Math.cos(rad)} y2={oy - 74 * Math.sin(rad)} stroke="#ADA783" strokeWidth="20" strokeLinecap="round" />
+        <Of is="v angle"><line x1={ox} y1={oy} x2={ox + 74 * Math.cos(rad)} y2={oy - 74 * Math.sin(rad)} stroke="#ADA783" strokeWidth="20" strokeLinecap="round" /></Of>
         <line x1={ox} y1={oy} x2={ox + 74 * Math.cos(rad)} y2={oy - 74 * Math.sin(rad)} stroke="#464A32" strokeWidth="12" strokeLinecap="round" />
         <circle cx={ox + 74 * Math.cos(rad)} cy={oy - 74 * Math.sin(rad)} r="26" fill="transparent" />
       </g>
