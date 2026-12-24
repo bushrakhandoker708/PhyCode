@@ -85,6 +85,15 @@ const athleteTests: TestCase[] = (() => {
   });
 })();
 
+/** A race of 100,000 seconds and a window of half of it: adding up every second inside each window is far too slow. */
+const longRace: TestCase = (() => {
+  const r = rng(13);
+  let x = 0;
+  const pos = [0];
+  for (let i = 1; i < 100000; i++) pos.push(round((x += r() < 0.1 ? 0 : 2 + r() * 8)));
+  return { args: [pos, 50000] };
+})();
+
 const meetTests: TestCase[] = (() => {
   const r = rng(11);
   return [6, 12, 40].map((n) => {
@@ -144,6 +153,7 @@ export const ALGORITHMS: Problem[] = [
     statement: [
       "positions[i] is the runner's distance from the start, in metres, at second i.",
       "Return the highest average speed, in m/s, over any k consecutive seconds: the largest (positions[i + k] − positions[i]) / k.",
+      "One hidden test is a race of 100,000 seconds with k = 50,000, so adding up every second inside each window is too slow.",
     ],
     fn: "fastest_stretch",
     signature: "fastest_stretch(positions, k)",
@@ -152,9 +162,9 @@ export const ALGORITHMS: Problem[] = [
       { args: [[0, 4, 9, 15, 20], 2], out: "5.5", why: "From second 1 to 3: (15 − 4) / 2 = 5.5 m/s. No other two-second stretch is faster." },
       { args: [[0, 7, 10], 2], out: "5.0", why: "Only one window fits: (10 − 0) / 2. The window can be the whole race." },
     ],
-    limits: ["2 ≤ len(positions) ≤ 1,000", "1 ≤ k < len(positions)", "positions never decrease.", "Answers within 0.0001% are accepted."],
+    limits: ["2 ≤ len(positions) ≤ 100,000", "1 ≤ k < len(positions)", "positions never decrease.", "Answers within 0.0001% are accepted."],
     edges: ["k = len(positions) − 1: one window.", "A runner who stands still for a while: speed 0 in that window."],
-    tests: [{ args: [[0, 0, 0, 5], 1] }, { args: [[0, 10], 1] }, ...athleteTests],
+    tests: [{ args: [[0, 0, 0, 5], 1] }, { args: [[0, 10], 1] }, ...athleteTests, longRace],
     expected: ({ args: [pos, k] }) => bestWindow(pos as number[], k as number),
     hint: "A window from second i to second i + k covers positions[i + k] − positions[i] metres. Loop i from 0 while i + k is still inside the list.",
     more: ["Start best at a very small number, not 0, or keep the first window as the starting best.", "range(len(positions) − k) gives exactly the windows that fit."],

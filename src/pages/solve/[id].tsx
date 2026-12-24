@@ -135,7 +135,14 @@ type Outcome = {
   };
 };
 
-const args = (t: TestCase) => t.args.map((a) => show(a)).join(", ");
+/** A long list is shown by its ends and how many values are left out, so a big hidden test cannot flood the page. */
+const brief = (a: unknown): string =>
+  Array.isArray(a) && a.length > 16
+    ? `[${a.slice(0, 6).map((x) => brief(x)).join(", ")}, … ${(a.length - 9).toLocaleString("en-GB")} more …, ${a.slice(-3).map((x) => brief(x)).join(", ")}]`
+    : Array.isArray(a)
+      ? `[${a.map((x) => brief(x)).join(", ")}]`
+      : show(a);
+const args = (t: TestCase) => t.args.map((a) => brief(a)).join(", ");
 /** The starter with an empty indented line ready to type on, just above its return. */
 function withGap(starter: string) {
   const lines = starter.split("\n");
