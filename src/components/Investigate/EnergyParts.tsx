@@ -6,7 +6,12 @@ import * as E from "@/investigate/energy";
 import { runMission } from "@/mission/run";
 import Fold from "./Fold";
 import { OPTION, QUIET } from "./frame";
-import type { Push } from "./TwoCars";
+import Universes from "@/components/Labs/Universes";
+import { askLaw, type Code } from "@/investigate/askCode";
+import type { Clock } from "@/labs/clock";
+import type { PushRun } from "@/labs/push";
+import { energyPair, type Pair, type Sample } from "@/labs/universe";
+import type { Push, Scene } from "./TwoCars";
 
 const Editor = dynamic(() => import("./editor"), { ssr: false, loading: () => <p className="py-10 text-muted">Opening the editor…</p> });
 const H = "text-3xl leading-tight sm:text-4xl";
@@ -157,10 +162,19 @@ export const Half: React.FC<{ onDone: () => void; next: () => void }> = ({ onDon
 };
 
 /* Repair the code */
-export const Repair: React.FC<{ text: string; setText: (text: string) => void; push: Push; onRan: (run: { args: [number, number]; result: number | null; right: boolean }) => void; onHint: (whole: boolean) => void; onWrong: (what: string, code: string) => void; onRight: (code: string) => void; next: () => void }> = ({ text, setText, push, onRan, onHint, onWrong, onRight, next }) => {
+interface Two {
+  pair: Pair;
+  names: [string, string];
+  scene: Scene;
+  code?: Code;
+}
+const two = (car: E.Car, pair: Pair, names: [string, string], code?: Two["code"]): Two => ({ pair, names, code, scene: { cars: [pair.mine, pair.right].map((w, i) => ({ car, name: names[i], run: w.run as PushRun })) } });
+export const Repair: React.FC<{ text: string; setText: (text: string) => void; push: Push; hold: (scene: Scene) => void; clock: Clock; onRan: (run: { args: [number, number]; result: number | null; right: boolean }) => void; onHint: (whole: boolean) => void; onWrong: (what: string, code: string) => void; onRight: (code: string) => void; next: () => void }> = ({ text, setText, push, hold, clock, onRan, onHint, onWrong, onRight, next }) => {
   const [busy, setBusy] = useState(false);
   const [hints, setHints] = useState(0);
-  const [out, setOut] = useState<{ verdict: E.Verdict; says: (number | null)[] } | null>(null);
+  const [out, setOut] = useState<{ verdict: E.Verdict; says: (number | null)[]; worlds: Two | null; none?: string } | null>(null);
+  /** The last wrong program, by what it says for every speed of one car. */
+  const old = useRef<{ car: E.Car; samples: Sample[] } | null>(null);
   const live = useLive();
   const said = useShow(out);
   const run = async () => {
@@ -170,10 +184,12 @@ export const Repair: React.FC<{ text: string; setText: (text: string) => void; p
     if (!live.current) return;
     const verdict = E.judge(got.results ?? [], got.error, got.line);
     const says = E.TESTS.map((_, i) => { const r = got.results?.[i]?.result; return typeof r === "number" ? r : null; });
+    let worlds: Two | null = null;
+    let none: string | undefined;
     const tell = () => {
       if (!live.current) return;
       setBusy(false);
-      setOut({ verdict, says });
+      setOut({ verdict, says, worlds, none });
       const at = verdict.kind === "wrong" ? verdict.test : 0;
       onRan({ args: [E.TESTS[at].m, E.TESTS[at].v], result: says[at], right: verdict.kind === "right" });
       if (verdict.kind === "right") onRight(text);
@@ -183,14 +199,30 @@ export const Repair: React.FC<{ text: string; setText: (text: string) => void; p
     const i = verdict.kind === "wrong" ? verdict.test : 0;
     const car = E.TESTS[i];
     if (verdict.kind === "error" || verdict.kind === "none" || car.m < 500 || car.v < 1) tell();
-    else push({ cars: [one(car)], guess: says[i] ?? undefined, whose: "Your code" }, tell);
+    else if (verdict.kind === "right" && old.current) {
+      const was = energyPair(old.current.car, old.current.samples, "repaired");
+      if (typeof was === "string") return push({ cars: [one(old.current.car)] }, tell);
+      worlds = two(old.current.car, was, ["The old code", "Your repaired code"]);
+      push(worlds.scene, tell);
+    } else if (verdict.kind === "wrong") {
+      const { pair, samples, code } = await askLaw(text, E.FN, car);
+      if (!live.current) return;
+      if (typeof pair === "string") {
+        none = pair;
+        push({ cars: [one(car)], guess: verdict.got, whose: "Your code" }, tell);
+      } else {
+        old.current = { car, samples };
+        worlds = two(car, pair, ["Your formula", "The real car"], code);
+        push(worlds.scene, tell);
+      }
+    } else push({ cars: [one(car)], guess: says[i] ?? undefined, whose: "Your code" }, tell);
   };
   const v = out?.verdict;
   const good = v?.kind === "right";
   return (
     <div className="space-y-4">
       <h2 className={H}>This function expects too much</h2>
-      <p className={SAY}>It shall return the energy in joules, for a mass in kg and a speed in m/s. The blue line on the ruler is what your code says. The golden strip is what the car does.</p>
+      <p className={SAY}>It shall return the energy in joules, for a mass in kg and a speed in m/s. Your formula becomes the law of its own world, and a car drives there beside the real one.</p>
       <div data-testid="seek-code"><Editor value={text} onChange={setText} /></div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={primaryAction} disabled={busy} onClick={() => void run()} data-testid="code-run">{busy ? "The car pushes…" : "Test it with a car"}</button>
@@ -206,6 +238,8 @@ export const Repair: React.FC<{ text: string; setText: (text: string) => void; p
               <table className="w-full text-left text-lg" data-testid="code-table"><thead><tr className="text-muted"><th className="py-1 font-normal">1,000 kg at</th><th className="py-1 text-right font-normal">Your code</th><th className="py-1 text-right font-normal">The car</th></tr></thead>
                 <tbody className="font-mono">{E.TESTS.slice(0, 3).map((t, i) => { const same = Math.abs(out.says[i]! - E.energy(t.m, t.v)) < 1e-3; return <tr key={i} className="border-t border-line"><td className="py-1">{t.v} m/s</td><td className={`py-1 text-right ${same ? "" : "text-[#ff9b80]"}`}>{E.kj(out.says[i]!)}</td><td className="py-1 text-right">{E.kj(E.energy(t.m, t.v))}</td></tr>; })}</tbody></table>
             )}
+            {out.none && <p className="text-lg leading-snug" data-testid="universe-none">{out.none} The blue line on the ruler is what your code says.</p>}
+            {out.worlds && <Universes pair={out.worlds.pair} clock={clock} names={out.worlds.names} code={out.worlds.code} ready={() => hold(out.worlds!.scene)} />}
             {v.kind === "wrong" && v.clue && <p className="text-lg leading-snug" data-testid="code-clue">{v.clue}</p>}
             {good && <button type="button" className={primaryAction} onClick={next} data-testid="code-next">One last surprise</button>}
           </div>

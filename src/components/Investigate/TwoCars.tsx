@@ -1,11 +1,12 @@
 import dynamic from "next/dynamic";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import { usePhiContext } from "@/components/Phi/PhiProvider";
 import * as E from "@/investigate/energy";
 import { Clock } from "@/labs/clock";
 import { canDraw } from "@/labs/draw";
-import { pushRun, ROLL } from "@/labs/push";
+import { pushRun, ROLL, type PushRun } from "@/labs/push";
 import type { Look } from "@/labs/three/world";
 import { useDiscoveries } from "@/learn/discoveries";
 import Frame, { OPTION, QUIET, Side, useKept } from "./frame";
@@ -43,8 +44,9 @@ const read = (saved: unknown): Kept => {
   const known = (id: unknown) => PARTS.some((p) => p.id === id);
   return { guess: GUESSES.some((g) => g.id === s.guess) ? s.guess! : null, seen: Boolean(s.seen), tied: typeof s.tied === "number" ? s.tied : null, part: known(s.part) ? s.part! : "two", done: Array.isArray(s.done) ? s.done.filter(known) : [], code: typeof s.code === "string" ? s.code : E.STARTER };
 };
-interface Scene {
-  cars: { car: E.Car; name: string }[];
+export interface Scene {
+  /** `run`: another world than the real one, from the debugger. */
+  cars: { car: E.Car; name: string; run?: PushRun }[];
   /** What somebody expects of the first car, in joules, and whose number it is. */
   guess?: number;
   whose?: string;
@@ -91,8 +93,8 @@ export default function TwoCars() {
     return () => watch.disconnect();
   }, [part]);
   const runs = useMemo(() => {
-    const until = Math.max(...scene.cars.map(({ car }) => pushRun(car).length));
-    return scene.cars.map((c) => ({ run: pushRun(c.car, until + 0.02), name: c.name }));
+    const until = Math.max(...scene.cars.map(({ car, run }) => (run ?? pushRun(car)).length));
+    return scene.cars.map((c) => ({ run: c.run ?? pushRun(c.car, until + 0.02), name: c.name }));
   }, [scene]);
   const run = runs[0].run;
   useEffect(() => {
@@ -116,10 +118,18 @@ export default function TwoCars() {
   const push = useCallback<Push>((next, then) => {
     setOver(false);
     plan.current = { then: () => {
-      setTries((all) => [...all, ...next.cars.map(({ car }) => ({ ...car, joules: E.energy(car.m, car.v) }))].slice(-12));
+      setTries((all) => [...all, ...next.cars.filter((c) => !c.run).map(({ car }) => ({ ...car, joules: E.energy(car.m, car.v) }))].slice(-12));
       then?.();
     } };
     setScene(next);
+  }, []);
+  const shown = useRef(scene);
+  shown.current = scene;
+  const hold = useCallback((next: Scene) => {
+    if (shown.current === next) return;
+    plan.current = null;
+    // At once, so that the clock already has the length of this run when it is moved.
+    flushSync(() => (setOver(false), setScene(next)));
   }, []);
   const stand = useCallback((next: Scene) => {
     plan.current = null;
@@ -252,7 +262,7 @@ export default function TwoCars() {
           <Side at={part}>
             {part === "alone" && <Alone push={push} onDone={() => finish("alone")} next={() => turnTo("half")} />}
             {part === "half" && <Half onDone={() => finish("half")} next={() => turnTo("code")} />}
-            {part === "code" && <Repair text={kept.code} setText={(code) => change((k) => ({ ...k, code }))} push={push} onRan={setCodeRun} next={() => turnTo("beyond")}
+            {part === "code" && <Repair text={kept.code} setText={(code) => change((k) => ({ ...k, code }))} push={push} hold={hold} clock={clock} onRan={setCodeRun} next={() => turnTo("beyond")}
               onHint={(whole) => save(E.ID, whole ? { title: TITLE, href: HREF, solution: true } : { title: TITLE, href: HREF, moreHints: 1 })}
               onWrong={(what, code) => save(E.ID, { title: TITLE, href: HREF, mistake: { what, code } })}
               onRight={(fixed) => (finish("code"), save(E.ID, { title: TITLE, href: HREF, mistake: get(E.ID)?.mistake ? { ...get(E.ID)!.mistake!, fixed } : undefined }))} />}

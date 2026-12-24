@@ -1,5 +1,6 @@
 import dynamic from "next/dynamic";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import BrakeFlat from "@/components/Labs/BrakeFlat";
 import { useSound } from "@/components/Labs/useSound";
@@ -60,11 +61,13 @@ interface Scene {
   road: S.Road;
   wait: number;
   /** A second car in the next lane. "What if?" also gives it another speed, other brakes or a quicker driver. */
-  ghost?: { wait: number; name: string; road?: S.Road; reaction?: number };
+  ghost?: { wait: number; name: string; road?: S.Road; reaction?: number; /** The clock runs until both cars stand. */ both?: boolean };
   live?: boolean;
   /** Another driver than the usual one, in seconds until the brakes work. */
   reaction?: number;
 }
+/** Puts a run into the picture without playing it, unless it is there already. */
+export type Hold = (road: S.Road, wait: number, ghost?: Scene["ghost"]) => void;
 export type Drive = (road: S.Road, wait: number, then?: () => void, ghost?: Scene["ghost"], reaction?: number) => void;
 
 export default function StopCar({ film: files = null }: { film?: FilmFiles | null }) {
@@ -112,7 +115,7 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
     const { road, wait: w, ghost: g, reaction } = scene;
     const second = (until = 0) => g && brakeRun({ ...(g.road ?? road), wait: g.wait, reaction: g.reaction }, until);
     // With "What if?" the clock runs until both cars stand.
-    const mine = brakeRun({ ...road, wait: w, reaction }, g?.road ? second()!.length : 0);
+    const mine = brakeRun({ ...road, wait: w, reaction }, g && (g.road || g.both) ? second()!.length : 0);
     return [mine, second(mine.length) ?? null];
   }, [scene]);
   const { on: loud, toggle, wake } = useSound("latest-brake", clock, run);
@@ -142,6 +145,15 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
     next.current = { from: 0, then };
     setScene({ road, wait: Math.max(0, w), ghost, reaction });
   }, [wake]);
+  const shown = useRef(scene);
+  shown.current = scene;
+  const hold = useCallback<Hold>((road, w, ghost) => {
+    const s = shown.current;
+    if (s.road === road && s.wait === w && s.reaction === undefined && s.ghost?.wait === ghost?.wait && !s.ghost?.road && Boolean(s.ghost?.both) === Boolean(ghost?.both)) return;
+    next.current = null;
+    // At once, so that the clock already has the length of this run when it is moved.
+    flushSync(() => (setOver(false), setScene({ road, wait: w, ghost })));
+  }, []);
   const stand = useCallback((road: S.Road) => {
     next.current = null;
     setOver(false);
@@ -249,7 +261,7 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
   const insets = useMemo(() => (panel ? (wide ? { left: 600, right: 16, top: 56, bottom: 60 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide ? 90 : 90, bottom: Math.max(0, room - 30) }), [panel, wide, room]);
   const f = run.at(time);
   const view = flat ? (
-    <div className={`absolute inset-0 p-4 ${panel ? "lg:pl-[620px] max-lg:pb-[490px]" : ""}`} style={panel ? undefined : { paddingBottom: room, paddingTop: 60 }}><BrakeFlat run={run} other={other} time={time} /></div>
+    <div className={`absolute inset-0 p-4 ${panel ? "lg:pl-[620px] max-lg:pb-[490px]" : ""}`} style={panel ? undefined : { paddingBottom: room, paddingTop: 60 }}><BrakeFlat run={run} other={other} time={time} names={scene.ghost?.both ? [scene.ghost.name === "The old code" ? "Your repaired code" : "Your code", scene.ghost.name] : undefined} /></div>
   ) : (
     <View3D id="latest-brake" look={look} clock={clock} tell={TELL} insets={insets} onFail={() => setFlat(true)} turn={turn} clear={hud} />
   );
@@ -364,7 +376,7 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
         <>
           <Side at={part}>
             {part === "rule" && <Rule drive={drive} onDone={() => finish("rule")} next={() => turnTo("code")} />}
-            {part === "code" && <Program text={kept.code} setText={(code) => change((k) => ({ ...k, code }))} drive={drive} next={() => turnTo("break")} onRun={setCodeRun}
+            {part === "code" && <Program text={kept.code} setText={(code) => change((k) => ({ ...k, code }))} drive={drive} hold={hold} clock={clock} next={() => turnTo("break")} onRun={setCodeRun}
               onHint={(whole) => save(S.ID, whole ? { title: TITLE, href: HREF, solution: true } : { title: TITLE, href: HREF, moreHints: 1 })}
               onWrong={(what, code) => save(S.ID, { title: TITLE, href: HREF, mistake: { what, code } })}
               onRight={(fixed) => (finish("code"), save(S.ID, { title: TITLE, href: HREF, mistake: get(S.ID)?.mistake ? { ...get(S.ID)!.mistake!, fixed } : undefined }))} />}

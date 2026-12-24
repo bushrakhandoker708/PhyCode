@@ -9,7 +9,11 @@ import Fold from "./Fold";
 import WhatIfRoad from "./WhatIfRoad";
 import { OPTION, QUIET } from "./frame";
 import RoadGraph from "./RoadGraph";
-import type { Drive } from "./StopCar";
+import Universes from "@/components/Labs/Universes";
+import { askLine, type Code } from "@/investigate/askCode";
+import type { Clock } from "@/labs/clock";
+import { brakePair, type Pair } from "@/labs/universe";
+import type { Drive, Hold } from "./StopCar";
 
 const Editor = dynamic(() => import("./editor"), { ssr: false, loading: () => <p className="py-10 text-muted">Opening the editor…</p> });
 const H = "text-3xl leading-tight sm:text-4xl";
@@ -130,7 +134,20 @@ const Picture: React.FC<{ road: S.Road; wait: number }> = ({ road, wait }) => {
 };
 
 /* Teach the computer */
-export const Program: React.FC<{ text: string; setText: (text: string) => void; drive: Drive; onHint: (whole: boolean) => void; onWrong: (what: string, code: string) => void; onRight: (code: string) => void; onRun: (run: { args: [number, number, number]; result: number | null; right: boolean }) => void; next: () => void }> = ({ text, setText, drive, onHint, onWrong, onRight, onRun, next }) => {
+/** Two runs on one road, for the debugger. The picture has `wait` in the first lane and `beside` in the second. */
+interface Two {
+  road: S.Road;
+  pair: Pair;
+  names: [string, string];
+  wait: number;
+  beside: { wait: number; name: string; both: true };
+  code?: Code;
+}
+const onRoad = (road: S.Road, wait: number) => Math.min(road.D / road.v, Math.max(0, wait));
+export const Program: React.FC<{ text: string; setText: (text: string) => void; drive: Drive; hold: Hold; clock: Clock; onHint: (whole: boolean) => void; onWrong: (what: string, code: string) => void; onRight: (code: string) => void; onRun: (run: { args: [number, number, number]; result: number | null; right: boolean }) => void; next: () => void }> = ({ text, setText, drive, hold, clock, onHint, onWrong, onRight, onRun, next }) => {
+  const [two, setTwo] = useState<Two | null>(null);
+  /** The last program that was wrong. The page opens with the one that crashed. */
+  const old = useRef({ road: S.ROAD, got: S.NAIVE });
   const [busy, setBusy] = useState(false);
   const [hints, setHints] = useState(0);
   const [verdict, setVerdict] = useState<S.Verdict | null>(null);
@@ -139,13 +156,16 @@ export const Program: React.FC<{ text: string; setText: (text: string) => void; 
   const run = async () => {
     setBusy(true);
     setVerdict(null);
+    setTwo(null);
     const got = await runMission<Outs>(text, S.FN, S.ROADS.map(({ v, D, a }) => ({ args: [v, D, a] })));
     if (!live.current) return;
     const v = S.judge(got.results ?? [], got.error, got.line);
+    let next: Two | null = null;
     const tell = () => {
       if (!live.current) return;
       setBusy(false);
       setVerdict(v);
+      setTwo(next?.pair.moments.length ? next : null);
       const at = "test" in v ? v.test : 0;
       const [road, result] = [S.ROADS[at], got.results?.[at]?.result];
       onRun({ args: [road.v, road.D, road.a], result: typeof result === "number" ? result : null, right: v.kind === "right" });
@@ -153,11 +173,22 @@ export const Program: React.FC<{ text: string; setText: (text: string) => void; 
       else onWrong(v.text, text);
     };
     // The car does what the program says, on the first road where it is wrong.
-    if (v.kind === "right") drive(S.ROAD, S.answer(S.ROAD), tell, { wait: S.NAIVE, name: "Before" });
-    else if ("got" in v) {
+    if (v.kind === "right") {
+      const { road, got: was } = old.current;
+      const now = S.answer(road);
+      next = { road, pair: brakePair(road, was, now, "repaired"), names: ["The old code", "Your repaired code"], wait: onRoad(road, now), beside: { wait: onRoad(road, was), name: "The old code", both: true } };
+      drive(road, next.wait, tell, next.beside);
+    } else if ("got" in v) {
       const road = S.ROADS[v.test];
       const right = S.answer(road);
-      drive(road, Math.min(road.D / road.v, Math.max(0, v.got)), tell, right >= 0 ? { wait: right, name: "Last moment" } : undefined);
+      // A time before the start is no decision that a driver could make, so there is nothing to put beside the reference.
+      if (v.got >= 0) {
+        const code = await askLine("latest-brake", text, S.FN, [road.v, road.D, road.a], v.got, `${v.got.toFixed(2)} s`);
+        if (!live.current) return;
+        old.current = { road, got: v.got };
+        next = { road, pair: brakePair(road, v.got, right), names: ["Your code", "The reference"], wait: onRoad(road, v.got), beside: { wait: onRoad(road, right), name: "The reference", both: true }, code };
+        drive(road, next.wait, tell, next.beside);
+      } else drive(road, 0, tell, right >= 0 ? { wait: right, name: "Last moment" } : undefined);
     } else tell();
   };
   const good = verdict?.kind === "right";
@@ -178,9 +209,10 @@ export const Program: React.FC<{ text: string; setText: (text: string) => void; 
           <div className={`space-y-3 border-l-4 pl-4 ${good ? "border-success" : "border-[#d9684a]"}`}>
             <p className="text-xl leading-snug first-letter:uppercase">{verdict.kind === "error" && verdict.line ? `Line ${verdict.line}: ` : ""}{verdict.text}</p>
             {shown?.clue && <p className="text-lg leading-snug" data-testid="code-clue">{shown.clue}</p>}
-            {shown && <Picture road={S.ROADS[shown.test]} wait={shown.got} />}
-            {shown && <WhatIfRoad key={`${shown.test} ${shown.got}`} road={S.ROADS[shown.test]} wait={Math.min(S.ROADS[shown.test].D / S.ROADS[shown.test].v, Math.max(0, shown.got))} drive={drive} />}
-            {good && <p className="text-lg">Same car, same brakes, 0.7 s earlier. The golden car is the old code: 54 km/h at the wall. Yours: 0 at the line.</p>}
+            {shown && !two && <Picture road={S.ROADS[shown.test]} wait={shown.got} />}
+            {good && <p className="text-lg">The same car on the same road, with the old code beside yours.</p>}
+            {two && <Universes pair={two.pair} clock={clock} names={two.names} code={two.code} ready={() => hold(two.road, two.wait, two.beside)} />}
+            {shown && <WhatIfRoad key={`${shown.test} ${shown.got}`} road={S.ROADS[shown.test]} wait={onRoad(S.ROADS[shown.test], shown.got)} drive={drive} />}
             {good && <button type="button" className={primaryAction} onClick={next} data-testid="code-next">Now break one</button>}
           </div>
         )}

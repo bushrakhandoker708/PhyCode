@@ -25,6 +25,7 @@ import JourneyBar from "@/components/Problems/JourneyBar";
 import ExplainerSlot from "@/components/Explainers/Slot";
 import { journeyNext } from "@/problems/journey";
 import DemoBar from "@/components/Problems/DemoBar";
+import EnergyWorlds from "@/components/Problems/EnergyWorlds";
 import { DEMO_FIXED, DEMO_PROBLEM, DEMO_WRONG } from "@/problems/demo";
 import { canBreak } from "@/problems/breaker";
 import {
@@ -992,9 +993,13 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
                     a={(firstFailing.test.args as number[])[2]}
                     got={firstFailing.got as number}
                     want={p.expected(firstFailing.test) as number}
+                    source={outcome.source}
                   />
                 )}
               </div>
+            )}
+            {p.id === "kinetic-energy" && firstFailing && typeof firstFailing.got === "number" && (
+              <EnergyWorlds key={outcome.source + firstFailing.test.args.join()} source={outcome.source} args={firstFailing.test.args as [number, number]} />
             )}
             <div className="flex flex-wrap gap-3">
               {yellow === "watch" && !(debugging && wide) && (

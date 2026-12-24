@@ -1,5 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Universes from "@/components/Labs/Universes";
+import { askLine, type Code } from "@/investigate/askCode";
 import { brakeRun, REACTION, type BrakeRun } from "@/labs/brake";
+import { Clock } from "@/labs/clock";
+import { brakePair } from "@/labs/universe";
+import { useTime } from "./useTime";
 
 /**
  * Counterfactual replay for the braking problem: the learner's own run beside other choices, all computed with the same
@@ -20,7 +25,7 @@ const metres = (x: number) => `${Math.round(x * 10) / 10} m`;
 const sec = (t: number) => `${t.toFixed(2)} s`;
 const outcome = (r: BrakeRun) => (r.touch ? `Hits the barrier at ${kmh(r.touch.v)}` : -r.over < 0.05 ? "Stops exactly at the barrier" : `Stops ${metres(-r.over)} before the barrier`);
 
-export default function Counterfactual({ v, D, a, got, want, start }: { v: number; D: number; a: number; got: number; want: number; /** Where the clock begins, in seconds: Phi's "rewind" opens it at the last safe decision. */ start?: number }) {
+export default function Counterfactual({ v, D, a, got, want, start, source }: { v: number; D: number; a: number; got: number; want: number; /** Where the clock begins, in seconds: Phi's "rewind" opens it at the last safe decision. */ start?: number; /** The program of this run, so that its line can be marked. */ source?: string }) {
   const lanes = useMemo<Lane[]>(() => {
     const list: Lane[] = [{ id: "mine", name: "Your code", change: `decides at ${sec(got)}`, run: brakeRun({ v, D, a, wait: got }), mine: true }];
     if (got - 0.5 >= 0) list.push({ id: "earlier", name: "Decide 0.5 s earlier", change: `decides at ${sec(got - 0.5)}`, run: brakeRun({ v, D, a, wait: got - 0.5 }) });
@@ -33,31 +38,23 @@ export default function Counterfactual({ v, D, a, got, want, start }: { v: numbe
 
   const end = Math.max(...lanes.map((l) => l.run.length));
   const far = Math.max(D * 1.08, ...lanes.map((l) => Math.min(l.run.stop, l.run.barrier) + 2), ...lanes.map((l) => l.run.barrier + 2));
-  const [t, setT] = useState(start ?? 0);
+  const pair = useMemo(() => (got >= 0 ? brakePair({ v, D, a }, got, want) : null), [v, D, a, got, want]);
+  const [clock] = useState(() => new Clock());
+  const t = useTime(clock);
   const [playing, setPlaying] = useState(false);
-  const last = useRef<number | null>(null);
+  const [code, setCode] = useState<Code>();
+  useEffect(() => clock.listen((c) => setPlaying(c.playing)), [clock]);
   useEffect(() => {
-    if (!playing) return;
-    let id = 0;
-    const step = (now: number) => {
-      const dt = last.current === null ? 0 : (now - last.current) / 1000;
-      last.current = now;
-      setT((x) => {
-        const n = x + dt;
-        if (n >= end) {
-          setPlaying(false);
-          return end;
-        }
-        return n;
-      });
-      id = requestAnimationFrame(step);
-    };
-    id = requestAnimationFrame(step);
-    return () => {
-      cancelAnimationFrame(id);
-      last.current = null;
-    };
-  }, [playing, end]);
+    clock.set(end);
+    clock.seek(start ?? 0);
+    return () => clock.stop();
+  }, [clock, end, start]);
+  useEffect(() => {
+    if (!source || !pair) return;
+    let live = true;
+    void askLine("latest-brake", source, "latest_brake", [v, D, a], got, sec(got)).then((c) => live && setCode(c));
+    return () => void (live = false);
+  }, [source, pair, v, D, a, got]);
 
   const mine = lanes[0].run;
   const events: [number, string][] = [
@@ -76,14 +73,15 @@ export default function Counterfactual({ v, D, a, got, want, start }: { v: numbe
   return (
     <div className="space-y-3 rounded border border-white/15 p-3" data-testid="counterfactual">
       <p className="text-sm font-semibold uppercase tracking-wider text-link">Counterfactual replay · the same model as the checker</p>
+      {pair && pair.moments.length > 0 && <Universes pair={pair} clock={clock} names={["Your code", "The reference"]} code={code} />}
       <p className="text-lg">What would have happened with a different decision? Every lane below runs on the same clock. Drag the time or press play.</p>
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           className="min-h-[44px] rounded border border-action px-4 font-semibold"
           onClick={() => {
-            if (t >= end) setT(0);
-            setPlaying((p) => !p);
+            if (playing) clock.pause();
+            else clock.play(t >= end ? 0 : t);
           }}
           data-testid="counterfactual-play"
         >
@@ -100,8 +98,7 @@ export default function Counterfactual({ v, D, a, got, want, start }: { v: numbe
             step={0.01}
             value={t}
             onChange={(e) => {
-              setPlaying(false);
-              setT(Number(e.target.value));
+              clock.seek(Number(e.target.value));
             }}
             className="flex-1 accent-[#d8b04a]"
             aria-label="Time in the simulation"
@@ -144,7 +141,7 @@ export default function Counterfactual({ v, D, a, got, want, start }: { v: numbe
           <ol className="text-base">
             {events.map(([when, what]) => (
               <li key={what}>
-                <button type="button" className={`min-h-[36px] text-left underline-offset-4 hover:underline ${Math.abs(when - t) < 0.03 ? "font-semibold text-link" : ""}`} onClick={() => (setPlaying(false), setT(Math.min(when, end)))}>
+                <button type="button" className={`min-h-[36px] text-left underline-offset-4 hover:underline ${Math.abs(when - t) < 0.03 ? "font-semibold text-link" : ""}`} onClick={() => clock.seek(Math.min(when, end))}>
                   <span className="tabular-nums">{sec(when)}</span> {what}
                 </button>
               </li>

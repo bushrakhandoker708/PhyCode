@@ -64,6 +64,13 @@ We found no usable page of The Physics Classroom in our search and did not rely 
 
 **The film with three stops.** On the braking page, "The missing 14 metres" can also be watched. It stops at "Makes sense, right?", at the braking triangle and at the last question. What the page says next depends on the answer. "Let me test it myself" leaves the film for the real car, where the moment of the decision and the reaction time can both be changed. The learner's own result then stands beside the film. Nobody has to answer, and all of it can be read instead. The page offers the film only when its files are in `public/films/missing-14-metres`.
 
+**The Parallel Universe Debugger.** When a program is wrong, two runs start on one clock: what the program decided, and the reference. The page looks for the first time at which they differ, and marks it. A click on the mark sets both runs to that time and shows the two values, the difference and the line of code that gave the number.
+
+- Braking: the decision differs first (1.05 s with the program that crashed). The speeds differ only when the brakes of one car work, so this is a second mark. "First divergence" stands only at a time that was found by comparing both runs.
+- Kinetic energy: a formula has no time. So the program is asked for the energy at 121 speeds, and its answers become the law of a second world, in which the plate takes 50,000 J on every metre. The speed there falls as the learner's formula demands. When a formula describes no such world, for example because a slower car has more energy, the page gives the reason and draws nothing.
+- The marked expression is the one that computed the answer. The page does not say that it is the mistake.
+- After the repair, the old program drives beside the new one.
+
 ## Choices between the two briefs
 
 Where the review and the director's script differ, the later script decides.
