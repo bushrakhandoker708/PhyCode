@@ -123,6 +123,18 @@ export const LESSONS: Lesson[] = [
       { id: "assumptions", full: /\b(same mass|mass (stays|is) (the same|constant)|much slower than light|non-?relativistic)\b/i, ask: t("What must stay the same for “four times” to hold?", "“চার গুণ” খাটতে কী একই থাকতে হবে?") },
     ],
   },
+  {
+    id: "wide-pool", concept: "pressure", after: "pressure-1", title: t("Pressure under water", "পানির নিচে চাপ"),
+    says: t("A wide lake holds much more water than a thin pipe. So at the same depth, the pressure at the bottom of the lake is larger. Teach me if I am wrong.", "সরু নলের চেয়ে বড় হ্রদে অনেক বেশি পানি থাকে। তাই একই গভীরতায় হ্রদের তলায় চাপ বেশি। ভুল হলে আমাকে শেখাও।"),
+    criteria: [
+      { id: "relationship", full: /\b(only (the )?depth|depends? (only )?on (the )?depth|same (pressure|depth)|pressure (is|stays) (the )?(same|equal)|(width|shape|size|amount of water) does(n'?t| not) matter|does(n'?t| not) depend on (the )?(width|shape|size|amount))\b|গভীরতার (উপর|ওপর)|একই চাপ|চাপ (একই|সমান)/i, part: /\b(deep(er)?|depth|height)\b|গভীর/i, against: /\b(wider|more water|bigger|larger) .{0,30}\b(more|larger|higher|bigger) pressure\b/i, ask: t("If not the amount of water, what decides the pressure?", "পানির পরিমাণ না হলে চাপ কীসে ঠিক হয়?") },
+      { id: "formula", equation: "pressure", full: /(ρ|\brho\b) ?\*? ?g ?\*? ?h\b/i, ask: t("Which formula gives the pressure? Is the width in it?", "কোন সূত্রে চাপ পাওয়া যায়? তাতে কি চওড়া আছে?") },
+      { id: "reasoning", full: /\b(directly above|water above|column|(weight|force) .{0,30}\barea|(larger|bigger|wider) (area|bottom|floor)|spread\w* (over|out)|per (unit )?area|per square)\b|ঠিক (উপরের|ওপরের)|ক্ষেত্রফল/i, part: /\b(because|weight|area)\b|কারণ|ওজন/i, ask: t("The lake does weigh more. Where does that extra weight rest?", "হ্রদের পানির ওজন তো বেশিই। সেই বাড়তি ওজন কোথায় পড়ে?") },
+      { id: "evidence", full: /\b\d[\d,.]* ?(pa|kpa|pascals?)\b|\b(connected|joined|u[- ]?(tube|shaped)|teapot|hose)\b|same level|সংযুক্ত|কেটলি/i, part: /\b(test|try|experiment|measure|dive|ears?)\b|পরীক্ষা|কান/i, ask: t("What is the extra pressure 2 m down, in each of them? Or join them with a tube: what happens?", "২ মিটার নিচে দুটোতে বাড়তি চাপ কত? অথবা নল দিয়ে জুড়ে দিলে কী হয়?") },
+      { id: "assumptions", full: /\b(same (liquid|fluid|density|water)|salt|sea ?water|at rest|still water|not (moving|flowing))\b|একই (তরল|ঘনত্ব)|লবণ|স্থির/i, ask: t("Does it still hold if one is filled with salt water?", "একটায় লবণ পানি থাকলেও কি খাটে?") },
+      { id: "limits", full: /\b(total (force|push)|force on the (whole )?(bottom|floor)|whole (bottom|floor))\b|মোট বল/i, ask: t("Is anything larger at the bottom of the lake?", "হ্রদের তলায় কি কিছুই বেশি নয়?") },
+    ],
+  },
 ];
 
 export const lessonById = (id: string) => LESSONS.find((lesson) => lesson.id === id);

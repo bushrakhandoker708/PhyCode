@@ -1,8 +1,8 @@
 // A second writer for search questions: Gemma on this computer, which knows neither the search nor the other test files.
-// node tests/search/write.mjs <dev|final> <out file>      Labels are the subject that was asked for; a person or a second reader checks them.
+// node tests/search/write.mjs <dev|final|last> <out file>      Labels are the subject that was asked for; a person or a second reader checks them.
 import fs from "node:fs";
 const [mode, file] = process.argv.slice(2);
-const WHO = { dev: ["a 14-year-old school student", "a parent helping with homework"], final: ["a curious 11-year-old", "a first-year university student in a hurry"] }[mode];
+const WHO = { dev: ["a 14-year-old school student", "a parent helping with homework"], final: ["a curious 11-year-old", "a first-year university student in a hurry"], last: ["a science club member aged 16", "an adult who left school long ago and is curious"] }[mode];
 const ABOUT = {
   rain: "how rain forms and why it rains", escape: "the speed a rocket needs to leave the Earth for good", braking: "how far or how late a car can brake before it hits something",
   buoyancy: "why things float or sink in water", sunflower: "the spiral pattern of sunflower seeds and the golden angle", orbit: "why the Moon and satellites stay in orbit",
@@ -25,7 +25,7 @@ Reply as JSON: {"en": [...], "bn": [...], "banglish": [...]}`;
 const lines = [`# kind | style | question | subjects that count as right. Written by Gemma 4 on this computer as ${WHO.join(" and ")}, ${mode} set.`], seen = new Set();
 const jobs = [...Object.entries(ABOUT).map(([k, v]) => ["core", k, v, 3]), ...Object.entries(NONE).map(([k, v]) => [k, "-", v, 6])];
 for (const [i, [kind, want, about, n]] of jobs.entries()) {
-  const got = await ask(about, WHO[i % 2], (mode === "dev" ? 100 : 900) + i, n).catch((e) => (console.error(want, e.message), {}));
+  const got = await ask(about, WHO[i % 2], ({ dev: 100, final: 900, last: 1700 })[mode] + i, n).catch((e) => (console.error(want, e.message), {}));
   for (const style of ["en", "bn", "banglish"]) for (const q of (got[style] ?? []).slice(0, n)) {
     const text = q.replace(/[|\n]/g, " ").trim();
     if (text && !seen.has(text)) { seen.add(text); lines.push(`${kind} | ${style} | ${text} | ${want}`); }

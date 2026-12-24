@@ -1,0 +1,56 @@
+in top three [plain] how much road do I need to stop at 80 km/h -> braking, dijkstra, rain
+in top three [plain] why is a heavy friend easy to lift in the sea -> clouds-float, buoyancy, pressure
+in top three [plain] what happens in a crash between two cars that stick together -> braking, momentum, sorting
+in top three [bengali] আকাশ থেকে বৃষ্টি নামে কেন -> rain, raindrop-speed, sliding-window
+in top three [banglish] akash theke brishti name keno -> rain, raindrop-speed, sliding-window
+missed [code] find the smallest value that passes a test -> force, buoyancy, momentum
+in top three [code] low high mid loop -> loops, binary-search
+MISLEADING [code] grid search with a heuristic -> bfs, a-star, dijkstra
+in top three [code] sort events by time -> sorting, event-simulation, momentum
+in top three [code] bisection until the gap is small -> binary-search
+in top three [code] reuse answers of smaller subproblems -> dp
+in top three [paraphrase] what makes water fall out of the sky -> free-fall, rain, clouds-float
+in top three [paraphrase] why can people lie on the Dead Sea without swimming -> buoyancy, rain, clouds-float
+in top three [paraphrase] why does a diver need a strong suit -> buoyancy, pressure
+in top three [paraphrase] how can I look up a word in a dictionary fastest -> escape, braking, binary-search
+in top three [paraphrase] how does a map app choose the best road -> dijkstra, braking, a-star
+in top three [paraphrase] does a dropped coin and a thrown coin land together -> projectile, free-fall, rain
+{
+ "more": {
+  "top1": "96/104",
+  "top3": "103/104",
+  "mrr": 0.958,
+  "coverage": "88/104",
+  "written": "57/104",
+  "asked": "3/132",
+  "answeredWithoutSupport": "0/28",
+  "offeredWithoutSupport": "2/28",
+  "medianMs": 0.37,
+  "p95Ms": 1.81
+ },
+ "core": {
+  "rightFirst": "87/104",
+  "rightInThree": "103/104",
+  "saidNo": "16/104",
+  "misleading": "1/104"
+ },
+ "open": {
+  "rightFirst": "0/12",
+  "saidNo": "12/12",
+  "misleading": "0/12"
+ },
+ "outside": {
+  "saidNo": "16/16",
+  "misleading": "0/16"
+ },
+ "styles": {
+  "plain": "15/18",
+  "informal": "10/10",
+  "typo": "12/12",
+  "bengali": "14/15",
+  "banglish": "14/15",
+  "equation": "8/8",
+  "code": "8/14",
+  "paraphrase": "6/12"
+ }
+}

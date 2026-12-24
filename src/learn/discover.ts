@@ -5,6 +5,7 @@
  * Phi Diagnose is not used here: it was trained on one mission's explanations and answers no general science question.
  */
 import { EVERYDAY, subjectById } from "../phi/registry.ts";
+import { ANSWERS, type WrittenId } from "./answers.ts";
 import { findEquation } from "./equations.ts";
 import { INVESTIGATIONS, investigation, type Investigation } from "./investigations.ts";
 import { read, type Idea } from "./words.ts";
@@ -67,13 +68,15 @@ interface Frame {
   also: Idea[];
   /** The answer: an investigation, one of Phi's checked everyday answers (by the start of its question), or the meaning of a subject. */
   why?: string;
+  /** One of the written answers in answers.ts. */
+  text?: WrittenId;
   everyday?: string;
   term?: string;
 }
-const f = (subject: string, when: string, also = "", answer: Pick<Frame, "why" | "everyday" | "term"> = {}): Frame => ({ subject, when: when.split("|").map((group) => group.trim().split(" ")), also: also.split(" ").filter(Boolean), ...answer });
+const f = (subject: string, when: string, also = "", answer: Pick<Frame, "why" | "text" | "everyday" | "term"> = {}): Frame => ({ subject, when: when.split("|").map((group) => group.trim().split(" ")), also: also.split(" ").filter(Boolean), ...answer });
 const FRAMES: Frame[] = [
-  f("rain", "RAIN | CLOUD WATER | CLOUD WATER FALL | CLOUD DROP | CLOUD DROP WATER | VAPOUR", "WATER CLOUD DROP FALL VAPOUR AIR EARTH SPACE STAY LEAVE STOP", { why: "rain" }),
-  f("clouds-float", "CLOUD FLOAT | CLOUD STAY | CLOUD FALL | CLOUD FLOAT FALL", "AIR HEAVY WATER DROP THING STAY FLOAT FALL EARTH", { why: "clouds-float" }),
+  f("rain", "RAIN | CLOUD WATER | CLOUD WATER FALL | WATER FALL SKY | WATER SKY | CLOUD DROP | CLOUD DROP WATER | VAPOUR", "WATER CLOUD DROP FALL VAPOUR AIR EARTH SPACE STAY LEAVE STOP SKY RAIN", { why: "rain" }),
+  f("clouds-float", "CLOUD FLOAT | CLOUD STAY | CLOUD FALL | CLOUD FLOAT FALL | CLOUD STAY SKY | CLOUD FALL SKY", "AIR HEAVY WATER DROP THING STAY FLOAT FALL EARTH SKY DEEP", { why: "clouds-float" }),
   f("raindrop-speed", "RAIN SPEED | RAIN TERMINAL | DROP SPEED | DROP TERMINAL", "FALL CLOUD AIR DROP RAIN STOP FARTHEST", { why: "raindrop-speed" }),
   f("thunder", "THUNDER | LIGHTNING SOUND | LIGHTNING AFTER | LIGHTNING", "LIGHTNING SOUND AFTER DISTANCE FARTHEST SPEED THUNDER CLOUD", { why: "thunder" }),
 
@@ -81,13 +84,13 @@ const FRAMES: Frame[] = [
   f("escape", "ROCKET LEAVE | EARTH LEAVE | EARTH LAUNCH | ROCKET SPEED | ROCKET EARTH | SPEED LEAVE EARTH | GRAVITY LEAVE | SPEED FALL LAUNCH | LEAVE PLANET", "SPEED GRAVITY EARTH PLANET SPACE LAUNCH MOST SHORTEST HEAVY MASS FALL DISTANCE MOVING PULL HARDER ROCKET", { term: "escape velocity" }),
   f("force", "ROCKET SPACE PUSH | ROCKET AIR | ROCKET FLYING", "MOVING SPACE PUSH", { everyday: "how does a rocket fly" }),
 
-  f("braking", "BRAKE | CAR STOP | CAR DISTANCE STOP | STOP DISTANCE | CAR WALL | BRAKE WALL", "SPEED DISTANCE ROAD WALL CRASH CAR STOP HEAVY MOVING AFTER BRAKE MOST SHORTEST FARTHEST HARDER"),
+  f("braking", "BRAKE | CAR STOP | CAR DISTANCE STOP | STOP DISTANCE | CAR WALL | BRAKE WALL", "SPEED DISTANCE ROAD WALL CRASH CAR STOP HEAVY MOVING AFTER BRAKE MOST SHORTEST FARTHEST HARDER", { text: "stopping-distance" }),
   f("braking", "CAR DOUBLE | BRAKE DOUBLE | STOP DOUBLE | CAR SPEED DANGER | DOUBLE SPEED DANGER | DOUBLE SPEED DISTANCE", "SPEED ENERGY DISTANCE STOP BRAKE CAR KINETIC DANGER MOVING", { everyday: "if i double the speed" }),
-  f("braking", "WET BRAKE | WET ROAD STOP | WET CAR | WET ROAD", "DISTANCE STOP CAR ROAD BRAKE SPEED"),
-  f("braking", "CAR CRASH | CAR CRASH STOP", "SPEED ROAD STOP BRAKE CRASH WALL"),
-  f("sorting", "SORT | CRASH SORT | CAR CRASH AFTER", "LIST CAR CRASH ALGO SORTED AFTER"),
+  f("braking", "WET BRAKE | WET ROAD STOP | WET CAR | WET ROAD", "DISTANCE STOP CAR ROAD BRAKE SPEED", { text: "wet-road" }),
+  f("braking", "CAR CRASH | CAR CRASH STOP", "SPEED ROAD STOP BRAKE CRASH WALL", { text: "stopping-distance" }),
+  f("sorting", "SORT | CRASH SORT | CAR CRASH AFTER", "LIST CAR CRASH ALGO SORTED AFTER", { text: "sorting" }),
 
-  f("buoyancy", "FLOAT | SINK | FLOAT SINK | FLOAT THING", "WATER THING HEAVY LIGHTW STONE WOOD DENSITY LIGHTER ARCHIMEDES STAY FALL FORCE PUSH MASS WEIGHT SHIP", { term: "buoyancy" }),
+  f("buoyancy", "FLOAT | SINK | FLOAT SINK | FLOAT THING", "WATER THING HEAVY LIGHTW STONE WOOD DENSITY LIGHTER ARCHIMEDES STAY FALL FORCE PUSH MASS WEIGHT SHIP", { text: "float-sink" }),
   f("buoyancy", "ARCHIMEDES | SHIP WATER", "FLOAT WATER SHIP FORCE", { term: "buoyancy" }),
   f("buoyancy", "SHIP FLOAT | SHIP SINK | STEEL FLOAT | STEEL SINK | SHIP HEAVY", "WATER HEAVY STEEL SHIP STONE FLOAT SINK MASS WEIGHT LIST DEEP", { everyday: "why do boats ships" }),
   f("buoyancy", "ICE FLOAT | ICE WATER | ICE SINK | WOOD FLOAT", "WATER STAY FLOAT ICE", { everyday: "why does ice float" }),
@@ -97,7 +100,7 @@ const FRAMES: Frame[] = [
   f("buoyancy", "WATER LIGHTER FEEL | WATER LIGHTER | WATER LIGHTW FEEL | WATER WEIGHT", "HEAVY PUSH FEEL LIGHTW LIGHTER DEEP", { everyday: "why do i feel lighter" }),
   f("density", "DENSITY", "MASS WATER THING", { term: "density" }),
 
-  f("sunflower", "SUNFLOWER | SEED SPIRAL | SEED PATTERN | GOLDEN | SEED ANGLE | PLANT SPIRAL | PLANT PATTERN", "SEED SPIRAL GOLDEN ANGLE PLANT PATTERN THING ORBIT ALGO"),
+  f("sunflower", "SUNFLOWER | SEED SPIRAL | SEED PATTERN | GOLDEN | SEED ANGLE | PLANT SPIRAL | PLANT PATTERN", "SEED SPIRAL GOLDEN ANGLE PLANT PATTERN THING ORBIT ALGO", { text: "sunflower" }),
 
   f("orbit", "MOON FALL | MOON STAY | MOON CRASH", "EARTH ORBIT GRAVITY STAY SPACE FALL PULL", { everyday: "why does the moon not fall" }),
   f("orbit", "ORBIT EARTH | ORBIT MOON | ORBIT SATELLITE | SATELLITE FALL | SATELLITE STAY | SATELLITE | ORBIT SPACE | ORBIT PLANET", "EARTH GRAVITY MOON SPACE FALL STAY SPEED PULL THING ORBIT SATELLITE", { term: "orbits" }),
@@ -105,7 +108,8 @@ const FRAMES: Frame[] = [
   f("orbit", "KEPLER | PLANET SUN SPEED | ORBIT SPEED | SATELLITE SPEED | PLANET SPEED DISTANCE", "DISTANCE ORBIT SUN PLANET SATELLITE EARTH", { everyday: "why does orbital speed change" }),
   f("orbit", "ASTRONAUT | ASTRONAUT FLOAT | SATELLITE FLOAT | SPACE FLOAT", "FLOAT SPACE SATELLITE GRAVITY ORBIT EARTH PULL FALL FEEL", { everyday: "why do astronauts float" }),
 
-  f("gravity", "GRAVITY | PULL EARTH | GRAVITY PLANET | GRAVITY MOON", "EARTH PULL FORCE PLANET MOON THING SPACE MASS STAY", { term: "gravitation" }),
+  f("gravity", "GRAVITY PLANET | GRAVITY MOON | PULL MOON | PULL PLANET", "EARTH PULL FORCE GRAVITY THING MASS WEIGHT", { text: "planet-gravity" }),
+  f("gravity", "GRAVITY | PULL EARTH", "EARTH PULL FORCE PLANET MOON THING SPACE MASS STAY", { term: "gravitation" }),
   f("gravity", "GRAVITY DISTANCE | PULL DISTANCE | GRAVITY DOUBLE", "EARTH FALL PULL FORCE DOUBLE GRAVITY SPACE LEAVE MOST", { everyday: "why does gravity get weaker" }),
   f("gravity", "MOON WEIGHT | PLANET WEIGHT | MOON GRAVITY WEIGHT | MOON HEAVY | MOON LIGHTER | MOON LIGHTW FEEL", "EARTH GRAVITY LIGHTER MASS SHORTEST LIGHTW FEEL", { everyday: "why do i weigh less on the moon" }),
   f("free-fall", "HEAVY FALL | FEATHER | FEATHER FALL | FALL THING SPEED | HEAVY LIGHTW FALL | THROW FALL AFTER", "THING LIGHTW SPEED EARTH AIR MOON STONE AFTER GRAVITY MASS FEATHER", { everyday: "does a heavy stone rock" }),
@@ -116,26 +120,29 @@ const FRAMES: Frame[] = [
   f("force", "PUSH HEAVY | PUSH HARDER | PUSH CART | PUSH CAR | HEAVY MOVING | THING HEAVY SPEED", "HARDER CART CAR HEAVY LIGHTW THING FORCE MASS SPEED MOVING LIGHTER", { everyday: "why does a full trolley" }),
   f("velocity", "RACE | RACE SPEED | VELOCITY", "SPEED DISTANCE MOST FARTHEST DIRECTION", { term: "velocity" }),
 
-  f("projectile", "PROJECTILE | THROW | THROW DISTANCE | THROW ANGLE | BALL DISTANCE | BALL ANGLE", "BALL ANGLE FARTHEST DISTANCE MOST THROW MOVING THING FORCE SPEED", { everyday: "which angle throw ball" }),
+  f("projectile", "THROW DISTANCE | BALL DISTANCE | THROW EQUATION | BALL THROW DISTANCE | PROJECTILE DISTANCE", "BALL ANGLE FARTHEST DISTANCE MOST THROW MOVING THING FORCE SPEED EQUATION", { text: "throw-distance" }),
+  f("projectile", "PROJECTILE | THROW | THROW ANGLE | BALL ANGLE", "BALL ANGLE FARTHEST DISTANCE MOST THROW MOVING THING FORCE SPEED", { everyday: "which angle throw ball" }),
 
+  f("pressure", "PRESSURE WATER | PRESSURE DEEP | PRESSURE WATER DEEP", "WATER DEEP HEAVY THING FEEL FORCE STAY WEIGHT DISTANCE MOST HARDER", { text: "depth-pressure" }),
   f("pressure", "PRESSURE | PRESSURE WATER | PRESSURE DEEP | WATER DEEP THING | WATER DEEP HEAVY | WATER DEEP FEEL", "WATER DEEP HEAVY THING FEEL FORCE STAY WEIGHT DISTANCE MOST", { term: "pressure" }),
   f("pressure", "EAR WATER | EAR DEEP | EAR PRESSURE", "WATER DEEP TERMINAL PRESSURE FEEL", { everyday: "why do my ears hurt" }),
 
-  f("momentum", "MOMENTUM | MOMENTUM CRASH | BALL CRASH | BILLIARD | BILLIARD CRASH | THING CRASH | CRASH", "CRASH BALL THING MASS SPEED STOP CAR EVENT FORCE", { term: "momentum" }),
+  f("momentum", "MOMENTUM CRASH | BALL CRASH | BILLIARD | BILLIARD CRASH | THING CRASH | CRASH | MOMENTUM KEEP", "CRASH BALL THING MASS SPEED STOP CAR EVENT FORCE", { text: "collision" }),
+  f("momentum", "MOMENTUM", "CRASH BALL THING MASS SPEED STOP CAR EVENT FORCE", { term: "momentum" }),
   f("momentum", "AIRBAG", "CRASH CAR STOP", { everyday: "why do airbags" }),
   f("momentum", "RECOIL", "PUSH MOVING", { everyday: "why does a gun recoil" }),
   f("event-simulation", "QUEUE | EVENT CRASH | EVENT BALL", "CRASH BALL ALGO SORT AFTER", { term: "priority queue" }),
 
   f("binary-search", "BINSEARCH | BINSEARCH LOOP | SEARCH SORTED | SEARCH HALF | HALF ALGO | GUESS LIST | GUESS SHORTEST | HALF BIGO | HALF LIST", "LIST SEARCH SORTED ALGO SPEED SHORTEST HALF THING STOP LOOP", { term: "binary search" }),
-  f("sliding-window", "WINDOW | CONSEC SUM | CONSEC MOST | DAYS SUM | DAYS MOST | RAIN DAYS MOST | CONSEC DAYS", "MOST SUM LIST ALGO DAYS RAIN SEARCH CONSEC WINDOW FARTHEST"),
-  f("dijkstra", "DIJKSTRA | ROUTE SHORTEST | ROUTE COST | ROUTE MAP | ROUTE SEARCH | ROUTE DISTANCE | ROVER ROUTE", "MAP ROAD SHORTEST COST SEARCH ALGO DISTANCE SPEED ROVER MOST DIFFERENT GRID WALL FARTHEST SPACE EARTH"),
-  f("a-star", "ASTAR", "ROUTE SEARCH MAP ALGO SHORTEST GRID"),
-  f("bfs", "BFS | GRID SEARCH | GRID LEVEL | LEVEL SEARCH | GRID ALGO | LEVEL ALGO | ROVER ALGO", "LEVEL SEARCH MAP ALGO ROUTE GRID ROVER DFS WALL"),
-  f("dp", "DP", "ALGO COST"),
+  f("sliding-window", "WINDOW | CONSEC SUM | CONSEC MOST | DAYS SUM | DAYS MOST | RAIN DAYS MOST | CONSEC DAYS", "MOST SUM LIST ALGO DAYS RAIN SEARCH CONSEC WINDOW FARTHEST", { text: "sliding-window" }),
+  f("dijkstra", "DIJKSTRA | ROUTE SHORTEST | ROUTE COST | ROUTE MAP | ROUTE SEARCH | ROUTE DISTANCE | ROVER ROUTE", "MAP ROAD SHORTEST COST SEARCH ALGO DISTANCE SPEED ROVER MOST DIFFERENT GRID WALL FARTHEST SPACE EARTH", { text: "dijkstra" }),
+  f("a-star", "ASTAR", "ROUTE SEARCH MAP ALGO SHORTEST GRID", { text: "a-star" }),
+  f("bfs", "BFS | GRID | GRID SEARCH | GRID LEVEL | LEVEL SEARCH | GRID ALGO | LEVEL ALGO | ROVER ALGO", "LEVEL SEARCH MAP ALGO ROUTE GRID ROVER DFS WALL", { text: "bfs" }),
+  f("dp", "DP", "ALGO COST", { text: "dp" }),
   f("return", "RETURN | NONE | RETURN NONE | RETURN FUNCTION", "FUNCTION ALGO NONE RETURN", { everyday: "my function returns none" }),
   f("return", "PRINT RETURN", "FUNCTION ALGO DIRECTION", { everyday: "what is the difference between print" }),
   f("order", "ORDER", "ALGO", { term: "expressions" }),
-  f("loops", "LOOP | LOOP LIST | LOOP ALGO", "LIST ALGO STOP FUNCTION"),
+  f("loops", "LOOP | LOOP LIST | LOOP ALGO", "LIST ALGO STOP FUNCTION", { text: "loops" }),
   f("big-o", "BIGO", "ALGO SEARCH SPEED", { term: "big o" }),
 ];
 const EQUATION_SUBJECT: Record<string, string> = { "kinetic-energy": "energy", "second-law": "force", gravity: "gravity", attraction: "gravity", "orbital-speed": "orbit", velocity: "velocity", displacement: "velocity", momentum: "momentum", projectile: "projectile", pressure: "pressure", buoyancy: "buoyancy" };
@@ -176,14 +183,15 @@ const pagesOf = (subject: string) => {
   return [...own, ...PLACES.filter((place) => place.subject === subject)];
 };
 const everyday = (start: string) => EVERYDAY.find(({ ask }) => ask.startsWith(start));
-export function explanationOf(frame: Pick<Frame, "everyday" | "term">): Explained | undefined {
+export function explanationOf(frame: Pick<Frame, "text" | "everyday" | "term">): Explained | undefined {
+  if (frame.text) return { ...ANSWERS[frame.text], exact: true };
   const written = frame.everyday ? everyday(frame.everyday) : undefined;
   const subject = subjectById(written?.id ?? frame.term ?? "");
   if (!subject) return undefined;
   return { title: subject.name.en, text: written ? written.say.en : subject.what.en, href: subject.home?.href ?? null, exact: Boolean(written) };
 }
 /** For the test: every answer that a frame names exists. */
-export const missingAnswers = () => FRAMES.filter((frame) => (frame.why && !investigation(frame.why)) || (frame.everyday && !everyday(frame.everyday)) || (frame.term && !subjectById(frame.term))).map((frame) => frame.why ?? frame.everyday ?? frame.term);
+export const missingAnswers = () => FRAMES.filter((frame) => (frame.why && !investigation(frame.why)) || (frame.everyday && !everyday(frame.everyday)) || (frame.term && !subjectById(frame.term)) || (frame.text && !ANSWERS[frame.text])).map((frame) => frame.why ?? frame.everyday ?? frame.term);
 
 export function rank(question: string) {
   const { ideas, unknown, heard } = read(question);
@@ -232,5 +240,6 @@ export function probe(question: string) {
 export const textsFor = () => [
   ...INVESTIGATIONS.map((i) => ({ subject: i.id, text: `${i.question} ${i.answer}` })),
   ...PLACES.map(({ subject, title, what }) => ({ subject, text: `${title}. ${what}` })),
-  ...FRAMES.flatMap((frame) => { const e = frame.everyday && everyday(frame.everyday); const x = explanationOf(frame); return x ? [{ subject: frame.subject, text: `${e ? e.ask : x.title}. ${x.text}` }] : []; }),
+  ...Object.keys(ANSWERS).flatMap((id) => { const at = FRAMES.find((frame) => frame.text === id); return at ? [{ subject: at.subject, text: `${ANSWERS[id as WrittenId].title}. ${ANSWERS[id as WrittenId].text}` }] : []; }),
+  ...FRAMES.filter((frame) => !frame.text).flatMap((frame) => { const e = frame.everyday && everyday(frame.everyday); const x = explanationOf(frame); return x ? [{ subject: frame.subject, text: `${e ? e.ask : x.title}. ${x.text}` }] : []; }),
 ];
