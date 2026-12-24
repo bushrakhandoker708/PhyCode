@@ -2288,6 +2288,123 @@ def _(a):
     expect(a.page.get_by_test_id('rover-mine')).to_contain_text('Your search examined')
     assert not a.problems, a.problems
 
+@test('T97', 'Two students, the same code: the wrong search really runs, the two explanations get different steps with their scores and the keyword pick, a wrong check answer makes Phi try another step, and your own words get a reading')
+def _(a):
+    a.go('/mission/escape-from-earth?demo=1')
+    expect(a.page.get_by_test_id('two-a-diagnosis')).to_be_visible(timeout=90000)
+    expect(a.page.get_by_test_id('two-run')).to_contain_text('Checker')
+    assert a.page.get_by_test_id('two-a-step').inner_text() != a.page.get_by_test_id('two-b-step').inner_text()
+    expect(a.page.get_by_test_id('two-a-diagnosis')).to_contain_text('Keyword matching alone would pick')
+    a.page.get_by_test_id('two-a-check').locator('label').nth(1).click()
+    expect(a.page.get_by_test_id('two-a-verdict')).to_contain_text('Not yet')
+    before = a.page.get_by_test_id('two-a-step').inner_text()
+    a.page.get_by_test_id('two-a-another').click()
+    assert a.page.get_by_test_id('two-a-step').inner_text() != before
+    a.page.get_by_test_id('two-mine').fill('I returned low because the loop had already stopped and low was closer')
+    a.page.get_by_test_id('two-ask').click()
+    expect(a.page.get_by_test_id('two-you-diagnosis')).to_contain_text('SVM margins')
+    assert not a.problems, a.problems
+
+
+@test('T98', 'Inside your code: a failed braking answer runs again with a line trace beside the replay; stepping moves the line and the variables, and the decision button moves the 3D replay to the returned time')
+def _(a):
+    a.go('/solve/latest-brake')
+    editor = a.page.locator('.cm-content').first
+    expect(editor).to_be_visible(); a.page.wait_for_timeout(800)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete'); a.page.keyboard.insert_text("def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.page.get_by_test_id('problem-submit').click()
+    a.page.get_by_test_id('problem-watch').click()
+    expect(a.page.get_by_test_id('brake-trace')).to_be_visible(timeout=60000)
+    a.page.get_by_test_id('trace-step').click(); a.page.get_by_test_id('trace-step').click()
+    expect(a.page.get_by_test_id('trace-vars')).to_contain_text('1.750')
+    expect(a.page.get_by_test_id('trace-maths')).to_contain_text('14.00 m')
+    expect(a.page.get_by_test_id('trace-link')).to_contain_text('not something measured')
+    seek = a.page.get_by_test_id('trace-seek')
+    if seek.count():
+        seek.click()
+        expect(a.page.get_by_test_id('trace-link')).to_contain_text('Replay at 1.75 s')
+    assert not a.problems, a.problems
+
+
+@test('T99', 'The try challenge is one journey: a bar shows the stage and the minutes left, a solved problem leads straight to the next one, a failed braking answer moves the bar to Repair, and the beginner explainer opens and closes')
+def _(a):
+    a.go('/try')
+    a.page.get_by_test_id('try-start').click()
+    bar = a.page.get_by_test_id('journey-bar')
+    expect(bar).to_contain_text('0 of 3 solved')
+    expect(a.page.get_by_test_id('journey-understand')).to_have_attribute('data-state', 'now')
+    a.page.get_by_test_id('explainer-open').click()
+    expect(a.page.get_by_test_id('explainer-energy')).to_be_visible(timeout=30000)
+    a.page.get_by_test_id('explainer-open').click()
+    editor = a.page.locator('.cm-content').first
+    a.page.wait_for_timeout(800)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete'); a.page.keyboard.insert_text("def kinetic_energy(m, v):\n    return 0.5 * m * v * v\n")
+    a.page.get_by_test_id('problem-submit').click()
+    nxt = a.page.get_by_test_id('problem-next').first
+    expect(nxt).to_contain_text('Step 2 of 3', timeout=60000)
+    nxt.click()
+    a.page.wait_for_url(re.compile('latest-brake.*journey=try'))
+    editor = a.page.locator('.cm-content').first
+    expect(editor).to_be_visible(); a.page.wait_for_timeout(800)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete'); a.page.keyboard.insert_text("def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('journey-repair')).to_have_attribute('data-state', 'now', timeout=60000)
+    assert not a.problems, a.problems
+
+
+@test('T100', 'The 90-second tour: the real braking problem with a labelled example answer, each step ticked only when done, and nothing written to the visitor\'s record')
+def _(a):
+    a.go('/demo')
+    a.page.get_by_test_id('demo-start').click()
+    expect(a.page.get_by_test_id('demo-bar')).to_contain_text('Nothing you do on this tour is saved')
+    a.page.wait_for_timeout(1500)
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('demo-step-run')).to_have_attribute('data-state', 'done', timeout=60000)
+    a.page.get_by_test_id('demo-watch').click()
+    expect(a.page.get_by_test_id('demo-step-watch')).to_have_attribute('data-state', 'done')
+    a.page.get_by_test_id('trace-step').click()
+    expect(a.page.get_by_test_id('demo-step-inspect')).to_have_attribute('data-state', 'done')
+    a.page.get_by_test_id('demo-read').click()
+    a.page.get_by_test_id('demo-fix').click(); a.page.wait_for_timeout(1000)
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('demo-step-repair')).to_have_attribute('data-state', 'done', timeout=60000)
+    a.page.get_by_test_id('break-start').click()
+    expect(a.page.get_by_test_id('demo-step-challenge')).to_have_attribute('data-state', 'done')
+    expect(a.page.get_by_test_id('demo-rover')).to_be_visible()
+    stored = a.page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('phycode-problems'))")
+    assert stored == [], stored
+    assert not a.problems, a.problems
+
+
+@test('T101', 'Return journey: after a braking mistake is repaired, the Journal tells the story and offers the wet road and the 1,000 cars, each solved with its own tests')
+def _(a):
+    a.go('/review')
+    expect(a.page.get_by_test_id('concept-sunflower')).to_be_visible()
+    assert a.page.get_by_test_id('return-journey').count() == 0
+    a.go('/solve/latest-brake')
+    editor = a.page.locator('.cm-content').first
+    expect(editor).to_be_visible(); a.page.wait_for_timeout(800)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete'); a.page.keyboard.insert_text("def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v\n    if t < 0:\n        return -1\n    return t\n")
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('problem-result')).to_contain_text('pass', timeout=60000)
+    solve_with(a, 'latest-brake', "def latest_brake(v, D, a):\n    t = (D - v * v / (2 * a)) / v - 0.7\n    if t < 0:\n        return -1\n    return t\n")
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible()
+    a.page.wait_for_timeout(1200)
+    a.go('/review')
+    story = a.page.get_by_test_id('return-journey')
+    expect(story).to_contain_text('53.9 km/h')
+    expect(story).to_contain_text('attempt 2')
+    expect(a.page.get_by_test_id('seed-reaction')).to_have_attribute('data-level', re.compile('alone|helped|trying'))
+    solve_with(a, 'wet-road', "def latest_brake_wet(v, D, a, grip):\n    t = (D - v * v / (2 * a * grip)) / v - 0.7\n    if t < 0:\n        return -1\n    return t\n")
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible()
+    solve_with(a, 'thousand-cars', "def first_unsafe(speeds, D, a):\n    for i in range(len(speeds)):\n        v = speeds[i]\n        if v * 0.7 + v * v / (2 * a) > D:\n            return i\n    return -1\n")
+    expect(a.page.get_by_test_id('problem-win')).to_be_visible()
+    a.page.wait_for_timeout(1200)
+    a.go('/review')
+    expect(a.page.get_by_test_id('return-wet-road')).to_have_attribute('data-state', 'done')
+    expect(a.page.get_by_test_id('return-thousand-cars')).to_have_attribute('data-state', 'done')
+    assert not a.problems, a.problems
+
 
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
