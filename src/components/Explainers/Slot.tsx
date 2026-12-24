@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState, type ComponentType } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import { CONCEPTS } from "@/problems/concepts";
 import { EXPLAINERS } from "./index";
-import type { ExplainerProps } from "./Frame";
+import type { ExplainerProps } from "./Short";
 
 /** The explainer for a problem's first idea that has one. */
 export function explainerFor(problemId: string) {
