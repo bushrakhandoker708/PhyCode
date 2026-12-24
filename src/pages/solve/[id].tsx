@@ -15,6 +15,8 @@ import LearnFrame, { TEXT_LINK } from "@/components/Learn/LearnFrame";
 import Navbar from "@/components/Navbar/Navbar";
 import { editorTheme } from "@/components/Workspace/Playground/editorTheme";
 import { runMission } from "@/mission/run";
+import BreakIt from "@/components/Problems/BreakIt";
+import { canBreak } from "@/problems/breaker";
 import {
   correct,
   LISTED,
@@ -803,6 +805,7 @@ function Solve({ p, fresh }: { p: Problem; fresh: boolean }) {
             copied={copied}
             onWatch={watch}
             total={outcome.total}
+            source={outcome.source}
             onShare={async () => {
               const url = `${location.origin}/solve/${p.id}`;
               try {
@@ -1421,6 +1424,7 @@ function Win({
   onWatch,
   onShare,
   total,
+  source,
 }: {
   p: Problem;
   win: NonNullable<Outcome["win"]>;
@@ -1438,6 +1442,7 @@ function Win({
   onWatch: () => void;
   onShare: () => void;
   total: number;
+  source: string;
 }) {
   const attempt = win.first
     ? "on the first attempt"
@@ -1551,6 +1556,7 @@ function Win({
             {copied ? "Link copied" : "Share this problem"}
           </button>
         </div>
+        {canBreak(p) && <BreakIt key={source} p={p} source={source} />}
         <p className="text-base">
           <strong>What you used:</strong> {p.idea}
           {p.physics ? `. ${p.physics}` : "."}
