@@ -10,6 +10,7 @@ import DualVisualiser from "@/components/Mission/DualVisualiser";
 import FlightView from "@/components/Flight/FlightView";
 import LaunchScene, { OUTCOME_WORDS, type Launch } from "@/components/Mission/LaunchScene";
 import Mentor, { type MentorReply } from "@/components/Mission/Mentor";
+import TwoStudents from "@/components/Mission/TwoStudents";
 import { diagnose, loadModel } from "@/mission/diagnoseModel";
 import { ACTIONS, type ActionId } from "@/mission/mentor";
 import SearchLine, { round } from "@/components/Mission/SearchLine";
@@ -1096,6 +1097,7 @@ export default function EscapeFromEarth() {
               }}
             />
           )}
+          {stage === 4 && <TwoStudents open={demo} />}
           {stage === 5 && <Visualise replay={replay} data={data} change={change} />}
           {stage === 6 && <Transfer data={data} change={change} />}
         </Stage>
