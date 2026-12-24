@@ -16,12 +16,19 @@ const FirstLaunch: React.FC<{ ready: boolean; flying: number | null; moment: Mom
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const touched = useRef(false);
+  const card = useRef<HTMLDivElement>(null);
   const go = useRef(launch);
   go.current = launch;
   useEffect(() => {
-    if (!ready) return;
-    const timer = setTimeout(() => !touched.current && ((touched.current = true), go.current(Number(FIRST))), 250);
-    return () => clearTimeout(timer);
+    if (!ready || !card.current) return;
+    // On a phone the mission stands below the words, so the invitation waits until it is seen.
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      seen.disconnect();
+      if (!touched.current) (touched.current = true), go.current(Number(FIRST));
+    }, { threshold: 0.6 });
+    const timer = setTimeout(() => card.current && seen.observe(card.current), 250);
+    return () => (clearTimeout(timer), seen.disconnect());
   }, [ready]);
 
   const run = useCallback(async () => {
@@ -46,7 +53,7 @@ const FirstLaunch: React.FC<{ ready: boolean; flying: number | null; moment: Mom
   const c = shown === null || Number(text) !== shown ? null : climbOf(shown);
   const round = "h-11 w-11 shrink-0 rounded border border-line bg-paper/60 text-xl hover:border-action hover:text-link disabled:opacity-50";
   return (
-    <div className="max-w-md lg:mt-5 border-l-2 border-action bg-paper/80 px-4 py-3 backdrop-blur-sm" data-testid="hero-code">
+    <div ref={card} className="max-w-md border-l-2 border-action bg-paper/80 px-4 py-3 backdrop-blur-sm" data-testid="hero-code">
       <form onSubmit={(e) => (e.preventDefault(), void run())}>
         <p className="font-mono text-base"><span className="text-link">def</span> launch_speed():</p>
         <div className="mt-1 flex items-center gap-2 pl-4 font-mono text-base sm:pl-8">
@@ -58,9 +65,10 @@ const FirstLaunch: React.FC<{ ready: boolean; flying: number | null; moment: Mom
         </div>
         <div className="mt-3 flex items-center gap-3">
           {flying === null ? (
-            <button type="submit" className={`${calm ? secondaryAction : primaryAction} text-lg`} disabled={busy || !ready} data-testid="first-run">{busy ? "Running…" : "▶ Run"}</button>
+            // Two keys, or the browser would send the form with the button that has just become "Run".
+            <button key="run" type="submit" className={`${calm ? secondaryAction : primaryAction} text-lg`} disabled={busy || !ready} data-testid="first-run">{busy ? "Running…" : "▶ Run"}</button>
           ) : (
-            <button type="button" className={secondaryAction} onClick={skip} data-testid="first-skip">Skip</button>
+            <button key="skip" type="button" className={secondaryAction} onClick={skip} data-testid="first-skip">Skip</button>
           )}
           <p className="min-h-[3.25rem] flex-1 leading-snug" role="status" data-testid="first-outcome">
             {error ? error : flying !== null ? `Launched at ${flying} km/s…` : !c ? (shown === null ? "" : "Now press Run.") : shown === 0 ? "It stays on the ground." : c.bound ? <>It reached <strong>{whole(c.top)} km</strong> and landed {whole(groundOf(c.landTurn))} km away. Try a faster number.</> : <><strong className="text-link">It escaped!</strong> <button type="button" className="text-left underline decoration-action underline-offset-4 hover:text-link" onClick={hunt} data-testid="observatory-main">Can you find the slowest speed that does?</button></>}

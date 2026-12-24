@@ -12,7 +12,7 @@ import { journeyHref } from "@/problems/journey";
 import { useProblems } from "@/problems/store";
 import BrakeStory from "./BrakeStory";
 
-/** Where "Start experimenting" leads: the braking problem, where a wrong answer can be watched in 3D. */
+/** Where "Start coding" leads: the braking problem, where a wrong answer can be watched in 3D. */
 export const BEGIN = journeyHref("latest-brake");
 const TEXT = "underline decoration-line underline-offset-4 hover:text-link hover:decoration-action";
 const STEPS: [string, React.ReactNode][] = [
@@ -38,7 +38,7 @@ export default function VisitorHome() {
   return (
     <div className="min-h-screen">
       <Head>
-        <title>PhyCode - Can your code escape Earth?</title>
+        <title>PhyCode - Ask why. Discover how. Write the code.</title>
       </Head>
       <Navbar />
       {/* One background from the night sky at the top to the wall at the foot of the page. */}
@@ -63,7 +63,7 @@ export default function VisitorHome() {
               <div>
                 <h2 id="begin" className="text-4xl leading-tight sm:text-5xl">{count ? "Go on growing it." : "Now you."}</h2>
                 <p className="mt-2 text-lg">{count ? `${count} of ${lit.length} problems solved, one seed for each.` : "One seed lights up for each problem you solve."}</p>
-                <Link href={count ? "/problems" : BEGIN} className={`${primaryAction} mt-5 text-lg`} data-testid="begin-again">Start experimenting →</Link>
+                <Link href={count ? "/problems" : BEGIN} className={`${primaryAction} mt-5 text-lg`} data-testid="begin-again">Start coding →</Link>
                 <p className="mt-2 text-muted">No account required. Progress saved on this device.</p>
               </div>
             </div>
