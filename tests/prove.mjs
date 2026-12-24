@@ -26,7 +26,7 @@ const right = [
   "You said it doubles its escape velocity, but the speed stays the same. ½mv² = GMm/r, so m cancels and v = √(2GM/r).",
   "Mass does not matter because a heavier craft is pulled harder but also has more inertia.",
   "মুক্তিবেগ একই থাকে, কারণ যানের ভর দুই পাশ থেকে কেটে যায়।",
-  "The escape velocity didn't change. The energy needed doubles but the kinetic energy doubles too.",
+  "The escape velocity didn’t change. The energy needed doubles but the kinetic energy doubles too.",
 ];
 for (const text of right) assert.ok(say(text).proved, `should pass: ${text} → ${say(text).next?.en}`);
 const wrong = [
