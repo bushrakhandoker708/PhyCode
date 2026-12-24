@@ -3,6 +3,7 @@ import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import { runMission } from "@/mission/run";
 import { player, type Moment } from "@/labs/whatif";
 import { REACTION } from "@/labs/brake";
+import { demoDid } from "@/problems/demo";
 
 /**
  * The execution microscope for the braking problem: the student's own latest_brake(v, D, a) runs again in the browser worker
@@ -106,8 +107,8 @@ const BrakeTrace: React.FC<{ source: string; args: [number, number, number]; fn?
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Trace controls">
         <button type="button" className={BUTTON} onClick={() => setAt(0)} disabled={at === 0}>⏮ Start</button>
         <button type="button" className={BUTTON} onClick={() => { setPlaying(false); setAt((i) => Math.max(0, i - 1)); }} disabled={at === 0} data-testid="trace-back">◀ Step back</button>
-        <button type="button" className={`${BUTTON} !bg-action !text-onAction`} onClick={() => (at >= last ? (setAt(0), setPlaying(true)) : setPlaying(!playing))} data-testid="trace-play">{playing ? "Pause" : at >= last ? "Play again" : "Play"}</button>
-        <button type="button" className={BUTTON} onClick={() => { setPlaying(false); setAt((i) => Math.min(last, i + 1)); }} disabled={at >= last} data-testid="trace-step">Step forward ▶</button>
+        <button type="button" className={`${BUTTON} !bg-action !text-onAction`} onClick={() => { demoDid("inspect"); if (at >= last) { setAt(0); setPlaying(true); } else setPlaying(!playing); }} data-testid="trace-play">{playing ? "Pause" : at >= last ? "Play again" : "Play"}</button>
+        <button type="button" className={BUTTON} onClick={() => { setPlaying(false); setAt((i) => Math.min(last, i + 1)); demoDid("inspect"); }} disabled={at >= last} data-testid="trace-step">Step forward ▶</button>
         <label className="flex items-center gap-2">
           <span className="text-muted">Speed</span>
           <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} className="min-h-[44px] rounded bg-surface px-2" aria-label="Trace speed">

@@ -1,3 +1,4 @@
+import { demoDid } from "@/problems/demo";
 import { useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import { runMission } from "@/mission/run";
@@ -18,6 +19,7 @@ export default function BreakIt({ p, source, onWatch }: { p: Problem; source: st
 
   const start = async () => {
     setState("running");
+    demoDid("challenge");
     const list = probes(p);
     const run = await runMission<Run>(source, p.fn, list.map((q) => ({ args: q.test.args, object: q.test.object })), 60);
     if (run.status === "cancelled") return setState("idle");

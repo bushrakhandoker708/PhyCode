@@ -21,6 +21,8 @@ import BrakeTrace from "@/components/Problems/BrakeTrace";
 import JourneyBar from "@/components/Problems/JourneyBar";
 import ExplainerSlot from "@/components/Explainers/Slot";
 import { journeyNext } from "@/problems/journey";
+import DemoBar from "@/components/Problems/DemoBar";
+import { DEMO_FIXED, DEMO_PROBLEM, DEMO_WRONG } from "@/problems/demo";
 import { canBreak } from "@/problems/breaker";
 import {
   correct,
@@ -43,7 +45,7 @@ import {
 import { LEADS } from "@/problems/leads";
 import { useProblems } from "@/problems/store";
 import { usePhi } from "@/components/Phi/PhiProvider";
-import { track } from "@/pilot/store";
+import { track as trackEvent } from "@/pilot/store";
 import CaseWorld from "@/components/Labs/CaseWorld";
 import { canStage } from "@/labs/cases";
 import Seeds, { type SeedKind } from "@/components/Problems/Seeds";
@@ -185,7 +187,7 @@ export default function SolvePage() {
     );
   if (!p) return null;
   // ?fresh=1 starts from the empty starter, for a review of a follow-up already solved once.
-  return <Solve key={p.id} p={p} fresh={router.query.fresh === "1"} journey={router.query.journey === "try"} />;
+  return <Solve key={p.id} p={p} fresh={router.query.fresh === "1"} journey={router.query.journey === "try"} demo={router.query.journey === "demo" && p.id === DEMO_PROBLEM} />;
 }
 
 /** Wide screens get the two-pane workspace; narrow ones one pane at a time. Only one is drawn, so there is one editor. */
@@ -297,8 +299,12 @@ type Left = "problem" | "hints" | "solution";
 type Bottom = "tests" | "result" | "world";
 type Phone = "problem" | "code" | "result" | "replay";
 
-function Solve({ p, fresh, journey }: { p: Problem; fresh: boolean; journey: boolean }) {
-  const { data, change, ready, solved } = useProblems();
+function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean; journey: boolean; demo?: boolean }) {
+  const store = useProblems();
+  const { data, ready, solved } = store;
+  // The 90-second tour writes nothing: no draft, no tries, no mistake, no seed and no pilot events.
+  const change = useMemo<typeof store.change>(() => (demo ? () => {} : store.change), [demo, store.change]);
+  const track: typeof trackEvent = demo ? () => {} : trackEvent;
   const start = useMemo(() => withGap(p.starter), [p.starter]);
   const [source, setSource] = useState(start.text);
   const [loaded, setLoaded] = useState(false);
@@ -340,7 +346,7 @@ function Solve({ p, fresh, journey }: { p: Problem; fresh: boolean; journey: boo
   // The saved draft, once the learner's own copy is read; and this problem becomes the one to continue.
   useEffect(() => {
     if (!ready || loaded) return;
-    setSource(fresh ? start.text : (data.code[p.id] ?? start.text));
+    setSource(demo ? DEMO_WRONG : fresh ? start.text : (data.code[p.id] ?? start.text));
     setLoaded(true);
     change((d) => ({ ...d, last: p.id }));
     if (fresh || !data.code[p.id])
@@ -351,7 +357,8 @@ function Solve({ p, fresh, journey }: { p: Problem; fresh: boolean; journey: boo
           ),
         }),
       );
-  }, [ready, loaded, data.code, p, change, start, fresh]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, loaded, data.code, p, start, fresh, demo]);
   useEffect(() => {
     if (!loaded) return;
     const timer = setTimeout(
@@ -516,7 +523,9 @@ function Solve({ p, fresh, journey }: { p: Problem; fresh: boolean; journey: boo
   };
 
   /** "Watch" means watch: open the 3D tab and start the player, without a second button press. */
+  const [watched, setWatched] = useState(false);
   const watch = () => {
+    setWatched(true);
     setBottom("world");
     setPhone("replay");
     setAutoPlay(true);
@@ -1230,6 +1239,13 @@ function Solve({ p, fresh, journey }: { p: Problem; fresh: boolean; journey: boo
       >
         <Navbar />
       </div>
+      {demo && (
+        <DemoBar
+          did={{ run: Boolean(outcome && failedCase) || Boolean(outcome?.win), watch: watched, repair: Boolean(outcome?.win) }}
+          onFix={() => setSource(DEMO_FIXED)}
+          onWatch={watch}
+        />
+      )}
       {journey && <JourneyBar problemId={p.id} solved={(id) => ready && solved(id)} failed={Boolean(failedCase)} />}
       <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-3 py-1.5 sm:px-5">
         <Link
