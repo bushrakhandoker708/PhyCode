@@ -51,7 +51,7 @@ None measured yet.
 ## Tests
 
 - Without a browser, at 277b13a and, for search, learning and Phi, again at 54f0ddb: orbits, learning and Phi, missions, Phi Diagnose, and limits all pass. Of 284 written conversations 283 passed. The missing one, a teaching exercise on pressure, exists since e27bc6f, and all pass.
-- Full browser suite on the later commit **a878ebc**, run by the main session: 104 passed, 1 failed. The failure (T61) was a test that found two buttons; the test was changed in de64f2f and its rerun is open.
+- Full browser suite on the later commit **a878ebc**, run by the main session: 104 passed, 1 failed. The failure (T61) was a test that found two buttons; the test was changed in de64f2f and passed on its own on a clean copy of a857606, together with T122, T124 and T125. The whole suite has not been run again since a878ebc.
 - Full browser suite on the combined commit **54f0ddb**: 103 passed, 0 failed, 0 skipped. One run by the main session, on one computer, in Chromium with Firebase emulators and a clean copy. The run before it, on bf31aa5, had 3 failures; they were repaired. Any later change to the code needs a new run.
 - Real phones: **not measured**. 375 px was only an emulated screen.
 
