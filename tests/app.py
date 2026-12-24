@@ -100,7 +100,7 @@ def until(check, seconds=10):
 @test('T01', 'Home opens')
 def _(a):
     assert a.go('/').status == 200
-    expect(a.page.get_by_role('heading', name='Code the universe.', level=1)).to_be_visible()
+    expect(a.page.get_by_role('heading', name='Can your code escape Earth?', level=1)).to_be_visible()
 
 
 @test('T02', 'Signed-out student reaches the welcome page, with no trap in Back')
@@ -676,7 +676,7 @@ def _(a):
     a.page.go_back()
     expect(heading).to_have_text('DSA Mastery')
     a.page.go_back()
-    expect(heading).to_contain_text('universe.')
+    expect(heading).to_contain_text('escape Earth')
     a.page.go_forward()
     expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
 

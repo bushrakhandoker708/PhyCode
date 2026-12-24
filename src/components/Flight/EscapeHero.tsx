@@ -41,7 +41,7 @@ const Range: React.FC<{ hunt: Hunt }> = ({ hunt }) => {
 };
 
 /** The full-width opening of the home page: the Earth, and an investigation with eight launches. */
-export default function EscapeHero({ name, hunt, shoot, again }: { name: string; hunt: Hunt; shoot: (v: number) => void; again: () => void }) {
+export default function EscapeHero({ name, guest = false, hunt, shoot, again }: { name: string; guest?: boolean; hunt: Hunt; shoot: (v: number) => void; again: () => void }) {
   const [open, setOpen] = useState(false);
   // Someone who left a mistake behind, or has a follow-up waiting, gets that as the first thing to do.
   const { data, ready: known } = useProblems();
@@ -180,23 +180,39 @@ export default function EscapeHero({ name, hunt, shoot, again }: { name: string;
       {!open ? (
         <div className="pointer-events-none relative flex h-full flex-col px-5 py-8 sm:px-10 lg:justify-center xl:px-14">
           <div className="pointer-events-auto max-w-xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-link">{next ? "Your next step" : "The computational physics laboratory"}</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-link">{next ? "Your next step" : guest ? "Learn to code with real physics" : "The computational physics laboratory"}</p>
             <h1 id="hero" className="mt-4">
               {name && <span className="mb-3 flex items-baseline gap-1.5 font-sans text-lg leading-tight text-muted">Hello, <em className="min-w-0 flex-1 not-italic [container-type:inline-size]"><FittedName name={name} /></em></span>}
               <span className={`block leading-[0.98] ${next ? "text-[clamp(2.25rem,4.4vw,4rem)]" : "text-[clamp(2.75rem,6vw,5.5rem)]"}`}>{next ? { due: "Can you do it alone now?", repair: "One test still fails", soon: "Ready for a new one?" }[next.kind] : "Can your code escape Earth?"}</span>
             </h1>
-            <p className="mt-5 max-w-md text-lg leading-relaxed" data-testid="home-next">{next ? next.text : "Discover the mathematics behind motion. Write an algorithm, launch a spacecraft and watch the consequences of every decision."}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <p className="mt-5 max-w-md text-lg leading-relaxed" data-testid="home-next">{next ? next.text : guest ? "Write one Python function. Watch a rocket, a car or a planet obey it, and see why when it goes wrong." : "Discover the mathematics behind motion. Write an algorithm, launch a spacecraft and watch the consequences of every decision."}</p>
+            {guest && !next && (
+              <pre className="mt-5 w-fit max-w-full overflow-x-auto border-l-2 border-action bg-paper/70 px-4 py-3 font-mono text-xs leading-relaxed sm:text-sm" data-testid="hero-code">
+                <span className="text-link">def</span> minimum_escape_velocity(low, high):{"\n"}    <span className="text-muted"># you write this part</span>
+              </pre>
+            )}
+            <div className={`${guest ? "mt-6" : "mt-8"} flex flex-wrap gap-3`}>
               {next && <Link href={next.href} className={`${primaryAction} text-lg`} data-testid="home-next-go">{next.label} →</Link>}
               <button type="button" className={`${next ? secondaryAction : primaryAction} text-lg`} onClick={() => setOpen(true)} data-testid="observatory-main">
                 {next ? "Escape from Earth" : hunt.shots.length ? "Continue the mission →" : "Start the mission →"}
               </button>
-              {!next && (
+              {!next && guest && (
+                <Link href="/try" className={`${secondaryAction} text-lg`} data-testid="hero-try">
+                  Stop a car with your code
+                </Link>
+              )}
+              {!next && !guest && (
                 <Link href="/problems" className={`${secondaryAction} text-lg`}>
                   Explore problems
                 </Link>
               )}
             </div>
+            {guest && (
+              <p className="mt-4 w-fit rounded bg-[#04060a]/75 py-1 text-ink max-lg:px-2">
+                No account needed. Or see{" "}
+                <Link href="/problems" className="text-ink underline decoration-action underline-offset-4 hover:text-link">all problems</Link>.
+              </p>
+            )}
           </div>
         </div>
       ) : (

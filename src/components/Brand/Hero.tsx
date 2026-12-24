@@ -10,7 +10,9 @@ import MissionLoop from "./MissionLoop";
 const GROW_MS = 1800;
 
 /** The opening page: a painted sunflower that shows the rule its seeds follow, and lets the reader change it. */
-const Hero: React.FC = () => {
+const Hero: React.FC<{ second?: boolean }> = ({ second = false }) => {
+  /** Lower on a page that opens with something else, it keeps the flower and leaves the buttons out. */
+  const Title = second ? "h2" : "h1";
   const reduced = useReducedMotion();
   const panel = useRef<HTMLDivElement>(null);
   const control = useRef<HTMLButtonElement>(null);
@@ -50,7 +52,7 @@ const Hero: React.FC = () => {
   return (
     <section className="relative overflow-hidden lg:min-h-[max(100svh,680px)]">
       <div className="absolute inset-0 hidden [mask-image:linear-gradient(black_78%,transparent)] lg:block">
-        <FlowerArt shape="wide" className="absolute inset-0" eager>
+        <FlowerArt shape="wide" className="absolute inset-0" eager={!second}>
           <SeedMath shape="wide" angle={angle} count={count} className={fade} />
         </FlowerArt>
         {/* Shade under the menu, and the picture fades into the wall below. */}
@@ -61,11 +63,12 @@ const Hero: React.FC = () => {
       <div className="relative flex flex-col px-5 pt-28 sm:px-10 xl:px-14 lg:min-h-[max(100svh,680px)] lg:justify-center lg:pb-10 lg:pt-24">
         <div className="lg:max-w-[46%]">
           <p className="text-sm font-medium uppercase tracking-[0.14em] text-muted">The mathematics of nature</p>
-          <h1 className="mt-5 text-[clamp(4rem,18.5vw,7rem)] leading-[0.86] lg:text-[clamp(5rem,7.4vw,8.5rem)]">
+          <Title className="mt-5 text-[clamp(4rem,18.5vw,7rem)] leading-[0.86] lg:text-[clamp(5rem,7.4vw,8.5rem)]">
             Code the <em className="block">universe.</em>
-          </h1>
+          </Title>
           <p className="mt-6 max-w-md font-heading text-3xl leading-tight text-ink">Write one function. Watch the real world obey it.</p>
           <p className="mt-3 max-w-md text-lg leading-relaxed text-ink/90">Coding problems taken from physics. Passed or failed is not enough: see your code fly, fall or float, and find out why.</p>
+          {!second && (<>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href="/mission/escape-from-earth" className={primaryAction} data-testid="first-mission">
               Try the Mission
@@ -86,6 +89,7 @@ const Hero: React.FC = () => {
             .
           </p>
           <MissionLoop />
+          </>)}
           <p className="mt-6 hidden text-sm text-muted lg:block">
             Press <kbd className="rounded border border-line bg-paper/60 px-2 py-0.5 font-mono text-ink">L</kbd> to log in, or{" "}
             <Link href="/learn/gravitation/inverse-square" className="text-ink underline decoration-action underline-offset-4 hover:text-link">

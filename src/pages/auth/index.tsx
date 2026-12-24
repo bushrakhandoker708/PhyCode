@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuth } from "@/components/Auth/AuthProvider";
 import Hero from "@/components/Brand/Hero";
+import EscapeHero from "@/components/Flight/EscapeHero";
+import { useHunt } from "@/components/Flight/useHunt";
 import IntentPicker from "@/components/Learn/IntentPicker";
 import OrbitStage from "@/components/Brand/OrbitStage";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
@@ -12,6 +14,15 @@ import Navbar from "@/components/Navbar/Navbar";
 import NextStep from "@/components/Problems/NextStep";
 
 const LAB = "/gravity.html";
+/** What a visitor sees first: the Earth mission, or the page from before with "sunflower". */
+const OPENING: "earth" | "sunflower" = "earth";
+const EARTH = (OPENING as string) === "earth";
+
+const Mission: React.FC = () => {
+  const { hunt, shoot, again } = useHunt();
+  return <EscapeHero guest name="" hunt={hunt} shoot={shoot} again={again} />;
+};
+
 /** The welcome page for guests. */
 const Welcome: React.FC = () => {
   const { user } = useAuth();
@@ -34,18 +45,18 @@ const Welcome: React.FC = () => {
   return (
     <div className="min-h-screen">
       <Head>
-        <title>PhyCode - Code the universe</title>
+        <title>{EARTH ? "PhyCode - Can your code escape Earth?" : "PhyCode - Code the universe"}</title>
       </Head>
-      <Navbar overArt />
+      <Navbar overArt={!EARTH} />
       <main>
-        <NextStep />
-        <Hero />
+        {EARTH ? <Mission /> : <><NextStep /><Hero /></>}
 
         <section id="start" className="scroll-mt-4 px-5 pt-12 sm:px-10 xl:px-14" aria-labelledby="start-title">
           <h2 id="start-title" className="text-3xl leading-none">What brings you here?</h2>
           <IntentPicker inline className="mt-3" />
         </section>
 
+        {EARTH && <div className="pt-12"><Hero second /></div>}
         <section className="overflow-x-clip">
           <div className="grid items-center gap-10 px-5 pb-16 pt-6 sm:px-10 xl:px-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20 lg:pb-28">
             <OrbitStage />

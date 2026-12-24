@@ -435,10 +435,21 @@ export class Stage {
   // Drawing
   draw() {
     this.wanted = true;
+    if (!this.parked) return;
+    clearTimeout(this.parked);
+    this.wake();
   }
+  /** While nothing moves, it only looks around four times a second. A wish to draw wakes it at once. */
+  private parked = 0;
+  private wake = () => {
+    this.parked = 0;
+    if (!this.dead) this.frame = requestAnimationFrame(this.tick);
+  };
   private tick = (now: number) => {
     if (this.dead) return;
-    this.frame = requestAnimationFrame(this.tick);
+    const idle = !this.wanted || !this.visible || document.hidden || this.lost;
+    if (idle) this.parked = window.setTimeout(this.wake, 250);
+    else this.frame = requestAnimationFrame(this.tick);
     if (!this.wanted || !this.visible || document.hidden || this.lost) {
       this.last = 0;
       // A still picture is drawn once more with all the points of the screen. There is time for it now.
@@ -592,6 +603,7 @@ export class Stage {
   }
 
   dispose() {
+    clearTimeout(this.parked);
     if (this.dead) return;
     this.dead = true;
     cancelAnimationFrame(this.frame);
