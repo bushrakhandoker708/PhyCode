@@ -12,7 +12,6 @@ import { climbOf, found, halvedInARow, leftOf, lesson, moments, over, rangeOf, s
 import Energy from "./Energy";
 import EscapeFlat from "./EscapeFlat";
 import type { Pilot } from "./EscapeScene";
-import FirstLaunch from "./FirstLaunch";
 
 const EscapeScene = dynamic(() => import("./EscapeScene"), { ssr: false });
 const NONE = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -65,18 +64,6 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again }: 
   const again2 = useRef(false);
   const sound = useRef<LaunchSound | null>(null);
   useEffect(() => () => sound.current?.dispose(), []);
-  /** A visitor's first screen can be played before anything is opened. Those launches are not part of the investigation. */
-  const first = guest && !open && known && !next;
-  const [taste, setTaste] = useState<Mark[]>([]);
-  const words = useRef<HTMLDivElement>(null);
-  const [room, setRoom] = useState({ left: 0, top: 0 });
-  useEffect(() => {
-    const box = words.current;
-    if (!box || !first) return;
-    const watch = new ResizeObserver(() => setRoom({ left: box.offsetLeft + box.offsetWidth, top: box.offsetTop + box.offsetHeight }));
-    watch.observe(box);
-    return () => watch.disconnect();
-  }, [first]);
   const pilot = useRef<Pilot | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const middle = useRef<HTMLDivElement>(null);
@@ -106,11 +93,11 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again }: 
 
   const two = flat || broken;
   const marks = useMemo<Mark[]>(() => {
-    const list = first ? taste : free ? tries : hunt.shots.map((s) => ({ v: s.v, top: climbOf(s.v).top }));
+    const list = free ? tries : hunt.shots.map((s) => ({ v: s.v, top: climbOf(s.v).top }));
     return list.filter((m, i) => list.findIndex((other) => other.v === m.v) === i);
-  }, [first, taste, free, tries, hunt]);
-  const phase: Phase = !open && !first ? "rest" : flying !== null ? "fly" : shown !== null ? "done" : "aim";
-  const insets = useMemo(() => (first ? (wide ? { left: room.left, right: 24, top: 24, bottom: 24 } : { left: 0, right: 0, top: room.top, bottom: 0 }) : !open ? NONE : wide ? { left: 460, right: 24, top: 24, bottom: 24 } : { left: 0, right: 0, top: 12, bottom: height + 12 }), [first, room, open, wide, height]);
+  }, [free, tries, hunt]);
+  const phase: Phase = !open ? "rest" : flying !== null ? "fly" : shown !== null ? "done" : "aim";
+  const insets = useMemo(() => (!open ? NONE : wide ? { left: 460, right: 24, top: 24, bottom: 24 } : { left: 0, right: 0, top: 12, bottom: height + 12 }), [open, wide, height]);
 
   const land = useCallback(
     (at: number) => {
@@ -119,11 +106,10 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again }: 
       setShown(at);
       sound.current?.end(!climbOf(at).bound);
       if (again2.current) return void (again2.current = false);
-      if (first) setTaste((t) => [...t.slice(-3), { v: at, top: climbOf(at).top }]);
-      else if (free) setTries((t) => [...t.slice(-7), { v: at, top: climbOf(at).top }]);
+      if (free) setTries((t) => [...t.slice(-7), { v: at, top: climbOf(at).top }]);
       else shoot(at);
     },
-    [first, free, shoot],
+    [free, shoot],
   );
   const finished = !free && over(hunt);
   const launch = () => {
@@ -139,10 +125,6 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again }: 
     setFlying(at);
     sound.current?.launch(at);
     pilot.current?.play(at, marks.length > 0, last ? last.v : null);
-  };
-  const taster = (at: number) => {
-    if (two || at <= 0 || !pilot.current) return land(at);
-    fly(at);
   };
   const replay = () => {
     if (shown === null || two || !pilot.current) return;
@@ -186,30 +168,33 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again }: 
   const escaped = hunt.shots.some((s) => s.escaped);
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#04060a] text-ink" style={{ height: first && !wide ? `max(calc(100svh - 81px), ${room.top + 330}px)` : "max(620px, calc(100svh - 81px))" }} aria-labelledby="hero" data-testid="observatory" data-phase={phase}>
+    <section className="relative isolate overflow-hidden bg-[#04060a] text-ink" style={{ height: "max(620px, calc(100svh - 81px))" }} aria-labelledby="hero" data-testid="observatory" data-phase={phase}>
       {two ? (
         <div className={`absolute inset-0 ${open ? "lg:pl-[460px] max-lg:pb-[24rem]" : "lg:pl-[45%] max-lg:pt-[24rem]"} p-6`}>
-          <EscapeFlat marks={open || first ? marks : []} last={shown === null ? null : { v: shown, top: climbOf(shown).top }} />
+          <EscapeFlat marks={open ? marks : []} last={shown === null ? null : { v: shown, top: climbOf(shown).top }} />
         </div>
       ) : (
-        <EscapeScene dawn={guest} phase={phase} marks={marks} science={science} insets={insets} pilot={pilot} onMoment={tellMoment} onEnd={() => flying !== null && land(flying)} onReady={() => setReady(true)} onFail={fail} />
+        <EscapeScene phase={phase} marks={marks} science={science} insets={insets} pilot={pilot} onMoment={tellMoment} onEnd={() => flying !== null && land(flying)} onReady={() => setReady(true)} onFail={fail} />
       )}
 
-      {first && <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgb(4_6_10/0.8)_30%,rgb(4_6_10/0)_70%)] lg:bg-[linear-gradient(90deg,rgb(4_6_10/0.86)_20%,rgb(4_6_10/0)_58%)]" />}
       {!open ? (
         <div className="pointer-events-none relative flex h-full flex-col px-5 py-8 sm:px-10 lg:justify-center xl:px-14">
-          <div ref={words} className="pointer-events-auto max-w-xl">
+          <div className="pointer-events-auto max-w-xl">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-link">{next ? "Your next step" : guest ? "Learn to code with real physics" : "The computational physics laboratory"}</p>
             <h1 id="hero" className="mt-4">
               {name && <span className="mb-3 flex items-baseline gap-1.5 font-sans text-lg leading-tight text-muted">Hello, <em className="min-w-0 flex-1 not-italic [container-type:inline-size]"><FittedName name={name} /></em></span>}
               <span className={`block leading-[0.98] ${next ? "text-[clamp(2.25rem,4.4vw,4rem)]" : "text-[clamp(2.75rem,6vw,5.5rem)]"}`}>{next ? { "follow-up": "Ready for a new one?", due: "Can you do it alone now?", repair: "One test still fails", soon: "Ready for a new one?" }[next.kind] : "Can your code escape Earth?"}</span>
             </h1>
-            <p className="mt-5 max-w-md text-lg leading-relaxed" data-testid="home-next">{next ? next.text : guest ? "Change one number. Run the code. The rocket does what it says." : "Discover the mathematics behind motion. Write an algorithm, launch a spacecraft and watch the consequences of every decision."}</p>
-            {first && <FirstLaunch ready={two || ready} flying={flying} moment={moment} shown={shown} launch={taster} skip={() => pilot.current?.skip()} />}
-            <div className={`${guest ? "mt-5" : "mt-8"} flex flex-wrap gap-3`}>
+            <p className="mt-5 max-w-md text-lg leading-relaxed" data-testid="home-next">{next ? next.text : guest ? "Write one Python function. Watch a rocket, a car or a planet obey it, and see why when it goes wrong." : "Discover the mathematics behind motion. Write an algorithm, launch a spacecraft and watch the consequences of every decision."}</p>
+            {guest && !next && (
+              <pre className="mt-5 w-fit max-w-full overflow-x-auto border-l-2 border-action bg-paper/70 px-4 py-3 font-mono text-xs leading-relaxed sm:text-sm" data-testid="hero-code">
+                <span className="text-link">def</span> minimum_escape_velocity(low, high):{"\n"}    <span className="text-muted"># you write this part</span>
+              </pre>
+            )}
+            <div className={`${guest ? "mt-6" : "mt-8"} flex flex-wrap gap-3`}>
               {next && <Link href={next.href} className={`${primaryAction} text-lg`} data-testid="home-next-go">{next.label} →</Link>}
-              <button type="button" className={`${next || (first && !(shown !== null && !climbOf(shown).bound)) ? secondaryAction : primaryAction} text-lg`} onClick={() => { setOpen(true); setFlying(null); setMoment(null); setShown(null); }} data-testid="observatory-main">
-                {next ? "Escape from Earth" : first && shown !== null && !climbOf(shown).bound ? "Find the slowest one →" : hunt.shots.length ? "Continue the mission →" : "Start the mission →"}
+              <button type="button" className={`${next ? secondaryAction : primaryAction} text-lg`} onClick={() => setOpen(true)} data-testid="observatory-main">
+                {next ? "Escape from Earth" : hunt.shots.length ? "Continue the mission →" : "Start the mission →"}
               </button>
               {!next && guest && (
                 <Link href="/try" className={`${secondaryAction} text-lg`} data-testid="hero-try">
@@ -225,8 +210,7 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again }: 
             {guest && (
               <p className="mt-4 w-fit rounded bg-[#04060a]/75 py-1 text-ink max-lg:px-2">
                 No account needed. Or see{" "}
-                <Link href="/problems" className="text-ink underline decoration-action underline-offset-4 hover:text-link">all problems</Link>, or take the{" "}
-                <Link href="/demo" className="text-ink underline decoration-action underline-offset-4 hover:text-link" data-testid="hero-demo">90-second tour</Link>.
+                <Link href="/problems" className="text-ink underline decoration-action underline-offset-4 hover:text-link">all problems</Link>.
               </p>
             )}
           </div>
