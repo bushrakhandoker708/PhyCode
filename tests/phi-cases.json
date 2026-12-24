@@ -140,6 +140,10 @@
     { "lesson": "heavy-sinks", "text": "A ship is very heavy and floats. What counts is density. The water that is displaced pushes back.", "clear": ["relationship", "reasoning", "evidence"], "ok": true },
     { "lesson": "heavy-sinks", "text": "জাহাজ ভারী কিন্তু ভাসে, কারণ ঘনত্ব কম।", "clear": ["relationship", "evidence"] },
     { "lesson": "satellite-mass", "text": "Both have the same speed. v = sqrt(GM/r), so the mass of the satellite cancels.", "clear": ["relationship", "formula", "reasoning"], "ok": true },
-    { "lesson": "satellite-mass", "text": "the heavier one needs more speed", "not": ["relationship"], "ok": false }
+    { "lesson": "satellite-mass", "text": "the heavier one needs more speed", "not": ["relationship"], "ok": false },
+    { "lesson":  "braking-double", "text":  "No. The braking distance is v**2 / (2*a), so it goes with the speed squared: twice the speed gives four times the distance. At 20 m/s with a = 8 the car needs 25 m, at 40 m/s it needs 100 m. The reaction distance only doubles, because it is v * 0.7.", "clear":  ["relationship", "formula", "evidence", "limits"], "ok":  true },
+    { "lesson":  "braking-double", "text":  "Yes, twice as fast means twice as far.", "not":  ["relationship"], "ok":  false },
+    { "lesson":  "energy-double", "text":  "No, E = 1/2 * m * v**2, so twice the speed gives four times the energy because v is multiplied by itself. A 1 kg ball has 4.5 J at 3 m/s and 18 J at 6 m/s. Doubling the mass only doubles it.", "clear":  ["relationship", "formula", "reasoning", "evidence", "limits"], "ok":  true },
+    { "lesson":  "energy-double", "text":  "It doubles the energy, you are right.", "not":  ["relationship"], "ok":  false }
   ]
 }
