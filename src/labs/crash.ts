@@ -15,7 +15,7 @@
  */
 export const RETURN = 0.13;
 /** The most that is ever drawn, in metres. Faster hits look the same. */
-export const DEEPEST = 0.6;
+export const DEEPEST = 0.56;
 const FALL = 7.5;
 
 export interface Wreck {

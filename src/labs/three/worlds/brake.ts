@@ -249,8 +249,8 @@ export const brake: MakeWorld = async (stage, tell) => {
 
   ghost.position.z = LANE;
   /** The two axles, in the frame of the car. */
-  const axle = NOSE - 1.055;
-  const rear = -1.52;
+  const axle = NOSE - 0.96;
+  const rear = -1.425;
   /** The body turns on its springs around a point between the axles, nearer to the front ones, which carry the push. */
   const pivot = { x: 0.3, y: 0.4 };
   const bend = (part: THREE.Object3D, dip: number) => {
@@ -300,7 +300,7 @@ export const brake: MakeWorld = async (stage, tell) => {
       const s = Math.max(0, Math.min(since, 0.05));
       const rolled = -(f.x + hit * (s - (s * s) / 0.1)) / WHEEL;
       // The bumper and the metal in front of the wheels are gone first. Only then is the axle pushed back.
-      const pushed = Math.max(0, w.fold - 0.4) * 0.4;
+      const pushed = Math.max(0, w.fold - 0.4) * 0.1;
       // The body keeps its weight: it leans on under the brakes, dives at the hit, and swings out on its springs.
       const g = run.values.a;
       const touch = run.touch?.t ?? 0;
@@ -340,8 +340,8 @@ export const brake: MakeWorld = async (stage, tell) => {
       rubber.opacity = Math.min(0.75, 0.22 + g * 0.045);
       for (const mark of skids) {
         mark.visible = marks;
-        mark.position.x = began - NOSE - 1.52;
-        mark.scale.x = Math.max(0.01, Math.min(f.x, whole.position.x) - NOSE + axle - (began - NOSE - 1.52));
+        mark.position.x = began - NOSE + rear;
+        mark.scale.x = Math.max(0.01, Math.min(f.x, whole.position.x) - NOSE + axle - (began - NOSE + rear));
       }
 
       if (since < 0 || since < shown - 1e-6) {

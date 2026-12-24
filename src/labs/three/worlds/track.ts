@@ -135,8 +135,8 @@ export const openTrack = async (stage: Stage, tell: Tell, carFile = "/labs/car.g
   const wheels = [1, 2, 3, 4].map((i) => car.getObjectByName(`wheel_${i}`)!);
   // In the file the front wheels are steered by 30 degrees, and that is part of their shape. Turned back, they roll true.
   for (const wheel of wheels.slice(0, 2)) wheel.traverse((part) => void ((part as THREE.Mesh).isMesh && (part as THREE.Mesh).geometry.rotateY(Math.PI / 6)));
-  // And all four stand a little too far forwards in their arches.
-  for (const wheel of wheels) wheel.position.x -= 0.12;
+  // And all four stand in the middle of their arches, with as much room before the tyre as behind it, under the edge of the panel.
+  for (const wheel of wheels) (wheel.position.x -= 0.025), (wheel.position.z -= 0.018 * Math.sign(wheel.position.z));
   const lights: THREE.MeshStandardMaterial[] = [];
   for (const m of materialsOf(car)) {
     m.userData.wear = 0.12;
@@ -163,7 +163,7 @@ export const openTrack = async (stage: Stage, tell: Tell, carFile = "/labs/car.g
   under.position.set(-NOSE, 0.016, 0);
   whole.add(under);
   const patches: THREE.Object3D[] = [];
-  for (const x of [1.28, -1.52])
+  for (const x of [1.375, -1.425])
     for (const z of [0.98, -0.98]) {
       const patch = shade(stage, 0.66, 0.44, 0.95);
       patch.renderOrder = 3;
