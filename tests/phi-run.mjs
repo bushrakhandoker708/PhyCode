@@ -67,4 +67,19 @@ assert.match(words({ reply: next }), /1,000 cars.*loop/);
 assert.equal(next.options[0].href, "/solve/thousand-cars");
 assert.match(words(ask("where does this lead?", { at: "smallest-speeds" })), /last step/);
 assert.equal(ask("I have 15 minutes", { at: "latest-brake" }).reply.intent, "plan", "a time still gets a plan");
+// ---------- Investigation pages: the written answers with their sources, there only ----------
+const rain = { at: "why/rain" };
+for (const text of ["why does it rain?", "why?", "explain this"]) {
+  const { reply } = ask(text, rain);
+  assert.match(words({ reply }), /condenses on tiny specks/, text);
+  assert.ok(reply.sources.length && reply.sources.every(({ href }) => href.startsWith("https://")), text);
+}
+assert.match(words(ask("tell me more", rain)), /hundredth of a millimetre/);
+const thunder = ask("why does thunder come after lightning?", rain).reply;
+assert.match(words({ reply: thunder }), /343 m per second/);
+assert.ok(thunder.options.some(({ href }) => href === "/why/thunder"));
+assert.doesNotMatch(words(ask("who won the world cup?", rain)), /condenses|343 m/);
+assert.doesNotMatch(words(ask("what is momentum?", rain)), /condenses/);
+assert.equal(ask("why does it rain?").reply.sources?.some(({ href }) => /usgs/.test(href ?? "")) ?? false, false, "not used on other pages");
+
 console.log("phi run ok: what happened, the brief's questions, videos and next steps");

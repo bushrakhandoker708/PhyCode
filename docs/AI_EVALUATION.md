@@ -28,7 +28,7 @@ No real student has been measured. So there is no result on learning, and none m
 
 ## Phi's conversations and the search
 
-Phi's conversations are rules. `npm run test:talk` runs 284 written conversations; 283 pass, and one is a known gap: there is no teaching exercise on pressure. The new search has its own frozen test of 154 questions (`tests/search`), which has not been scored yet.
+Phi's conversations are rules. `npm run test:talk` runs 284 written conversations; 283 pass, and one is a known gap: there is no teaching exercise on pressure. The new search was scored once on 154 frozen questions written by an AI: the right answer was shown in 36 of 121, the right subject was in the top three in 91, 3 answers were misleading, and all 33 questions without an answer got an honest no (`tests/search/README.md`).
 
 ## Run it again
 

@@ -15,6 +15,7 @@ import { claimIn, minutesIn, nearestConcept, pointedTerm, understand, type Inten
 import { PATHS, placeOn } from "../learn/paths.ts";
 import { topicFor, TOPICS } from "../learn/videos.ts";
 import { whyIn } from "./whys.ts";
+import { discover, investigation } from "../learn/discover.ts";
 import { canJudge, lessonById, LESSONS, understood } from "./teach.ts";
 import { calculate, expressionIn, traceExpression, type Worked } from "./tools.ts";
 import { IDEAS, onlyEnglish, OUTSIDE, t, type T } from "./words.ts";
@@ -600,6 +601,24 @@ export function converse(asked: Ask, c: Context, own: Own | null = null, level =
   if (last?.intent === "lessons" && clear.length) {
     const lesson = clear.map(({ subject }) => lessonFor(subject)).find(Boolean);
     if (lesson && (!request || want === "teach")) return heard(teach(lesson));
+  }
+
+  // ---------- An investigation page: only its written, sourced answers. Elsewhere Phi does not use them. ----------
+  const investigated = c.at?.startsWith("why/") ? investigation(c.at.slice(4)) : undefined;
+  if (investigated) {
+    const deeper = /\b(tell me |say |know )?more\b|\bdeeper\b|\bdetails?\b|আরও|আরো/.test(text);
+    const source = /\b(sources?|proof|evidence|who says|how do you know|where (is|did) (this|that|it|you))\b|উৎস|প্রমাণ/.test(text);
+    const vague = !clear.length && text.split(" ").length <= 6 && (deeper || source || asksWhyRun(text) || /^(but )?why\??$|\b(explain|summari[sz]e|understand)\b|বোঝাও|বুঝি/.test(text));
+    const found = discover(raw).answer;
+    const item = found ?? (vague ? investigated : undefined);
+    if (item) {
+      pause();
+      const lines = source && !found ? ["This answer was written from the sources below."] : deeper ? item.deeper : [item.answer];
+      return finish(say("found", [...(talk.tongue === "bn" ? [t("The checked answer is in English.", "যাচাই করা উত্তরটা ইংরেজিতে আছে।")] : []), ...lines.map((line) => t(line, line))], {
+        source: "reference", sources: item.sources.map(({ title, who, href }) => ({ title: `${title}, ${who}`, href })),
+        options: [...(deeper ? [] : [{ label: t("Tell me more", "আরও বলো"), ask: { text: item === investigated ? "Tell me more" : `${item.question} Tell me more` } }]), ...(item === investigated ? [] : [{ label: t("Open its page", "পাতাটা খোলো"), href: `/why/${item.id}` }])],
+      }));
+    }
   }
 
   // ---------- The run on the screen ----------
