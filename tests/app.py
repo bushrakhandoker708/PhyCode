@@ -761,13 +761,13 @@ def _(a):
     b = App(a.context.browser, reduced_motion='reduce')
     try:
         b.page.add_init_script("window.frames_ = 0; const r = window.requestAnimationFrame; window.requestAnimationFrame = f => { window.frames_++; return r.call(window, f) }")
-        b.go('/auth')
+        b.go('/')
         b.page.wait_for_timeout(2000)
         before = b.page.evaluate('window.frames_')
         b.page.wait_for_timeout(1500)
         moved = b.page.evaluate('window.frames_') - before
         assert moved < 10, moved
-        expect(b.page.get_by_role('heading', name='Code the universe.')).to_be_visible()
+        expect(b.page.get_by_role('heading', level=1)).to_contain_text('Ask why')
     finally: b.context.close()
 
 
