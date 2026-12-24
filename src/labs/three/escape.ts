@@ -198,7 +198,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
     // Every second on screen shows about the same share of the way: slow near the ground, faster far out.
     const speed = Math.max(0.05, Math.abs(now.u)) / RADIUS;
     const back = t > c.topTime;
-    const wish = ((h + (back ? 0.05 : 0.0016)) * (back ? 1.5 : 1.45) * fast) / speed;
+    const wish = ((h + (back ? 0.05 : fast > 1 ? 0.02 : 0.0016)) * (back ? 1.5 : 1.45) * fast) / speed;
     // Around the highest point it hardly moves, so the time runs, but never too quickly to follow.
     const most = Number.isFinite(c.backTime) ? c.backTime / 4.2 : 1e5;
     const pace = Math.min(wish, most * fast);
@@ -357,7 +357,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       const h = km(now.h);
       if (phase === "fly" || phase === "done") {
         if (h < EDGE && !speedArrow.group.visible) list.push({ id: "craft", text: phase === "done" ? "" : "Your spacecraft", at: at(h, now.turn), tone: "gold" });
-        if (phase === "done" && climb && km(climb.top) < EDGE) list.push({ id: "top", text: `Highest point: ${Number(climb.top.toPrecision(3)).toLocaleString("en")} km`, at: at(highest, climb.topTurn).addScaledVector(outward(climb.topTurn), (stage.upright ? 0.13 : 0.05) * reach), tone: "gold" });
+        if (phase === "done" && climb && km(climb.top) < EDGE) list.push({ id: "top", text: `${Number(climb.top.toPrecision(3)).toLocaleString("en")} km high at ${climb.v.toFixed(1)} km/s`, at: at(highest, climb.topTurn).addScaledVector(outward(climb.topTurn), (stage.upright ? 0.13 : 0.05) * reach), tone: "gold" });
         if (phase === "done" && climb?.bound && km(climb.top) < EDGE && climb.v > 0) list.push({ id: "back", text: `Landed ${Number(groundOf(climb.landTurn).toPrecision(3)).toLocaleString("en")} km away`, at: at(0, climb.landTurn), tone: "plain" });
       }
       if (speedArrow.group.visible) list.push({ id: "speed", text: `Speed ${Math.abs(now.u).toFixed(1)} km/s`, at: tip.speed, tone: "gold" });
