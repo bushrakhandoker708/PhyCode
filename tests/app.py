@@ -1433,6 +1433,8 @@ def _(a):
     a.go('/phi')
     a.page.get_by_role('button', name='Talk to Phi').click()
     tell(a, 'test me on momentum')
+    # A person reads the question before asking for help; wait until it is shown, so the hint is asked about it.
+    expect(phi(a).get_by_test_id('question').get_by_role('button').first).to_be_visible()
     tell(a, 'give me a hint')
     expect(last(a)).to_contain_text('counts as practice')
     last(a).get_by_role('button', name='Help me anyway').click()
