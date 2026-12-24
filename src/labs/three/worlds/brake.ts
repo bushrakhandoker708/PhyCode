@@ -421,7 +421,7 @@ export const brake: MakeWorld = async (stage, tell) => {
       const run = of();
       const list: Label[] = [];
       const { other } = look!;
-      if (other && ghost.visible) list.push({ id: "right", text: "Right answer", at: V(ghost.position.x - NOSE, 1.45, LANE), tone: "gold" });
+      if (other && ghost.visible) list.push({ id: "right", text: look!.ghost ?? "Right answer", at: V(ghost.position.x - NOSE, 1.45, LANE), tone: "gold" });
       if (other && ghost.visible && !(run.touch && t >= run.touch.t)) list.push({ id: "mine", text: look!.names?.guess || "Your code", at: V(run.at(t).x - NOSE, 1.45, 0) });
       if (run.touch && t >= run.touch.t) {
         list.push({ id: "hit", text: `Hit at ${(run.touch.v * 3.6).toFixed(1)} km/h`, at: V(run.barrier - NOSE, 1.75, 0), tone: "gold" });

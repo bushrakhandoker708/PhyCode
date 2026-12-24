@@ -116,7 +116,7 @@ export const Code: React.FC<{
       setBusy(false);
       setVerdict(said);
       const place = typeof first.result === "number" ? E.placeOf(first.result) : null;
-      show({ flown: typeof first.result === "number" ? [first.result] : [], run: { result: place, calls: first.calls?.length ?? 0, right: said.kind === "right" } });
+      show({ flown: typeof first.result === "number" ? [first.result] : [], run: { result: place, calls: first.calls?.length ?? (said.kind === "endless" ? E.MOST : 0), right: said.kind === "right" } });
       if (said.kind === "right") onRight(text);
       else onWrong(said.text, text);
     };
