@@ -26,7 +26,7 @@ import ExplainerSlot from "@/components/Explainers/Slot";
 import { journeyNext } from "@/problems/journey";
 import DemoBar from "@/components/Problems/DemoBar";
 import EnergyWorlds from "@/components/Problems/EnergyWorlds";
-import { DEMO_FIXED, DEMO_PROBLEM, DEMO_WRONG } from "@/problems/demo";
+import { DEMOS, isDemo, type DemoId } from "@/problems/demo";
 import { canBreak } from "@/problems/breaker";
 import {
   correct,
@@ -195,7 +195,7 @@ export default function SolvePage() {
     );
   if (!p) return null;
   // ?fresh=1 starts from the empty starter, for a review of a follow-up already solved once.
-  return <Solve key={p.id} p={p} fresh={router.query.fresh === "1"} journey={router.query.journey === "try"} demo={router.query.journey === "demo" && p.id === DEMO_PROBLEM} />;
+  return <Solve key={p.id} p={p} fresh={router.query.fresh === "1"} journey={router.query.journey === "try"} demo={router.query.journey === "demo" && isDemo(p.id) ? p.id : undefined} />;
 }
 
 /** Wide screens get the two-pane workspace; narrow ones one pane at a time. Only one is drawn, so there is one editor. */
@@ -307,7 +307,8 @@ type Left = "problem" | "hints" | "solution";
 type Bottom = "tests" | "result" | "world";
 type Phone = "problem" | "code" | "result" | "replay";
 
-function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean; journey: boolean; demo?: boolean }) {
+function Solve({ p, fresh, journey, demo: tour }: { p: Problem; fresh: boolean; journey: boolean; demo?: DemoId }) {
+  const demo = Boolean(tour);
   const store = useProblems();
   const { data, ready, solved } = store;
   // The 90-second tour writes nothing: no draft, no tries, no mistake, no seed and no pilot events.
@@ -355,7 +356,7 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
   // The saved draft, once the learner's own copy is read; and this problem becomes the one to continue.
   useEffect(() => {
     if (!ready || loaded) return;
-    setSource(demo ? DEMO_WRONG : fresh ? start.text : (data.code[p.id] ?? start.text));
+    setSource(tour ? DEMOS[tour].wrong : fresh ? start.text : (data.code[p.id] ?? start.text));
     setLoaded(true);
     change((d) => ({ ...d, last: p.id }));
     if (fresh || !data.code[p.id])
@@ -1336,10 +1337,11 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
       >
         <Navbar />
       </div>
-      {demo && (
+      {tour && (
         <DemoBar
+          tour={tour}
           did={{ run: Boolean(outcome && failedCase) || Boolean(outcome?.win), watch: watched, repair: Boolean(outcome?.win) }}
-          onFix={() => setSource(DEMO_FIXED)}
+          onFix={() => setSource(DEMOS[tour].fixed)}
           onWatch={watch}
         />
       )}

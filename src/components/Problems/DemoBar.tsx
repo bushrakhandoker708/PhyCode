@@ -1,10 +1,11 @@
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
-import { DEMO_EVENT, DEMO_STEPS, type DemoStep } from "@/problems/demo";
+import { DEMO_EVENT, DEMOS, type DemoId, type DemoStep } from "@/problems/demo";
 
-/** The 90-second route: seven real steps, each ticked only when the visitor has done it on this page. */
-const DemoBar: React.FC<{ did: Partial<Record<DemoStep, boolean>>; onFix: () => void; onWatch: () => void }> = ({ did, onFix, onWatch }) => {
+/** A short route: real steps, each ticked only when the visitor has done it on this page. */
+const DemoBar: React.FC<{ tour: DemoId; did: Partial<Record<DemoStep, boolean>>; onFix: () => void; onWatch: () => void }> = ({ tour, did, onFix, onWatch }) => {
+  const STEPS = DEMOS[tour].steps;
   const [heard, setHeard] = useState<Partial<Record<DemoStep, boolean>>>({});
   const [started] = useState(() => Date.now());
   const [now, setNow] = useState(started);
@@ -18,11 +19,16 @@ const DemoBar: React.FC<{ did: Partial<Record<DemoStep, boolean>>; onFix: () => 
     };
   }, []);
   const done = { ...heard, ...Object.fromEntries(Object.entries(did).filter(([, v]) => v)) } as Partial<Record<DemoStep, boolean>>;
-  const at = DEMO_STEPS.findIndex((s) => !done[s.id]);
-  const step = at >= 0 ? DEMO_STEPS[at] : null;
+  const at = STEPS.findIndex((s) => !done[s.id]);
+  const step = at >= 0 ? STEPS[at] : null;
   const elapsed = Math.round((now - started) / 1000);
   const help: Record<DemoStep, React.ReactNode> = {
-    run: <>The editor holds an example answer that forgets the driver&apos;s reaction time. Press <strong>Submit</strong>.</>,
+    run:
+      tour === "latest-brake" ? (
+        <>The editor holds an example answer that forgets the driver&apos;s 0.7 s reaction time. At 20 m/s that is 14 metres the car still travels before braking. Press <strong>Submit</strong>.</>
+      ) : (
+        <>The editor holds an example answer with a hidden limit for fast, light bodies. Press <strong>Submit</strong>: it passes every test.</>
+      ),
     watch: (
       <>
         See what that code does to the car.{" "}
@@ -38,6 +44,13 @@ const DemoBar: React.FC<{ did: Partial<Record<DemoStep, boolean>>; onFix: () => 
       </>
     ),
     challenge: <>Press <strong>Try to break my solution</strong>: new edge cases, random cases and physics rules.</>,
+    broken: <>Phi is trying cases your tests never tried, then shrinks the first failure to the smallest one.</>,
+    held: (
+      <>
+        Phi found a case your tests missed. Why is the energy wrong there? Then remove the hidden limit and submit again, or{" "}
+        <button type="button" className="font-semibold text-link underline" onClick={onFix} data-testid="demo-fix">put the repaired code in for me</button>. Then press <strong>Try to break my solution</strong> again.
+      </>
+    ),
     rover: (
       <>
         Now a harder world: <Link href="/mission/last-signal" className="font-semibold text-link underline" data-testid="demo-rover">five search methods cross the same lunar ground</Link>.
@@ -45,9 +58,9 @@ const DemoBar: React.FC<{ did: Partial<Record<DemoStep, boolean>>; onFix: () => 
     ),
   };
   return (
-    <aside className="border-b border-action bg-elevated/90 px-4 py-2" aria-label="The 90-second tour" data-testid="demo-bar">
+    <aside className="border-b border-action bg-elevated/90 px-4 py-2" aria-label={DEMOS[tour].title} data-testid="demo-bar">
       <ol className="flex flex-wrap items-center gap-x-1 gap-y-1 text-sm">
-        {DEMO_STEPS.map((s, i) => (
+        {STEPS.map((s, i) => (
           <li key={s.id} className="flex items-center gap-1" data-testid={`demo-step-${s.id}`} data-state={done[s.id] ? "done" : i === at ? "now" : "later"} aria-current={i === at ? "step" : undefined}>
             <span className={`rounded px-2 py-0.5 ${i === at ? "bg-action font-semibold text-onAction" : done[s.id] ? "text-link" : "text-muted"}`}>
               {done[s.id] ? "✓ " : ""}

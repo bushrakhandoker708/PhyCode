@@ -2512,10 +2512,10 @@ def _(a):
 
 
 
-@test('T123', 'The front door: /demo offers three real features, a collision, Escape Earth and Challenge Phi, and each opens its working page without an account')
+@test('T123', 'The front door: /demo offers the missing 14 metres, Escape Earth and Break my algorithm, plus Phi telling two students apart, and each opens its working page without an account')
 def _(a):
     a.go('/demo')
-    expect(a.page.get_by_role('heading', level=1)).to_have_text('Can you break the laws of physics with one line of Python?')
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('What happens when your code meets the laws of physics?')
     expect(a.page.get_by_test_id('demo-ways').locator('li')).to_have_count(3)
     for testid, url, ready in (('demo-go-escape', '**/investigate/escape-earth', 'h1'), ('demo-go-phi', '**/mission/escape-from-earth?demo=1', '[data-testid=two-mine]')):
         a.go('/demo')
@@ -2625,6 +2625,32 @@ def _(a):
     page.get_by_test_id('case-code').fill('def kinetic_energy(m, v):\n    p = m * v\n    return p * p / (m + m)\n')
     page.get_by_test_id('case-run').click()
     expect(page.get_by_test_id('detective-quiet')).to_be_visible(timeout=60000)
+    assert not a.problems, a.problems
+
+
+@test('T127', 'Break my algorithm from /demo: a labelled example passes every test, Phi breaks it at the smallest case, the repair survives a second attempt, and nothing is saved')
+def _(a):
+    a.go('/demo')
+    a.page.get_by_test_id('demo-go-break').click()
+    a.page.wait_for_url('**/solve/kinetic-energy?journey=demo')
+    bar = a.page.get_by_test_id('demo-bar')
+    expect(bar).to_contain_text('Nothing you do on this tour is saved')
+    expect(a.page.locator('.cm-content').first).to_contain_text('hides a limit', timeout=30000)
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('demo-step-run')).to_have_attribute('data-state', 'done', timeout=60000)
+    a.page.get_by_test_id('break-start').click()
+    expect(a.page.get_by_test_id('break-smaller')).to_contain_text('kinetic_energy(1, 61)', timeout=60000)
+    expect(a.page.get_by_test_id('demo-step-broken')).to_have_attribute('data-state', 'done')
+    expect(a.page.get_by_test_id('demo-step-held')).to_have_attribute('data-state', 'now')
+    a.page.get_by_test_id('demo-fix').click()
+    expect(a.page.locator('.cm-content').first).to_contain_text('The hidden limit is gone')
+    a.page.get_by_test_id('problem-submit').click()
+    expect(a.page.get_by_test_id('break-start')).to_be_visible(timeout=60000)
+    a.page.get_by_test_id('break-start').click()
+    expect(a.page.get_by_test_id('demo-step-held')).to_have_attribute('data-state', 'done', timeout=60000)
+    keys = a.page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('phycode-problems'))")
+    stored = [a.page.evaluate(f"localStorage.getItem({k!r})") for k in keys]
+    assert not any('kinetic-energy' in (v or '') for v in stored), stored
     assert not a.problems, a.problems
 
 
