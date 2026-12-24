@@ -248,7 +248,7 @@ export const Broken: React.FC<{ drive: Drive; onDone: () => void; next: () => vo
 
 /* The wet road */
 const GUESSES = [{ id: "half", text: "0.53 s, half as long" }, { id: "less", text: "0.70 s" }, { id: "none", text: "There is none" }];
-export const Wet: React.FC<{ drive: Drive; first: S.Try | null; onHint: () => void; onDone: (alone: boolean) => void }> = ({ drive, first, onHint, onDone }) => {
+export const Wet: React.FC<{ drive: Drive; first: S.Try | null; /** What the learner predicted at the end of the film. */ said?: string | null; onHint: () => void; onDone: (alone: boolean) => void }> = ({ drive, first, said: before = null, onHint, onDone }) => {
   const [guess, setGuess] = useState<string | null>(null);
   const [seen, setSeen] = useState(false);
   const [text, setText] = useState(S.TOP_STARTER);
@@ -282,8 +282,14 @@ export const Wet: React.FC<{ drive: Drive; first: S.Try | null; onHint: () => vo
     drive({ v: fast, D, a }, 0, bad < 0 ? tell(true, `${S.kmh(v).toFixed(0)} km/h is the edge on the wet road, and your code is right on ${S.TOPS.length} roads.`)
       : tell(false, before + (t.hit !== null ? `at ${v.toFixed(2)} m/s the car hits the wall with ${S.kmh(t.hit).toFixed(1)} km/h.` : `at ${v.toFixed(2)} m/s it stops ${(-t.over).toFixed(1)} m before the wall. It could go faster.`)));
   };
-  const [more, setMore] = useState<string | null>(null);
+  const [more, setMore] = useState<string | null>(before);
   const [told, setTold] = useState(false);
+  const longer = () => drive(S.LONGER, S.answer(S.LONGER), () => live.current && setTold(true));
+  // They have already chosen in the film, so the car drives at once.
+  useEffect(() => {
+    if (before) longer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="space-y-5">
       <section className="space-y-3" aria-label="Faster, with a longer road" data-testid="longer">
@@ -291,7 +297,7 @@ export const Wet: React.FC<{ drive: Drive; first: S.Try | null; onHint: () => vo
         <p className="font-mono text-3xl text-link sm:text-4xl">30 m/s · 100 m</p>
         <p className={SAY}>Same brakes, 8 m/s². Same delay, 0.7 s. On the first road you had 1.05 s to decide. And now?</p>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Your prediction">{[["more", "More"], ["less", "Less"], ["same", "Exactly the same"]].map(([id, name]) => <button key={id} type="button" className={`${OPTION} ${more === id ? "!border-link text-link" : ""}`} aria-pressed={more === id} disabled={told} onClick={() => setMore(id)} data-testid={`longer-${id}`}>{name}</button>)}</div>
-        {!told && <button type="button" className={primaryAction} disabled={!more} onClick={() => drive(S.LONGER, S.answer(S.LONGER), () => live.current && setTold(true))} data-testid="longer-test">Test my prediction</button>}
+        {!told && <button type="button" className={primaryAction} disabled={!more} onClick={longer} data-testid="longer-test">Test my prediction</button>}
         {told && <div className="space-y-3" role="status" data-testid="longer-says"><p className={SAY}><strong className="text-link">Less: 0.76 s.</strong> {more === "less" ? "As you said. " : ""}You gained 1.75 metres of waiting room, and yet you lost almost three tenths of a second. You cover that room faster.</p><RoadGraph road={S.LONGER} wait={S.lastWait(S.LONGER)} span={6} top={30} far={108} high={100} testId="longer-graph" /></div>}
       </section>
       <h2 className={`${H} border-t border-line pt-5`}>Now it rains</h2>

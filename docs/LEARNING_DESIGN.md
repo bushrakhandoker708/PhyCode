@@ -62,6 +62,8 @@ We found no usable page of The Physics Classroom in our search and did not rely 
 
 **"What if?"** After a failed drive or a launch that fell back, the same run starts again beside a second one in which one thing is different. Both use one clock.
 
+**The film with three stops.** On the braking page, "The missing 14 metres" can also be watched. It stops at "Makes sense, right?", at the braking triangle and at the last question. What the page says next depends on the answer. "Let me test it myself" leaves the film for the real car, where the moment of the decision and the reaction time can both be changed. The learner's own result then stands beside the film. Nobody has to answer, and all of it can be read instead. The page offers the film only when its files are in `public/films/missing-14-metres`.
+
 ## Choices between the two briefs
 
 Where the review and the director's script differ, the later script decides.
@@ -84,7 +86,7 @@ Left out: air, the turning Earth, engines after the launch, brakes that grip une
 
 ## What we checked
 
-- 44 checks without a browser: `tests/investigate.mjs`, `-stop`, `-energy` and `-whatif`.
+- 51 checks without a browser: `tests/investigate.mjs`, `-stop`, `-energy`, `-whatif` and `-film`.
 - Each page from start to end in a test browser, at 1440 × 860 and 390 × 844, in 3D and in the 2D drawing with reduced motion.
 - 320, 768 and 1366 px and the space that is left at 200% zoom, for all 15 parts in 2D.
 - The keyboard alone, for the first three parts of the energy page. Reloading keeps the place.
