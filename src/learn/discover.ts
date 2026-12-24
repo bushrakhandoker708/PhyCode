@@ -105,7 +105,7 @@ export const INVESTIGATIONS: Investigation[] = [
     id: "clouds-float",
     question: "Why do clouds float?",
     answer:
-      "Clouds do not float: their droplets are falling, just very slowly. A droplet about a hundredth of a millimetre across falls only about a centimetre per second, and air rising under the cloud is often faster than that, so the droplets stay up.",
+      "Clouds do not float: their droplets are falling, just very slowly. A droplet a hundredth of a millimetre across falls only about 3 millimetres per second in still air, and air rising under the cloud is often faster than that, so the droplets stay up.",
     deeper: [
       "Drag on a tiny droplet is large compared with its weight, so it reaches its top speed almost at once and that speed is tiny.",
       "A whole cloud can weigh hundreds of tonnes, but that water is spread through a huge volume of air, as droplets that each weigh almost nothing.",
@@ -166,6 +166,16 @@ export const INVESTIGATIONS: Investigation[] = [
 ];
 export const investigation = (id: string) => INVESTIGATIONS.find((i) => i.id === id);
 
+/** The ways into a question that really exist for it, in a fixed order. */
+export function waysOf(item: Investigation): Way[] {
+  const ways: Way[] = ["simple"];
+  if (item.experiment) ways.push("experiment");
+  if (item.maths) ways.push("maths");
+  if (item.challenge) ways.push("code");
+  if (item.bengali) ways.push("bengali");
+  return ways;
+}
+
 /** Questions that existing missions, problems and labs already answer, with where to go. The page writes them as pointers, not answers. */
 interface Place {
   subject: string;
@@ -225,7 +235,7 @@ const entries: Entry[] = [
 const vocabulary = new Set(entries.flatMap((e) => e.vocab));
 /** How many entries use a word: a rare word says more about the question. */
 const used = new Map<string, number>();
-for (const e of entries) for (const w of new Set(e.vocab)) used.set(w, (used.get(w) ?? 0) + 1);
+for (const e of entries) for (const w of Array.from(new Set(e.vocab))) used.set(w, (used.get(w) ?? 0) + 1);
 const weight = (w: string) => Math.log(1 + (entries.length + 1) / (used.get(w) ?? 0.5));
 
 /** How a Romanised word sounds: brishti, bristi and brsti are the same. */

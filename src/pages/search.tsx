@@ -1,45 +1,139 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
 import React from "react";
+import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import LearnFrame, { TEXT_LINK } from "@/components/Learn/LearnFrame";
 import SearchBox from "@/components/Learn/SearchBox";
-import { KNOWN_QUESTIONS, search } from "@/learn/search";
+import { discover, INVESTIGATIONS, WAY_LABEL, waysOf } from "@/learn/discover";
+import { search } from "@/learn/search";
 import { useLearn } from "@/learn/store";
 
 export default function SearchPage() {
   const { query } = useRouter();
   const { data } = useLearn();
   const text = String(query.q ?? "").slice(0, 200);
-  const hits = search(text, data);
+  const found = text ? discover(text) : null;
+  // The older search over chapters, equations, notes and mistakes, for what the index of questions does not cover.
+  const hits = text ? search(text, data).filter((hit) => !found?.places.some((p) => p.href === hit.href)) : [];
+  const answer = found?.sure ? found.answer : undefined;
+  const best = found?.sure && !answer ? found.places[0] : undefined;
+  const others = (found?.places ?? []).filter((p) => p.href !== (answer ? `/why/${answer.id}` : best?.href));
   return (
-    <LearnFrame title="Search">
-      <SearchBox key={text} start={text} className="w-full max-w-2xl" />
-      {text && (
-        <p className="mt-6 text-muted" role="status">
-          {hits.length ? `${hits.length} ${hits.length === 1 ? "result" : "results"} for “${text}”` : `Nothing here matches “${text}”.`}
+    <LearnFrame title="Search" path={[{ name: "Learn", href: "/learn" }]} compact>
+      <SearchBox key={text} start={text} className="w-full max-w-2xl" big />
+      {found && found.heard.length > 0 && (
+        <p className="mt-3 text-muted" data-testid="search-heard">
+          Read as: {found.heard.join(", ")}
         </p>
       )}
-      {hits.length > 0 ? (
-        <ul className="mt-4 max-w-4xl" data-testid="hits">
-          {hits.map((hit, i) => (
-            <li key={`${hit.kind}${hit.title}${i}`} className="border-t border-line">
-              {/* The lab is a separate document, so it needs a plain link. */}
-              <HitLink href={hit.href}>
-                <span className="text-sm text-link">{hit.kind}</span>
-                <span className="block font-heading text-2xl group-hover:text-link">{hit.title}</span>
-                <span className="block text-muted">{hit.text}</span>
-              </HitLink>
-            </li>
-          ))}
-        </ul>
-      ) : (
+
+      {answer && (
+        <article className="mt-8 max-w-4xl rounded-lg bg-surface/85 p-5 sm:p-8" data-testid="search-answer" aria-labelledby="answer-title">
+          <h2 id="answer-title" className="text-4xl leading-tight">
+            {answer.question}
+          </h2>
+          <p className="mt-4 text-xl leading-relaxed">{answer.answer}</p>
+          <p className="mt-2 text-sm text-muted">
+            From {answer.sources.slice(0, 2).map((s) => s.who).filter((who, i, all) => all.indexOf(who) === i).join(" and ")}
+            {answer.sources.length > 2 ? ` and ${answer.sources.length - 2} more` : ""}.
+          </p>
+          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Ways to explore it">
+            {waysOf(answer).map((way) => (
+              <li key={way}>
+                <Link href={`/why/${answer.id}#${way}`} className={`${secondaryAction} !min-h-[40px] !px-4 !py-1 text-base`}>
+                  {WAY_LABEL[way]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href={`/why/${answer.id}`} className={`${primaryAction} mt-6`} data-testid="search-open">
+            Start the investigation →
+          </Link>
+        </article>
+      )}
+
+      {best && (
+        <article className="mt-8 max-w-4xl rounded-lg bg-surface/85 p-5 sm:p-8" data-testid="search-best">
+          <p className="text-sm font-semibold uppercase tracking-wider text-link">Best match on PhyCode</p>
+          <h2 className="mt-1 text-3xl">{best.title}</h2>
+          <p className="mt-2 text-lg">{best.what}</p>
+          <Link href={best.href} className={`${primaryAction} mt-4`}>
+            Open it →
+          </Link>
+        </article>
+      )}
+
+      {found && !found.sure && (
+        <section className="mt-8 max-w-4xl" data-testid="search-none" aria-labelledby="none-title">
+          <h2 id="none-title" className="text-3xl">
+            PhyCode has no checked answer for “{text}” yet.
+          </h2>
+          <p className="mt-2 text-lg">
+            It answers only questions that the team has written up with sources, so it does not guess.
+            {found.unknown.length > 0 && ` Words it does not know yet: ${found.unknown.slice(0, 6).join(", ")}.`}
+          </p>
+          {others.length === 0 && (
+            <>
+              <p className="mt-5 text-lg">Questions it can already answer:</p>
+              <ul className="mt-2">
+                {INVESTIGATIONS.map((i) => (
+                  <li key={i.id}>
+                    <Link href={`/why/${i.id}`} className={TEXT_LINK}>
+                      {i.question}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+
+      {others.length > 0 && (
+        <section className="mt-10 max-w-4xl" aria-labelledby="near-title">
+          <h2 id="near-title" className="text-2xl">
+            {found?.sure ? "Also related" : "The nearest things PhyCode has"}
+          </h2>
+          <ul className="mt-2" data-testid="search-near">
+            {others.map((p) => (
+              <li key={p.href} className="border-t border-line">
+                <PlainLink href={p.href}>
+                  <span className="block font-heading text-2xl group-hover:text-link">{p.title}</span>
+                  <span className="block text-muted">{p.what}</span>
+                </PlainLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {hits.length > 0 && (
+        <section className="mt-10 max-w-4xl" aria-labelledby="pages-title">
+          <h2 id="pages-title" className="text-2xl">
+            Pages with these words
+          </h2>
+          <ul className="mt-2" data-testid="hits">
+            {hits.map((hit, i) => (
+              <li key={`${hit.kind}${hit.title}${i}`} className="border-t border-line">
+                <PlainLink href={hit.href}>
+                  <span className="text-sm text-link">{hit.kind}</span>
+                  <span className="block font-heading text-2xl group-hover:text-link">{hit.title}</span>
+                  <span className="block text-muted">{hit.text}</span>
+                </PlainLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!text && (
         <section className="mt-8">
-          <h2 className="text-3xl">{text ? "Try one of these" : "Questions PhyCode can answer"}</h2>
+          <h2 className="text-3xl">Questions PhyCode can answer</h2>
           <ul className="mt-3">
-            {KNOWN_QUESTIONS.map((question) => (
-              <li key={question}>
-                <Link href={`/search?q=${encodeURIComponent(question)}`} className={TEXT_LINK}>
-                  {question}
+            {INVESTIGATIONS.map((i) => (
+              <li key={i.id}>
+                <Link href={`/why/${i.id}`} className={TEXT_LINK}>
+                  {i.question}
                 </Link>
               </li>
             ))}
@@ -50,7 +144,16 @@ export default function SearchPage() {
   );
 }
 
-const HitLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => {
+/** The lab is a separate document, so it needs a plain link. */
+const PlainLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => {
   const look = "group block py-4";
-  return href.endsWith(".html") ? <a href={href} className={look}>{children}</a> : <Link href={href} className={look}>{children}</Link>;
+  return href.endsWith(".html") ? (
+    <a href={href} className={look}>
+      {children}
+    </a>
+  ) : (
+    <Link href={href} className={look}>
+      {children}
+    </Link>
+  );
 };
