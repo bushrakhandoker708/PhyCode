@@ -1,4 +1,5 @@
 import { isFound, LIMIT, momentOf, partner, partnerFor, type Move, type Partner } from "./partner.ts";
+import { energyFor, energyMoment, energyMove } from "./energy.ts";
 import { stopFor, stopMoment, stopMove } from "./stopping.ts";
 import { conceptById } from "../learn/concepts.ts";
 import { equationById, EQUATIONS, findEquation, starts, valueOf, type ConceptId } from "../learn/equations.ts";
@@ -437,6 +438,7 @@ export function converse(asked: Ask, seen: Context, own: Own | null = null, leve
   const scene = held ? null
     : c.seek ? { id: c.seek.id, at: momentOf(c.seek), move: (move: Move, level: number) => partner(c.seek!, move, level, true), read: (words: string, level: number) => partnerFor(c.seek!, words, level) }
     : c.stop ? { id: c.stop.id, at: stopMoment(c.stop), move: (move: Move, level: number) => stopMove(c.stop!, move, level), read: (words: string, level: number) => stopFor(c.stop!, words, level) }
+    : c.energy ? { id: c.energy.id, at: energyMoment(c.energy), move: (move: Move, level: number) => energyMove(c.energy!, move, level), read: (words: string, level: number) => energyFor(c.energy!, words, level) }
     : null;
   /** The next step of the help at this very moment of the work. It stops before the whole method. */
   const step = () => (scene && talk.helped?.id === scene.id && talk.helped.at === scene.at ? Math.min(4, talk.helped.level + 1) : 1);

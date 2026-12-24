@@ -10,6 +10,7 @@ import { termById, termIn, termsIn } from "./glossary.ts";
 import { conceptIn, understand, type Intent } from "./route.ts";
 import type { RunSeen } from "./happened.ts";
 import type { Seek } from "./partner.ts";
+import type { Energy } from "./energy.ts";
 import type { Stop } from "./stopping.ts";
 import type { Focus } from "./lesson.ts";
 import type { Worked } from "./tools.ts";
@@ -38,6 +39,8 @@ export interface Context {
   seek?: Seek;
   /** The braking investigation that is open, with the student's own drives. */
   stop?: Stop;
+  /** The energy investigation that is open, with the student's own pushes. */
+  energy?: Energy;
   /** The last run on the page, for "Why did this happen?". */
   run?: RunSeen;
   /** While a question is open, Phi gives nothing away. */
