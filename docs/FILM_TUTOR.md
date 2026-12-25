@@ -32,10 +32,14 @@ flowchart TD
 
 **What stays between two questions:** the changed quantities, the last explanation, the language. So "What if the road were twice as long?" keeps the doubled speed, and "Explain it in Bengali" keeps the subject.
 
+**What the student sees.** The film keeps its second while Phi answers. In its place stand the two cars, the triangle cut into rectangles, or the equation that builds itself (`src/components/Investigate/AskPhi.tsx`, `AskPictures.tsx`). "Undo my changes" goes back to the drive of the film, and "Go on with the film" to the second of the question. The film has four stops, predict, explain, experiment and apply. Each can be passed, and "Questions are on" switches them off.
+
+**The actions.** `compare` (speed, brakes, reaction, road, moment of the decision, each with limits), `divide_triangle`, `show_maths`, `replay_scene`, `try_it` and `reset`. An unknown name, an extra field, a text in place of a number or a value outside the limits is refused with the reason. Nothing that comes from a question is ever run as code. When the speed changes, both drivers decide at the start, because otherwise the fast car would reach the wall before anybody brakes. The page says so.
+
 **A longer road does not change how the car stops.** It changes the room before the wall. Phi says so, and the test compares the braking metres before and after.
 
 **Where a language model could help.** It could read a question that the rules miss, and only choose from the same list of actions and explanations. Gemma 4 is compared with the rules on the same questions in `tests/film-eval/`. It runs only on the owner's computer and is not part of the site.
 
-**Tests.** `tests/film-talk.mjs` runs the conversation of the brief as one talk, then in other words and in another order, in English, Banglish and Bengali. Questions that nobody tuned for: `tests/film-eval/PROTOCOL.md`.
+**Tests.** `tests/propose.mjs` checks the actions: the numbers, 23 malformed proposals, the limits, follow-ups, and that each question back has exactly one right choice. `tests/film-talk.mjs` runs the conversation of the brief as one talk, then in other words and in another order, in English, Banglish and Bengali. Questions that nobody tuned for: `tests/film-eval/PROTOCOL.md`.
 
-**Limits.** One film. The Bengali was not checked by a teacher. Rules only know the words they were given. Phi says "I have no checked answer" more often than a chatbot would.
+**Limits.** One film. The talk is kept until the page closes, not longer. Asking works beside the film, not in "Read it instead". The words "Hit at", "Barrier", "Replay" and "Pause" in the picture stay English. It was tried in Chromium at phone and desktop sizes, not yet on a real phone, with a screen reader or by a student. The Bengali was not checked by a teacher. Rules only know the words they were given. Phi says "I have no checked answer" more often than a chatbot would.
