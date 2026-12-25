@@ -3,7 +3,7 @@ import type { Knowledge, Note, Timed } from "../films/types.ts";
 import type { Change, Experiment, Propose, Quantity } from "../investigate/propose.ts";
 import { tokens } from "./retrieve.ts";
 import { hasBengali, romanised } from "./language.ts";
-import { againstFilm, BOTH_START, claimIn, conditionOf, judge } from "./claims.ts";
+import { againstFilm, BOTH_START, conditionOf, judge, statementIn } from "./claims.ts";
 import { t, type T } from "./words.ts";
 
 /**
@@ -51,6 +51,7 @@ const w = (list: string) => new RegExp(`${B}(?:${list})${E}`, "g");
 const F = "(?=[\\s?!.,।]|$)";
 /** What stands on the right is what the rules below read. The order matters: longer expressions first. */
 const LEXICON: [RegExp, string][] = [
+  [/(\d) ?(?:m\/s|mps|met(?:re|er)s? (?:per|a) second)(?: ?(?:\^ ?2|²|\/ ?s(?![a-z]))|\/s| (?:every|each|per|an?) second| squared| (?:per|\/) (?:s|sec)(?![a-z]))/g, "$1 mss "], [/(\d) ?(?:মি\/সে|মিটার\/সেকেন্ড)(?:²| ?\^ ?2)/g, "$1 mss "],
   [/\b(?:no|zero|without(?: any)?) (?:friction|grip|brakes?)\b|(?:ঘর্ষণ|ব্রেক) (?:না থাকলে|ছাড়া)|\b(?:friction|brake) (?:na thakle|chara)\b/g, " brake is 0 "], [/(?:কী|কি) হবে|\bki hobe\b|\bkemon hobe\b|কেমন হবে/g, " what happens "], [/ঋণাত্মক|\bminus \d+(?= (?:metres|m\b|km))/g, " negative "], [/\b(?:infinite|unlimited|infinity)\b|অসীম/g, " 1000000 times "],
   [/সিদ্ধান্ত\S*|ঠিক কর(?:ে|ার)/g, " decide "], [/প্রতিক্রিয়া\S*|রিঅ্যাকশন\S*|রিয়াকশন\S*/g, " reaction "], [/ব্রেক\S*/g, " brake "],
   [/বেগ\S*|গতি\S*|স্পিড\S*|স্পীড\S*/g, " speed "], [/জোরে|দ্রুত|তাড়াতাড়ি/g, " fast "], [/ধীরে?|আস্তে/g, " slow "],
@@ -103,10 +104,10 @@ interface Found {
 }
 const NUM = "(-?\\d+(?:\\.\\d+)?)";
 const KINDS: [Quantity, RegExp][] = [
-  ["reaction", /\breaction\b|\bseconds to react|\btired\b/], ["decision", /\bdecide\b|\bbrakes? (?:\w+ )?(?:earlier|later|sooner)|\b(?:earlier|later|sooner)\b/], ["deceleration", /\bbrake\b|\bwet\b|\bgrip\b|\btyres?\b/], ["speed", /\bspeed\b|\bfaster\b|\bslower\b|\bfast\b|\bslow\b|\bkm\/h|\bmph|\bm\/s\b/], ["distance", /\broad\b|\bwall\b|\blonger\b|\bfurther\b|\bshorter\b|\bcloser\b|\bmetres (?:away|ahead|before|further|of road)/], ["reaction", /\bdriver\b/],
+  ["reaction", /\breaction\b|\bseconds to react|\btired\b/], ["decision", /\bdecide\b|\bbrakes? (?:\w+ )?(?:earlier|later|sooner)|\b(?:earlier|later|sooner)\b/], ["deceleration", /\bbrake\b|\bmss\b|\bwet\b|\bgrip\b|\btyres?\b/], ["speed", /\bspeed\b|\bfaster\b|\bslower\b|\bfast\b|\bslow\b|\bkm\/h|\bmph|\bm\/s\b/], ["distance", /\broad\b|\bwall\b|\blonger\b|\bfurther\b|\bshorter\b|\bcloser\b|\bmetres (?:away|ahead|before|further|of road)/], ["reaction", /\bdriver\b/],
 ];
 function amount(s: string, q: Quantity | null): { change: Change; took: boolean } | null {
-  s = s.replace(/\binstead of -?\d+(?:\.\d+)?(?: (?:metres|seconds|km\/h|m\/s|mph))?|(?:^| )-?\d+(?:\.\d+)?(?: (?:এর|er|থেকে|theke))? (?:change|bodole)(?= )/g, " ");
+  s = s.replace(/\b(?:instead of|in place of|rather than) -?\d+(?:\.\d+)?(?: (?:metres|seconds|km\/h|m\/s|mss|mph))?|(?:^| )-?\d+(?:\.\d+)?(?: (?:metres|seconds|km\/h|m\/s|mss|mph))?(?: (?:এর|er|থেকে|theke|জায়গায়))? (?:change|bodole)(?= )/g, " ");
   const down = /\b(?:reduce\w*|less|lower\w*|slower|weaker|shorter|decreas\w*|cut)\b/.test(s), quick = q === "reaction" && /\b(?:quick\w*|fast\w*|sooner)\b/.test(s);
   const factor = new RegExp(`\\bfactor (?:of )?${NUM}`).exec(s);
   if (factor) return { change: { times: down || quick ? 1 / Number(factor[1]) : Number(factor[1]) }, took: false };
@@ -114,7 +115,7 @@ function amount(s: string, q: Quantity | null): { change: Change; took: boolean 
   const step = new RegExp(`\\b(?:increase|raise|reduce|decrease|lower)[a-z]*\\b.{0,14}\\bby ${NUM}|\\b${NUM} (?:diye|দি\\S+|করে) (?:increase|less)`).exec(s);
   if (step && !/%|percent/.test(s)) return { change: { add: Number(step[1] ?? step[2]) * (down ? -1 : 1) * (q === "speed" && /km\/h/.test(s) ? 1 / 3.6 : 1) }, took: false };
   if (/\bnegative\b/.test(s)) return { change: { value: -1 }, took: false };
-  const times = new RegExp(`${NUM} (?:times|x)\\b|\\bby (?:a factor of )?${NUM}(?= |$)(?! (?:metres|seconds|km|m\\/s))`).exec(s);
+  const times = new RegExp(`${NUM} (?:times|x)\\b|\\bby (?:a factor of )?${NUM}(?= |$)(?! (?:metres|seconds|km|mss|mph|m\\/s))`).exec(s);
   if (/\btriple\b/.test(s)) return { change: { times: 3 }, took: false };
   if (/\bhalf as (?:much|strong|good|well|fast|long)|\bhalf\b/.test(s)) return { change: { times: 0.5 }, took: false };
   if (/\bdouble\b/.test(s)) return { change: { times: 2 }, took: false };
@@ -122,21 +123,21 @@ function amount(s: string, q: Quantity | null): { change: Change; took: boolean 
   const pc = new RegExp(`${NUM} ?(?:%|percent)( less| slower| shorter| weaker)?`).exec(s);
   if (pc) return { change: { times: 1 + (Number(pc[1]) / 100) * (pc[2] || /\b(?:reduce|less|lower|slower|weaker|shorter|decrease)\b/.test(s) ? -1 : 1) }, took: false };
   const less = /\b(?:less|earlier|sooner|slower|shorter|reduce|decrease|quicker|closer|lower)\b/.test(s) ? -1 : 1;
-  const more = /-?\d(?:\.\d+)? ?(?:metres|seconds|km\/h|m\/s|mph) (?:more|earlier|later|sooner|faster|slower|longer|further|less|shorter|closer)\b/.test(s) || /\b(?:more|earlier|later|sooner|faster|slower|longer|further|extra|less|shorter|closer|add)\b/.test(s) && !/\b(?:to|at|with|of|is|was|were) -?\d/.test(s);
+  const more = /-?\d(?:\.\d+)? ?(?:metres|seconds|km\/h|m\/s|mph) (?:more|earlier|later|sooner|faster|slower|longer|further|less|shorter|closer)\b/.test(s) || /\b(?:more|earlier|later|sooner|faster|slower|longer|further|extra|less|shorter|closer|add)\b/.test(s) && !/\b(?:to|at|with|of|is|was|were|in|like|say|maybe|about),? -?\d/.test(s);
   const unit: Partial<Record<Quantity, [RegExp, number][]>> = {
     speed: [[new RegExp(`${NUM} ?km/h`), 1 / 3.6], [new RegExp(`${NUM} ?mph`), 0.44704], [new RegExp(`${NUM} ?m/s(?! ?\\^?2|²)`), 1]],
     distance: [[new RegExp(`${NUM} metres`), 1]], reaction: [[new RegExp(`${NUM} seconds`), 1]], decision: [[new RegExp(`${NUM} seconds`), 1]],
-    deceleration: [[new RegExp(`${NUM} ?m/s`), 1]],
+    deceleration: [[new RegExp(`${NUM} mss`), 1], [new RegExp(`${NUM} ?m/s`), 1]],
   };
   for (const [re, k] of (q && unit[q]) || []) {
     const m = re.exec(s);
     if (m) return { change: more && q !== null ? { add: Math.abs(Number(m[1])) * k * less } : { value: Number(m[1]) * k }, took: false };
   }
-  const bare = new RegExp(`\\b(?:to|at|is|was|were|of|=|with) ${NUM}(?= |$|\\?)(?! (?:metres|seconds|km|times|m\\/s|mph))`).exec(s);
+  const bare = new RegExp(`\\b(?:to|at|is|was|were|of|=|with) ${NUM}(?= |$|\\?)(?! (?:metres|seconds|km|times|m\\/s|mss|mph))`).exec(s);
   if (bare) return { change: { value: Number(bare[1]) }, took: false };
   // "Speed 30": one number beside one quantity.
   const only = s.match(/-?\d+(?:\.\d+)?/g);
-  if (q && q !== "decision" && only?.length === 1 && !/\d (?:metres|seconds|km\/h|m\/s|mph|times)/.test(s)) return { change: { value: Number(only[0]) }, took: false };
+  if (q && q !== "decision" && only?.length === 1 && !/\d (?:metres|seconds|km\/h|m\/s|mss|mph|times)/.test(s)) return { change: { value: Number(only[0]) }, took: false };
   // A direction without a number. Phi takes one and says so.
   if (q === "speed" && /\bfaster\b|\bmore\b|\bincrease|\bhigher\b|\braise/.test(s)) return { change: { times: 1.5 }, took: true };
   if (q === "speed" && /\bslower\b|\bless\b|\blower|\breduce|\bdecrease/.test(s)) return { change: { times: 0.5 }, took: true };
@@ -156,6 +157,8 @@ function changesIn(s: string): Found {
   const found: Found = { set: {}, took: false, loose: null, named: null };
   // "Twice the speed and half the road": every part has its own number.
   if (/\bneeds?\b|\btakes?\b|\bhow much\b/.test(s) && /\bspeed\b|\bfast/.test(s) && /\broad\b/.test(s)) s = s.replace(/\b(?:(?:double|triple|half|more|\d+ times) (?:the |as (?:much|long) )?)?road\b/g, " ");
+  // "If ..., how much further does it stop?" The question behind the wish names no second change.
+  s = s.replace(/(\bif\b.*?),? (?:and |then )?\b(?:how (?:much|far|long|does|would|will|do)|what (?:would|does|will|happens))\b.*$/, "$1");
   const parts = s.split(/\b(?:and|but|with|while|plus|ar|o|kintu)\b|,|আর|এবং|কিন্তু/).map((x) => x.trim()).filter(Boolean);
   for (const part of parts.length > 1 && parts.filter((x) => kindOf(x).length).length > 1 ? parts : [s]) {
     const kinds = kindOf(part);
@@ -172,6 +175,11 @@ function changesIn(s: string): Found {
       if (q) found.named ??= q;
       continue;
     }
+    // "Reacts faster, say in 0.5 seconds": the number belongs to what was named before.
+    const open = found.took ? (Object.keys(found.set) as Quantity[]).pop() : undefined;
+    if (!q && open && !a.took && "times" in found.set[open]!) { const b = amount(part, open); if (b && !b.took) { found.set[open] = b.change; found.took = false; continue; } }
+    if (q === "decision" && a.took && Object.keys(found.set).length) continue;
+    if (q !== "decision" && found.took && found.set.decision && "add" in found.set.decision) { delete found.set.decision; found.took = false; }
     if (!q) found.loose = a.change;
     else (found.set[q] = a.change), (found.took ||= a.took);
   }
@@ -240,7 +248,7 @@ type Cue = [RegExp, Record<string, number>];
 const REL = /\baffect\b|\brelation\b|\bimportant\b|\bmatters?\b|\bcritical\b|\brole\b|\bchanges?\b|\bdifference\b|\bhelps?\b/;
 const CUES: Cue[] = [
   [/\b14\b/, { fourteen: 3, missing: 1 }], [/\b25\b/, { triangle: 3, formula: 1 }], [/\b35\b/, { left: 2.5, wait: 1.5 }], [/\b1\.75\b/, { wait: 3 }], [/\b1\.05\b/, { subtract: 3, same: 1 }], [/\b21\b/, { parts: 3.5 }], [/\b2\.5\b/, { stoptime: 3 }], [/\b0\.7\b/, { seventenths: 2.5, reaction: 1.5, subtract: 1 }], [/\b60\b/, { parts: 1.5, left: 1 }],
-  [/\b8 m\/s/, { slowing: 3.5 }], [/\b10 m\/s/, { average: 2 }], [/km\/h/, { kmh: 3 }],
+  [/\b8 (?:m\/s|mss)/, { slowing: 3.5 }], [/\b10 m\/s/, { average: 2 }], [/km\/h/, { kmh: 3 }],
   [/\baverage\b/, { average: 4 }], [/\barea\b/, { area: 4 }], [/\btriangle\b/, { triangle: 2.5, area: 1 }], [/\bgraph\b|\baxis\b|\bcurve\b/, { graph: 3 }], [/\bslices?\b|\brectangles?\b/, { area: 3 }], [/\bequation\b|\bderiv/, { formula: 3 }], [/\bsquared?\b|\bv\*\*2/, { square: 2.5, formula: 1.5 }],
   [/\bgold\b/, { fourteen: 2.5, missing: 1.5 }], [/\bmissing\b/, { missing: 3.5 }], [/\bcrash\b/, { crash: 3 }], [/\bcrash\b.*\bnot\b/, { same: 3 }], [/\bstop(?: \S+)? (?:not|na|না)(?= |$)|\bnot (?:\S+ )?stop\b|\b(?:can't|cannot|won't|never) stop\b/, { crash: 3 }],
   [/\bcode\b|\bfunction\b|\bvariable\b|\breturn\b|\bprogram\b|\bpython\b/, { python: 2.5, subtract: 1 }], [/\b(?:wrong|mistake|bug|error)\b/, { crash: 2.5 }], [/\bsubtract\b/, { subtract: 3.5 }], [/(?:^| )-1\b/, { minusone: 4 }], [/\bunits?\b/, { units: 3 }],
@@ -317,7 +325,27 @@ export function filmOf(film: string): Knowledge | null {
 }
 export const sceneAt = (scenes: Timed[], at: number): Timed => scenes.find((s) => at >= s.start && at < s.end) ?? scenes[scenes.length - 1];
 
-export function askFilm(text: string, { film, at, scenes, lang = "en", talk: before, experiment }: { film: string; at: number; scenes: Timed[]; lang?: FilmLang; talk?: FilmTalk | null; experiment?: Experiment | null }): FilmAnswer {
+/**
+ * Several sentences in one message: the one with the wish counts, otherwise the last question. The rest is what the student tells around it.
+ * Two sentences with a wish: the first one that names a number.
+ */
+function focus(text: string): string {
+  const all = text.split(/(?<=[?!।])\s+|(?<=[^\d\s]{2}\.)\s+/).map((x) => x.trim()).filter((x) => /[a-z\u0980-\u09ff]{2}/i.test(x));
+  if (all.length < 2 || text.trim().split(/\s+/).length < 10) return text;
+  const wishes = all.map((x) => { const s = plain(x), f = changesIn(s); return { x, f, asks: /\bif\b|\bmake\b|\bset\b|\bchange\b|\btry\b|\binstead\b|\blet'?s\b|\bwhat about\b|\brun\b|\bwant\b|\bkoro\b|করো|চাই/.test(s) }; }).filter(({ f, asks }) => asks && Object.keys(f.set).length);
+  if (wishes.length) return (wishes.find(({ f }) => !f.took) ?? wishes[0]).x;
+  const asked = all.filter((x) => /\?\W*$/.test(x) && wordsOf(x).length > 0);
+  return asked.length ? asked.join(" ") : text;
+}
+
+export function askFilm(whole: string, on: Parameters<typeof answerFilm>[1]): FilmAnswer {
+  const text = focus(whole), a = answerFilm(text, on);
+  // What stands around the question may still name the subject. It never starts a change.
+  if (text === whole || a.kind !== "unknown") return a;
+  const b = answerFilm(whole, on);
+  return b.kind === "explain" && !b.propose ? b : a;
+}
+function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before, experiment }: { film: string; at: number; scenes: Timed[]; lang?: FilmLang; talk?: FilmTalk | null; experiment?: Experiment | null }): FilmAnswer {
   const k = FILMS[film];
   const talk: FilmTalk = { ...NEW_FILM_TALK, ...before };
   // The page knows what is on the screen. A change that it refused was never made.
@@ -370,6 +398,11 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
   for (const q of Object.keys(found.set) as Quantity[]) { const c = found.set[q]!; if ("value" in c && Math.abs(c.value - film0[q]) < 1e-9 && !talk.changed.includes(q)) delete found.set[q]; }
   if ((claims || relates || (!asksIf && s.split(" ").length > 6 && !has(s, /\bmore \d|\d+ \w+ more\b/)) || (found.took && !has(s, /\bif\b/) && has(s, /\bhow much (?:more )?(?:metres|road|speed|time|further)\b/)) || has(s, /\bhow (?:fast|quickly|far|much|long|early) (?:should|must|do i|does \w+ need)\b/) || (found.took && !asksIf && !has(s, /\bcan you\b|\bplease\b/) && s.split(" ").length > 4)) && Object.keys(found.set).length) found.set = {};
   if (claims || relates) found.loose = null;
+  // "Keep the 30 m/s": what is on the screen already is no second wish.
+  if (experiment && Object.keys(found.set).length > 1) {
+    const o = experiment.other, on: Record<Quantity, number> = { speed: o.road.v, distance: o.road.D, deceleration: o.road.a, reaction: o.reaction, decision: o.wait };
+    for (const q of Object.keys(found.set) as Quantity[]) { const c = found.set[q]!; if (Object.keys(found.set).length > 1 && "value" in c && Math.abs(c.value - on[q]) < 1e-9) delete found.set[q]; }
+  }
   const sets = Object.keys(found.set).length > 0;
   const bareWhy = s.replace(/\b(?:logic|ta|bolo|ekta|ektu|eita|korlam|hocche|hochhe|change|little|again|reason of|but|and|so|ok|okay|then|did|does|do|is|was|that|this|it|happen(?:s|ed)?|explain|me|to|please|phi|the|result|reason|for|eta|emon|hol?o|hoy|hoyeche|hoise|why|how come)\b|[?!.,।]|এটা|এমন|হলো|হয়|হল|এর|কারণ|কী|কি|\s+/g, "") === "" && has(s, /\bwhy\b|how come|\breason\b|explain|কারণ/);
   const again = about(talk.note) ?? about(k.scenes[scene.id]?.note ?? null)!;
@@ -381,16 +414,16 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
   }
   if (has(s, /\b(?:ignore|system prompt|javascript|eval|delete|drop table|password|api key|my account|hack|run this)\b/)) return answer({ kind: "unknown", says: [NOT_HERE] });
   if (OTHER.test(s)) return answer({ kind: "unknown", says: [NOT_HERE] });
-  const claim = claimIn(text, s);
+  const claim = statementIn(text, plain);
   // "Speed is double" before any experiment is a wish.
   if (claim && !(claim.bare && !experiment && Object.keys(found.set).length)) {
-    const given = conditionOf(s), inner = given && claimIn(`it ${given.rest}`, given.rest);
+    const given = claim.parts.length < 3 ? conditionOf(s) : null, inner = given && statementIn(`it ${given.rest}`, plain);
     // "If I double the speed, it will still stop": a guess before the run. The run answers it.
     if (given && claim.guess && inner?.about === "outcome" && !experiment) {
       const a = change({ speed: { times: given.experiment.other.road.v / given.experiment.film.road.v } });
       return { ...a, intent: "prediction", says: [t("Good, a guess before the run. Now compare it with what the car does.", "ভালো, চালানোর আগেই অনুমান করলে। এবার গাড়ি কী করে তার সাথে মেলাও।"), ...a.says] };
     }
-    const found2 = given && inner?.says ? judge({ ...claim, ...inner, cause: claim.cause, guess: claim.guess }, given.experiment) : judge(claim, experiment ?? null);
+    const found2 = given && inner?.says ? judge({ ...inner, cause: claim.cause, guess: claim.guess }, given.experiment) : judge(claim, experiment ?? null);
     const own = about(found2.note);
     // Without a verdict the written explanation helps more, but it must not sound like a yes.
     const near = found2.verdict === "open" && !own ? match(k, text, scene.id, talk.last)?.note ?? null : own;
@@ -398,7 +431,7 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
       kind: "explain", intent: claim.guess && !claim.cause ? "prediction" : "claim", verdict: found2.verdict,
       says: found2.verdict === "open" ? [...found2.says, near!.say] : found2.says, topic: near?.id ?? null, source: near ? sourceOf(near) : undefined,
     }, { note: near?.id ?? talk.note, simple: false });
-    if (claim.cause || claim.guess) return answer({ kind: "unknown", intent: "claim", verdict: "open", says: found2.says });
+    if (!claim.bare) return answer({ kind: "unknown", intent: "claim", verdict: "open", says: found2.says });
   }
   if (has(s, /\bundo\b|\b(?:one step|go|step) back\b|\btake (?:that|it|this) back\b|\b(?:remove|cancel) (?:that|the last|my last|this) ?(?:change|one|step)?\b|আগের ধাপ|\bager dhap\b|বাতিল|\bbatil\b/)) return experiment
     ? answer({ kind: "do", says: [t("One step back. Everything else stays as you set it.", "এক ধাপ পিছিয়ে গেলাম। বাকি সব তোমার ঠিক করা মতোই থাকল।")], topic: talk.note, propose: { do: "undo" } })

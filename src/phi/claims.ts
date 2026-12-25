@@ -33,22 +33,48 @@ const GUESS = /\bi (?:guess|think|believe|bet|predict|expect|suppose|assume|say)
 const TAG = /(?:,? ?(?:right|correct|true|yes|no|isn'?t it|doesn'?t it|don'?t they|innit|তাই না|ঠিক তো|tai na|thik to))? ?[?.!।]*$/;
 const ASKS = /\b(?:what|why|how|which|where|when|who|show|give|make|set|change (?:the|it)|try|explain|tell|let'?s|can|could|please|keno|ki hobe|koto|kivabe|dekhao|dao|bolo)\b|কেন|কীভাবে|কিভাবে|কত|কোন|কোথা|কী হবে|কি হবে|দেখাও|দাও|বলো|বোঝাও/;
 
-/** Null when the sentence asks for something instead of stating it. `s` is the sentence in the small vocabulary of film.ts. */
-export function claimIn(text: string, s: string): Claim | null {
-  const raw = text.toLowerCase().normalize("NFC").replace(/[’‘`]/g, "'").trim().replace(LEAD, "").trim();
-  const cause = CAUSE.test(raw), guess = GUESS.test(raw), tag = /(?:right|correct|true|isn'?t it|doesn'?t it|don'?t they|তাই না|ঠিক তো|tai na|thik to) ?[?.!।]*$/.test(raw) && raw.split(" ").length > 3;
+/** Joins two statements in one sentence. Every part must fit on its own before the whole gets a yes. */
+const JOIN = /\b(?:because|since|so that|so|therefore|thus|hence|but|and|even though|although|though|while|which|making|(?<!same )as(?! (?:long|strong|fast|much|many|good|high|well|far|before|weak|the (?:first|second|other|film)))|after|when|if|unless|despite|due to|regardless|karon|tai|tahole|kintu|ar|jodi|jokhon|tokhon|o|ebong)\b|,|;|\.(?!\d)|।|কারণ|(?:^|\s)তাই(?=\s)|তাহলে|কিন্তু|এবং|(?:^|\s)আর(?=\s)|যদি|যদিও|যেহেতু|হলেও|(?:হওয়ার|করার|যাওয়ার|কমার|বাড়ার) (?:কারণে|ফলে)/;
+/** The words of a request. Without one, a longer sentence only states something. */
+const REQUEST = /^(?:please |can you |just )?(?:increase|reduce|raise|lower|decrease|cut|use|put|add|remove|keep|go|halve|double|triple|turn|take|start|compare|say)\b|\b(?:korben|bolben|simpl\w*|easier|bujh\w*|confus\w*)\b|বুঝ|সহজ|\b(?:koro|korun|dekhi|dekhao|dao|hok|want|run|new|instead|suppose|imagine|double the|halve the|slow the|speed up)\b|করো|করুন|দেখি|দেখান|হোক|চাই|পারবে|দিন/;
+/** What is left of "it is only because ..." when the reason is cut off. */
+const EMPTY = /^(?:(?:is|was|it|it'?s|that|that'?s|this|the reason|just|only|all|probably|maybe|right|ok|okay|yes|no|to|na|না|তো|বলে|bole|kore|করে)\s*)+$/;
+/** Speaks about the film's car or the slower one: then "more" and "less" turn round, and Phi does not guess which. */
+const THE_OTHER = /\bfirst\b|\boriginal\b|\bslower car\b|\bslow car\b|\bstronger brakes\b|\bprothom\b|প্রথম|ধীর গাড়ি|আস্তে গাড়ি/;
+/** Which car is meant, and by that no statement about its speed. */
+const THIS_ONE = /\b(?:the |this )?(?:second|faster|fast|new|quicker|other)(?: one| car)\b|\bthe car (?:with|at|going|travell?ing at) (?:the )?(?:\d+ m\/s|(?:weaker|weak) brakes|(?:slower|longer) reaction(?: time)?)|দ্বিতীয় গাড়ি\S*|দ্রুত গাড়ি\S*/g;
+
+export interface Statement extends Claim {
+  parts: { about: Subject | null; says: Says | null }[];
+}
+/** Null when the sentence asks for something instead of stating it. `plain` is the small vocabulary of film.ts. */
+export function statementIn(text: string, plain: (x: string) => string): Statement | null {
+  const raw = text.toLowerCase().normalize("NFC").replace(/[’‘`]/g, "'").trim().replace(LEAD, "").trim(), s = plain(text);
+  const count = raw.split(/\s+/).length, asks = ASKS.test(raw.replace(TAG, "").replace(/\b(?:will|would|to|it|that|which|does|must) (?:make|set|show|give|change|explain)s?\b/g, " ")), mark = /\?\s*$/.test(raw);
+  const cause = CAUSE.test(raw), guess = GUESS.test(raw), tag = /(?:right|correct|true|isn'?t it|doesn'?t it|don'?t they|তাই না|ঠিক তো|tai na|thik to) ?[?.!।]*$/.test(raw) && count > 3;
   const yesNo = /^(?:is|are|does|do|did|was|were)\b/.test(raw) && !/\b(?:affect|matter|depend|relate|always|every|mean|have to)\b/.test(raw);
   const so = /^\s*(?:so|then)\b/i.test(text);
-  const states = /^(?:the|it|its|his|her|both|he|she|they|drivers?|brakes?|braking|reaction|speed|stopping|a|one|this car|my car|only|chalok|gari)\b/.test(raw) && (so || !/\?\s*$/.test(raw))
+  const states = /^(?:the|it|its|his|her|both|he|she|they|drivers?|brakes?|braking|reaction|speed|stopping|a|one|this car|my car|only|chalok|gari)\b/.test(raw) && (so || !mark)
     // "Brakes half as strong" and "speed double" name a wish. A statement has a verb.
     && /\b(?:is|are|was|were|does|did|has|will|[a-z]+(?:s|ed)|hold|react|need|stay|grow|get|take|double|brake)\b/.test(raw.replace(/^(?:the )?(?:brakes?|braking|speed|reaction|drivers?|road)\b/, "").replace(/\b(?:as|metres|meters|seconds|times|less|please|brakes|this)\b/g, ""));
-  if (ASKS.test(raw.replace(TAG, "")) && !cause) return null;
-  if (/^(?:why|what|how)\b/.test(raw) || !(cause || guess || tag || yesNo || states)) return null;
+  if (/^(?:why|what|how)\b/.test(raw) || (asks && !cause)) return null;
+  // Longer sentences that ask for nothing: whatever they hold, they are no wish.
+  const long = count > 7 && !mark && !REQUEST.test(raw);
+  if (!(cause || guess || tag || yesNo || states || long)) return null;
+  const parts = raw.replace(TAG, "").replace(/^(?:i|my) (?:guess|think|believe|bet|predict|expect|suppose|assume|say)(?: that| is)?\b|আমার মনে হয়|মনে হয়|\bamar mone hoy\b|\bmone hoy\b/, " ").split(JOIN).map((x) => (x ?? "").trim()).filter((x) => /[a-z\u0980-\u09ff]{2}/.test(x) && !EMPTY.test(x)).map((x) => part(x, plain));
+  const only = parts.length === 1 ? parts[0] : null, known = parts.some((x) => x.says);
+  if (!cause && !guess && !tag && !long && !known) return null;
+  if ((yesNo || states) && !(cause || guess || tag || long) && /\bif\b/.test(s)) return null;
+  return { about: only?.about ?? null, says: only?.says ?? null, cause, guess, bare: !(cause || guess || tag || yesNo || long), parts };
+}
+function part(raw: string, plain: (x: string) => string): { about: Subject | null; says: Says | null } {
+  const s = plain(raw.replace(THIS_ONE, " it "));
   const about = subject(s), says = about && predicate(s, about);
-  // "The brakes at 4", "the speed 30": a value is a wish, not a statement.
-  if (!cause && !guess && !tag && !says) return null;
-  if ((yesNo || states) && !(cause || guess || tag) && (/\bif\b/.test(s) || !says)) return null;
-  return { about, says: says || null, cause, guess, bare: !(cause || guess || tag || yesNo) };
+  if (!about || !says) return { about, says: null };
+  // Two quantities in one part, such as "the reaction time made the car speed up": which one is meant stays open.
+  const named = [/\breaction\b|\bdriver\b/, /\bbrake\b|\bgrip\b/, /\bspeed\b|\bfaster\b/, /\bmass\b/].filter((re) => re.test(s)).length;
+  if (THE_OTHER.test(raw) && says.is !== "same") return { about, says: null };
+  return { about, says: named > 1 && about !== "squared" ? null : says };
 }
 function subject(s: string): Subject | null {
   const is = (re: RegExp) => re.test(s);
@@ -56,7 +82,7 @@ function subject(s: string): Subject | null {
   if (is(/\bsquared\b|\bspeed (?:is |are |has )?(?:count\w*|used|there|matters?|appears?)\b.*\bdouble\b|\bv\*\*2/)) return "squared";
   if (is(/\breaction (?:road|part|metres)\b|\broad\b.{0,12}\bwhile (?:the driver )?reaction\b/)) return "reactRoad";
   if (is(/\bbrake (?:road|part|metres)\b/)) return "brakeRoad";
-  if (is(/\bbrake time\b|\btime to (?:brake|stop)\b|\bstop time\b|\bbrake (?:for )?(?:a )?(?:longer|shorter|more time|more seconds|double as long)\b|\b(?:takes?|needs?) (?:\w+ ){0,2}(?:longer|more time) to (?:stop|brake)\b/)) return "brakeTime";
+  if (is(/\bbrake (?:[\u0980-\u09ff]+ |kor\w* )?time\b|\btime to (?:brake|stop)\b|\bstop time\b|\bbrake (?:for )?(?:a )?(?:longer|shorter|more time|more seconds|double as long)\b|\b(?:takes?|needs?) (?:\w+ ){0,2}(?:longer|more time) to (?:stop|brake)\b/)) return "brakeTime";
   if (is(/\breaction\b|\btired\b|\bdriver\b/)) return "reactTime";
   if (is(/\bbrake\b|\bgrip\b|\bwet\b/)) return "grip";
   if (is(/\bwall\b.*\b(?:further|closer)\b|\broad (?:is |was |got |becomes? )?(?:longer|shorter|more|less|the same|same)\b/)) return "room";
@@ -68,7 +94,7 @@ function subject(s: string): Subject | null {
 function predicate(s: string, about: Subject): Says | null {
   const is = (re: RegExp) => re.test(s), not = is(/\bnot\b|\bnever\b|\bwon't\b|\bwithout\b/);
   if (about === "squared") return not ? null : { is: "true" };
-  if (about === "outcome") return is(/\bstop\b/) ? { is: not ? "crashes" : "stops" } : is(/\bcrash\b|\bwall\b/) ? { is: not ? "stops" : "crashes" } : null;
+  if (about === "outcome") return is(/\b(?:closer|further|farther|late|later|sooner|earlier|before|after|more|less|longer|shorter|near|almost|how)\b|\d/) ? null : is(/\bstop\b/) ? { is: not ? "crashes" : "stops" } : is(/\bcrash\b|\bwall\b/) ? { is: not ? "stops" : "crashes" } : null;
   if (is(/\bsame\b|\bconstant\b|\bequal\b|\bunchanged\b|\bstays?\b/) || (not && is(/\bchange\b|\bmore\b|\bincrease\b|\bdifferent\b/))) return not && is(/\bsame\b/) ? null : { is: "same" };
   if (not) return null;
   const times = /(\d+(?:\.\d+)?) times\b/.exec(s);
@@ -76,7 +102,7 @@ function predicate(s: string, about: Subject): Says | null {
   if (k) return { is: "times", k };
   // A slow driver needs more time, slow brakes hold less.
   if (about === "reactTime") return is(/\bslow\w*\b|\blater\b|\btired\b|\blonger\b|\bmore\b|\bincrease\b/) ? { is: "more" } : is(/\bfast\w*\b|\bquick\w*\b|\bsooner\b|\bearlier\b|\bless\b|\bshorter\b/) ? { is: "less" } : null;
-  if (about === "grip") return is(/\bweak\w*\b|\bless\b|\bworse\b|\bbad\b|\bslow\w*\b|\bwet\b/) ? { is: "less" } : is(/\bstrong\w*\b|\bbetter\b|\bharder\b|\bmore\b/) ? { is: "more" } : null;
+  if (about === "grip") return is(/\bweak\w*\b|\bless\b|\bworse\b|\bbad\b|\bslow(?:er|ly)?\b|\bwet\b/) ? { is: "less" } : is(/\bstrong\w*\b|\bbetter\b|\bharder\b|\bmore\b/) ? { is: "more" } : null;
   if (is(/\bmore\b|\blonger\b|\bincrease\b|\bfurther\b|\bfaster\b|\bfast\b|\bhigher\b|\bbigger\b|\blarger\b|\bgrows?\b/)) return { is: "more" };
   if (is(/\bless\b|\bshorter\b|\bslower\b|\bsmaller\b|\bcloser\b|\blower\b/)) return { is: "less" };
   return null;
@@ -106,6 +132,7 @@ const NAME: Record<Exclude<Subject, "outcome" | "mass" | "squared">, { name: T; 
   speed: { name: t("The speed", "বেগ"), unit: "m/s", of: (s) => s.setup.road.v, note: "square" },
   room: { name: t("The road to the wall", "দেয়াল পর্যন্ত রাস্তা"), unit: "m", of: (s) => s.setup.road.D, note: "room" },
 };
+const PARTLY = t("You say several things at once. I cannot check all of them, so I say neither yes nor no. This much is certain:", "তুমি একসাথে কয়েকটা কথা বলছ। সবগুলো যাচাই করতে পারছি না, তাই হ্যাঁ বা না কোনোটাই বলছি না। এটুকু নিশ্চিত:");
 const OPEN = t("I cannot check that sentence with these two drives, so I say neither yes nor no.", "এই দুটো গাড়ি দিয়ে তোমার কথাটা যাচাই করতে পারছি না, তাই হ্যাঁ বা না কোনোটাই বলছি না।");
 
 /** "Twice the speed needs twice the road" brings its own condition. */
@@ -124,7 +151,17 @@ export function conditionOf(s: string): { rest: string; experiment: Experiment }
   return rest ? { rest, experiment } : null;
 }
 
-export function judge(c: Claim, experiment: Experiment | null): Judged {
+/** A verdict only when every part of the sentence can be checked. Otherwise Phi shows what the drives say, and gives neither yes nor no. */
+export function judge(c: Statement, experiment: Experiment | null): Judged {
+  if (c.parts.length < 2) return judgeOne(c, experiment);
+  const all = c.parts.map((x) => judgeOne({ ...c, ...x, cause: false }, experiment));
+  const wrong = all.find((x) => x.verdict === "wrong");
+  if (wrong && all.every((x) => x.verdict !== "open")) return wrong;
+  if (all.every((x) => x.verdict === "right")) return { verdict: "right", note: all[all.length - 1].note, says: all.flatMap((x) => x.says).slice(0, 2) };
+  const sure = all.filter((x) => x.verdict !== "open");
+  return { verdict: "open", note: null, says: sure.length ? [PARTLY, sure[0].says[0]] : [OPEN] };
+}
+function judgeOne(c: Claim, experiment: Experiment | null): Judged {
   if (c.about === "mass") return { verdict: "wrong", note: "mass", says: [t("The mass is a good thing to ask about, but both cars have the same mass here, and it is not in the equation.", "ভরের কথা ভাবা ভালো, কিন্তু এখানে দুটো গাড়ির ভর একই, আর সমীকরণে ভর নেই।"), TRY] };
   if (!c.about || !c.says) return { verdict: "open", note: null, says: [OPEN] };
   if (c.about === "squared") return !experiment || experiment.changed.includes("speed")
