@@ -92,4 +92,5 @@ const has = (a, id) => assert.equal(a.topic, id, `${a.topic} instead of ${id}: $
   a = ask("Give me a programming challenge."); assert.equal(a.challenge.id, "latest-brake");
   a = ask("undo"); assert.equal(a.now.other.road.a, 8); assert.equal(a.now.other.road.D, 120); a = ask("কেন?"); has(a, "room"); a = ask("undo"); a = ask("undo"); assert.equal(a.now, null); assert.equal(ask("undo").propose, undefined);
 }
+for (const q of ["What if the driver decided at 1 s?", "what if he decides after 1 second", "decision at 1 s"]) assert.deepEqual(talkTo(40)(q).now.changed, ["decision"], q);
 console.log(`film talk ok: ${scenes.length} scenes, ${k.notes.length} explanations, the six-turn conversation in three forms`);
