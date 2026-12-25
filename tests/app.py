@@ -2654,6 +2654,40 @@ def _(a):
     assert not a.problems, a.problems
 
 
+@test('T129', 'Today in the Journal: a newcomer is offered only a first investigation; a returning learner gets carry on, come back to a due idea and something new, each with the reason from their own record, and seeds that show what they did')
+def _(a):
+    a.go('/review')
+    today = a.page.get_by_test_id('today')
+    expect(today.get_by_test_id('today-item')).to_have_count(1)
+    expect(today.get_by_test_id('today-item')).to_have_attribute('data-kind', 'new')
+    expect(today.get_by_test_id('today-go')).to_have_attribute('href', '/investigate/escape-earth')
+    expect(today.locator('[data-testid=seed][data-state=unexplored]')).to_have_count(3)
+    # Test records written straight into this test browser, as the investigation pages would save them.
+    day = 24 * 3600 * 1000
+    a.page.evaluate("""day => {
+        const now = Date.now();
+        localStorage.setItem('phycode-discoveries-v1:guest', JSON.stringify({
+          'stop-the-car': { id: 'stop-the-car', title: 'Can you stop before the barrier?', href: '/investigate/stop-the-car', started: now - 3 * day, updated: now - 3 * day,
+            mistake: { what: 'left out the 0.7 s reaction', fixed: 'def latest_brake(v, D, a): ...' }, hints: 0, solution: false, finished: now - 3 * day, next: 'wet-road', reviews: [] },
+          'escape-earth': { id: 'escape-earth', title: 'Escape Earth in 10 launches', href: '/investigate/escape-earth', started: now - day, updated: now - day,
+            prediction: { said: '8 km/s would be just enough to escape', right: false }, hints: 0, solution: false, reviews: [] },
+        }));
+    }""", day)
+    a.page.reload()
+    items = today.get_by_test_id('today-item')
+    expect(items).to_have_count(3)
+    assert [items.nth(i).get_attribute('data-kind') for i in range(3)] == ['resume', 'revisit', 'new']
+    expect(items.nth(0)).to_contain_text('You started this yesterday and stopped before the end. You predicted 8 km/s would be just enough to escape')
+    expect(items.nth(1).get_by_test_id('today-go')).to_have_attribute('href', '/solve/wet-road?fresh=1')
+    expect(items.nth(1)).to_contain_text('left out the 0.7 s reaction, and you repaired it')
+    expect(items.nth(2).get_by_test_id('today-go')).to_have_attribute('href', '/investigate/car-and-truck')
+    expect(today.locator('[data-testid=seed][data-id=escape-earth]')).to_have_attribute('data-state', 'attempted')
+    expect(today.locator('[data-testid=seed][data-id=stop-the-car]')).to_have_attribute('data-state', 'due')
+    today.locator('[data-testid=seed][data-id=stop-the-car]').click()
+    expect(today.get_by_test_id('seed-story')).to_contain_text('Your first code left out the 0.7 s reaction. You repaired it.')
+    assert not a.problems, a.problems
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     start_judge0()

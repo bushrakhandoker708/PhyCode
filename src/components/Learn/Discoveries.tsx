@@ -9,7 +9,7 @@ import { SCHEDULE_DAYS } from "@/problems/mistakes";
 const dateOf = (t: number) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 
 /** What the learner thought and what their own run showed, in their order. Only saved facts appear. */
-function story(d: Discovery): string[] {
+export function story(d: Discovery): string[] {
   const out: string[] = [];
   if (d.prediction && d.observed) out.push(d.prediction.right ? `You predicted ${d.prediction.said}, and your experiment agreed: ${d.observed}` : `You predicted ${d.prediction.said}. Your experiment showed something else: ${d.observed}`);
   else if (d.prediction) out.push(`You predicted ${d.prediction.said}.`);
