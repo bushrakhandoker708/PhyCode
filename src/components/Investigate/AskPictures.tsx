@@ -101,6 +101,7 @@ export const Maths: React.FC<{ film: Side; other: Side; lang: Tongue }> = ({ fil
     : t(`${n(other.brake)} m in place of ${n(film.brake)} m: ${n(other.brake / film.brake, 2)} times${whole ? `, because ${whole} · ${whole} = ${whole * whole} small triangles fit into the large one` : ""}.`, `${n(film.brake)} m এর বদলে ${n(other.brake)} m: ${n(other.brake / film.brake, 2)} গুণ${whole ? `, কারণ বড় ত্রিভুজে ${whole} · ${whole} = ${whole * whole}টি ছোট ত্রিভুজ ধরে` : ""}।`);
   return (
     <section className="grid items-center gap-x-8 gap-y-4 xl:grid-cols-2" data-testid="ask-maths" data-done={step >= lines.length + whole * whole}>
+      <div className="space-y-3">
       <svg viewBox={`0 0 ${L + W + 40} ${TOP + H + 34}`} className="w-full" role="img" aria-label={end[lang]}>
         <path d={`M${x(0)} ${y(v)}L${x(other.takes)} ${y(0)}H${x(0)}Z`} fill={COLOURS.brake} fillOpacity={whole ? 0.12 : 0.4} stroke={COLOURS.brake} strokeWidth="3" />
         {!whole && !same && <path d={`M${x(0)} ${y(film.setup.road.v)}L${x(film.takes)} ${y(0)}H${x(0)}Z`} fill="#f2c84b" fillOpacity="0.35" stroke="#f2c84b" strokeWidth="2" strokeDasharray="6 5" />}
@@ -108,11 +109,12 @@ export const Maths: React.FC<{ film: Side; other: Side; lang: Tongue }> = ({ fil
         {whole > 0 && <text x={x(film.takes / 3.2)} y={y(film.setup.road.v / 4)} textAnchor="middle" fontSize="20" fontWeight="700" fill="#fff" stroke="#04060a" strokeWidth="3" paintOrder="stroke">{n(film.brake)} m</text>}
         <Axes v={vMax} takes={tMax} />
       </svg>
+        <p className={`text-xl leading-snug ${step >= lines.length + whole * whole ? "" : "invisible"}`} role="status">{end[lang]}</p>
+      </div>
       <div className="space-y-3">
         <dl className="space-y-3">
           {lines.map(([name, sum, why], i) => <div key={name} className={i < step ? "motion-safe:animate-[square-in_.4s_ease-out]" : "invisible"}><dt className="text-base text-muted">{name}</dt><dd className="font-mono text-xl text-link sm:text-2xl">{sum}</dd><dd className="text-base">{why[lang]}</dd></div>)}
         </dl>
-        <p className={`text-xl leading-snug ${step >= lines.length + whole * whole ? "" : "invisible"}`} role="status">{end[lang]}</p>
         <button type="button" className={`${secondaryAction} max-sm:hidden`} onClick={() => setAgain(again + 1)}>{t("Build it again", "আবার দেখাও")[lang]}</button>
       </div>
     </section>

@@ -134,7 +134,7 @@ const AskPhi: React.FC<{ film: string; scenes: Timed[]; length: number; chat: Ch
       <div className="space-y-2 border-t border-line px-4 pb-3 pt-3 sm:px-6">
         <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-wrap" role="group" aria-label={t("Questions you can ask", "যা জিজ্ঞেস করতে পারো")[lang]}>{chips.map((c) => <button key={c.label} type="button" disabled={busy} className={`${OPTION} !min-h-[44px] shrink-0 !px-3 !py-1 !text-base`} onClick={() => void ask(c.text)} data-testid="ask-chip">{c.label}</button>)}</div>
         <form className="flex gap-2" onSubmit={(e) => (e.preventDefault(), void ask(text))}>
-          <input ref={field} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={t("Your question", "তোমার প্রশ্ন")[lang]} aria-label={t("Your question about this moment", "এই মুহূর্ত নিয়ে তোমার প্রশ্ন")[lang]} className="min-h-[48px] min-w-0 flex-1 rounded border border-line bg-[#17170f] px-3 text-lg text-paper placeholder:text-muted focus:border-link" data-testid="ask-text" />
+          <input ref={field} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={t("Your question", "তোমার প্রশ্ন")[lang]} aria-label={t("Your question about this moment", "এই মুহূর্ত নিয়ে তোমার প্রশ্ন")[lang]} className="min-h-[48px] min-w-0 flex-1 rounded border border-line bg-[#17170f] px-3 text-lg text-ink placeholder:text-muted focus:border-link" data-testid="ask-text" />
           <button type="submit" disabled={busy || !text.trim()} className={`${primaryAction} disabled:opacity-60`} data-testid="ask-send">{t("Ask", "জিজ্ঞেস করো")[lang]}</button>
         </form>
       </div>

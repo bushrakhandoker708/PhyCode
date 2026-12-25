@@ -397,7 +397,7 @@ export const brake: MakeWorld = async (stage, tell) => {
         const [mine, theirs] = [f.x - NOSE, (look!.other as BrakeRun).at(t).x - NOSE];
         const [last, first] = [Math.min(mine, theirs), Math.max(mine, theirs)];
         const apart = Math.min(first - last, 40);
-        return { from: V(last - (upright ? 9 : 7.6) - apart * 0.2, 2.9 + apart * 0.06, LANE / 2 + (upright ? 0.4 : 1.2)), to: V(last + 3 + apart * 0.08, 0.7, LANE / 2), fov: (upright ? 48 : 40) + apart * 0.1, grip: 10 };
+        return { from: V(last - (upright ? 9 : 7.6) - apart * 0.2, 2.9 + apart * 0.06, LANE / 2 + (upright ? 0.4 : 1.2)), to: V(last + 3 + apart * 0.24, 0.7, LANE / 2), fov: (upright ? 48 : 40) + apart * 0.1, grip: 10 };
       }
       if (id === "twin" && run.touch) {
         const ahead = (1.4 * left) / (left + 1.4);
