@@ -19,7 +19,8 @@ import PhiPicture from "./PhiPicture";
 import WatchNext from "./Video";
 import { useClear } from "./useClear";
 import { isFound } from "@/phi/partner";
-import { usePhiContext, usePhiState, type AiAnswer, type Entry, type Settings } from "./PhiProvider";
+import { usePhiContext, usePhiState, useQuill, type AiAnswer, type Entry, type Settings } from "./PhiProvider";
+import { LOOKS, moodToPose, type Look } from "@/phi/quill";
 
 /** Bengali first when both are wanted. A text without a translation stays English. */
 export const Say: React.FC<{ text: T; language: Lang }> = ({ text, language }) => {
@@ -363,6 +364,7 @@ const START: { label: T; text: T }[] = [
 ];
 
 const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
+  const quill = useQuill();
   const phi = usePhiState();
   const { close, settings, change, talk, forget, seen, removed, toggle, ask, leaving, stay, go, usage, online, thinking, context } = phi;
   const { state, old, begin, reopen, stop } = phi;
@@ -415,7 +417,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
     <aside ref={top} tabIndex={-1} data-phi="panel" aria-label="Phi, learning companion" className="phi-panel flex flex-col border-line text-ink outline-none" onKeyDown={(event) => event.key === "Escape" && close()}>
       <div className="phi-handle mx-auto mt-2 h-1 w-10 rounded-full bg-line min-[700px]:hidden" aria-hidden="true" />
       <header className="flex items-center gap-2 px-4 pb-2 pt-3">
-        <PhiAvatar mood={mood} className="h-11 w-11 shrink-0" />
+        {quill.on ? !quill.hidden && <PhiAvatar pose={moodToPose(mood)} place="mark" size={44} reducedMotion={quill.quiet} /> : <PhiAvatar mood={mood} className="h-11 w-11 shrink-0" />}
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-2xl leading-none">Phi</h2>
 
@@ -565,6 +567,14 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
                   {DEPTHS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
                 </select>
               </label>
+              {quill.on && (
+                <label className="flex min-h-[44px] items-center justify-between gap-2 px-2 text-sm text-muted">
+                  Picture
+                  <select value={settings.look} onChange={(event) => quill.set(event.target.value as Look)} className="min-h-[40px] rounded border border-[#8D824F] bg-surface px-2 text-ink" data-testid="phi-look">
+                    {LOOKS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                  </select>
+                </label>
+              )}
               <Link href="/phi" className={TOOL}>Settings and memory</Link>
               <button type="button" className={`${TOOL} w-full text-left`} onClick={() => change({ size: "small" })}>Make Phi small</button>
               {(talk.length > 0 || old.length > 0) && <button type="button" className={`${TOOL} w-full text-left`} onClick={choose(forget)}>Delete all talks</button>}
@@ -584,6 +594,7 @@ const PhiDock: React.FC = () => {
   const button = useRef<HTMLButtonElement>(null);
   const was = useRef(false);
   const { up, tucked } = useClear(button, ready && !isOpen);
+  const quill = useQuill();
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-phi-open", isOpen);
@@ -642,7 +653,7 @@ const PhiDock: React.FC = () => {
         )
       )}
       <button ref={button} type="button" onClick={open} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" title="Phi (Alt+Shift+P)" className="rounded-full shadow-[0_10px_26px_-10px_rgb(0_0_0/0.9)]">
-        <PhiAvatar mood={mood} />
+        {!quill.on ? <PhiAvatar mood={mood} /> : quill.hidden ? <span className="flex h-14 min-w-14 items-center justify-center rounded-full border border-line bg-surface px-4 font-heading text-xl text-link">Φ</span> : <PhiAvatar pose={moodToPose(mood)} place="mark" size={56} reducedMotion={quill.quiet} />}
       </button>
     </div>
   );

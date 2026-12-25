@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-17 -45 550 550" width="512" height="512"><title>Quill • focused</title>
+<defs>
+<linearGradient id="sea" x2=".35" y2="1"><stop stop-color="#32a49f"/><stop offset=".62" stop-color="#096674"/><stop offset="1" stop-color="#093846"/></linearGradient>
+<linearGradient id="sun" x2=".8" y2="1"><stop stop-color="#ffeb9b"/><stop offset="1" stop-color="#e98919"/></linearGradient>
+<linearGradient id="face" x2="0" y2="1"><stop stop-color="#fff9de"/><stop offset=".7" stop-color="#ffe6b7"/><stop offset="1" stop-color="#eab77c"/></linearGradient>
+</defs><g stroke="#142932" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<g id="tail"><path d="M276 372 Q210 346 132 392 Q206 398 274 391" fill="url(#sea)"/>
+<path d="M267 366 C166 407 143 367 65 470 C150 438 190 468 267 366Z" fill="url(#sun)"/>
+<path d="M67 468 Q126 420 237 389 M132 431l-4 -18 M148 424l29 7 M163 419l-3 -21" fill="none" stroke="#fff1ae" stroke-width="2.5"/>
+<circle cx="53" cy="480" r="7" fill="#ffbc38" stroke="none"/></g>
+<path fill="url(#sun)" d="M238 395L255 432L270 400L307 432L324 391"/>
+<ellipse cx="283" cy="360" rx="69" ry="65" fill="url(#sea)"/>
+<ellipse cx="283" cy="368" rx="55" ry="54" fill="url(#face)" stroke="none"/>
+<g transform="translate(228 351) scale(-1 1) rotate(14)">
+<path fill="#f8a139" d="M0 0Q42 10 92 0Q43 48 0 20Z"/>
+<path fill="#0d4c55" d="M0 0Q62 -6 101 -27Q79 18 19 17Z"/>
+<path fill="url(#sea)" d="M-6 -9Q48 -3 113 -64Q90 3 14 10Q-8 12 -6 -9"/>
+<path fill="none" stroke="#55b8ad" stroke-width="2" d="M14 0Q50 -10 93 -42"/></g><g transform="translate(338 351) scale(1 1) rotate(14)">
+<path fill="#f8a139" d="M0 0Q42 10 92 0Q43 48 0 20Z"/>
+<path fill="#0d4c55" d="M0 0Q62 -6 101 -27Q79 18 19 17Z"/>
+<path fill="url(#sea)" d="M-6 -9Q48 -3 113 -64Q90 3 14 10Q-8 12 -6 -9"/>
+<path fill="none" stroke="#55b8ad" stroke-width="2" d="M14 0Q50 -10 93 -42"/></g>
+<g transform="rotate(0 283 272)">
+<circle cx="283" cy="263" r="105" fill="url(#sea)"/>
+<path d="M283 265 C228 163 161 250 199 316 C238 383 330 383 367 316 C405 250 338 163 283 265Z" fill="url(#face)" stroke="none"/>
+<g id="crest" transform="rotate(1 283 190)">
+<path fill="#1a9392" d="M295 193Q332 141 234 80Q256 131 295 193"/>
+<path fill="url(#sun)" d="M283 194C238 114 96 104 214 17C145 101 285 69 283 194Z"/>
+<path fill="url(#sea)" d="M284 202C234 137 107 180 100 87C147 122 247 83 284 202Z"/>
+<path fill="url(#sea)" d="M285 200 C227 132 43 142 158 14 C117 109 261 53 285 200Z"/>
+<path stroke="none" fill="url(#sun)" d="M158 14C124 97 183 67 217 100L191 96L207 115L177 107L187 127L153 110L165 128Q132 118 122 94Q115 63 158 14"/>
+<path d="M155 21 C104 125 225 92 278 187 M148 96L137 66 M172 107L145 110 M198 119L180 91 M223 133L201 133 M241 148L228 119" fill="none" stroke="#ffdd81" stroke-width="2.5"/>
+</g><g transform="translate(243 275)">
+
+<path d="M-15 -36Q0 -42 15 -36" transform="rotate(24)" stroke-width="4" fill="none"/>
+<g transform="scale(1 0.7)"><ellipse rx="24" ry="29" fill="#fffbdf" stroke-width="4"/>
+<g transform="translate(4 0)" stroke="none">
+<ellipse rx="16" ry="23" fill="#844726"/><ellipse cy="-3" rx="15" ry="19" fill="#241727"/>
+<circle cx="-5" cy="-10" r="6" fill="white"/><circle cx="7" cy="4" r="2.5" fill="#ffe6aa"/></g></g>
+<g fill="#f69259" stroke="none"><circle cx="-17" cy="35" r="3.7"/><circle cx="-26" cy="31" r="3"/><circle cx="-35" cy="32" r="2.2"/></g></g><g transform="translate(323 275)">
+
+<path d="M-15 -36Q0 -42 15 -36" transform="rotate(-24)" stroke-width="4" fill="none"/>
+<g transform="scale(1 0.7)"><ellipse rx="24" ry="29" fill="#fffbdf" stroke-width="4"/>
+<g transform="translate(-4 0)" stroke="none">
+<ellipse rx="16" ry="23" fill="#844726"/><ellipse cy="-3" rx="15" ry="19" fill="#241727"/>
+<circle cx="-5" cy="-10" r="6" fill="white"/><circle cx="7" cy="4" r="2.5" fill="#ffe6aa"/></g></g>
+<g fill="#f69259" stroke="none"><circle cx="17" cy="35" r="3.7"/><circle cx="26" cy="31" r="3"/><circle cx="35" cy="32" r="2.2"/></g></g>
+<path fill="#932918" d="M267 306L283 318L299 306"/>
+<path fill="url(#sun)" d="M266 306L283 293L300 306L283 311Z"/>
+</g></g></svg>

@@ -15,6 +15,7 @@ PhyCode's own licence: none has been chosen yet, so none is granted (see the REA
 | Skies, floors, textures and props (barrier, workshop, club, lake and others) | Poly Haven and ambientCG; changed | CC0 |
 | Metal and wood sounds | "100 CC0 metal and wood SFX" by rubberduck, OpenGameArt | CC0 |
 | Everything else in the 3D scenes | original work for PhyCode, made with the scripts in `art/` | PhyCode |
+| Quill, Phi's character (ten 2D poses in `public/quill/v1/`, and a 3D model) | made for PhyCode by the author with AI tools, from the author's own concept, in December 2026 | PhyCode |
 
 ## Fonts
 

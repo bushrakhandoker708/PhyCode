@@ -4,7 +4,8 @@ import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPane
 import LearnFrame, { PANEL, TEXT_LINK } from "@/components/Learn/LearnFrame";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
 import { LANGUAGES, DEPTHS } from "@/components/Phi/PhiPanel";
-import { usePhiState, type Settings } from "@/components/Phi/PhiProvider";
+import { usePhiState, useQuill, type Settings } from "@/components/Phi/PhiProvider";
+import { LOOKS } from "@/phi/quill";
 import { conceptById } from "@/learn/concepts";
 import { useLearn } from "@/learn/store";
 import { lessonById, LESSONS, NAMES, type Criterion } from "@/phi/teach";
@@ -27,6 +28,7 @@ const Remove: React.FC<{ name: string; onClick: () => void }> = ({ name, onClick
 /** What Phi is, what it keeps, and how to change or delete it. */
 export default function PhiPage() {
   const { ready, settings, change, talk, old, forget, ask, open, usage } = usePhiState();
+  const quill = useQuill();
   const talks = old.length + (talk.length ? 1 : 0);
   const { data, forgetMistake, forgetTaught } = useLearn();
   const [sure, setSure] = useState<"talk" | "all" | null>(null);
@@ -119,6 +121,21 @@ export default function PhiPage() {
                 </label>
               ))}
             </fieldset>
+            {quill.on && (
+              <fieldset className="mt-5" data-testid="phi-look-settings">
+                <legend className="font-semibold">Phi&apos;s picture</legend>
+                {LOOKS.map(({ id, name }) => (
+                  <label key={id} className={ROW}>
+                    <input type="radio" name="look" className={BOX} checked={settings.look === id} onChange={() => quill.set(id)} />
+                    <span>
+                      {name}{" "}
+                      <span className="block text-sm text-muted">{id === "bird" ? "Quill, a small bird, shows what Phi is doing" : id === "still" ? "The picture never moves, and Phi does not speak first" : "No picture at all, only words"}</span>
+                    </span>
+                  </label>
+                ))}
+                <p className="text-sm text-muted">The picture never appears while you answer a test question. It changes nothing in what Phi says or checks.</p>
+              </fieldset>
+            )}
             <label className={`${ROW} mt-4`}>
               <input type="checkbox" className={BOX} checked={settings.speaksFirst} onChange={() => change({ speaksFirst: !settings.speaksFirst })} />
               <span>

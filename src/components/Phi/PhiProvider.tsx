@@ -14,6 +14,7 @@ import { actionById } from "@/phi/actions";
 import { notice, type Ask, type Context, type Own, type Reply } from "@/phi/brain";
 import { converse, NEW_TALK, type Depth, type Talk } from "@/phi/talk";
 import { t, type Lang, type T } from "@/phi/words";
+import { quillOn, type Look } from "@/phi/quill";
 
 /** Holds what Phi sees and what was said. The panel and the small help buttons only draw this. */
 export interface Settings {
@@ -28,8 +29,10 @@ export interface Settings {
   personal: boolean;
   /** The AI model answers by itself when the lessons have nothing. Otherwise only after a press. */
   askAi: boolean;
+  /** Phi's picture when the Quill flag is on: the bird, the bird standing still and never speaking first, or no picture. */
+  look: Look;
 }
-const USUAL: Settings = { language: "auto", depth: "school", size: "full", speaksFirst: true, personal: true, askAi: false };
+const USUAL: Settings = { language: "auto", depth: "school", size: "full", speaksFirst: true, personal: true, askAi: false, look: "bird" };
 
 export interface AiAnswer {
   text: string;
@@ -114,6 +117,25 @@ const StableContext = createContext<Stable>({ tell: () => {}, ask: () => {}, ope
 const StateContext = createContext<State | null>(null);
 export const usePhi = () => useContext(StableContext);
 export const usePhiState = () => useContext(StateContext)!;
+
+/**
+ * How Quill may appear here, for every page that draws it. Hidden: no bird at all (Phi made hidden, text only, or an unanswered question
+ * that is a test). Quiet: the bird stands still and does not speak first. One setting for the whole site, kept on this device.
+ */
+export function useQuill() {
+  const state = useContext(StateContext);
+  const settings = state?.settings ?? USUAL;
+  const testing = Boolean(state?.context.question?.exam && !state.context.question.answered);
+  const on = quillOn();
+  return {
+    on,
+    hidden: !on || settings.size === "hidden" || settings.look === "text" || testing,
+    quiet: settings.look === "still" || !settings.speaksFirst,
+    textOnly: settings.look === "text",
+    testing,
+    set: (look: Look) => state?.change(look === "still" ? { look, speaksFirst: false } : { look }),
+  };
+}
 
 /** Gives Phi the facts of the component that is on the page. `part` must be memoised. */
 export function usePhiContext(part: Partial<Context> | null) {

@@ -1,5 +1,6 @@
 import React from "react";
 import type { Mood } from "@/phi/brain";
+import { moodToPose, quillOn, quillSrc, type Pose } from "@/phi/quill";
 
 /**
  * Phi: a golden spiral around a warm core, seeds at the golden angle, and one orbit.
@@ -20,7 +21,7 @@ const SPIRAL = Array.from({ length: 61 }, (_, i) => {
   return `${i ? "L" : "M"}${at(32 + r * Math.cos(-angle))} ${at(32 + r * Math.sin(-angle))}`;
 }).join("");
 
-const PhiAvatar: React.FC<{ mood?: Mood; className?: string }> = ({ mood = "idle", className = "h-14 w-14" }) => (
+const Spiral: React.FC<{ mood?: Mood; className?: string }> = ({ mood = "idle", className = "h-14 w-14" }) => (
   <svg viewBox="0 0 64 64" className={`phi ${className}`} data-mood={mood} aria-hidden="true" focusable="false">
     <circle className="phi-ground" cx="32" cy="32" r="31" />
     <g className="phi-seeds">
@@ -41,4 +42,43 @@ const PhiAvatar: React.FC<{ mood?: Mood; className?: string }> = ({ mood = "idle
   </svg>
 );
 
+
+/** The face of the bird inside the 550 × 550 picture: its centre and the radius that keeps the crest tip in. */
+const FACE = { x: 0.545, y: 0.53, r: 0.235 };
+
+interface QuillProps {
+  pose: Pose;
+  /** "mark": the round face for a 44 to 56 px button. "figure": the whole bird. */
+  place?: "mark" | "figure";
+  size?: number;
+  reducedMotion?: boolean;
+  /** Decorative by default: the button or heading beside it carries the name. */
+  decorative?: boolean;
+  className?: string;
+  mood?: Mood;
+}
+
+/** Quill, one pose at a time, as an img so the gradients of two pictures never collide. The size is reserved, so nothing moves while it loads. */
+export const Quill: React.FC<QuillProps> = ({ pose, place = "figure", size = place === "mark" ? 56 : 160, reducedMotion = false, decorative = true, className = "" }) => {
+  const alt = decorative ? "" : `Phi, ${pose}`;
+  const motion = reducedMotion ? "" : "quill-in motion-reduce:animate-none";
+  if (place === "figure")
+    return <img key={pose} src={quillSrc(pose)} alt={alt} width={size} height={size} decoding="async" draggable={false} className={`select-none ${motion} ${className}`} data-pose={pose} data-testid="quill" />;
+  const big = size / (2 * FACE.r);
+  return (
+    <span className={`relative inline-block shrink-0 overflow-hidden rounded-full bg-[#0f3d44] ${className}`} style={{ width: size, height: size }} data-pose={pose} data-testid="quill">
+      <img key={pose} src={quillSrc(pose)} alt={alt} width={big} height={big} decoding="async" draggable={false} className={`absolute max-w-none select-none ${motion}`} style={{ left: size / 2 - FACE.x * big, top: size / 2 - FACE.y * big }} />
+    </span>
+  );
+};
+
+/**
+ * Phi's picture. With a pose and the Quill flag on, the bird; otherwise the golden spiral as before,
+ * so leaving NEXT_PUBLIC_QUILL out brings the old look back everywhere.
+ */
+const PhiAvatar: React.FC<{ mood?: Mood; className?: string } & Partial<QuillProps>> = (props) => {
+  if (props.pose && quillOn()) return <Quill {...props} pose={props.pose} />;
+  return <Spiral mood={props.mood} className={props.className} />;
+};
+export { moodToPose };
 export default PhiAvatar;
