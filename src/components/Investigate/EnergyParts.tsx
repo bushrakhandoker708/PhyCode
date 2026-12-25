@@ -5,7 +5,14 @@ import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPane
 import * as E from "@/investigate/energy";
 import { runMission } from "@/mission/run";
 import Fold from "./Fold";
+import Answers from "./Answers";
 import { OPTION, QUIET } from "./frame";
+
+/** What each guess about the way at 20 and at 30 m/s gets right, and what it leaves out. */
+const SQUARES: Record<string, Record<number, string>> = {
+  two: { 2: "That would be so if the speed counted once. Look at how far the plate went.", 4: "2 · 2 = 4: the speed counts twice.", 8: "That is 2 · 2 · 2. The speed counts twice, not three times." },
+  three: { 6: "That is 2 · 3. But both sides of the square are three times as long now.", 8: "That is twice the 4 m from before. But this speed is three times the first one: how large is its square?", 9: "3 · 3 = 9: the speed counts twice." },
+};
 import Universes from "@/components/Labs/Universes";
 import { askLaw, type Code } from "@/investigate/askCode";
 import type { Clock } from "@/labs/clock";
@@ -92,7 +99,7 @@ export const Alone: React.FC<{ push: Push; onDone: () => void; next: () => void 
     });
   };
   const guess = (id: string, list: number[], mine: number | null, choose: (x: number) => void) => (
-    <div className="flex flex-wrap gap-3" role="group" aria-label="Your prediction">{list.map((x) => <button key={x} type="button" disabled={busy || mine !== null} className={`${OPTION} ${mine === x ? "!border-link text-link !opacity-100" : ""}`} aria-pressed={mine === x} onClick={() => choose(x)} data-testid={`${id}-${x}`}>{x} m</button>)}</div>
+    <Answers row waiting={busy || (id === "two" ? saw < 1 : saw < 2)} disabled={busy} list={list.map((x) => ({ id: String(x), text: `${x} m`, right: x === (id === "two" ? 4 : 9), says: SQUARES[id][x] }))} picked={mine === null ? null : String(mine)} pick={(x) => (mine === null ? choose(Number(x)) : id === "two" ? setTwo(Number(x)) : setThree(Number(x)))} label="Your prediction" testId={(x) => `${id}-${x}`} saysId={`${id}-says`} />
   );
   return (
     <div className="space-y-5">
@@ -101,7 +108,7 @@ export const Alone: React.FC<{ push: Push; onDone: () => void; next: () => void 
       {guess("two", [2, 4, 8], two, (x) => (setTwo(x), go({ m: 1000, v: 20 }, [E.BASE], () => setSaw(1))))}
       {saw > 0 && (
         <div className="space-y-4" ref={saw === 1 ? said : undefined}>
-          <p className={SAY} role="status" data-testid="two-m"><strong className="text-link">4 m.</strong> {two === 4 ? "As you said. " : `You said ${two} m. `}Speed appears twice in the energy. Double both sides of this square, and four copies fit inside.</p>
+          <p className={SAY} role="status" data-testid="two-m">Speed appears twice in the energy. Double both sides of this square, and four copies fit inside.</p>
           <Square n={2} />
           <p className={SAY}>And at 30 m/s?</p>
           {guess("three", [6, 8, 9], three, (x) => (setThree(x), go({ m: 1000, v: 30 }, [E.BASE, { m: 1000, v: 20 }], () => (setSaw(2), onDone()))))}
@@ -109,7 +116,7 @@ export const Alone: React.FC<{ push: Push; onDone: () => void; next: () => void 
       )}
       {saw > 1 && (
         <div className="space-y-4" ref={said}>
-          <p className={SAY} role="status" data-testid="three-m"><strong className="text-link">9 m.</strong> {three === 9 ? "As you said. " : `You said ${three} m. `}Three times three copies: 450 kJ in place of 50.</p>
+          <p className={SAY} role="status" data-testid="three-m">Three times three copies: 450 kJ in place of 50.</p>
           <Square n={3} />
           <section className="space-y-3 border-t border-line pt-5" aria-label="Your own car">
             <h3 className="text-2xl">Now build your own car</h3>
@@ -150,9 +157,11 @@ export const Half: React.FC<{ onDone: () => void; next: () => void }> = ({ onDon
           {lines < 2 ? <button type="button" className={primaryAction} onClick={() => setLines(lines + 1)} data-testid="half-line">{lines ? "And what cancels?" : "Now the force"}</button> : (
             <div className="space-y-3 border-t border-line pt-4">
               <p className={SAY}>A ball of 4 kg rolls at 2 m/s. How much energy does it have?</p>
-              <div className="flex flex-wrap gap-3" role="group" aria-label="Your answer">{[4, 8, 16].map((x) => <button key={x} type="button" className={`${OPTION} ${mine === x ? (x === 8 ? "!border-success" : "!border-danger") : ""}`} aria-pressed={mine === x} onClick={() => (setMine(x), x === 8 && onDone())} data-testid={`half-${x}`}>{x} J</button>)}</div>
-              {mine !== null && <p className={SAY} role="status">{mine === 8 ? "Yes: ½ · 4 · 2² = 8 J." : mine === 16 ? "16 is 4 · 2², the mass times the square of the speed. What is still missing?" : "Square only the speed: 2² = 4. Then the mass, and then the half."}</p>}
-              {mine === 8 && <button type="button" className={primaryAction} onClick={next} data-testid="half-next">Repair a wrong program</button>}
+              <Answers row list={[
+                { id: "4", text: "4 J", right: false, says: "Square only the speed: 2² = 4. Then multiply by the mass, and then take the half." },
+                { id: "8", text: "8 J", right: true, says: "½ · 4 · 2² = 8 J." },
+                { id: "16", text: "16 J", right: false, says: "16 is 4 · 2², the mass times the square of the speed. What is still missing?" },
+              ]} picked={mine === null ? null : String(mine)} pick={(x) => (setMine(Number(x)), x === "8" && onDone())} label="Your answer" testId={(x) => `half-${x}`} saysId="half-says" />
             </div>
           )}
         </div>
@@ -277,17 +286,26 @@ export const Beyond: React.FC<{ push: Push; onHint: () => void; onDone: (alone: 
       <section className="space-y-3" aria-label="Backwards">
         <h2 className={H}>What if it drives backwards?</h2>
         <p className={SAY}>1,000 kg at 10 m/s have 50 kJ. The same car drives backwards, just as fast, so its velocity is −10 m/s. And its energy?</p>
-        <div className="flex flex-wrap gap-3" role="group" aria-label="Your prediction">{[["minus", "−50 kJ"], ["zero", "0"], ["same", "50 kJ"]].map(([id, t]) => <button key={id} type="button" disabled={Boolean(back) && !backed} className={`${OPTION} ${back === id ? "!border-link text-link" : ""}`} aria-pressed={back === id} onClick={() => (setBack(id), setBacked(false), push({ cars: [one({ m: 1000, v: -10 })], before: [E.BASE] }, () => live.current && setBacked(true)))} data-testid={`back-${id}`}>{t}</button>)}</div>
+        <Answers row waiting={!backed} disabled={Boolean(back) && !backed} list={[
+          { id: "minus", text: "−50 kJ", right: false, says: "The speed is −10, but it is multiplied by itself: (−10) · (−10). Which sign does that have?" },
+          { id: "zero", text: "0", right: false, says: "Then the plate would not have moved. Compare the way it went with the white line." },
+          { id: "same", text: "50 kJ", right: true, says: "(−10) · (−10) is +100. A square has no direction, and neither has energy. The plate went just as far." },
+        ]} picked={back} pick={(id) => (setBack(id), setBacked(false), push({ cars: [one({ m: 1000, v: -10 })], before: [E.BASE] }, () => live.current && setBacked(true)))} label="Your prediction" testId={(id) => `back-${id}`} saysId="back-says" />
         {back && !backed && <p className={SAY} role="status">Watch the car. The white line is the way it pushed forwards.</p>}
-        {backed && <p className={SAY} role="status" data-testid="back-says"><strong className="text-link">50 kJ.</strong> {back === "same" ? "As you said. " : ""}(−10) · (−10) is +100. A square has no direction, and neither has energy. The plate went just as far.</p>}
+
       </section>
       <section className="space-y-3 border-t border-line pt-5" aria-label="A spacecraft">
         <h2 className="text-3xl">A spacecraft doubles its speed</h2>
         <p className={SAY}>500 kg fly at 3,000 m/s and shall fly at 6,000. How much energy has to be added, compared with what it has now?</p>
-        <div className="flex flex-wrap gap-3" role="group" aria-label="Your prediction">{[1, 2, 3, 4].map((x) => <button key={x} type="button" className={`${OPTION} ${more === x ? "!border-link text-link" : ""}`} aria-pressed={more === x} onClick={() => setMore(x)} data-testid={`more-${x}`}>{x === 1 ? "The same again" : `${x} times as much`}</button>)}</div>
+        <Answers row list={[
+          { id: "1", text: "The same again", right: false, says: "The same again would be one more part. How many parts does the square of the double speed have, and how many were there before?" },
+          { id: "2", text: "2 times as much", right: false, says: "Twice the speed is not twice the energy: the speed counts twice. Count the parts of the square." },
+          { id: "3", text: "3 times as much", right: true, says: "Afterwards it has four parts, and one of them was there before." },
+          { id: "4", text: "4 times as much", right: false, says: "4 is all that it has afterwards. How much of that was there before?" },
+        ]} picked={more === null ? null : String(more)} pick={(x) => setMore(Number(x))} label="Your prediction" testId={(x) => `more-${x}`} saysId="more-verdict" />
         {more !== null && (
           <div className="space-y-4" data-testid="more-says">
-            <p className={SAY} role="status"><strong className="text-link">3 times as much.</strong> {more === 3 ? "As you said. " : more === 4 ? "4 is all that it has afterwards. " : ""}Afterwards it has four parts, and one of them was there before.</p>
+
             <div className="flex h-10 gap-1" role="img" aria-label="Four equal parts: one before, three added">{[0, 1, 2, 3].map((i) => <span key={i} className={`flex flex-1 items-center justify-center rounded-sm text-base font-semibold ${i ? "bg-action text-onAction" : "bg-[#9cc9e4] text-[#10222b]"}`}>{i ? "added" : "before"}</span>)}</div>
             <h3 className="text-2xl">Now for any spacecraft</h3>
             <p className={SAY}>Write the function yourself. Nobody shows you the way.</p>

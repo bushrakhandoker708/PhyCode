@@ -7,6 +7,7 @@ import { compare, filmSetup, sideOf, type Experiment } from "@/investigate/propo
 import { t } from "@/phi/words";
 import { clock, FILM_NAME, type Chat, type Stage } from "@/investigate/chat";
 import { Maths, Slices, TwoWays } from "./AskPictures";
+import Answers from "./Answers";
 import { OPTION, QUIET } from "./frame";
 
 /** Phi and what it knows about the film load only when somebody asks. */
@@ -45,25 +46,20 @@ const Choice: React.FC<{ on: boolean; pick: () => void; id: string; children: Re
 /** One stop of the film. Nobody has to answer: the way on is always open. */
 const Stop: React.FC<Omit<Props, "files" | "close" | "ask"> & { id: F.StopId; go: () => void; on: string; onAsk: (question: string) => void }> = ({ id, state, change, onTest, onChallenge, go, on, onAsk }) => {
   const last = state.tests[state.tests.length - 1];
-  const why = F.WHYS.find((w) => w.id === state.why);
   const area = F.AREAS.find((a) => a.v === state.area);
-  const answered = id === "guess" ? state.guess === "works" || Boolean(why) || Boolean(last) : id === "graph" ? Boolean(area) : false;
+  const answered = id === "guess" ? state.guess === "works" || Boolean(state.why) || Boolean(last) : id === "graph" ? Boolean(area) : false;
   const further = id !== "challenge" && <button type="button" className={answered ? primaryAction : QUIET} onClick={go} data-testid="film-on">{answered ? on : "Go on without answering"}</button>;
   if (id === "guess")
     return (
       <div className="space-y-4" data-testid="film-guess">
         <h2 className="text-3xl leading-tight" tabIndex={-1}>Makes sense, right?</h2>
         <p className={SAY}>60 m of road, 25 m for the brakes, 35 m left. 35 ÷ 20 = 1.75 s.</p>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Your answer">
-          {F.GUESSES.map((g) => <Choice key={g.id} on={state.guess === g.id} id={`film-guess-${g.id}`} pick={() => (change((s) => ({ ...s, guess: g.id })), g.id === "test" && onTest())}>{g.text}</Choice>)}
-        </div>
+        <Answers list={F.GUESSES.map((g) => ({ ...g }))} picked={state.guess} pick={(g) => (change((s) => ({ ...s, guess: g as F.FilmState["guess"] })), g === "test" && onTest())} label="Your answer" testId={(g) => `film-guess-${g}`} saysId="film-guess-says" />
         <div role="status" className="space-y-3">
-          {state.guess === "works" && <p className={SAY}>Every step of the calculation is right, and still this car hit the wall at 54 km/h. So look for something that the calculation never mentions.</p>}
           {state.guess === "missing" && (
             <>
               <p className={SAY}>What do you think is missing?</p>
-              <div className="flex flex-wrap gap-2">{F.WHYS.map((w) => <Choice key={w.id} on={state.why === w.id} id={`film-why-${w.id}`} pick={() => change((s) => ({ ...s, why: w.id }))}>{w.text}</Choice>)}</div>
-              {why && <p className={SAY} data-testid="film-why-says">{why.says}</p>}
+              <Answers list={F.WHYS.map((w) => ({ ...w }))} picked={state.why} pick={(w) => change((s) => ({ ...s, why: w as F.FilmState["why"] }))} label="What is missing" testId={(w) => `film-why-${w}`} saysId="film-why-says" />
             </>
           )}
           {last && <p className={SAY} data-testid="film-test-says"><strong className="text-link">Your test.</strong> {F.testSays(last).facts} {F.testSays(last).why}</p>}
@@ -76,10 +72,9 @@ const Stop: React.FC<Omit<Props, "files" | "close" | "ask"> & { id: F.StopId; go
       <div className="space-y-4" data-testid="film-graph">
         <h2 className="text-3xl leading-tight" tabIndex={-1}>Which rectangle is as large as this triangle?</h2>
         <p className={SAY}>The car is slowing for 2.5 s. The area under its speed is the road that it needs. Which steady speed gives the same road?</p>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Your answer">{F.AREAS.map((a) => <Choice key={a.v} on={state.area === a.v} id={`film-area-${a.v}`} pick={() => change((s) => ({ ...s, area: a.v }))}>{a.v} m/s</Choice>)}</div>
+        <Answers row list={F.AREAS.map((a) => ({ id: String(a.v), text: `${a.v} m/s`, right: a.right, says: `${a.says} ${a.right ? "That makes 25 m. Fold it and check." : "Fold the triangle and look at its new height."}` }))} picked={state.area === undefined ? null : String(state.area)} pick={(v) => change((s) => ({ ...s, area: Number(v) }))} label="Your answer" testId={(v) => `film-area-${v}`} saysId="film-area-says" />
         {area && (
           <>
-            <p className={SAY} role="status" data-testid="film-area-says">{area.right ? <strong className="text-link">Yes, 25 m. </strong> : null}{area.says} {area.right ? "Fold it and check." : "Fold the triangle and look at its new height."}</p>
             <Fold v={20} takes={2.5} ticks={[0, 1, 2]} area="25 m" say="Same area. 2.5 s at an average of 10 m/s:" label="Fold the triangle"><span className="sr-only">Speed over time while the car brakes</span></Fold>
           </>
         )}
@@ -106,6 +101,13 @@ const Stop: React.FC<Omit<Props, "files" | "close" | "ask"> & { id: F.StopId; go
     </div>
   );
 };
+
+/** On a phone one small list replaces the row of tabs. */
+export const Shows: React.FC<{ stages: [Stage, string][]; at: Stage; show: (s: Stage) => void; lang: "en" | "bn" }> = ({ stages, at, show, lang }) => (
+  <label className="lg:hidden"><span className="sr-only">{t("What to show", "কী দেখাব")[lang]}</span>
+    <select value={at.kind} onChange={(e) => show(stages.find(([s]) => s.kind === e.target.value)![0])} className="min-h-[44px] rounded border border-line bg-[#17170f] px-2 text-lg text-ink" data-testid="ask-show">{stages.map(([s, name]) => <option key={s.kind} value={s.kind}>{name}</option>)}</select>
+  </label>
+);
 
 /** The film fills the page. At a stop it moves aside, and the question stands next to it, never on it. */
 const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, close, ask }) => {
@@ -134,6 +136,7 @@ const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, clos
     const scene = document.querySelector("[data-testid=seek-flight]");
     if (!cars || !box || !scene) return;
     const tell = () => {
+      if (box.clientHeight < 40) return; // Hidden while the keyboard is open.
       const [c, s] = [box.getBoundingClientRect(), scene.getBoundingClientRect()];
       place({ left: c.left - s.left, right: s.right - c.right, top: c.top - s.top, bottom: s.bottom - c.bottom });
     };
@@ -142,12 +145,6 @@ const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, clos
     watch.observe(box);
     return () => watch.disconnect();
   }, [cars, place]);
-  // This panel is Phi, so the round button in the corner steps aside.
-  useEffect(() => {
-    document.documentElement.toggleAttribute("data-asking", asking);
-    return () => document.documentElement.removeAttribute("data-asking");
-  }, [asking]);
-
   // The film starts where it was left. While a question is open, it waits.
   const ready = () => {
     const v = video.current;
@@ -243,16 +240,18 @@ const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, clos
     [{ kind: "slices", parts: 5 }, t("Triangle", "ত্রিভুজ")[lang]],
     [{ kind: "maths" }, t("Equation", "সমীকরণ")[lang]],
   ];
+  const back = (stop ? t("Back to the question of the film", "ভিডিওর প্রশ্নে ফিরে যাও") : t(`Go on with the film at ${clock(chat.at)}`, `${clock(chat.at)} থেকে ভিডিও চালাও`))[lang];
   const shared = { state, change, onTest: leave(onTest), onChallenge, onAsk: (q: string) => openAsk(q) };
   const stops = F.STOPS.filter((id) => marks[id] !== undefined);
   const text = F.stretchesOf(files.cues, marks);
   const upTo = stops.findIndex((id) => !state.done.includes(id) && id !== "change");
   return (
     <section className={`relative z-10 flex min-h-0 flex-1 flex-col ${cars ? "" : "bg-[#04060a]"}`} aria-label="The missing 14 metres, the film" data-testid="film-mode" data-stop={stop ?? ""} data-stage={stage.kind}>
-      <div className="flex flex-wrap items-center gap-x-3 bg-[#04060a]/85 px-3 sm:px-8">
+      <div className={`flex items-center gap-x-3 bg-[#04060a]/85 px-3 sm:px-8 ${asking ? "max-lg:justify-between max-lg:py-1" : "flex-wrap"}`}>
         <button type="button" className={`${QUIET} ${asking ? "max-lg:hidden" : ""}`} onClick={leave(close)} data-testid="film-close">← Back to the car</button>
         {!failed && !asking && <button type="button" className={QUIET} aria-pressed={reading} onClick={() => setReading(!reading)} data-testid="film-read">{reading ? "Watch the film" : "Read it instead"}</button>}
-        {asking && <button type="button" className={`${secondaryAction} max-lg:w-full lg:ml-auto`} onClick={resume} data-testid="ask-resume">{(stop ? t("Back to the question of the film", "ভিডিওর প্রশ্নে ফিরে যাও") : t(`Go on with the film at ${clock(chat.at)}`, `${clock(chat.at)} থেকে ভিডিও চালাও`))[lang]}</button>}
+        {asking && <button type="button" className={`${secondaryAction} max-lg:!px-3 lg:ml-auto`} onClick={resume} aria-label={back} data-testid="ask-resume"><span className="max-lg:hidden">{back}</span><span className="lg:hidden" aria-hidden="true">{stop ? t("← Question", "← প্রশ্ন")[lang] : `▶ ${t("Film", "ভিডিও")[lang]} ${clock(chat.at)}`}</span></button>}
+        {asking && <Shows stages={stages} at={stage} show={show} lang={lang} />}
         {!read && !asking && <button type="button" className={QUIET} aria-pressed={!state.watch} onClick={() => change((s) => ({ ...s, watch: !s.watch }))} data-testid="film-watch">{state.watch ? "Questions are off" : "Questions are on"}</button>}
         {!read && !asking && files.scenes && <button type="button" className={`${secondaryAction} ml-auto`} onClick={() => openAsk()} data-testid="film-ask">Ask Phi about this moment</button>}
       </div>
@@ -266,9 +265,9 @@ const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, clos
           })}
         </div>
       ) : (
-        <div className={`grid min-h-0 flex-1 ${asking ? "overflow-hidden lg:grid-cols-[minmax(0,1fr)_30rem] lg:grid-rows-[minmax(0,1fr)] max-lg:grid-cols-[minmax(0,1fr)] max-lg:!grid-rows-[36svh_minmax(0,1fr)]" : stop ? "lg:grid-cols-[minmax(0,1fr)_minmax(24rem,32rem)]" : ""} max-lg:grid-rows-[auto_1fr]`}>
+        <div className={`grid min-h-0 flex-1 ${asking ? "overflow-hidden lg:grid-cols-[minmax(0,1fr)_30rem] lg:grid-rows-[minmax(0,1fr)] max-lg:!flex max-lg:flex-col" : stop ? "lg:grid-cols-[minmax(0,1fr)_minmax(24rem,32rem)]" : ""} max-lg:grid-rows-[auto_1fr]`}>
           {/* Phi stands in the lower right corner, so the film leaves it free. */}
-          <div className={`relative flex min-h-0 min-w-0 ${asking ? "flex-col" : "justify-center lg:items-center"} ${stop || asking ? "" : "lg:px-24"}`}>
+          <div className={`relative flex min-h-0 min-w-0 ${asking ? "flex-col max-lg:h-[44%] max-lg:shrink-0" : "justify-center lg:items-center"} ${stop || asking ? "" : "lg:px-24"}`} data-ask-picture={asking || undefined}>
             <video ref={video} src={src} controls playsInline preload="auto" onLoadedMetadata={ready} onError={() => setFailed(true)} onPause={moved} onSeeked={moved} hidden={stage.kind !== "film"} className={`w-full object-contain ${asking ? "min-h-0 flex-1" : stop ? "max-lg:max-h-[34svh]" : "max-h-[calc(100svh-270px)]"} lg:max-h-[calc(100svh-190px)]`} aria-label="The missing 14 metres" data-testid="film-video">
               <track kind="captions" srcLang="en" label="English" src={files.captions} />
             </video>
@@ -282,9 +281,9 @@ const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, clos
             {(stage.kind === "slices" || stage.kind === "maths") && (
               <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-8 lg:py-8" lang={lang}><div className="mx-auto max-w-4xl">{stage.kind === "slices" ? <Slices v={otherSide.setup.road.v} a={otherSide.setup.road.a} parts={stage.parts} lang={lang} /> : <Maths key={JSON.stringify(experiment)} film={filmSide} other={otherSide} lang={lang} />}</div></div>
             )}
-            {asking && <div className="flex gap-1 overflow-x-auto bg-[#04060a] px-3 py-1" role="group" aria-label={t("What to show", "কী দেখাব")[lang]}>{stages.map(([s, name]) => <button key={s.kind} type="button" className={`${QUIET} shrink-0 ${stage.kind === s.kind ? "!text-link underline" : ""}`} aria-pressed={stage.kind === s.kind} onClick={() => show(s)} data-testid={`ask-stage-${s.kind}`}>{name}</button>)}</div>}
+            {asking && <div className="flex gap-1 bg-[#04060a] px-3 py-1 max-lg:hidden" role="group" aria-label={t("What to show", "কী দেখাব")[lang]}>{stages.map(([s, name]) => <button key={s.kind} type="button" className={`${QUIET} shrink-0 ${stage.kind === s.kind ? "!text-link underline" : ""}`} aria-pressed={stage.kind === s.kind} onClick={() => show(s)} data-testid={`ask-stage-${s.kind}`}>{name}</button>)}</div>}
           </div>
-          {asking && files.scenes && <div className="flex min-h-0 flex-col bg-[#0f110b] [&>*]:flex-1"><AskPhi film="missing-14-metres" scenes={files.scenes.scenes} length={files.scenes.length} chat={chat} change={talk} time={ask.time} onDrive={drive} onReplay={again} onTry={shared.onTest} /></div>}
+          {asking && files.scenes && <div className="flex min-h-0 flex-col bg-[#0f110b] max-lg:flex-1 [&>*]:flex-1"><AskPhi film="missing-14-metres" scenes={files.scenes.scenes} length={files.scenes.length} chat={chat} change={talk} time={ask.time} onDrive={drive} onReplay={again} onTry={shared.onTest} /></div>}
           {stop && !asking && <div ref={box} className="overflow-y-auto px-4 pb-24 pt-4 sm:px-8 lg:border-l lg:border-line" data-testid="film-stop"><p className="mb-1 text-base text-link">{F.KINDS[stop]}</p><Stop {...shared} id={stop} on="Carry on with the film" go={go(stop)} /></div>}
         </div>
       )}

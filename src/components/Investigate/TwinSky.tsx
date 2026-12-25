@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import { skyChanges, skyTwin } from "@/investigate/whatif";
-import { span } from "@/mission/hunt";
+import { span, type Climb } from "@/mission/hunt";
 import { OPTION, QUIET } from "./frame";
 
 /** The ground lies at the same height in both pictures, however large the planet is. */
@@ -9,10 +9,16 @@ const [W, H, X, GROUND, UP] = [240, 250, 120, 188, 128];
 /** On the screen the whole flight takes this long. */
 const SECONDS = 6;
 const whole = (x: number) => Math.round(x).toLocaleString("en");
-type Side = ReturnType<typeof skyTwin>["mine"];
+/** One launch: its planet, a picture of it, and the way of the rocket. */
+export interface SkySide {
+  planet: { radius: number; colour?: string };
+  picture?: string;
+  climb: Climb;
+}
+type Side = SkySide;
 
 /** One planet with one launch, up to the same moment as the other one. */
-const Sky: React.FC<{ side: Side; name: string; time: number; scale: number; gold?: boolean; id: string }> = ({ side, name, time, scale, gold, id }) => {
+export const Sky: React.FC<{ side: Side; name: string; time: number; scale: number; gold?: boolean; id: string; back?: (time: string) => string; up?: string }> = ({ side, name, time, scale, gold, id, back = (x) => `Back after ${x}`, up = "km up" }) => {
   const c = side.climb;
   const R = side.planet.radius;
   const r = R * scale;
@@ -38,24 +44,22 @@ const Sky: React.FC<{ side: Side; name: string; time: number; scale: number; gol
           <clipPath id={`disc-${id}`}><circle cx={X} cy={Y} r={r} /></clipPath>
           <radialGradient id={`light-${id}`} cx="0.32" cy="0.28" r="0.85"><stop offset="0.35" stopColor="#04060a" stopOpacity="0" /><stop offset="1" stopColor="#04060a" stopOpacity="0.88" /></radialGradient>
         </defs>
-        <circle cx={X} cy={Y} r={r + 2.5} fill={side.picture.includes("mars") ? "#c98a5c" : "#7fb0e8"} opacity="0.35" />
-        <image href={side.picture} x={X - r * 2.2} y={Y - r} width={r * 4} height={r * 2} preserveAspectRatio="none" clipPath={`url(#disc-${id})`} />
+        <circle cx={X} cy={Y} r={r + 2.5} fill={side.picture?.includes("earth") ? "#7fb0e8" : side.planet.colour ?? "#c98a5c"} opacity="0.35" />
+        {!side.picture && <circle cx={X} cy={Y} r={r} fill={side.planet.colour} />}
+        {side.picture && <image href={side.picture} x={X - r * 2.2} y={Y - r} width={r * 4} height={r * 2} preserveAspectRatio="none" clipPath={`url(#disc-${id})`} />}
         <circle cx={X} cy={Y} r={r} fill={`url(#light-${id})`} />
         {path.length > 0 && <path d={path.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`).join("")} fill="none" stroke={colour} strokeWidth="2" strokeLinejoin="round" />}
         <circle cx={x} cy={y} r="3.6" fill={down ? "#ef8468" : "#fff"} stroke={colour} strokeWidth="1.5" />
       </svg>
-      <figcaption className="absolute inset-x-0 top-0 bg-gradient-to-b from-[#04060a] to-transparent px-3 pb-6 pt-2 text-lg leading-tight"><strong className={gold ? "text-link" : ""}>{name}</strong><span className="block font-mono text-base">{down ? <span className="text-[#ffa58e]">Back after {span(c.backTime)}</span> : `${whole(p.h)} km up`}</span></figcaption>
+      <figcaption className="absolute inset-x-0 top-0 bg-gradient-to-b from-[#04060a] to-transparent px-3 pb-6 pt-2 text-lg leading-tight"><strong className={gold ? "text-link" : ""}>{name}</strong><span className="block font-mono text-base">{down ? <span className="text-[#ffa58e]">{back(span(c.backTime))}</span> : `${whole(p.h)} ${up}`}</span></figcaption>
     </figure>
   );
 };
 
-/** The learner's launch beside the same launch with one thing changed. Both start together and run on the same clock. */
-const TwinSky: React.FC<{ v: number; over: boolean; room: number; calm: boolean; close: () => void }> = ({ v, over, room, calm, close }) => {
-  const [id, setId] = useState("half");
+/** One clock and one scale for both skies. A new key starts the clock again. */
+export function useSkies(mine: Side, other: Side, key: string, calm: boolean) {
   const [k, setK] = useState(0);
-  const [round, setRound] = useState(0);
-  const twin = useMemo(() => skyTwin(v, id), [v, id]);
-  const sides = [twin.mine, twin.other];
+  const sides = [mine, other];
   const R = Math.max(...sides.map((s) => s.planet.radius));
   // Kilometres that fit above the ground. A longer way leaves the picture.
   const high = Math.min(5 * R, Math.max(...sides.map((s) => (Number.isFinite(s.climb.top) ? s.climb.top : 5 * R))));
@@ -75,8 +79,17 @@ const TwinSky: React.FC<{ v: number; over: boolean; room: number; calm: boolean;
     setK(0);
     frame.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame.current);
-  }, [id, v, round, calm]);
+  }, [key, calm]);
   const time = total * k * k;
+  return { k, time, scale };
+}
+
+/** The learner's launch beside the same launch with one thing changed. Both start together and run on the same clock. */
+const TwinSky: React.FC<{ v: number; over: boolean; room: number; calm: boolean; close: () => void }> = ({ v, over, room, calm, close }) => {
+  const [id, setId] = useState("half");
+  const [round, setRound] = useState(0);
+  const twin = useMemo(() => skyTwin(v, id), [v, id]);
+  const { k, time, scale } = useSkies(twin.mine, twin.other, `${id} ${v} ${round}`, calm);
   const say = (s: Side) => (s.climb.bound ? `climbs to ${whole(s.climb.top)} km and falls back` : `escapes, and keeps ${s.climb.left.toFixed(1)} km/s`);
   return (
     <section className="absolute inset-0 z-20 flex flex-col bg-[#04060a]" aria-label="What if?" data-testid="twin" style={{ paddingTop: room }}>

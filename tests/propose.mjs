@@ -26,7 +26,7 @@ test("values outside the limits are refused with the limits, and no change is sa
 });
 test("every question back has exactly one right choice, in both languages", () => {
   const sets = [2, 0.5, 1.5, 3].map((k) => ({ speed: { times: k } })).concat([{ deceleration: { times: 0.5 } }, { deceleration: { value: 10 } }, { reaction: { value: 1.4 } }, { distance: { value: 100 } }, { decision: { value: 1 } }, { decision: { add: 0.5 } }, { speed: { value: 30 }, distance: { value: 100 } }, { reaction: { value: 1 }, deceleration: { value: 6 } }]);
-  for (const set of sets) for (const at of [20, 90]) for (const q of go(set, at).quests) { assert.equal(q.choices.filter((c) => c.right).length, 1, JSON.stringify([set, q.ask.en])); assert.equal(new Set(q.choices.map((c) => c.text.en)).size, q.choices.length); for (const x of [q.ask, ...q.choices.flatMap((c) => [c.text, c.says])]) assert.ok(x.en && /[\u0980-\u09ff]|^\d+ ?m$|^[\d.]+ m$/.test(x.bn), x.bn); }
+  for (const set of sets) for (const at of [20, 90]) for (const q of go(set, at).quests) { assert.equal(q.choices.filter((c) => c.right).length, 1, JSON.stringify([set, q.ask.en])); assert.equal(new Set(q.choices.map((c) => c.text.en)).size, q.choices.length); for (const x of [q.ask, ...q.choices.flatMap((c) => [c.text, c.says])]) assert.ok(x.en && /[\u0964\u0980-\u09ff]|^\d+ ?m$|^[\d.]+ m$/.test(x.bn), x.bn); }
   assert.equal(go({ reaction: { value: 1.4 } }).quests[0].choices.find((c) => c.right).id, "react"); assert.equal(go({ distance: { value: 100 } }).quests[0].choices.find((c) => c.right).id, "none");
 });
 test("a follow-up keeps the experiment: twice the speed, then twice the road, still hits the wall", () => {

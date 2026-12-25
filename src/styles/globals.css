@@ -463,3 +463,9 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math, 
 
 /* Beside a film the conversation with Phi has its own panel, so the round button steps aside. */
 [data-asking] [data-phi="dock"] { display: none; }
+@media (max-width: 1023px) {
+  [data-asking] body { overflow: hidden; }
+  [data-asking] [data-bar] { display: none; }
+  [data-asking] main[data-room] { position: fixed; left: 0; right: 0; top: var(--ask-top, 0px); height: var(--ask-h, 100dvh) !important; min-height: 0 !important; z-index: 60; }
+  [data-typing] [data-ask-picture] { display: none !important; }
+}

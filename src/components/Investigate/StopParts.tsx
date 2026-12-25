@@ -7,6 +7,7 @@ import { runMission } from "@/mission/run";
 import { Lines } from "./editor";
 import Fold from "./Fold";
 import WhatIfRoad from "./WhatIfRoad";
+import Answers from "./Answers";
 import { OPTION, QUIET } from "./frame";
 import RoadGraph from "./RoadGraph";
 import Universes from "@/components/Labs/Universes";
@@ -85,10 +86,14 @@ export const Rule: React.FC<{ drive: Drive; onDone: () => void; next: () => void
       </Fold>
       <h3 className="border-t border-line pt-5 text-2xl">What if you drove twice as fast?</h3>
       <p className={SAY}>At 20 m/s your car needs 39 m, even if you decide at once: 14 m to react and 25 m to brake. How many at 40 m/s?</p>
-      <div className="flex flex-wrap gap-3" role="group" aria-label="Your prediction">{[78, 128, 156].map((x) => <button key={x} type="button" className={`${OPTION} ${guess === x ? "!border-link text-link" : ""}`} aria-pressed={guess === x} onClick={() => setGuess(x)} data-testid={`double-${x}`}>{x} m</button>)}</div>
+      <Answers row list={[
+        { id: "78", text: "78 m", right: false, says: "That is 2 · 39. The yellow box does double, to 28 m. But look at the red triangle: is it only twice as large?" },
+        { id: "128", text: "128 m", right: true, says: "The yellow box is only twice as high: 28 m. The red triangle is twice as high and also twice as wide: four times 25 m." },
+        { id: "156", text: "156 m", right: false, says: "That is 4 · 39. The red triangle does grow to four times its size. But the reaction still takes 0.7 s: does the yellow box grow as much?" },
+      ]} picked={guess === null ? null : String(guess)} pick={(x) => setGuess(Number(x))} label="Your prediction" testId={(x) => `double-${x}`} saysId="double-says" />
       {guess !== null && (
         <div className="space-y-3" data-testid="double-answer">
-          <p className={SAY} role="status"><strong className="text-link">128 m.</strong> {guess === 128 ? "" : `You said ${guess}. `}The yellow box is only twice as high: 28 m. The red triangle is twice as high and also twice as wide: four times 25 m. Move the speed and watch both.</p>
+          <p className={SAY}>Move the speed and watch both parts.</p>
           <RoadGraph road={{ ...S.ROAD, v }} wait={0} span={6.4} top={40} far={135} high={120} testId="double-graph" />
           <Knob id="speed" name="Speed" unit="m/s" value={v} min={5} max={40} set={setV} />
           <p className="text-lg">Reacting {parts.react.toFixed(1)} m, braking {parts.brake.toFixed(1)} m.</p>
@@ -269,8 +274,7 @@ export const Broken: React.FC<{ drive: Drive; onDone: () => void; next: () => vo
       {broke && (
         <div className="space-y-3" data-testid="break-why">
           <p className="text-xl">What is its mistake?</p>
-          {bug.reasons.map((r, i) => <button key={r} type="button" aria-pressed={mine === i} className={`${OPTION} block w-full ${mine === i ? (i === bug.right ? "!border-success" : "!border-danger") : ""}`} onClick={() => (setMine(i), i === bug.right && onDone())} data-testid={`why-${i}`}>{r}</button>)}
-          {mine !== null && <p className={SAY} role="status">{solved ? bug.why : "Look at the road where it failed. Does the program use all three stretches, and does it check the end?"}</p>}
+          <Answers key={bug.id} list={bug.reasons.map((r, i) => ({ id: String(i), text: r, right: i === bug.right, says: i === bug.right ? bug.why : S.INNOCENT[i] }))} picked={mine === null ? null : String(mine)} pick={(i) => (setMine(Number(i)), Number(i) === bug.right && onDone())} label="Its mistake" testId={(i) => `why-${i}`} saysId="why-says" />
           {solved && <div className="flex flex-wrap gap-3"><button type="button" className={primaryAction} onClick={next} data-testid="break-next">Two new roads</button>{at < S.BUGS.length - 1 && <button type="button" className={secondaryAction} onClick={() => choose(at + 1)}>Break another one</button>}</div>}
         </div>
       )}
@@ -279,7 +283,11 @@ export const Broken: React.FC<{ drive: Drive; onDone: () => void; next: () => vo
 };
 
 /* The wet road */
-const GUESSES = [{ id: "half", text: "0.53 s, half as long" }, { id: "less", text: "0.70 s" }, { id: "none", text: "There is none" }];
+const GUESSES = [
+  { id: "half", text: "0.53 s, half as long", right: false, says: "Half of the slowing does not halve your time. It doubles the red stretch, from 25 to 50 m. What is left of the 60 m for you?" },
+  { id: "less", text: "0.70 s", right: false, says: "Less time is a good idea, but it is worse than that. The red stretch alone needs 50 m now, and the reaction 14 m." },
+  { id: "none", text: "There is none", right: true, says: "Half of the slowing doubles the red stretch from 25 to 50 m, and 14 + 50 is more than 60." },
+];
 export const Wet: React.FC<{ drive: Drive; first: S.Try | null; /** What the learner predicted at the end of the film. */ said?: string | null; onHint: () => void; onDone: (alone: boolean) => void }> = ({ drive, first, said: before = null, onHint, onDone }) => {
   const [guess, setGuess] = useState<string | null>(null);
   const [seen, setSeen] = useState(false);
@@ -328,19 +336,21 @@ export const Wet: React.FC<{ drive: Drive; first: S.Try | null; /** What the lea
         <h2 className={H}>More time or less?</h2>
         <p className="font-mono text-3xl text-link sm:text-4xl">30 m/s · 100 m</p>
         <p className={SAY}>Same brakes, 8 m/s². Same delay, 0.7 s. On the first road you had 1.05 s to decide. And now?</p>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Your prediction">{[["more", "More"], ["less", "Less"], ["same", "Exactly the same"]].map(([id, name]) => <button key={id} type="button" className={`${OPTION} ${more === id ? "!border-link text-link" : ""}`} aria-pressed={more === id} disabled={told} onClick={() => setMore(id)} data-testid={`longer-${id}`}>{name}</button>)}</div>
+        <Answers row waiting={!told} disabled={told && more === "less"} list={[
+          { id: "more", text: "More", right: false, says: "The room to wait did grow, by 1.75 m. But how long does a car take for those metres at 30 m/s in place of 20?" },
+          { id: "less", text: "Less", right: true, says: "0.76 s in place of 1.05 s. You gained 1.75 metres of waiting room, and yet you lost almost three tenths of a second: you cover that room faster." },
+          { id: "same", text: "Exactly the same", right: false, says: "The room to wait stays almost the same, 22.75 m in place of 21. But the time in it depends on the speed too." },
+        ]} picked={more} pick={setMore} label="Your prediction" testId={(x) => `longer-${x}`} saysId="longer-verdict" />
         {!told && <button type="button" className={primaryAction} disabled={!more} onClick={longer} data-testid="longer-test">Test my prediction</button>}
-        {told && <div className="space-y-3" role="status" data-testid="longer-says"><p className={SAY}><strong className="text-link">Less: 0.76 s.</strong> {more === "less" ? "As you said. " : ""}You gained 1.75 metres of waiting room, and yet you lost almost three tenths of a second. You cover that room faster.</p><RoadGraph road={S.LONGER} wait={S.lastWait(S.LONGER)} span={6} top={30} far={108} high={100} testId="longer-graph" /></div>}
+        {told && <div className="space-y-3" role="status" data-testid="longer-says"><RoadGraph road={S.LONGER} wait={S.lastWait(S.LONGER)} span={6} top={30} far={108} high={100} testId="longer-graph" /></div>}
       </section>
       <h2 className={`${H} border-t border-line pt-5`}>Now it rains</h2>
       <p className={SAY}>Same speed, same 60 m. But on the wet road the car slows by only 4 m/s every second, half as much. On the dry road you had 1.05 s, 21 m before the reaction. What is the last moment now?</p>
-      <div className="flex flex-wrap gap-3" role="group" aria-label="Your prediction">
-        {GUESSES.map((g) => <button key={g.id} type="button" className={`${OPTION} ${guess === g.id ? "!border-link text-link" : ""}`} aria-pressed={guess === g.id} disabled={guess !== null && !seen} onClick={() => { if (guess) return; setGuess(g.id); drive(S.WET, 0, () => live.current && setSeen(true)); }} data-testid={`wet-${g.id}`}>{g.text}</button>)}
-      </div>
+      <Answers row waiting={!seen} disabled={guess !== null && !seen} list={GUESSES} picked={guess} pick={(g) => { const first = !guess; setGuess(g); if (first) drive(S.WET, 0, () => live.current && setSeen(true)); }} label="Your prediction" testId={(g) => `wet-${g}`} saysId="wet-says" />
       {guess !== null && !seen && <p className="text-lg text-muted">This driver decides at once…</p>}
       {seen && (
         <div className="space-y-4" data-testid="wet-answer">
-          <p className={SAY} role="status"><strong className="text-[#ef8468]">There is none.</strong> Even a driver who decides at once hits the wall at {S.kmh(S.drive(S.WET, 0).hit ?? 0).toFixed(0)} km/h. Half of the slowing doubles the red stretch from 25 to 50 m, and 14 + 50 is more than 60.</p>
+          <p className={SAY} role="status">This driver decided at once and still hits the wall at {S.kmh(S.drive(S.WET, 0).hit ?? 0).toFixed(0)} km/h.</p>
           <RoadGraph road={S.WET} wait={0} span={6.4} top={20} far={102} high={100} testId="wet-graph" />
           <section className="space-y-3 border-t border-line pt-5" aria-label="Your own problem">
             <h3 className="text-2xl">So how fast may you drive?</h3>

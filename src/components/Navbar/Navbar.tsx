@@ -62,7 +62,7 @@ const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
   );
 
   return (
-    <nav aria-label="Main" className={`z-50 w-full ${overArt ? `absolute inset-x-0 top-0 ${isMenuOpen ? "sheet" : ""}` : "sheet sticky top-0 border-b border-line"}`}>
+    <nav data-bar aria-label="Main" className={`z-50 w-full ${overArt ? `absolute inset-x-0 top-0 ${isMenuOpen ? "sheet" : ""}` : "sheet sticky top-0 border-b border-line"}`}>
       <div className="flex min-h-[80px] items-center justify-between gap-4 px-5 sm:px-10 lg:gap-12 xl:px-14">
         <Link href="/" className="inline-flex min-h-[44px] items-center">
           <Logo />

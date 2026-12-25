@@ -20,13 +20,13 @@ export interface Launch {
   /** How strongly the planet pulls, compared with the real one. */
   pull: number;
 }
-export type ProposeSky = { do: "compare"; set?: Partial<Record<SkyQuantity, Change>>; from?: WorldId } | { do: "show_maths" } | { do: "try_it" } | { do: "reset" };
+export type ProposeSky = { do: "compare"; set?: Partial<Record<SkyQuantity, Change>>; from?: WorldId } | { do: "show_maths" | "try_it" | "undo" | "compare_original" | "reset" };
 export interface SkyExperiment {
   mine: Launch;
   other: Launch;
   changed: (SkyQuantity | "world")[];
 }
-export type SkyAction = ({ do: "compare" } & SkyExperiment) | { do: "show_maths" | "try_it" | "reset" };
+export type SkyAction = ({ do: "compare" } & SkyExperiment) | { do: "show_maths" | "try_it" | "undo" | "compare_original" | "reset" };
 export type SkyChecked = { ok: true; action: SkyAction } | { ok: false; why: T };
 
 export const SKY_LIMITS: Record<SkyQuantity, { min: number; max: number; unit: string; name: T }> = {
@@ -48,6 +48,10 @@ const read = (l: Launch): Record<SkyQuantity, number> => ({ speed: l.v, angle: l
 export function checkSky(x: unknown, { v, over, now: before }: { v: number | null; over: boolean; now?: SkyExperiment | null }): SkyChecked {
   if (!plain(x)) return NO(UNKNOWN);
   if (x.do === "show_maths" || x.do === "try_it" || x.do === "reset") return only(x, ["do"]) ? { ok: true, action: { do: x.do } } : NO(UNKNOWN);
+  if (x.do === "undo" || x.do === "compare_original") {
+    if (!only(x, ["do"])) return NO(UNKNOWN);
+    return before && v !== null && Math.abs(before.mine.v - v) < 1e-9 ? { ok: true, action: { do: x.do } } : NO(t("Nothing is changed yet. This is your own launch.", "এখনো কিছু বদলানো হয়নি। এটা তোমার নিজের উৎক্ষেপণ।"));
+  }
   if (x.do !== "compare" || !only(x, ["do", "set", "from"])) return NO(UNKNOWN);
   const set = x.set ?? {};
   if (!plain(set) || !only(set, SKY) || (x.from !== undefined && !WORLDS.includes(x.from as WorldId))) return NO(UNKNOWN);
@@ -104,16 +108,29 @@ const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 /** The question back. The right choice comes from the energies of the two launches. No choice names the answer of the search. */
 function questsOf(mine: Flight, other: Flight, changed: SkyExperiment["changed"]): Quest[] {
   const [gives, costs] = [other.gives / mine.gives, other.costs / mine.costs];
-  const facts = t(`The push gives ${n(gives, 2)} times the energy. The whole climb costs ${n(costs, 2)} times the energy.`, `ধাক্কা ${n(gives, 2)} গুণ শক্তি দেয়। পুরো পথে উঠতে ${n(costs, 2)} গুণ শক্তি লাগে।`);
-  const c = (id: string, text: T, right: boolean): Choice => ({ id, text, right, says: facts });
+  const more = (k: number) => (near(k, 1) ? t("is the same as before", "আগের মতোই") : t(`is ${n(k, 2)} times what it was`, `আগের ${n(k, 2)} গুণ`));
+  const [push, climb] = [t(`The energy of the push ${more(gives).en}`, `ধাক্কার শক্তি ${more(gives).bn}`), t(`the energy that the climb costs ${more(costs).en}`, `উঠতে যে শক্তি লাগে তা ${more(costs).bn}`)];
+  const [g, k] = [!near(gives, 1), !near(costs, 1)];
+  const c = (id: string, text: T, right: boolean, says: T): Choice => ({ id, text, right, says });
+  const why = {
+    gives: g ? t("It comes from the launch speed alone, and you changed the speed", "এটা শুধু ছাড়ার বেগ থেকে আসে, আর তুমি বেগ বদলেছ") : t("It comes from the launch speed alone, and the speed is still the same", "এটা শুধু ছাড়ার বেগ থেকে আসে, আর বেগ একই আছে"),
+    costs: k ? t("It comes from the gravity and the size of the planet, and you changed that", "এটা গ্রহের মহাকর্ষ আর আকার থেকে আসে, আর তুমি সেটা বদলেছ") : t("It comes from the gravity and the size of the planet, and those are still the same", "এটা গ্রহের মহাকর্ষ আর আকার থেকে আসে, আর সেগুলো একই আছে"),
+  };
   return [{ ask: t("What did your change make different?", "তোমার বদলে কী আলাদা হলো?"), choices: [
-    c("gives", t("The energy that the push gives", "ধাক্কা যে শক্তি দেয়"), !near(gives, 1) && near(costs, 1)),
-    c("costs", t("The energy that the climb costs", "উঠতে যে শক্তি লাগে"), near(gives, 1) && !near(costs, 1)),
-    c("both", t("Both", "দুটোই"), !near(gives, 1) && !near(costs, 1)),
-    c("none", changed.includes("angle") ? t("Neither. Only the direction", "কোনোটাই না। শুধু দিক") : t("Neither of them", "কোনোটাই না"), near(gives, 1) && near(costs, 1)),
+    c("gives", t("The energy that the push gives", "ধাক্কা যে শক্তি দেয়"), g && !k, t(`${why.gives.en}.${g && k ? " But that is only half of it." : ""}`, `${why.gives.bn}।${g && k ? " কিন্তু এটা অর্ধেক কথা।" : ""}`)),
+    c("costs", t("The energy that the climb costs", "উঠতে যে শক্তি লাগে"), !g && k, t(`${why.costs.en}.${g && k ? " But that is only half of it." : ""}`, `${why.costs.bn}।${g && k ? " কিন্তু এটা অর্ধেক কথা।" : ""}`)),
+    c("both", t("Both", "দুটোই"), g && k, t(`${push.en}, and ${climb.en}.`, `${push.bn}, আর ${climb.bn}।`)),
+    c("none", changed.includes("angle") ? t("Neither. Only the direction", "কোনোটাই না। শুধু দিক") : t("Neither of them", "কোনোটাই না"), !g && !k, g || k
+      ? t(`Something did change: ${g ? push.en.replace("The", "the") : climb.en}.`, `কিছু একটা বদলেছে: ${g ? push.bn : climb.bn}।`)
+      : t("The push gives the same energy and the climb costs the same. Only the path is another one.", "ধাক্কা একই শক্তি দেয়, উঠতেও একই শক্তি লাগে। শুধু পথটা আলাদা।")),
   ] }];
 }
 export function compareSky(e: SkyExperiment) {
   const [mine, other] = [flightOf(e.mine), flightOf(e.other)];
   return { mine, other, title: titleOf(e.mine, e.other, e.changed), quests: questsOf(mine, other, e.changed) };
 }
+/** What differs from the learner's own launch, one by one. */
+export const changesOfSky = (e: SkyExperiment) => e.changed.map((q) => q === "world"
+  ? { id: q, name: t("the planet", "গ্রহ"), was: PLACE[e.mine.world], now: PLACE[e.other.world] }
+  : { id: q, name: SKY_LIMITS[q].name, was: value(q, e.mine), now: value(q, e.other) });
+const value = (q: SkyQuantity, l: Launch): T => { const x = `${n(read(l)[q], 2)} ${SKY_LIMITS[q].unit}`; return t(x, x); };

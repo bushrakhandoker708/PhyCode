@@ -8,7 +8,7 @@ export type Tongue = "en" | "bn";
 export const n = (x: number, places = 1) => String(Number(x.toFixed(places)));
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Counts up to `last`, one step at a time. Without motion everything is there at once. */
-function useSteps(last: number, pause: number, again: number) {
+export function useSteps(last: number, pause: number, again: number) {
   const [at, setAt] = useState(0);
   useEffect(() => {
     if (calm()) return setAt(last);

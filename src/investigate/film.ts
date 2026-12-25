@@ -65,10 +65,10 @@ export const reached = (before: number, now: number, marks: Marks, done: StopId[
 
 /* The first stop: does 1.75 s work? */
 export const GUESSES = [
-  { id: "works", text: "Yes, 1.75 seconds works" },
-  { id: "missing", text: "Something is missing" },
+  { id: "works", text: "Yes, 1.75 seconds works", right: false, says: "Every step of the calculation is right, and still this car hit the wall at 54 km/h. So look for something that the calculation never mentions." },
+  { id: "missing", text: "Something is missing", right: true },
   { id: "test", text: "Let me test it myself" },
-] as const;
+] as { id: "works" | "missing" | "test"; text: string; right?: boolean; says?: string }[];
 export const WHYS = [
   { id: "driver", text: "The driver needs time to react", right: true, says: "You saw it before the film says it. At 20 m/s, how much road goes by in 0.7 s? Watch the golden stretch." },
   { id: "brakes", text: "The brakes need more than 25 m", right: false, says: "A fair suspicion. But 20² ÷ (2 · 8) is 25 m, and the graph later in the film shows why. So those metres go missing somewhere else." },
