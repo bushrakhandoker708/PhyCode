@@ -1,72 +1,66 @@
-# PhyCode: learn algorithms by launching rockets
+# PhyCode: what happens when your code meets the laws of physics?
 
-PhyCode teaches programming and physics together. Its flagship mission, **Escape from Earth**, asks one question: what is the slowest speed that escapes a planet? Students launch rockets in 3D, find the answer by halving the gap by hand, write the binary search in Python, and watch their own run replayed beside the flights. When their code is wrong, **Phi Diagnose** reads why they think it is right and picks the teaching step that fits their reasoning.
+LeetCode tells you whether your algorithm passes. PhyCode shows you what happens when it fails, investigates why, and helps you discover the science underneath.
 
-Entry for ForgeHacks December 2026 (AI + Education). Open `/mission/escape-from-earth`. No sign-in needed.
+You write Python that decides something physical: when a car must brake, how fast a rocket must go, how much energy a crash carries. PhyCode runs your code in a real simulation, shows what it did to the car or the rocket, and Phi, the built-in helper, tests your code to find the idea behind the mistake. It asks you rather than guessing, and the Journal remembers the mistake so it can come back in a new problem a few days later.
 
-## The AI part: Phi Diagnose
+**Live:** https://phy-code.vercel.app/ · **Start here:** [/demo](https://phy-code.vercel.app/demo). No account needed for anything below.
 
-Two students can hand in the same wrong code for different reasons. One stopped the loop and returned the closest end. The other thinks gravity always wins. The run alone cannot tell them apart; their words can.
+Entry for ForgeHacks, December 2026 (AI + Education).
 
-- **What it is:** a small trained text classifier (TF-IDF and a linear SVM, made with scikit-learn) that runs in the student's browser. It reads a short explanation in English, Bengali or Banglish and chooses one of six teaching steps: look at the energy, slowest not just any, which end moves, when to stop, right but expensive, or ask one question.
-- **What the run adds:** the step must be one that the run's finding allows, so a student is never sent somewhere that does not fit their code. The numbers on screen always come from the run, never from a model.
-- **What it is not:** it is not a chat model and writes no text. The words come from Phi's written guidance, or from Gemma when it runs on the owner's computer. The panel says which.
-- **When it is unsure:** with one word, no word it knows, two ideas at once, or two reasons that fit almost equally well, Phi asks a question instead of guessing. It shows no percentage, because an SVM gives margins, not probabilities.
-- **If it cannot load:** Phi says so and gives written guidance, never a pretend diagnosis.
+## Three things to try
 
-### Evidence and limits
+| | The question | What happens |
+|---|---|---|
+| **The missing 14 metres** (`/demo`, first card) | Why did my car crash when my calculation said it would stop? | A braking answer forgets the driver's 0.7 s reaction time. The car hits the barrier. Step through the code line by line, repair it, then try to break your repair. |
+| **Escape Earth** (`/investigate/escape-earth`) | Can you search 1,024 launch speeds in ten attempts? | Find the slowest speed that escapes Earth with ten test launches, then write the binary search in Python and watch your own search fly. |
+| **Break my algorithm** (`/demo`, third card) | Can your program survive an experiment you never considered? | Code that passes every test hides a limit. Phi tries new cases, shrinks the first failure to the smallest one, and asks you why before it explains. |
 
-- Browser and Python give the same answer on all 114 test cases (80 sealed, 34 hard ones with Bengali, emoji and empty text). The largest score difference is 4 × 10⁻¹⁵. `npm run test:diagnose`
-- **Current result (model v3):** 150 new test sentences (50 ideas, each in English, Bengali and Banglish), frozen before v3's new training examples were written. Phi teaches only when it is sure enough, and asks otherwise. It taught in **98 of 150 cases (65%) and chose the right step in 89 of those 98 (91%)**. It gave a wrong step in 9 and asked a question in 52; 22 of those questions were not needed.
+After a run, "What if?" replays the same situation with one thing changed (deciding earlier, a wet road), and on the braking and energy problems a wrong program runs beside the correct physics on one clock, so you can see where the two first differ.
 
-  | On the same 150 sentences | Right | Wrong step given | English | Bengali | Banglish |
-  |---|---|---|---|---|---|
-  | Keywords only | 58 | 82 | 19/50 | 18/50 | 21/50 |
-  | The run's evidence only | 60 | 84 | 20/50 | 20/50 | 20/50 |
-  | The explanation only | 115 | 12 | 40/50 | 37/50 | 38/50 |
-  | Model v2, as students got it | 113 | 10 | 38/50 | 38/50 | 37/50 |
-  | **Model v3, as students get it** | **119** | **9** | 40/50 | 40/50 | 39/50 |
+## The AI part: Phi investigates, and says when it cannot tell
 
-- **When Phi asks**, it names the two most likely reasons and the student picks one. The right reason was among the two in 18 of the 22 questions that were not needed. If Phi read the words wrongly, the student presses "That's not what I meant".
-- **Where it is weak:** physics ideas in new words (16 of 24 right) and when to stop the loop (16 of 27). `npm run benchmark:diagnose` runs it again; [how v3 was tested, with what did not improve](docs/evidence-2026-12-24/diagnose/V3-REPORT.md); [every mistake of v2, sorted by cause](docs/evidence-2026-12-24/diagnose/MISSES-V2.md).
-- **Earlier results, on other sentences, so not to be compared with the table:** v2 got 142 of 210 where v1 got 120 ([report](docs/evidence-2026-12-24/diagnose/V2-REPORT.md)), and v1 got 132 of 180 on [our first benchmark](docs/evidence-2026-12-24/diagnose/REPORT.md).
-- **All these sentences are synthetic**, written with AI help. No result from real students exists yet, so Phi Diagnose stays labelled experimental.
-- How it was trained: [docs/evidence-2026-12-23/diagnose/REPORT.md](docs/evidence-2026-12-23/diagnose/REPORT.md).
-- One command retrains, exports, checks parity and scores it: `npm run train:diagnose`. Each model file records its version, training data hash, date and scores.
+When a program is wrong, Phi does not guess why. It runs experiments on the program, rules causes out, and asks the student when no experiment can decide. The physics checker, not an AI, decides what is right.
+
+- **How:** Phi holds several possible wrong ideas (speed used once instead of squared, a missing reaction time, a units slip) and picks the test case that best separates them. Example: keep the mass fixed and double the speed. Physics gives four times the energy, a program that forgot the square gives two times.
+- **Measured on frozen test programs, pass marks written down first:** on 285 new programs it found the cause in **83 of 103**; on a second set it found **15 of 34**. It accused **none of 158** correct programs. It missed two of its five pass marks, **so it does not name mistakes. It only asks.** These numbers belong together; please quote them together.
+- **Phi Diagnose**, a small trained text classifier in the Escape Earth mission, reads a student's explanation in English, Bengali or Banglish and picks a teaching step. On 150 frozen synthetic sentences it taught in 98 cases and chose the right step in 89 of them; otherwise it asked a question. It is labelled experimental.
+- **What was rejected:** fifteen small trained models and a local language model (Gemma) were compared. They answered more often, but were confidently wrong more often, so they are not used for diagnosis. The comparison is public at [/research](https://phy-code.vercel.app/research).
+- **Not claimed:** no student has used PhyCode in a study yet, so there is no result on learning. All test programs and sentences were written with AI help, not by students. Passing many tests is not a proof.
+
+More: [the AI for judges](docs/FOR_JUDGES_AI.md), [model card](docs/DETECTIVE_MODEL_CARD.md), [how it works](docs/DETECTIVE_ARCHITECTURE.md), [what failed](docs/DETECTIVE_AUDIT.md), [limits](docs/LIMITATIONS.md).
 
 ## The physics is checked, not generated
 
-Every `escapes(v)` call is a real simulation. Escape is decided by energy, and a test makes sure the exact escape speed escapes on every planet. A speed even one floating-point step below it fails. Flight paths end at the ground. The 3D scene is not to scale: the rocket is enlarged and time is sped up, and the scene says so. The rocket model is NASA's Explorer Jupiter-C, partly remodelled; the mission does not model its real performance.
+- Student Python runs in the browser, in a web worker (Skulpt), never on the server, with a step limit. This is a worker, not a complete security sandbox.
+- Every launch, braking run and collision comes from a simulation in code. The checker compares the student's answer with the reference physics; the 3D scenes only draw what the simulation computed.
+- The 3D scenes are not to scale and time is sped up, and each scene says so. The rocket is NASA's Explorer Jupiter-C, partly remodelled; PhyCode does not model its real performance.
 
-## Demo
+## The Journal: learning that comes back
 
-1. Open the mission and launch a few speeds. The result appears only when the flight ends.
-2. In step 2, launch a light and a heavy rocket at the same speed. Mass does not decide escape.
-3. In step 3, halve the gap by hand. In step 4, write the search. Try `return low` at the end.
-4. Explain why in the box under the run. Try "I stopped and returned low because it was closest", then "Gravity always pulls things back, so I thought the lower speed was the safe answer". Each gets a different step and a visual to go with it.
+- **Today:** carry on an unfinished investigation, come back to an idea that is due, or try something new. Each suggestion says why it was chosen, from the learner's own record.
+- **Mistake Laboratory:** a repaired mistake comes back in a new problem after 1, 3, 7 and 14 days (a starting point being tested, not a proven best). Solved with help, it comes back the next day.
+- **Seeds:** a sunflower whose seeds are the learner's investigations and remembered mistakes, in the state the record shows: not explored, started, finished with help, finished alone, due.
+- No points, streaks, leaderboards or mastery percentages. Everything is kept in the learner's browser, and one button deletes it.
 
-## What was built during the event
+## What was built during ForgeHacks
 
-ForgeHacks ran from 20 Dec 2026 17:00 to 27 Dec 2026 17:00 UK. Dates are real git commit dates.
+ForgeHacks ran from 20 Dec 2026 17:00 to 27 Dec 2026 17:00 UK. PhyCode existed before the event, and the table separates the two. Dates are real git commit dates.
 
-Work before 20 Dec 17:00 UK counts as before the event, including 19 Dec and the early hours of 20 Dec. Each row below was checked against the date of the commit that first added the files (`git log --diff-filter=A`).
-
-| Before ForgeHacks (prior work) | During ForgeHacks (20 Dec 17:00 to 27 Dec 17:00 UK) |
+| Before ForgeHacks (prior work) | During ForgeHacks |
 |---|---|
-| Aug 2025: the original LeetCode-style site: accounts, DSA articles, a C++ workspace with Judge0 | 23 Dec: Escape from Earth: launches, energy, binary search found by hand, then written in Python (`4012021`) |
-| The Gravity Lab (Orbit Lab) and its 200-case benchmark, frozen on 19 Dec (`17b99f8`) | 23 Dec: the 3D launch, the two-rocket experiment and three replay modes for Escape from Earth |
-| 19 Dec: platform repairs, Next.js 15, proposed database rules | 23 Dec: a repair of the Gravity Lab checker for edges written as fractions or products, measured on the frozen benchmark (`4a9338c`) |
-| 19 Dec: the sunflower look (Botanical Academia) | 23 Dec: Phi Diagnose: training data, a sealed test set, the word-matching and Gemma comparison, and the browser model |
-| 19 Dec: the physics chapters, equation explorer, code debugger, AI claims and revision cards (`bf1d0cf`) | 23 Dec: the 3D laboratory: eleven experiments in 3D worlds (`src/labs`, first added `1162694`) |
-| 19 to 20 Dec (last commit 02:47 on 20 Dec): the first version of Phi, with limits, memory and Bengali (`f0c0162`) | 23 to 24 Dec: coding problems with a visual replay of the failed test, emergency braking with the golden reference car, "What if I had reacted earlier?", and the crash |
-| | 23 to 24 Dec: the Mistake Laboratory: remembered mistakes, follow-ups after 1, 3, 7 and 14 days, the Journal workspace and one shared next step |
-| | 23 to 24 Dec: the 8-minute challenge (`/try`), Teach Phi for braking and energy, Your own motion, Bring your own problem, the learning challenge and feedback pages |
+| Aug 2025: the original LeetCode-style site: accounts, DSA articles, a C++ workspace with Judge0 | 23 Dec: Escape from Earth, its 3D launches and replays, and Phi Diagnose |
+| The Gravity Lab (Orbit Lab) and its 200-case benchmark, frozen on 19 Dec (`17b99f8`) | 23 Dec: the 3D laboratory, eleven experiments |
+| 19 Dec: platform repairs, Next.js 15, database rules, the sunflower look | 23 to 24 Dec: coding problems with a visual replay, emergency braking, the crash and "What if?" |
+| 19 Dec: physics chapters, equation explorer, code debugger, revision cards (`bf1d0cf`) | 23 to 24 Dec: the Mistake Laboratory, the Journal and the follow-up schedule |
+| 19 to 20 Dec (last commit 02:47 on 20 Dec): the first version of Phi (`f0c0162`) | 24 Dec: Phi investigates (the Misconception Detective), Break my algorithm, the three investigations, /demo, the evidence page |
+| | 24 to 25 Dec: the Parallel Universe Debugger, the daily return and seeds, /research |
 
-The full list, commit by commit, is in [docs/HACKATHON_CHANGELOG.md](docs/HACKATHON_CHANGELOG.md).
+Before-and-after pictures of six pages, the full list with commits, and the live release report: [docs/FORGEHACKS_BUILT.md](docs/FORGEHACKS_BUILT.md), [docs/HACKATHON_CHANGELOG.md](docs/HACKATHON_CHANGELOG.md), [release of a857606](docs/evidence-2026-12-24/release-a857606/README.md).
 
 ## AI use and credits
 
-Built by Bushra Khandoker with Claude (Anthropic) as a coding assistant, directed and reviewed by the author. From 19 Dec onwards, most of the code, tests and documents were written by Claude Code sessions working on the author's instructions; the author set the direction, reviewed the results and tested the site; one outside kit was made with another assistant (see the changelog). The training and test explanations for Phi Diagnose were written with AI help, not by students. Earth maps: Solar System Scope (CC BY 4.0). Rocket: NASA / Michael D. Carbajal. Fonts and other assets: `public/flight/CREDITS.md` and the About page.
+Built by Bushra Khandoker with Claude (Anthropic) as a coding assistant, directed and reviewed by the author. From 19 Dec onwards most of the code, tests and documents were written by Claude Code sessions working on the author's instructions; the author set the direction, reviewed the results and tested the site. The training and test material for Phi was written with AI help, not by students. Asset credits: [docs/CREDITS.md](docs/CREDITS.md).
 
 ## 🛠️ Installation
 
@@ -92,7 +86,7 @@ Get started in minutes!
 
 ### Tests
 
-`npm run test:app` runs 88 checks on a production build. It uses the Firebase emulator and a stand-in for Judge0, so it touches no live data and costs nothing. It needs Java, the Firebase CLI and Playwright for Python. `BROWSER=firefox` or `BROWSER=webkit` picks another browser.
+`npm run test:app` runs the browser suite (110 tests) on a production build. It uses the Firebase emulator and a stand-in for Judge0, so it touches no live data and costs nothing. It needs Java, the Firebase CLI and Playwright for Python. `BROWSER=firefox` or `BROWSER=webkit` picks another browser.
 
 Faster checks without a browser: `npm run test:mission` (the mission's physics, checker and Python runner), `npm run test:learn`, `npm run test:talk` (Phi's conversations), `npm run test:gravity` and `npm run test:limits`. The two frozen benchmarks run with `node docs/pre-event-evidence/boundary-200/run.cjs` and `node docs/evidence-2026-12-23/boundary-new/run.cjs`.
 
@@ -109,16 +103,18 @@ Phi works without any AI model: written explanations, a search over this project
 
 ## 🚀 Usage
 
-1. **Escape from Earth**: open `/mission/escape-from-earth`, or Challenges in the menu. No sign-in needed.
-1. **Gravity Lab**: open `/gravity.html`. No sign-in needed.
-2. **Lessons**: open `/dsa`.
-3. **Problems**: sign in, open a problem, then use Run or Submit. C++ is the only language here.
+1. **Start**: open `/demo` for the three demonstrations, or `/` to ask a question.
+2. **Problems**: `/problems`. Python, in the browser, no sign-in needed.
+3. **Investigations**: `/investigate/escape-earth`, `/investigate/stop-the-car`, `/investigate/car-and-truck`.
+4. **Journal**: `/review`.
+5. **Gravity Lab** (prior work): `/gravity.html`. The older C++ workspace with Judge0 is off on the live site, because no Judge0 key is set.
 
 ## 📊 Tech Stack
 
-- **Frontend**: Next.js / TailwindCSS / PostCSS
-- **Backend**: Firebase
-- **Database**: Firebase
+- **Frontend**: Next.js 15 (Pages Router), React 18, TypeScript, Tailwind CSS, three.js
+- **Student code**: Python in the browser with Skulpt, in a web worker
+- **Accounts and saved work**: Firebase (optional; guests keep their work in the browser)
+- **AI**: rules and search in TypeScript; Phi Diagnose, a scikit-learn model exported to the browser; Gemma through Ollama only on the developer's computer
 
 
 ## 🤝 Contributing
