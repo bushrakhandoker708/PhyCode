@@ -51,11 +51,18 @@ export const PARTS = { min: 1, max: 50 };
 export const REPAIRED_AT = 70.784;
 
 const n = (x: number, places = 1) => String(Number(x.toFixed(places)));
-const real = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
-const plain = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
-const only = (x: Record<string, unknown>, names: readonly string[]) => Object.keys(x).every((k) => names.includes(k));
+export const real = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+export const plain = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+export const only = (x: Record<string, unknown>, names: readonly string[]) => Object.keys(x).every((k) => names.includes(k));
 const NO = (why: T): Checked => ({ ok: false, why });
 const UNKNOWN = t("I cannot do that beside this film. I can change the speed, the brakes, the reaction, the road or the moment of the decision.", "এই ভিডিওর পাশে আমি সেটা করতে পারি না। আমি বেগ, ব্রেক, প্রতিক্রিয়ার সময়, রাস্তা বা সিদ্ধান্তের মুহূর্ত বদলাতে পারি।");
+
+/** The new number that a change asks for, or null when it is not exactly one number. "Twice" counts from `was`, `add` from the number on the screen. */
+export function resolve(c: unknown, was: number, now: number): number | null {
+  if (!plain(c) || Object.keys(c).length !== 1) return null;
+  const next = real(c.value) ? c.value : real(c.times) ? was * c.times : real(c.add) ? now + c.add : NaN;
+  return real(next) ? next : null;
+}
 
 const read = (s: Setup): Record<Quantity, number> => ({ speed: s.road.v, deceleration: s.road.a, reaction: s.reaction, distance: s.road.D, decision: s.wait });
 const write = (q: Record<Quantity, number>): Setup => ({ road: { v: q.speed, D: q.distance, a: q.deceleration }, wait: q.decision, reaction: q.reaction });
@@ -93,10 +100,8 @@ export function check(x: unknown, { at, length, now: before }: { at: number; len
   const now = { ...was };
   for (const q of before?.changed ?? []) now[q] = read(before!.other)[q];
   for (const q of asked) {
-    const c = set[q];
-    if (!plain(c) || Object.keys(c).length !== 1) return NO(UNKNOWN);
-    const next = real(c.value) ? c.value : real(c.times) ? was[q] * c.times : real(c.add) ? now[q] + c.add : NaN;
-    if (!real(next)) return NO(UNKNOWN);
+    const next = resolve(set[q], was[q], now[q]);
+    if (next === null) return NO(UNKNOWN);
     const { min, max, unit, name } = LIMITS[q];
     if (next < min - 1e-9 || next > max + 1e-9) return NO(t(`For ${name.en} this experiment goes from ${min} to ${max} ${unit}. You asked for ${n(next, 2)}.`, `${name.bn}: এই পরীক্ষায় ${min} থেকে ${max} ${unit} পর্যন্ত চলে। তুমি চেয়েছ ${n(next, 2)}।`));
     now[q] = Math.min(max, Math.max(min, next));
