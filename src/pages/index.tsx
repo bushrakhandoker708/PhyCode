@@ -4,6 +4,7 @@ import VerifyEmailNotice from "@/components/Auth/VerifyEmailNotice";
 import Observatory from "@/components/Brand/Observatory";
 import { useAuth } from "@/components/Auth/AuthProvider";
 import Logo from "@/components/Brand/Logo";
+import TodayCard from "@/components/Home/TodayCard";
 import VisitorHome from "@/components/Home/VisitorHome";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar/Navbar";
@@ -47,6 +48,7 @@ export default function Home() {
       <main className="overflow-x-clip">
         <div className="px-5 sm:px-10 xl:px-14">
           <VerifyEmailNotice />
+          <TodayCard className="py-6" />
         </div>
         <Observatory name={(student?.displayName || user.displayName || "").trim()} />
       </main>

@@ -11,6 +11,7 @@ import { LISTED } from "@/problems/catalog";
 import { journeyHref } from "@/problems/journey";
 import { useProblems } from "@/problems/store";
 import BrakeStory from "./BrakeStory";
+import TodayCard from "./TodayCard";
 
 /** Where "Start coding" leads: the braking problem, where a wrong answer can be watched in 3D. */
 export const BEGIN = journeyHref("latest-brake");
@@ -45,6 +46,7 @@ export default function VisitorHome() {
       <main className="overflow-x-clip bg-[linear-gradient(to_bottom,#04060a_0,#04060a_calc(100svh),rgb(4_6_10/0.86)_55%,rgb(4_6_10/0))]">
         <EscapeHero guest name="" hunt={hunt} shoot={shoot} again={again} begin={BEGIN} />
         <div className="space-y-24 py-20 lg:space-y-36 lg:py-28">
+          <TodayCard className="px-5 sm:px-10 xl:px-14" />
           <BrakeStory write={BEGIN} />
           <section className="px-5 sm:px-10 xl:px-14" aria-labelledby="how">
             <h2 id="how" className="sr-only">How it works</h2>
