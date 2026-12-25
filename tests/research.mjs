@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { COMMANDS, FAILURES, PRINTS, SEVEN, TESTS } from "../src/learn/research.ts";
+import { COMMANDS, FAILURES, PRINTS, SEVEN, TEST4, TESTS } from "../src/learn/research.ts";
 const root = new URL("../", import.meta.url), text = (f) => readFileSync(new URL(f, root), "utf8"), at = (f) => JSON.parse(text(`docs/evidence-2026-12-24/detective/${f}`));
 const g = at("gemma.json"), s = at("first-score.json"), L = s.labels, KINDS = ["factor", "power", "part", "units", "brackets", "special", "unused", "swapped"];
 const rules = s.said["rules only"];
@@ -17,6 +17,11 @@ for (const t of TESTS.filter((t) => t.score)) {
     const v = verdict[way], n = (...w) => v.filter((x) => w.includes(x)).length;
     assert.deepEqual(t[key], { right: rows.filter((r, i) => KINDS.includes(r.label) && v[i] === "right").length, asked: rows.filter((r, i) => KINDS.includes(r.label) && v[i] === "useful").length, wrong: n("misleading", "named", "accused"), accused: n("accused") }, `${t.name}, ${way}`);
   }
+}
+{
+  const { rows, said: ways, verdict } = at(TEST4.score), two = (r) => r.label !== "ok" && r.label !== "none", n = (w, x) => rows.filter((_, i) => verdict[w][i] === x).length;
+  const of = (w) => ({ right: n(w, "right"), wrong: n(w, "wrong"), accused: rows.filter((r, i) => r.label === "ok" && ways[w][i].say !== "ok").length });
+  assert.deepEqual({ ...TEST4, score: 0 }, { programs: rows.length, mistakes: rows.filter(two).length, valid: rows.filter((r) => r.label === "ok").length, rules: of("rules"), search: of("search"), silent: rows.filter((r, i) => two(r) && verdict.search[i] === "silent").length, score: 0 }, "test 4");
 }
 for (const { file, sha } of PRINTS) assert.equal(createHash("sha256").update(text(file).replace(/\r\n/g, "\n")).digest("hex"), sha, file);
 for (const { file, n, code, label } of FAILURES) {

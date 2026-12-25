@@ -37,7 +37,7 @@ Phi's conversations are rules. `npm run test:talk` runs 284 written conversation
 
 ## Misconception Detective
 
-A search that chooses the next test and asks. Two new tests, frozen first and scored once: it found the cause in 83 of 103 programs with one mistake (older rules: 53), then in 15 of 34 (older rules: 24). It pointed at a wrong cause for 15 and 7 programs, the rules for 39 and 32. Neither accused one of 158 right programs. It missed two of the five pass marks on the last test, so it asks and does not name a mistake. Always quote both tests. The first comparison of seven ways (rules 63 of 89, rules with a small model 68, rules with Gemma 72) stays as it was. All programs were written by AI. Everything: [DETECTIVE_MODEL_CARD.md](DETECTIVE_MODEL_CARD.md), [DETECTIVE_AUDIT.md](DETECTIVE_AUDIT.md).
+A search that chooses the next test and asks. Two new tests, frozen first and scored once: it found the cause in 83 of 103 programs with one mistake (older rules: 53), then in 15 of 34 (older rules: 24). It pointed at a wrong cause for 15 and 7 programs, the rules for 39 and 32. Neither accused one of 158 right programs. It missed two of the five pass marks on the last test, so it asks and does not name a mistake. A fourth test after a repair (132 programs) counts pointing, also by a question: search 25 of 35, rules 21 (too close to call), wrong pointers 4 against 20 (p < 0.001). Always quote all of them. The first comparison of seven ways (rules 63 of 89, rules with a small model 68, rules with Gemma 72) stays as it was. All programs were written by AI. Everything: [DETECTIVE_MODEL_CARD.md](DETECTIVE_MODEL_CARD.md), [DETECTIVE_AUDIT.md](DETECTIVE_AUDIT.md).
 
 ## Run it again
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import LearnFrame, { TEXT_LINK } from "@/components/Learn/LearnFrame";
 import HowPhi from "@/components/Phi/HowPhi";
-import { COMMANDS, FAILURES, PRINTS, SEVEN, TESTS } from "@/learn/research";
+import { COMMANDS, FAILURES, PRINTS, SEVEN, TEST4, TESTS } from "@/learn/research";
 
 const REPO = "https://github.com/bushrakhandoker708/PhyCode/blob/forgehacks-dec-2026/";
 const PARTS = [["how", "How Phi investigates mistakes"], ["seven", "Seven approaches we tested"], ["rejected", "Why we rejected the higher score"], ["failures", "What Phi still gets wrong"], ["again", "Run our experiments again"], ["people", "Tests with people"]] as const;
@@ -85,6 +85,7 @@ export default function Research() {
       </div>
       <div className="mt-4 max-w-3xl space-y-4 text-lg leading-relaxed">
         <p>The search is much better on test 2 and finds less on test 3. On both it misleads less. It missed one pass mark on test 2 and two on test 3. That is why Phi asks and does not tell you what your mistake is.</p>
+        <p data-testid="research-test4"><strong>Test 4</strong>, {TEST4.programs} new programs, came after a repair. It counts where each way points, and a question with the true kind in it counts as right. The search pointed at the mistake in {TEST4.search.right} of {TEST4.mistakes}, the older rules in {TEST4.rules.right}. That is too close to call better. It pointed at something wrong {TEST4.search.wrong} times, the rules {TEST4.rules.wrong} times, and that difference is clear. Neither accused one of the {TEST4.valid} right programs.</p>
         <p>We also trained fifteen small models on numbers from the code and the run. The ones that answered most were wrong most. None is used here.</p>
       </div>
 
@@ -103,6 +104,7 @@ export default function Research() {
         <li>On test 3 it had nothing to say about 14 of 34 mistakes, mostly wrong constant numbers and special cases.</li>
         <li>It works for problems with an equation, not for lists, networks or maps.</li>
         <li>The assistant that built it also labelled the programs. No second person has checked the labels.</li>
+        <li>After the repair, on test 4, it still had nothing to say about {TEST4.silent} of {TEST4.mistakes} mistakes.</li>
         <li>These three examples come from test 3. The search was changed afterwards.</li>
       </ul>
 

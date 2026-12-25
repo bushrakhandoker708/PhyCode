@@ -6,7 +6,7 @@
 
 How it works, with a diagram: [DETECTIVE_ARCHITECTURE.md](DETECTIVE_ARCHITECTURE.md). Why the first models failed: [DETECTIVE_AUDIT.md](DETECTIVE_AUDIT.md).
 
-## Three tests, each scored once after it was frozen
+## The first three tests, each scored once after it was frozen
 
 "Right" counts programs with exactly one mistake. "Wrong cause" counts every program for which a cause was pointed at that does not fit the label, also programs that fit no kind.
 
@@ -35,6 +35,17 @@ Five pass marks were written down before tests 2 and 3. The search had to meet a
 After test 2 the engine was changed to repair mark 2. That made it more careful: it no longer names a bare factor when nothing in the code explains it. In test 3 this cost more than it gave. We did not change it again to score better.
 
 So Phi does what the tests support. It measures, it chooses the test on which the possible causes differ most, and it offers what fits **as a question** with "None of these". This way of asking has not been tested with students.
+
+## Test 4, after a repair
+
+25 Dec 2026. 132 new programs by Gemma, three problems that the engine had never seen, four pass marks written before the repair, scored once. It counts where each way points: a question with the true kind in it counts as right. So do not compare it with the table above.
+
+| Way | Pointed right | Pointed wrong | Silent on a mistake | Right programs accused |
+|---|---|---|---|---|
+| rules | 21 of 35 | 20 | 9 | 0 of 56 |
+| search | 25 of 35 | **4** | 9 | 0 of 56 |
+
+Met: accuses no right program, points wrong less often (p = 0.00014), offers 1.67 kinds per question. **Missed:** points right more often (p = 0.42). So the claim is "about as good at pointing, far fewer wrong pointers", and no more. Every miss: `docs/evidence-2026-12-24/detective/v4/first-score.md`.
 
 ## Trained models
 

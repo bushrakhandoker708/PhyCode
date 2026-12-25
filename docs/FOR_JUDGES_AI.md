@@ -24,7 +24,8 @@ You can change each program and try again. The same help appears below a wrong a
 - We wrote the pass marks down first, froze the test programs, and scored each test once.
 - On 285 new programs the search found the cause in **83 of 103** with one mistake. Our older rules found 53.
 - On a second set of 138 it found **15 of 34**, and the rules 24. It pointed at a wrong cause for 7 programs, the rules for 32.
-- It accused **none of 158** right programs.
+- After a repair, on a fourth set of 132, it pointed at the mistake in 25 of 35 (rules 21, too close to call) and pointed wrong 4 times (rules 20).
+- It accused **none of 214** right programs in these three sets.
 - It missed two of five pass marks. **So we did not let it name mistakes.** It only asks.
 - We trained and compared fifteen versions of small models, and tested a language model. They answered more often and were wrong with confidence more often. We left them out.
 
