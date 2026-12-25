@@ -15,7 +15,9 @@ export type Propose =
   /** The equation of the braking distance and its graph, with the numbers of the experiment on the screen. */
   | { do: "show_maths" }
   | { do: "replay_scene"; from: number; to: number }
-  | { do: "try_it" };
+  | { do: "try_it" }
+  /** Back to the drive of the film. */
+  | { do: "reset" };
 /** One drive: the road, when the driver decides, and how long the driver needs. SI units. */
 export interface Setup {
   road: Road;
@@ -33,7 +35,8 @@ export type Action =
   | { do: "show_maths" }
   | { do: "divide_triangle"; parts: number }
   | { do: "replay_scene"; from: number; to: number }
-  | { do: "try_it" };
+  | { do: "try_it" }
+  | { do: "reset" };
 export type Checked = { ok: true; action: Action } | { ok: false; why: T };
 
 export const LIMITS: Record<Quantity, { min: number; max: number; unit: string; name: T }> = {
@@ -68,7 +71,7 @@ export const filmSetup = (at: number, changed: Quantity[]): Setup => ({ road: RO
  */
 export function check(x: unknown, { at, length, now: before }: { at: number; length: number; now?: Experiment | null }): Checked {
   if (!plain(x)) return NO(UNKNOWN);
-  if (x.do === "try_it" || x.do === "show_maths") return only(x, ["do"]) ? { ok: true, action: { do: x.do } } : NO(UNKNOWN);
+  if (x.do === "try_it" || x.do === "show_maths" || x.do === "reset") return only(x, ["do"]) ? { ok: true, action: { do: x.do } } : NO(UNKNOWN);
   if (x.do === "divide_triangle") {
     const parts = x.parts ?? 5;
     if (!only(x, ["do", "parts"]) || !real(parts) || !Number.isInteger(parts)) return NO(UNKNOWN);
