@@ -33,7 +33,7 @@ export function judge(r, x, { experiment } = before(r)) {
     if (what === "no") return !moved && (x.kind === "unknown" || Boolean(c && !c.ok));
     if (what === "do") return !set && { undo: x.propose?.do === "undo", compare: x.propose?.do === "compare_original", maths: x.propose?.do === "show_maths", show: ["divide_triangle", "replay_scene", "show_maths"].includes(x.propose?.do), simple: Boolean(x.simple), replay: x.propose?.do === "replay_scene", try: x.propose?.do === "try_it", bengali: Boolean(x.bengali), code: Boolean(x.challenge), reset: x.propose?.do === "reset" }[rest];
     if (what === "set") {
-      const wants = rest.split(",").map((w) => /^(\w+)([*=+<>])(\S+)$/.exec(w));
+      const wants = rest.split(",").map((w) => /^(\w+)([*=+<>])(\S*)$/.exec(w));
       return Boolean(set) && Object.keys(set).length === wants.length && wants.every(([, q, how, n]) => {
         if (!set[q]) return false;
         const got = valueOf(q, set[q], now), old = now?.[q] ?? BASE[q];
