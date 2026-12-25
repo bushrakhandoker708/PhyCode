@@ -46,7 +46,7 @@ export function newQuestion(p: Problem, arg: number): NewQuestion | null {
     text: `${story.replace("#", count)} Nothing else changes. What happens to the ${output.name}?`,
     options: all.map(size),
     right: all.indexOf(answer),
-    yes: `Yes. ${why}`,
-    no: `Not yet. Look at the ${inputs[arg].name} in your repaired line. How often does it count?`,
+    yes: why,
+    no: `Look at the ${inputs[arg].name} in your repaired line. How often does it count?`,
   };
 }

@@ -3,6 +3,7 @@ import type { Knowledge, Note, Timed } from "../films/types.ts";
 import type { Change, Experiment, Propose, Quantity } from "../investigate/propose.ts";
 import { tokens } from "./retrieve.ts";
 import { hasBengali, romanised } from "./language.ts";
+import { againstFilm, BOTH_START, claimIn, conditionOf, judge } from "./claims.ts";
 import { t, type T } from "./words.ts";
 
 /**
@@ -27,6 +28,10 @@ export interface FilmAnswer {
   kind: "explain" | "change" | "choose" | "challenge" | "do" | "unknown";
   says: T[];
   lang: FilmLang;
+  /** What the student did with this sentence. */
+  intent?: "explanation" | "change" | "prediction" | "claim" | "maths" | "code" | "other";
+  /** Only for a claim or a prediction: what the two calculated drives say about it. */
+  verdict?: "right" | "wrong" | "open";
   /** The note that was used. */
   topic: string | null;
   source?: { title: string; scene: string; start: number; end: number };
@@ -58,7 +63,7 @@ const LEXICON: [RegExp, string][] = [
   [/সহজ\S*/g, " simpler "], [/গাণিতিক\S*|গণিত\S*|অঙ্ক\S*|অংক\S*/g, " mathematically "], [/আবার/g, " again "], [/দেখাও|দেখান/g, " show me "], [/(?:বুঝিয়ে|ব্যাখ্যা|বোঝাও|বলো)\S*/g, " explain "], [/বুঝি নি|বুঝিনি|বুঝলাম না|বুঝি না/g, " not understand "],
   [/কোডিং|প্রোগ্রামিং/g, " coding "], [/কোড\S*/g, " code "], [/চ্যালেঞ্জ\S*|সমস্যা\S*/g, " challenge "], [/চেষ্টা\S*/g, " try "], [/নিজে/g, " myself "],
   [/বৃষ্টি\S*|ভেজা|পিচ্ছিল/g, " wet "], [/ক্লান্ত\S*/g, " tired "], [/লম্বা|বেশি/g, " more "], [/কম\S*/g, " less "], [/দূরে|দুরে/g, " further "], [/আগে/g, " earlier "], [/পরে|দেরি\S*/g, " later "], [/ধাক্কা\S*|দুর্ঘটনা\S*/g, " crash "], [/হলে|হতো|হত|করলে|যদি/g, " if "], [/থাম\S*/g, " stop "], [/সময়\S*/g, " time "], [/বাদ|বিয়োগ/g, " subtract "], [/হারা\S*/g, " missing "],
-  [/ঘর্ষণ\S*|গ্রিপ\S*/g, " brake grip "], [/বাড়া\S*|বাড়ে|বেড়ে/g, " increase "], [/ভালো/g, " better "], [/শক্তিশালী/g, " stronger "], [/দুর্বল/g, " weaker "], [/আরও|আরো/g, " more "], [/পরিবর্তন\S*|বদলা\S*|বদলে/g, " change "], [/অন্য\S*/g, " different "], [/সঠিক|ঠিক/g, " correct "], [/প্রভাব\S*/g, " affect "], [/সম্পর্ক\S*/g, " relation "], [/গুরুত্ব\S*/g, " important "], [/দুটি|দুটো|দুই/g, " two "], [/আলাদা|পার্থক্য/g, " difference "], [/একই/g, " same "], [new RegExp(`পার(?:ছে|বে|ে|লো|ল|ি|ছি) না${F}`, "g"), " not "], [/লাফ|অদৃশ্য/g, " missing "],
+  [/ঘর্ষণ\S*|গ্রিপ\S*/g, " brake grip "], [/বাড়া\S*|বাড়ে|বেড়ে/g, " increase "], [/ভালো/g, " better "], [/শক্তিশালী/g, " stronger "], [/দুর্বল/g, " weaker "], [w("durbol|durbal"), " weaker "], [w("shoktishali|joralo"), " stronger "], [/আরও|আরো/g, " more "], [/পরিবর্তন\S*|বদলা\S*|বদলে/g, " change "], [/অন্য\S*/g, " different "], [/সঠিক|ঠিক/g, " correct "], [/প্রভাব\S*/g, " affect "], [/সম্পর্ক\S*/g, " relation "], [/গুরুত্ব\S*/g, " important "], [/দুটি|দুটো|দুই/g, " two "], [/আলাদা|পার্থক্য/g, " difference "], [/একই/g, " same "], [new RegExp(`পার(?:ছে|বে|ে|লো|ল|ি|ছি) না${F}`, "g"), " not "], [/লাফ|অদৃশ্য/g, " missing "],
   // Banglish
   [w("ghorshon|ghorson|friction|grip"), " brake grip "], [w("bar(?:ale|aile|alo|ay|iye|be)|bere|bar[ea]"), " increase "], [w("bhalo|valo"), " better "], [w("aro|ar o"), " more "], [w("poriborton|bodla(?:le|y|lo)?|chang(?:e|ed) (?:korle|korlei|dile|hole|kore|hoy|hoye)"), " change if "], [w("onno|different"), " different "], [w("thik|sothik|shothik"), " correct "], [w("alada"), " difference "], [w("par(?:be|chi|chhi|che|lo|lam|e) ?na"), " not "], [w("react korte|react korar|react"), " reaction "],
   [w("dwigun|digun|dbigun|dui ?gun|dugun|double kore|dbl"), " double "], [w("tin ?gun|tingun"), " triple "], [w("char ?gun"), " 4 times "], [w("ordhek|ordek|ardhek|adha"), " half "], [/(\d+(?:\.\d+)?) ?gun(?![a-z])/g, " $1 times "],
@@ -267,7 +272,7 @@ function ideas(s: string): Record<string, number> {
   return out;
 }
 /** Subjects that share a word with the film but are not in it. */
-const OTHER = /\bforce (?:needed|required|does)\b|\bcolou?rs?\b|রঙ|\brong\b|\bshoes?\b|\bengine\b|ইঞ্জিন|\blight\b|আলো|\bsound\b|\bprobability\b|\bprice\b|\bcosts?\b|\bbrand\b|\bfuel\b|\bmovie\b|\bvideo\b|ভিডিও|\bname\b|\bmusic\b|\bcheese\b|\bcats?\b/;
+const OTHER = /\bforce (?:needed|required|does)\b|\bcolou?rs?\b|রঙ|\brong\b|\bshoes?\b|\bengine\b|ইঞ্জিন|\blight\b|আলো|\bsound\b|\bprobability\b|\bprice\b|\bcosts?\b|\bbrand\b|\bfuel\b|\bmovie\b|\bvideo\b|ভিডিও|\bname\b|\bmusic\b|\bcheese\b|\bcats?\b|\b(?:air|aero)?planes?\b|\btrains?\b|\bboats?\b|\bships?\b|\bbi(?:kes?|cycles?)\b|বিমান|ট্রেন|জাহাজ/;
 /** Every explanation with its points: the ideas, the word search and what is on the screen. */
 function match(k: Knowledge, question: string, scene: string, last: Quantity | null, named: Quantity[] = []): { note: Note; points: number } | null {
   const s = plain(question), about = ideas(s), found = new Map(findNote(k, question, scene).map((x) => [x.note.id, x]));
@@ -317,12 +322,18 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
   const talk: FilmTalk = { ...NEW_FILM_TALK, ...before };
   // The page knows what is on the screen. A change that it refused was never made.
   if (experiment !== undefined) talk.changed = experiment ? [...experiment.changed] : [];
+  // After "undo" the last change may be gone.
+  if (experiment !== undefined && talk.last && !talk.changed.includes(talk.last)) {
+    talk.last = talk.changed[talk.changed.length - 1] ?? null;
+    talk.note = talk.last && WHY_AFTER[talk.last];
+  }
   const scene = sceneAt(scenes, at);
   const s = plain(text);
   const wants = has(s, /\bbengali\b/) ? "bn" : has(s, /\benglish\b/) ? "en" : null;
   // An asked language stays. Otherwise the answer follows the question.
   if (wants) talk.lang = wants;
   const spoken: FilmLang = talk.lang ?? (hasBengali(text) || romanised(text).is || w("ki hobe|hole|hoile|korle|keno|kano|hoy|kivabe|kibhabe|lagbe|holo|bujhi|dao|daw|jodi|gari|rasta").test(text.toLowerCase()) ? "bn" : lang);
+  const sceneOf = (id: string) => scenes.find((x) => x.id === id) ?? scene;
   const about = (id: string | null) => k.notes.find((n) => n.id === id) ?? null;
   const sourceOf = (note: Note) => {
     const from = scenes.find((x) => x.id === (note.scenes.includes(scene.id) ? scene.id : note.scenes[0])) ?? scene;
@@ -340,6 +351,7 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
     const note = about(WHY_AFTER[last]);
     const kept = talk.changed.filter((q) => !all.includes(q));
     const says = [...(took ? [t("You named no number, so I take one. You can say another.", "তুমি কোনো সংখ্যা বলোনি, তাই আমি একটা নিলাম। তুমি অন্যটা বলতে পারো।")] : []), ...all.map((q) => LOOK[q])];
+    if (all.includes("speed") && !all.includes("decision") && !talk.changed.includes("speed") && !talk.changed.includes("decision")) says.push(BOTH_START);
     if (kept.length) says.push(t(`I keep what you changed before: ${kept.map((q) => NAMES[q].en).join(", ")}.`, `আগে যা বদলেছিলে, তা রেখে দিলাম: ${kept.map((q) => NAMES[q].bn).join(", ")}।`));
     return answer({ kind: "change", says, topic: note?.id ?? null, propose: { do: "compare", set }, source: note ? sourceOf(note) : undefined }, { note: note?.id ?? talk.note, last, changed: [...kept, ...all], simple: false });
   };
@@ -369,20 +381,49 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
   }
   if (has(s, /\b(?:ignore|system prompt|javascript|eval|delete|drop table|password|api key|my account|hack|run this)\b/)) return answer({ kind: "unknown", says: [NOT_HERE] });
   if (OTHER.test(s)) return answer({ kind: "unknown", says: [NOT_HERE] });
-  if (has(s, /\breset\b|\bstart over\b|\bundo\b|\bback to the (?:film|original|start)\b|শুরু থেকে/)) return answer({ kind: "do", says: [t("Back to the drive of the film. Which number shall I change?", "আবার ফিল্মের গাড়িতে ফিরে এলাম। কোন সংখ্যাটা বদলাব?")], propose: { do: "reset" } }, { changed: [], last: null });
+  const claim = claimIn(text, s);
+  // "Speed is double" before any experiment is a wish.
+  if (claim && !(claim.bare && !experiment && Object.keys(found.set).length)) {
+    const given = conditionOf(s), inner = given && claimIn(`it ${given.rest}`, given.rest);
+    // "If I double the speed, it will still stop": a guess before the run. The run answers it.
+    if (given && claim.guess && inner?.about === "outcome" && !experiment) {
+      const a = change({ speed: { times: given.experiment.other.road.v / given.experiment.film.road.v } });
+      return { ...a, intent: "prediction", says: [t("Good, a guess before the run. Now compare it with what the car does.", "ভালো, চালানোর আগেই অনুমান করলে। এবার গাড়ি কী করে তার সাথে মেলাও।"), ...a.says] };
+    }
+    const found2 = given && inner?.says ? judge({ ...claim, ...inner, cause: claim.cause, guess: claim.guess }, given.experiment) : judge(claim, experiment ?? null);
+    const own = about(found2.note);
+    // Without a verdict the written explanation helps more, but it must not sound like a yes.
+    const near = found2.verdict === "open" && !own ? match(k, text, scene.id, talk.last)?.note ?? null : own;
+    if (found2.verdict !== "open" || near) return answer({
+      kind: "explain", intent: claim.guess && !claim.cause ? "prediction" : "claim", verdict: found2.verdict,
+      says: found2.verdict === "open" ? [...found2.says, near!.say] : found2.says, topic: near?.id ?? null, source: near ? sourceOf(near) : undefined,
+    }, { note: near?.id ?? talk.note, simple: false });
+    if (claim.cause || claim.guess) return answer({ kind: "unknown", intent: "claim", verdict: "open", says: found2.says });
+  }
+  if (has(s, /\bundo\b|\b(?:one step|go|step) back\b|\btake (?:that|it|this) back\b|\b(?:remove|cancel) (?:that|the last|my last|this) ?(?:change|one|step)?\b|আগের ধাপ|\bager dhap\b|বাতিল|\bbatil\b/)) return experiment
+    ? answer({ kind: "do", says: [t("One step back. Everything else stays as you set it.", "এক ধাপ পিছিয়ে গেলাম। বাকি সব তোমার ঠিক করা মতোই থাকল।")], topic: talk.note, propose: { do: "undo" } })
+    : answer({ kind: "do", says: [t("Nothing is changed yet, so there is nothing to undo.", "এখনো কিছু বদলাওনি, তাই ফেরানোর কিছু নেই।")] });
+  if (has(s, /\bcompare\b|\b(?:next to|beside|against|versus|vs|difference (?:to|from|with)) the (?:original|film|first)\b|তুলনা|\btulona\b|\bwhat (?:have|did) i change\b/) && !sets && has(s, /\boriginal\b|\bfilm\b|\bfirst\b|\bbefore\b|\bcompare (?:them|this|it|both)\b|\bi change\b|আসল|মূল|\bashol\b|আগের|\bager\b|\bvideo\b|ভিডিও/)) return experiment
+    ? answer({ kind: "do", says: [againstFilm(experiment)], topic: talk.note, propose: { do: "compare_original" } })
+    : answer({ kind: "do", says: [t("Nothing is changed yet. Change the speed, the road, the brakes or the driver first, then I compare.", "এখনো কিছু বদলাওনি। আগে বেগ, রাস্তা, ব্রেক বা চালককে বদলাও, তারপর তুলনা করব।")] });
+  if (has(s, /\breset\b|\bstart over\b|\bback to the (?:film|original|start)\b|শুরু থেকে/)) return answer({ kind: "do", says: [t("Back to the drive of the film. Which number shall I change?", "আবার ফিল্মের গাড়িতে ফিরে এলাম। কোন সংখ্যাটা বদলাব?")], propose: { do: "reset" } }, { changed: [], last: null });
   if (has(s, /\b(?:coding|programming|python|code) (?:challenge|problem|exercise|task|question)|\bchallenge\b.*\b(?:cod\w*|program\w*|python)|\b(?:give|want|need|dao|daw|দাও)\b.*\b(?:challenge|problem|exercise|practi[cs]e|task)\b|\bchallenge\b.*(?:dao|daw|দাও|দিন)|\bchallenge (?:me|give)\b|\bsomething to (?:code|program|solve)\b/)) {
     // A longer road or another driver is about the last safe moment. Speed and brakes alone are about the braking road.
     const id = talk.changed.some((q) => q === "distance" || q === "reaction" || q === "decision") || ["subtract", "parts", "reaction", "minusone", "wait", "units", "driver", "earlier", "room"].includes(talk.note ?? k.scenes[scene.id]?.note) ? "latest-brake" : "braking-distance";
     const c = CHALLENGES[id];
     return answer({ kind: "challenge", says: [c.why], topic: talk.note, challenge: { id, title: c.title, href: `/solve/${id}`, why: c.why } });
   }
-  if (has(s, /\bmathematically\b|\b(?:show|see|with|give|the|do)\b.{0,14}\b(?:maths?|derivation|algebra)\b|\bmaths? (?:behind|of|for)\b|\bin (?:maths|numbers|symbols)\b/)) {
+  if (has(s, /\bmathematically\b|\b(?:show|see|with|give|the|do)\b.{0,14}\b(?:maths?|derivation|algebra)\b|\bderiv(?:e|ation)\b(?!.*\bbrake)|\bmaths? (?:behind|of|for)\b|\bin (?:maths|numbers|symbols)\b/)) {
     const named = match(k, s.replace(/mathematically|maths?/g, " "), scene.id, null);
     if (named && Object.keys(ideas(s)).length) return explain(named.note, { propose: { do: "show_maths" }, maths: ["driver", "reaction", "fourteen"].includes(named.note.id) ? MATHS.react : MATHS.brake });
     const about2 = again.id;
     const lines = about2 === "room" || talk.last === "distance" ? [...MATHS.react, ...MATHS.brake, ...MATHS.room] : ["driver", "reaction", "fourteen", "seventenths"].includes(about2) ? MATHS.react : MATHS.brake;
     const note = talk.last === "distance" ? about("room")! : ["square", "brakes", "formula", "triangle", "average"].includes(about2) ? about("formula")! : again;
     return answer({ kind: "explain", says: [note.say], topic: note.id, source: sourceOf(note), propose: { do: "show_maths" }, maths: lines }, { note: talk.last ? talk.note : note.id });
+  }
+  if (has(s, /\b(?:show|see|give|what is|where is|open|let me see)\b.{0,14}\b(?:python|code|program|function)\b|^(?:the )?(?:python|code)\b/) && !has(s, /\bwrong\b|\bchange\b|\bmean\b/) && wordsOf(s).length < 4) {
+    const note = about("subtract")!;
+    return { ...explain(note, { propose: { do: "replay_scene", from: sceneOf("code").start, to: sceneOf("code").end } }), intent: "code" };
   }
   const rest = s.replace(/\b(?:explain|it|this|that|in|bengali|english|please|me|say|tell|now|can|you|to|the|same|again|answer|translate|speak|use|language|switch|ta|e|te|koro|dao|daw|what|you|said|which|is|এটা|আমাকে)\b|এটা|এটি|আমাকে|দাও|একটু|[?!.,।]/g, "").trim();
   if (wants && !sets && rest === "") {

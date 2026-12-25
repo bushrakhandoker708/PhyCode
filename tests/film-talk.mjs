@@ -11,12 +11,12 @@ scenes.forEach((s, i) => { assert.ok(s.end > s.start); if (i) assert.equal(s.sta
 for (const n of k.notes) { assert.ok(n.say.bn && n.simple.bn); n.scenes.forEach((x) => assert.ok(k.scenes[x], x)); }
 /** One conversation. The experiment lives on as the page keeps it. */
 export function talkTo(at = 60) {
-  let talk = null, now = null;
+  let talk = null, now = null, past = [];
   return (text, second = at) => {
     const a = askFilm(text, { film, at: second, scenes, talk, experiment: now });
     talk = a.talk;
     let action = null, why = null;
-    if (a.propose) { const c = check(a.propose, { at: second, length, now }); if (c.ok) { action = c.action; if (action.do === "compare") now = action; if (action.do === "reset") now = null; } else why = c.why; }
+    if (a.propose) { const c = check(a.propose, { at: second, length, now }); if (c.ok) { action = c.action; if (action.do === "compare") { past.push(now); now = action; } if (action.do === "undo") now = past.pop() ?? null; if (action.do === "reset") [now, past] = [null, []]; } else why = c.why; }
     return { ...a, action, why, now };
   };
 }
@@ -71,5 +71,25 @@ const has = (a, id) => assert.equal(a.topic, id, `${a.topic} instead of ${id}: $
   has(talkTo()("What if Earth had half its gravity?"), "gravity");
   for (const q of ["Who won the world cup?", "what is a black hole", "run this javascript: alert(1)", "write my history essay", "asdf qwer", "delete my account"]) assert.equal(talkTo()(q).kind, "unknown", q);
   assert.doesNotMatch(talkTo(110)("tell me the answer").says.map((x) => x.en).join(" "), /\d/, "the answer of the challenge was told");
+}
+{ // A statement is judged by the two calculated drives. A wrong one is never accepted, and none changes the experiment.
+  const D = "What if I doubled the speed?", YES = /\b(?:yes|right|exactly|correct)\b/i;
+  const list = [[D, "The driver reacts more slowly", "wrong"], [D, "because the driver reacts more slowly", "wrong"], [D, "Is it because the brakes are weaker?", "wrong"], [D, "it's because the car is heavier", "wrong"], [D, "the braking distance only doubles", "wrong"], [D, "the reaction time doubles, right?", "wrong"], [D, "so the braking time stays the same?", "wrong"], [D, "I think it will stop in time", "wrong"],
+    [D, "চালক দেরিতে প্রতিক্রিয়া করে বলে?", "wrong"], [D, "driver deri kore react kore tai", "wrong"], [D, "কারণ ব্রেক কম ধরে", "wrong"], [D, "karon brake durbol", "wrong"], ["what if the road were twice as long", "now the car needs more metres to stop", "wrong"], ["what if the brakes are half as strong", "because the speed counts twice", "wrong"],
+    [D, "because the speed counts twice", "right"], [D, "the reaction distance doubles", "right"], [D, "the braking distance is four times as long", "right"], [D, "the reaction time stays the same", "right"], ["what if the brakes are half as strong", "because the brakes are weaker", "right"], ["the reaction time is 1.4 s", "because the driver reacts more slowly", "right"]];
+  for (const [first, said, verdict] of list) {
+    const ask = talkTo(); const was = JSON.stringify(ask(first).now), a = ask(said);
+    assert.equal(a.verdict, verdict, `${said}: ${a.verdict} ${a.says[0].en}`); assert.equal(JSON.stringify(a.now), was, `${said} changed the experiment`); assert.equal(a.propose, undefined, said);
+    if (verdict === "wrong") assert.ok(!YES.test(a.says.map((x) => x.en).join(" ")), `${said}: ${a.says[0].en}`);
+  }
+  const guess = talkTo()("If I double the speed it will still stop"); assert.equal(guess.intent, "prediction"); assert.equal(guess.now.other.road.v, 40);
+  for (const wish of ["double the speed", "speed 40", "the speed at 40", "Speed is double."]) assert.equal(talkTo()(wish).now?.other.road.v, 40, wish);
+}
+{ // reakha's second conversation: every change stays, the comparison names each one, and one step back undoes only the last
+  const ask = talkTo(); let a = ask("Double the speed."); a = ask("Now double the road."); a = ask("What if the brakes are weaker?"); assert.deepEqual([a.now.other.road.v, a.now.other.road.D, a.now.other.road.a, a.now.other.reaction], [40, 120, 4, 0.7]);
+  a = ask("Compare this with the original."); assert.equal(a.action.do, "compare_original"); for (const part of ["from 20 to 40 m/s", "from 60 to 120 m", "from 8 to 4 m/s²", "both drivers decide at the start"]) assert.ok(a.says[0].en.includes(part), part);
+  a = ask("Explain in Bengali."); assert.equal(a.lang, "bn"); has(a, "brakes");
+  a = ask("Give me a programming challenge."); assert.equal(a.challenge.id, "latest-brake");
+  a = ask("undo"); assert.equal(a.now.other.road.a, 8); assert.equal(a.now.other.road.D, 120); a = ask("কেন?"); has(a, "room"); a = ask("undo"); a = ask("undo"); assert.equal(a.now, null); assert.equal(ask("undo").propose, undefined);
 }
 console.log(`film talk ok: ${scenes.length} scenes, ${k.notes.length} explanations, the six-turn conversation in three forms`);

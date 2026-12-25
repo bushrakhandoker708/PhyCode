@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { secondaryAction } from "@/components/Feedback/StatusPanel";
+import Answers from "@/components/Investigate/Answers";
 import type { Problem } from "@/problems/catalog";
 import type { CodeMistake } from "@/problems/mistakes";
 import { newQuestion } from "@/problems/transfer";
@@ -15,30 +15,20 @@ export default function NewQuestion({ p, m, onDone }: { p: Problem; m: CodeMista
     <div className="space-y-2 border-l-2 border-link pl-3" data-testid="new-question">
       <p className="text-sm font-semibold uppercase tracking-wider text-link">Phi checks the idea</p>
       <p className="text-lg">{q.text}</p>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Your answer">
-        {q.options.map((option, i) => (
-          <button
-            key={option}
-            type="button"
-            className={secondaryAction}
-            aria-pressed={picked === i}
-            disabled={right}
-            onClick={() => {
-              setPicked(i);
-              setTries(tries + 1);
-              if (i === q.right) onDone({ at: Date.now(), first: tries === 0, text: q.text, said: option });
-            }}
-            data-testid="new-question-option"
-          >
-            {option}
-          </button>
-        ))}
-      </div>
-      {picked !== null && (
-        <p role="status" className="text-lg" data-testid="new-question-said">
-          {right ? q.yes : q.no}
-        </p>
-      )}
+      <Answers
+        row
+        list={q.options.map((option, i) => ({ id: String(i), text: option, right: i === q.right, says: i === q.right ? q.yes : q.no }))}
+        picked={picked === null ? null : String(picked)}
+        pick={(id) => {
+          setPicked(Number(id));
+          setTries(tries + 1);
+          if (Number(id) === q.right) onDone({ at: Date.now(), first: tries === 0, text: q.text, said: q.options[Number(id)] });
+        }}
+        label="Your answer"
+        testId={() => "new-question-option"}
+        saysId="new-question-said"
+        disabled={right}
+      />
     </div>
   );
 }

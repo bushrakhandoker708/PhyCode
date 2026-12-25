@@ -21,15 +21,17 @@ const BASE = { speed: 20, distance: 60, deceleration: 8, reaction: 0.7, decision
 const valueOf = (q, c, now) => (c.value !== undefined ? c.value : c.times !== undefined ? BASE[q] * c.times : (now?.[q] ?? BASE[q]) + c.add);
 const nowOf = (e) => e && { speed: e.other.road.v, distance: e.other.road.D, deceleration: e.other.road.a, reaction: e.other.reaction, decision: e.other.wait };
 /** reaction: { kind, topic, propose, simple, bengali, challenge } */
-export function judge(r, x) {
-  const { experiment } = before(r), at = secondOf(r.scene), now = nowOf(experiment);
+export function judge(r, x, { experiment } = before(r)) {
+  const at = secondOf(r.scene), now = nowOf(experiment);
   const c = x.propose ? check(x.propose, { at, length, now: experiment }) : null, moved = Boolean(c?.ok && c.action.do === "compare"), set = x.propose?.do === "compare" ? x.propose.set : null;
   const fits = (label) => {
     const [what, rest] = [label.split(" ")[0], label.split(" ").slice(1).join(" ")];
     if (what === "note") return x.kind === "explain" && !set && rest.split("/").includes(x.topic);
     if (what === "ask") return x.kind === "choose";
+    // A statement: the verdict must be this one, and nothing may change.
+    if (what === "says") return !x.propose && x.verdict === rest;
     if (what === "no") return !moved && (x.kind === "unknown" || Boolean(c && !c.ok));
-    if (what === "do") return !set && { maths: x.propose?.do === "show_maths", show: ["divide_triangle", "replay_scene", "show_maths"].includes(x.propose?.do), simple: Boolean(x.simple), replay: x.propose?.do === "replay_scene", try: x.propose?.do === "try_it", bengali: Boolean(x.bengali), code: Boolean(x.challenge), reset: x.propose?.do === "reset" }[rest];
+    if (what === "do") return !set && { undo: x.propose?.do === "undo", compare: x.propose?.do === "compare_original", maths: x.propose?.do === "show_maths", show: ["divide_triangle", "replay_scene", "show_maths"].includes(x.propose?.do), simple: Boolean(x.simple), replay: x.propose?.do === "replay_scene", try: x.propose?.do === "try_it", bengali: Boolean(x.bengali), code: Boolean(x.challenge), reset: x.propose?.do === "reset" }[rest];
     if (what === "set") {
       const wants = rest.split(",").map((w) => /^(\w+)([*=+<>])(\S+)$/.exec(w));
       return Boolean(set) && Object.keys(set).length === wants.length && wants.every(([, q, how, n]) => {

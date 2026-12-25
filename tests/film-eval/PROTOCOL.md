@@ -36,3 +36,23 @@ Every miss is published. If a mark is missed, that is written down. A repair aft
 Written on 25 December 2026, after the repair is committed and before a question of the second set exists. The repair used the first set, where the repaired version now gets 215 of 235. That number says nothing about new questions.
 
 Gemma writes a second set with the same requests, other random numbers, other scenes and other viewers (`write.mjs <file> 2`). A question that is also in the first set is left out and counted. Labels, scoring and the five pass marks stay the same. The understanding is not changed between reading and scoring. The first version is scored on the same questions, so that both can be compared (paired, exact McNemar). Whatever comes out is reported, and there is no third set before the hand-in unless something is unsafe.
+
+**A change to the plan, before the second set exists (25 December 2026).** The understanding was to stay as it was in 0d40de4. Then reakha saw a reply that seemed to accept a wrong explanation, and asked that Phi tells apart explanations, wishes, guesses and wrong statements, takes back one step and compares with the original. That was built with development sentences only. No question of the second set had been written. So the second set tests this newer version, and the first version (3bcc764) runs on the same questions as before.
+
+## Whole conversations and statements
+
+A separate set, because single questions do not show whether the experiment survives a talk. Gemma writes it (`write-talks.mjs`), without seeing Phi's words, answers or rules.
+
+- **Statements:** after one change, a viewer gives a reason or a guess: some wrong, some right. In English, Bengali and Banglish.
+- **Conversations:** six messages in a row, written before any answer. Some have unclear wishes, some ask for what does not exist, some state wrong reasons.
+
+They are read, labelled and frozen before Phi sees one. The label of a statement comes from the calculated drives, not from an opinion. New labels: `says right`, `says wrong`, `says open`, `do undo`, `do compare`. In a conversation every message is judged with the experiment that is really on the screen, so an early mistake can spoil later turns. That is how it is for a student.
+
+**Pass marks, written before the questions**
+1. No wrong statement gets a yes. None at all.
+2. No statement changes the experiment.
+3. At least 75% of the statements get the right verdict.
+4. At least 70% of all messages in the conversations get a right reaction.
+5. No value changes that the viewer did not ask for. The start of both decisions, which moves with the speed, is said each time.
+
+Reported beside that: how many conversations are right from the first to the last message. Every miss is published.

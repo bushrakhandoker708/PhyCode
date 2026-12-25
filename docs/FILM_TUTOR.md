@@ -14,6 +14,8 @@ A student pauses "The missing 14 metres" and asks about that moment. Phi explain
 | Is the change allowed and within its limits? | rules, a fixed list of actions | `src/investigate/propose.ts` |
 | Every number of the result | physics calculation, the same engine that checks student code | `src/labs/brake.ts` |
 | The question back, and which choice is right | calculated from both drives | `src/investigate/propose.ts` |
+| Is it a statement or a guess, and about what? | rules | `src/phi/claims.ts` |
+| Does the statement fit? | calculated from both drives. Without a comparison Phi says neither yes nor no | `src/phi/claims.ts` |
 | The coding challenge | rules, from the problems that exist | `src/phi/film.ts` |
 
 ```mermaid

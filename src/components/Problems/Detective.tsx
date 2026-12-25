@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
+import Answers from "@/components/Investigate/Answers";
 import { bracketed, readFunction } from "@/learn/expr";
 import { runMission } from "@/mission/run";
 import type { Problem, TestCase } from "@/problems/catalog";
@@ -113,7 +114,13 @@ export default function Detective({ p, source, quiet, onWatch, onFound, onHelp }
   const rows = found.series?.rows.filter(({ got, want }) => got !== null && got !== -1 && want > 0) ?? [];
   const factor = rows.length > 1 && rows.every(({ got, want }) => Math.abs((got! / want) / (rows[0].got! / rows[0].want) - 1) < 1e-6) ? rows[0].got! / rows[0].want : null;
   const asks = question(study, meta, factor);
-  const chosen = study.left.find(({ id }) => id === meant);
+  /** An answer about one's own code is an opinion: nobody judges it, but Phi says what follows from it. */
+  const meantSays = (id: string) => {
+    const chosen = study.left.find((one) => one.id === id);
+    if (!chosen) return "Then Phi does not know the cause. Your numbers above are still certain. Follow the smallest failing case through your code, line by line.";
+    if (study.shown) return "Good. Change your code and run it again: Phi then checks every case once more.";
+    return `That fits your numbers. ${chosen.does ? `A function that ${chosen.does}` : chosen.says} ${chosen.does ? "gives exactly what your code gives" : "This gives exactly what your code gives"}. Physics gives ${say(found.want as number)}${unit(meta.output.unit)} for the smallest failing case. What has to change?`;
+  };
 
   return (
     <section className="space-y-3 border-l-2 border-link pl-3 text-lg" aria-label="What your code believes" data-testid="detective">
@@ -184,49 +191,36 @@ export default function Detective({ p, source, quiet, onWatch, onFound, onHelp }
           <p>
             <strong>Phi asks:</strong> {asks.text}
           </p>
-          <div className="flex flex-col items-start gap-2" role="group" aria-label="Your answer to Phi">
-            {[...asks.options, { id: "none", says: "None of these" }].map(({ id, says }) => (
-              <button
-                key={id}
-                type="button"
-                className={`${secondaryAction} text-left`}
-                aria-pressed={meant === id}
-                onClick={() => {
-                  setMeant(id);
-                  if (id !== "none") onHelp?.();
-                }}
-                data-testid="detective-meant"
-              >
-                {says}
-              </button>
-            ))}
-          </div>
-          {meant && (
-            <p role="status" data-testid="detective-meant-said">
-              {chosen
-                ? study.shown ? "Good. Change your code and run it again: Phi then checks every case once more." : `That fits your numbers. ${chosen.does ? `A function that ${chosen.does}` : chosen.says} ${chosen.does ? "gives exactly what your code gives" : "This gives exactly what your code gives"}. Physics gives ${say(found.want as number)}${unit(meta.output.unit)} for the smallest failing case. What has to change?`
-                : "Then Phi does not know the cause. Your numbers above are still certain. Follow the smallest failing case through your code, line by line."}
-            </p>
-          )}
+          <Answers
+            list={[...asks.options, { id: "none", says: "None of these" }].map(({ id, says }) => ({ id, text: says, says: meantSays(id) }))}
+            picked={meant}
+            pick={(id) => {
+              setMeant(id);
+              if (id !== "none") onHelp?.();
+            }}
+            label="Your answer to Phi"
+            testId={() => "detective-meant"}
+            saysId="detective-meant-said"
+          />
         </div>
       )}
       {right && shape && input && (
         <div className="space-y-2">
           <p className="text-base">In the physics column, what happens to the {meta.output.name} when the {input.name} doubles?</p>
-          <div className="flex flex-wrap gap-2" role="group" aria-label={`What happens when the ${input.name} doubles`}>
-            {CHOICES.map(({ ratio, text }) => (
-              <button key={text} type="button" className={secondaryAction} aria-pressed={picked === ratio} onClick={() => setPicked(ratio)} data-testid="detective-choice">
-                {text}
-              </button>
-            ))}
-          </div>
-          {picked !== null && (
-            <p role="status" data-testid="detective-said">
-              {picked === right.ratio
-                ? `Yes: from ${say(one.want)} to ${say(two.want)}${unit(meta.output.unit)}. ${right.ratio === 4 ? `Why four times, when the ${input.name} only doubled?` : "Why?"} Which part of your line should make that happen? Change it and run again.`
-                : `Look again: physics goes from ${say(one.want)} to ${say(two.want)}${unit(meta.output.unit)}. How many times is that?`}
-            </p>
-          )}
+          <Answers
+            row
+            list={CHOICES.map(({ ratio, text }) => ({
+              id: String(ratio), text, right: ratio === right.ratio,
+              says: ratio === right.ratio
+                ? `From ${say(one.want)} to ${say(two.want)}${unit(meta.output.unit)}. ${right.ratio === 4 ? `Why four times, when the ${input.name} only doubled?` : "Why?"} Which part of your line should make that happen? Change it and run again.`
+                : `Look again: physics goes from ${say(one.want)} to ${say(two.want)}${unit(meta.output.unit)}. How many times is that?`,
+            }))}
+            picked={picked === null ? null : String(picked)}
+            pick={(id) => setPicked(Number(id))}
+            label={`What happens when the ${input.name} doubles`}
+            testId={() => "detective-choice"}
+            saysId="detective-said"
+          />
         </div>
       )}
       <div className="flex flex-wrap gap-3">
