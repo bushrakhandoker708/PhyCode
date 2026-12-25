@@ -274,3 +274,34 @@ const value = (q: Quantity, x: number): T => { const s = `${n(x, 2)} ${LIMITS[q]
 /** With several changes both cars drive the learner's road. Against the original, the film's car has its own road again. */
 const filmRoad = (e: Experiment): Setup => ({ ...e.film, road: { ...e.film.road, D: ROAD.D } });
 export const withOriginal = (e: Experiment): Experiment => ({ ...e, film: filmRoad(e) });
+
+/* The numbers that a learner can tap and change. Every change goes through check(), like the words. */
+export const STEPS: Record<Quantity, number> = { speed: 5, deceleration: 1, reaction: 0.1, distance: 10, decision: 0.25 };
+export const numbersOf = (e: Experiment | null, at: number) => {
+  const now = read(e ? e.other : filmSetup(at, []));
+  return QUANTITIES.map((q) => ({ id: q, name: LIMITS[q].name, value: Number(now[q].toFixed(2)), unit: LIMITS[q].unit, min: LIMITS[q].min, max: LIMITS[q].max, step: STEPS[q], changed: Boolean(e?.changed.includes(q)) }));
+};
+/** What a change leaves alone. It says where to look and leaves the why to the question that follows. */
+export function staysOf(e: Experiment, q: Quantity): T {
+  const { film, other } = compare(e);
+  const [r, a] = [n(other.setup.reaction, 2), n(other.setup.road.a)];
+  return q === "speed" ? t(`The reaction still takes ${r} s, and the car still loses ${a} m/s every second. Watch how both parts of the road change.`, `প্রতিক্রিয়ায় এখনো ${r} s লাগে, আর গাড়ি প্রতি সেকেন্ডে ${a} m/s বেগই হারায়। রাস্তার দুটো অংশ কীভাবে বদলায় দেখো।`)
+    : q === "deceleration" ? t(`The road while reacting is still ${n(other.react)} m. Watch the part while braking.`, `প্রতিক্রিয়ার রাস্তা এখনো ${n(other.react)} m। ব্রেকের অংশটা দেখো।`)
+    : q === "reaction" ? t(`The road while braking is still ${n(other.brake)} m. Watch the part before the brakes work.`, `ব্রেকের রাস্তা এখনো ${n(other.brake)} m। ব্রেক কাজ করার আগের অংশটা দেখো।`)
+    : q === "distance" ? t(`The car still needs ${n(other.total)} m. Only the wall stands somewhere else.`, `গাড়ির এখনো ${n(other.total)} m লাগে। শুধু দেয়ালটা অন্য জায়গায়।`)
+    : t(`Reacting and braking still need ${n(other.react)} m and ${n(other.brake)} m. Watch the road before the decision: ${n(other.wait)} m in place of ${n(film.wait)} m.`, `প্রতিক্রিয়া আর ব্রেকে এখনো ${n(other.react)} m আর ${n(other.brake)} m লাগে। সিদ্ধান্তের আগের রাস্তাটা দেখো: ${n(film.wait)} m এর বদলে ${n(other.wait)} m।`);
+}
+/** "Let me predict": the engine decides which of these comes true. */
+export function predictionOf(e: Experiment): Quest {
+  const { other } = compare(e);
+  const { run } = other;
+  const hits = Boolean(run.touch);
+  const exact = !hits && run.over > -0.05;
+  const [need, road] = [n(other.total), n(other.setup.road.D)];
+  const facts = t(`The car needs ${need} m, and the wall stands after ${road} m`, `গাড়ির ${need} m লাগে, আর দেয়াল ${road} m দূরে`);
+  return { ask: t("What will happen?", "কী হবে?"), choices: [
+    choice("stops", t("It stops before the wall", "দেয়ালের আগে থামবে"), !hits && !exact, !hits && !exact ? t(`${facts.en}: ${n(-run.over)} m stay free.`, `${facts.bn}: ${n(-run.over)} m খালি থাকে।`) : t(`${facts.en}. Add up waiting, reacting and braking.`, `${facts.bn}। অপেক্ষা, প্রতিক্রিয়া আর ব্রেক যোগ করো।`)),
+    choice("exact", t("It stops right at the wall", "ঠিক দেয়ালের সামনে থামবে"), exact, exact ? t(`${facts.en}. Not a hand’s breadth is left.`, `${facts.bn}। একটুও জায়গা বাকি নেই।`) : t(`${facts.en}. These two would have to be equal.`, `${facts.bn}। দুটো সমান হতে হতো।`)),
+    choice("hits", t("It hits the wall", "দেয়ালে লাগবে"), hits, hits ? t(`${facts.en}. It still has ${n(run.touch!.v * 3.6)} km/h at the wall.`, `${facts.bn}। দেয়ালে তখনো বেগ ${n(run.touch!.v * 3.6)} km/h।`) : t(`${facts.en}, so the road is long enough.`, `${facts.bn}, তাই রাস্তা যথেষ্ট।`)),
+  ] };
+}

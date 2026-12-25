@@ -5,7 +5,9 @@ import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPane
 import EscapeFlat from "@/components/Flight/EscapeFlat";
 import type { Pilot } from "@/components/Flight/EscapeScene";
 import { usePhiContext } from "@/components/Phi/PhiProvider";
+import { CHAT, type Chat } from "@/investigate/chat";
 import * as E from "@/investigate/escape";
+import type { SkyExperiment } from "@/investigate/proposeSky";
 import { canDraw } from "@/labs/draw";
 import type { Mark, Moment, Phase } from "@/labs/three/escape";
 import { useDiscoveries } from "@/learn/discoveries";
@@ -17,6 +19,7 @@ import TwinSky from "./TwinSky";
 import { Apply, Break, Code, Million, type Show } from "./EscapeParts";
 
 const EscapeScene = dynamic(() => import("@/components/Flight/EscapeScene"), { ssr: false });
+const AskSky = dynamic(() => import("./AskSky"), { ssr: false });
 const TITLE = "Escape Earth in 10 launches";
 const HREF = `/investigate/${E.ID}`;
 const PARTS = [
@@ -58,6 +61,7 @@ export default function EscapeEarth() {
   const [flash, setFlash] = useState(false);
   /** The last speed that was left did not escape, and the learner has seen it. */
   const [twin, setTwin] = useState<number | null>(null);
+  const [chat, setChat] = useState<Chat<SkyExperiment>>({ ...CHAT, experiment: null, past: [], entries: [] });
   const [calm, setCalm] = useState(false);
   const [proof, setProof] = useState(false);
   const [code, setCode] = useState<Show | null>(null);
@@ -215,10 +219,12 @@ export default function EscapeEarth() {
   const fallen = last && !last.ok ? last : end ? hunt.tries.filter((t) => !t.ok).pop() : undefined;
   const known = E.learned(hunt);
   const mine = E.speedOf(at);
+  const shut = useCallback(() => setChat((c) => ({ ...c, open: false })), []);
 
   return (
-    <Frame title={TITLE} parts={PARTS} at={part} done={done} go={go} scene={<div className="absolute inset-0" data-testid="seek-flight">{scene}</div>}>
+    <Frame title={TITLE} parts={PARTS} at={part} done={done} go={(id) => (setChat((c) => ({ ...c, open: false })), go(id))} still={chat.open} scene={<div className="absolute inset-0" data-testid="seek-flight">{scene}</div>}>
       {twin !== null && <TwinSky v={twin} over={Boolean(end)} room={44} calm={calm} close={() => setTwin(null)} />}
+      {chat.open && <AskSky v={last ? E.speedOf(last.at) : null} over={Boolean(end)} chat={chat} change={setChat} calm={calm} room={48} close={shut} />}
       {part === "hunt" ? (
         <>
           <header className="pointer-events-none relative px-4 sm:px-8">
@@ -278,6 +284,7 @@ export default function EscapeEarth() {
             <div className="flex flex-wrap items-center gap-x-3 text-sm">
               {hunt.tries.length > 0 && !asks && flying === null && !end && <button type="button" className={QUIET} onClick={() => back(hunt.tries.length - 1)} data-testid="seek-undo">Take back the last launch</button>}
               {fallen && !asks && flying === null && <button type="button" className={QUIET} onClick={() => setTwin(E.speedOf(fallen.at))} data-testid="seek-whatif">What if …?</button>}
+              {last && !asks && flying === null && <button type="button" className={QUIET} onClick={() => setChat((c) => ({ ...c, open: true }))} data-testid="seek-ask-phi">Ask Phi about this launch</button>}
               {(known.slower || known.faster) && !end && !asks && flying === null && <span className="text-muted max-sm:hidden">The page now crosses out as you did.</span>}
               <details className="text-muted">
                 <summary className="flex min-h-[44px] cursor-pointer items-center px-2 hover:text-link">What is true here</summary>

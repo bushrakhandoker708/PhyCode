@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { tight } from "@/investigate/chat";
 import { t, type T } from "@/phi/words";
 import { OPTION } from "./frame";
 
@@ -52,7 +53,9 @@ const Answers: React.FC<{
   row?: boolean; lang?: "en" | "bn"; names?: [string, string];
   /** The answer is chosen, but the experiment has not shown the result yet. */
   waiting?: boolean; disabled?: boolean;
-}> = ({ list, picked, pick, label, testId, saysId, row = false, lang = "en", names = ["", ""], waiting = false, disabled = false }) => {
+  /** The run is over, so there is nothing to try again. */
+  last?: boolean;
+}> = ({ list, picked, pick, label, testId, saysId, row = false, lang = "en", names = ["", ""], waiting = false, disabled = false, last = false }) => {
   const here = useRef<HTMLDivElement>(null);
   const chosen = useRef(false);
   // Only after a choice of the learner, never when a saved page opens.
@@ -64,9 +67,9 @@ const Answers: React.FC<{
   const verdict = (a: Answer) => !waiting && (a.right !== undefined || a.says) && (
     <div className={`space-y-2 border-l-4 pl-3 ${a.right === undefined ? "border-line" : a.right ? "border-success" : "border-danger"}`} data-testid={saysId} data-for={a.id} data-right={a.right}>
       {a.right === undefined ? <p className="text-lg text-muted">{t("You said", "তুমি বলেছ")[lang]}: “{a.text}”</p> : <Verdict right={a.right} text={a.text} lang={lang} />}
-      {a.says && <div className="text-lg leading-snug">{a.says}</div>}
+      {a.says && <div className="text-lg leading-snug">{typeof a.says === "string" ? tight(a.says) : a.says}</div>}
       {a.show && <Difference show={a.show} names={names} lang={lang} />}
-      {a.right === false && <p className="text-base text-muted">{AGAIN[lang]}</p>}
+      {a.right === false && !last && <p className="text-base text-muted">{AGAIN[lang]}</p>}
     </div>
   );
   const button = (a: Answer) => {
@@ -80,14 +83,14 @@ const Answers: React.FC<{
   };
   const mine = list.find((a) => a.id === picked);
   if (row) return (
-    <div ref={here} className="space-y-3 scroll-my-4" role="group" aria-label={label}>
+    <div ref={here} className="space-y-3 scroll-mb-4 scroll-mt-20" role="group" aria-label={label}>
       <div className="flex flex-wrap gap-2">{list.map(button)}</div>
       <div role="status">{mine && verdict(mine)}</div>
     </div>
   );
   return (
     <div className="space-y-2" role="group" aria-label={label}>
-      {list.map((a) => <div key={a.id} ref={a.id === picked ? here : undefined} className="space-y-2 scroll-my-4">{button(a)}<div role="status">{a.id === picked && verdict(a)}</div></div>)}
+      {list.map((a) => <div key={a.id} ref={a.id === picked ? here : undefined} className="space-y-2 scroll-mb-4 scroll-mt-20">{button(a)}<div role="status">{a.id === picked && verdict(a)}</div></div>)}
     </div>
   );
 };

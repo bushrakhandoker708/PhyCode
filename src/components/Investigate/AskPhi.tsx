@@ -1,14 +1,24 @@
 import React, { useMemo } from "react";
 import type { Timed } from "@/films/types";
-import { clock, FILM_NAME, type Chat } from "@/investigate/chat";
-import { changesOf, check, compare, ends, withOriginal, type Action, type Experiment } from "@/investigate/propose";
+import { clock, FILM_NAME, tight, type Chat } from "@/investigate/chat";
+import { changesOf, check, compare, ends, numbersOf, predictionOf, staysOf, withOriginal, type Action, type Experiment, type Quantity } from "@/investigate/propose";
 import { askFilm, type FilmTalk } from "@/phi/film";
 import { t, type T } from "@/phi/words";
 import AskPanel, { type Kit } from "./AskPanel";
 import { n, TwoWays, type Tongue } from "./AskPictures";
+import { Speeds } from "./Numbers";
 
 const FIRST: T[] = [t("What if I doubled the speed? Show me.", "বেগ দ্বিগুণ করলে কী হবে? দেখাও।"), t("Why did that happen?", "এটা কেন হলো?"), t("Show me mathematically.", "গণিত দিয়ে দেখাও।"), t("Explain it more simply.", "আরও সহজ করে বলো।")];
 const NEXT: T[] = [t("Why did that happen?", "এটা কেন হলো?"), t("Show me mathematically.", "গণিত দিয়ে দেখাও।"), t("What if the road were twice as long?", "রাস্তা দ্বিগুণ লম্বা হলে কী হবে?"), t("Give me a coding challenge based on this.", "এটা নিয়ে একটা কোডিং চ্যালেঞ্জ দাও।")];
+
+/** A tapped number in words. Phi only takes the topic from it: the change itself goes through check() with the exact value. */
+const WORDS: Record<Quantity, (x: number) => string> = {
+  speed: (x) => `What if the speed were ${x} m/s?`,
+  deceleration: (x) => `What if the braking were ${x} m/s²?`,
+  reaction: (x) => `What if the reaction time were ${x} s?`,
+  distance: (x) => `What if the road were ${x} m?`,
+  decision: (x) => `What if the decision came at ${x} s?`,
+};
 
 /** What the engine says about the two drives. */
 const Result: React.FC<{ experiment: Experiment; time: number; lang: Tongue }> = ({ experiment, time, lang }) => {
@@ -20,8 +30,8 @@ const Result: React.FC<{ experiment: Experiment; time: number; lang: Tongue }> =
   };
   return (
     <div className="space-y-4" data-testid="ask-result" data-changed={experiment.changed.join(" ")}>
-      <p className="text-lg leading-snug" role="status" data-testid="ask-ends"><strong className="text-link">{names[0]}:</strong> {t(`the car ${ends(r.other).en}.`, `গাড়ি ${ends(r.other).bn}।`)[lang]} <span className="text-muted">{names[1]}: {t(`it ${ends(r.film).en}.`, `গাড়ি ${ends(r.film).bn}।`)[lang]}</span></p>
-      <div className="lg:hidden"><TwoWays film={r.film} other={r.other} time={time} names={names} lang={lang} /></div>
+      <p className="text-lg leading-snug" role="status" data-testid="ask-ends"><strong className="text-link">{names[0]}:</strong> {tight(t(`the car ${ends(r.other).en}.`, `গাড়ি ${ends(r.other).bn}।`)[lang])} <span className="text-muted">{names[1]}: {tight(t(`it ${ends(r.film).en}.`, `গাড়ি ${ends(r.film).bn}।`)[lang])}</span></p>
+      <div className="lg:hidden"><TwoWays film={r.film} other={r.other} time={time} names={names} lang={lang} /><div className="pt-3"><Speeds film={r.film} other={r.other} time={time} names={names} lang={lang} /></div></div>
       <table className="w-full text-left text-lg" data-testid="ask-table">
         <thead><tr className="text-base text-muted"><th scope="col" className="font-normal">{t("Road for", "রাস্তা লাগে")[lang]}</th><th scope="col" className="text-right font-normal">{t("Yours", "তোমারটা")[lang]}</th><th scope="col" className="text-right font-normal">{t("Film", "ভিডিও")[lang]}</th><th scope="col" className="text-right font-normal"><span className="sr-only">{t("Compared", "তুলনা")[lang]}</span></th></tr></thead>
         <tbody>{[row(t("waiting", "অপেক্ষা"), r.other.wait, r.film.wait), row(t("reacting", "প্রতিক্রিয়া"), r.other.react, r.film.react), row(t("braking", "ব্রেক"), r.other.brake, r.film.brake), row(t("together", "মোট"), r.other.total, r.film.total)]}</tbody>
@@ -50,6 +60,12 @@ const AskPhi: React.FC<{ film: string; scenes: Timed[]; length: number; chat: Ch
     },
     changes: changesOf,
     names: (e, lang) => [FILM_NAME[lang], compare(e).title[lang]],
+    numbers: (e) => numbersOf(e, chat.at),
+    set: (id, value) => ({ do: "compare", set: { [id]: { value } } }),
+    hear: (id, value, { at, talk, experiment }) => askFilm(WORDS[id as Quantity](value), { film, at, scenes, lang: "en", talk: talk as FilmTalk | null, experiment }).talk,
+    stays: (e, id) => staysOf(e, id as Quantity),
+    prediction: predictionOf,
+    over: (e) => now >= compare(e).other.run.length - 0.03,
     original: withOriginal,
     run: onDrive,
     result: (e, lang) => <Result experiment={e} time={now} lang={lang} />,

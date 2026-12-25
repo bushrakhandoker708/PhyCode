@@ -2,11 +2,12 @@ import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
 import { primaryAction } from "@/components/Feedback/StatusPanel";
-import { clock, type Answer, type Chat, type Entry, type Stage } from "@/investigate/chat";
+import { clock, tight, type Answer, type Chat, type Entry, type Stage } from "@/investigate/chat";
 import type { Quest } from "@/investigate/propose";
 import { t, type T } from "@/phi/words";
 import type { Tongue } from "./AskPictures";
 import Answers, { Verdict } from "./Answers";
+import { Numbers, type Num } from "./Numbers";
 import { OPTION, QUIET, useFocusRoom } from "./frame";
 
 export interface Changed {
@@ -37,6 +38,15 @@ export interface Kit<E, A> {
   original?: (experiment: E) => E;
   /** Shows an experiment again from its start. */
   run?: (experiment: E) => void;
+  /** The numbers that can be tapped, what a new value proposes, and what it leaves alone. */
+  numbers?: (experiment: E | null) => Num[];
+  set?: (id: string, value: number) => unknown;
+  /** Phi's notes after a tapped number, so that "why?" is about this change. */
+  hear?: (id: string, value: number, chat: Chat<E>) => unknown;
+  stays?: (experiment: E, id: string) => T;
+  prediction?: (experiment: E) => Quest;
+  /** The run on the screen has come to its end. */
+  over?: (experiment: E) => boolean;
   result: (experiment: E, lang: Tongue) => React.ReactNode;
   quests: (experiment: E) => Quest[];
   /** An older experiment in one line. */
@@ -55,6 +65,25 @@ const Back: React.FC<{ quests: Quest[]; lang: Tongue; names: [string, string] }>
       <Answers key={at} list={q.choices.map((c) => ({ ...c, text: c.text[lang], says: c.says[lang] }))} picked={picked} pick={setPicked} label={t("Your answer", "তোমার উত্তর")[lang]} testId={(id) => `ask-choice-${id}`} saysId="ask-choice-says" lang={lang} names={names} />
       {q.choices.find((c) => c.id === picked)?.right && at + 1 < quests.length && <button type="button" className={QUIET} onClick={() => (setAt(at + 1), setPicked(null))} data-testid="ask-back-next">{t("One more question", "আরেকটা প্রশ্ন")[lang]}</button>}
     </div>
+  );
+};
+
+/** The learner said it first. The verdict waits for the end of the run, and so does everything that would give it away. */
+const Guess: React.FC<{ quest: Quest; guess?: string; over: boolean; pick: (id: string) => void; lang: Tongue; children: React.ReactNode }> = ({ quest, guess, over, pick, lang, children }) => {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!guess || !over || seen) return;
+    const timer = setTimeout(() => setSeen(true), 150);
+    return () => clearTimeout(timer);
+  }, [guess, over, seen]);
+  return (
+    <>
+      <div className="space-y-3" data-testid="ask-predict" data-seen={seen}>
+        <p className="text-lg font-semibold">{quest.ask[lang]}</p>
+        <Answers list={quest.choices.map((c) => ({ ...c, text: c.text[lang], says: c.says[lang] }))} picked={guess} pick={pick} waiting={!seen} disabled={Boolean(guess)} last label={quest.ask[lang]} testId={(id) => `predict-${id}`} saysId="predict-says" lang={lang} />
+      </div>
+      {seen && children}
+    </>
   );
 };
 
@@ -120,6 +149,27 @@ export default function AskPanel<E, A extends { do: string }>({ kit, chat, chang
     }));
     done?.then?.();
   };
+  /** A tapped number: the same check as for words. With a prediction the run waits for it. */
+  const put = (id: string, value: number, predict: boolean): T | null => {
+    const checked = kit.check(kit.set!(id, value), chat);
+    if (!checked.ok) return checked.why;
+    const done = kit.apply(checked.action, chat);
+    const next = done.experiment;
+    const now = kit.numbers!(experiment).find((x) => x.id === id)!;
+    if (!next) return null;
+    const talk = kit.hear?.(id, value, chat) ?? chat.talk;
+    const line = `${now.name[lang]}: ${now.value} → ${Number(value.toFixed(2))} ${now.unit}`;
+    const said: Entry<E> = { id: Date.now(), asked: line, answer: { says: [kit.stays!(next, id)], lang, talk }, ...(predict ? { pending: next, guess: "" } : { experiment: next }) };
+    change((c) => ({ ...c, talk, entries: [...c.entries, said].slice(-30), ...(predict ? {} : { experiment: next, past: experiment ? [...c.past, experiment].slice(-20) : c.past, stage: done.stage }) }));
+    if (!predict) done.then?.();
+    return null;
+  };
+  const say = (e: Entry<E>, guess: string) => {
+    const next = e.pending;
+    if (!next) return;
+    change((c) => ({ ...c, experiment: next, past: experiment ? [...c.past, experiment].slice(-20) : c.past, stage: { kind: "cars" }, entries: c.entries.map((x) => (x.id === e.id ? { ...x, guess, pending: undefined, experiment: next } : x)) }));
+    kit.run?.(next);
+  };
   const wish = chat.wish;
   const asked = useRef<string | null>(null);
   useEffect(() => {
@@ -133,24 +183,29 @@ export default function AskPanel<E, A extends { do: string }>({ kit, chat, chang
   const earlier = entries.slice(0, -1);
   const entry = (e: Entry<E>) => (
           <article key={e.id} data-last={e === last ? "" : undefined} className="space-y-3" data-testid="ask-entry">
-            <p className={`ml-auto w-fit max-w-[85%] rounded border border-line bg-[#17170f] px-3 py-2 text-lg ${e === last ? "sticky top-0 z-10" : ""}`} data-testid="ask-asked">{e.asked}</p>
+            <div className={e === last ? "sticky -top-3 z-10 -mx-4 [@media(max-height:640px)]:static border-b border-line bg-[#0f110b] px-4 py-2 sm:-mx-6 sm:px-6" : ""}><p className="ml-auto w-fit max-w-[92%] rounded border border-line bg-[#17170f] px-3 py-1.5 text-lg leading-snug" data-testid="ask-asked">{e.asked}</p></div>
             {e.failed && <p className="text-lg" role="status">{t("That did not work. Ask me once more.", "কাজ হলো না। আরেকবার জিজ্ঞেস করো।")[lang]}</p>}
-            {e.answer && (
+            {e.answer && !e.pending && (
               <div className="space-y-3" role="status" data-testid="ask-says">
                 {!e.refused && e.answer.verdict && e.answer.verdict !== "open" && <Verdict right={e.answer.verdict === "right"} text={e.asked} lang={e.answer.lang} />}
-                {!e.refused && e.answer.says.map((s, k) => <p key={k} className="text-lg leading-relaxed">{s[e.answer!.lang] || s.en}</p>)}
+                {!e.refused && e.answer.says.map((s, k) => <p key={k} className="text-lg leading-relaxed">{tight(s[e.answer!.lang] || s.en)}</p>)}
                 {e.refused && <p className="text-lg leading-relaxed" data-testid="ask-refused">{e.refused[lang]}</p>}
                 {e.answer.maths?.map((m, k) => <p key={k} className="text-lg"><span className="font-mono text-link">{m.left} = {m.right}</span>{m.note && <span className="text-muted">, {m.note[e.answer!.lang]}</span>}</p>)}
                 {e.answer.challenge && <Link href={e.answer.challenge.href} className={`${primaryAction} w-fit`} data-testid="ask-challenge">{e.answer.challenge.title}</Link>}
                 {!e.refused && <p className="text-base text-muted">{t("Written answer", "লেখা উত্তর")[lang]}{e.answer.source ? ` · ${e.answer.source.title}, ${clock(e.answer.source.start)}` : ""}</p>}
               </div>
             )}
-            {e.experiment && e.id === newest && experiment && <React.Fragment key={JSON.stringify(experiment)}>{kit.result(experiment, lang)}<Back quests={kit.quests(experiment)} lang={lang} names={kit.names(experiment, lang)} /></React.Fragment>}
+            {e.pending && kit.prediction && <Guess quest={kit.prediction(e.pending)} guess="" over={false} pick={(id) => say(e, id)} lang={lang}>{null}</Guess>}
+            {e.experiment && e.id === newest && experiment && (() => {
+              const shown = <>{kit.result(experiment, lang)}<Back quests={kit.quests(experiment)} lang={lang} names={kit.names(experiment, lang)} /></>;
+              return <React.Fragment key={JSON.stringify(experiment)}>{e.guess && kit.prediction ? <Guess quest={kit.prediction(e.experiment)} guess={e.guess} over={kit.over?.(experiment) ?? true} pick={() => {}} lang={lang}>{shown}</Guess> : shown}</React.Fragment>;
+            })()}
             {e.experiment && (e.id !== newest || !experiment) && <p className="text-base text-muted">{kit.line(e.experiment, lang)}</p>}
           </article>
   );
   return (
     <div className="flex min-h-0 flex-col lg:border-l lg:border-line" data-testid="ask-phi" lang={lang}>
+      {kit.numbers && <Numbers list={kit.numbers(experiment)} edit={chat.edit ?? null} open={(id) => change((c) => ({ ...c, edit: id }))} run={put} lang={lang} />}
       <div ref={list} className="relative min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-4 pt-3 sm:px-6">
         <div className={`flex items-center gap-3 ${last ? "max-lg:sr-only" : ""}`}>
           <PhiAvatar className="h-10 w-10 shrink-0" mood={busy ? "thinking" : "idle"} />
@@ -163,7 +218,7 @@ export default function AskPanel<E, A extends { do: string }>({ kit, chat, chang
         {lang === "bn" && entries.length > 0 && <p className="text-base text-muted">এই বাংলা এখনো কোনো শিক্ষক যাচাই করেননি।</p>}
       </div>
       <div className="space-y-2 border-t border-line px-4 pb-3 pt-3 sm:px-6">
-        <form className="flex gap-2" onSubmit={(e) => (e.preventDefault(), void ask(text))}>
+        <form className={`flex gap-2 ${chat.edit ? "max-lg:hidden" : ""}`} onSubmit={(e) => (e.preventDefault(), void ask(text))}>
           <input ref={field} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={t("Your question", "তোমার প্রশ্ন")[lang]} aria-label={kit.title[lang]} className="min-h-[48px] min-w-0 flex-1 rounded border border-line bg-[#17170f] px-3 text-lg text-ink placeholder:text-muted focus:border-link" data-testid="ask-text" />
           <button type="submit" disabled={busy || !text.trim()} className={`${primaryAction} disabled:opacity-60`} data-testid="ask-send">{t("Ask", "জিজ্ঞেস করো")[lang]}</button>
         </form>

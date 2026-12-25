@@ -3,11 +3,12 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import * as F from "@/investigate/film";
 import Fold from "./Fold";
-import { compare, filmSetup, sideOf, type Experiment } from "@/investigate/propose";
+import { compare, filmSetup, sideOf, type Experiment, type Quantity } from "@/investigate/propose";
 import { t } from "@/phi/words";
 import { clock, FILM_NAME, type Chat, type Stage } from "@/investigate/chat";
-import { Maths, Slices, TwoWays } from "./AskPictures";
+import { Maths, Shows, Slices, TwoWays } from "./AskPictures";
 import Answers from "./Answers";
+import { Code, Speeds } from "./Numbers";
 import { OPTION, QUIET } from "./frame";
 
 /** Phi and what it knows about the film load only when somebody asks. */
@@ -101,13 +102,6 @@ const Stop: React.FC<Omit<Props, "files" | "close" | "ask"> & { id: F.StopId; go
     </div>
   );
 };
-
-/** On a phone one small list replaces the row of tabs. */
-export const Shows: React.FC<{ stages: [Stage, string][]; at: Stage; show: (s: Stage) => void; lang: "en" | "bn" }> = ({ stages, at, show, lang }) => (
-  <label className="lg:hidden"><span className="sr-only">{t("What to show", "কী দেখাব")[lang]}</span>
-    <select value={at.kind} onChange={(e) => show(stages.find(([s]) => s.kind === e.target.value)![0])} className="min-h-[44px] rounded border border-line bg-[#17170f] px-2 text-lg text-ink" data-testid="ask-show">{stages.map(([s, name]) => <option key={s.kind} value={s.kind}>{name}</option>)}</select>
-  </label>
-);
 
 /** The film fills the page. At a stop it moves aside, and the question stands next to it, never on it. */
 const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, close, ask }) => {
@@ -234,11 +228,13 @@ const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, clos
     talk((c) => ({ ...c, stage: s }));
     if (s.kind === "cars" && experiment) drive(experiment);
   };
+  const edit = (id: Quantity) => talk((c) => ({ ...c, edit: id }));
   const stages: [Stage, string][] = [
     [{ kind: "film" }, t("Film", "ভিডিও")[lang]],
     ...(experiment ? [[{ kind: "cars" }, t("Two cars", "দুই গাড়ি")[lang]] as [Stage, string]] : []),
     [{ kind: "slices", parts: 5 }, t("Triangle", "ত্রিভুজ")[lang]],
     [{ kind: "maths" }, t("Equation", "সমীকরণ")[lang]],
+    [{ kind: "code" }, "Python"],
   ];
   const back = (stop ? t("Back to the question of the film", "ভিডিওর প্রশ্নে ফিরে যাও") : t(`Go on with the film at ${clock(chat.at)}`, `${clock(chat.at)} থেকে ভিডিও চালাও`))[lang];
   const shared = { state, change, onTest: leave(onTest), onChallenge, onAsk: (q: string) => openAsk(q) };
@@ -267,19 +263,19 @@ const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, clos
       ) : (
         <div className={`grid min-h-0 flex-1 ${asking ? "overflow-hidden lg:grid-cols-[minmax(0,1fr)_30rem] lg:grid-rows-[minmax(0,1fr)] max-lg:!flex max-lg:flex-col" : stop ? "lg:grid-cols-[minmax(0,1fr)_minmax(24rem,32rem)]" : ""} max-lg:grid-rows-[auto_1fr]`}>
           {/* Phi stands in the lower right corner, so the film leaves it free. */}
-          <div className={`relative flex min-h-0 min-w-0 ${asking ? "flex-col max-lg:h-[44%] max-lg:shrink-0" : "justify-center lg:items-center"} ${stop || asking ? "" : "lg:px-24"}`} data-ask-picture={asking || undefined}>
+          <div className={`relative flex min-h-0 min-w-0 ${asking ? `flex-col max-lg:shrink-0 ${stage.kind === "film" || cars ? "max-lg:h-[44%] [@media(max-height:640px)]:max-lg:h-[35%]" : "max-lg:h-[54%] [@media(max-height:640px)]:max-lg:h-[46%]"}` : "justify-center lg:items-center"} ${stop || asking ? "" : "lg:px-24"}`} data-ask-picture={asking || undefined}>
             <video ref={video} src={src} controls playsInline preload="auto" onLoadedMetadata={ready} onError={() => setFailed(true)} onPause={moved} onSeeked={moved} hidden={stage.kind !== "film"} className={`w-full object-contain ${asking ? "min-h-0 flex-1" : stop ? "max-lg:max-h-[34svh]" : "max-h-[calc(100svh-270px)]"} lg:max-h-[calc(100svh-190px)]`} aria-label="The missing 14 metres" data-testid="film-video">
               <track kind="captions" srcLang="en" label="English" src={files.captions} />
             </video>
             {cars && <div ref={cell} className="pointer-events-none min-h-0 flex-1" />}
             {cars && experiment && (
               <div className="bg-[#04060a]/90 px-4 pb-1 pt-3" lang={lang}>
-                <div className="max-lg:hidden"><TwoWays film={filmSide} other={otherSide} time={ask.time} names={[compare(experiment).title[lang], FILM_NAME[lang]]} lang={lang} /></div>
+                <div className="grid grid-cols-2 items-end gap-8 max-lg:hidden"><TwoWays film={filmSide} other={otherSide} time={ask.time} names={[compare(experiment).title[lang], FILM_NAME[lang]]} lang={lang} /><Speeds film={filmSide} other={otherSide} time={ask.time} names={[compare(experiment).title[lang], FILM_NAME[lang]]} lang={lang} /></div>
                 {ask.bar}
               </div>
             )}
-            {(stage.kind === "slices" || stage.kind === "maths") && (
-              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-8 lg:py-8" lang={lang}><div className="mx-auto max-w-4xl">{stage.kind === "slices" ? <Slices v={otherSide.setup.road.v} a={otherSide.setup.road.a} parts={stage.parts} lang={lang} /> : <Maths key={JSON.stringify(experiment)} film={filmSide} other={otherSide} lang={lang} />}</div></div>
+            {(stage.kind === "slices" || stage.kind === "maths" || stage.kind === "code") && (
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-8 lg:py-8" lang={lang}><div className="mx-auto max-w-4xl">{stage.kind === "slices" ? <Slices v={otherSide.setup.road.v} a={otherSide.setup.road.a} parts={stage.parts} lang={lang} /> : stage.kind === "code" ? <Code other={otherSide} experiment={experiment} open={edit} lang={lang} /> : <Maths key={JSON.stringify(experiment)} film={filmSide} other={otherSide} lang={lang} open={edit} />}</div></div>
             )}
             {asking && <div className="flex gap-1 bg-[#04060a] px-3 py-1 max-lg:hidden" role="group" aria-label={t("What to show", "কী দেখাব")[lang]}>{stages.map(([s, name]) => <button key={s.kind} type="button" className={`${QUIET} shrink-0 ${stage.kind === s.kind ? "!text-link underline" : ""}`} aria-pressed={stage.kind === s.kind} onClick={() => show(s)} data-testid={`ask-stage-${s.kind}`}>{name}</button>)}</div>}
           </div>

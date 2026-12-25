@@ -1,17 +1,16 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
-import type { Answer, Chat, Stage } from "@/investigate/chat";
+import type { Chat, Stage } from "@/investigate/chat";
 import { changesOfSky, checkSky, compareSky, endsSky, flightOf, type Flight, type Launch, type SkyAction, type SkyExperiment } from "@/investigate/proposeSky";
 import { TILT } from "@/mission/hunt";
+import { askSky, type SkyTalk } from "@/phi/sky";
 import { t, type T } from "@/phi/words";
 import AskPanel, { type Kit } from "./AskPanel";
-import { n, useSteps, type Tongue } from "./AskPictures";
+import { n, Shows, useSteps, type Tongue } from "./AskPictures";
 import { QUIET } from "./frame";
 import { Sky, useSkies, type SkySide } from "./TwinSky";
 
 export type SkyChat = Chat<SkyExperiment>;
-/** Phi's way to understand a question about a launch. */
-export type AskSkyFn = (words: string, about: { v: number | null; over: boolean; lang: Tongue; talk: unknown; experiment: SkyExperiment | null }) => Answer;
 
 const PICTURE: Partial<Record<Launch["world"], string>> = { earth: "/labs/earth.webp", mars: "/labs/mars.webp" };
 const COLOUR: Record<Launch["world"], string> = { earth: "#5E8FA8", mars: "#c98a5c", moon: "#B8B2A2", jupiter: "#C9A27A" };
@@ -25,7 +24,7 @@ const Skies: React.FC<{ mine: Flight; other: Flight | null; names: [string, stri
   const [round, setRound] = useState(0);
   const [a, b] = [sideOf(mine), sideOf(other ?? mine)];
   const { time, scale } = useSkies(a, b, JSON.stringify([mine.launch, other?.launch, round]), calm);
-  const words = { back: (x: string) => t(`Back after ${x}`, `${x} পরে ফিরে এলো`)[lang], up: t("km up", "km উপরে")[lang] };
+  const words = { back: (x: string) => t(`Back after ${x}`, `${x.replace(/minutes?/, "মিনিট").replace(/hours?/, "ঘণ্টা").replace(/days?/, "দিন").replace(/years?/, "বছর").replace(/seconds?/, "সেকেন্ড").replace(/months?/, "মাস")} পরে ফিরে এলো`)[lang], up: t("km up", "km উপরে")[lang] };
   return (
     <>
       <div className="flex min-h-0 flex-1 gap-1" data-testid="ask-skies">
@@ -77,18 +76,14 @@ const Result: React.FC<{ experiment: SkyExperiment; lang: Tongue }> = ({ experim
 };
 
 /** The learner asks about their latest launch. The search waits underneath and keeps every launch. */
-const AskSky: React.FC<{ v: number | null; over: boolean; ask: AskSkyFn; chat: SkyChat; change: (edit: (c: SkyChat) => SkyChat) => void; calm: boolean; room: number; close: () => void }> = ({ v, over, ask, chat, change, calm, room, close }) => {
+const AskSky: React.FC<{ v: number | null; over: boolean; chat: SkyChat; change: (edit: (c: SkyChat) => SkyChat) => void; calm: boolean; room: number; close: () => void }> = ({ v, over, chat, change, calm, room, close }) => {
   const { lang, experiment } = chat;
   // An experiment belongs to the launch from which it was made.
   const current = experiment && v !== null && Math.abs(experiment.mine.v - v) < 1e-9 ? experiment : null;
-  useEffect(() => {
-    document.documentElement.toggleAttribute("data-asking", true);
-    return () => document.documentElement.removeAttribute("data-asking");
-  }, []);
   const kit = useMemo<Kit<SkyExperiment, SkyAction>>(() => ({
     title: t("Ask about your launch", "তোমার উৎক্ষেপণ নিয়ে জিজ্ঞেস করো"), mark: v === null ? "" : `${v.toFixed(2)} km/s`, first: FIRST, next: NEXT,
     undo: t("Undo my changes: back to my launch", "আমার বদল মুছে আমার উৎক্ষেপণে ফিরে যাও"),
-    ask: (words, c) => ask(words, { v, over, lang: c.lang, talk: c.talk, experiment: current }),
+    ask: (words, c) => askSky(words, { v, over, lang: c.lang, talk: c.talk as SkyTalk | null, experiment: current }),
     check: (propose) => checkSky(propose, { v, over, now: current }),
     apply: (action) => {
       if (action.do === "compare") return { experiment: { mine: action.mine, other: action.other, changed: action.changed }, stage: { kind: "cars" }, fresh: true };
@@ -100,21 +95,21 @@ const AskSky: React.FC<{ v: number | null; over: boolean; ask: AskSkyFn; chat: S
     result: (e, l) => <Result experiment={e} lang={l} />,
     quests: (e) => compareSky(e).quests,
     line: (e, l) => { const r = compareSky(e); return `${r.title[l]}: ${endsSky(r.other)[l]}`; },
-  }), [ask, v, over, current, close]);
+  }), [v, over, current, close]);
   const mine = useMemo(() => (v === null ? null : flightOf({ v, lean: TILT, world: "earth", pull: 1 })), [v]);
   const two = useMemo(() => (current ? compareSky(current) : null), [current]);
   const kind = chat.stage.kind === "cars" && !two ? "film" : chat.stage.kind;
   const names: [string, string] = [MINE[lang], two?.title[lang] ?? ""];
   const stages: [Stage, T][] = [[{ kind: "film" }, MINE], ...(two ? [[{ kind: "cars" }, t("Both launches", "দুটো উৎক্ষেপণ")] as [Stage, T]] : []), [{ kind: "maths" }, t("Equation", "সমীকরণ")]];
   return (
-    <section className="absolute inset-0 z-20 flex flex-col bg-[#04060a]" style={{ paddingTop: room }} aria-label={kit.title[lang]} data-testid="ask-sky" data-stage={kind}>
-      <div className="flex items-center justify-end px-3 py-1 sm:px-8"><button type="button" className={`${secondaryAction} max-lg:w-full`} onClick={close} data-testid="ask-resume">{t("Back to my launches", "আমার উৎক্ষেপণে ফিরে যাও")[lang]}</button></div>
-      <div className="grid min-h-0 flex-1 overflow-hidden max-lg:grid-cols-[minmax(0,1fr)] max-lg:grid-rows-[36svh_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_30rem] lg:grid-rows-[minmax(0,1fr)]">
-        <div className="flex min-h-0 min-w-0 flex-col" lang={lang}>
+    <section className="absolute inset-0 z-20 flex flex-col bg-[#04060a]" style={{ paddingTop: `var(--ask-room, ${room}px)` }} aria-label={kit.title[lang]} data-testid="ask-sky" data-stage={kind}>
+      <div className="flex items-center justify-between gap-3 px-3 py-1 sm:px-8 lg:justify-end"><button type="button" className={`${secondaryAction} max-lg:!px-3`} onClick={close} data-testid="ask-resume">{t("Back to my launches", "আমার উৎক্ষেপণে ফিরে যাও")[lang]}</button><Shows stages={stages.map(([s, name]) => [s, name[lang]])} at={{ ...chat.stage, kind } as Stage} show={(s) => change((c) => ({ ...c, stage: s }))} lang={lang} /></div>
+      <div className="min-h-0 flex-1 overflow-hidden max-lg:flex max-lg:flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] lg:grid-rows-[minmax(0,1fr)]">
+        <div className="flex min-h-0 min-w-0 flex-col max-lg:h-[44%] max-lg:shrink-0" lang={lang} data-ask-picture>
           {mine && (kind === "maths" ? <div className="min-h-0 flex-1 overflow-y-auto"><SkyMaths key={JSON.stringify(current)} mine={mine} other={two?.other ?? null} names={names} over={over} lang={lang} /></div> : <Skies mine={mine} other={kind === "cars" && two ? two.other : null} names={names} lang={lang} calm={calm} />)}
-          <div className="flex gap-1 overflow-x-auto px-3 py-1" role="group" aria-label={t("What to show", "কী দেখাব")[lang]}>{stages.map(([s, name]) => <button key={s.kind} type="button" className={`${QUIET} shrink-0 ${kind === s.kind ? "!text-link underline" : ""}`} aria-pressed={kind === s.kind} onClick={() => change((c) => ({ ...c, stage: s }))} data-testid={`ask-stage-${s.kind}`}>{name[lang]}</button>)}</div>
+          <div className="flex gap-1 px-3 py-1 max-lg:hidden" role="group" aria-label={t("What to show", "কী দেখাব")[lang]}>{stages.map(([s, name]) => <button key={s.kind} type="button" className={`${QUIET} shrink-0 ${kind === s.kind ? "!text-link underline" : ""}`} aria-pressed={kind === s.kind} onClick={() => change((c) => ({ ...c, stage: s }))} data-testid={`ask-stage-${s.kind}`}>{name[lang]}</button>)}</div>
         </div>
-        <div className="flex min-h-0 flex-col bg-[#0f110b] [&>*]:flex-1"><AskPanel kit={kit} chat={{ ...chat, experiment: current }} change={change} /></div>
+        <div className="flex min-h-0 flex-col bg-[#0f110b] max-lg:flex-1 [&>*]:flex-1"><AskPanel kit={kit} chat={{ ...chat, experiment: current }} change={change} /></div>
       </div>
     </section>
   );
