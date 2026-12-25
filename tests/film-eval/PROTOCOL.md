@@ -56,3 +56,7 @@ They are read, labelled and frozen before Phi sees one. The label of a statement
 5. No value changes that the viewer did not ask for. The start of both decisions, which moves with the speed, is said each time.
 
 Reported beside that: how many conversations are right from the first to the last message. Every miss is published.
+
+**Before the scores (25 December 2026).** The second set: Gemma wrote 236 questions. Two were already in the first set and one held a Hindi word, so 233 stay (`frozen2.txt`). The talks: 96 statements and 16 conversations of six messages (`talks.txt`). They were read and labelled after the understanding was committed (7eef430), and before Phi saw one of them. Nobody else has checked the labels.
+
+Many statements are long, hold several claims, or are hard to understand, above all in Bengali and Banglish. Some that Gemma was asked to write wrong are right, and the other way round. The label follows the calculated drives. Where a sentence is partly wrong or cannot be checked as a whole, `says open` counts too. Such labels make mark 3 easier, so the statements with a single clear verdict are reported on their own as well. A verdict against the label is a miss, even when the explanation beside it fits.

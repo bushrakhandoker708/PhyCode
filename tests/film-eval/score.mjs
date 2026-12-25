@@ -7,7 +7,7 @@ import { before, film, judge, read, scenes, secondOf } from "./lib.mjs";
 const rows = read(process.argv[2]), k = filmOf(film), ways = {}, ms = {};
 const go = (name, f) => { const t = performance.now(); ways[name] = rows.map(f); ms[name] = (performance.now() - t) / rows.length; };
 go("word search only", (r) => { const [b] = findNote(k, r.q, r.scene, { context: false }); return b && b.covers >= ENOUGH ? { kind: "explain", topic: b.note.id } : { kind: "unknown" }; });
-go("Phi", (r) => { const a = askFilm(r.q, { film, at: secondOf(r.scene), scenes, ...before(r) }); return { kind: a.kind, topic: a.topic, propose: a.propose, simple: a.talk.simple, bengali: a.talk.lang === "bn", challenge: a.challenge }; });
+go("Phi", (r) => { const a = askFilm(r.q, { film, at: secondOf(r.scene), scenes, ...before(r) }); return { kind: a.kind, topic: a.topic, propose: a.propose, verdict: a.verdict, simple: a.talk.simple, bengali: a.talk.lang === "bn", challenge: a.challenge }; });
 if (process.argv[4] && existsSync(process.argv[4])) { const g = JSON.parse(readFileSync(process.argv[4], "utf8")); if (g.length !== rows.length) throw new Error("another set"); ways["Gemma 4"] = g.map((x) => x.reaction); ms["Gemma 4"] = g.reduce((s, x) => s + x.ms, 0) / g.length; }
 const J = Object.fromEntries(Object.entries(ways).map(([name, a]) => [name, a.map((x, i) => judge(rows[i], x))]));
 const report = [], print = (l) => (report.push(l), console.log(l)), pc = (a, b) => `${a} of ${b} (${b ? Math.round((100 * a) / b) : 0}%)`;

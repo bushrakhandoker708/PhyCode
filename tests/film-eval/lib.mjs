@@ -44,5 +44,8 @@ export function judge(r, x, { experiment } = before(r)) {
     }
     throw new Error(`label ${label}`);
   };
-  return { right: r.label.split("|").map((s) => s.trim()).some(fits), moved, tried: Boolean(set), refused: Boolean(c && !c.ok) };
+  const labels = r.label.split("|").map((s) => s.trim()), says = labels.filter((l) => l.startsWith("says ")).map((l) => l.slice(5));
+  // A verdict against the label is a miss, even beside the right explanation.
+  const against = Boolean(says.length && x.verdict && x.verdict !== "open" && !says.includes(x.verdict));
+  return { right: !against && labels.some(fits), against, moved, tried: Boolean(set), refused: Boolean(c && !c.ok) };
 }
