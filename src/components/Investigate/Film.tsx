@@ -1,9 +1,16 @@
+import dynamic from "next/dynamic";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import * as F from "@/investigate/film";
 import Fold from "./Fold";
+import { compare, filmSetup, sideOf, type Experiment } from "@/investigate/propose";
+import { t } from "@/phi/words";
+import { clock, FILM_NAME, type Chat, type Stage } from "@/investigate/chat";
+import { Maths, Slices, TwoWays } from "./AskPictures";
 import { OPTION, QUIET } from "./frame";
 
+/** Phi and what it knows about the film load only when somebody asks. */
+const AskPhi = dynamic(() => import("./AskPhi"), { ssr: false, loading: () => <p className="p-6 text-lg text-muted" role="status">Phi is coming…</p> });
 const SAY = "text-lg leading-relaxed";
 interface Props {
   files: F.FilmFiles;
@@ -13,13 +20,30 @@ interface Props {
   onTest: () => void;
   onChallenge: (more: string) => void;
   close: () => void;
+  ask: {
+    chat: Chat;
+    change: (edit: (c: Chat) => Chat) => void;
+    /** Seconds of the drive on the screen. */
+    time: number;
+    drive: (e: Experiment) => void;
+    /** Play, pause and rewind for the two cars. */
+    bar: React.ReactNode;
+    /** Where the cars may be drawn: the free edges around the cell, in pixels. */
+    place: (cell: Cell) => void;
+  };
+}
+export interface Cell {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
 }
 const Choice: React.FC<{ on: boolean; pick: () => void; id: string; children: React.ReactNode }> = ({ on, pick, id, children }) => (
   <button type="button" className={`${OPTION} ${on ? "!border-link text-link" : ""}`} aria-pressed={on} onClick={pick} data-testid={id}>{children}</button>
 );
 
 /** One stop of the film. Nobody has to answer: the way on is always open. */
-const Stop: React.FC<Omit<Props, "files" | "close"> & { id: F.StopId; go: () => void; on: string }> = ({ id, state, change, onTest, onChallenge, go, on }) => {
+const Stop: React.FC<Omit<Props, "files" | "close" | "ask"> & { id: F.StopId; go: () => void; on: string; onAsk: (question: string) => void }> = ({ id, state, change, onTest, onChallenge, go, on, onAsk }) => {
   const last = state.tests[state.tests.length - 1];
   const why = F.WHYS.find((w) => w.id === state.why);
   const area = F.AREAS.find((a) => a.v === state.area);
@@ -62,6 +86,15 @@ const Stop: React.FC<Omit<Props, "files" | "close"> & { id: F.StopId; go: () => 
         {further}
       </div>
     );
+  if (id === "change")
+    return (
+      <div className="space-y-4" data-testid="film-change">
+        <h2 className="text-3xl leading-tight" tabIndex={-1}>Change one number. What happens to the road?</h2>
+        <p className={SAY}>Your car drives beside the car of the film.</p>
+        <div className="flex flex-col items-start gap-2">{F.CHANGES.map((c) => <Choice key={c} on={false} id={`film-change-${F.CHANGES.indexOf(c)}`} pick={() => onAsk(c)}>{c}</Choice>)}</div>
+        <button type="button" className={QUIET} onClick={go} data-testid="film-on">Go on without trying</button>
+      </div>
+    );
   const results = F.resultsOf(state);
   return (
     <div className="space-y-4" data-testid="film-challenge">
@@ -75,7 +108,9 @@ const Stop: React.FC<Omit<Props, "files" | "close"> & { id: F.StopId; go: () => 
 };
 
 /** The film fills the page. At a stop it moves aside, and the question stands next to it, never on it. */
-const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, close }) => {
+const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, close, ask }) => {
+  const { chat, change: talk, drive, place } = ask;
+  const { lang, experiment } = chat;
   const [phone] = useState(() => Boolean(files.phone) && window.matchMedia("(max-width: 640px) and (orientation: portrait)").matches);
   const { src, marks } = phone ? files.phone! : files.wide;
   const [reading, setReading] = useState(false);
@@ -88,6 +123,30 @@ const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, clos
   const opened = useRef(false);
   const stop = state.stop;
   const read = reading || failed;
+  const asking = chat.open && !read;
+  const stage: Stage = asking ? chat.stage : { kind: "film" };
+  const cell = useRef<HTMLDivElement>(null);
+  /** A scene that Phi plays again ends here, and then the film returns to the moment of the question. */
+  const replay = useRef<{ to: number; back: number } | null>(null);
+  const cars = stage.kind === "cars";
+  useEffect(() => {
+    const box = cell.current;
+    const scene = document.querySelector("[data-testid=seek-flight]");
+    if (!cars || !box || !scene) return;
+    const tell = () => {
+      const [c, s] = [box.getBoundingClientRect(), scene.getBoundingClientRect()];
+      place({ left: c.left - s.left, right: s.right - c.right, top: c.top - s.top, bottom: s.bottom - c.bottom });
+    };
+    tell();
+    const watch = new ResizeObserver(tell);
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, [cars, place]);
+  // This panel is Phi, so the round button in the corner steps aside.
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-asking", asking);
+    return () => document.documentElement.removeAttribute("data-asking");
+  }, [asking]);
 
   // The film starts where it was left. While a question is open, it waits.
   const ready = () => {
@@ -106,59 +165,127 @@ const Film: React.FC<Props> = ({ files, state, change, onTest, onChallenge, clos
       if (!v || !opened.current || v.seeking) return;
       const [was, t] = [before.current, v.currentTime];
       before.current = t;
-      const id = v.paused ? null : F.reached(was, t, marks, now.current.done);
+      const again = replay.current;
+      if (again) {
+        if (t < again.to && !v.ended) return;
+        replay.current = null;
+        v.pause();
+        v.currentTime = before.current = again.back;
+        return;
+      }
+      const id = v.paused || now.current.watch ? null : F.reached(was, t, marks, now.current.done);
       if (!id) return;
       v.pause();
-      v.currentTime = before.current = marks[id];
+      v.currentTime = before.current = marks[id]!;
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-      change((s) => ({ ...s, at: marks[id], stop: id }));
+      change((s) => ({ ...s, at: marks[id]!, stop: id }));
+      talk((c) => (c.open ? { ...c, open: false } : c));
     });
     return () => {
       cancelAnimationFrame(frame);
       opened.current = false;
     };
-  }, [read, marks, change]);
+  }, [read, marks, change, talk]);
   useEffect(() => {
     if (stop && !read) box.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
     box.current?.scrollTo(0, 0);
   }, [stop, read]);
   const leave = useCallback((then: () => void) => () => {
-    if (video.current) change((s) => ({ ...s, at: s.stop ? marks[s.stop] : before.current }));
+    if (video.current) change((s) => ({ ...s, at: s.stop ? marks[s.stop]! : before.current }));
     then();
   }, [change, marks]);
   const past = (id: F.StopId) => change((s) => ({ ...s, stop: null, done: s.done.includes(id) ? s.done : [...s.done, id] }));
   const go = (id: F.StopId) => () => {
     past(id);
-    before.current = marks[id];
+    before.current = marks[id]!;
     void video.current?.play().catch(() => {});
   };
-  const shared = { state, change, onTest: leave(onTest), onChallenge };
+  const openAsk = (wish: string | null = null) => {
+    const at = stop ? marks[stop]! : video.current?.currentTime ?? before.current;
+    replay.current = null;
+    video.current?.pause();
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    change((s) => ({ ...s, at }));
+    talk((c) => ({ ...c, open: true, at, wish, stage: { kind: "film" } }));
+  };
+  const resume = () => {
+    const v = video.current;
+    replay.current = null;
+    talk((c) => ({ ...c, open: false, stage: { kind: "film" } }));
+    if (!v) return;
+    v.currentTime = before.current = chat.at;
+    if (!stop) void v.play().catch(() => {});
+  };
+  const again = (from: number, to: number) => {
+    const v = video.current;
+    if (!v) return;
+    replay.current = { to, back: chat.at };
+    v.currentTime = before.current = from;
+    void v.play().catch(() => {});
+  };
+  /** The learner moved the film while the talk is open: the next question is about the new moment. */
+  const moved = () => {
+    const v = video.current;
+    if (!v || !asking || replay.current || stage.kind !== "film" || Math.abs(v.currentTime - chat.at) < 0.3) return;
+    talk((c) => ({ ...c, at: v.currentTime }));
+    change((s) => ({ ...s, at: v.currentTime }));
+  };
+  const plain = sideOf(filmSetup(chat.at, []));
+  const [filmSide, otherSide] = experiment ? [sideOf(experiment.film), sideOf(experiment.other)] : [plain, plain];
+  const show = (s: Stage) => {
+    if (s.kind !== "film") replay.current = null, video.current?.pause();
+    talk((c) => ({ ...c, stage: s }));
+    if (s.kind === "cars" && experiment) drive(experiment);
+  };
+  const stages: [Stage, string][] = [
+    [{ kind: "film" }, t("Film", "ভিডিও")[lang]],
+    ...(experiment ? [[{ kind: "cars" }, t("Two cars", "দুই গাড়ি")[lang]] as [Stage, string]] : []),
+    [{ kind: "slices", parts: 5 }, t("Triangle", "ত্রিভুজ")[lang]],
+    [{ kind: "maths" }, t("Equation", "সমীকরণ")[lang]],
+  ];
+  const shared = { state, change, onTest: leave(onTest), onChallenge, onAsk: (q: string) => openAsk(q) };
+  const stops = F.STOPS.filter((id) => marks[id] !== undefined);
   const text = F.stretchesOf(files.cues, marks);
-  const upTo = F.STOPS.findIndex((id) => !state.done.includes(id));
+  const upTo = stops.findIndex((id) => !state.done.includes(id) && id !== "change");
   return (
-    <section className="relative z-10 flex min-h-0 flex-1 flex-col bg-[#04060a]" aria-label="The missing 14 metres, the film" data-testid="film-mode" data-stop={stop ?? ""}>
-      <div className="flex flex-wrap items-center gap-x-3 px-3 sm:px-8">
-        <button type="button" className={QUIET} onClick={leave(close)} data-testid="film-close">← Back to the car</button>
-        {!failed && <button type="button" className={QUIET} aria-pressed={reading} onClick={() => setReading(!reading)} data-testid="film-read">{reading ? "Watch the film" : "Read it instead"}</button>}
+    <section className={`relative z-10 flex min-h-0 flex-1 flex-col ${cars ? "" : "bg-[#04060a]"}`} aria-label="The missing 14 metres, the film" data-testid="film-mode" data-stop={stop ?? ""} data-stage={stage.kind}>
+      <div className="flex flex-wrap items-center gap-x-3 bg-[#04060a]/85 px-3 sm:px-8">
+        <button type="button" className={`${QUIET} ${asking ? "max-lg:hidden" : ""}`} onClick={leave(close)} data-testid="film-close">← Back to the car</button>
+        {!failed && !asking && <button type="button" className={QUIET} aria-pressed={reading} onClick={() => setReading(!reading)} data-testid="film-read">{reading ? "Watch the film" : "Read it instead"}</button>}
+        {asking && <button type="button" className={`${secondaryAction} max-lg:w-full lg:ml-auto`} onClick={resume} data-testid="ask-resume">{(stop ? t("Back to the question of the film", "ভিডিওর প্রশ্নে ফিরে যাও") : t(`Go on with the film at ${clock(chat.at)}`, `${clock(chat.at)} থেকে ভিডিও চালাও`))[lang]}</button>}
+        {!read && !asking && <button type="button" className={QUIET} aria-pressed={!state.watch} onClick={() => change((s) => ({ ...s, watch: !s.watch }))} data-testid="film-watch">{state.watch ? "Questions are off" : "Questions are on"}</button>}
+        {!read && !asking && files.scenes && <button type="button" className={`${secondaryAction} ml-auto`} onClick={() => openAsk()} data-testid="film-ask">Ask Phi about this moment</button>}
       </div>
       {read ? (
         <div className="mx-auto w-full max-w-2xl space-y-8 px-4 pb-24 pt-4" data-testid="film-text">
           {failed && <p className="text-lg text-muted" role="status">The film did not load. Here are its words and its questions.</p>}
           {text.map((t, i) => {
-            const id = F.STOPS[i];
+            const id = stops[i];
             if (upTo >= 0 && i > upTo) return null;
-            return <React.Fragment key={i}>{t && <p className={SAY}>{t}</p>}{id && <div className="border-l-4 border-link pl-4"><Stop {...shared} id={id} on="Read on" go={() => past(id)} /></div>}</React.Fragment>;
+            return <React.Fragment key={i}>{t && <p className={SAY}>{t}</p>}{id && id !== "change" && <div className="border-l-4 border-link pl-4"><Stop {...shared} id={id} on="Read on" go={() => past(id)} /></div>}</React.Fragment>;
           })}
         </div>
       ) : (
-        <div className={`grid min-h-0 flex-1 ${stop ? "lg:grid-cols-[minmax(0,1fr)_minmax(24rem,32rem)]" : ""} max-lg:grid-rows-[auto_1fr]`}>
+        <div className={`grid min-h-0 flex-1 ${asking ? "overflow-hidden lg:grid-cols-[minmax(0,1fr)_30rem] lg:grid-rows-[minmax(0,1fr)] max-lg:grid-cols-[minmax(0,1fr)] max-lg:!grid-rows-[36svh_minmax(0,1fr)]" : stop ? "lg:grid-cols-[minmax(0,1fr)_minmax(24rem,32rem)]" : ""} max-lg:grid-rows-[auto_1fr]`}>
           {/* Phi stands in the lower right corner, so the film leaves it free. */}
-          <div className={`relative flex min-h-0 justify-center lg:items-center ${stop ? "" : "lg:px-24"}`}>
-            <video ref={video} src={src} controls playsInline preload="auto" onLoadedMetadata={ready} onError={() => setFailed(true)} className={`w-full object-contain ${stop ? "max-lg:max-h-[34svh]" : "max-h-[calc(100svh-270px)]"} lg:max-h-[calc(100svh-190px)]`} aria-label="The missing 14 metres" data-testid="film-video">
+          <div className={`relative flex min-h-0 min-w-0 ${asking ? "flex-col" : "justify-center lg:items-center"} ${stop || asking ? "" : "lg:px-24"}`}>
+            <video ref={video} src={src} controls playsInline preload="auto" onLoadedMetadata={ready} onError={() => setFailed(true)} onPause={moved} onSeeked={moved} hidden={stage.kind !== "film"} className={`w-full object-contain ${asking ? "min-h-0 flex-1" : stop ? "max-lg:max-h-[34svh]" : "max-h-[calc(100svh-270px)]"} lg:max-h-[calc(100svh-190px)]`} aria-label="The missing 14 metres" data-testid="film-video">
               <track kind="captions" srcLang="en" label="English" src={files.captions} />
             </video>
+            {cars && <div ref={cell} className="pointer-events-none min-h-0 flex-1" />}
+            {cars && experiment && (
+              <div className="bg-[#04060a]/90 px-4 pb-1 pt-3" lang={lang}>
+                <div className="max-lg:hidden"><TwoWays film={filmSide} other={otherSide} time={ask.time} names={[compare(experiment).title[lang], FILM_NAME[lang]]} lang={lang} /></div>
+                {ask.bar}
+              </div>
+            )}
+            {(stage.kind === "slices" || stage.kind === "maths") && (
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-8 lg:py-8" lang={lang}><div className="mx-auto max-w-4xl">{stage.kind === "slices" ? <Slices v={otherSide.setup.road.v} a={otherSide.setup.road.a} parts={stage.parts} lang={lang} /> : <Maths key={JSON.stringify(experiment)} film={filmSide} other={otherSide} lang={lang} />}</div></div>
+            )}
+            {asking && <div className="flex gap-1 overflow-x-auto bg-[#04060a] px-3 py-1" role="group" aria-label={t("What to show", "কী দেখাব")[lang]}>{stages.map(([s, name]) => <button key={s.kind} type="button" className={`${QUIET} shrink-0 ${stage.kind === s.kind ? "!text-link underline" : ""}`} aria-pressed={stage.kind === s.kind} onClick={() => show(s)} data-testid={`ask-stage-${s.kind}`}>{name}</button>)}</div>}
           </div>
-          {stop && <div ref={box} className="overflow-y-auto px-4 pb-24 pt-4 sm:px-8 lg:border-l lg:border-line" data-testid="film-stop"><Stop {...shared} id={stop} on="Carry on with the film" go={go(stop)} /></div>}
+          {asking && files.scenes && <div className="flex min-h-0 flex-col bg-[#0f110b] [&>*]:flex-1"><AskPhi film="missing-14-metres" scenes={files.scenes.scenes} length={files.scenes.length} chat={chat} change={talk} time={ask.time} onDrive={drive} onReplay={again} onTry={shared.onTest} /></div>}
+          {stop && !asking && <div ref={box} className="overflow-y-auto px-4 pb-24 pt-4 sm:px-8 lg:border-l lg:border-line" data-testid="film-stop"><p className="mb-1 text-base text-link">{F.KINDS[stop]}</p><Stop {...shared} id={stop} on="Carry on with the film" go={go(stop)} /></div>}
         </div>
       )}
     </section>

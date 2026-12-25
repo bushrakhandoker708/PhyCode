@@ -50,7 +50,7 @@ export interface Part {
   name: string;
 }
 /** One screen: the experiment fills it, and the words lie on it. Every part is open from the start. */
-const Frame: React.FC<{ title: string; parts: Part[]; at: string; done: string[]; go: (id: string) => void; scene: React.ReactNode; children: React.ReactNode }> = ({ title, parts, at, done, go, scene, children }) => {
+const Frame: React.FC<{ title: string; parts: Part[]; at: string; done: string[]; go: (id: string) => void; scene: React.ReactNode; /** The page keeps the height of the screen, and its panels scroll. */ still?: boolean; children: React.ReactNode }> = ({ title, parts, at, done, go, scene, still = false, children }) => {
   const nav = useRef<HTMLElement>(null);
   // On a phone the part that is open slides into view.
   useEffect(() => {
@@ -63,7 +63,7 @@ const Frame: React.FC<{ title: string; parts: Part[]; at: string; done: string[]
       <title>{`${title} - PhyCode`}</title>
     </Head>
     <Navbar />
-    <main className="night relative isolate flex flex-col overflow-hidden bg-[#04060a] text-ink" style={{ [at === parts[0].id ? "minHeight" : "height"]: "max(600px, calc(100svh - 81px))" }} data-testid="investigation" data-part={at}>
+    <main className="night relative isolate flex flex-col overflow-hidden bg-[#04060a] text-ink" style={{ [at === parts[0].id && !still ? "minHeight" : "height"]: "max(600px, calc(100svh - 81px))" }} data-testid="investigation" data-part={at}>
       <div className="absolute inset-0 -z-10">{scene}</div>
       <nav ref={nav} aria-label="Parts of this investigation" className="relative z-10 flex shrink-0 items-center gap-x-1 overflow-x-auto bg-gradient-to-b from-[#04060a]/95 via-[#04060a]/70 to-transparent px-3 py-1 sm:px-8">
         <Link href="/learn" className={`${QUIET} mr-2 shrink-0`}>← Learn</Link>

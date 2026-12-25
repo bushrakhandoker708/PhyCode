@@ -1,11 +1,17 @@
 import { brakeRun, REACTION } from "../labs/brake.ts";
 import { outcome } from "./whatif.ts";
+import type { ScenesFile } from "../films/types.ts";
 import { braking, NAIVE, ROAD } from "./stop.ts";
 
-/** The film "The missing 14 metres" with three stops. The learner answers or tries something, and what the page says next depends on it. */
-export const STOPS = ["guess", "graph", "challenge"] as const;
+/** The film "The missing 14 metres" with its stops. The learner answers or tries something, and what the page says next depends on it. */
+export const STOPS = ["guess", "graph", "change", "challenge"] as const;
+/** The three stops that every cut of the film has. The fourth, "change", needs the list of scenes. */
+const MUST = ["guess", "graph", "challenge"] as const;
 export type StopId = (typeof STOPS)[number];
-export type Marks = Record<StopId, number>;
+export type Marks = Record<(typeof MUST)[number], number> & { change?: number };
+/** What the learner does at a stop. All of them can be skipped. */
+export const KINDS: Record<StopId, string> = { guess: "Predict", graph: "Explain", change: "Experiment", challenge: "Apply" };
+export const CHANGES = ["What if I doubled the speed?", "What if the brakes were half as strong?", "What if the driver needed twice as long to react?"];
 export interface Cue {
   start: number;
   end: number;
@@ -16,13 +22,27 @@ export interface FilmFiles {
   phone: { src: string; marks: Marks } | null;
   captions: string;
   cues: Cue[];
+  /** What is on the screen when. Without it nobody can ask about a moment. */
+  scenes: ScenesFile | null;
 }
 
 /** The times of the three stops, or null when the file does not hold three times in their order. */
 export function marksOf(x: unknown): Marks | null {
   const m = x as Marks | null;
-  const t = STOPS.map((id) => m?.[id]);
+  const t = MUST.map((id) => m?.[id]);
   return t.every((v, i) => typeof v === "number" && Number.isFinite(v) && v > (i ? (t[i - 1] as number) : 0)) ? { guess: t[0]!, graph: t[1]!, challenge: t[2]! } : null;
+}
+/** The list of scenes, when it runs through the film without a gap. */
+export function scenesOf(x: unknown): ScenesFile | null {
+  const f = x as ScenesFile | null;
+  const list = Array.isArray(f?.scenes) ? f!.scenes : [];
+  const good = list.length > 0 && list.every((s, i) => typeof s.id === "string" && typeof s.seen === "string" && Number.isFinite(s.start) && s.end > s.start && Math.abs(s.start - (i ? list[i - 1].end : 0)) < 0.05);
+  return good && Number.isFinite(f!.length) ? { film: String(f!.film), length: f!.length, scenes: list } : null;
+}
+/** The film stops for an experiment when both cars have driven, just before that scene ends. */
+export function withChange(marks: Marks, scenes: ScenesFile | null): Marks {
+  const both = scenes?.scenes.find((s) => s.id === "both");
+  return both && both.end > marks.graph && both.end < marks.challenge ? { ...marks, change: both.end - 0.15 } : marks;
 }
 const seconds = (s: string) => s.split(":").reduce((sum, part) => sum * 60 + Number(part), 0);
 export const parseCues = (vtt: string): Cue[] =>
@@ -36,12 +56,12 @@ export const parseCues = (vtt: string): Cue[] =>
   });
 /** The words of the film in the four stretches between its stops, for people who read instead of watching. */
 export const stretchesOf = (cues: Cue[], marks: Marks): string[] => {
-  const ends = [marks.guess, marks.graph, marks.challenge, Infinity];
+  const ends = [...STOPS.flatMap((id) => marks[id] ?? []), Infinity];
   return ends.map((end, i) => cues.filter((c) => c.start < end && c.start >= (i ? ends[i - 1] : 0)).map((c) => c.text).join(" "));
 };
 /** The stop that the film has just run into. A jump with the time bar is the learner's own choice and stops nowhere. */
 export const reached = (before: number, now: number, marks: Marks, done: StopId[]): StopId | null =>
-  now > before && now - before < 1 ? STOPS.find((id) => before < marks[id] && marks[id] <= now && !done.includes(id)) ?? null : null;
+  now > before && now - before < 1 ? STOPS.find((id) => before < (marks[id] ?? 0) && marks[id]! <= now && !done.includes(id)) ?? null : null;
 
 /* The first stop: does 1.75 s work? */
 export const GUESSES = [
@@ -90,6 +110,8 @@ export interface FilmState {
   why?: (typeof WHYS)[number]["id"];
   area?: number;
   tests: Test[];
+  /** Only watch: the film does not stop for questions. */
+  watch?: boolean;
 }
 export const FILM: FilmState = { at: 0, stop: null, done: [], tests: [] };
 export function restoreFilm(x: unknown): FilmState {
@@ -105,6 +127,7 @@ export function restoreFilm(x: unknown): FilmState {
     why: WHYS.find((w) => w.id === s.why)?.id,
     area: AREAS.find((a) => a.v === s.area)?.v,
     tests: (Array.isArray(s.tests) ? s.tests : []).filter((t) => t && within(t.wait, 3) && within(t.reaction, 2)).slice(-6),
+    ...(s.watch === true ? { watch: true } : {}),
   };
 }
 /** What the learner found out so far, in their own results. */

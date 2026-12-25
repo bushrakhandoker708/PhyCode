@@ -17,6 +17,14 @@ test("the film stops when it runs over a mark, and not after a jump or an answer
   assert.equal(F.reached(27, 27.03, M, []), null);
   assert.equal(F.reached(46.1, 45.9, M, []), null);
 });
+test("the fourth stop comes from the scenes, and watch mode is kept", () => {
+  const s = F.scenesOf(JSON.parse(fs.readFileSync("public/films/missing-14-metres/scenes.json", "utf8")));
+  assert.equal(s.scenes.length, 10);
+  const m = F.withChange(F.marksOf(JSON.parse(fs.readFileSync("public/films/missing-14-metres/marks.json", "utf8"))), s);
+  assert.equal(F.reached(m.change - 0.02, m.change + 0.01, m, ["guess", "graph"]), "change");
+  assert.deepEqual(F.withChange(M, null), M); assert.equal(F.scenesOf({ length: 9, scenes: [{ id: "a", seen: "", start: 1, end: 9 }] }), null); assert.equal(F.scenesOf(null), null);
+  assert.equal(F.restoreFilm({ watch: true }).watch, true);
+});
 test("captions become text, and every word lands in exactly one stretch", () => {
   const cues = F.parseCues("WEBVTT\r\n\r\n00:00:00.200 --> 00:00:03.390\r\nOne <i>two</i>\r\nthree\r\n\r\nid\r\n00:30.000 --> 00:31.000 align:start\r\nfour\r\n\r\nNOTE no cue\r\n\r\n00:01:27.500 --> 00:01:28.000\r\nfive");
   assert.deepEqual(cues[0], { start: 0.2, end: 3.39, text: "One two three" });

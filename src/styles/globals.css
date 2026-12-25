@@ -460,3 +460,6 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math, 
 .square-in { animation: square-in 0.45s ease-out backwards; }
 @keyframes square-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .square-in { animation: none; } }
+
+/* Beside a film the conversation with Phi has its own panel, so the round button steps aside. */
+[data-asking] [data-phi="dock"] { display: none; }

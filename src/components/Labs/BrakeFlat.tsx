@@ -6,10 +6,12 @@ const [W, H] = [1000, 420];
 /** The braking test from the side, for browsers and people that do not use 3D. */
 const BrakeFlat: React.FC<{ run: BrakeRun; other: Run | null; time: number; gold?: boolean; /** The second car gets a lane of its own, and both get their names. */ names?: [string, string] }> = ({ run, other, time, gold, names }) => {
   const f = run.at(time);
-  const far = run.barrier * 1.06;
-  const back = Math.max(4.4, run.barrier * 0.06);
+  const walls = [run.barrier, names && other ? (other as BrakeRun).barrier : 0];
+  const far = Math.max(...walls) * 1.06;
+  const back = Math.max(4.4, Math.max(...walls) * 0.06);
   const px = (x: number) => 40 + ((x + back) / (far + back)) * (W - 80);
-  const long = Math.max(34, px(4.4) - px(0));
+  // On a long road the car is drawn larger than the scale. Its front stays where the front is.
+  const long = Math.max(names ? 66 : 34, px(4.4) - px(0));
   const car = (x: number, colour: string, faint = false) => (
     <g opacity={faint ? 0.45 : 1} transform={`translate(${px(x)} 0)`}>
       <path d={`M${-long} 238v-22l${long * 0.2} -4 ${long * 0.17} -16h${long * 0.27}l${long * 0.18} 17 ${long * 0.18} 7v18z`} fill={colour} />
@@ -38,7 +40,7 @@ const BrakeFlat: React.FC<{ run: BrakeRun; other: Run | null; time: number; gold
         <g transform="translate(0 110)">
           <line x1="20" x2={W - 20} y1="252" y2="252" stroke="#ADA783" strokeWidth="3" />
           {car(other.at(Math.min(time, other.length)).x, "#E2B943")}
-          <rect x={px(run.barrier)} y="190" width="16" height="62" fill={(other as BrakeRun).touch && time >= (other as BrakeRun).touch!.t ? "#C2553F" : "#8d8a78"} />
+          <rect x={px((other as BrakeRun).barrier)} y="190" width="16" height="62" fill={(other as BrakeRun).touch && time >= (other as BrakeRun).touch!.t ? "#C2553F" : "#8d8a78"} />
           <text x="24" y="282" fill="#E2B943">{names[1]}</text>
         </g>
       )}

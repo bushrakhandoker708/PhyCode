@@ -12,7 +12,9 @@ import { Clock } from "@/labs/clock";
 import { canDraw } from "@/labs/draw";
 import type { Look } from "@/labs/three/world";
 import { useDiscoveries } from "@/learn/discoveries";
-import Film, { TestDock } from "./Film";
+import { compare, type Experiment } from "@/investigate/propose";
+import { CHAT, FILM_NAME } from "@/investigate/chat";
+import Film, { TestDock, type Cell } from "./Film";
 import Frame, { OPTION, QUIET, Side, useKept } from "./frame";
 import RoadGraph from "./RoadGraph";
 import { Broken, Program, Rule, Wet } from "./StopParts";
@@ -91,6 +93,8 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
   const [mode, setMode] = useState<"film" | "test" | null>(null);
   const [trial, setTrial] = useState({ wait: S.NAIVE, reaction: REACT, busy: false });
   const [more, setMore] = useState<string | null>(null);
+  const [chat, setChat] = useState(CHAT);
+  const [cell, setCell] = useState<Cell>({ left: 0, right: 0, top: 0, bottom: 0 });
   const turn = useRef(null);
   const dock = useRef<HTMLDivElement>(null);
   const hud = useRef<HTMLParagraphElement>(null);
@@ -255,13 +259,19 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
     stop: { id: "stop-the-car" as const, ...S.ROAD, reaction: REACTION, tries: tries.map(({ wait, hit, over }) => ({ wait, hit, over })), ...(tries[0] ? { guess: tries[0].wait } : {}), ...(part === "code" ? { code: "whole" as const } : part === "break" ? { code: "broken" as const } : {}), ...(part === "code" && codeRun ? { run: codeRun } : {}) },
   }), [tries, part, codeRun]));
 
-  const panel = part !== "brake";
-  const camera = scene.live && time < run.bite + 0.25 && !over ? "drive" : scene.ghost?.road && run.touch ? "twin" : "auto";
-  const look = useMemo<Look>(() => ({ values: run.values, run, guess: null, pair: [null, null], goal: null, within: 0, before: [], open: over, arrows: false, camera, other, ghost: scene.ghost?.road && over ? `${scene.ghost.name}: ${other?.touch ? `hit at ${S.kmh(other.touch.v).toFixed(1)} km/h` : "stopped"}` : scene.ghost?.name, names: { goal: "", guess: scene.ghost?.road ? "Your run" : scene.ghost?.name === "The old code" ? "Your repaired code" : panel ? "Your code" : "Now" } }), [run, over, camera, other, scene, panel]);
-  const insets = useMemo(() => (panel ? (wide ? { left: 600, right: 16, top: 56, bottom: 60 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide ? 90 : 90, bottom: Math.max(0, room - 30) }), [panel, wide, room]);
+  /** Two drives that Phi compares: "yours" in front, the film's own in the next lane. */
+  const both = useCallback((e: Experiment) => drive(e.other.road, e.other.wait, undefined, { wait: e.film.wait, name: "", road: e.film.road, reaction: e.film.reaction, both: true }, e.other.reaction), [drive]);
+  const told = mode === "film" && chat.open && chat.stage.kind === "cars" && chat.experiment ? chat.experiment : null;
+  const toldNames = useMemo<[string, string] | null>(() => told && [compare(told).title[chat.lang], FILM_NAME[chat.lang]], [told, chat.lang]);
+  // One picture in 3D has one wall. Two different roads are drawn as two lanes.
+  const lanes = flat || Boolean(told && told.film.road.D !== told.other.road.D);
+  const panel = part !== "brake" && !mode;
+  const camera = told ? "pair" : scene.live && time < run.bite + 0.25 && !over ? "drive" : scene.ghost?.road && run.touch ? "twin" : "auto";
+  const look = useMemo<Look>(() => ({ values: run.values, run, guess: null, pair: [null, null], goal: null, within: 0, before: [], open: over, arrows: false, camera, other, ghost: toldNames ? toldNames[1] : scene.ghost?.road && over ? `${scene.ghost.name}: ${other?.touch ? `hit at ${S.kmh(other.touch.v).toFixed(1)} km/h` : "stopped"}` : scene.ghost?.name, names: { goal: "", guess: toldNames ? toldNames[0] : scene.ghost?.road ? "Your run" : scene.ghost?.name === "The old code" ? "Your repaired code" : panel ? "Your code" : "Now" } }), [run, over, camera, other, scene, panel, toldNames]);
+  const insets = useMemo(() => (told ? cell : panel ? (wide ? { left: 600, right: 16, top: 56, bottom: 60 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide ? 90 : 90, bottom: Math.max(0, room - 30) }), [panel, wide, room, told, cell]);
   const f = run.at(time);
-  const view = flat ? (
-    <div className={`absolute inset-0 p-4 ${panel ? "lg:pl-[620px] max-lg:pb-[490px]" : ""}`} style={panel ? undefined : { paddingBottom: room, paddingTop: 60 }}><BrakeFlat run={run} other={other} time={time} names={scene.ghost?.both ? [scene.ghost.name === "The old code" ? "Your repaired code" : "Your code", scene.ghost.name] : undefined} /></div>
+  const view = lanes ? (
+    <div className={`absolute inset-0 p-4 ${panel ? "lg:pl-[620px] max-lg:pb-[490px]" : ""}`} style={told ? { paddingLeft: cell.left + 16, paddingRight: cell.right + 16, paddingTop: cell.top + 8, paddingBottom: cell.bottom + 8 } : panel ? undefined : { paddingBottom: room, paddingTop: 60 }}><BrakeFlat run={run} other={other} time={time} names={toldNames ? toldNames : scene.ghost?.both ? [scene.ghost.name === "The old code" ? "Your repaired code" : "Your code", scene.ghost.name] : undefined} /></div>
   ) : (
     <View3D id="latest-brake" look={look} clock={clock} tell={TELL} insets={insets} onFail={() => setFlat(true)} turn={turn} clear={hud} />
   );
@@ -284,10 +294,10 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
   const contact = run.touch && time >= run.touch.t ? run.touch.v : null;
 
   return (
-    <Frame title={TITLE} parts={PARTS} at={part} done={done} go={turnTo} scene={<div className="absolute inset-0" data-testid="seek-flight">{view}</div>}>
+    <Frame title={TITLE} parts={PARTS} at={part} done={done} go={turnTo} still={mode === "film" && chat.open} scene={<div className="absolute inset-0" data-testid="seek-flight">{view}</div>}>
       <p ref={hud} hidden={mode === "film"} className="pointer-events-none absolute right-4 top-12 z-10 rounded bg-[#04060a]/70 px-3 py-1 text-right font-mono text-xl font-semibold sm:right-8 sm:top-14 sm:text-3xl" aria-hidden="true" data-testid="stop-speed">{contact !== null ? <span className="text-2xl text-[#ff9b80] sm:text-5xl">{(contact * 3.6).toFixed(0)} km/h</span> : `${(f.vx * 3.6).toFixed(0)} km/h`}<span className="block text-base font-normal text-muted">{contact !== null ? "at impact" : `${f.vx.toFixed(1)} m/s`}</span></p>
       {mode === "film" && files ? (
-        <Film files={files} state={kept.film} change={editFilm} onTest={() => (stand(S.ROAD), setTrial({ wait: S.NAIVE, reaction: REACT, busy: false }), setMode("test"))} onChallenge={(m) => (setMore(m), turnTo("wet"))} close={() => setMode(null)} />
+        <Film files={files} state={kept.film} change={editFilm} onTest={() => (stand(S.ROAD), setTrial({ wait: S.NAIVE, reaction: REACT, busy: false }), setMode("test"))} onChallenge={(m) => (setMore(m), turnTo("wet"))} close={() => setMode(null)} ask={{ chat, change: setChat, time, drive: both, bar: film, place: setCell }} />
       ) : mode === "test" ? (
         <>
           <header className="pointer-events-none relative px-4 sm:px-8"><h1 className="max-w-[60%] text-2xl leading-none [text-shadow:0_2px_20px_rgb(4_6_10)] sm:text-4xl">Does 1.75 seconds work?</h1></header>
