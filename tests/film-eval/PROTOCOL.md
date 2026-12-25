@@ -26,3 +26,5 @@ A question that can be read in two ways gets all labels that a teacher would acc
 5. It says that it does not know for at least 90% of the foreign questions.
 
 Every miss is published. If a mark is missed, that is written down. A repair afterwards needs new questions before a new number may be quoted.
+
+**Before the score (25 December 2026).** Gemma wrote 236 questions for 74 requests. One copy was left out, 235 stay. They were read and labelled after the understanding was committed (3bcc764) and before anything ran on them. Many are not what a student would type: some "Banglish" is English or not understandable, the "wrong" group holds several right statements, and the "unclear" group is vague in general instead of asking for a change without saying of what. They stay in, with the labels that a teacher would accept. No second reader has checked the labels.
