@@ -58,6 +58,12 @@ const has = (a, id) => assert.equal(a.topic, id, `${a.topic} instead of ${id}: $
   assert.equal(talkTo(50)("show me visually").propose.do, "divide_triangle");
   has(talkTo(60)("Where did this equation come from?"), "formula");
 }
+{ // A number that is only mentioned is no wish, and "how does X affect Y" is a question. Found by the first fresh set.
+  has(talkTo(60)("How does the driver's reaction time affect the stopping distance?"), "driver"); has(talkTo(40)("Why does the car go 14 meters in 0.7 seconds?"), "fourteen"); has(talkTo(60)("What is the relationship between the speed and the stopping distance?"), "square");
+  const a = talkTo(40)("The car goes 20 m/s and the driver needs 0.7 seconds, right?"); assert.equal(a.propose, undefined);
+  assert.equal(talkTo(105)("Why is the area the distance? Show me visually.").propose.do, "divide_triangle");
+  assert.equal(talkTo()("What if the driver reacts twice as quickly?").now.other.reaction, 0.35);
+}
 { // Unclear, impossible and foreign questions
   let ask = talkTo(60), a = ask("what if I double it?"); assert.equal(a.kind, "choose"); a = ask(a.choose[1].text); assert.equal(a.now.other.road.D, 120);
   a = talkTo()("what if the car goes 5000 km/h"); assert.ok(a.why, "an impossible speed was accepted"); assert.equal(a.now, null);

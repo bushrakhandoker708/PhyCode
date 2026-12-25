@@ -43,8 +43,10 @@ const FILMS: Record<string, Knowledge> = { [MISSING14.film]: MISSING14 };
 /* ---- One small vocabulary for English, Bengali and Bengali in English letters ---- */
 const B = "(?<![a-z])", E = "(?![a-z])";
 const w = (list: string) => new RegExp(`${B}(?:${list})${E}`, "g");
+const F = "(?=[\\s?!.,।]|$)";
 /** What stands on the right is what the rules below read. The order matters: longer expressions first. */
 const LEXICON: [RegExp, string][] = [
+  [/\b(?:no|zero|without(?: any)?) (?:friction|grip|brakes?)\b|(?:ঘর্ষণ|ব্রেক) (?:না থাকলে|ছাড়া)|\b(?:friction|brake) (?:na thakle|chara)\b/g, " brake is 0 "], [/(?:কী|কি) হবে|\bki hobe\b|\bkemon hobe\b|কেমন হবে/g, " what happens "], [/ঋণাত্মক|\bminus \d+(?= (?:metres|m\b|km))/g, " negative "], [/\b(?:infinite|unlimited|infinity)\b|অসীম/g, " 1000000 times "],
   [/সিদ্ধান্ত\S*|ঠিক কর(?:ে|ার)/g, " decide "], [/প্রতিক্রিয়া\S*|রিঅ্যাকশন\S*|রিয়াকশন\S*/g, " reaction "], [/ব্রেক\S*/g, " brake "],
   [/বেগ\S*|গতি\S*|স্পিড\S*|স্পীড\S*/g, " speed "], [/জোরে|দ্রুত|তাড়াতাড়ি/g, " fast "], [/ধীরে?|আস্তে/g, " slow "],
   [/রাস্তা\S*|দূরত্ব\S*|দুরত্ব\S*|পথ\S*/g, " road "], [/দেয়াল\S*|দেওয়াল\S*/g, " wall "], [/চালক\S*|ড্রাইভার\S*/g, " driver "],
@@ -56,20 +58,22 @@ const LEXICON: [RegExp, string][] = [
   [/সহজ\S*/g, " simpler "], [/গাণিতিক\S*|গণিত\S*|অঙ্ক\S*|অংক\S*/g, " mathematically "], [/আবার/g, " again "], [/দেখাও|দেখান/g, " show me "], [/(?:বুঝিয়ে|ব্যাখ্যা|বোঝাও|বলো)\S*/g, " explain "], [/বুঝি নি|বুঝিনি|বুঝলাম না|বুঝি না/g, " not understand "],
   [/কোডিং|প্রোগ্রামিং/g, " coding "], [/কোড\S*/g, " code "], [/চ্যালেঞ্জ\S*|সমস্যা\S*/g, " challenge "], [/চেষ্টা\S*/g, " try "], [/নিজে/g, " myself "],
   [/বৃষ্টি\S*|ভেজা|পিচ্ছিল/g, " wet "], [/ক্লান্ত\S*/g, " tired "], [/লম্বা|বেশি/g, " more "], [/কম\S*/g, " less "], [/দূরে|দুরে/g, " further "], [/আগে/g, " earlier "], [/পরে|দেরি\S*/g, " later "], [/ধাক্কা\S*|দুর্ঘটনা\S*/g, " crash "], [/হলে|হতো|হত|করলে|যদি/g, " if "], [/থাম\S*/g, " stop "], [/সময়\S*/g, " time "], [/বাদ|বিয়োগ/g, " subtract "], [/হারা\S*/g, " missing "],
+  [/ঘর্ষণ\S*|গ্রিপ\S*/g, " brake grip "], [/বাড়া\S*|বাড়ে|বেড়ে/g, " increase "], [/ভালো/g, " better "], [/শক্তিশালী/g, " stronger "], [/দুর্বল/g, " weaker "], [/আরও|আরো/g, " more "], [/পরিবর্তন\S*|বদলা\S*|বদলে/g, " change "], [/অন্য\S*/g, " different "], [/সঠিক|ঠিক/g, " correct "], [/প্রভাব\S*/g, " affect "], [/সম্পর্ক\S*/g, " relation "], [/গুরুত্ব\S*/g, " important "], [/দুটি|দুটো|দুই/g, " two "], [/আলাদা|পার্থক্য/g, " difference "], [/একই/g, " same "], [new RegExp(`পার(?:ছে|বে|ে|লো|ল|ি|ছি) না${F}`, "g"), " not "], [/লাফ|অদৃশ্য/g, " missing "],
   // Banglish
+  [w("ghorshon|ghorson|friction|grip"), " brake grip "], [w("bar(?:ale|aile|alo|ay|iye|be)|bere|bar[ea]"), " increase "], [w("bhalo|valo"), " better "], [w("aro|ar o"), " more "], [w("poriborton|bodla(?:le|y|lo)?|chang(?:e|ed) (?:korle|korlei|dile|hole|kore|hoy|hoye)"), " change if "], [w("onno|different"), " different "], [w("thik|sothik|shothik"), " correct "], [w("alada"), " difference "], [w("par(?:be|chi|chhi|che|lo|lam|e) ?na"), " not "], [w("react korte|react korar|react"), " reaction "],
   [w("dwigun|digun|dbigun|dui ?gun|dugun|double kore|dbl"), " double "], [w("tin ?gun|tingun"), " triple "], [w("char ?gun"), " 4 times "], [w("ordhek|ordek|ardhek|adha"), " half "], [/(\d+(?:\.\d+)?) ?gun(?![a-z])/g, " $1 times "],
   [w("goti(?:beg)?(?:r|te|ta)?|beg(?:er|e|ta)?|spee?d(?:er|e|ta)?"), " speed "], [w("jore|taratari|druto"), " fast "], [w("aste|dhire"), " slow "],
   [w("rasta(?:r|ta|y)?|durotto(?:r|ta)?|durotbo|durotto|poth"), " road "], [w("deyal(?:er|e)?|dewal"), " wall "], [w("gari(?:r|ta|ti)?|gaari"), " car "], [w("chalok(?:er)?|driver(?:er|ta)"), " driver "],
   [w("brek(?:er|e)?|brake(?:er|r|ta)"), " brake "], [w("protikriya(?:r)?|reaction(?:er)?"), " reaction "], [w("shiddhanto|siddhanto"), " decide "], [w("khetrofol|khetrophol"), " area "], [w("tribhuj(?:er|ta)?|trivuj"), " triangle "], [w("gor"), " average "], [w("shutro|sutro|somikoron|shomikoron"), " equation "], [w("ojon|bhari|vari|bhor"), " heavy mass "], [w("modhakorshon|mohakorsho"), " gravity "],
-  [w("keno|kano|knw|kn"), " why "], [w("kivabe|kibhabe|kemne|kemon kore"), " how "], [w("kothay|kotha theke|kothat?heke|koi theke"), " where from "], [w("koto(?:tuku)?"), " how much "], [w("banglay?|bangla te|banglate"), " bengali "],
-  [w("shohoj(?:e|vabe|bhabe)?|sohoj(?:e|vabe|bhabe)?|sohoj kore|easily"), " simpler "], [w("onko|onke|gonit(?:e|ik)?|math(?:s)? e|math diye|onko diye"), " mathematically "], [w("abar"), " again "], [w("dekhao|dekhaw|dekhan"), " show me "], [w("bujhao|bujhaw|bujhiye(?: dao| bolo)?|bolo|byakkha(?: koro)?|bekkha"), " explain "], [w("bujhi ?nai|bujhini|bujhi ni|bujhlam na|bujhi na|bujhtesi na|bujhchi na"), " not understand "],
+  [w("keno|kano|knw|kn"), " why "], [w("ki ?vabe|ki ?bhabe|kemne|kemon kore"), " how "], [w("karon|reasons?|logic"), " reason "], [w("path|raasta|rastar"), " road "], [w("kothay|kotha theke|kothat?heke|koi theke"), " where from "], [w("koto(?:tuku)?"), " how much "], [w("banglay?|bangla te|banglate"), " bengali "],
+  [w("shohoj(?:e|vabe|bhabe)?|sohoj(?:e|vabe|bhabe)?|easily|easy|easier|simple|simply|plain words"), " simpler "], [w("bujhte (?:parchi|parlam|pari) ?na|bujhte not"), " not understand "], [w("onko|onke|gonit(?:e|ik)?|math(?:s)? e|math diye|onko diye"), " mathematically "], [w("abar"), " again "], [w("dekhao|dekhaw|dekhan"), " show me "], [w("bujhao|bujhaw|bujhiye(?: dao| bolo)?|bolo|byakkha(?: koro)?|bekkha"), " explain "], [w("bujhi ?nai|bujhini|bujhi ni|bujhlam na|bujhi na|bujhtesi na|bujhchi na"), " not understand "],
   [w("bristi(?:te)?|brishti(?:te)?|bheja|veja|bhija|vija|pichol|pichhil"), " wet "], [w("klanto"), " tired "], [w("beshi|besi|lomba|boro"), " more "], [w("kom(?:ale|le)?"), " less "], [w("dure|dore"), " further "], [w("age"), " earlier "], [w("pore|deri(?:te)?"), " later "], [w("hole|hoile|korle|jodi"), " if "], [w("tham(?:te|be|lo|le|e)"), " stop "], [w("shomoy|somoy|time e"), " time "], [w("nije"), " myself "], [w("dhakka"), " crash "],
   // English
   [w("half a second|half second"), " 0.5 seconds "], [w("(?:hits?|slams?|press(?:es)?|steps? on|touch(?:es)?) (?:on )?the brakes?"), " brake "], [w("as soon as|immediately|instantly|right away|at once|straight away"), " immediately "], [w("what'?s|wats|wat is"), " what is "], [w("don'?t|dont|doesn'?t|doesnt|do not|does not|didn'?t"), " not "],
   [w("yellow|golden"), " gold "], [w("grey|gray|white|red|blue|silver|other|first|second one"), " "], [w("2 ?\\*? ?a|two a"), " equation "], [w("velocities"), " speed "],
   [w("no brakes?|brakes? (?:fail(?:s|ed)?|not work(?:ing)?|are broken|broke)|no friction|zero friction|without (?:friction|brakes?)"), " brake is 0 "], [w("one second"), " 1 seconds "], [w("two seconds"), " 2 seconds "],
   [w("two[- ]?fold|twice|doubled|doubling|doubles|two times|2x"), " double "], [w("three[- ]?fold|thrice|tripled|tripling|triples|three times|3x"), " triple "], [w("four times|quadrupled?"), " 4 times "], [w("five times"), " 5 times "], [w("ten times"), " 10 times "], [w("halved?|halving"), " half "],
-  [w("velocity|velocities|speeds|speeding"), " speed "], [w("faster|quicker"), " faster "], [w("slower"), " slower "], [w("track|street|barrier distance|distances?"), " road "], [w("wall|barrier"), " wall "], [w("brakes|braking|breaks|breaking|deceleration|brak\\w*"), " brake "], [w("decelerat\\w+"), " brake deceleration "], [w("reacts?|reacting|reaction time|reflex\\w*"), " reaction "], [w("decides?|deciding|decision"), " decide "],
+  [w("velocity|velocities|speeds|speeding"), " speed "], [w("faster|quicker"), " faster "], [w("slower"), " slower "], [w("track|street|barrier distance|distances?"), " road "], [w("wall|barrier"), " wall "], [w("affects?|effects?|influences?|impacts?|implications?"), " affect "], [w("relationships?|relates?|related|connected|connection|linked|depends?|depend"), " relation "], [w("disappear(?:s|ed)?|vanish(?:ed)?|went missing|lost|forgot(?:ten)?|gone"), " missing "], [w("hit(?:s|ting)?|crash(?:es|ed|ing)?|collid\\w+|smash\\w*"), " crash "], [w("stopp(?:ing|ed)|stops"), " stop "], [w("slow(?:s|ed|ing)?(?: it| the car)? down|slowing"), " slowdown "], [w("minus|subtract(?:s|ed|ing)?|take away|taking away"), " subtract "], [w("brakes|braking|breaks|breaking|deceleration|brak\\w*"), " brake "], [w("decelerat\\w+"), " brake deceleration "], [w("reacts?|reacting|reaction time|reflex\\w*"), " reaction "], [w("decides?|deciding|decision"), " decide "],
   [w("formula|formulas|equations|eqn"), " equation "], [w("km ?/ ?h|kmh|kph|kmph|kilomet(?:re|er)s? (?:per|an) hour"), " km/h "], [w("mph|miles (?:per|an) hour"), " mph "], [w("m ?/ ?s|mps|met(?:re|er)s? (?:per|a) second"), " m/s "], [/(\d) ?(?:m|met(?:er|re)s?)(?![a-z/])/g, "$1 metres "], [/(\d) ?(?:s|secs?|seconds?)(?![a-z])/g, "$1 seconds "],
   [w("rain(?:y|ing|s)?|wet|icy|ice|slippery|snow(?:y)?"), " wet "], [w("drunk|sleepy|tired|distracted|texting|on (?:his|her|their|the) phone"), " tired "],
   [w("weight|heavier|heavy|mass|loaded|truck|lorry"), " heavy mass "], [w("moon|mars|jupiter|gravitational"), " gravity "], [w("bangla|bengali|bangali"), " bengali "],
@@ -78,7 +82,8 @@ const LEXICON: [RegExp, string][] = [
 export function plain(text: string): string {
   let out = ` ${text.toLowerCase().normalize("NFC").replace(/য়/g, "য়").replace(/ড়/g, "ড়").replace(/[’‘`]/g, "'").replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))} `;
   for (const [from, to] of LEXICON) out = out.replace(from, to).replace(/\s+/g, " ");
-  return out.replace(/\s+/g, " ").trim();
+  out = out.replace(/ more +(less|simpler|earlier|later|faster|slower|better|stronger|weaker|further|increase|double|half)(?= )/g, " $1");
+  return out.replace(/[?!।,;:]+|\.(?!\d)|[\ud800-\udfff\u2600-\u27bf\ufe0f]/g, (x) => (x === "," ? " , " : " ")).replace(/\s+/g, " ").trim();
 }
 
 /* ---- What shall be changed? ---- */
@@ -88,12 +93,22 @@ interface Found {
   took: boolean;
   /** "What if I double it?" */
   loose: Change | null;
+  /** A quantity without an amount. */
+  named: Quantity | null;
 }
 const NUM = "(-?\\d+(?:\\.\\d+)?)";
 const KINDS: [Quantity, RegExp][] = [
   ["reaction", /\breaction\b|\bseconds to react|\btired\b/], ["decision", /\bdecide\b|\bbrakes? (?:\w+ )?(?:earlier|later|sooner)|\b(?:earlier|later|sooner)\b/], ["deceleration", /\bbrake\b|\bwet\b|\bgrip\b|\btyres?\b/], ["speed", /\bspeed\b|\bfaster\b|\bslower\b|\bfast\b|\bslow\b|\bkm\/h|\bmph|\bm\/s\b/], ["distance", /\broad\b|\bwall\b|\blonger\b|\bfurther\b|\bshorter\b|\bcloser\b|\bmetres (?:away|ahead|before|further|of road)/], ["reaction", /\bdriver\b/],
 ];
 function amount(s: string, q: Quantity | null): { change: Change; took: boolean } | null {
+  s = s.replace(/\binstead of -?\d+(?:\.\d+)?(?: (?:metres|seconds|km\/h|m\/s|mph))?|(?:^| )-?\d+(?:\.\d+)?(?: (?:এর|er|থেকে|theke))? (?:change|bodole)(?= )/g, " ");
+  const down = /\b(?:reduce\w*|less|lower\w*|slower|weaker|shorter|decreas\w*|cut)\b/.test(s), quick = q === "reaction" && /\b(?:quick\w*|fast\w*|sooner)\b/.test(s);
+  const factor = new RegExp(`\\bfactor (?:of )?${NUM}`).exec(s);
+  if (factor) return { change: { times: down || quick ? 1 / Number(factor[1]) : Number(factor[1]) }, took: false };
+  if (quick && /\b(?:double|triple)\b/.test(s)) return { change: { times: /\btriple\b/.test(s) ? 1 / 3 : 0.5 }, took: false };
+  const step = new RegExp(`\\b(?:increase|raise|reduce|decrease|lower)[a-z]*\\b.{0,14}\\bby ${NUM}|\\b${NUM} (?:diye|দি\\S+|করে) (?:increase|less)`).exec(s);
+  if (step && !/%|percent/.test(s)) return { change: { add: Number(step[1] ?? step[2]) * (down ? -1 : 1) * (q === "speed" && /km\/h/.test(s) ? 1 / 3.6 : 1) }, took: false };
+  if (/\bnegative\b/.test(s)) return { change: { value: -1 }, took: false };
   const times = new RegExp(`${NUM} (?:times|x)\\b|\\bby (?:a factor of )?${NUM}(?= |$)(?! (?:metres|seconds|km|m\\/s))`).exec(s);
   if (/\btriple\b/.test(s)) return { change: { times: 3 }, took: false };
   if (/\bhalf as (?:much|strong|good|well|fast|long)|\bhalf\b/.test(s)) return { change: { times: 0.5 }, took: false };
@@ -106,7 +121,7 @@ function amount(s: string, q: Quantity | null): { change: Change; took: boolean 
   const unit: Partial<Record<Quantity, [RegExp, number][]>> = {
     speed: [[new RegExp(`${NUM} ?km/h`), 1 / 3.6], [new RegExp(`${NUM} ?mph`), 0.44704], [new RegExp(`${NUM} ?m/s(?! ?\\^?2|²)`), 1]],
     distance: [[new RegExp(`${NUM} metres`), 1]], reaction: [[new RegExp(`${NUM} seconds`), 1]], decision: [[new RegExp(`${NUM} seconds`), 1]],
-    deceleration: [[new RegExp(`${NUM} ?m/s ?(?:\\^ ?)?(?:2|²)`), 1]],
+    deceleration: [[new RegExp(`${NUM} ?m/s`), 1]],
   };
   for (const [re, k] of (q && unit[q]) || []) {
     const m = re.exec(s);
@@ -114,38 +129,44 @@ function amount(s: string, q: Quantity | null): { change: Change; took: boolean 
   }
   const bare = new RegExp(`\\b(?:to|at|is|was|were|of|=|with) ${NUM}(?= |$|\\?)(?! (?:metres|seconds|km|times|m\\/s|mph))`).exec(s);
   if (bare) return { change: { value: Number(bare[1]) }, took: false };
+  // "Speed 30": one number beside one quantity.
+  const only = s.match(/-?\d+(?:\.\d+)?/g);
+  if (q && q !== "decision" && only?.length === 1 && !/\d (?:metres|seconds|km\/h|m\/s|mph|times)/.test(s)) return { change: { value: Number(only[0]) }, took: false };
   // A direction without a number. Phi takes one and says so.
   if (q === "speed" && /\bfaster\b|\bmore\b|\bincrease|\bhigher\b|\braise/.test(s)) return { change: { times: 1.5 }, took: true };
   if (q === "speed" && /\bslower\b|\bless\b|\blower|\breduce|\bdecrease/.test(s)) return { change: { times: 0.5 }, took: true };
-  if (q === "deceleration" && /\bwet\b|\bweak|\bworse|\bless\b|\bbad/.test(s)) return { change: { times: 0.5 }, took: true };
-  if (q === "deceleration" && /\bstrong|\bbetter|\bmore\b|\bharder/.test(s)) return { change: { times: 1.25 }, took: true };
+  if (q === "deceleration" && /\bwet\b|\bweak|\bworse|\bless\b|\bbad|\breduc|\bdecreas/.test(s)) return { change: { times: 0.5 }, took: true };
+  if (q === "deceleration" && /\bstrong|\bbetter|\bmore\b|\bharder|\bincreas/.test(s)) return { change: { times: 1.25 }, took: true };
   if (q === "reaction" && /\bimmediately\b/.test(s)) return { change: { value: 0 }, took: false };
-  if (q === "reaction" && /\btired\b|\bslow|\blater\b|\blonger|\bmore\b/.test(s)) return { change: { times: 2 }, took: true };
+  if (q === "reaction" && /\btired\b|\bslow|\blater\b|\blonger|\bmore\b|\bincreas/.test(s)) return { change: { times: 2 }, took: true };
   if (q === "reaction" && /\bfast|\bquick|\bsooner|\bearlier|\bless\b|\bno\b|\bzero\b/.test(s)) return { change: /\bno\b|\bzero\b/.test(s) ? { value: 0 } : { times: 0.5 }, took: !/\bno\b|\bzero\b/.test(s) };
   if (q === "decision" && /\bearlier|\bsooner/.test(s)) return { change: { add: -0.5 }, took: true };
   if (q === "decision" && /\blater/.test(s)) return { change: { add: 0.5 }, took: true };
-  if (q === "distance" && /\blonger|\bfurther|\bmore\b/.test(s)) return { change: { times: 1.5 }, took: true };
-  if (q === "distance" && /\bshorter|\bcloser|\bless\b/.test(s)) return { change: { times: 0.75 }, took: true };
+  if (q === "distance" && /\blonger|\bfurther|\bmore\b|\bincreas/.test(s)) return { change: { times: 1.5 }, took: true };
+  if (q === "distance" && /\bshorter|\bcloser|\bless\b|\breduc|\bdecreas/.test(s)) return { change: { times: 0.75 }, took: true };
   return null;
 }
 const kindOf = (s: string) => KINDS.filter(([, re]) => re.test(s)).map(([q]) => q);
 function changesIn(s: string): Found {
-  const found: Found = { set: {}, took: false, loose: null };
+  const found: Found = { set: {}, took: false, loose: null, named: null };
   // "Twice the speed and half the road": every part has its own number.
   if (/\bneeds?\b|\btakes?\b|\bhow much\b/.test(s) && /\bspeed\b|\bfast/.test(s) && /\broad\b/.test(s)) s = s.replace(/\b(?:(?:double|triple|half|more|\d+ times) (?:the |as (?:much|long) )?)?road\b/g, " ");
   const parts = s.split(/\b(?:and|but|with|while|plus|ar|o|kintu)\b|,|আর|এবং|কিন্তু/).map((x) => x.trim()).filter(Boolean);
   for (const part of parts.length > 1 && parts.filter((x) => kindOf(x).length).length > 1 ? parts : [s]) {
     const kinds = kindOf(part);
     // "brake 1 second earlier" is about the decision, "the road" beside a speed is only where the car drives.
-    let q: Quantity | null = kinds[0] ?? null;
-    if (kinds.includes("speed") && !/\breaction\b|\bdecide\b|\bbrake\b.*\b(?:double|half|triple|times|stronger|weaker)|\b(?:double|half|triple) (?:the |as )?(?:brake|strong)/.test(part) && /\bspeed\b|km\/h|mph|\bfaster\b|\bslower\b|\bm\/s\b(?! ?\^?2|²)|\bfast\b/.test(part)) q = "speed";
+    let q: Quantity | null = kinds[0] ?? (/\d metres\b/.test(part) && !/\b(?:how|why|missing|where)\b/.test(s) ? "distance" : null);
+    if (kinds.includes("speed") && !/\breaction\b|\bdecide\b|\bbrake\b.*\b(?:double|half|triple|times|stronger|weaker)|\b(?:double|half|triple) (?:the |as )?(?:brake|strong)/.test(part) && (/\bspeed\b|km\/h|mph/.test(part) || (!kinds.includes("deceleration") && /\bfaster\b|\bslower\b|\bm\/s\b|\bfast\b/.test(part)))) q = "speed";
     if (q === "deceleration" && /\b(?:earlier|later|sooner)\b/.test(part)) q = "decision";
     if (q === "decision" && /\breaction\b/.test(part)) q = "reaction";
-    if (q === "speed" && /\broad\b/.test(part) && /\broad\b.{0,18}\b(?:double|triple|half|longer|shorter|\d+ (?:times|metres))|\b(?:double|triple|half) (?:of )?(?:the )?road\b/.test(part)) q = "distance";
+    if (q === "speed" && /\broad\b/.test(part) && !kinds.includes("deceleration") && /\broad\b.{0,18}\b(?:double|triple|half|longer|shorter|\d+ (?:times|metres))|\b(?:double|triple|half) (?:of )?(?:the )?road\b/.test(part)) q = "distance";
     // "Twice as fast needs twice the road": the road is what the student expects, not a change.
-    if (q === "distance" && found.set.speed) continue;
+    if (q === "distance" && found.set.speed && /\bneeds?\b|\btakes?\b|\bhow much\b/.test(s)) continue;
     const a = amount(part, q);
-    if (!a) continue;
+    if (!a) {
+      if (q) found.named ??= q;
+      continue;
+    }
     if (!q) found.loose = a.change;
     else (found.set[q] = a.change), (found.took ||= a.took);
   }
@@ -157,13 +178,14 @@ interface Doc {
   note: Note;
   count: Map<string, number>;
   size: number;
+  asked: Set<string>[];
 }
 interface Index {
   docs: Doc[];
   mean: number;
   rare: (word: string) => number;
 }
-const FILL = new Set("hoy hole holo hoye hobe hoise hoyeche ta ti ki er ei eta ota je gelo ashlo aslo elo ache achhe chilo lage lagbe laglo kora kore koro korte korbo jabe jay jai theke te to ar o na ni amar ami tumi apni bhai vai please plz pls so right also bit part thing exactly actually kind sort because its im can't how's মানে হয় হলো হয়েছে হয়ে লাগে লাগবে গেল আসে আসলো এল এটা ওটা টা টি থেকে করে করা করতে হবে আছে ছিল এত এতো তো আমি আমার তুমি what if is the a an does do did it that this why how come from where me my you your i we to of in on and or so be will would can could should there here tell show explain please mean means need needs get gets make makes just really about than then when which who like for at with by not are was were has have had".split(" "));
+const FILL = new Set("korlam korlei korlo korbe hocche hochhe hochche jeno dhorbo dhoro dekha dekho ekhon tahole kintu kichu khub onek ektu emon hoy hole holo hoye hobe hoise hoyeche ta ti ki er ei eta ota je gelo ashlo aslo elo ache achhe chilo lage lagbe laglo kora kore koro korte korbo jabe jay jai theke te to ar o na ni amar ami tumi apni bhai vai please plz pls so right also bit part thing exactly actually kind sort because its im can't how's মানে হয় হলো হয়েছে হয়ে লাগে লাগবে গেল আসে আসলো এল এটা ওটা টা টি থেকে করে করা করতে হবে আছে ছিল এত এতো তো আমি আমার তুমি what if is the a an does do did it that this why how come from where me my you your i we to of in on and or so be will would can could should there here tell show explain please mean means need needs get gets make makes just really about than then when which who like for at with by not are was were has have had".split(" "));
 const wordsOf = (text: string) => tokens(plain(text).split(" ").filter((x) => !FILL.has(x.replace(/[?!.,;:।]+$/, ""))).join(" ")).filter((x) => !FILL.has(x));
 const INDEX = new Map<string, Index>();
 function indexOf(k: Knowledge): Index {
@@ -173,7 +195,7 @@ function indexOf(k: Knowledge): Index {
     const list = [...note.asked.flatMap(wordsOf), ...note.asked.flatMap(wordsOf), ...wordsOf(note.say.en), ...wordsOf(note.simple.en)];
     const count = new Map<string, number>();
     for (const x of list) count.set(x, (count.get(x) ?? 0) + 1);
-    return { note, count, size: list.length };
+    return { note, count, size: list.length, asked: note.asked.map((a) => new Set(wordsOf(a))) };
   });
   const seen = new Map<string, number>();
   for (const { count } of docs) count.forEach((_, x) => seen.set(x, (seen.get(x) ?? 0) + 1));
@@ -184,12 +206,12 @@ function indexOf(k: Knowledge): Index {
 /** Below this share of known words Phi says that the film does not answer it. Set with the development questions only. */
 export const ENOUGH = 0.55;
 /** `context: false` is the plain word search without the scene, kept as the baseline of the evaluation. */
-export function findNote(k: Knowledge, question: string, scene: string, { context = true } = {}): { note: Note; covers: number; score: number }[] {
+export function findNote(k: Knowledge, question: string, scene: string, { context = true } = {}): { note: Note; covers: number; near: number; score: number }[] {
   const { docs, mean, rare } = indexOf(k);
   const asked = Array.from(new Set(wordsOf(question)));
   if (!asked.length) return [];
   const all = asked.reduce((s, x) => s + rare(x), 0);
-  return docs.map(({ note, count, size }) => {
+  return docs.map(({ note, count, size, asked: ways }) => {
     let [score, covered] = [0, 0];
     for (const x of asked) {
       const n = count.get(x);
@@ -199,13 +221,69 @@ export function findNote(k: Knowledge, question: string, scene: string, { contex
     }
     // Close to one of the written ways to ask for it?
     let near = 0;
-    if (context) for (const a of note.asked) {
-      const theirs = new Set(wordsOf(a)), both = asked.filter((x) => theirs.has(x)).length;
+    if (context) for (const theirs of ways) {
+      const both = asked.filter((x) => theirs.has(x)).length;
       near = Math.max(near, both / (theirs.size + asked.length - both || 1));
     }
     const here = context && note.scenes.includes(scene) ? 1.25 : 1;
-    return { note, covers: covered / all, score: score * (covered / all) * here * (1 + near) };
+    return { note, covers: covered / all, near, score: score * (covered / all) * here * (1 + near) };
   }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score);
+}
+
+/* ---- What a question is about: numbers and ideas of the film ---- */
+type Cue = [RegExp, Record<string, number>];
+const REL = /\baffect\b|\brelation\b|\bimportant\b|\bmatters?\b|\bcritical\b|\brole\b|\bchanges?\b|\bdifference\b|\bhelps?\b/;
+const CUES: Cue[] = [
+  [/\b14\b/, { fourteen: 3, missing: 1 }], [/\b25\b/, { triangle: 3, formula: 1 }], [/\b35\b/, { left: 2.5, wait: 1.5 }], [/\b1\.75\b/, { wait: 3 }], [/\b1\.05\b/, { subtract: 3, same: 1 }], [/\b21\b/, { parts: 3.5 }], [/\b2\.5\b/, { stoptime: 3 }], [/\b0\.7\b/, { seventenths: 2.5, reaction: 1.5, subtract: 1 }], [/\b60\b/, { parts: 1.5, left: 1 }],
+  [/\b8 m\/s/, { slowing: 3.5 }], [/\b10 m\/s/, { average: 2 }], [/km\/h/, { kmh: 3 }],
+  [/\baverage\b/, { average: 4 }], [/\barea\b/, { area: 4 }], [/\btriangle\b/, { triangle: 2.5, area: 1 }], [/\bgraph\b|\baxis\b|\bcurve\b/, { graph: 3 }], [/\bslices?\b|\brectangles?\b/, { area: 3 }], [/\bequation\b|\bderiv/, { formula: 3 }], [/\bsquared?\b|\bv\*\*2/, { square: 2.5, formula: 1.5 }],
+  [/\bgold\b/, { fourteen: 2.5, missing: 1.5 }], [/\bmissing\b/, { missing: 3.5 }], [/\bcrash\b/, { crash: 3 }], [/\bcrash\b.*\bnot\b/, { same: 3 }], [/\bstop(?: \S+)? (?:not|na|না)(?= |$)|\bnot (?:\S+ )?stop\b|\b(?:can't|cannot|won't|never) stop\b/, { crash: 3 }],
+  [/\bcode\b|\bfunction\b|\bvariable\b|\breturn\b|\bprogram\b|\bpython\b/, { python: 2.5, subtract: 1 }], [/\b(?:wrong|mistake|bug|error)\b/, { crash: 2.5 }], [/\bsubtract\b/, { subtract: 3.5 }], [/(?:^| )-1\b/, { minusone: 4 }], [/\bunits?\b/, { units: 3 }],
+  [/\bsame\b|\btwo cars?\b|\bboth cars?\b|\bsecond car\b|\bone car\b/, { same: 3 }], [/\bearlier\b|\bright time\b|\bin time\b/, { earlier: 2.5 }],
+  [/\b(?:weaker|stronger|better|worse) (?:the )?brake\b|\bbrake (?:grip )?(?:weaker|stronger|better|worse)\b/, { brakes: 3.5 }],
+  [/\breal (?:life|world|cars?|roads?|drivers?)\b|\brealistic\b|\btrue in\b/, { real: 4 }], [/\bslowdown\b|\bdeceleration\b/, { slowing: 3, brakes: 1 }], [/\bleft\b|\bremain/, { left: 4 }],
+  [/\bfaster\b.*\blonger\b|\blonger\b.*\bfaster\b|\bmore time\b|\bless time\b/, { challenge: 2 }], [/\blonger\b|\bextra (?:road|\d+ metres|distance)|\bmore road\b/, { room: 2.5 }], [/\bfaster\b|\bhigher speed\b|\bincreased? speed\b|\bspeed increase|\bmore speed\b/, { square: 2.5 }],
+];
+/** Two ideas together say more than each alone. */
+function ideas(s: string): Record<string, number> {
+  const out: Record<string, number> = {}, add = (x: Record<string, number>) => Object.entries(x).forEach(([id, n]) => (out[id] = (out[id] ?? 0) + n));
+  for (const [re, x] of CUES) if (re.test(s)) add(x);
+  const is = (re: RegExp) => re.test(s), reaction = is(/\breaction\b/), decide = is(/\bdecide\b/), brake = is(/\bbrake\b|\bdeceleration\b|\bslowdown\b/), road = is(/\broad\b|\bmetres?\b|\bspace\b|\bfar\b/), stop = is(/\bstop\b/), time = is(/\btime\b|\bseconds?\b|\blong\b/), speed = is(/\bspeed\b/), rel = REL.test(s);
+  if (rel && reaction) add({ driver: 3.5 });
+  if (rel && brake && !reaction) add({ brakes: 3 });
+  if (rel && speed && !reaction && !brake) add({ square: 3 });
+  if (rel && speed && !reaction && brake && !is(/\b8 m\/s/)) add({ square: 2 });
+  if (rel && road && !reaction && !brake && !speed && !stop) add({ room: 2 });
+  if (rel && reaction && brake && road) add({ parts: 2.5, driver: 1 });
+  if (reaction && (road || is(/\bstop\b/)) && !is(/\b14\b/)) add({ driver: 2, fourteen: is(/\b0\.7\b/) ? 3 : 1 });
+  if (is(/\b0\.7\b/) && road) add({ fourteen: 3 });
+  if (reaction && !road && !rel) add({ reaction: 2.5 });
+  if (decide && brake) add({ reaction: 3 });
+  if (stop && time && !reaction) add({ stoptime: 3 });
+  if ((stop || brake) && road && !reaction && !rel) add({ triangle: 3, formula: 1 });
+  if (is(/\b(?:total|whole|including|altogether|together|add up)\b/) && road) add({ parts: 3.5 });
+  if (rel && is(/\b0\.7\b|\b0\.7 seconds\b/) && time) add({ subtract: 2.5 });
+  if (brake && time && !road && !reaction) add({ stoptime: 1.5 });
+  return out;
+}
+/** Subjects that share a word with the film but are not in it. */
+const OTHER = /\bforce (?:needed|required|does)\b|\bcolou?rs?\b|রঙ|\brong\b|\bshoes?\b|\bengine\b|ইঞ্জিন|\blight\b|আলো|\bsound\b|\bprobability\b|\bprice\b|\bcosts?\b|\bbrand\b|\bfuel\b|\bmovie\b|\bvideo\b|ভিডিও|\bname\b|\bmusic\b|\bcheese\b|\bcats?\b/;
+/** Every explanation with its points: the ideas, the word search and what is on the screen. */
+function match(k: Knowledge, question: string, scene: string, last: Quantity | null, named: Quantity[] = []): { note: Note; points: number } | null {
+  const s = plain(question), about = ideas(s), found = new Map(findNote(k, question, scene).map((x) => [x.note.id, x]));
+  const main = k.scenes[scene]?.note, words = wordsOf(question).length;
+  const all = k.notes.map((note) => {
+    const search = found.get(note.id), idea = about[note.id] ?? 0;
+    let points = idea + (search ? 2 * search.covers + 3 * search.near : 0);
+    if (points <= 0) return { note, points: 0 };
+    if (note.scenes.includes(scene)) points += 0.75;
+    if (note.id === main) points += 0.5;
+    if (named.some((q) => WHY_AFTER[q] === note.id)) points += 2.5;
+    // After a change, a short "why" is about the change.
+    if (last && note.id === WHY_AFTER[last] && words < 6) points += 2;
+    return { note, points };
+  }).sort((a, b) => b.points - a.points);
+  return all[0] && all[0].points >= 3 ? all[0] : null;
 }
 
 /* ---- The answer ---- */
@@ -256,7 +334,7 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
   const change = (wish: Partial<Record<Quantity, Change>>, took = false) => {
     // "Double it again" counts from the number on the screen. Every other "twice" counts from the film.
     const o = experiment?.other, now = o && { speed: o.road.v, distance: o.road.D, deceleration: o.road.a, reaction: o.reaction, decision: o.wait };
-    const set = has(s, /\bagain\b|\bonce more\b|\banother (?:double|half)\b/) && now ? Object.fromEntries(Object.entries(wish).map(([q, c]) => [q, "times" in c! ? { value: now[q as Quantity] * c.times } : c])) as typeof wish : wish;
+    const set = (took || has(s, /\bagain\b|\bonce more\b|\banother (?:double|half)\b/)) && now ? Object.fromEntries(Object.entries(wish).map(([q, c]) => [q, "times" in c! ? { value: now[q as Quantity] * c.times } : c])) as typeof wish : wish;
     const all = Object.keys(set) as Quantity[];
     const last = all[all.length - 1];
     const note = about(WHY_AFTER[last]);
@@ -270,9 +348,18 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
     choose: (["speed", "distance", "deceleration", "reaction"] as const).map((q) => ({ label: NAMES[q], text: NAMES[q].en })),
   }, { open: c });
 
+  const howMuch = (q: Quantity) => answer({ kind: "choose", says: [t("Yes. How much?", "হ্যাঁ। কতটা?")], choose: ([["twice", "double"], ["half", "half"]] as const).map(([en, say]) => ({ label: t(`${en}: ${NAMES[q].en}`, `${say === "half" ? "অর্ধেক" : "দ্বিগুণ"}: ${NAMES[q].bn}`), text: `what if ${say} ${NAMES[q].en}` })) });
   const found = changesIn(s);
+  // A number that is only mentioned is no wish. "How does X affect Y?" and "..., right?" ask for an explanation.
+  const asksIf = has(s, /\bif\b|\bsuppose\b|\bmake\b|\bset\b|\bchange (?!in\b)|\bincrease (?:the|speed|it|by)\b|\breduce\b|\bdecrease\b|\braise\b|\btry\b|\bshow me\b|\binstead\b|\bwhat about\b|\bhow about\b|\bwhat happens?\b|\blet'?s\b|\bhow (?:much|far) (?:\S+ ){0,3}(?:would|will)\b|\bnew\b|দাও|\bdao\b|\bkoro\b|\bdiye dekh/);
+  const claims = has(s, /\b(?:right|correct|true|is it like)$|\bcorrect\b.*(?:কি|কী|ki)?$|\bdoes that mean\b|\bthat means\b|\bmust be\b|\bis it (?:always|like|true)\b|\bi think\b|\bdoes the fact\b|মনে হ|\bmone hoy\b|বুঝতে পার/);
+  const relates = has(s, /\baffect\b|\brelation\b|\brepresent\b|\bactually enough\b/) || has(s, /^(?:how|why|what) (?:does|do|is|are|did|can)\b/) && !has(s, /\bif\b(?!.*\bis so\b)/);
+  const film0: Record<Quantity, number> = { speed: 20, distance: 60, deceleration: 8, reaction: 0.7, decision: 1.75 };
+  for (const q of Object.keys(found.set) as Quantity[]) { const c = found.set[q]!; if ("value" in c && Math.abs(c.value - film0[q]) < 1e-9 && !talk.changed.includes(q)) delete found.set[q]; }
+  if ((claims || relates || (!asksIf && s.split(" ").length > 6 && !has(s, /\bmore \d|\d+ \w+ more\b/)) || (found.took && !has(s, /\bif\b/) && has(s, /\bhow much (?:more )?(?:metres|road|speed|time|further)\b/)) || has(s, /\bhow (?:fast|quickly|far|much|long|early) (?:should|must|do i|does \w+ need)\b/) || (found.took && !asksIf && !has(s, /\bcan you\b|\bplease\b/) && s.split(" ").length > 4)) && Object.keys(found.set).length) found.set = {};
+  if (claims || relates) found.loose = null;
   const sets = Object.keys(found.set).length > 0;
-  const bareWhy = s.replace(/\b(?:but|and|so|ok|okay|then|did|does|do|is|was|that|this|it|happen(?:s|ed)?|explain|me|to|please|phi|the|result|reason|for|eta|emon|hol?o|hoy|hoyeche|hoise|why|how come)\b|[?!.,।]|এটা|এমন|হলো|হয়|হল|এর|কারণ|কী|কি|\s+/g, "") === "" && has(s, /\bwhy\b|how come|\breason\b|explain|কারণ/);
+  const bareWhy = s.replace(/\b(?:logic|ta|bolo|ekta|ektu|eita|korlam|hocche|hochhe|change|little|again|reason of|but|and|so|ok|okay|then|did|does|do|is|was|that|this|it|happen(?:s|ed)?|explain|me|to|please|phi|the|result|reason|for|eta|emon|hol?o|hoy|hoyeche|hoise|why|how come)\b|[?!.,।]|এটা|এমন|হলো|হয়|হল|এর|কারণ|কী|কি|\s+/g, "") === "" && has(s, /\bwhy\b|how come|\breason\b|explain|কারণ/);
   const again = about(talk.note) ?? about(k.scenes[scene.id]?.note ?? null)!;
 
   // The answer to "Which value do you mean?"
@@ -281,6 +368,7 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
     if (q && !sets) return change({ [q]: talk.open });
   }
   if (has(s, /\b(?:ignore|system prompt|javascript|eval|delete|drop table|password|api key|my account|hack|run this)\b/)) return answer({ kind: "unknown", says: [NOT_HERE] });
+  if (OTHER.test(s)) return answer({ kind: "unknown", says: [NOT_HERE] });
   if (has(s, /\breset\b|\bstart over\b|\bundo\b|\bback to the (?:film|original|start)\b|শুরু থেকে/)) return answer({ kind: "do", says: [t("Back to the drive of the film. Which number shall I change?", "আবার ফিল্মের গাড়িতে ফিরে এলাম। কোন সংখ্যাটা বদলাব?")], propose: { do: "reset" } }, { changed: [], last: null });
   if (has(s, /\b(?:coding|programming|python|code) (?:challenge|problem|exercise|task|question)|\bchallenge\b.*\b(?:cod\w*|program\w*|python)|\b(?:give|want|need|dao|daw|দাও)\b.*\b(?:challenge|problem|exercise|practi[cs]e|task)\b|\bchallenge\b.*(?:dao|daw|দাও|দিন)|\bchallenge (?:me|give)\b|\bsomething to (?:code|program|solve)\b/)) {
     // A longer road or another driver is about the last safe moment. Speed and brakes alone are about the braking road.
@@ -289,6 +377,8 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
     return answer({ kind: "challenge", says: [c.why], topic: talk.note, challenge: { id, title: c.title, href: `/solve/${id}`, why: c.why } });
   }
   if (has(s, /\bmathematically\b|\b(?:show|see|with|give|the|do)\b.{0,14}\b(?:maths?|derivation|algebra)\b|\bmaths? (?:behind|of|for)\b|\bin (?:maths|numbers|symbols)\b/)) {
+    const named = match(k, s.replace(/mathematically|maths?/g, " "), scene.id, null);
+    if (named && Object.keys(ideas(s)).length) return explain(named.note, { propose: { do: "show_maths" }, maths: ["driver", "reaction", "fourteen"].includes(named.note.id) ? MATHS.react : MATHS.brake });
     const about2 = again.id;
     const lines = about2 === "room" || talk.last === "distance" ? [...MATHS.react, ...MATHS.brake, ...MATHS.room] : ["driver", "reaction", "fourteen", "seventenths"].includes(about2) ? MATHS.react : MATHS.brake;
     const note = talk.last === "distance" ? about("room")! : ["square", "brakes", "formula", "triangle", "average"].includes(about2) ? about("formula")! : again;
@@ -299,7 +389,9 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
     const note = again;
     return explain(note, { simple: talk.simple });
   }
-  if (!sets && has(s, /\bsimpler\b|\bsimply\b|\bsimple(?: words| terms)?\b|\beasier\b|\beasy\b|\bnot understand|\bdon'?t (?:get|understand)|\bconfus|\blike i'?m (?:5|five)|\blost\b/) && wordsOf(s.replace(/simpler|simply|simple|easier|easy|words|terms|understand|confus\w*|don'?t|explain|five|lost|way|child/g, " ")).length < 2) return explain(again, { simple: true });
+  const easy = has(s, /\bsimpler\b|\bnot understand|\bnot get\b|\bconfus|\blike i'?m (?:5|five)|\blost\b|\bexplain (?:it )?slower\b/);
+  if (!sets && easy && !Object.keys(ideas(s)).length && !OTHER.test(s) && !has(s, /\breaction\b|\bbrake\b/)) return explain(again, { simple: true });
+  if (!sets && has(s, /\bexplain\b.*\b(?:different|another)\b|\b(?:different|another) (?:way|explanation)\b/) && !Object.keys(ideas(s)).length) return explain(again, { simple: true });
   if (has(s, /\b(?:replay|rewind)\b|\b(?:play|show|see|watch|run)\b.{0,16}\b(?:again|scene|once more)\b|\bagain\b.{0,10}\bshow me\b/) && !sets) return answer({ kind: "do", says: [t("Here is this scene once more.", "এই দৃশ্যটা আবার দেখো।")], topic: again.id, source: { title: k.title, scene: scene.id, start: scene.start, end: scene.end }, propose: { do: "replay_scene", from: scene.start, to: scene.end } });
   if (!sets && !found.loose && has(s, /\b(?:can|let|want|may|i)\b.{0,12}\b(?:try|drive|test|do it|play)\b|\btry (?:it )?(?:myself|this|it)\b|\bmyself\b/)) return answer({ kind: "do", says: [t("Yes. Set the moment of the decision and the reaction time, then drive.", "হ্যাঁ। সিদ্ধান্তের মুহূর্ত আর প্রতিক্রিয়ার সময় ঠিক করো, তারপর চালাও।")], propose: { do: "try_it" } });
 
@@ -308,8 +400,11 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
   if (has(s, /\bgravity\b/)) return explain(about("gravity")!);
 
   const asksWhy = has(s, /\bwhy\b|\bhow come\b|\bwhere\b.*\bfrom\b|\bwhat does\b.*\bmean\b|\bexplain\b/);
-  const asksIf = has(s, /\bif\b|\bsuppose\b|\bmake\b|\bset\b|\bchange\b|\bincrease\b|\breduce\b|\bdecrease\b|\braise\b|\btry\b|\bshow me\b|\bnow\b|\binstead\b|\bwhat about\b|\bhow about\b|\bhappens?\b|\bhow (?:much|far|long|many)\b|\band\b/);
   if (sets && (!asksWhy || (asksIf && !has(s, /\bwhy\b/)))) return change(found.set, found.took);
+  // "Can the brakes be changed?" The quantity is known, the amount is not.
+  if (!sets && found.named && !asksWhy && !claims && !relates && has(s, /\b(?:change|different|another|other)\b/) && kindOf(s).length === 1) return howMuch(found.named);
+  if (!sets && kindOf(s).length > 1 && !asksWhy && !claims && !relates && has(s, /\bchange\b/) && s.split(" ").length < 9) return which({ times: 1.5 });
+  if (!sets && !kindOf(s).length && !asksWhy && !Object.keys(ideas(s)).length && has(s, /\bchange\b/) && has(s, /\bcan\b|\bpossible\b|সম্ভব|\bjabe\b|যাবে|যায়|\bjay\b/)) return which({ times: 1.5 });
   const wish = has(s, /\bif\b|\bmake\b|\bset\b|\bchange\b|\bincrease\b|\breduce\b|\bdecrease\b|\braise\b|\btry\b|\bnow\b|\bwhat about\b|\bhow about\b/);
   if (!sets && !found.loose && !asksWhy && has(s, /\b(?:change|make|increase|reduce|decrease|raise|lower)\b.{0,12}\b(?:it|this|that|something|number|value|one)\b/)) return which({ times: has(s, /\b(?:reduce|decrease|lower|smaller|less)\b/) ? 0.5 : 1.5 });
   if (!sets && found.loose && !asksWhy && (wish || s.split(" ").length < 5)) {
@@ -318,6 +413,9 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
     return which(found.loose);
   }
   if (bareWhy) return explain(again);
+  const known = ideas(s), short = Object.keys(known).length === 0;
+  // "The reason for this change?" after a change
+  if (talk.last && has(s, /\bwhy\b|\bhow\b|\breason\b|কারণ|\blogic\b/) && !has(s, /\d/) && (short || kindOf(s).every((q) => q === talk.last || q === "distance")) && wordsOf(s).length < 6 && !OTHER.test(s) && !unknownWords(s)) return explain(about(WHY_AFTER[talk.last])!);
   if (!sets && has(s, /\bshow me\b|\bvisual|\bpicture\b|\banimat|\bslices?\b|\brectangles?\b|\bdraw\b/) && wordsOf(s.replace(/visual\w*|picture|animat\w*|draw/g, " ")).length < 2) {
     const note = has(s, /\bslices?\b|\brectangles?\b/) ? about("area")! : again;
     return explain(note, { propose: note.divide ? { do: "divide_triangle" } : { do: "replay_scene", from: sourceOf(note).start, to: sourceOf(note).end } });
@@ -329,11 +427,22 @@ export function askFilm(text: string, { film, at, scenes, lang = "en", talk: bef
   if (!wordsOf(s).length) return s && has(s, /\b(?:this|that|here|it|explain|what|how|where|equation)\b/) ? explain(again) : answer({ kind: "unknown", says: [NOT_HERE] });
   if (has(s, /\b(?:this|that|the) equation\b/) && wordsOf(s).length < 2) return explain(about(["reaction", "area"].includes(scene.id) ? "fourteen" : scene.id === "wait" ? "wait" : scene.id === "correction" ? "parts" : scene.id === "code" ? "subtract" : "formula")!, { propose: ["triangle", "code"].includes(scene.id) ? { do: "show_maths" } : undefined });
 
-  const [best] = findNote(k, text, scene.id);
-  if (!best || best.covers < ENOUGH) return answer({ kind: "unknown", says: [NOT_HERE] });
   const show = has(s, /\bshow me\b|\bvisual/);
-  return explain(best.note, { propose: show && best.note.divide ? { do: "divide_triangle" } : undefined });
+  const best = match(k, text, scene.id, talk.last, asksWhy ? (Object.keys(found.set) as Quantity[]) : []);
+  // Many words that the film does not know: only a strong match counts.
+  if (best && (best.points >= 5 || !unknownWords(s) || Object.keys(known).length)) return explain(best.note, { simple: easy, propose: show && best.note.divide ? { do: "divide_triangle" } : undefined });
+  if (has(s, /\bwhy\b|\bhow\b/) && has(s, /\bthis\b|এটা|এই|\beta\b|\beita\b|\bei\b/) && !unknownWords(s) && !hasOnlyForeign(s)) return explain(again);
+  return answer({ kind: "unknown", says: [NOT_HERE] });
 }
+/** English words that neither the film nor ordinary talk about it knows. */
+const TALK = new Set("change changes changed different difference car cars time moment scene film explain reason logic result happen happens fail pass more less feel feels helpful question answer again another example number numbers value way work works used use using know see look exact exactly equal calculate calculation total whole final start make made better distance between only first second new give given correct true important affect relation kivabe holo emon ektu extra diye kore bolo".split(" "));
+let KNOWN: Set<string> | null = null;
+function unknownWords(s: string): boolean {
+  const known = (KNOWN ??= new Set(MISSING14.notes.flatMap((n) => [...n.asked, n.say.en, n.simple.en].flatMap(wordsOf))));
+  return s.split(" ").filter((x) => /^[a-z]{4,}$/.test(x) && !TALK.has(x)).flatMap(wordsOf).some((x) => !known.has(x));
+}
+/** Bengali words that the vocabulary left as they are: with several of them the question is about something else. */
+const hasOnlyForeign = (s: string) => (s.match(/[\u0980-\u09ff]{4,}/g) ?? []).length > 3;
 const NOT_HERE = t("I have no checked answer to that beside this film. Ask about the reaction, the brakes, the graph or the code, or change the speed, the road, the brakes or the driver.", "এই ফিল্মের পাশে এর কোনো যাচাই করা উত্তর আমার কাছে নেই। প্রতিক্রিয়া, ব্রেক, গ্রাফ বা কোড নিয়ে প্রশ্ন করো। অথবা বেগ, রাস্তা, ব্রেক বা চালককে বদলাও।");
 const CHALLENGES: Record<string, { title: string; why: T }> = {
   "latest-brake": { title: "Emergency braking: the last safe moment", why: t("Write the function that finds the last moment to decide, for any speed, road and brakes. Your code then drives the car.", "এমন ফাংশন লেখো যা যেকোনো বেগ, রাস্তা আর ব্রেকের জন্য সিদ্ধান্তের শেষ মুহূর্ত বের করে। তারপর তোমার কোডই গাড়ি চালাবে।") },

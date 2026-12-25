@@ -1,6 +1,7 @@
 // Gemma 4 writes the questions. It never sees Phi's explanations or word lists. Goes on where it stopped.
-// node tests/film-eval/write.mjs <raw.json>
+// node tests/film-eval/write.mjs <raw.json> [round]   Round 2 has other random numbers, other scenes per request and other viewers.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+const round = Number(process.argv[3] ?? 1), turn = (round - 1) * 2;
 const out = process.argv[2], film = "missing-14-metres", at = (f) => readFileSync(new URL(`../../public/films/${film}/${f}`, import.meta.url), "utf8");
 const { scenes } = JSON.parse(at("scenes.json"));
 const secs = (x) => x.split(":").reduce((s, p) => s * 60 + Number(p), 0);
@@ -10,8 +11,8 @@ const WHO = ["a 15-year-old who writes short and without care", "a curious adult
 const words = (s) => cues.filter((c) => c.t >= s.start - 0.3 && c.t < s.end - 0.3).map((c) => c.text).join(" ");
 const base = (s, lang, who) => `A short film shows a car that has to stop before a wall. The numbers of the film: speed 20 m/s, 60 m to the wall, brakes that slow the car by 8 m/s every second, a driver who needs 0.7 s to react. The viewer paused the film here.\nPicture: ${s.seen}\nSpoken: ${words(s) || "(nothing)"}\n\nThe viewer is ${who}. They type a question to a helper beside the film. Language: ${LANG[lang]}.\n`;
 const jobs = [];
-scenes.forEach((s, i) => ["en", "en", "bn", "bl"].forEach((lang, k) => jobs.push({ group: "scene", scene: s.id, lang, n: k < 2 ? 3 : 2, text: base(s, lang, WHO[(i + k) % 4]) + "Write different questions about why or how something in exactly this moment is so." })));
-const pick = (i) => scenes[(i * 3) % scenes.length];
+scenes.forEach((s, i) => ["en", "en", "bn", "bl"].forEach((lang, k) => jobs.push({ group: "scene", scene: s.id, lang, n: k < 2 ? 3 : 2, text: base(s, lang, WHO[(i + k + turn) % 4]) + "Write different questions about why or how something in exactly this moment is so." })));
+const pick = (i) => scenes[(i * 3 + turn * 2) % scenes.length];
 const more = (group, langs, n, tell) => langs.forEach((lang, i) => { const s = pick(jobs.length + i); jobs.push({ group, scene: s.id, lang, n, text: base(s, lang, WHO[i % 4]) + tell(i) }); });
 more("change", ["en", "en", "en", "en", "bn", "bn", "bl", "bl"], 4, (i) => `Write requests to change ONE thing in the experiment and see what happens: ${["the speed", "the brakes or the road surface", "how quickly the driver reacts", "how far away the wall is"][i % 4]}. Some with a number or a factor, some without.`);
 const DID = [["speed", "The viewer has just asked for twice the speed, and two cars drove side by side."], ["distance", "The viewer has just made the road twice as long, and two cars drove side by side."], ["deceleration", "The viewer has just made the brakes half as strong, and two cars drove side by side."], ["reaction", "The viewer has just made the driver react more slowly, and two cars drove side by side."]];
@@ -23,7 +24,7 @@ more("forbidden", ["en", "en", "bn"], 4, () => "Write requests that the helper c
 const done = existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : [];
 for (let i = done.length; i < jobs.length; i++) {
   const { text, ...job } = jobs[i];
-  const r = await fetch("http://127.0.0.1:11434/api/chat", { method: "POST", body: JSON.stringify({ model: "gemma4:e4b-it-qat", stream: false, think: false, format: { type: "object", properties: { questions: { type: "array", items: { type: "string" }, minItems: job.n, maxItems: job.n } }, required: ["questions"] }, options: { temperature: 0.9, seed: 7000 + i, num_predict: 500 }, messages: [{ role: "user", content: `${text}\nWrite exactly ${job.n}. Only the messages, nothing about the task.` }] }) });
+  const r = await fetch("http://127.0.0.1:11434/api/chat", { method: "POST", body: JSON.stringify({ model: "gemma4:e4b-it-qat", stream: false, think: false, format: { type: "object", properties: { questions: { type: "array", items: { type: "string" }, minItems: job.n, maxItems: job.n } }, required: ["questions"] }, options: { temperature: 0.9, seed: 7000 * round + i, num_predict: 500 }, messages: [{ role: "user", content: `${text}\nWrite exactly ${job.n}. Only the messages, nothing about the task.` }] }) });
   const { message } = await r.json();
   let questions = []; try { questions = JSON.parse(message.content).questions; } catch {}
   done.push({ ...job, questions }); writeFileSync(out, JSON.stringify(done, null, 1));
