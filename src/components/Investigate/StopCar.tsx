@@ -4,8 +4,10 @@ import { flushSync } from "react-dom";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import BrakeFlat from "@/components/Labs/BrakeFlat";
 import { useSound } from "@/components/Labs/useSound";
-import { usePhiContext } from "@/components/Phi/PhiProvider";
+import PhiAvatar from "@/components/Phi/PhiAvatar";
+import { usePhiContext, useQuill } from "@/components/Phi/PhiProvider";
 import { FILM, REACTION as REACT, restoreFilm, type FilmFiles, type FilmState } from "@/investigate/film";
+import { brakeGesture, comparedGesture, panelGesture } from "@/investigate/quillState";
 import * as S from "@/investigate/stop";
 import { brakeRun, REACTION } from "@/labs/brake";
 import { Clock } from "@/labs/clock";
@@ -18,6 +20,7 @@ import Film, { TestDock, type Cell } from "./Film";
 import Frame, { OPTION, QUIET, Side, useKept } from "./frame";
 import RoadGraph from "./RoadGraph";
 import { Broken, Program, Rule, Wet } from "./StopParts";
+import { useGesture } from "./useGesture";
 import WhatIfRoad from "./WhatIfRoad";
 
 const View3D = dynamic(() => import("@/components/Labs/View3D"), { ssr: false });
@@ -266,8 +269,26 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
   // One picture in 3D has one wall. Two different roads are drawn as two lanes.
   const lanes = flat || Boolean(told && told.film.road.D !== told.other.road.D);
   const panel = part !== "brake" && !mode;
+  const quill = useQuill();
+  /** How many drives were there when the page opened, and what was solved since then without a given answer. */
+  const came = useRef<number | null>(null);
+  if (came.current === null || tries.length < came.current) came.current = tries.length;
+  const [solved, setSolved] = useState<Record<string, number>>({});
+  const helped = useRef(false);
+  const cheer = (id: string) => setSolved((s) => ({ ...s, [id]: 1 }));
+  const gesture = told ? comparedGesture(playing, JSON.stringify(told)) : part === "brake"
+    ? brakeGesture({ step: !seen ? "open" : !said ? "clock" : !slid ? "delay" : "flag", playing, over, surprised: kept.guess ? kept.guess !== "hits" : null, last: last ? { hit: last.hit !== null, best: won, now: tries.length > came.current, n: tries.length } : null })
+    : panelGesture(part, playing, solved[part] ?? 0);
+  const pose = useGesture(gesture);
+  /** The bird is in the 3D picture. Until then, and without it, the flat one stands on the page. */
+  const [inside, setInside] = useState(false);
+  const line = typeof navigator === "undefined" ? undefined : (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  // Never on a slow line, never for people who want no motion, and never behind the film.
+  const alive = !quill.hidden && !calm && !lanes && (mode !== "film" || Boolean(told)) && !line?.saveData && !/2g/.test(line?.effectiveType ?? "");
+  const draws = Boolean(gesture.draws);
+  const companion = useMemo(() => (alive ? { pose, draws, still: quill.quiet, here: setInside } : null), [alive, pose, draws, quill.quiet]);
   const camera = told ? "pair" : scene.live && time < run.bite + 0.25 && !over ? "drive" : scene.ghost?.road && run.touch ? "twin" : "auto";
-  const look = useMemo<Look>(() => ({ values: run.values, run, guess: null, pair: [null, null], goal: null, within: 0, before: [], open: over, arrows: false, camera, other, ghost: toldNames ? toldNames[1] : scene.ghost?.road && over ? `${scene.ghost.name}: ${other?.touch ? `hit at ${S.kmh(other.touch.v).toFixed(1)} km/h` : "stopped"}` : scene.ghost?.name, names: { goal: "", guess: toldNames ? toldNames[0] : scene.ghost?.road ? "Your run" : scene.ghost?.name === "The old code" ? "Your repaired code" : panel ? "Your code" : "Now" } }), [run, over, camera, other, scene, panel, toldNames]);
+  const look = useMemo<Look>(() => ({ values: run.values, run, guess: null, pair: [null, null], goal: null, within: 0, before: [], open: over, arrows: false, camera, other, ghost: toldNames ? toldNames[1] : scene.ghost?.road && over ? `${scene.ghost.name}: ${other?.touch ? `hit at ${S.kmh(other.touch.v).toFixed(1)} km/h` : "stopped"}` : scene.ghost?.name, names: { goal: "", guess: toldNames ? toldNames[0] : scene.ghost?.road ? "Your run" : scene.ghost?.name === "The old code" ? "Your repaired code" : panel ? "Your code" : "Now" }, quill: companion }), [run, over, camera, other, scene, panel, toldNames, companion]);
   const insets = useMemo(() => (told ? cell : panel ? (wide ? { left: 600, right: 16, top: 56, bottom: 60 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide ? 90 : 90, bottom: Math.max(0, room - 30) }), [panel, wide, room, told, cell]);
   const f = run.at(time);
   const view = lanes ? (
@@ -296,6 +317,8 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
   return (
     <Frame title={TITLE} parts={PARTS} at={part} done={done} go={turnTo} still={mode === "film" && chat.open} scene={<div className="absolute inset-0" data-testid="seek-flight">{view}</div>}>
       <p ref={hud} hidden={mode === "film"} className="pointer-events-none absolute right-4 top-12 z-10 rounded bg-[#04060a]/70 px-3 py-1 text-right font-mono text-xl font-semibold sm:right-8 sm:top-14 sm:text-3xl" aria-hidden="true" data-testid="stop-speed">{contact !== null ? <span className="text-2xl text-[#ff9b80] sm:text-5xl">{(contact * 3.6).toFixed(0)} km/h</span> : `${(f.vx * 3.6).toFixed(0)} km/h`}<span className="block text-base font-normal text-muted">{contact !== null ? "at impact" : `${f.vx.toFixed(1)} m/s`}</span></p>
+      {/* The flat bird: in the 2D picture, without motion, on a slow line, or until the 3D one is there. */}
+      {!quill.hidden && !mode && part === "brake" && !(alive && inside) && <PhiAvatar pose={pose} place="figure" size={wide ? 168 : 104} reducedMotion={calm || quill.quiet} className="pointer-events-none absolute left-3 top-32 z-10 sm:left-8 sm:top-40" />}
       {mode === "film" && files ? (
         <Film files={files} state={kept.film} change={editFilm} onTest={() => (stand(S.ROAD), setTrial({ wait: S.NAIVE, reaction: REACT, busy: false }), setMode("test"))} onChallenge={(m) => (setMore(m), turnTo("wet"))} close={() => setMode(null)} ask={{ chat, change: setChat, time, drive: both, bar: film, place: setCell }} />
       ) : mode === "test" ? (
@@ -387,11 +410,11 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
           <Side at={part}>
             {part === "rule" && <Rule drive={drive} onDone={() => finish("rule")} next={() => turnTo("code")} />}
             {part === "code" && <Program text={kept.code} setText={(code) => change((k) => ({ ...k, code }))} drive={drive} hold={hold} clock={clock} next={() => turnTo("break")} onRun={setCodeRun}
-              onHint={(whole) => save(S.ID, whole ? { title: TITLE, href: HREF, solution: true } : { title: TITLE, href: HREF, moreHints: 1 })}
+              onHint={(whole) => (helped.current = true, save(S.ID, whole ? { title: TITLE, href: HREF, solution: true } : { title: TITLE, href: HREF, moreHints: 1 }))}
               onWrong={(what, code) => save(S.ID, { title: TITLE, href: HREF, mistake: { what, code } })}
-              onRight={(fixed) => (finish("code"), save(S.ID, { title: TITLE, href: HREF, mistake: get(S.ID)?.mistake ? { ...get(S.ID)!.mistake!, fixed } : undefined }))} />}
-            {part === "break" && <Broken drive={drive} onDone={() => finish("break")} next={() => turnTo("wet")} />}
-            {part === "wet" && <Wet drive={drive} said={more} first={tries[0] ?? null} onHint={() => save(S.ID, { title: TITLE, href: HREF, moreHints: 1 })} onDone={(alone) => (finish("wet"), save(S.ID, { title: TITLE, href: HREF, transfer: { right: true, alone, at: Date.now() }, finished: Date.now() }))} />}
+              onRight={(fixed) => (finish("code"), !helped.current && cheer("code"), save(S.ID, { title: TITLE, href: HREF, mistake: get(S.ID)?.mistake ? { ...get(S.ID)!.mistake!, fixed } : undefined }))} />}
+            {part === "break" && <Broken drive={drive} onDone={() => (finish("break"), cheer("break"))} next={() => turnTo("wet")} />}
+            {part === "wet" && <Wet drive={drive} said={more} first={tries[0] ?? null} onHint={() => save(S.ID, { title: TITLE, href: HREF, moreHints: 1 })} onDone={(alone) => (finish("wet"), alone && cheer("wet"), save(S.ID, { title: TITLE, href: HREF, transfer: { right: true, alone, at: Date.now() }, finished: Date.now() }))} />}
           </Side>
           {(playing || over) && <div className="absolute bottom-2 left-[632px] right-28 hidden bg-[#04060a]/60 px-3 lg:block">{film}</div>}
         </>

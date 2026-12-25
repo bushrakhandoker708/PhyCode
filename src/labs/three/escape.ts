@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { climbOf, groundOf, pullAt, TILT, type Climb, type Place } from "../../mission/hunt.ts";
 import { Arrow, CORAL, GOLD, PALE, Trail } from "./props.ts";
+import { Quill, type Companion } from "./quill.ts";
 import type { Shot, Stage } from "./stage.ts";
 import { planet, space } from "./worlds/space.ts";
 
@@ -66,6 +67,8 @@ export interface EscapeWorld {
   /** The whole path of one launch at once, without the flight. Null: back to the Earth before any launch. */
   show: (v: number | null) => void;
   skip: () => void;
+  /** Quill, the body of Phi. During a flight the end of its golden tail is where the spacecraft is, so it draws the calculated path. */
+  quill: (next: Companion | null) => void;
   frame: (dt: number) => boolean;
   shot: () => Shot;
   tags: () => Tag[];
@@ -158,6 +161,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   const olds = Array.from({ length: 4 }, () => new Trail(stage, PALE, 1.2, 0.3, 90));
   scene.add(trail.line, guide.line, ...olds.map((x) => x.line));
 
+  const quill = new Quill(stage);
   let phase: Phase = "rest";
   let marks: Mark[] = [];
   let paths: Climb[] = [];
@@ -310,6 +314,10 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       left = 0;
       finish();
     },
+    quill: (next) => {
+      quill.set(next);
+      stage.draw();
+    },
     frame: (dt) => {
       if (hold > 0) {
         hold = Math.max(0, hold - dt);
@@ -400,7 +408,12 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
         dot.visible = Boolean(m && m.v > 0 && km(m.top) < EDGE && phase !== "rest" && phase !== "fly");
         if (dot.visible) dot.position.copy(at(km(m.top), paths[i].topTurn));
       });
-      return phase === "fly" || glow > 0 || !still || (phase === "done" && left > 0 && Boolean(climb?.v && climb.bound)) || (phase === "aim" ? past < 1 : past > 0);
+      // It never stands before the rocket: its body is to the right of its tail and above it. After the flight it waits left of the launch site.
+      const flies = phase === "fly" && !hold && h < EDGE;
+      const facing = stage.camera.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), 0.2));
+      const aside = V(-0.13 * reach, 0.2 * reach, 0.05 * reach).applyQuaternion(stage.camera.quaternion).add(UP);
+      const moves = quill.place(dt, flies ? place : null, aside, reach * (stage.upright ? 0.062 : 0.05), facing, phase === "rest");
+      return moves || phase === "fly" || glow > 0 || !still || (phase === "done" && left > 0 && Boolean(climb?.v && climb.bound)) || (phase === "aim" ? past < 1 : past > 0);
     },
     shot: () => {
       const { upright } = stage;

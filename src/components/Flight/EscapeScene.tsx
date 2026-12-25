@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { EscapeWorld, Mark, Moment, Phase } from "@/labs/three/escape";
+import type { Companion } from "@/labs/three/quill";
 import { chooseQuality, firstQuality, Stage, type Insets, type Quality } from "@/labs/three/stage";
 
 export interface Pilot {
@@ -11,14 +12,14 @@ export interface Pilot {
 const TONES = { gold: "bg-paper/50 text-link", plain: "bg-paper/50 text-ink", faint: "text-muted" };
 
 /** The Earth of the home page on a canvas. What is shown is decided outside. */
-const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; science: boolean; insets: Insets; dawn?: boolean; pilot: React.MutableRefObject<Pilot | null>; onMoment: (m: Moment) => void; onEnd: () => void; onReady: () => void; onFail: () => void }> = (props) => {
+const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; science: boolean; insets: Insets; dawn?: boolean; quill?: Companion | null; pilot: React.MutableRefObject<Pilot | null>; onMoment: (m: Moment) => void; onEnd: () => void; onReady: () => void; onFail: () => void }> = (props) => {
   const host = useRef<HTMLDivElement>(null);
   const tags = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const open = useRef<{ stage: Stage; world: EscapeWorld } | null>(null);
   const live = useRef(props);
   live.current = props;
-  const { phase, marks, science, insets, pilot } = props;
+  const { phase, marks, science, insets, pilot, quill = null } = props;
 
   useEffect(() => {
     const element = host.current;
@@ -85,6 +86,7 @@ const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; science: boolean; ins
   }, [pilot]);
   useEffect(() => open.current?.world.set(phase, marks, science), [phase, marks, science, ready]);
   useEffect(() => open.current?.stage.setInsets(insets), [insets, ready]);
+  useEffect(() => open.current?.world.quill(quill), [quill, ready]);
 
   return (
     <div className="absolute inset-0" data-testid="view-3d" data-ready={ready}>

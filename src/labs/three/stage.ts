@@ -525,6 +525,16 @@ export class Stage {
     this.renderer.setRenderTarget(null);
     this.draw();
   }
+  /** Brings a thing into a world that is already open. Its materials are ready before it is seen, so nothing stutters. */
+  async join(thing: THREE.Object3D) {
+    thing.traverse((item) => {
+      for (const m of [(item as THREE.Mesh).material ?? []].flat() as THREE.Material[]) aged(m, 0);
+    });
+    this.renderer.setRenderTarget(this.lens?.into ?? null);
+    const work = this.renderer.compileAsync(thing, this.camera, this.scene);
+    this.renderer.setRenderTarget(null);
+    await work;
+  }
   private resize() {
     const { clientWidth: width, clientHeight: height } = this.host;
     if (!width || !height) return;

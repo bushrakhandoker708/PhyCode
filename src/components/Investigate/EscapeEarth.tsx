@@ -4,10 +4,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import EscapeFlat from "@/components/Flight/EscapeFlat";
 import type { Pilot } from "@/components/Flight/EscapeScene";
-import { usePhiContext } from "@/components/Phi/PhiProvider";
+import PhiAvatar from "@/components/Phi/PhiAvatar";
+import { usePhiContext, useQuill } from "@/components/Phi/PhiProvider";
 import { CHAT, type Chat } from "@/investigate/chat";
 import * as E from "@/investigate/escape";
 import type { SkyExperiment } from "@/investigate/proposeSky";
+import { panelGesture, skyGesture } from "@/investigate/quillState";
 import { canDraw } from "@/labs/draw";
 import type { Mark, Moment, Phase } from "@/labs/three/escape";
 import { useDiscoveries } from "@/learn/discoveries";
@@ -17,6 +19,7 @@ import Frame, { OPTION, QUIET, useKept } from "./frame";
 import Halving from "./Halving";
 import TwinSky from "./TwinSky";
 import { Apply, Break, Code, Million, type Show } from "./EscapeParts";
+import { useGesture } from "./useGesture";
 
 const EscapeScene = dynamic(() => import("@/components/Flight/EscapeScene"), { ssr: false });
 const AskSky = dynamic(() => import("./AskSky"), { ssr: false });
@@ -209,12 +212,23 @@ export default function EscapeEarth() {
   const insets = useMemo(() => (panel ? (wide ? { left: 600, right: 16, top: 56, bottom: code ? 130 : 24 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide ? 60 : phase === "rest" ? 190 : 80, bottom: phase === "rest" ? (wide ? 0 : room - 60) : room + (wide ? 30 : 0) }), [panel, wide, code, phase, room]);
   const drive = useMemo(() => ({ fly, stand }), [fly, stand]);
 
+  const quill = useQuill();
+  const came = useRef<number | null>(null);
+  if (came.current === null || hunt.tries.length < came.current) came.current = hunt.tries.length;
+  const [solved, setSolved] = useState<Record<string, number>>({});
+  const cheer = (id: string) => setSolved((s) => ({ ...s, [id]: 1 }));
+  const helped = useRef(false);
+  const pose = useGesture(panel ? panelGesture(part, flying !== null, solved[part] ?? 0) : skyGesture({ flying: flying !== null, n: hunt.tries.length, asks, end, now: hunt.tries.length > came.current }));
+  const [inside, setInside] = useState(false);
+  const line = typeof navigator === "undefined" ? undefined : (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const alive = !quill.hidden && !calm && !flat && !chat.open && twin === null && !line?.saveData && !/2g/.test(line?.effectiveType ?? "");
+  const companion = useMemo(() => (alive ? { pose, still: quill.quiet, here: setInside } : null), [alive, pose, quill.quiet]);
   const scene = flat ? (
     <div className={`absolute inset-0 p-4 ${panel ? "lg:pl-[600px] max-lg:pb-[490px]" : ""}`} style={panel ? undefined : { paddingBottom: room, paddingTop: 60 }}>
       <EscapeFlat marks={marks} last={shown === null ? null : { v: shown, top: climbOf(shown).top }} />
     </div>
   ) : (
-    <EscapeScene dawn phase={phase} marks={marks} science={false} insets={insets} pilot={pilot} onMoment={setMoment} onEnd={landed} onReady={() => setReady(true)} onFail={fail} />
+    <EscapeScene dawn phase={phase} marks={marks} science={false} insets={insets} pilot={pilot} onMoment={setMoment} onEnd={landed} onReady={() => setReady(true)} onFail={fail} quill={companion} />
   );
   const fallen = last && !last.ok ? last : end ? hunt.tries.filter((t) => !t.ok).pop() : undefined;
   const known = E.learned(hunt);
@@ -224,6 +238,7 @@ export default function EscapeEarth() {
   return (
     <Frame title={TITLE} parts={PARTS} at={part} done={done} go={(id) => (setChat((c) => ({ ...c, open: false })), go(id))} still={chat.open} scene={<div className="absolute inset-0" data-testid="seek-flight">{scene}</div>}>
       {twin !== null && <TwinSky v={twin} over={Boolean(end)} room={44} calm={calm} close={() => setTwin(null)} />}
+      {!quill.hidden && !chat.open && twin === null && part === "hunt" && (phase === "rest" || !(alive && inside)) && <PhiAvatar pose={pose} place="figure" size={wide ? 168 : 104} reducedMotion={calm || quill.quiet} className="pointer-events-none absolute right-3 top-32 z-10 sm:right-10 sm:top-40" />}
       {chat.open && <AskSky v={last ? E.speedOf(last.at) : null} over={Boolean(end)} chat={chat} change={setChat} calm={calm} room={48} close={shut} />}
       {part === "hunt" ? (
         <>
@@ -299,9 +314,9 @@ export default function EscapeEarth() {
           {code?.band && part === "code" && <div className="pointer-events-none px-4 pb-1 lg:hidden"><Band open={code.band.open} seen={code.band.seen} ends={code.band.ends} testId="seek-code-range-small" /></div>}
           <div ref={side} className="relative overflow-y-auto bg-[#0f110b]/[0.95] px-4 pb-24 pt-4 max-lg:h-[62%] max-lg:border-t max-lg:border-line sm:px-8 lg:w-[600px] lg:border-r lg:border-line" data-testid="seek-panel">
             {part === "million" && <Million guess={kept.guess} setGuess={(guess) => change((k) => ({ ...k, guess }))} onDone={() => finish("million")} next={() => go("code")} />}
-            {part === "code" && <Code text={kept.code} setText={(text) => change((k) => ({ ...k, code: text }))} drive={drive} show={setCode} mine={end === "found" ? hunt.tries.length : null} onHint={(whole) => save(E.ID, whole ? { title: TITLE, href: HREF, solution: true } : { title: TITLE, href: HREF, moreHints: 1 })} onWrong={(what, code) => save(E.ID, { title: TITLE, href: HREF, mistake: { what, code } })} onRight={(fixed) => (finish("code"), save(E.ID, { title: TITLE, href: HREF, mistake: get(E.ID)?.mistake ? { ...get(E.ID)!.mistake!, fixed } : undefined }))} next={() => go("break")} />}
-            {part === "break" && <Break drive={drive} show={setCode} onDone={() => finish("break")} next={() => go("apply")} />}
-            {part === "apply" && <Apply hunt={hunt} onHint={() => save(E.ID, { title: TITLE, href: HREF, moreHints: 1 })} onDone={(alone) => (finish("apply"), save(E.ID, { title: TITLE, href: HREF, transfer: { right: true, alone, at: Date.now() }, finished: Date.now() }))} />}
+            {part === "code" && <Code text={kept.code} setText={(text) => change((k) => ({ ...k, code: text }))} drive={drive} show={setCode} mine={end === "found" ? hunt.tries.length : null} onHint={(whole) => (helped.current = true, save(E.ID, whole ? { title: TITLE, href: HREF, solution: true } : { title: TITLE, href: HREF, moreHints: 1 }))} onWrong={(what, code) => save(E.ID, { title: TITLE, href: HREF, mistake: { what, code } })} onRight={(fixed) => (finish("code"), !helped.current && cheer("code"), save(E.ID, { title: TITLE, href: HREF, mistake: get(E.ID)?.mistake ? { ...get(E.ID)!.mistake!, fixed } : undefined }))} next={() => go("break")} />}
+            {part === "break" && <Break drive={drive} show={setCode} onDone={() => (finish("break"), cheer("break"))} next={() => go("apply")} />}
+            {part === "apply" && <Apply hunt={hunt} onHint={() => save(E.ID, { title: TITLE, href: HREF, moreHints: 1 })} onDone={(alone) => (finish("apply"), alone && cheer("apply"), save(E.ID, { title: TITLE, href: HREF, transfer: { right: true, alone, at: Date.now() }, finished: Date.now() }))} />}
           </div>
           {code && part !== "million" && (
             <div className="pointer-events-none hidden min-w-0 flex-1 flex-col justify-end bg-gradient-to-t from-[#04060a] via-transparent to-transparent px-8 pb-4 lg:flex">

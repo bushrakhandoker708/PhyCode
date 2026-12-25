@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import type { Env } from "../../learn/expr.ts";
 import type { Run } from "../physics.ts";
+import type { Companion } from "./quill.ts";
 import type { Shot, Stage } from "./stage.ts";
 
 /** What a world has to show. The page owns all of it; a world only draws it. */
@@ -28,6 +29,8 @@ export interface Look {
   other?: Run | null;
   /** What stands over that second body. */
   ghost?: string;
+  /** Quill, the body of Phi. It shows what the run says and changes nothing. */
+  quill?: Companion | null;
   /** The names of the runs stay beside their results at the end. */
   named?: boolean;
 }
