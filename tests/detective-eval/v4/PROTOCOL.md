@@ -20,3 +20,5 @@ Nothing else changes. Phi still does not name a mistake.
 4. A question offers at most two kinds on average, so that it cannot win by offering everything.
 
 If mark 2 is missed but the difference is not against the search, the result is "as good at pointing, fewer wrong pointers". The result decides only what we may say. The app keeps asking in every case.
+
+**Before the score (25 December 2026).** Gemma wrote 176 programs for 187 requests. 44 were left out by the same rules: 17 without the function, 12 with a syntax error, 9 copies, 5 that always stop with an error and 1 that did not end. 132 stay: 56 right and 76 wrong. The assistant labelled the wrong ones by reading them, after the last change to the engine and before the engine or the rules ran on them. 33 have one mistake, 2 have two, and 41 fit no kind: a stray amount that is added, a rough simulation, or more than two mistakes. Only 17 of the 76 contain the mistake that Gemma was asked for. No second reader has checked the labels. The single mistakes are few, so a real difference can stay hidden.
