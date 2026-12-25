@@ -44,6 +44,27 @@ The window opened on 20 Dec 2026 at 17:00 UK. The commits of 20 Dec at 01:46 to 
 - 23 Dec, `51b72a3`, `28f574e`, `e6df19e`, `1aff241`, `60e76cb`: Phi Diagnose in the browser and in the mission, approved by the owner as an experimental feature. Parity with Python on 114 cases, the two-student demo, labels for who chose the step and who wrote the words, and a question instead of a guess for one or two words.
 - 23 Dec, `7dc67da`, `3d83755`: two-rocket results come only from what flew; repeating a launch flies again; and the items still missing from the owner's own patch (Next opens the run's replay, a replay alone cannot pass the code step, the new planet step hides old verdicts, starting again clears the replay).
 
+- 23 Dec, `cff9e24`: the Mistake Laboratory. A first wrong submission is remembered with what the check saw, a cause only when proven, the repair, and follow-ups after 1, 3, 7 and 14 days.
+- 24 Dec, `29492cd`, `643f348`: one next step chosen from the learner's own record, and the Journal as a workspace.
+- 24 Dec, `903bdb7`, `8e3d463`: "What if?" after a crash (braking 0.5 s earlier) and Teach Phi on braking and energy.
+- 24 Dec, `f81924d`, `2270224`: Break my algorithm. After a pass, Phi tries edge cases, random cases and physics rules on the learner's code and shows the smallest failing case.
+- 24 Dec, `f2d3ff5`: The Last Signal, five search methods on the same lunar ground.
+- 24 Dec, `0ef11d5`: the first 90-second tour at /demo, on the real braking problem.
+- 24 Dec, `92d0652`, `d6e9a1b`: one home page for everybody without a login: ask why, discover how, write the code.
+- 24 Dec, `954c3ef`, `bc8a7e6`, `f1b6cea`: the science search. A frozen test was written before the search existed and scored once.
+- 24 Dec, `fd42d51`: Phi Diagnose v3, right in 89 of the 98 cases it chose to teach, out of 150 frozen synthetic sentences.
+- 24 Dec, `b4d2ebd` and the following commits: three investigations (Escape Earth in 10 launches, Can you stop before the barrier?, Can a lighter car hit harder than a heavy one?), each from a prediction to an experiment, code and a new situation.
+- 24 Dec, `9d02645`: a personal discovery for each investigation, kept in the browser, shown in the Journal.
+- 24 Dec, `7d35c43`: a usability test plan for ten adult volunteers. No session has been run yet.
+- 24 Dec, `0917ecb`: the Misconception Detective. A wrong answer shows what the code believes, in a table where only one input changes.
+- 24 Dec, `96bfdaa` (20:29 UTC): `a857606` published as the live tester version after 107 of 107 browser tests; report in `docs/evidence-2026-12-24/release-a857606/`.
+- 24 Dec, `ee511d8`: Phi asks and does not name the mistake, because its search missed two of five pass marks on a frozen test. Results: 83 of 103, then 15 of 34; none of 158 right programs accused.
+- 24 Dec, `a7fe356`: the public research page, /research.
+- 24 Dec, `0d9a98f`: the Parallel Universe Debugger. A wrong braking or energy program runs beside the reference on one clock, with the first measured difference.
+- 24 Dec, `eba99bf`: /demo with three demonstrations, The missing 14 metres, Escape Earth and Break my algorithm.
+- 25 Dec, `081c9bb`: Today in the Journal (carry on, come back, something new, each with its reason) and seeds for real learning events.
+- 25 Dec, `d4c6efa`: README rewritten for the current product, and one credits page (`docs/CREDITS.md`).
+
 No real students have used the event features yet.
 
 ## AI-assisted development disclosure
