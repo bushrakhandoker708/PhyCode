@@ -6,6 +6,8 @@
 
 How it works, with a diagram: [DETECTIVE_ARCHITECTURE.md](DETECTIVE_ARCHITECTURE.md). Why the first models failed: [DETECTIVE_AUDIT.md](DETECTIVE_AUDIT.md).
 
+**Versions:** test 2 scored the search of commit `bd75358`, test 3 of `0ed2e6e`, test 4 of `583d2f5`, which is the present one. None of them is on the live site yet, there the older rules work. All facts on one page: [PHI_FACTS.md](PHI_FACTS.md).
+
 ## The first three tests, each scored once after it was frozen
 
 "Right" counts programs with exactly one mistake. "Wrong cause" counts every program for which a cause was pointed at that does not fit the label, also programs that fit no kind.
