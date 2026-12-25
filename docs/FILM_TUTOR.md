@@ -1,0 +1,41 @@
+# Asking Phi beside a film
+
+A student pauses "The missing 14 metres" and asks about that moment. Phi explains it, or changes the experiment and lets both cars drive.
+
+**No machine learning takes part at the moment.** It works without a server call, a key or a cost.
+
+| Step | Kind | File |
+|---|---|---|
+| Which scene is on the screen | lookup in times that come from the finished film | `public/films/<film>/scenes.json` |
+| English, Bengali and Banglish into one small vocabulary | written word lists | `src/phi/film.ts` |
+| Is it a wish, a "why", or a follow-up? Which quantity, and how much? | rules | `src/phi/film.ts` |
+| Which explanation answers it | search: BM25 over the written explanations, the present scene counts more | `src/phi/film.ts` |
+| The explanations in both languages | written by hand, not generated | `src/films/` |
+| Is the change allowed and within its limits? | rules, a fixed list of actions | `src/investigate/propose.ts` |
+| Every number of the result | physics calculation, the same engine that checks student code | `src/labs/brake.ts` |
+| The question back, and which choice is right | calculated from both drives | `src/investigate/propose.ts` |
+| The coding challenge | rules, from the problems that exist | `src/phi/film.ts` |
+
+```mermaid
+flowchart TD
+    A[Question, second of the film] --> B[One vocabulary for three languages]
+    B --> C{Rules: wish, why, follow-up?}
+    C -- wish --> D[Proposed change]
+    D --> E[Allowed? Within limits?]
+    E -- no --> F[Says why not]
+    E -- yes --> G[Physics engine drives both cars]
+    G --> H[Numbers, picture and a question back]
+    C -- why --> I[Word search in checked explanations]
+    I -- found --> J[Explanation with film and time]
+    I -- too little known --> K[Says that it has no checked answer]
+```
+
+**What stays between two questions:** the changed quantities, the last explanation, the language. So "What if the road were twice as long?" keeps the doubled speed, and "Explain it in Bengali" keeps the subject.
+
+**A longer road does not change how the car stops.** It changes the room before the wall. Phi says so, and the test compares the braking metres before and after.
+
+**Where a language model could help.** It could read a question that the rules miss, and only choose from the same list of actions and explanations. Gemma 4 is compared with the rules on the same questions in `tests/film-eval/`. It runs only on the owner's computer and is not part of the site.
+
+**Tests.** `tests/film-talk.mjs` runs the conversation of the brief as one talk, then in other words and in another order, in English, Banglish and Bengali. Questions that nobody tuned for: `tests/film-eval/PROTOCOL.md`.
+
+**Limits.** One film. The Bengali was not checked by a teacher. Rules only know the words they were given. Phi says "I have no checked answer" more often than a chatbot would.

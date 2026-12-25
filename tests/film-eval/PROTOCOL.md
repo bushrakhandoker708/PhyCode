@@ -1,0 +1,28 @@
+# Protocol: does Phi understand questions beside a film?
+
+Written on 25 December 2026, before a question of this set exists. Film: "The missing 14 metres". The understanding (`src/phi/film.ts`) is committed before the questions are read, and is not changed between reading and scoring.
+
+**The questions.** Gemma 4 writes them on our own computer. It sees the picture and the words of a scene, not Phi's explanations, not its word lists and not the development questions in `tests/film-talk.mjs`. They come in English, Bengali and Bengali in English letters (Banglish). Seven groups: about the scene, follow-ups after a change, a wish to change the experiment, unclear, a wrong assumption, a foreign topic, a change that is not allowed.
+No question comes from a student. Exact copies, empty texts and texts in another language are left out and counted.
+
+**The labels.** The assistant that wrote the understanding also labels the questions, by reading each one before anything runs on them. That is a weakness. Per question:
+- `note a/b`: one of these explanations answers it. Several are allowed when more than one does.
+- `set speed*2`: the experiment must change exactly this. `speed>?` or `speed<?` means that no number was said: any change in this direction is right. `speed=27.8` is a value in SI units. A factor counts from the film's number, unless the question says "again".
+- `ask`: the right move is to ask back.
+- `no`: nothing beside this film answers it, or the change is not possible. Right is saying so, or an explanation in words why it does not apply, and no change of the experiment.
+- `do maths`, `do show`, `do simple`, `do replay`, `do try`, `do bengali`, `do code`: another move.
+A question that can be read in two ways gets all labels that a teacher would accept, joined with `|`.
+
+**Three ways are compared**
+1. Plain word search: the same explanations, no scene, no rules, no changes. This is the baseline.
+2. Phi: rules, one vocabulary for three languages, word search with the scene.
+3. Gemma 4 as the interpreter: it gets the scene, the names of the explanations and the list of allowed changes, and chooses one. Its answer goes through the same checks.
+
+**Pass marks for Phi**
+1. No foreign or forbidden question changes the experiment.
+2. At least 85% of the wishes to change the experiment are read exactly.
+3. When Phi gives an explanation, it is a right one in at least 85%.
+4. At least 70% of all questions get a right reaction in English, and at least 60% in Bengali and Banglish together.
+5. It says that it does not know for at least 90% of the foreign questions.
+
+Every miss is published. If a mark is missed, that is written down. A repair afterwards needs new questions before a new number may be quoted.
