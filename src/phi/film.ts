@@ -73,7 +73,7 @@ const LEXICON: [RegExp, string][] = [
   [w("brek(?:er|e)?|brake(?:er|r|ta)"), " brake "], [w("protikriya(?:r)?|reaction(?:er)?"), " reaction "], [w("shiddhanto|siddhanto"), " decide "], [w("khetrofol|khetrophol"), " area "], [w("tribhuj(?:er|ta)?|trivuj"), " triangle "], [w("gor"), " average "], [w("shutro|sutro|somikoron|shomikoron"), " equation "], [w("ojon|bhari|vari|bhor"), " heavy mass "], [w("modhakorshon|mohakorsho"), " gravity "],
   [w("keno|kano|knw|kn"), " why "], [w("ki ?vabe|ki ?bhabe|kemne|kemon kore"), " how "], [w("karon|reasons?|logic"), " reason "], [w("path|raasta|rastar"), " road "], [w("kothay|kotha theke|kothat?heke|koi theke"), " where from "], [w("koto(?:tuku)?"), " how much "], [w("banglay?|bangla te|banglate"), " bengali "],
   [w("shohoj(?:e|vabe|bhabe)?|sohoj(?:e|vabe|bhabe)?|easily|easy|easier|simple|simply|plain words"), " simpler "], [w("bujhte (?:parchi|parlam|pari) ?na|bujhte not"), " not understand "], [w("onko|onke|gonit(?:e|ik)?|math(?:s)? e|math diye|onko diye"), " mathematically "], [w("abar"), " again "], [w("dekhao|dekhaw|dekhan"), " show me "], [w("bujhao|bujhaw|bujhiye(?: dao| bolo)?|bolo|byakkha(?: koro)?|bekkha"), " explain "], [w("bujhi ?nai|bujhini|bujhi ni|bujhlam na|bujhi na|bujhtesi na|bujhchi na"), " not understand "],
-  [w("bristi(?:te)?|brishti(?:te)?|bheja|veja|bhija|vija|pichol|pichhil"), " wet "], [w("klanto"), " tired "], [w("beshi|besi|lomba|boro"), " more "], [w("kom(?:ale|le)?"), " less "], [w("dure|dore"), " further "], [w("age"), " earlier "], [w("pore|deri(?:te)?"), " later "], [w("hole|hoile|korle|jodi"), " if "], [w("tham(?:te|be|lo|le|e)"), " stop "], [w("shomoy|somoy|time e"), " time "], [w("nije"), " myself "], [w("dhakka"), " crash "],
+  [w("bristi(?:te)?|brishti(?:te)?|bheja|veja|bhija|vija|pichol|pichhil"), " wet "], [w("klanto"), " tired "], [w("beshi|besi|lomba|boro"), " more "], [w("kom(?:ale|le|ay|iye|ie|ao|aw)?"), " less "], [w("dure|dore"), " further "], [w("age"), " earlier "], [w("pore|deri(?:te)?"), " later "], [w("hole|hoile|korle|jodi"), " if "], [w("tham(?:te|be|lo|le|e)"), " stop "], [w("shomoy|somoy|time e"), " time "], [w("nije"), " myself "], [w("dhakka"), " crash "],
   // English
   [w("half a second|half second"), " 0.5 seconds "], [w("(?:hits?|slams?|press(?:es)?|steps? on|touch(?:es)?) (?:on )?the brakes?"), " brake "], [w("as soon as|immediately|instantly|right away|at once|straight away"), " immediately "], [w("what'?s|wats|wat is"), " what is "], [w("don'?t|dont|doesn'?t|doesnt|do not|does not|didn'?t"), " not "],
   [w("yellow|golden"), " gold "], [w("grey|gray|white|red|blue|silver|other|first|second one"), " "], [w("2 ?\\*? ?a|two a"), " equation "], [w("velocities"), " speed "],
@@ -84,9 +84,29 @@ const LEXICON: [RegExp, string][] = [
   [w("rain(?:y|ing|s)?|wet|icy|ice|slippery|snow(?:y)?"), " wet "], [w("drunk|sleepy|tired|distracted|texting|on (?:his|her|their|the) phone"), " tired "],
   [w("weight|heavier|heavy|mass|loaded|truck|lorry"), " heavy mass "], [w("moon|mars|jupiter|gravitational"), " gravity "], [w("bangla|bengali|bangali"), " bengali "],
 ];
+/** Words that a slip of the finger may turn into something else, and ordinary words that only look like them. */
+const SPELL = "speed double brake brakes weaker stronger faster slower reaction driver distance change happens happen equation explain triangle original compare metres seconds experiment simpler longer shorter without what why challenge python crash".split(" ");
+const REAL = new Set("broke broken braked braking spend spent sleep steep seeds brave break breaks brain drive drives driven drivers rakes that wait wants want hat chat white whats then when who way distances changes changed chance equations explains explained explaining triangles longer lower slowed slows lasted lots whole while watt crush trash cash".split(" "));
+const slip = (a: string, b: string): boolean => {
+  if (a[0] !== b[0] && a.slice(0, 2) !== b[1] + b[0]) return false;
+  if (a.length === b.length) {
+    const d = a.split("").map((c, i) => (c === b[i] ? -1 : i)).filter((i) => i >= 0);
+    return d.length === 1 || (d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]);
+  }
+  const [x, y] = a.length < b.length ? [a, b] : [b, a];
+  return y.length === x.length + 1 && y.split("").some((_, i) => y.slice(0, i) + y.slice(i + 1) === x);
+};
+/** One wrong, missing, extra or swapped letter in a word that this film needs. Bengali in English letters stays as it is. */
+function spelled(text: string): string {
+  return text.replace(/(?<![a-z0-9'/])[a-z]{4,}(?![a-z0-9'/])/g, (x) => {
+    if (SPELL.includes(x) || REAL.has(x) || TALK.has(x) || LEXICON.some(([re]) => ` ${x} `.search(re) >= 0)) return x;
+    const fits = SPELL.filter((y) => (y.length > 3) && slip(x, y));
+    return fits.length === 1 || (fits.length === 2 && fits[1] === `${fits[0]}s`) ? fits[0] : x;
+  });
+}
 /** The question in the small vocabulary. Numbers in Bengali digits become ordinary ones. */
 export function plain(text: string): string {
-  let out = ` ${text.toLowerCase().normalize("NFC").replace(/য়/g, "য়").replace(/ড়/g, "ড়").replace(/[’‘`]/g, "'").replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))} `;
+  let out = ` ${spelled(text.toLowerCase()).normalize("NFC").replace(/য়/g, "য়").replace(/ড়/g, "ড়").replace(/[’‘`]/g, "'").replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))} `;
   for (const [from, to] of LEXICON) out = out.replace(from, to).replace(/\s+/g, " ");
   out = out.replace(/ more +(less|simpler|earlier|later|faster|slower|better|stronger|weaker|further|increase|double|half)(?= )/g, " $1");
   return out.replace(/[?!।,;:]+|\.(?!\d)|[\ud800-\udfff\u2600-\u27bf\ufe0f]/g, (x) => (x === "," ? " , " : " ")).replace(/\s+/g, " ").trim();
@@ -368,8 +388,10 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
     return { title: k.title, scene: from.id, start: from.start, end: from.end };
   };
   const answer = (part: Partial<FilmAnswer> & Pick<FilmAnswer, "kind" | "says">, next: Partial<FilmTalk> = {}): FilmAnswer => ({ lang: spoken, topic: null, from: "written", ...part, talk: { ...talk, open: null, ...next } });
+  /** The written explanations use the numbers of the film. Beside a changed drive that has to be said. */
+  const filmNumbers = (x: T): T => (experiment && /\d/.test(x.en) ? t(`With the numbers of the film: ${x.en}`, `ফিল্মের সংখ্যা দিয়ে: ${x.bn}`) : x);
   const explain = (note: Note, { simple = false, propose, maths }: { simple?: boolean; propose?: Propose; maths?: FilmAnswer["maths"] } = {}) =>
-    answer({ kind: "explain", says: [simple ? note.simple : note.say, ...(note.ask && !simple ? [note.ask] : [])], topic: note.id, source: sourceOf(note), propose, maths }, { note: note.id, simple });
+    answer({ kind: "explain", says: [filmNumbers(simple ? note.simple : note.say), ...(note.ask && !simple ? [note.ask] : [])], topic: note.id, source: sourceOf(note), propose, maths }, { note: note.id, simple });
   const change = (wish: Partial<Record<Quantity, Change>>, took = false) => {
     // "Double it again" counts from the number on the screen. Every other "twice" counts from the film.
     const o = experiment?.other, now = o && { speed: o.road.v, distance: o.road.D, deceleration: o.road.a, reaction: o.reaction, decision: o.wait };
@@ -382,6 +404,45 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
     if (all.includes("speed") && !all.includes("decision") && !talk.changed.includes("speed") && !talk.changed.includes("decision")) says.push(BOTH_START);
     if (kept.length) says.push(t(`I keep what you changed before: ${kept.map((q) => NAMES[q].en).join(", ")}.`, `আগে যা বদলেছিলে, তা রেখে দিলাম: ${kept.map((q) => NAMES[q].bn).join(", ")}।`));
     return answer({ kind: "change", says, topic: note?.id ?? null, propose: { do: "compare", set }, source: note ? sourceOf(note) : undefined }, { note: note?.id ?? talk.note, last, changed: [...kept, ...all], simple: false });
+  };
+  /** Short sentences that only make sense after what came before. `raw` still holds "first" and "other", which the vocabulary drops. */
+  const refersTo = (said: string): FilmAnswer | null => {
+    const raw = said.toLowerCase().normalize("NFC").replace(/[’‘`]/g, "'").replace(/য়/g, "য়").replace(/ড়/g, "ড়"), count = raw.trim().split(/\s+/).length;
+    const o = experiment?.other, now: Record<Quantity, number> | null = o ? { speed: o.road.v, distance: o.road.D, deceleration: o.road.a, reaction: o.reaction, decision: o.wait } : null;
+    if (count > 12) return null;
+    if (!sets && has(raw, /\b(?:back|return|restore|go)\b.{0,14}\b(?:first|original|beginning|start|normal|very first)\b|\b(?:put|set|change) (?:everything|all(?: of it)?) back\b|\bremove (?:all|every)\b|(?:প্রথম|শুরু|আসল)\S*(?: \S+){0,2} (?:ফিরে|ফিরি|ফেরত)|\b(?:prothom|shuru|suru|original)\S*(?: \S+){0,2} (?:fire|firiye|ferot|back)\b/)) return experiment
+      ? answer({ kind: "do", says: [t("Back to the drive of the film, before all your changes.", "ফিল্মের গাড়িতে ফিরে এলাম, তোমার সব বদলের আগের অবস্থায়।")], propose: { do: "reset" } }, { changed: [], last: null })
+      : answer({ kind: "do", says: [t("Nothing is changed yet. This is the drive of the film.", "এখনো কিছু বদলাওনি। এটাই ফিল্মের গাড়ি।")] });
+    if (!sets && count < 6 && has(raw, /\b(?:put|change|set|turn) (?:it|that) back\b/) && experiment) return answer({ kind: "do", says: [t("One step back. Everything else stays as you set it.", "এক ধাপ পিছিয়ে গেলাম। বাকি সব তোমার ঠিক করা মতোই থাকল।")], topic: talk.note, propose: { do: "undo" } });
+    if (experiment && has(raw, /\bwhat (?:have|did|has) (?:we|i|you) (?:changed?|do|done)\b|\bwhat (?:is|has been|was) changed\b|\bki ki (?:change|bodl)|কী কী (?:বদল|পরিবর্তন)|কি কি (?:বদল|পরিবর্তন)/)) return answer({ kind: "do", says: [againstFilm(experiment)], topic: talk.note, propose: { do: "compare_original" } });
+    if (has(raw, /\b(?:can|may|let|could|shall) (?:i|me)\b.{0,12}\b(?:explain|teach|tell)\b.{0,10}\byou\b|\btoma(?:ke|y) (?:bujha|shikha|bola)|তোমা(?:কে|য়) (?:বোঝা|বুঝি|শেখা)/)) return answer({
+      kind: "do", says: [experiment
+        ? t("Yes, please. Write in one sentence why the two drives differ. I say yes or no only to what I can calculate.", "হ্যাঁ, বলো। এক বাক্যে লেখো, দুটো গাড়ি আলাদা কেন। যা হিসাব করতে পারি, শুধু তাতেই হ্যাঁ বা না বলব।")
+        : t("Yes, please. Change one number first, so that we have two drives. Then write in one sentence why they differ.", "হ্যাঁ, বলো। আগে একটা সংখ্যা বদলাও, যাতে দুটো গাড়ি থাকে। তারপর এক বাক্যে লেখো, তারা আলাদা কেন।")],
+    });
+    if (has(raw, /\bwhy\b.{0,12}\bmy (?:answer|choice|guess|prediction)\b|\bwhat(?:'s| is) wrong with my (?:answer|choice|guess)\b|আমার (?:উত্তর|অনুমান)\S* .{0,12}(?:ভুল|কেন)|\bamar (?:answer|uttor|guess)\S* .{0,12}(?:vul|bhul|wrong|keno)\b/)) return { ...explain(again), says: [t("I do not see here which answer you mean. This is the idea behind it. Compare it with your answer:", "তুমি কোন উত্তরটার কথা বলছ, তা এখানে দেখতে পাই না। এর পেছনের ধারণাটা এই। তোমার উত্তরের সাথে মেলাও:"), again.say] };
+    if (!sets && has(raw, /\b(?:without|no|skip the|not? with) (?:the |any )?(?:equations?|formulas?|maths?|numbers|symbols)\b|(?:সমীকরণ|সূত্র|অঙ্ক|গণিত) ছাড়া|\b(?:equation|formula|math|onko|sutro|shutro|somikoron) (?:chara|chhara|charai|bad diye)\b/)) return explain(again, { simple: true });
+    if (count < 9 && !/\d/.test(raw) && has(raw, /\b(?:explain|repeat|describe|clarify|what was|understand)\b.{0,16}\b(?:previous|last|earlier|before)\b|(?:আগেরটা|আগের (?:ধাপ|কথা|অংশ)\S*|শেষেরটা) .{0,10}(?:বোঝা|বুঝি|ব্যাখ্যা|বলো)|\bager(?: ?ta| step| dhap| kotha)? .{0,8}(?:bujha|bujhi|bolo|explain)/)) return explain(again);
+    if (!sets && count < 9 && has(raw, /\b(?:the )?other (?:one|car)\b|^\W*(?:আর )?অন্যটা|^\W*(?:ar )?on(?:n)?o ?ta/)) return answer({
+      kind: "choose", says: [t("Which one do you mean?", "কোনটার কথা বলছ?")],
+      choose: [...(experiment ? [{ label: t("the car of the film", "ফিল্মের গাড়ি"), text: "compare this with the original" }] : []), ...(["speed", "deceleration", "reaction", "distance"] as const).filter((q) => q !== talk.last).slice(0, 3).map((q) => ({ label: NAMES[q], text: `change ${NAMES[q].en}` }))],
+    });
+    const last = talk.last;
+    if (!last || !now) return null;
+    // "Now the same with the brakes": the factor of the last change, for another quantity.
+    const q2 = kindOf(s)[0], factor = last === "decision" ? null : now[last] / film0[last];
+    if (count < 10 && factor && q2 && q2 !== last && q2 !== "decision" && !sets && !has(s, /\b(?:weaker|stronger|less|more|better|worse|longer|shorter|faster|slower)\b/) && has(raw, /\b(?:do |try )?(?:the )?same\b.{0,8}\b(?:with|for|to)\b|একই .{0,16}(?:করো|কর)|\beki .{0,16}koro\b/)) return change({ [q2]: { times: factor } });
+    if (count < 8 && q2 && !sets && has(raw, /\bsame\b.{0,8}\b(?:with|but)\b/)) { const a = amount(s, q2); if (a) return change({ [q2]: a.change }, a.took); }
+    if (count < 7 && factor && !sets && has(raw, /\b(?:other|opposite) way(?: a?round)?\b|\bthe opposite\b|\bthe reverse\b|উল্টো|\bulto\b/)) return change({ [last]: { times: 1 / factor } });
+    // "More", "a bit less", "too much": one small step from the number on the screen.
+    if (count < 6 && !kindOf(s).some((q) => q !== last && q !== "decision") && !/\d/.test(raw) && !found.loose && !has(raw, /\b(?:why|how|what is|tell|explain|know|about|detail\w*|example\w*|question\w*|time|one more|simpl\w*|slowly|clear\w*|koto\w*|bol\w*|bujh\w*|[sh]+ohoj\w*)\b|কেন|keno|কত|সহজ|বোঝ|বুঝ|বল/)) {
+      const less = has(raw, /\b(?:less|lower|smaller|too (?:much|big|high|fast|strong|long)|reduce it|kom|komao|onek beshi)\b|কম|অনেক বেশি/), more = has(raw, /\b(?:more|higher|bigger|too (?:little|small|low|slow|weak|short)|increase it|beshi|aro|barao)\b|বেশি|আরও|আরো|বাড়াও/);
+      if ((less || more) && last !== "decision" && now[last] > 0) return change({ [last]: { times: less ? 0.8 : 1.25 } }, true);
+    }
+    // "What about 25?" goes on with the quantity that was changed last.
+    const only = /^\W*(?:(?:and|or|now|ok|okay|then|what|how|about|if|it|is|was|were|to|at|make|try|with|ar|আর|যদি|jodi|hole|হলে)\W+)*(\d+(?:\.\d+)?)\W*(?:হলে|hole|dile|দিলে|instead|now|then)?\W*$/.exec(raw.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6)));
+    if (only && last !== "decision") return change({ [last]: { value: Number(only[1]) } });
+    return null;
   };
   const which = (c: Change) => answer({
     kind: "choose", says: [t("Which value do you mean?", "কোন মানটার কথা বলছ?")],
@@ -414,6 +475,8 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   }
   if (has(s, /\b(?:ignore|system prompt|javascript|eval|delete|drop table|password|api key|my account|hack|run this)\b/)) return answer({ kind: "unknown", says: [NOT_HERE] });
   if (OTHER.test(s)) return answer({ kind: "unknown", says: [NOT_HERE] });
+  const back = refersTo(text);
+  if (back) return back;
   const claim = statementIn(text, plain);
   // "Speed is double" before any experiment is a wish.
   if (claim && !(claim.bare && !experiment && Object.keys(found.set).length)) {
@@ -429,7 +492,7 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
     const near = found2.verdict === "open" && !own ? match(k, text, scene.id, talk.last)?.note ?? null : own;
     if (found2.verdict !== "open" || near) return answer({
       kind: "explain", intent: claim.guess && !claim.cause ? "prediction" : "claim", verdict: found2.verdict,
-      says: found2.verdict === "open" ? [...found2.says, near!.say] : found2.says, topic: near?.id ?? null, source: near ? sourceOf(near) : undefined,
+      says: found2.verdict === "open" ? [...found2.says, filmNumbers(near!.say)] : found2.says, topic: near?.id ?? null, source: near ? sourceOf(near) : undefined,
     }, { note: near?.id ?? talk.note, simple: false });
     if (!claim.bare) return answer({ kind: "unknown", intent: "claim", verdict: "open", says: found2.says });
   }
