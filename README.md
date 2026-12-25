@@ -6,6 +6,8 @@ You write Python that decides something physical: when a car must brake, how fas
 
 **Live:** https://phy-code.vercel.app/ · **Start here:** [/demo](https://phy-code.vercel.app/demo). No account needed for anything below.
 
+The live site runs the tested version `a857606` (24 Dec). Phi's investigation and /phi-investigates, the three-card /demo, the Parallel Universe Debugger, Ask Phi beside the film, /research and Today in the Journal are on the `forgehacks-dec-2026` branch and go live only with the next release. Facts about Phi, checked against the code: [docs/PHI_FACTS.md](docs/PHI_FACTS.md).
+
 Entry for ForgeHacks, December 2026 (AI + Education).
 
 ## Three things to try
@@ -23,9 +25,9 @@ After a run, "What if?" replays the same situation with one thing changed (decid
 When a program is wrong, Phi does not guess why. It runs experiments on the program, rules causes out, and asks the student when no experiment can decide. The physics checker, not an AI, decides what is right.
 
 - **How:** Phi holds several possible wrong ideas (speed used once instead of squared, a missing reaction time, a units slip) and picks the test case that best separates them. Example: keep the mass fixed and double the speed. Physics gives four times the energy, a program that forgot the square gives two times.
-- **Measured on frozen test programs, pass marks written down first:** on 285 new programs it found the cause in **83 of 103**; on a second set it found **15 of 34**. It accused **none of 158** correct programs. It missed two of its five pass marks, **so it does not name mistakes. It only asks.** After a repair, on a fourth set of 132 programs, it pointed at the mistake in 25 of 35 (the older rules in 21, too close to call) and pointed wrong 4 times (the rules 20). Over the second, third and fourth sets it accused none of 214 correct programs. These numbers belong together; please quote them together.
+- **Measured on frozen test programs, pass marks written down first:** an earlier version of the search found the cause in **83 of 103** of 285 new programs, and another earlier version **15 of 34** on a second set. They accused **none of 158** correct programs. They missed two of five pass marks, **so Phi does not name mistakes. It only asks.** The present search, after a repair, was tested on a fourth set of 132 programs: it pointed at the mistake in 25 of 35 (the older rules in 21, too close to call) and pointed wrong 4 times (the rules 20). Over the second, third and fourth sets it accused none of 214 correct programs. These numbers belong together; please quote them together.
 - **Phi Diagnose**, a small trained text classifier in the Escape Earth mission, reads a student's explanation in English, Bengali or Banglish and picks a teaching step. On 150 frozen synthetic sentences it taught in 98 cases and chose the right step in 89 of them; otherwise it asked a question. It is labelled experimental.
-- **What was rejected:** fifteen small trained models and a local language model (Gemma) were compared. They answered more often, but were confidently wrong more often, so they are not used for diagnosis. The comparison is public at [/research](https://phy-code.vercel.app/research).
+- **What was rejected:** fifteen small trained models and a local language model (Gemma) were compared. They answered more often, but were confidently wrong more often, so they are not used for diagnosis. The comparison is on the /research page (on the branch; public once the next version is released).
 - **Not claimed:** no student has used PhyCode in a study yet, so there is no result on learning. All test programs and sentences were written with AI help, not by students. Passing many tests is not a proof.
 
 More: [the AI for judges](docs/FOR_JUDGES_AI.md), [model card](docs/DETECTIVE_MODEL_CARD.md), [how it works](docs/DETECTIVE_ARCHITECTURE.md), [what failed](docs/DETECTIVE_AUDIT.md), [limits](docs/LIMITATIONS.md).
