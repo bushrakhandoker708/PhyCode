@@ -42,6 +42,7 @@ Everything works without an account. Work is kept in the browser, and one button
 - We wrote the pass marks down first, froze the test programs, and scored each test once.
 - On 285 new programs, Phi's search found the cause in **83 of 103**. On a second set it found **15 of 34**. It accused **none of 158** correct programs.
 - It missed two of five pass marks, so **Phi does not name mistakes. It asks.**
+- After a repair, on a fourth set of 132 programs, it pointed at the mistake in 25 of 35 (the older rules in 21, too close to call) and pointed wrong 4 times (the rules 20). Over the second, third and fourth sets it accused none of 214 correct programs.
 - Fifteen small trained models and a language model answered more often, but were confidently wrong more often. We left them out. The whole comparison, the failures and the commands to repeat it are public at /research.
 - Phi Diagnose, on 150 frozen sentences, taught in 98 cases and chose the right step in 89; otherwise it asked a question.
 - All test programs and sentences were written with AI help, not by students.
