@@ -23,7 +23,10 @@
 | 83 of 103 (test 2) | Phi's search, first version (`bd75358`), never live | the same |
 | 15 of 34 (test 3) | Phi's search, second version (`0ed2e6e`), never live | the same |
 | 25 of 35 pointed right, 4 wrong pointers against 20 for the rules (test 4) | Phi's search **as it is on the branch now** (`583d2f5`) | the same |
-| 96 of 235 | Ask Phi beside the film, first version, already repaired. The repaired one has no fair number yet | [FILM_TUTOR.md](FILM_TUTOR.md) |
+| 96 of 235 | Ask Phi beside the film, first version (`3bcc764`), never live | [FILM_TUTOR.md](FILM_TUTOR.md) |
+| 179 of 233 new questions, where the first version gets 83 | Ask Phi beside the film, second version (`7eef430`), never live | the same |
+| 24 of 96 statements judged right, 5 wrong ones got a yes. 64 of 96 messages in conversations right | the same second version. Quote these together with the 179 | the same |
+| none yet | the version on the branch now (`f0af25d`), where statements were repaired | the same |
 
 Test 4 counts pointing, also by a question. Tests 2 and 3 count naming. Do not put them in one row or call them progress. All programs and sentences were written by AI, none by a student.
 

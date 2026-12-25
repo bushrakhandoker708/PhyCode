@@ -1,7 +1,7 @@
 // Gemma 4 writes statements and whole conversations for the film. It never sees Phi's words, answers or rules. Goes on where it stopped.
-// node tests/film-eval/write-talks.mjs <raw.json>
+// node tests/film-eval/write-talks.mjs <raw.json> [seed]
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-const out = process.argv[2];
+const out = process.argv[2], SEED = Number(process.argv[3] ?? 31000);
 const { scenes } = JSON.parse(readFileSync(new URL("../../public/films/missing-14-metres/scenes.json", import.meta.url), "utf8"));
 const LANG = { en: "English", bn: "Bengali, in Bengali letters", bl: "Banglish: Bengali written with English letters, the way young people in Bangladesh type in chats" };
 const WHO = ["a 15-year-old who writes short and without care", "a curious adult who is new to physics", "a first-year student", "a pupil who is a bit lost and makes typing mistakes"];
@@ -15,7 +15,7 @@ PLAN.forEach((plan, i) => ["en", "en", "bn", "bl"].forEach((lang, k) => jobs.pus
 const done = existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : [];
 for (let i = done.length; i < jobs.length; i++) {
   const { tell, ...job } = jobs[i];
-  const r = await fetch("http://127.0.0.1:11434/api/chat", { method: "POST", body: JSON.stringify({ model: "gemma4:e4b-it-qat", stream: false, think: false, format: { type: "object", properties: { messages: { type: "array", items: { type: "string" }, minItems: job.n, maxItems: job.n } }, required: ["messages"] }, options: { temperature: 0.9, seed: 31000 + i, num_predict: 700 }, messages: [{ role: "user", content: `${film(scenes.find((s) => s.id === job.scene))}\n${tell}\nAnswer as JSON: {"messages": [...]}` }] }) });
+  const r = await fetch("http://127.0.0.1:11434/api/chat", { method: "POST", body: JSON.stringify({ model: "gemma4:e4b-it-qat", stream: false, think: false, format: { type: "object", properties: { messages: { type: "array", items: { type: "string" }, minItems: job.n, maxItems: job.n } }, required: ["messages"] }, options: { temperature: 0.9, seed: SEED + i, num_predict: 700 }, messages: [{ role: "user", content: `${film(scenes.find((s) => s.id === job.scene))}\n${tell}\nAnswer as JSON: {"messages": [...]}` }] }) });
   const { message } = await r.json();
   let messages = []; try { messages = JSON.parse(message.content).messages; } catch {}
   done.push({ ...job, messages }); writeFileSync(out, JSON.stringify(done, null, 1));

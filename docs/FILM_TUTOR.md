@@ -15,7 +15,7 @@ A student pauses "The missing 14 metres" and asks about that moment. Phi explain
 | Every number of the result | physics calculation, the same engine that checks student code | `src/labs/brake.ts` |
 | The question back, and which choice is right | calculated from both drives | `src/investigate/propose.ts` |
 | Is it a statement or a guess, and about what? | rules | `src/phi/claims.ts` |
-| Does the statement fit? | calculated from both drives. Without a comparison Phi says neither yes nor no | `src/phi/claims.ts` |
+| Does the statement fit? | calculated from both drives. Phi says yes or no only when it can check every part of the sentence, otherwise neither | `src/phi/claims.ts` |
 | The coding challenge | rules, from the problems that exist | `src/phi/film.ts` |
 
 ```mermaid
@@ -43,5 +43,16 @@ flowchart TD
 **Where a language model could help.** It could read a question that the rules miss, and only choose from the same list of actions and explanations. Gemma 4 is compared with the rules on the same questions in `tests/film-eval/`. It runs only on the owner's computer and is not part of the site.
 
 **Tests.** `tests/propose.mjs` checks the actions: the numbers, 23 malformed proposals, the limits, follow-ups, and that each question back has exactly one right choice. `tests/film-talk.mjs` runs the conversation of the brief as one talk, then in other words and in another order, in English, Banglish and Bengali. Questions that nobody tuned for: `tests/film-eval/PROTOCOL.md`.
+
+**Results.** All questions were written by a language model, not by students, and one reader set the labels. Every miss is listed in `docs/evidence-2026-12-25/film-questions/`.
+
+| New, scored once | Version | Right |
+|---|---|---|
+| 235 questions | first, `3bcc764` | 96 (41%), three of five marks missed |
+| 233 other questions | second, `7eef430` | 179 (77%), one mark missed: 81% of the wishes read exactly, 85% wanted. The first version gets 83 of these |
+| 96 statements | second | 24 (25%). Five wrong ones got a yes, eight changed the experiment |
+| 16 conversations, 96 messages | second | 64 (67%, 70% wanted). No conversation right to the end |
+
+After that the statements were repaired: Phi now holds back when it cannot check a whole sentence. That version has no score on new sentences yet.
 
 **Limits.** One film. The talk is kept until the page closes, not longer. Asking works beside the film, not in "Read it instead". The words "Hit at", "Barrier", "Replay" and "Pause" in the picture stay English. It was tried in Chromium at phone and desktop sizes, not yet on a real phone, with a screen reader or by a student. The Bengali was not checked by a teacher. Rules only know the words they were given. Phi says "I have no checked answer" more often than a chatbot would.
