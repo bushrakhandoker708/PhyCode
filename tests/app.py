@@ -2205,7 +2205,7 @@ def _(a):
 
 
 
-@test('T89', 'Laboratory: a first visit reaches its first run by itself, a miss says what to change, and tries stay with their owner')
+@test('T132', 'Laboratory: a first visit reaches its first run by itself, a miss says what to change, and tries stay with their owner')
 def _(a):
     def first_run(kept):
         a.go('/laboratory')
