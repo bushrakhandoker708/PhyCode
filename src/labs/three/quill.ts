@@ -19,6 +19,8 @@ export interface Companion {
   here?: (yes: boolean) => void;
   /** A tap or a click on the bird. The page has a button for the same, for the keyboard. */
   tap?: () => void;
+  /** While Phi speaks: how loud the voice is right now, from 0 to 1. */
+  speaks?: (() => number) | null;
 }
 const FILE = "/quill/v1/Quill.glb";
 /** The height of the bird with its crest is 2.9 units, so it stands about a metre tall. */
@@ -135,7 +137,12 @@ export class Quill {
   private crest = 0;
   private swing = 0;
   private beat = 0;
-  private joints: { eyes: THREE.Group[]; crest: THREE.Group | null; left: THREE.Group | null; right: THREE.Group | null; head: THREE.Group | null } = { eyes: [], crest: null, left: null, right: null, head: null };
+  /** While it speaks: how far it is in the talk (0 to 1), how open the beak is, the time, and the time of the next blink. */
+  private chat = 0;
+  private beak = 0;
+  private clock = 0;
+  private blink = 0;
+  private joints: { eyes: THREE.Group[]; lids: THREE.Group[]; bill: THREE.Group | null; crest: THREE.Group | null; left: THREE.Group | null; right: THREE.Group | null; head: THREE.Group | null } = { eyes: [], lids: [], bill: null, crest: null, left: null, right: null, head: null };
   /** The dark of the ground right under it. The sun throws its real shadow as well. */
   private readonly shade: THREE.Mesh;
 
@@ -188,6 +195,12 @@ export class Quill {
   }
   set(next: Companion | null | undefined) {
     if (!next !== !this.wish) this.jump = true;
+    // The first word: the long feather goes up a little and swings after.
+    if (next?.speaks && !this.wish?.speaks && !next.still && !this.stage.reduced) {
+      this.swing += 1.6;
+      this.blink = this.clock + 0.5;
+    }
+    if (Boolean(next?.speaks) !== Boolean(this.wish?.speaks)) this.stage.draw();
     this.wish = next ?? null;
     if (next && next.pose !== this.pose) this.show(next.pose);
     this.tell();
@@ -343,10 +356,26 @@ export class Quill {
     const nod = THREE.MathUtils.clamp(-to.y, -1, 1) * 0.2;
     this.gaze.x += (yaw - this.gaze.x) * ease;
     this.gaze.y += (nod - this.gaze.y) * ease;
-    const { head, crest, left, right, eyes } = this.joints;
-    head?.rotation.set(this.gaze.y, this.gaze.x, 0);
+    const { head, crest, left, right, eyes, lids, bill } = this.joints;
+    // Speech: the beak follows the loudness, the head goes along a little, and it blinks. All of it goes back to rest after the last word.
+    const speaks = calm ? null : this.wish?.speaks;
+    this.clock += dt;
+    this.chat += ((speaks ? 1 : 0) - this.chat) * (cut || calm ? 1 : 1 - Math.exp(-dt * 4));
+    if (!speaks && this.chat < 0.01) this.chat = 0;
+    this.beak += ((speaks?.() ?? 0) - this.beak) * (calm ? 1 : 1 - Math.exp(-dt * 26));
+    if (!speaks && this.beak < 0.01) this.beak = 0;
+    if (bill) {
+      bill.position.copy(bill.userData.rest).add(new THREE.Vector3(0, -0.055 * this.beak, 0));
+      bill.rotation.x = 0.3 * this.beak;
+    }
+    const shut = this.clock - this.blink;
+    if (speaks && shut > 0.16) this.blink = this.clock + 2.4 + 2.2 * Math.abs(Math.sin(this.clock * 7.3));
+    const wide = shut > 0 && shut < 0.16 && this.chat ? 1 - 0.92 * Math.sin((Math.PI * shut) / 0.16) : 1;
+    for (const lid of lids) lid.scale.set(1, wide, 1);
+    const c = this.clock;
+    head?.rotation.set(this.gaze.y + this.chat * (0.035 * Math.sin(c * 2.3) + 0.05 * this.beak), this.gaze.x + this.chat * 0.045 * Math.sin(c * 1.1), this.chat * 0.05 * Math.sin(c * 1.7));
     for (const eye of eyes) eye.position.copy(eye.userData.rest).add(new THREE.Vector3(this.gaze.x * 0.13, -this.gaze.y * 0.16, 0));
-    crest?.rotation.set(-Math.min(0.3, v * 0.14), 0, this.crest);
+    crest?.rotation.set(-Math.min(0.3, v * 0.14) - this.chat * 0.07, 0, this.crest);
     const flap = calm ? 0 : Math.sin(this.beat) * Math.min(0.75, v * 0.6);
     left?.rotation.set(0, 0, -flap);
     right?.rotation.set(0, 0, flap);
@@ -359,7 +388,7 @@ export class Quill {
     }
     if (!calm) this.mixer?.update(Math.min(dt, 0.08));
     const turning = Math.abs(yaw - this.gaze.x) + Math.abs(nod - this.gaze.y) > 0.01;
-    return (!calm && Boolean(this.now?.isRunning())) || w !== (pen ? 1 : 0) || l !== (ask.side === "left" ? 1 : 0) || v > 0.02 || Math.abs(this.crest) + Math.abs(this.swing) > 0.02 || turning;
+    return (!calm && Boolean(this.now?.isRunning())) || w !== (pen ? 1 : 0) || l !== (ask.side === "left" ? 1 : 0) || v > 0.02 || Math.abs(this.crest) + Math.abs(this.swing) > 0.02 || turning || Boolean(speaks) || this.chat > 0 || this.beak > 0;
   }
   /** Holders around the parts that also move by themselves, so that a gesture and a turn of the head add up. */
   private bones(root: THREE.Object3D) {
@@ -376,6 +405,7 @@ export class Quill {
       inner.add(part);
       return outer;
     };
-    this.joints = { eyes: ["Gaze", "Gaze001"].map(around).filter((x): x is THREE.Group => Boolean(x)), crest: around("QuillCrest"), left: around("WingL"), right: around("WingR"), head: around("Head") };
+    const both = (names: string[]) => names.map(around).filter((x): x is THREE.Group => Boolean(x));
+    this.joints = { eyes: both(["Gaze", "Gaze001"]), lids: both(["Eye", "Eye001"]), bill: around("Bill001"), crest: around("QuillCrest"), left: around("WingL"), right: around("WingR"), head: around("Head") };
   }
 }

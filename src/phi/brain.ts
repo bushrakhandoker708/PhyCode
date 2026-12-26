@@ -1,4 +1,5 @@
 import { CHAPTERS } from "../learn/chapters.ts";
+import { LINES } from "./lines.ts";
 import { CLAIMS, claimById } from "../learn/claims.ts";
 import { CONCEPTS } from "../learn/concepts.ts";
 import { describePoint, type Report, type Step } from "../learn/diagnose.ts";
@@ -505,7 +506,7 @@ export function respond(asked: Ask, c: Context, own: Own | null = null, level = 
       return reply("evidence", "investigating", "engine", [t(`Do not trust me, test me. The engine gives ${a.value} at ${a.at}, and ${b.value} at ${b.at}. Move the sliders and compare.`, `আমাকে বিশ্বাস কোরো না, পরীক্ষা করো। ইঞ্জিন দেয় ${a.at} এ ${a.value}, আর ${b.at} এ ${b.value}। স্লাইডার সরিয়ে মিলিয়ে দেখো।`)], [act(`equation:${equation.id}`)], { maths: [{ left: equation.left, right: equation.python }] });
     }
     case "outside":
-      return reply("outside", "uncertain", "guide", [t("PhyCode has no checked material on that, and I do not want to guess.", "এ বিষয়ে PhyCode এ যাচাই করা কিছু নেই, আর আমি আন্দাজে বলতে চাই না।"), t("I know motion, forces, gravity, orbits, throws, energy, momentum, density, pressure, floating, and Python for these.", "আমি জানি: গতি, বল, মহাকর্ষ, কক্ষপথ, নিক্ষেপ, শক্তি, ভরবেগ, ঘনত্ব, চাপ, ভাসা, আর এসবের পাইথন।")], [act("learn")], { stuck: true });
+      return reply("outside", "uncertain", "guide", [t(LINES.open, "এ বিষয়ে PhyCode এ যাচাই করা কিছু নেই, আর আমি আন্দাজে বলতে চাই না।"), t("I know motion, forces, gravity, orbits, throws, energy, momentum, density, pressure, floating, and Python for these.", "আমি জানি: গতি, বল, মহাকর্ষ, কক্ষপথ, নিক্ষেপ, শক্তি, ভরবেগ, ঘনত্ব, চাপ, ভাসা, আর এসবের পাইথন।")], [act("learn")], { stuck: true });
     default:
       return reply("unknown", "uncertain", "guide", [t("I did not understand that, and I do not want to guess. Ask about an equation, your code or a place on this site, or try one of these.", "বুঝতে পারিনি, আর আন্দাজে বলতে চাই না। কোনো সূত্র, তোমার কোড বা এই সাইটের কোনো জায়গা নিয়ে জিজ্ঞেস করো, অথবা নিচের একটা চেষ্টা করো।")], [...(c.code ? [ask(L.why, "why")] : []), ...(ideaOf(c) ? [ask(L.simple, "concept", ideaOf(c))] : []), ask(L.plan, "plan"), ask(L.teach, "lessons")], { stuck: true });
   }

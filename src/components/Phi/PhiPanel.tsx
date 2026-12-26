@@ -22,7 +22,7 @@ import { isFound } from "@/phi/partner";
 import { usePhiContext, usePhiState, useQuill, type AiAnswer, type Entry, type Settings } from "./PhiProvider";
 import { LOOKS, moodToPose, type Look } from "@/phi/quill";
 import { KNOWS, starters } from "@/phi/starters";
-import VoiceButton, { useReadAloud, useVoice } from "./Voice";
+import VoiceButton, { DeviceVoice, useReadAloud, useVoice } from "./Voice";
 
 /** Bengali first when both are wanted. A text without a translation stays English. */
 export const Say: React.FC<{ text: T; language: Lang }> = ({ text, language }) => {
@@ -383,7 +383,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   // An answer that has no translation is shown in English, so it is read in English.
   const spoken = (language === "en" ? "en" : reply && !reply.reply.say.every((line) => line.bn) ? "en" : "bn") as "en" | "bn";
   const lines = reply ? heard(reply, spoken) : [];
-  useReadAloud(newest, lines, spoken);
+  useReadAloud(newest, lines);
   /** Quill listens while somebody writes. It is never delighted here: nothing that was typed is a checked result. */
   const pose = thinking !== null ? "thinking" : text.trim() ? "curious" : speaking && moodToPose(mood) !== "unsure" ? "explaining" : moodToPose(mood);
 
@@ -429,7 +429,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
     <aside ref={top} tabIndex={-1} data-phi="panel" aria-label="Phi, learning companion" className="phi-panel flex flex-col border-line text-ink outline-none" onKeyDown={(event) => event.key === "Escape" && close()}>
       <div className="phi-handle mx-auto mt-2 h-1 w-10 rounded-full bg-line min-[700px]:hidden" aria-hidden="true" />
       <header className="flex items-center gap-2 px-4 pb-2 pt-3">
-        {quill.on ? !quill.hidden && <PhiAvatar pose={pose} place="mark" size={44} reducedMotion={quill.quiet} /> : <PhiAvatar mood={mood} className="h-11 w-11 shrink-0" />}
+        {quill.on ? !quill.hidden && <PhiAvatar speaking={speaking} pose={pose} place="mark" size={44} reducedMotion={quill.quiet} /> : <PhiAvatar mood={mood} className="h-11 w-11 shrink-0" />}
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-2xl leading-none">Phi</h2>
 
@@ -457,6 +457,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
         {word(status, language)}
       </p>
       <VoiceButton lines={lines} tongue={spoken} className="px-4 pb-2" />
+      <DeviceVoice lines={lines} tongue={spoken} className="px-4 pb-1" />
 
       {(topic || waiting) && (
         <div className="mx-4 mb-1 flex flex-wrap items-center justify-between gap-x-3 rounded-full bg-paper/50 px-3 text-sm" data-testid="phi-topic">
@@ -486,7 +487,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
         {talk.length === 0 && (
           <div className="flex min-h-full flex-col justify-end">
             <div className="phi-welcome mb-5 flex flex-col items-start gap-3">
-              {quill.on ? !quill.hidden && <PhiAvatar pose={pose} place="figure" size={112} reducedMotion={quill.quiet} className="max-[699px]:hidden" /> : <PhiAvatar mood={mood} className="h-16 w-16" />}
+              {quill.on ? !quill.hidden && <PhiAvatar speaking={speaking} pose={pose} place="figure" size={112} reducedMotion={quill.quiet} className="max-[699px]:hidden" /> : <PhiAvatar mood={mood} className="h-16 w-16" />}
               <p className="font-heading text-3xl leading-tight">{word(t("What shall we work out?", "কী নিয়ে ভাবব?"), language)}</p>
               <p className="text-base text-muted max-[699px]:hidden">
                 <Say text={t("Ask about this page, your code or an equation. Or teach me something.", "এই পাতা, তোমার কোড বা একটা সূত্র নিয়ে জিজ্ঞেস করো। অথবা আমাকে কিছু শেখাও।")} language={language} />

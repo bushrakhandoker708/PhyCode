@@ -129,7 +129,7 @@ export default function PhiPage() {
                     <input type="radio" name="look" className={BOX} checked={settings.look === id} onChange={() => quill.set(id)} />
                     <span>
                       {name}{" "}
-                      <span className="block text-sm text-muted">{id === "bird" ? "Quill, a small bird, shows what Phi is doing" : id === "still" ? "The picture never moves, and Phi does not speak first" : "No picture at all, only words"}</span>
+                      <span className="block text-sm text-muted">{id === "bird" ? "A small bird shows what Phi is doing" : id === "still" ? "The picture never moves, and Phi does not speak first" : "No picture at all, only words"}</span>
                     </span>
                   </label>
                 ))}

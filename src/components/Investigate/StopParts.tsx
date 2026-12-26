@@ -1,4 +1,6 @@
 import dynamic from "next/dynamic";
+import { codeLine } from "@/phi/lines";
+import { PhiSays } from "@/components/Phi/Voice";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
@@ -156,6 +158,9 @@ export const Program: React.FC<{ text: string; setText: (text: string) => void; 
   const [busy, setBusy] = useState(false);
   const [hints, setHints] = useState(0);
   const [verdict, setVerdict] = useState<S.Verdict | null>(null);
+  /** The page has shown the whole program. */
+  const gave = useRef(false);
+  const phi = verdict && codeLine({ right: verdict.kind === "right", result: "got" in verdict, shown: gave.current });
   const live = useLive();
   const said = useShow(verdict);
   const run = async () => {
@@ -206,12 +211,13 @@ export const Program: React.FC<{ text: string; setText: (text: string) => void; 
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={primaryAction} disabled={busy} onClick={() => void run()} data-testid="code-run">{busy ? "Your code is driving…" : "Drive with my code"}</button>
         {hints < S.HINTS.length && <button type="button" className={QUIET} onClick={() => (setHints(hints + 1), onHint(false))} data-testid="code-hint">{hints ? "Another hint" : "Give me a hint"}</button>}
-        {hints >= S.HINTS.length && !good && <button type="button" className={QUIET} onClick={() => (setText(S.SOLUTION), onHint(true))} data-testid="code-solution">Show the whole program</button>}
+        {hints >= S.HINTS.length && !good && <button type="button" className={QUIET} onClick={() => (gave.current = true, setText(S.SOLUTION), onHint(true))} data-testid="code-solution">Show the whole program</button>}
       </div>
       {hints > 0 && <ol className="list-decimal space-y-1 pl-6 text-lg">{S.HINTS.slice(0, hints).map((h) => <li key={h}>{h}</li>)}</ol>}
       <div ref={said} role="status" data-testid="code-verdict" data-kind={verdict?.kind}>
         {verdict && (
           <div className={`space-y-3 border-l-4 pl-4 ${good ? "border-success" : "border-[#d9684a]"}`}>
+            {phi && <PhiSays line={phi} first={good} />}
             <p className="text-xl leading-snug first-letter:uppercase">{verdict.kind === "error" && verdict.line ? `Line ${verdict.line}: ` : ""}{verdict.text}</p>
             {shown?.clue && <p className="text-lg leading-snug" data-testid="code-clue">{shown.clue}</p>}
             {shown && !two && <Picture road={S.ROADS[shown.test]} wait={shown.got} />}

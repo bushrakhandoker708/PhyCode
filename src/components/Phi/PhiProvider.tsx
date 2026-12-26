@@ -131,6 +131,8 @@ export function useQuill() {
     on,
     hidden: !on || settings.size === "hidden" || settings.look === "text" || testing,
     quiet: settings.look === "still" || !settings.speaksFirst,
+    /** Phi may say a short line of its own beside an experiment. */
+    remarks: settings.size !== "hidden" && settings.look !== "still" && settings.speaksFirst && !testing,
     textOnly: settings.look === "text",
     testing,
     set: (look: Look) => state?.change(look === "still" ? { look, speaksFirst: false } : { look }),

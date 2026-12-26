@@ -1,4 +1,6 @@
 import dynamic from "next/dynamic";
+import { codeLine } from "@/phi/lines";
+import { PhiSays } from "@/components/Phi/Voice";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
@@ -228,6 +230,9 @@ export const Repair: React.FC<{ text: string; setText: (text: string) => void; p
   };
   const v = out?.verdict;
   const good = v?.kind === "right";
+  /** The page has shown the whole program. */
+  const gave = useRef(false);
+  const phi = v && codeLine({ right: good, result: v.kind === "wrong", shown: gave.current });
   return (
     <div className="space-y-4">
       <h2 className={H}>This function expects too much</h2>
@@ -236,12 +241,13 @@ export const Repair: React.FC<{ text: string; setText: (text: string) => void; p
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={primaryAction} disabled={busy} onClick={() => void run()} data-testid="code-run">{busy ? "The car pushes…" : "Test it with a car"}</button>
         {hints < E.HINTS.length && <button type="button" className={QUIET} onClick={() => (setHints(hints + 1), onHint(false))} data-testid="code-hint">{hints ? "Another hint" : "Give me a hint"}</button>}
-        {hints >= E.HINTS.length && !good && <button type="button" className={QUIET} onClick={() => (setText(E.SOLUTION), onHint(true))} data-testid="code-solution">Show the whole program</button>}
+        {hints >= E.HINTS.length && !good && <button type="button" className={QUIET} onClick={() => (gave.current = true, setText(E.SOLUTION), onHint(true))} data-testid="code-solution">Show the whole program</button>}
       </div>
       {hints > 0 && <ol className="list-decimal space-y-1 pl-6 text-lg">{E.HINTS.slice(0, hints).map((h) => <li key={h}>{h}</li>)}</ol>}
       <div ref={said} role="status" data-testid="code-verdict" data-kind={v?.kind}>
         {v && out && (
           <div className={`space-y-3 border-l-4 pl-4 ${good ? "border-success" : "border-[#d9684a]"}`}>
+            {phi && <PhiSays line={phi} first={good} />}
             <p className="text-xl leading-snug">{v.kind === "error" && v.line ? `Line ${v.line}: ` : ""}{v.text}</p>
             {out.says.slice(0, 3).every((x) => x !== null) && (
               <table className="w-full text-left text-lg" data-testid="code-table"><thead><tr className="text-muted"><th className="py-1 font-normal">1,000 kg at</th><th className="py-1 text-right font-normal">Your code</th><th className="py-1 text-right font-normal">The car</th></tr></thead>

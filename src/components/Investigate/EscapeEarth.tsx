@@ -1,4 +1,7 @@
 import dynamic from "next/dynamic";
+import { launchLine, LINES } from "@/phi/lines";
+import { level } from "@/phi/voice";
+import { PhiSays, useVoice } from "@/components/Phi/Voice";
 import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
@@ -224,9 +227,14 @@ export default function EscapeEarth() {
   const alive = !quill.hidden && !calm && !flat && !chat.open && twin === null && !line?.saveData && !/2g/.test(line?.effectiveType ?? "");
   /** After a launch the talk is about this launch. Before, or while the rocket flies, it is Phi's usual panel. */
   const { open: panelOfPhi } = usePhi();
+  const { speaking } = useVoice();
+  /** Only right after the launch, not again when the page is opened the next day. */
+  const fresh = hunt.tries.length > came.current;
+  const { remarks } = quill;
+  const failed = remarks && fresh && last?.choice === "slower" ? launchLine({ ok: last.ok, before: E.sizeOf(last.before), after: E.sizeOf(last.after) }) : null;
   const about = Boolean(last && !asks && flying === null && !panel);
   const talk = useCallback(() => (about ? setChat((c) => ({ ...c, open: true })) : panelOfPhi()), [about, panelOfPhi]);
-  const companion = useMemo(() => (alive ? { pose, still: quill.quiet, here: setInside, tap: talk } : null), [alive, pose, quill.quiet, talk]);
+  const companion = useMemo(() => (alive ? { pose, still: quill.quiet, here: setInside, tap: talk, speaks: speaking ? level : null } : null), [alive, pose, quill.quiet, talk, speaking]);
   const scene = flat ? (
     <div className={`absolute inset-0 p-4 ${panel ? "lg:pl-[600px] max-lg:pb-[490px]" : ""}`} style={panel ? undefined : { paddingBottom: room, paddingTop: 60 }}>
       <EscapeFlat marks={marks} last={shown === null ? null : { v: shown, top: climbOf(shown).top }} />
@@ -242,7 +250,7 @@ export default function EscapeEarth() {
   return (
     <Frame title={TITLE} parts={PARTS} at={part} done={done} go={(id) => (setChat((c) => ({ ...c, open: false })), go(id))} still={chat.open} scene={<div className="absolute inset-0" data-testid="seek-flight">{scene}</div>}>
       {twin !== null && <TwinSky v={twin} over={Boolean(end)} room={44} calm={calm} close={() => setTwin(null)} />}
-      {!quill.hidden && !chat.open && twin === null && part === "hunt" && !(alive && inside) && <button type="button" tabIndex={-1} onClick={talk} aria-label="Talk to Phi" className="absolute right-3 top-60 z-10 rounded-full sm:right-10 sm:top-40" data-testid="quill-talk"><PhiAvatar pose={pose} place="figure" size={wide ? 168 : 104} reducedMotion={calm || quill.quiet} /></button>}
+      {!quill.hidden && !chat.open && twin === null && part === "hunt" && !(alive && inside) && <button type="button" tabIndex={-1} onClick={talk} aria-label="Talk to Phi" className="absolute right-3 top-60 z-10 rounded-full sm:right-10 sm:top-40" data-testid="quill-talk"><PhiAvatar speaking={speaking} pose={pose} place="figure" size={wide ? 168 : 104} reducedMotion={calm || quill.quiet} /></button>}
       {chat.open && <AskSky v={last ? E.speedOf(last.at) : null} over={Boolean(end)} chat={chat} change={setChat} calm={calm} room={48} close={shut} />}
       {part === "hunt" ? (
         <>
@@ -258,9 +266,9 @@ export default function EscapeEarth() {
               ) : asks ? (
                 <Result at={last.at} />
               ) : end ? null : last ? (
-                <p>{last.choice === "keep-all" ? "Then all of them stay. Launch a slower one and see if it does better." : last.choice === "claim" ? `If ${kms(last.at)} is the slowest, then ${kms(last.at - 1)} must fall back. Test your claim.` : <><Short t={last} /> That launch crossed out {speeds(E.sizeOf(last.before) - E.sizeOf(last.after))}. <strong className="text-link">{speeds(size)} left.</strong>{E.sizeOf(last.before) > 8 && (E.sizeOf(last.before) - E.sizeOf(last.after)) / E.sizeOf(last.before) < 0.1 && " Which launch could rule out more?"}</>}</p>
+                <>{failed && <PhiSays line={failed} />}<p>{last.choice === "keep-all" ? "Then all of them stay. Launch a slower one and see if it does better." : last.choice === "claim" ? `If ${kms(last.at)} is the slowest, then ${kms(last.at - 1)} must fall back. Test your claim.` : <><Short t={last} /> {failed ? null : `That launch crossed out ${speeds(E.sizeOf(last.before) - E.sizeOf(last.after))}. `}<strong className="text-link">{speeds(size)} left.</strong>{E.sizeOf(last.before) > 8 && (E.sizeOf(last.before) - E.sizeOf(last.after)) / E.sizeOf(last.before) < 0.1 && " Which launch could rule out more?"}</>}</p></>
               ) : (
-                <p className="text-muted">Which speed is just enough? Move the handle to your best guess.</p>
+                <><PhiSays line={LINES.before} /><p className="text-muted">Which speed is just enough? Move the handle to your best guess.</p></>
               )}
             </div>
             {asks && flying === null && (
@@ -273,9 +281,10 @@ export default function EscapeEarth() {
                 </div>
               </fieldset>
             )}
-            {end && flying === null ? (
+            {end && flying === null ? (<>
+              {end === "found" && fresh && !proof && <PhiSays line={LINES.found} first className="mb-1" />}
               <End hunt={hunt} end={end} proof={proof} back={back} fly={() => fly(E.speedOf(open[0]), () => setProof(true))} next={() => go("million")} />
-            ) : null}
+            </>) : null}
             <div className={`mt-2 ${asks && flying === null ? "max-sm:hidden" : ""}`}><Band open={open} seen={seen} value={asks || flying !== null || end ? undefined : at} onChange={setAt} flash={flash} /></div>
             {!asks && !end && (
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:pr-14">

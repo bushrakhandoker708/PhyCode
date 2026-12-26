@@ -1,4 +1,7 @@
 import dynamic from "next/dynamic";
+import { brakeLine } from "@/phi/lines";
+import { level } from "@/phi/voice";
+import { PhiSays, useVoice } from "@/components/Phi/Voice";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
@@ -276,8 +279,11 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
   const [solved, setSolved] = useState<Record<string, number>>({});
   const helped = useRef(false);
   const cheer = (id: string) => setSolved((s) => ({ ...s, [id]: 1 }));
+  const step = !seen ? "open" : !said ? "clock" : !slid ? "delay" : "flag";
+  const surprised = kept.guess ? kept.guess !== "hits" : null;
+  const phi = part === "brake" && !mode ? brakeLine({ step, playing, over, surprised }) : null;
   const gesture = told ? comparedGesture(playing, JSON.stringify(told)) : part === "brake"
-    ? brakeGesture({ step: !seen ? "open" : !said ? "clock" : !slid ? "delay" : "flag", playing, over, surprised: kept.guess ? kept.guess !== "hits" : null, last: last ? { hit: last.hit !== null, best: won, now: tries.length > came.current, n: tries.length } : null })
+    ? brakeGesture({ step, playing, over, surprised, last: last ? { hit: last.hit !== null, best: won, now: tries.length > came.current, n: tries.length } : null })
     : panelGesture(part, playing, solved[part] ?? 0);
   const pose = useGesture(gesture);
   /** The bird is in the 3D picture. Until then, and without it, the flat one stands on the page. */
@@ -287,7 +293,8 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
   const alive = !quill.hidden && !calm && !lanes && (mode !== "film" || Boolean(told)) && !line?.saveData && !/2g/.test(line?.effectiveType ?? "");
   const draws = Boolean(gesture.draws);
   const { open: talk } = usePhi();
-  const companion = useMemo(() => (alive ? { pose, draws, still: quill.quiet, here: setInside, tap: talk } : null), [alive, pose, draws, quill.quiet, talk]);
+  const { speaking } = useVoice();
+  const companion = useMemo(() => (alive ? { pose, draws, still: quill.quiet, here: setInside, tap: talk, speaks: speaking ? level : null } : null), [alive, pose, draws, quill.quiet, talk, speaking]);
   const camera = told ? "pair" : scene.live && time < run.bite + 0.25 && !over ? "drive" : scene.ghost?.road && run.touch ? "twin" : "auto";
   const look = useMemo<Look>(() => ({ values: run.values, run, guess: null, pair: [null, null], goal: null, within: 0, before: [], open: over, arrows: false, camera, other, ghost: toldNames ? toldNames[1] : scene.ghost?.road && over ? `${scene.ghost.name}: ${other?.touch ? `hit at ${S.kmh(other.touch.v).toFixed(1)} km/h` : "stopped"}` : scene.ghost?.name, names: { goal: "", guess: toldNames ? toldNames[0] : scene.ghost?.road ? "Your run" : scene.ghost?.name === "The old code" ? "Your repaired code" : panel ? "Your code" : "Now" }, quill: companion }), [run, over, camera, other, scene, panel, toldNames, companion]);
   const insets = useMemo(() => (told ? cell : panel ? (wide ? { left: 600, right: 16, top: 56, bottom: 60 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide || !over || !alive ? 90 : 150, bottom: Math.max(0, room - 30) }), [panel, wide, room, told, cell, over, alive]);
@@ -305,7 +312,6 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
     </div>
   );
   const driving = !over && playing;
-  const step = !seen ? "open" : !said ? "clock" : !slid ? "delay" : "flag";
   const metres = Math.round(wait * S.ROAD.v);
   /** Follow the car after the decision, as slowly as the learner likes. */
   const follow = (d: number) => {
@@ -319,7 +325,7 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
     <Frame title={TITLE} parts={PARTS} at={part} done={done} go={turnTo} still={mode === "film" && chat.open} scene={<div className="absolute inset-0" data-testid="seek-flight">{view}</div>}>
       <p ref={hud} hidden={mode === "film"} className="pointer-events-none absolute right-4 top-12 z-10 rounded bg-[#04060a]/70 px-3 py-1 text-right font-mono text-xl font-semibold sm:right-8 sm:top-14 sm:text-3xl" aria-hidden="true" data-testid="stop-speed">{contact !== null ? <span className="text-2xl text-[#ff9b80] sm:text-5xl">{(contact * 3.6).toFixed(0)} km/h</span> : `${(f.vx * 3.6).toFixed(0)} km/h`}<span className="block text-base font-normal text-muted">{contact !== null ? "at impact" : `${f.vx.toFixed(1)} m/s`}</span></p>
       {/* The flat bird: in the 2D picture, without motion, on a slow line, or until the 3D one is there. */}
-      {!quill.hidden && !mode && part === "brake" && !(alive && inside) && <button type="button" tabIndex={-1} onClick={talk} aria-label="Talk to Phi" className={`absolute z-10 rounded-full ${over ? "left-3 top-28 sm:left-6 sm:top-40" : "right-4 top-40 sm:right-10"}`} data-testid="quill-talk"><PhiAvatar pose={pose} place="figure" size={wide ? (over ? 130 : 168) : over ? 64 : 104} reducedMotion={calm || quill.quiet} /></button>}
+      {!quill.hidden && !mode && part === "brake" && !(alive && inside) && <button type="button" tabIndex={-1} onClick={talk} aria-label="Talk to Phi" className={`absolute z-10 rounded-full ${over ? "left-3 top-28 sm:left-6 sm:top-40" : "right-4 top-40 sm:right-10"}`} data-testid="quill-talk"><PhiAvatar speaking={speaking} pose={pose} place="figure" size={wide ? (over ? 130 : 168) : over ? 64 : 104} reducedMotion={calm || quill.quiet} /></button>}
       {mode === "film" && files ? (
         <Film files={files} state={kept.film} change={editFilm} onTest={() => (stand(S.ROAD), setTrial({ wait: S.NAIVE, reaction: REACT, busy: false }), setMode("test"))} onChallenge={(m) => (setMore(m), turnTo("wet"))} close={() => setMode(null)} ask={{ chat, change: setChat, time, drive: both, bar: film, place: setCell }} />
       ) : mode === "test" ? (
@@ -340,6 +346,7 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
             {step === "open" ? (
               playing ? <div className="flex flex-wrap items-center gap-4"><p className="text-lg sm:text-xl">The code says: decide after 1.75 s. Watch the speed.</p><button type="button" className={secondaryAction} onClick={() => clock.finish()} data-testid="stop-skip">Skip to the end</button></div> : (
                 <fieldset data-testid="stop-guess">
+                  {phi && <PhiSays line={phi} className="mb-1" />}
                   <legend className="mb-3 max-w-2xl max-sm:pr-16 text-lg leading-snug sm:text-xl">72 km/h, and a wall after 60 m. My code says this car will stop <strong className="text-link">exactly at the wall</strong>. What will happen?</legend>
                   <div className="flex flex-wrap gap-2">
                     {GUESSES.map((g) => <button key={g.id} type="button" className={OPTION} onClick={() => guess(g.id)} data-testid={`guess-${g.id}`}>{g.text}</button>)}
@@ -351,6 +358,7 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
             ) : step === "clock" ? (
               <div className="grid items-end gap-x-10 gap-y-2 lg:grid-cols-2">
                 <fieldset data-testid="stop-clock">
+                  {phi && <PhiSays line={phi} className="mb-1" />}
                   <legend className="mb-2 max-w-2xl text-lg leading-snug sm:text-xl"><strong className="text-[#ff9b80]">54 km/h at the wall.</strong> The code kept 25 m for the brakes. 35 m were left, and 35 ÷ 20 = 1.75 s. <span className="font-semibold text-link">What has to happen at 1.75 s?</span></legend>
                   <div className="flex flex-wrap gap-2">{([["decide", "The driver decides to brake"], ["work", "The brakes already work"]] as const).map(([id, text]) => <button key={id} type="button" className={OPTION} onClick={() => (change((k) => ({ ...k, said: id })), follow(0))} data-testid={`clock-${id}`}>{text}</button>)}</div>
                 </fieldset>

@@ -1,4 +1,5 @@
 import { isFound, LIMIT, momentOf, partner, partnerFor, type Move, type Partner } from "./partner.ts";
+import { LINES } from "./lines.ts";
 import { energyFor, energyMoment, energyMove } from "./energy.ts";
 import { stopFor, stopMoment, stopMove } from "./stopping.ts";
 import { conceptById } from "../learn/concepts.ts";
@@ -885,7 +886,7 @@ export function converse(asked: Ask, seen: Context, own: Own | null = null, leve
   const keys = Array.from(new Set(guess.map(({ passage }) => passage.key!))).slice(0, 2);
   return clarify(
     unknown.length || bare.length
-      ? keys.length ? t("I have nothing checked that answers this, and I do not want to guess. Is it one of these?", "এর যাচাই করা উত্তর আমার কাছে নেই, আন্দাজ করতে চাই না। এগুলোর কোনোটা কি?") : t("I have nothing checked on that, and I do not want to guess.", "এ নিয়ে যাচাই করা কিছু আমার কাছে নেই, আন্দাজ করতে চাই না।")
+      ? keys.length ? t("I have nothing checked that answers this, and I do not want to guess. Is it one of these?", "এর যাচাই করা উত্তর আমার কাছে নেই, আন্দাজ করতে চাই না। এগুলোর কোনোটা কি?") : t(LINES.open, "এ নিয়ে যাচাই করা কিছু আমার কাছে নেই, আন্দাজ করতে চাই না।")
       : undefined,
     keys.length ? { options: keys.map((key) => bound(nameOf(subjectBy(key)!), "topic", key)) } : {}
   );

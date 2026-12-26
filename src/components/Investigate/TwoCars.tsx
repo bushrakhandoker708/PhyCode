@@ -1,4 +1,6 @@
 import dynamic from "next/dynamic";
+import { LINES } from "@/phi/lines";
+import { PhiSays } from "@/components/Phi/Voice";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
@@ -218,6 +220,7 @@ export default function TwoCars() {
             {!seen ? (
               moving ? <p className="text-lg sm:text-xl" role="status">{slow ? "Both plates push back with the same steady force." : "Both touch at the same moment."}</p> : (
                 <fieldset data-testid="two-guess">
+                  <PhiSays line={LINES.before} className="mb-1" />
                   <legend className="mb-3 max-w-3xl text-lg leading-snug sm:text-xl">One car has 2,000 kg and drives 30 km/h. The other has half of the mass and twice the speed. Each pushes a plate that pushes back with the same steady force. <strong className="text-link">Which one pushes further?</strong></legend>
                   <div className="flex flex-wrap gap-2">
                     {GUESSES.map((g) => <button key={g.id} type="button" className={OPTION} onClick={() => first(g.id)} data-testid={`guess-${g.id}`}>{g.text}</button>)}

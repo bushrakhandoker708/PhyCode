@@ -1,4 +1,6 @@
 import dynamic from "next/dynamic";
+import { codeLine } from "@/phi/lines";
+import { PhiSays } from "@/components/Phi/Voice";
 import Link from "next/link";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
@@ -84,6 +86,9 @@ export const Code: React.FC<{
   const [busy, setBusy] = useState(false);
   const [hints, setHints] = useState(0);
   const [verdict, setVerdict] = useState<E.Verdict | null>(null);
+  /** The page has shown the whole program. */
+  const gave = useRef(false);
+  const phi = verdict && codeLine({ right: verdict.kind === "right", result: "v" in verdict && verdict.kind !== "slow", shown: gave.current });
   const [out, setOut] = useState<{ run: E.Run; code: string } | null>(null);
   /** The launch of the program that is looked at. Null: the editor is open. */
   const [k, setK] = useState<number | null>(null);
@@ -141,7 +146,7 @@ export const Code: React.FC<{
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" className={primaryAction} disabled={busy} onClick={() => void run()} data-testid="code-run">{busy ? "Your code is launching…" : "Launch my code"}</button>
           {hints < E.HINTS.length && <button type="button" className={QUIET} onClick={() => (setHints(hints + 1), onHint(false))} data-testid="code-hint">{hints ? "Another hint" : "Give me a hint"}</button>}
-          {hints >= E.HINTS.length && !good && <button type="button" className={QUIET} onClick={() => (setText(E.SOLUTION), onHint(true))} data-testid="code-solution">Show the whole program</button>}
+          {hints >= E.HINTS.length && !good && <button type="button" className={QUIET} onClick={() => (gave.current = true, setText(E.SOLUTION), onHint(true))} data-testid="code-solution">Show the whole program</button>}
         </div>
       )}
       {hints > 0 && k === null && <ol className="list-decimal space-y-1 pl-6 text-lg">{E.HINTS.slice(0, hints).map((h) => <li key={h}>{h}</li>)}</ol>}
@@ -149,6 +154,7 @@ export const Code: React.FC<{
       <div role="status" data-testid="code-verdict" data-kind={verdict?.kind}>
         {verdict && k === null && (
           <div className={`space-y-3 border-l-4 pl-4 ${good ? "border-success" : "border-[#d9684a]"}`}>
+            {phi && <PhiSays line={phi} first={good} />}
             <p className="text-xl leading-snug">{verdict.kind === "error" && verdict.line ? `Line ${verdict.line}: ` : ""}{verdict.text}{verdict.kind === "falls" && verdict.v > 0 ? ` It is back after ${span(climbOf(verdict.v).backTime)}.` : ""}</p>
             {good && <p className="text-lg">You kept every speed that escaped among the candidates. That is what stops the program from skipping the slowest one.</p>}
             {lost && lost.call >= 0 && <button type="button" className={primaryAction} onClick={() => view(lost.call)} data-testid="code-rewind">Rewind to the launch where it went wrong</button>}

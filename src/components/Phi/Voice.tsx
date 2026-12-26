@@ -1,24 +1,56 @@
+import Router from "next/router";
 import React, { useEffect, useRef, useSyncExternalStore } from "react";
-import { SILENT, speak, stop, turnSound, voice, type Tongue } from "@/phi/voice";
+import { useQuill } from "./PhiProvider";
+import { hush, readByDevice, recorded, remark, SILENT, speak, stop, turnSound, voice, type Tongue } from "@/phi/voice";
 import { t } from "@/phi/words";
 
 export const useVoice = () => useSyncExternalStore(voice.subscribe, voice.now, () => SILENT);
+// Another page is another subject: nothing is said into it.
+if (typeof window !== "undefined") Router.events.on("routeChangeStart", (_: string, { shallow }: { shallow?: boolean } = {}) => void (shallow || stop()));
 
 /** Reads each new answer while the sound is on. An answer that was already there when the panel opened stays silent. */
-export function useReadAloud(id: number | undefined, lines: string[], tongue: Tongue) {
+export function useReadAloud(id: number | undefined, lines: string[]) {
   const seen = useRef(id);
-  const now = useRef({ lines, tongue });
-  now.current = { lines, tongue };
+  const now = useRef(lines);
+  now.current = lines;
   useEffect(() => {
     if (seen.current === id) return;
     seen.current = id;
     stop();
-    if (id !== undefined) void speak(now.current.lines, now.current.tongue);
+    if (id !== undefined) void speak(now.current);
   }, [id]);
   useEffect(() => stop, []);
 }
 
-/** Phi's voice on or off, and a way to stop it in the middle. Left out where this device has no voice for the language. */
+/** One short line of Phi beside an experiment. It always stands there as text. With the voice on it is also said, once, unless Phi already speaks. */
+export const PhiSays: React.FC<{ line: string; /** A discovery or an introduction: the small sound comes first. */ first?: boolean; silent?: boolean; className?: string }> = ({ line, first = false, silent, className = "" }) => {
+  const { remarks } = useQuill();
+  useVoice();
+  useEffect(() => {
+    if (silent || !remarks) return;
+    remark(line, first);
+    // The line is gone from the screen, so it is not said any more. An answer that is being said goes on.
+    return () => hush(line);
+  }, [line, remarks]);
+  if (!remarks) return null;
+  return <p className={`text-lg leading-snug ${className}`} data-testid="phi-says"><span className="font-semibold text-link">Phi: </span>{line}</p>;
+};
+
+/** Only for words that Phi's own voice has no recording of, and only while the voice is on. */
+export const DeviceVoice: React.FC<{ lines: string[]; tongue: Tongue; className?: string }> = ({ lines, tongue, className = "" }) => {
+  const now = useVoice();
+  if (!now.on || now.speaking || !lines.length || !now.can[tongue] || recorded(lines, now) !== false) return null;
+  return (
+    <div className={`flex flex-wrap items-center gap-x-3 text-base text-muted ${className}`} data-testid="phi-device">
+      <span>{t("Phi has no recording of this answer.", "এই উত্তরের রেকর্ড করা কণ্ঠ ফাই এর নেই।")[tongue]}</span>
+      <button type="button" onClick={() => void readByDevice(lines, tongue)} className="min-h-[44px] text-left text-link underline underline-offset-4" data-testid="phi-device-read">
+        {t("Read it with this device’s voice", "এই যন্ত্রের কণ্ঠে পড়ে শোনাও")[tongue]}
+      </button>
+    </div>
+  );
+};
+
+/** Phi's voice on or off, and a way to stop it in the middle. Left out where nothing could be heard in the language. */
 const Speaker: React.FC<{ on: boolean }> = ({ on }) => (
   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M4 9v6h4l5 4V5L8 9z" />
@@ -26,12 +58,13 @@ const Speaker: React.FC<{ on: boolean }> = ({ on }) => (
   </svg>
 );
 /** `small`: one square button that always stays beside the text field. While Phi speaks it stops, otherwise it turns the voice on or off. */
-const VoiceButton: React.FC<{ lines: string[]; tongue: Tongue; className?: string; small?: boolean }> = ({ lines, tongue, className = "", small }) => {
-  const { on, speaking, can } = useVoice();
-  if (!can[tongue]) return null;
+const VoiceButton: React.FC<{ lines: string[]; tongue: Tongue; className?: string; small?: boolean; /** An introduction: the small sound comes first. */ first?: boolean }> = ({ lines, tongue, className = "", small, first }) => {
+  const { on, speaking, can, made } = useVoice();
+  // The recordings are English.
+  if (!can[tongue] && (tongue !== "en" || (made && !Object.keys(made).length))) return null;
   const turn = () => {
     turnSound(!on);
-    if (!on) void speak(lines, tongue);
+    if (!on) void speak(lines, { first });
   };
   if (small) {
     const name = speaking ? t("Stop the voice", "কণ্ঠ থামাও") : on ? t("Voice on", "কণ্ঠ চালু") : t("Voice off", "কণ্ঠ বন্ধ");
