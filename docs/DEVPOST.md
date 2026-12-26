@@ -1,8 +1,8 @@
 # Devpost text (draft for reakha to edit)
 
-Each section below is ready to paste into the matching Devpost box. Two places need your own words; they are marked **[yours]**. The volunteer results stay "Pending" until real sessions have been run.
+Each section below is ready to paste into the matching Devpost box. Two places need your own words; they are marked **[yours]**. The volunteer section is a marked placeholder: fill it only from real sessions.
 
-Not live yet: Phi investigates (the search that chooses the test, and /phi-investigates; live has only the older rules in the Detective), Ask Phi beside the film, /research, the new /demo with its three demonstrations, the Parallel Universe Debugger and Today in the Journal are on the branch only. Facts about Phi are checked in docs/PHI_FACTS.md. The live site runs `a857606` until you approve the next release, so check every link before submitting.
+Not live yet: Phi investigates (the search that chooses the test, and /phi-investigates; live has only the older rules in the Detective), Ask Phi beside the film, Quill (Phi's bird picture, behind a setting that is off), the /films page, the Journal's record by kind, /research, the new /demo with its three demonstrations, the Parallel Universe Debugger and Today in the Journal are on the branch only. Facts about Phi are checked in docs/PHI_FACTS.md. The live site runs `a857606` until you approve the next release, so check every link before submitting.
 
 ---
 
@@ -45,6 +45,7 @@ Everything works without an account. Work is kept in the browser, and one button
 - The present search, after a repair, on a fourth set of 132 programs, pointed at the mistake in 25 of 35 (the older rules in 21, too close to call) and pointed wrong 4 times (the rules 20). Over the second, third and fourth sets it accused none of 214 correct programs.
 - Fifteen small trained models and a language model answered more often, but were confidently wrong more often. We left them out. The whole comparison, the failures and the commands to repeat it are public at /research.
 - Phi Diagnose, on 150 frozen sentences, taught in 98 cases and chose the right step in 89; otherwise it asked a question.
+- **Asking Phi beside the braking film** (on the branch, never live): on 233 new questions, Phi's rules reacted rightly to 179; a free language model running on our own computer got 118 of the same 233, so Phi does not use it. Typed statements were the weak part: 24 of 96 judged right in that version, so they were repaired, and the repaired version has not been scored yet.
 - All test programs and sentences were written with AI help, not by students.
 
 ## Challenges we ran into
@@ -65,18 +66,8 @@ Everything works without an account. Work is kept in the browser, and one button
 
 ## Usability testing
 
-Ten adult volunteers in two rounds of five, with consent, on their own devices. Results are reported exactly as recorded.
-
-| | Round 1 | Round 2 |
-|---|---|---|
-| Participants | Pending | Pending |
-| Understood the objective | Pending | Pending |
-| Median time to first action | Pending | Pending |
-| Completed an investigation | Pending | Pending |
-| Experimented again without being asked | Pending | Pending |
-| Solved a new problem on their own | Pending | Pending |
-
-These are exploratory sessions. They cannot show long-term learning or cause and effect.
+> **[VOLUNTEER FEEDBACK: for the author to fill in from real sessions only.]**
+> Leave this section out of the submission, or write only what real volunteers did and said, with how many took part. Nothing here may be estimated or invented.
 
 ## What's next
 

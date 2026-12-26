@@ -27,6 +27,7 @@ When a program is wrong, Phi does not guess why. It runs experiments on the prog
 - **How:** Phi holds several possible wrong ideas (speed used once instead of squared, a missing reaction time, a units slip) and picks the test case that best separates them. Example: keep the mass fixed and double the speed. Physics gives four times the energy, a program that forgot the square gives two times.
 - **Measured on frozen test programs, pass marks written down first:** an earlier version of the search found the cause in **83 of 103** of 285 new programs, and another earlier version **15 of 34** on a second set. They accused **none of 158** correct programs. They missed two of five pass marks, **so Phi does not name mistakes. It only asks.** The present search, after a repair, was tested on a fourth set of 132 programs: it pointed at the mistake in 25 of 35 (the older rules in 21, too close to call) and pointed wrong 4 times (the rules 20). Over the second, third and fourth sets it accused none of 214 correct programs. These numbers belong together; please quote them together.
 - **Phi Diagnose**, a small trained text classifier in the Escape Earth mission, reads a student's explanation in English, Bengali or Banglish and picks a teaching step. On 150 frozen synthetic sentences it taught in 98 cases and chose the right step in 89 of them; otherwise it asked a question. It is labelled experimental.
+- **Asking Phi beside the braking film** (on the branch): on 233 new questions written with AI help, Phi's rules reacted rightly to 179; a free local language model got 118 of the same 233. Typed statements were weaker (24 of 96 right in that version); they were repaired and are not scored again yet.
 - **What was rejected:** fifteen small trained models and a local language model (Gemma) were compared. They answered more often, but were confidently wrong more often, so they are not used for diagnosis. The comparison is on the /research page (on the branch; public once the next version is released).
 - **Not claimed:** no student has used PhyCode in a study yet, so there is no result on learning. All test programs and sentences were written with AI help, not by students. Passing many tests is not a proof.
 
@@ -44,6 +45,10 @@ More: [the AI for judges](docs/FOR_JUDGES_AI.md), [model card](docs/DETECTIVE_MO
 - **Mistake Laboratory:** a repaired mistake comes back in a new problem after 1, 3, 7 and 14 days (a starting point being tested, not a proven best). Solved with help, it comes back the next day.
 - **Seeds:** a sunflower whose seeds are the learner's investigations and remembered mistakes, in the state the record shows: not explored, started, finished with help, finished alone, due.
 - No points, streaks, leaderboards or mastery percentages. Everything is kept in the learner's browser, and one button deletes it.
+
+## Volunteer feedback
+
+> **[For the author to fill in from real sessions only.]** No volunteer session has been reported here yet.
 
 ## What was built during ForgeHacks
 
