@@ -2803,7 +2803,7 @@ def _(a):
     tell(a, 'what is gravity')
     expect(last(a)).to_contain_text(re.compile('[\u0980-\u09FF]'))
     a.go('/phi')
-    a.page.get_by_role('radio', name='English').check()
+    a.page.get_by_role('radio', name='English', exact=True).check()
 
 
 @test('T135', 'A guest can reach the rover map without an account, and a code draft survives opening Phi, leaving and coming back')
@@ -2834,7 +2834,7 @@ def _(a):
     a.go('/')
     before = a.page.evaluate("() => Object.keys(localStorage).filter(k => /problems|mission|learn/.test(k)).map(k => k + '=' + localStorage.getItem(k)).sort().join('|')")
     open_phi(a)
-    expect(phi(a).get_by_test_id('phi-greeting')).to_contain_text("Hi, I'm Phi. Want to ask something or play for a minute?")
+    expect(phi(a).get_by_test_id('phi-greeting')).to_contain_text(re.compile("Hi, I.m Phi. Want to ask something or play for a minute\\?"))
     for tid, name in (('phi-ask-page', 'Ask about this page'), ('phi-play', 'Play with Phi'), ('phi-surprise', 'Surprise me')):
         expect(phi(a).get_by_test_id(tid)).to_contain_text(name)
     sent.clear()  # Only what playing itself sends counts.
@@ -2905,13 +2905,14 @@ def _(a):
 
 @test('T139', 'Phi\'s voice is off until it is turned on, and Stop silences it at once')
 def _(a):
-    a.go('/solve/latest-brake')
+    a.go('/experiment/gravity')
+    a.page.wait_for_timeout(800)
     open_phi(a)
     switch = a.page.get_by_test_id('phi-voice-switch')
     expect(switch).to_have_attribute('aria-pressed', 'false')
     switch.click()
     expect(switch).to_have_attribute('aria-pressed', 'true')
-    tell(a, 'what is reaction time')
+    tell(a, 'what is gravity')
     stop = a.page.get_by_test_id('phi-voice-stop')
     if stop.count():
         stop.click()
