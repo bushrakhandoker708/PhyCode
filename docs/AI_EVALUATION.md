@@ -73,6 +73,26 @@ Later runs on these questions are regression checks and no new evidence. The pre
 
 `node --no-warnings --experimental-strip-types tests/film-eval/score-pair.mjs talks4.txt out.json`
 
+### The fifth and sixth tests: the last sprint, two tries, both missed one mark
+
+New: one reader for wishes in three languages, short follow-ups, undo, reset, compare, and small talk. Both sets were written by a language model, labelled by the person who wrote the rules, and frozen before any score. No student wrote any of them.
+
+| | Fifth test: switch off | on (`7510b58`) | Sixth test: switch off | on (`19a2088`) |
+|---|---|---|---|---|
+| Messages right | 157 of 216 (73%) | 178 (82%) | 112 of 198 (57%) | 142 (72%) |
+| English | 48 of 72 | 56 | 47 of 72 | 52 |
+| Bengali | 52 of 72 | 61 | 24 of 60 | 40 |
+| Banglish | 57 of 72 | 61 | 41 of 66 | 50 |
+| Wrong answers or actions | 42 | 29 | 60 | 42 |
+| Refused without need | 17 | 9 | 26 | 14 |
+| Wishes read exactly | 30 of 50 | 43 | 25 of 52 | 40 |
+| Whole conversations | 7 of 36 | 13 | 1 of 33 | 2 |
+| Time per answer, middle | 5.2 ms | 7.8 ms | 3.3 ms | 5.8 ms |
+
+Both times the switched-on version was better (exact McNemar p < 0.0001), and both times it missed one of the seven marks written before. Fifth: 9.7 points more where 10 were wanted. Sixth: the experiment changed without a wish 4 times, the stable version 3 times. The sixth was a disclosed second try with the same marks. Together 320 of 414 messages with the switch on, 269 without. The sixth set is harder and no set is typical of students. **It stays switched off.** Every miss: `docs/evidence-2026-12-25/film-questions/fifth-score.md` and `sixth-score.md`.
+
+`node --no-warnings --experimental-strip-types tests/film-eval/score-pair.mjs talks6.txt out.json sixth`
+
 ## Run it again
 
 `npm run test:diagnose`, `npm run benchmark:diagnose`, `node --no-warnings --experimental-strip-types tests/diagnose/selective.mjs`
