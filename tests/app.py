@@ -1763,7 +1763,7 @@ def _(a):
     tell(a, 'escape velocity of earth')
     expect(last(a).get_by_test_id('phi-worked')).to_contain_text('11.2 km/s')
     tell(a, '<img src=x onerror=alert(1)> what is density')
-    assert phi(a).locator('img').count() == 0
+    assert phi(a).locator('img:not([src^="/quill/"])').count() == 0  # Only Phi's own picture, never one from the message.
     tell(a, 'what is the capital of france')
     expect(last(a)).not_to_contain_text('Paris')
 
