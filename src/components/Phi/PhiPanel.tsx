@@ -59,8 +59,8 @@ export const DEPTHS: { id: Settings["depth"]; name: string; about: string }[] = 
   { id: "derivation", name: "Derivation", about: "Where the equation comes from, if Phi has it" }, { id: "research", name: "Research", about: "With sources, limits and what Phi does not know" },
 ];
 
-/** These pages already draw a world of their own, so no second 3D picture is opened beside it. */
-const WORLDS = /^\/(experiment|investigate|mission|labs|mystery|solve|problems|demo|films|try)(\/|$)/;
+/** These pages draw a world of their own, so no second 3D picture is opened beside it; or they ask for a password or for concentration. */
+const WORLDS = /^\/(experiment|investigate|mission|labs|mystery|solve|problems|demo|films|try|practice|arena|review|login|logout|register|forgot-password|auth)(\/|$)/;
 
 const CHIP = "min-h-[40px] rounded-full border border-[#8D824F]/70 bg-paper/60 px-4 py-1.5 text-left text-[0.95rem] font-medium transition-colors hover:border-link hover:bg-action/10 hover:text-link";
 const TOOL = "flex min-h-[40px] items-center rounded border border-transparent px-2 text-sm text-muted hover:border-line hover:text-link";
