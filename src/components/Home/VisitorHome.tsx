@@ -11,6 +11,7 @@ import { LISTED } from "@/problems/catalog";
 import { journeyHref } from "@/problems/journey";
 import { useProblems } from "@/problems/store";
 import BrakeStory from "./BrakeStory";
+import TalkToPhi from "./TalkToPhi";
 import TodayCard from "./TodayCard";
 
 /** Where "Start coding" leads: the braking problem, where a wrong answer can be watched in 3D. */
@@ -47,6 +48,7 @@ export default function VisitorHome() {
         <EscapeHero guest name="" hunt={hunt} shoot={shoot} again={again} begin={BEGIN} />
         <div className="space-y-24 py-20 lg:space-y-36 lg:py-28">
           <TodayCard className="px-5 sm:px-10 xl:px-14" />
+          <TalkToPhi className="px-5 sm:px-10 xl:px-14" />
           <BrakeStory write={BEGIN} />
           <section className="px-5 sm:px-10 xl:px-14" aria-labelledby="how">
             <h2 id="how" className="sr-only">How it works</h2>

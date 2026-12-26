@@ -5,7 +5,7 @@ import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPane
 import EscapeFlat from "@/components/Flight/EscapeFlat";
 import type { Pilot } from "@/components/Flight/EscapeScene";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
-import { usePhiContext, useQuill } from "@/components/Phi/PhiProvider";
+import { usePhi, usePhiContext, useQuill } from "@/components/Phi/PhiProvider";
 import { CHAT, type Chat } from "@/investigate/chat";
 import * as E from "@/investigate/escape";
 import type { SkyExperiment } from "@/investigate/proposeSky";
@@ -222,7 +222,11 @@ export default function EscapeEarth() {
   const [inside, setInside] = useState(false);
   const line = typeof navigator === "undefined" ? undefined : (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const alive = !quill.hidden && !calm && !flat && !chat.open && twin === null && !line?.saveData && !/2g/.test(line?.effectiveType ?? "");
-  const companion = useMemo(() => (alive ? { pose, still: quill.quiet, here: setInside } : null), [alive, pose, quill.quiet]);
+  /** After a launch the talk is about this launch. Before, or while the rocket flies, it is Phi's usual panel. */
+  const { open: panelOfPhi } = usePhi();
+  const about = Boolean(last && !asks && flying === null && !panel);
+  const talk = useCallback(() => (about ? setChat((c) => ({ ...c, open: true })) : panelOfPhi()), [about, panelOfPhi]);
+  const companion = useMemo(() => (alive ? { pose, still: quill.quiet, here: setInside, tap: talk } : null), [alive, pose, quill.quiet, talk]);
   const scene = flat ? (
     <div className={`absolute inset-0 p-4 ${panel ? "lg:pl-[600px] max-lg:pb-[490px]" : ""}`} style={panel ? undefined : { paddingBottom: room, paddingTop: 60 }}>
       <EscapeFlat marks={marks} last={shown === null ? null : { v: shown, top: climbOf(shown).top }} />
@@ -238,7 +242,7 @@ export default function EscapeEarth() {
   return (
     <Frame title={TITLE} parts={PARTS} at={part} done={done} go={(id) => (setChat((c) => ({ ...c, open: false })), go(id))} still={chat.open} scene={<div className="absolute inset-0" data-testid="seek-flight">{scene}</div>}>
       {twin !== null && <TwinSky v={twin} over={Boolean(end)} room={44} calm={calm} close={() => setTwin(null)} />}
-      {!quill.hidden && !chat.open && twin === null && part === "hunt" && !(alive && inside) && <PhiAvatar pose={pose} place="figure" size={wide ? 168 : 104} reducedMotion={calm || quill.quiet} className="pointer-events-none absolute right-3 top-60 z-10 sm:right-10 sm:top-40" />}
+      {!quill.hidden && !chat.open && twin === null && part === "hunt" && !(alive && inside) && <button type="button" onClick={talk} aria-label="Talk to Phi" className="absolute right-3 top-60 z-10 rounded-full sm:right-10 sm:top-40" data-testid="quill-talk"><PhiAvatar pose={pose} place="figure" size={wide ? 168 : 104} reducedMotion={calm || quill.quiet} /></button>}
       {chat.open && <AskSky v={last ? E.speedOf(last.at) : null} over={Boolean(end)} chat={chat} change={setChat} calm={calm} room={48} close={shut} />}
       {part === "hunt" ? (
         <>

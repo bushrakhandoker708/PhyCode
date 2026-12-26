@@ -4,6 +4,7 @@ import VerifyEmailNotice from "@/components/Auth/VerifyEmailNotice";
 import Observatory from "@/components/Brand/Observatory";
 import { useAuth } from "@/components/Auth/AuthProvider";
 import Logo from "@/components/Brand/Logo";
+import TalkToPhi from "@/components/Home/TalkToPhi";
 import TodayCard from "@/components/Home/TodayCard";
 import VisitorHome from "@/components/Home/VisitorHome";
 import Footer from "@/components/Footer";
@@ -51,6 +52,7 @@ export default function Home() {
           <TodayCard className="py-6" />
         </div>
         <Observatory name={(student?.displayName || user.displayName || "").trim()} />
+        <TalkToPhi className="px-5 py-16 sm:px-10 xl:px-14" />
       </main>
       <Footer />
     </div>

@@ -5,7 +5,7 @@ import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPane
 import BrakeFlat from "@/components/Labs/BrakeFlat";
 import { useSound } from "@/components/Labs/useSound";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
-import { usePhiContext, useQuill } from "@/components/Phi/PhiProvider";
+import { usePhi, usePhiContext, useQuill } from "@/components/Phi/PhiProvider";
 import { FILM, REACTION as REACT, restoreFilm, type FilmFiles, type FilmState } from "@/investigate/film";
 import { brakeGesture, comparedGesture, panelGesture } from "@/investigate/quillState";
 import * as S from "@/investigate/stop";
@@ -286,7 +286,8 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
   // Never on a slow line, never for people who want no motion, and never behind the film.
   const alive = !quill.hidden && !calm && !lanes && (mode !== "film" || Boolean(told)) && !line?.saveData && !/2g/.test(line?.effectiveType ?? "");
   const draws = Boolean(gesture.draws);
-  const companion = useMemo(() => (alive ? { pose, draws, still: quill.quiet, here: setInside } : null), [alive, pose, draws, quill.quiet]);
+  const { open: talk } = usePhi();
+  const companion = useMemo(() => (alive ? { pose, draws, still: quill.quiet, here: setInside, tap: talk } : null), [alive, pose, draws, quill.quiet, talk]);
   const camera = told ? "pair" : scene.live && time < run.bite + 0.25 && !over ? "drive" : scene.ghost?.road && run.touch ? "twin" : "auto";
   const look = useMemo<Look>(() => ({ values: run.values, run, guess: null, pair: [null, null], goal: null, within: 0, before: [], open: over, arrows: false, camera, other, ghost: toldNames ? toldNames[1] : scene.ghost?.road && over ? `${scene.ghost.name}: ${other?.touch ? `hit at ${S.kmh(other.touch.v).toFixed(1)} km/h` : "stopped"}` : scene.ghost?.name, names: { goal: "", guess: toldNames ? toldNames[0] : scene.ghost?.road ? "Your run" : scene.ghost?.name === "The old code" ? "Your repaired code" : panel ? "Your code" : "Now" }, quill: companion }), [run, over, camera, other, scene, panel, toldNames, companion]);
   const insets = useMemo(() => (told ? cell : panel ? (wide ? { left: 600, right: 16, top: 56, bottom: 60 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide || !over || !alive ? 90 : 150, bottom: Math.max(0, room - 30) }), [panel, wide, room, told, cell, over, alive]);
@@ -318,7 +319,7 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
     <Frame title={TITLE} parts={PARTS} at={part} done={done} go={turnTo} still={mode === "film" && chat.open} scene={<div className="absolute inset-0" data-testid="seek-flight">{view}</div>}>
       <p ref={hud} hidden={mode === "film"} className="pointer-events-none absolute right-4 top-12 z-10 rounded bg-[#04060a]/70 px-3 py-1 text-right font-mono text-xl font-semibold sm:right-8 sm:top-14 sm:text-3xl" aria-hidden="true" data-testid="stop-speed">{contact !== null ? <span className="text-2xl text-[#ff9b80] sm:text-5xl">{(contact * 3.6).toFixed(0)} km/h</span> : `${(f.vx * 3.6).toFixed(0)} km/h`}<span className="block text-base font-normal text-muted">{contact !== null ? "at impact" : `${f.vx.toFixed(1)} m/s`}</span></p>
       {/* The flat bird: in the 2D picture, without motion, on a slow line, or until the 3D one is there. */}
-      {!quill.hidden && !mode && part === "brake" && !(alive && inside) && <PhiAvatar pose={pose} place="figure" size={wide ? (over ? 130 : 168) : over ? 64 : 104} reducedMotion={calm || quill.quiet} className={`pointer-events-none absolute z-10 ${over ? "left-3 top-28 sm:left-6 sm:top-40" : "right-4 top-40 sm:right-10"}`} />}
+      {!quill.hidden && !mode && part === "brake" && !(alive && inside) && <button type="button" onClick={talk} aria-label="Talk to Phi" className={`absolute z-10 rounded-full ${over ? "left-3 top-28 sm:left-6 sm:top-40" : "right-4 top-40 sm:right-10"}`} data-testid="quill-talk"><PhiAvatar pose={pose} place="figure" size={wide ? (over ? 130 : 168) : over ? 64 : 104} reducedMotion={calm || quill.quiet} /></button>}
       {mode === "film" && files ? (
         <Film files={files} state={kept.film} change={editFilm} onTest={() => (stand(S.ROAD), setTrial({ wait: S.NAIVE, reaction: REACT, busy: false }), setMode("test"))} onChallenge={(m) => (setMore(m), turnTo("wet"))} close={() => setMode(null)} ask={{ chat, change: setChat, time, drive: both, bar: film, place: setCell }} />
       ) : mode === "test" ? (

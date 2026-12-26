@@ -2,6 +2,7 @@ import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
 import { useQuill } from "@/components/Phi/PhiProvider";
+import VoiceButton, { useReadAloud, useVoice } from "@/components/Phi/Voice";
 import { poseOf } from "@/phi/pose";
 import { primaryAction } from "@/components/Feedback/StatusPanel";
 import { clock, tight, type Answer, type Chat, type Entry, type Stage } from "@/investigate/chat";
@@ -116,6 +117,11 @@ export default function AskPanel<E, A extends { do: string }>({ kit, chat, chang
     return () => void (live.current = false);
   }, []);
   const last = entries[entries.length - 1];
+  const { speaking } = useVoice();
+  // The voice reads the answer that is on the screen, once it is there. A run that waits for a prediction says nothing yet.
+  const done = last && !last.pending ? (last.refused ? [last.refused[lang]] : last.answer?.says.map((s) => tight(s[last.answer!.lang] || s.en)) ?? []) : [];
+  const spoken = last?.answer?.says.some((s) => !s[last.answer!.lang]) ? "en" : last?.answer?.lang ?? lang;
+  useReadAloud(last && done.length ? last.id : undefined, done, spoken);
   useEffect(() => {
     const entry = list.current?.querySelector<HTMLElement>("[data-last]");
     if (entry && list.current) list.current.scrollTop = entry.offsetTop;
@@ -219,9 +225,10 @@ export default function AskPanel<E, A extends { do: string }>({ kit, chat, chang
       {kit.numbers && <Numbers list={kit.numbers(experiment)} edit={chat.edit ?? null} open={(id) => change((c) => ({ ...c, edit: id }))} run={put} lang={lang} />}
       <div ref={list} className="relative min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-4 pt-3 sm:px-6">
         <div className={`flex items-center gap-3 ${last ? "max-lg:sr-only" : ""}`}>
-          <PhiAvatar className="h-10 w-10 shrink-0" mood={busy ? "thinking" : "idle"} pose={quill.hidden ? undefined : FACE[poseOf(busy ? null : ((last?.answer ?? { kind: "explain" }) as { kind: "explain" }))]} place="mark" size={44} />
+          <PhiAvatar className="h-10 w-10 shrink-0" mood={busy ? "thinking" : "idle"} pose={quill.hidden ? undefined : !busy && text.trim() ? "curious" : !busy && speaking ? "explaining" : FACE[poseOf(busy ? null : ((last?.answer ?? { kind: "explain" }) as { kind: "explain" }))]} place="mark" size={44} />
           <h2 className="text-2xl leading-tight">{kit.title[lang]} <span className="font-mono text-lg text-muted">{kit.mark}</span></h2>
         </div>
+        <VoiceButton lines={done} tongue={spoken} />
         {earlier.length > 0 && <details data-testid="ask-earlier"><summary className="flex min-h-[44px] cursor-pointer items-center text-muted hover:text-link">{t(`Your earlier questions: ${earlier.length}`, `তোমার আগের প্রশ্ন: ${earlier.length}টি`)[lang]}</summary><div className="space-y-6 pt-2">{earlier.map(entry)}</div></details>}
         {last && entry(last)}
         {experiment && <Changes list={kit.changes(experiment)} lang={lang} undo={undo} whole={kit.undo[lang]} reset={() => change((c) => ({ ...c, experiment: null, past: [], stage: { kind: "film" } }))} />}

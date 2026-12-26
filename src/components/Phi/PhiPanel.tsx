@@ -21,6 +21,8 @@ import { useClear } from "./useClear";
 import { isFound } from "@/phi/partner";
 import { usePhiContext, usePhiState, useQuill, type AiAnswer, type Entry, type Settings } from "./PhiProvider";
 import { LOOKS, moodToPose, type Look } from "@/phi/quill";
+import { KNOWS, starters } from "@/phi/starters";
+import VoiceButton, { useReadAloud, useVoice } from "./Voice";
 
 /** Bengali first when both are wanted. A text without a translation stays English. */
 export const Say: React.FC<{ text: T; language: Lang }> = ({ text, language }) => {
@@ -182,13 +184,19 @@ const Sources: React.FC<{ list: { title: string; href: string | null }[]; number
   );
 };
 
+/** Short by default: the paragraphs that make up about three sentences. The rest waits behind "Tell me more". */
+const shortOf = (reply: Reply) => {
+  let sentences = 0;
+  return Math.max(1, reply.say.findIndex((text) => (sentences += (text.en.match(/[.!?](\s|$)/g) ?? [text.en]).length) >= 3) + 1 || reply.say.length);
+};
+/** What Phi's voice reads: the lines of the answer that are on the screen, in one language. */
+const heard = (entry: Extract<Entry, { from: "phi" }>, tongue: "en" | "bn") => [...entry.reply.say.slice(0, shortOf(entry.reply)).map((text) => word(text, tongue)), ...(entry.ai?.text.split("\n") ?? [])];
+
 const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }> = ({ entry: { id, reply, ai, again, vote, kept, done }, last }) => {
   const { settings, usage, askAi, thinking, online, context, mark, keep, ask } = usePhiState();
   const [copied, setCopied] = useState(false);
   const [more, setMore] = useState(false);
-  // Short by default: the paragraphs that make up about three sentences. The rest waits behind "Tell me more".
-  let sentences = 0;
-  const shown = Math.max(1, reply.say.findIndex((text) => (sentences += (text.en.match(/[.!?](\s|$)/g) ?? [text.en]).length) >= 3) + 1 || reply.say.length);
+  const shown = shortOf(reply);
   const language: Lang = settings.language === "auto" ? reply.tongue ?? "en" : settings.language;
   const aiCan = Boolean(usage?.ready && usage.left > 0 && online && thinking === null && !(context.question?.exam && !context.question.answered) && !(context.seek && !isFound(context.seek)));
   const canAsk = last && !ai && aiCan && !["exam", "greet", "topic", "stop", "again", "thanks", "partner"].includes(reply.intent);
@@ -357,12 +365,6 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
   );
 };
 
-const START: { label: T; text: T }[] = [
-  { label: t("What can you do?", "তুমি কী পারো?"), text: t("hello", "হ্যালো") },
-  { label: t("I have 15 minutes", "আমার হাতে ১৫ মিনিট আছে"), text: t("I have 15 minutes. What should I study?", "আমার হাতে ১৫ মিনিট আছে") },
-  { label: t("Let me teach you", "আমি তোমাকে শেখাব"), text: t("Let me teach you", "আমি তোমাকে শেখাব") },
-];
-
 const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   const quill = useQuill();
   const phi = usePhiState();
@@ -374,7 +376,16 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   const [text, setText] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
-  const newest = talk[talk.length - 1]?.id;
+  const latest = talk[talk.length - 1];
+  const newest = latest?.id;
+  const { speaking } = useVoice();
+  const reply = latest?.from === "phi" ? latest : null;
+  // An answer that has no translation is shown in English, so it is read in English.
+  const spoken = (language === "en" ? "en" : reply && !reply.reply.say.every((line) => line.bn) ? "en" : "bn") as "en" | "bn";
+  const lines = reply ? heard(reply, spoken) : [];
+  useReadAloud(newest, lines, spoken);
+  /** Quill listens while somebody writes. It is never delighted here: nothing that was typed is a checked result. */
+  const pose = thinking !== null ? "thinking" : text.trim() ? "curious" : speaking ? "explaining" : moodToPose(mood);
 
   const top = useRef<HTMLElement>(null);
   // On a touch screen the keyboard would jump up, so there only the panel is focused.
@@ -417,7 +428,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
     <aside ref={top} tabIndex={-1} data-phi="panel" aria-label="Phi, learning companion" className="phi-panel flex flex-col border-line text-ink outline-none" onKeyDown={(event) => event.key === "Escape" && close()}>
       <div className="phi-handle mx-auto mt-2 h-1 w-10 rounded-full bg-line min-[700px]:hidden" aria-hidden="true" />
       <header className="flex items-center gap-2 px-4 pb-2 pt-3">
-        {quill.on ? !quill.hidden && <PhiAvatar pose={moodToPose(mood)} place="mark" size={44} reducedMotion={quill.quiet} /> : <PhiAvatar mood={mood} className="h-11 w-11 shrink-0" />}
+        {quill.on ? !quill.hidden && <PhiAvatar pose={pose} place="mark" size={44} reducedMotion={quill.quiet} /> : <PhiAvatar mood={mood} className="h-11 w-11 shrink-0" />}
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-2xl leading-none">Phi</h2>
 
@@ -444,6 +455,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
         <span aria-hidden="true" className={`mt-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full ${!online ? "bg-muted" : usage?.ready && usage.left > 0 ? "bg-accent" : "bg-action"}`} />
         {word(status, language)}
       </p>
+      <VoiceButton lines={lines} tongue={spoken} className="px-4 pb-2" />
 
       {(topic || waiting) && (
         <div className="mx-4 mb-1 flex flex-wrap items-center justify-between gap-x-3 rounded-full bg-paper/50 px-3 text-sm" data-testid="phi-topic">
@@ -473,17 +485,18 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
         {talk.length === 0 && (
           <div className="flex min-h-full flex-col justify-end">
             <div className="phi-welcome mb-5 flex flex-col items-start gap-3">
-              <PhiAvatar mood={mood} className="h-16 w-16" />
+              {quill.on ? !quill.hidden && <PhiAvatar pose={pose} place="figure" size={112} reducedMotion={quill.quiet} /> : <PhiAvatar mood={mood} className="h-16 w-16" />}
               <p className="font-heading text-3xl leading-tight">{word(t("What shall we work out?", "কী নিয়ে ভাবব?"), language)}</p>
               <p className="text-base text-muted">
                 <Say text={t("Ask about this page, your code or an equation. Or teach me something.", "এই পাতা, তোমার কোড বা একটা সূত্র নিয়ে জিজ্ঞেস করো। অথবা আমাকে কিছু শেখাও।")} language={language} />
               </p>
+              <p className="text-base text-muted"><Say text={KNOWS} language={language} /></p>
               {uses.length > 0 && <p className="text-sm text-muted">{word(t("I can see:", "আমি দেখছি:"), language)} {uses.filter(({ part }) => !removed.includes(part)).map(({ what }) => what).join(" · ") || "–"}</p>}
             </div>
             <div className="flex flex-wrap gap-2">
               {context.selection && <button type="button" className={CHIP} onClick={() => ask({ intent: "selection" }, `“${context.selection}”`)}>{word(t("Explain the text I marked", "চিহ্নিত লেখাটা বোঝাও"), language)}</button>}
-              {START.map(({ label, text: question }) => (
-                <button key={label.en} type="button" className={CHIP} onClick={() => ask({ text: word(question, language) }, word(label, language))}>
+              {starters(context).map(({ label, ask: exact }) => (
+                <button key={label.en} type="button" className={CHIP} data-testid="phi-starter" onClick={() => ask(exact ?? { text: word(label, language) }, word(label, language))}>
                   {word(label, language)}
                 </button>
               ))}

@@ -17,6 +17,8 @@ export interface Companion {
   still?: boolean;
   /** Tells the page whether the bird is in the picture. If not, the page shows the flat one. */
   here?: (yes: boolean) => void;
+  /** A tap or a click on the bird. The page has a button for the same, for the keyboard. */
+  tap?: () => void;
 }
 const FILE = "/quill/v1/Quill.glb";
 /** The height of the bird with its crest is 2.9 units, so it stands about a metre tall. */
@@ -154,6 +156,14 @@ export class Quill {
     this.shade.visible = false;
     stage.scene.add(this.holder, this.line.line, this.dot, this.shade);
     stage.late = (dt) => this.late(dt);
+    let far = 0;
+    stage.handles.unshift({
+      targets: () => (this.holder.visible && this.wish?.tap ? [this.holder] : []),
+      cursor: "pointer",
+      start: () => void (far = 0),
+      move: (dx, dy) => void (far = Math.max(far, Math.hypot(dx, dy))),
+      end: () => far < 10 && this.wish?.tap?.(),
+    });
   }
   set(next: Companion | null | undefined) {
     if (!next !== !this.wish) this.jump = true;
