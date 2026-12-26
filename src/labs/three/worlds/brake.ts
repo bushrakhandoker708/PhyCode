@@ -265,7 +265,7 @@ export const brake: MakeWorld = async (stage, tell) => {
   const nod = (run: BrakeRun, t: number) => run.values.a * 0.0042 * (lean(t - run.bite) - lean(t - run.bite - run.values.v / run.values.a));
   const quill = new Quill(stage);
   /** The golden line lies beside the lane, where neither car covers it. */
-  const BESIDE = 1.55;
+  const BESIDE = 1.35;
   let look: Look | null = null;
   let tail = 0;
   let shown = 0;
@@ -385,10 +385,10 @@ export const brake: MakeWorld = async (stage, tell) => {
         else arrows.a.hide();
       } else Object.values(arrows).forEach((a) => a.hide());
       follow(f.x);
-      // While the car drives, the bird keeps beside its nose. After a hit it waits behind the car, away from the number at the wall.
-      const wait = since >= 0 ? V(run.barrier - 4.1, 1.75, -2.6) : V(f.x + 0.9, 1.05, BESIDE + 0.75);
-      const moves = quill.frame(dt, { from: run.values.v * run.wait, to: Math.min(f.x, run.values.v * run.bite, run.barrier), z: BESIDE }, wait, cut);
-      return playing || busy || moves || (over && !stage.reduced && (tail < 2.5 || (other ? t + tail < other.length : false)));
+      // While the car drives, the road before it is free. When it stands, the free part is behind it, away from the wall and the number.
+      const middle = V(f.x - NOSE, 0.7, 0);
+      quill.frame({ line: { from: run.values.v * run.wait, to: Math.min(f.x, run.values.v * run.bite, run.barrier), z: BESIDE }, side: over || since >= 0 ? "left" : "right", beside: middle, above: V(f.x - NOSE - 1.6, 1.2, 0), ground: true, cut });
+      return playing || busy || (over && !stage.reduced && (tail < 2.5 || (other ? t + tail < other.length : false)));
     },
     shot: (t: number, playing: boolean): Shot => {
       const run = of();

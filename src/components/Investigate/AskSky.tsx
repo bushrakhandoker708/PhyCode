@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import type { Chat, Stage } from "@/investigate/chat";
 import { changesOfSky, checkSky, compareSky, endsSky, flightOf, type Flight, type Launch, type SkyAction, type SkyExperiment } from "@/investigate/proposeSky";
-import { TILT } from "@/mission/hunt";
+import { climbOf, TILT } from "@/mission/hunt";
 import { askSky, type SkyTalk } from "@/phi/sky";
 import { t, type T } from "@/phi/words";
 import AskPanel, { type Kit } from "./AskPanel";
@@ -81,7 +81,7 @@ const AskSky: React.FC<{ v: number | null; over: boolean; chat: SkyChat; change:
   // An experiment belongs to the launch from which it was made.
   const current = experiment && v !== null && Math.abs(experiment.mine.v - v) < 1e-9 ? experiment : null;
   const kit = useMemo<Kit<SkyExperiment, SkyAction>>(() => ({
-    title: t("Ask about your launch", "তোমার উৎক্ষেপণ নিয়ে জিজ্ঞেস করো"), mark: v === null ? "" : `${v.toFixed(2)} km/s`, first: FIRST, next: NEXT,
+    title: t("Ask about your launch", "তোমার উৎক্ষেপণ নিয়ে জিজ্ঞেস করো"), mark: v === null ? "" : `${v.toFixed(2)} km/s`, first: v !== null && climbOf(v).bound ? FIRST : FIRST.slice(1), next: NEXT,
     undo: t("Undo my changes: back to my launch", "আমার বদল মুছে আমার উৎক্ষেপণে ফিরে যাও"),
     ask: (words, c) => askSky(words, { v, over, lang: c.lang, talk: c.talk as SkyTalk | null, experiment: current }),
     check: (propose) => checkSky(propose, { v, over, now: current }),

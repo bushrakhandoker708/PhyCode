@@ -1,6 +1,8 @@
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
+import { useQuill } from "@/components/Phi/PhiProvider";
+import { poseOf } from "@/phi/pose";
 import { primaryAction } from "@/components/Feedback/StatusPanel";
 import { clock, tight, type Answer, type Chat, type Entry, type Stage } from "@/investigate/chat";
 import type { Quest } from "@/investigate/propose";
@@ -96,6 +98,8 @@ const Changes: React.FC<{ list: Changed[]; lang: Tongue; undo: () => void; reset
   </section>
 );
 
+/** Quill beside the title. A typed sentence is never judged, so it never makes the bird happy. */
+const FACE = { thinking: "thinking", asking: "curious", unsure: "unsure", explaining: "explaining", right: "ready" } as const;
 /** The learner asks about what they see. Phi's words are written; what happens is checked and calculated. */
 export default function AskPanel<E, A extends { do: string }>({ kit, chat, change }: { kit: Kit<E, A>; chat: Chat<E>; change: (edit: (c: Chat<E>) => Chat<E>) => void }) {
   const [text, setText] = useState("");
@@ -104,6 +108,7 @@ export default function AskPanel<E, A extends { do: string }>({ kit, chat, chang
   const field = useRef<HTMLInputElement>(null);
   const live = useRef(true);
   const { entries, lang, experiment } = chat;
+  const quill = useQuill();
   useFocusRoom();
   useEffect(() => {
     live.current = true;
@@ -179,7 +184,13 @@ export default function AskPanel<E, A extends { do: string }>({ kit, chat, chang
     void ask(wish);
   });
   const newest = entries.filter((e) => e.experiment).pop()?.id;
-  const chips = last?.answer?.choose?.map((c) => ({ label: c.label[lang], text: c.text })) ?? (experiment ? kit.next : kit.first).filter((c) => !entries.some((e) => e.asked === c.en || e.asked === c.bn)).map((c) => ({ label: c[lang], text: c[lang] }));
+  const choose = last?.answer?.choose?.map((c) => ({ label: c.label[lang], text: c.text }));
+  // Questions that Phi surely answers. They stay beside the text field, also when all of them were asked before.
+  const all = experiment ? kit.next : kit.first;
+  const fresh = all.filter((c) => !entries.some((e) => e.asked === c.en || e.asked === c.bn));
+  const chips = choose ?? (fresh.length ? fresh : all.filter((c) => last?.asked !== c.en && last?.asked !== c.bn)).map((c) => ({ label: c[lang], text: c[lang] }));
+  const inside = Boolean(choose) || !last;
+  const row = <div className={inside ? "flex flex-wrap gap-2" : `-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:thin] sm:-mx-6 sm:px-6 ${chat.edit ? "max-lg:hidden" : ""}`} role="group" aria-label={t("Questions you can ask", "যা জিজ্ঞেস করতে পারো")[lang]}>{chips.map((c) => <button key={c.label} type="button" disabled={busy} className={`${OPTION} !min-h-[44px] !px-3 !py-1 !text-base ${inside ? "" : "shrink-0 whitespace-nowrap"}`} onClick={() => void ask(c.text)} data-testid="ask-chip">{c.label}</button>)}</div>;
   const earlier = entries.slice(0, -1);
   const entry = (e: Entry<E>) => (
           <article key={e.id} data-last={e === last ? "" : undefined} className="space-y-3" data-testid="ask-entry">
@@ -208,16 +219,17 @@ export default function AskPanel<E, A extends { do: string }>({ kit, chat, chang
       {kit.numbers && <Numbers list={kit.numbers(experiment)} edit={chat.edit ?? null} open={(id) => change((c) => ({ ...c, edit: id }))} run={put} lang={lang} />}
       <div ref={list} className="relative min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-4 pt-3 sm:px-6">
         <div className={`flex items-center gap-3 ${last ? "max-lg:sr-only" : ""}`}>
-          <PhiAvatar className="h-10 w-10 shrink-0" mood={busy ? "thinking" : "idle"} />
+          <PhiAvatar className="h-10 w-10 shrink-0" mood={busy ? "thinking" : "idle"} pose={quill.hidden ? undefined : FACE[poseOf(busy ? null : ((last?.answer ?? { kind: "explain" }) as { kind: "explain" }))]} place="mark" size={44} />
           <h2 className="text-2xl leading-tight">{kit.title[lang]} <span className="font-mono text-lg text-muted">{kit.mark}</span></h2>
         </div>
         {earlier.length > 0 && <details data-testid="ask-earlier"><summary className="flex min-h-[44px] cursor-pointer items-center text-muted hover:text-link">{t(`Your earlier questions: ${earlier.length}`, `তোমার আগের প্রশ্ন: ${earlier.length}টি`)[lang]}</summary><div className="space-y-6 pt-2">{earlier.map(entry)}</div></details>}
         {last && entry(last)}
         {experiment && <Changes list={kit.changes(experiment)} lang={lang} undo={undo} whole={kit.undo[lang]} reset={() => change((c) => ({ ...c, experiment: null, past: [], stage: { kind: "film" } }))} />}
-        <div className="flex flex-wrap gap-2" role="group" aria-label={t("Questions you can ask", "যা জিজ্ঞেস করতে পারো")[lang]}>{chips.map((c) => <button key={c.label} type="button" disabled={busy} className={`${OPTION} !min-h-[44px] !px-3 !py-1 !text-base`} onClick={() => void ask(c.text)} data-testid="ask-chip">{c.label}</button>)}</div>
+        {inside && row}
         {lang === "bn" && entries.length > 0 && <p className="text-base text-muted">এই বাংলা এখনো কোনো শিক্ষক যাচাই করেননি।</p>}
       </div>
-      <div className="space-y-2 border-t border-line px-4 pb-3 pt-3 sm:px-6">
+      <div className="space-y-2 border-t border-line px-4 pb-3 pt-2 sm:px-6">
+        {!inside && row}
         <form className={`flex gap-2 ${chat.edit ? "max-lg:hidden" : ""}`} onSubmit={(e) => (e.preventDefault(), void ask(text))}>
           <input ref={field} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={t("Your question", "তোমার প্রশ্ন")[lang]} aria-label={kit.title[lang]} className="min-h-[48px] min-w-0 flex-1 rounded border border-line bg-[#17170f] px-3 text-lg text-ink placeholder:text-muted focus:border-link" data-testid="ask-text" />
           <button type="submit" disabled={busy || !text.trim()} className={`${primaryAction} disabled:opacity-60`} data-testid="ask-send">{t("Ask", "জিজ্ঞেস করো")[lang]}</button>

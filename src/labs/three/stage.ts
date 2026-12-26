@@ -130,6 +130,8 @@ export class Stage {
   quality: Quality;
   /** Called before every drawn frame with the real seconds since the last one. Return true to keep drawing. */
   onFrame: (dt: number) => boolean = () => false;
+  /** After the camera has its place for this picture and before it is drawn: for things that keep a place in the picture. */
+  late: (dt: number) => boolean = () => false;
   shot: () => Shot = () => ({ from: new THREE.Vector3(3, 2, 5), to: new THREE.Vector3() });
   onQuality?: (quality: Quality) => void;
   handles: Handle[] = [];
@@ -137,8 +139,8 @@ export class Stage {
   private orbit = { yaw: 0, pitch: 0, zoom: 1 };
   private look = new THREE.Vector3();
   private insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
-  private width = 1;
-  private height = 1;
+  width = 1;
+  height = 1;
   private frame = 0;
   private last = 0;
   private wanted = true;
@@ -332,6 +334,22 @@ export class Stage {
   get room() {
     return Math.max(0.2, (this.width - this.insets.left - this.insets.right) / Math.max(1, this.height - this.insets.top - this.insets.bottom));
   }
+  /** The free part of the picture in points of the screen. */
+  get free() {
+    const { width, height, insets } = this;
+    return { left: insets.left, top: insets.top, width: Math.max(1, width - insets.left - insets.right), height: Math.max(1, height - insets.top - insets.bottom) };
+  }
+  /** The place in the world behind a point of the screen, so far away from the camera. */
+  behind(x: number, y: number, depth: number) {
+    const { camera } = this;
+    const ray = new THREE.Vector3((x / this.width) * 2 - 1, 1 - (y / this.height) * 2, 0.5).unproject(camera).sub(camera.position).normalize();
+    const ahead = camera.getWorldDirection(new THREE.Vector3());
+    return camera.position.clone().addScaledVector(ray, depth / Math.max(0.2, ray.dot(ahead)));
+  }
+  /** How long one point of the screen is at that depth. */
+  point(depth: number) {
+    return (2 * depth * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / this.height;
+  }
   /** A phone held upright. */
   get upright() {
     return this.width < this.height;
@@ -483,7 +501,8 @@ export class Stage {
     this.clock += dt;
     this.sway = this.reduced ? 0 : Math.max(0, Math.min(1, this.sway + (more ? dt * 2 : -dt * 3)));
     const moving = this.place(dt);
-    if (more || moving || this.sway > 0 || this.jolt > 0) this.wanted = true;
+    this.camera.updateMatrixWorld();
+    if (this.late(dt) || more || moving || this.sway > 0 || this.jolt > 0) this.wanted = true;
     const lent: THREE.Object3D[] = [];
     if (this.still.length) for (const thing of this.movers) thing.traverse((part) => void (part.castShadow && (lent.push(part), (part.castShadow = false))));
     this.render();

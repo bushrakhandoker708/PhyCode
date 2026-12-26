@@ -20,12 +20,38 @@ export interface Companion {
 }
 const FILE = "/quill/v1/Quill.glb";
 /** The height of the bird with its crest is 2.9 units, so it stands about a metre tall. */
-const SIZE = 0.36;
+const SIZE = 0.31;
+/** From its feet to the tip of the crest, in the frame of the model. */
+const HEIGHT = 4.4;
+const UPWARD = new THREE.Vector3(0, 1, 0);
+const FORWARD = new THREE.Vector3(0, 0, 1);
+/** What a world asks of the bird in one moment. */
+export interface Ask {
+  /** The stretch of road that the tail draws, up to where the nose of the car is now. */
+  line?: { from: number; to: number; z: number };
+  /** Where the tail draws something else, such as the path of a rocket. */
+  pen?: THREE.Vector3 | null;
+  /** The length of one unit of the model at the pen. */
+  size?: number;
+  /** The free side of the picture. */
+  side: "left" | "right";
+  /** What it waits beside: it stands as far away as this, so that its size and its shadow fit the scene. */
+  beside: THREE.Vector3;
+  /** On a narrow screen it flies above this, because there is no room at the side. */
+  above?: THREE.Vector3;
+  /** What it looks at. */
+  eyes?: THREE.Vector3;
+  /** There is a flat ground at height 0. */
+  ground?: boolean;
+  cut?: boolean;
+  /** On a phone held upright it waits low, where the sky is empty. */
+  low?: boolean;
+}
 /** The end of the golden tail, in the frame of the model. */
 const TIP = new THREE.Vector3(-1.57, -1.62, -1.52);
 
 /** Puts all that never moves against its parent into one piece for each kind of surface: 85 meshes become about 20. */
-function joined(root: THREE.Object3D, moving: Set<string>, stage: Stage) {
+function joined(root: THREE.Object3D, moving: Set<string>, stage: Stage, light: number) {
   // A part that moves by itself, such as the lower beak, gets a holder with its name, so that the gesture still finds it.
   const alone: THREE.Mesh[] = [];
   root.traverse((part) => void ((part as THREE.Mesh).isMesh && moving.has(part.name) && alone.push(part as THREE.Mesh)));
@@ -74,7 +100,7 @@ function joined(root: THREE.Object3D, moving: Set<string>, stage: Stage) {
   for (const mesh of gone) mesh.removeFromParent(), mesh.geometry.dispose(), (mesh.material as THREE.Material).dispose();
   const surfaces = new Map<string, THREE.MeshStandardMaterial>();
   lots.forEach((kinds, home) => kinds.forEach(({ shapes, like }, kind) => {
-    const surface = surfaces.get(kind) ?? stage.keep(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: like.metalness, roughness: like.roughness, side: THREE.DoubleSide, emissive: like.emissive.clone().multiplyScalar(0.4) }));
+    const surface = surfaces.get(kind) ?? stage.keep(new THREE.MeshStandardMaterial({ vertexColors: true, metalness: like.metalness, roughness: Math.max(0.55, like.roughness), side: THREE.DoubleSide, emissive: like.emissive.clone().multiplyScalar(light), envMapIntensity: light > 0.5 ? 3 : 1 }));
     surfaces.set(kind, surface);
     const mesh = new THREE.Mesh(stage.keep(mergeGeometries(shapes)!), surface);
     shapes.forEach((s) => s.dispose());
@@ -96,19 +122,42 @@ export class Quill {
   private wish: Companion | null = null;
   private told: boolean | null = null;
   private jump = true;
+  private open = 0;
+  private ask: Ask | null = null;
+  private toPen = 0;
+  private toLeft = 0;
+  private last = new THREE.Vector3();
+  private was = new THREE.Vector3();
+  private speed = new THREE.Vector3();
+  private gaze = { x: 0, y: 0 };
+  private crest = 0;
+  private swing = 0;
+  private beat = 0;
+  private joints: { eyes: THREE.Group[]; crest: THREE.Group | null; left: THREE.Group | null; right: THREE.Group | null; head: THREE.Group | null } = { eyes: [], crest: null, left: null, right: null, head: null };
+  /** The dark of the ground right under it. The sun throws its real shadow as well. */
+  private readonly shade: THREE.Mesh;
 
-  constructor(private stage: Stage) {
+  /** `light` lifts its colours in a dark world. */
+  constructor(private stage: Stage, private light = 0.12) {
     this.holder.name = "quill";
     this.holder.visible = false;
     this.line = new Trail(stage, 0xffc94a, 5, 1, 2);
     this.dot = new THREE.Mesh(stage.keep(new THREE.SphereGeometry(0.06, 16, 12)), stage.keep(new THREE.MeshBasicMaterial({ color: 0xffd76a })));
     this.dot.visible = false;
-    stage.scene.add(this.holder, this.line.line, this.dot);
+    const size = 64;
+    const dark = new Uint8Array(size * size * 4);
+    for (let i = 0; i < size * size; i++) dark[i * 4 + 3] = 255 * Math.pow(Math.max(0, 1 - Math.hypot((i % size) - 31.5, Math.floor(i / size) - 31.5) / 31.5), 1.6);
+    const map = stage.keep(new THREE.DataTexture(dark, size, size));
+    map.needsUpdate = true;
+    map.magFilter = THREE.LinearFilter;
+    this.shade = new THREE.Mesh(stage.keep(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)), stage.keep(new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false })));
+    this.shade.visible = false;
+    stage.scene.add(this.holder, this.line.line, this.dot, this.shade);
+    stage.late = (dt) => this.late(dt);
   }
   set(next: Companion | null | undefined) {
     if (!next !== !this.wish) this.jump = true;
     this.wish = next ?? null;
-    if (next && this.state === "none") void this.fetch();
     if (next && next.pose !== this.pose) this.show(next.pose);
     this.tell();
   }
@@ -139,7 +188,8 @@ export class Quill {
         });
         for (const track of clip.tracks) parts.add(track.name.split(".")[0]);
       }
-      joined(scene, parts, this.stage);
+      joined(scene, parts, this.stage, this.light);
+      this.bones(scene);
       this.mixer = new THREE.AnimationMixer(scene);
       for (const clip of animations) {
         const action = this.mixer.clipAction(clip);
@@ -175,35 +225,126 @@ export class Quill {
     this.mixer.update(0);
     this.stage.draw();
   }
-  /**
-   * One moment. `road` is the stretch that the tail draws, up to where the nose of the car is now. `seat` is where the bird waits when there
-   * is nothing to draw. Returns true while it moves.
-   */
-  frame(dt: number, road: { from: number; to: number; z: number } | null, seat: THREE.Vector3, cut: boolean): boolean {
-    const draws = Boolean(this.wish?.draws && road && road.to > road.from + 1e-3);
-    if (draws) this.line.draw((k) => new THREE.Vector3(road!.from + (road!.to - road!.from) * k, 0.05, road!.z));
+  /** What this moment asks for. The place itself is worked out in `late`, when the camera has moved. */
+  frame(ask: Ask) {
+    this.ask = ask;
+    const { line } = ask;
+    const draws = Boolean(this.wish?.draws && line && line.to > line.from + 1e-3);
+    if (draws) this.line.draw((k) => new THREE.Vector3(line!.from + (line!.to - line!.from) * k, 0.05, line!.z));
     else this.line.hide();
     this.dot.visible = draws;
-    if (draws) this.dot.position.set(road!.to, 0.06, road!.z);
-    const { camera } = this.stage;
-    const { position } = this.holder;
-    // It looks at the camera, a little from the side, so that the face and the golden feather are both seen.
-    const facing = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(camera.position.x - position.x, camera.position.z - position.z) + 0.2);
-    return this.place(dt, draws ? new THREE.Vector3(road!.to, 0.06, road!.z) : null, seat, SIZE, facing, cut);
+    if (draws) this.dot.position.set(line!.to, 0.06, line!.z);
   }
-  /** Stands so that the end of the golden tail is at `pen`, or at `seat` when there is nothing to draw. `size` is the length of one unit of the model. */
-  place(dt: number, pen: THREE.Vector3 | null, seat: THREE.Vector3, size: number, facing: THREE.Quaternion, cut: boolean): boolean {
-    this.holder.visible = this.here;
-    if (!this.here) return false;
-    const { position } = this.holder;
-    const goal = pen ? pen.clone().sub(TIP.clone().multiplyScalar(size).applyQuaternion(facing)) : seat;
-    const k = cut || this.jump || this.stage.reduced ? 1 : 1 - Math.exp(-dt * (pen ? 14 : 5));
+  /**
+   * The bird flies between two places: a free spot of the picture, and the pen, where the end of its tail is exactly at the thing it draws.
+   * It gathers speed and slows down again. Returns true while it moves.
+   */
+  private late(dt: number): boolean {
+    const { stage, ask, holder } = this;
+    const { camera } = stage;
+    // Only when the world is open and drawn, so that the first picture never waits for the bird.
+    if (this.wish && this.state === "none" && dt > 0 && (this.open += dt) > 0.5) void this.fetch();
+    if (this.wish && this.state === "none") return true;
+    holder.visible = this.here && Boolean(ask);
+    this.shade.visible = holder.visible && Boolean(ask?.ground);
+    if (!holder.visible || !ask) return false;
+    const { free } = stage;
+    const line = ask.line && this.wish?.draws && ask.line.to > ask.line.from + 1e-3 ? new THREE.Vector3(ask.line.to, 0.06, ask.line.z) : null;
+    let pen = ask.pen ?? line;
+    const ahead = camera.getWorldDirection(new THREE.Vector3());
+    const deep = (p: THREE.Vector3) => p.clone().sub(camera.position).dot(ahead);
+    const tall = Math.min(stage.height * 0.21, free.height * 0.36, stage.width * 0.27);
+    // A pen that would put the bird out of the picture keeps its line, and the bird stays where it can be seen.
+    if (pen && line) {
+      const at = stage.project(pen);
+      const wide = (SIZE * 2.9) / stage.point(Math.max(0.1, deep(pen)));
+      if (!at || at.x < free.left || at.x + wide * 0.8 > free.left + free.width || at.y - wide < free.top - 20 || at.y > free.top + free.height + 40) pen = null;
+    }
+    const cut = ask.cut || this.jump || stage.reduced;
     this.jump = false;
-    position.lerp(goal, k);
-    this.holder.scale.setScalar(size);
-    this.holder.quaternion.copy(facing);
-    const still = Boolean(this.wish?.still);
-    if (!still) this.mixer?.update(Math.min(dt, 0.08));
-    return (!still && Boolean(this.now?.isRunning())) || position.distanceTo(goal) > size * 0.03;
+    const near = (from: number, to: number, speed: number) => (cut ? to : Math.abs(to - from) < 1e-3 ? to : from + Math.sign(to - from) * Math.min(Math.abs(to - from), dt * speed));
+    this.toPen = near(this.toPen, pen ? 1 : 0, 1.25);
+    this.toLeft = near(this.toLeft, ask.side === "left" ? 1 : 0, 0.9);
+    if (pen) this.last.copy(pen);
+    const soft = (k: number) => k * k * k * (k * (6 * k - 15) + 10);
+    const [w, l] = [soft(this.toPen), soft(this.toLeft)];
+    // The free spot: under the heading and the speed, at one side.
+    const edge = tall * 0.56 + 14;
+    const x = free.left + free.width - edge + (2 * edge - free.width) * l;
+    const under = ask.low && stage.upright ? free.top + free.height - tall * 0.5 : Math.min(free.top + 118 + tall * 0.6, free.top + free.height - tall * 0.35);
+    const roof = ask.above && stage.upright ? stage.project(ask.above) : null;
+    const y = under + (roof ? (Math.min(under, roof.y - tall * 0.42) - under) * l : 0) - Math.sin(Math.PI * l) * tall * 0.25;
+    const far = Math.max(camera.near * 4, deep(ask.beside));
+    const seat = stage.behind(x, y, far);
+    const small = (tall * stage.point(far)) / HEIGHT;
+    const size = small + ((ask.size ?? SIZE) - small) * w;
+    if (ask.ground) seat.y = Math.max(seat.y, small * 1.75);
+
+    const facing = new THREE.Quaternion();
+    if (ask.ground) {
+      const to = camera.position.clone().sub(holder.position);
+      facing.setFromEuler(new THREE.Euler(-Math.atan2(to.y, Math.hypot(to.x, to.z)) * 0.6, Math.atan2(to.x, to.z) + 0.2, 0, "YXZ"));
+    } else facing.copy(camera.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(UPWARD, 0.2));
+    const goal = seat.lerp(this.last.clone().sub(TIP.clone().multiplyScalar(size).applyQuaternion(facing)), w);
+
+    // How fast it flies over the picture, in its own heights: what the camera does is not a flight.
+    const now = goal.clone().applyMatrix4(camera.matrixWorldInverse).divideScalar(size * HEIGHT);
+    const flown = cut || dt <= 0 ? new THREE.Vector3() : now.clone().sub(this.was).divideScalar(dt).clampLength(0, 3);
+    this.was.copy(now);
+    const calm = Boolean(this.wish?.still) || stage.reduced;
+    if (calm || this.toPen % 1 === 0 && this.toLeft % 1 === 0) flown.set(0, 0, 0);
+    const ease = cut ? 1 : 1 - Math.exp(-dt * 7);
+    this.speed.lerp(flown, ease);
+    // The long feather is soft: it follows later than the body and swings a little past.
+    const pull = this.speed.x * -0.32 - this.crest;
+    this.swing = calm || cut ? 0 : (this.swing + pull * dt * 90) * Math.exp(-dt * 7);
+    this.crest = calm || cut ? 0 : this.crest + this.swing * dt;
+    const v = this.speed.length();
+    this.beat += dt * 17;
+    facing.multiply(new THREE.Quaternion().setFromAxisAngle(FORWARD, THREE.MathUtils.clamp(-this.speed.x * 0.22, -0.4, 0.4)));
+    holder.position.copy(goal);
+    holder.quaternion.copy(facing);
+    holder.scale.setScalar(size);
+
+    // Head and eyes turn to what is explained.
+    const to = (ask.eyes ?? ask.beside).clone().sub(goal).applyQuaternion(facing.clone().invert()).normalize();
+    const yaw = THREE.MathUtils.clamp(Math.atan2(to.x, Math.abs(to.z) + 0.35), -1, 1) * 0.42;
+    const nod = THREE.MathUtils.clamp(-to.y, -1, 1) * 0.2;
+    this.gaze.x += (yaw - this.gaze.x) * ease;
+    this.gaze.y += (nod - this.gaze.y) * ease;
+    const { head, crest, left, right, eyes } = this.joints;
+    head?.rotation.set(this.gaze.y, this.gaze.x, 0);
+    for (const eye of eyes) eye.position.copy(eye.userData.rest).add(new THREE.Vector3(this.gaze.x * 0.13, -this.gaze.y * 0.16, 0));
+    crest?.rotation.set(-Math.min(0.3, v * 0.14), 0, this.crest);
+    const flap = calm ? 0 : Math.sin(this.beat) * Math.min(0.75, v * 0.6);
+    left?.rotation.set(0, 0, -flap);
+    right?.rotation.set(0, 0, flap);
+
+    if (ask.ground) {
+      const height = Math.max(0, goal.y - size * 1.62);
+      this.shade.position.set(goal.x, 0.025, goal.z);
+      this.shade.scale.setScalar(size * (2.6 + height * 1.2));
+      (this.shade.material as THREE.MeshBasicMaterial).opacity = 0.55 * Math.exp(-height * 1.1);
+    }
+    if (!calm) this.mixer?.update(Math.min(dt, 0.08));
+    const turning = Math.abs(yaw - this.gaze.x) + Math.abs(nod - this.gaze.y) > 0.01;
+    return (!calm && Boolean(this.now?.isRunning())) || w !== (pen ? 1 : 0) || l !== (ask.side === "left" ? 1 : 0) || v > 0.02 || Math.abs(this.crest) + Math.abs(this.swing) > 0.02 || turning;
+  }
+  /** Holders around the parts that also move by themselves, so that a gesture and a turn of the head add up. */
+  private bones(root: THREE.Object3D) {
+    const around = (name: string) => {
+      const part = root.getObjectByName(name);
+      if (!part?.parent) return null;
+      const outer = new THREE.Group();
+      const inner = new THREE.Group();
+      outer.position.copy(part.position);
+      inner.position.copy(part.position).negate();
+      outer.userData.rest = part.position.clone();
+      part.parent.add(outer);
+      outer.add(inner);
+      inner.add(part);
+      return outer;
+    };
+    this.joints = { eyes: ["Gaze", "Gaze001"].map(around).filter((x): x is THREE.Group => Boolean(x)), crest: around("QuillCrest"), left: around("WingL"), right: around("WingR"), head: around("Head") };
   }
 }

@@ -161,7 +161,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   const olds = Array.from({ length: 4 }, () => new Trail(stage, PALE, 1.2, 0.3, 90));
   scene.add(trail.line, guide.line, ...olds.map((x) => x.line));
 
-  const quill = new Quill(stage);
+  const quill = new Quill(stage, 1);
   let phase: Phase = "rest";
   let marks: Mark[] = [];
   let paths: Climb[] = [];
@@ -408,12 +408,10 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
         dot.visible = Boolean(m && m.v > 0 && km(m.top) < EDGE && phase !== "rest" && phase !== "fly");
         if (dot.visible) dot.position.copy(at(km(m.top), paths[i].topTurn));
       });
-      // It never stands before the rocket: its body is to the right of its tail and above it. After the flight it waits left of the launch site.
+      // It never stands before the rocket: its body is to the right of its tail and above it. Before and after the flight it waits at the side of the picture.
       const flies = phase === "fly" && !hold && h < EDGE;
-      const facing = stage.camera.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), 0.2));
-      const aside = V(-0.13 * reach, 0.2 * reach, 0.05 * reach).applyQuaternion(stage.camera.quaternion).add(UP);
-      const moves = quill.place(dt, flies ? place : null, aside, reach * (stage.upright ? 0.062 : 0.05), facing, phase === "rest");
-      return moves || phase === "fly" || glow > 0 || !still || (phase === "done" && left > 0 && Boolean(climb?.v && climb.bound)) || (phase === "aim" ? past < 1 : past > 0);
+      quill.frame({ pen: flies ? place : null, size: reach * (stage.upright ? 0.062 : 0.06), side: "right", low: phase === "done", beside: UP, eyes: place });
+      return phase === "fly" || glow > 0 || !still || (phase === "done" && left > 0 && Boolean(climb?.v && climb.bound)) || (phase === "aim" ? past < 1 : past > 0);
     },
     shot: () => {
       const { upright } = stage;

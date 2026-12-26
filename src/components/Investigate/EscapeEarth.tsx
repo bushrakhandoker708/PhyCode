@@ -238,7 +238,7 @@ export default function EscapeEarth() {
   return (
     <Frame title={TITLE} parts={PARTS} at={part} done={done} go={(id) => (setChat((c) => ({ ...c, open: false })), go(id))} still={chat.open} scene={<div className="absolute inset-0" data-testid="seek-flight">{scene}</div>}>
       {twin !== null && <TwinSky v={twin} over={Boolean(end)} room={44} calm={calm} close={() => setTwin(null)} />}
-      {!quill.hidden && !chat.open && twin === null && part === "hunt" && (phase === "rest" || !(alive && inside)) && <PhiAvatar pose={pose} place="figure" size={wide ? 168 : 104} reducedMotion={calm || quill.quiet} className="pointer-events-none absolute right-3 top-32 z-10 sm:right-10 sm:top-40" />}
+      {!quill.hidden && !chat.open && twin === null && part === "hunt" && !(alive && inside) && <PhiAvatar pose={pose} place="figure" size={wide ? 168 : 104} reducedMotion={calm || quill.quiet} className="pointer-events-none absolute right-3 top-60 z-10 sm:right-10 sm:top-40" />}
       {chat.open && <AskSky v={last ? E.speedOf(last.at) : null} over={Boolean(end)} chat={chat} change={setChat} calm={calm} room={48} close={shut} />}
       {part === "hunt" ? (
         <>
