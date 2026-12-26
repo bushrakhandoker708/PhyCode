@@ -37,6 +37,8 @@ export function followOf(text: string, did: string | null, changed: boolean): Fo
   if (MORE.test(x)) return did === "explain" || did === "do" ? { ask: "more" } : null;
   if (AGAIN.test(x)) return { say: "show this scene again" };
   if (!asks && !wish && count < 11 && has(COMPARE, COMPARE_BN)) return { say: "compare this with the original" };
+  // "Slower" about the telling, not about the car
+  if (!wish && /(?<![a-z])(?:slow|aste|dhire|asthe) (?:kore|kore kore)? ?(?:dekha\w*|bol\w*|bujha\w*|bishoy)|(?:আস্তে|ধীরে)(?: আস্তে| ধীরে)?(?: করে)? (?:দেখাও|বলো|বোঝাও|বুঝাও|বলবে|দেখান|বলুন)|\b(?:show|say|explain|tell)\b.{0,12}\b(?:slowly|slower)\b|\bslow down (?:please|a bit)\b/.test(x)) return { say: "explain it simpler" };
   // "Put the speed back as it was": one number of the film again, the rest stays.
   const parts = (Object.keys(PART) as Quantity[]).filter((q) => PART[q]!.test(x));
   if (changed && !asks && parts.length === 1 && !/\bif\b|jodi|যদি/.test(x) && has(BACK, BACK_BN) && (has(PAST, PAST_BN) || has(FIRST, FIRST_BN) || /\b(?:back|was|before|restore|reset)\b|ফির|ferot|fire/.test(x))) return { restore: parts[0] };
@@ -54,11 +56,22 @@ export function followOf(text: string, did: string | null, changed: boolean): Fo
  * Longer messages without a new number. `s` is the message in the small vocabulary of film.ts.
  * "I want to change the reaction and look again" names no amount, so Phi asks. Numbers that are on the screen already are no wish.
  */
-export type Steer = { say: string } | { tell: "outcome" } | { tell: "value"; of: Quantity } | { tell: "needed"; of: "speed" | "distance" | "deceleration" };
+const why0 = (s: string) => /\bwhy\b|\breason\b/.test(s);
+export type Steer = { say: string } | { tell: "outcome" } | { tell: "value"; of: Quantity } | { tell: "needed"; of: "speed" | "distance" | "deceleration" | "reaction" };
 const NAMED: Record<Quantity, string> = { speed: "speed", distance: "road", deceleration: "brake", reaction: "reaction time", decision: "decision" };
 export function steerOf(raw: string, s: string, kinds: Quantity[], m: Memory): Steer | null {
   const has = (re: RegExp) => re.test(s), count = s.split(" ").length, numbers = (s.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
   if (count > 40 || has(/\bcode\b|\bpython\b|\bcompare\b|\bgraph\b|\btriangle\b|\bexplain\b/)) return null;
+  // "Show me both side by side"
+  if (!numbers.length && m.experiment && count < 26 && (has(/\bside by side\b|\bcomparison\b/) || /পাশাপাশি|pashapashi/.test(raw)) && !has(/\bwhy\b|\bif\b/)) return { say: "compare this with the original" };
+  // "Do it again but faster"
+  const redo = /\bagain\b,? (?:but |only |just )?(?:a bit |a little |much |make it |with )?(faster|slower)\b/.exec(s) ?? /\b(faster|slower)\b.{0,10}\bagain\b/.exec(s);
+  if (redo && !numbers.length && !has(/\bbrake\b|\breaction\b/) && count < 14) return { say: `make the car ${redo[1]}` };
+  // "Why does it stop so quick?", "how did you get the time it takes to stop?", "20 m/s over 60 m, how long to stop?"
+  if (count < 9 && has(/\bwhy\b/) && has(/\bstop\b/) && has(/\bquick(?:ly)?\b|\bfast\b|\bsoon\b|\bsudden\w*/)) return { say: "how do the brakes slow the car down" };
+  if (count < 26 && !why0(s) && has(/\bhow\b/) && has(/\btime\b|\bhow long\b/) && has(/\bstop\b|\bthama\b/) && !has(/\bif\b|\bset\b|\bchange\b|\bmore\b|\bless\b/) && numbers.every((x) => [...Object.values(m.current)].some((y) => Math.abs(x - y) < 0.06)) && (numbers.length > 0 || has(/\bhow (?:do|did|does|can)? ?(?:you|i|we) (?:get|got|calculate|find)\b/))) return { say: "how long does the car need to stop" };
+  // Lengths of the picture: "something about 14 m"
+  if (count < 7 && numbers.length === 1 && [14, 21, 25].includes(numbers[0]) && !has(/\broad\b|\bwall\b|\bset\b|\bmake\b|\bif\b|\bspeed\b|\bbrake\b|\btry\b|\bwhat about\b|\bnow\b/) && (/\b\d+ metres\b/.test(s))) return { say: `why ${numbers[0]} metres` };
   const here = [...Object.values(m.current), m.current.speed * 3.6], old = numbers.every((x) => here.some((y) => Math.abs(x - y) < 0.06));
   const moves = has(/\b(?:more|less|extra|add|increase|reduce|decrease|raise|lower|double|half|triple|twice|times|faster|slower|stronger|weaker|longer|shorter|earlier|later|wet|dry|tired|immediately)\b/), why = has(/\bwhy\b|\breason\b|\bbecause\b/);
   // The whole drive is described again: what matters is how it ends.
@@ -66,6 +79,8 @@ export function steerOf(raw: string, s: string, kinds: Quantity[], m: Memory): S
   const alters = has(/\b(?:change|changed|changing|changes|different|other|another|new)\b/) || /পাল্টা|বদল|পরিবর্তন|অন্য (?:মান|সংখ্যা|গতি)/.test(raw), wants = has(/\b(?:want|can|could|let|if|try|again|see|test|run|please)\b/) || /(?<![a-z])(?:chai|jay|jabe|dekh\w*|kori|korle|koro)(?![a-z])|চাই|দেখ|করি|যায়|যদি/.test(raw);
   // "Is the average speed 10 m/s?" is about the triangle, no wish.
   if (has(/\baverage\b/) && kinds.includes("speed") && !has(/\bif i\b|\bset\b|\bmake\b/)) return { say: "what is the average speed" };
+  // "What is the longest reaction with which it still stops?" People also call it the minimum.
+  if (kinds.includes("reaction") && has(/\b(?:what|how much|how long)\b/) && has(/\bminimum\b|\bmaximum\b|\blongest\b|\bshortest\b|\bat most\b/) && has(/\bstop\b|\bsafe\b/)) return { tell: "needed", of: "reaction" };
   const values = has(/\b(?:number|numbers|value|values|parameter|parameters|setting|settings|amount|variable|variables)\b/) || /সংখ্যা|মান(?:গুলো)?(?= |$)/.test(raw), vary = kinds.filter((q) => q !== "decision");
   if (old && alters && wants && !moves && !why && count < 26 && (vary.length || values) && !has(/\bhow (?:does|do|did|will|would|can|could|much|far|long)\b.{0,30}\bchange|\bmade of\b|\bi think\b|\bmaybe\b|\bwhat changed\b|\bdid i change\b|\bcrash\b|\bstop\b/)) return { say: new Set(vary).size === 1 ? `change the ${NAMED[vary[0]]}` : "can i change something" };
   if (/\bimpact\b/.test(raw) && has(/\bhow (?:fast|hard)\b/) || has(/\bhow (?:fast|hard)\b.{0,24}\b(?:hit|crash)\b/) && !why && !moves && !alters && old && count < 12) return { tell: "outcome" };

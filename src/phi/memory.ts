@@ -118,9 +118,10 @@ export const outcomeOf = (m: Memory): T[] => {
   return [t(`Your car ${mine.en}. The car of the film ${film.en}.`, `তোমার গাড়ি ${mine.bn}। ফিল্মের গাড়ি ${film.bn}।`)];
 };
 /** The largest speed, the weakest braking or the shortest road with which the car still stops, everything else as it is on the screen. */
-export function needed(m: Memory, q: "speed" | "deceleration" | "distance"): number | null {
+export function needed(m: Memory, q: "speed" | "deceleration" | "distance" | "reaction"): number | null {
   const { road: { v, D, a }, wait, reaction: r } = m.setup;
   if (q === "speed") return Math.floor(10 * a * (-r + Math.sqrt(r * r + (2 * D) / a))) / 10;
+  if (q === "reaction") { const most = (D - (v * v) / (2 * a)) / v - wait; return most < -1e-9 ? null : Math.floor(100 * Math.max(0, most) + 1e-6) / 100; }
   if (q === "distance") return Math.ceil(10 * sideOf(m.setup).total - 1e-6) / 10;
   const room = D - v * (wait + r);
   return room > 0.05 ? Math.ceil((10 * v * v) / (2 * room) - 1e-6) / 10 : null;

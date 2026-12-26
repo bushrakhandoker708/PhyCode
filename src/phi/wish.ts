@@ -14,7 +14,7 @@ const WORDS: [Quantity, RegExp][] = [
 /** Lengths and times that the film itself speaks about. Alone they are no wish. */
 const SHOWN: Record<string, number[]> = { metres: [14, 21, 25, 35, 39], seconds: [1.75, 1.05, 2.5], "km/h": [54, 72] };
 /** An order or a wish. It counts without a question mark. Bengali verbs are looked for in the student's own words. */
-const ORDERS = /\bwhat if\b|\bwhat happens\b|\bwhat about\b|\bhow about\b|\blet(?:'?s| me| us)\b|\b(?:can|could|would) (?:you|we|i|u)\b|\b(?:want|wanna|would like|'d like|gonna)\b|^(?:\W|\b(?:ok|okay|now|then|and|so|please|next|just|maybe|finally|wait|also|great|thanks)\b)*(?:try|run|set|make|change|keep|put|use|test|increase|reduce|decrease|raise|lower|give|start|do|show)\b|\bgo again\b|\bshow me\b|\bnext time\b|\bplease\b|\brun (?:it|the|again)\b|\btry\b/;
+const ORDERS = /\bif (?:i|we|you) (?:change|set|make|reduce|increase|decrease|raise|lower|give|use|put)\b|\bwhat if\b|\bwhat happens\b|\bwhat about\b|\bhow about\b|\blet(?:'?s| me| us)\b|\b(?:can|could|would) (?:you|we|i|u)\b|\b(?:want|wanna|would like|'d like|gonna)\b|^(?:\W|\b(?:ok|okay|now|then|and|so|please|next|just|maybe|finally|wait|also|great|thanks)\b)*(?:try|run|set|make|change|keep|put|use|test|increase|reduce|decrease|raise|lower|give|start|do|show)\b|\bgo again\b|\bshow me\b|\bnext time\b|\bplease\b|\brun (?:it|the|again)\b|\btry\b/;
 const ORDERS_BN = /(?<![a-z])(?:kor(?:o|a|en|un|uk|te chai|bo)|kore ?dao|dao|daw|din|rakh(?:o|en|un|le)|chai|chalao|cholo|dekh(?:o|ao|i|te|an)|dhor(?:o|un|en)|ki hobe)(?![a-z])|কর(?:ো|ুন|তে চাই|া যাক)|দা(?:ও|ই)|দি(?:ই|ন)(?![\u0980-\u09ff])|রাখো|চাই|চালা|দেখ|ধর[োুি]|(?:কী|কি) হবে/i;
 /** A condition. It is a wish only in a question. */
 const CONDITIONS = /\bif\b|\bsuppose\b|\bsay\b|\bnow\b|\bmaybe\b|\blike\b|\bwith\b/;
@@ -41,12 +41,12 @@ const near = (part: string, at: number, end: number): Quantity | null => {
 export function readWish(whole: string, plain: (x: string) => string, m: Memory, raw = whole, about: Quantity | null = m.last): Wish | null {
   // "The same as the last run (30 m/s, 60 m)" repeats numbers.
   const bare = whole.replace(/\([^()]*\d[^()]*\)/g, " "), text = (/\d|[০-৯]/.test(bare) ? bare : whole).replace(/\bzero\b|শূন্য/gi, "0"), told = !/\?/.test(raw) && ORDERS_BN.test(raw.toLowerCase());
-  const sentences = text.split(/(?<=[?!।])\s+|(?<=[^\d\s]{2}\.|\^2\.|\d\.)\s+(?=\D)|\n/).filter((x) => /\S/.test(x));
+  const sentences = text.split(/(?<=[?!।])\s+|(?<=[^\d\s]{2}\.|\^2\.|\d\.| [ms]\.)\s+(?=\D)|\n/).filter((x) => /\S/.test(x));
   if (!/\d|[০-৯]/.test(text)) return null;
   const all = plain(text), asked = /\?/.test(text), wish: Wish = {}, seen: Wish = {};
   let ordered = false, last: Quantity | null = null, lastOrder = false;
   for (const sentence of sentences) {
-    const s = plain(sentence).replace(/(\d) ?m\/s ?(?:\/ ?s|\/ ?seconds|(?:every|per|each|a) (?:second|1 seconds))(?![a-z])/g, "$1 mss").replace(/(\d) ?m\/s (?:proti|প্রতি) ?seconds?/g, "$1 mss").replace(/(\d) ?m\/s ?(?:\^ ?2|²|2)(?!\d)/g, "$1 mss");
+    const s = plain(sentence).replace(/(?:প্রতি|(?<![a-z])(?:proti|per|every|each)) seconds? (?:শুধু |মাত্র |only |shudhu )?(\d+(?:\.\d+)?) ?(m\/s|km\/h)(?!\/| ?s)/g, (_, x: string, unit: string) => `${Number((Number(x) / (unit === "m/s" ? 1 : 3.6)).toFixed(4))} mss`).replace(/(?<![\w.])a (?:to|=|is) -?(?=\d)/g, "brake to ").replace(/\bv_?0 ?= ?(?=\d)/g, "speed ").replace(/(?<= )-(?=\d+(?:\.\d+)? mss)/g, "").replace(/(\d) ?m\/s ?(?:\/ ?s|\/ ?seconds|(?:every|per|each|a) (?:second|1 seconds))(?![a-z])/g, "$1 mss").replace(/(\d) ?m\/s (?:proti|প্রতি) ?seconds?/g, "$1 mss").replace(/(\d) ?m\/s ?(?:\^ ?2|²|2)(?!\d)/g, "$1 mss");
     const own = sentence.toLowerCase(), short = s.split(" ").length < 9, order: boolean = ORDERS.test(s) || ORDERS_BN.test(own) || (asked && (CONDITIONS.test(s) || CONDITIONS_BN.test(own))) || (short && lastOrder) || told;
     lastOrder = order;
     if (!short) last = null;
@@ -56,11 +56,13 @@ export function readWish(whole: string, plain: (x: string) => string, m: Memory,
       for (const x of Array.from(part.matchAll(/(?<![\w.*+/^-])(\d+(?:\.\d+)?) ?(mss|m\/s|km\/h|mph|metres|seconds)?(?!\w|\.\d|\s?[*+=^])/g))) {
         const at = x.index!, end = at + x[0].length, before = part.slice(Math.max(0, at - 26), at), unit = x[2];
       if (/\b(?:from|instead of|rather than|than|not|every|per|after|by|factor of|negative|aro|আরও|more|extra|another)(?: the| a| only)?(?: original)? $/.test(before) || /^ ?(?:times|%|percent|er bodole|theke|থেকে|না রেখে|না করে|দিয়ে (?:increase|less)|er jaygay|thing|mark|part)/.test(part.slice(end))) continue;
+      // "The stopping distance is 60 m" is a result, not the road to the wall.
+      if (unit === "metres" && /\b(?:reaction|brake|stop|stopping|total) road\b[^,]*$/.test(before)) continue;
       const word = near(part, at, end) ?? (kinds.length || unit === "m/s" ? null : last);
       const q: Quantity | null = unit === "mss" ? "deceleration" : unit === "km/h" || unit === "mph" ? "speed" : unit === "m/s" ? (word === "deceleration" ? "deceleration" : "speed")
         : unit === "metres" ? (word === "distance" || (!word && "speed" in seen && Number(x[1]) > 40) || /\b(?:longer|away)\b/.test(part) ? "distance" : null) : unit === "seconds" ? (word === "reaction" || (!word && !kinds.length && about === "reaction") ? "reaction" : null) : word;
       const value = Number(x[1]) * (unit === "km/h" ? 1 / 3.6 : unit === "mph" ? 0.44704 : 1);
-      if (!q || SHOWN[unit]?.includes(Number(x[1])) || (value === 0 && q !== "reaction") || (/\b(?:more|less|extra|earlier|later|sooner)\b/.test(part.slice(end, end + 10)) && unit)) continue;
+      if (!q || (SHOWN[unit]?.includes(Number(x[1])) && !(unit === "seconds" ? asked && /\?/.test(raw) && /\breaction (?:to |is |= ?|of )?$/.test(before) : unit === "km/h" && ordered && !/\bfinal\b/.test(before) && /\bspeed\b/.test(before))) || (value === 0 && q !== "reaction") || (/\b(?:more|less|extra|earlier|later|sooner)\b/.test(part.slice(end, end + 10)) && unit && !(unit === "mss" && /[\u0980-\u09ff]/.test(raw)))) continue;
       seen[q] = value;
       if (order) { wish[q] = value; ordered = true; }
       }
@@ -74,6 +76,8 @@ export function readWish(whole: string, plain: (x: string) => string, m: Memory,
   const back = /\boriginal\b|\bback to\b|\bstart over\b|\breset\b/.test(all) || /(?<![a-z])(?:phire|fire|ferot|asol|ashol)(?![a-z])|আসল|মূল|ফিরে/.test(text.toLowerCase());
   if (back && Object.keys(out).length && m.changed.length && !/\bcompare\b|\bthan\b|\bdifferen/.test(all)) for (const q of m.changed) if (!(q in out) && q !== "decision") out[q] = m.original[q];
   const names = (Object.keys(out) as Quantity[]).filter((q) => Math.abs(out[q]! - m.current[q]) > 1e-6);
+  // Everything that was ordered is on the screen already.
+  if (!names.length && ordered && m.experiment && Object.keys(out).length && /^\W*(?:[^\s.!?]+\s+){0,2}\d[^.!?]{0,24}[.!?]/.test(raw)) return {};
   if (!names.length || (!ordered && !asked && !drive)) return null;
   return Object.fromEntries(names.map((q) => [q, out[q]!]));
 }

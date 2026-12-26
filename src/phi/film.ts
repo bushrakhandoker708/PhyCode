@@ -7,7 +7,7 @@ import { againstFilm, BOTH_START, conditionOf, judge, statementIn } from "./clai
 import { chat, chatOf, type ChatId } from "./chat.ts";
 import { followOf, steerOf } from "./follow.ts";
 import { orderOf, readWish, type Wish } from "./wish.ts";
-import { valueOf, complete, FIRST as FIRST_STEP, memoryOf, outcomeOf, tell, widen, type Kept, type Memory, type Tells, type Told } from "./memory.ts";
+import { needed, valueOf, complete, FIRST as FIRST_STEP, memoryOf, outcomeOf, tell, widen, type Kept, type Memory, type Tells, type Told } from "./memory.ts";
 import { t, type T } from "./words.ts";
 
 /**
@@ -396,8 +396,8 @@ export function askFilm(whole: string, { memory = MEMORY, ...on }: Parameters<ty
     wish: Wish | null = next && "restore" in next && same(next.restore) ? null : next && "restore" in next ? { [next.restore]: m.original[next.restore] } : next ? null : spokenOf ? { [spokenOf]: Number(it![1]) } : readWish(widen(whole), plain, m, whole, m.last ?? OF_NOTE[m.concept ?? ""]);
   fuller = true;
   try {
-    const all = plain(wide), steer = next || small || wish || wide === FIRST_STEP ? null : steerOf(whole.toLowerCase(), all, kindOf(all), m);
-    const first = wide === FIRST_STEP ? m.steps[0] : null, text = first ? "undo" : wish ? orderOf(wish) : steer && "say" in steer ? steer.say : wide;
+    const all = plain(wide), steer = next || small || (wish && Object.keys(wish).length) || wide === FIRST_STEP ? null : wish ? { tell: "outcome" as const } : steerOf(whole.toLowerCase(), all, kindOf(all), m);
+    const first = wide === FIRST_STEP ? m.steps[0] : null, text = first ? "undo" : wish && Object.keys(wish).length ? orderOf(wish) : steer && "say" in steer ? steer.say : wide;
     let a = ask(text, { ...on, heard: whole });
     // "20 m/s, 60 m, will it stop?" and "0.7 s extra" repeat what is on the screen. "5 seconds" is no speed. None of them is a wish.
     if (a.propose?.do === "compare" && !wish && /\d/.test(all) && !/\b(?:more|faster|slower|stronger|weaker)\b/.test(all)) {
@@ -406,7 +406,7 @@ export function askFilm(whole: string, { memory = MEMORY, ...on }: Parameters<ty
     }
     const said = first ? null : focus(text), s = said && plain(said), set = a.propose?.do === "compare";
     const assumed = a.propose?.do === "compare" && Object.entries(a.propose.set).every(([q, c]) => "value" in c && Math.abs(c.value - m.current[q as Quantity]) < 1e-6);
-    const answer = steer && "tell" in steer ? steer.tell === "needed" ? tell(NEED[steer.of], plain(NEED[steer.of]), [steer.of], m) : { tells: steer.tell, says: steer.tell === "outcome" ? outcomeOf(m) : [valueOf(m, steer.of)] } as Told : s && (!set || assumed) && !a.maths ? tell(said!, s, kindOf(s), m, assumed) : null, back = !assumed && m.experiment && a.propose?.do === "compare" && (Object.keys(m.current) as Quantity[]).every((q) => { const c = (a.propose as { set: Partial<Record<Quantity, Change>> }).set[q]; return Math.abs((c && "value" in c ? c.value : c ? NaN : m.current[q]) - m.original[q]) < 1e-6; });
+    const answer = steer && "tell" in steer ? steer.tell === "needed" ? steer.of === "reaction" ? longest(m) : tell(NEED[steer.of], plain(NEED[steer.of]), [steer.of], m) : { tells: steer.tell, says: steer.tell === "outcome" ? outcomeOf(m) : [valueOf(m, steer.of)] } as Told : s && (!set || assumed) && !a.maths ? tell(said!, s, kindOf(s), m, assumed) : null, back = !assumed && m.experiment && a.propose?.do === "compare" && (Object.keys(m.current) as Quantity[]).every((q) => { const c = (a.propose as { set: Partial<Record<Quantity, Change>> }).set[q]; return Math.abs((c && "value" in c ? c.value : c ? NaN : m.current[q]) - m.original[q]) < 1e-6; });
     // Every number is on the screen already: the run is there, so its result is the answer.
     const shown = assumed && !answer && m.experiment ? { tells: "outcome" as const, says: outcomeOf(m) } : answer, told = shown && (a.kind !== "choose" || shown.tells === "outcome") ? shown : null;
     const b: FilmAnswer = first ? { ...a, kind: "change", says: Object.keys(first).map((q) => LOOK[q as Quantity]), propose: { do: "compare", set: first } }
@@ -421,6 +421,12 @@ export function askFilm(whole: string, { memory = MEMORY, ...on }: Parameters<ty
 /** "Why 0.7?" and then "make it 0.2": the number belongs to what was explained last. */
 const OF_NOTE: Record<string, Quantity> = { driver: "reaction", reaction: "reaction", seventenths: "reaction", fourteen: "reaction", brakes: "deceleration", slowing: "deceleration", square: "speed", kmh: "speed", room: "distance" };
 const NEED = { speed: "what is the maximum speed to stop safely?", distance: "what is the minimum road needed to stop?", deceleration: "what is the minimum brake needed to stop?" };
+/** The longest reaction with which the car still stops, everything else as it is on the screen. */
+function longest(m: Memory): Told {
+  const x = needed(m, "reaction");
+  return { tells: "needed", says: [x === null ? t("Here no reaction is quick enough. The brakes alone need more road than there is.", "এখানে কোনো প্রতিক্রিয়াই যথেষ্ট দ্রুত নয়। শুধু ব্রেকেই যত রাস্তা লাগে, তত রাস্তা নেই।")
+    : t(`With everything else as it is now, the driver may react for at most ${x} s. A shorter reaction is safe, a longer one is not.`, `বাকি সব এখনকার মতো থাকলে চালক প্রতিক্রিয়ায় সর্বোচ্চ ${x} s নিতে পারে। এর কম হলে নিরাপদ, বেশি হলে নয়।`)] };
+}
 /** An answer that leaves the film and the experiment as they are. */
 function aside(whole: string, on: Parameters<typeof answerFilm>[1], m: Memory, what: ChatId | "yes" | "more"): FilmAnswer {
   const bn = hasBengali(whole) || (!/^[\W]*(?:yes|yeah|yep|ok|okay|no|hi|hello|hey|more|thanks?|again|sure)\b/i.test(whole) && romanised(whole).is), lang: FilmLang = on.talk?.lang ?? (bn ? "bn" : on.lang ?? "en");
