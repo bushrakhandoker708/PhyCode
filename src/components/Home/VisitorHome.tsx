@@ -10,6 +10,7 @@ import Navbar from "@/components/Navbar/Navbar";
 import { usePhi } from "@/components/Phi/PhiProvider";
 import { callPhi } from "@/phi/alive";
 import { journeyHref } from "@/problems/journey";
+import RoverCompare from "./RoverCompare";
 import TodayCard from "./TodayCard";
 
 /** Where "Start coding" leads: the braking problem, where a wrong answer can be watched in 3D. */
@@ -20,17 +21,10 @@ const WAYS: [string, string, string | null, string][] = [
   ["Code", "Solve real-world problems in Python, and watch your own answer drive the car or the rocket.", "/problems", "See the problems"],
   ["Ask Phi", "Explain your idea or your mistake. Phi asks questions until you find the cause.", null, "Ask Phi"],
 ];
-const DOORS = [
-  ["Learn a concept", "/learn"],
-  ["Films", "/films"],
-  ["Missions", "/practice"],
-  ["My code gives the wrong result", "/practice/debug"],
-  ["Test an AI answer", "/experiment/claims/inverse-square"],
-  ["Today's scientific mystery", "/mystery"],
-  ["Revise for an exam", "/review#session"],
-  ["Coding roadmap", "/dsa"],
-  ["90-second tour", "/demo"],
-  ["How we tested Phi", "/research"],
+const GROUPS: [string, [string, string][]][] = [
+  ["Learn", [["Learn a concept", "/learn"], ["Films", "/films"], ["Today's scientific mystery", "/mystery"], ["90-second tour", "/demo"]]],
+  ["Practise", [["Problems", "/problems"], ["Missions", "/practice"], ["Coding roadmap", "/dsa"]]],
+  ["Improve", [["Your Journal", "/review"], ["My code gives the wrong result", "/practice/debug"], ["Revise for an exam", "/review#session"], ["Test an AI answer", "/experiment/claims/inverse-square"]]],
 ];
 
 /** The home page for everybody without an account: one headline, the featured mission, three ways in, and then everything else. */
@@ -40,7 +34,7 @@ export default function VisitorHome() {
   return (
     <div className="min-h-screen">
       <Head>
-        <title>PhyCode - See your code come alive</title>
+        <title>PhyCode - What if your code could change the universe?</title>
       </Head>
       <Navbar />
       {/* One background from the night sky at the top to the wall at the foot of the page. */}
@@ -63,15 +57,23 @@ export default function VisitorHome() {
               ))}
             </ul>
           </section>
+          <RoverCompare className="px-5 sm:px-10 xl:px-14" />
           <TodayCard className="px-5 sm:px-10 xl:px-14" />
           <section className="px-5 sm:px-10 xl:px-14" aria-labelledby="everything">
             <h2 id="everything" className="text-4xl leading-tight sm:text-5xl">Explore everything</h2>
             <SearchBox big label="Search a question" className="mt-6 w-full max-w-xl" />
-            <ul className="mt-6 flex flex-wrap gap-x-7 text-lg" data-testid="intents">
-              {DOORS.map(([title, href]) => (
-                <li key={href}><Link href={href} className={`inline-flex min-h-[44px] items-center ${TEXT}`}>{title}</Link></li>
+            <div className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-3" data-testid="intents">
+              {GROUPS.map(([group, links]) => (
+                <div key={group} className="border-t border-line pt-4">
+                  <h3 className="text-2xl text-link">{group}</h3>
+                  <ul className="mt-2 text-lg">
+                    {links.map(([title, href]) => (
+                      <li key={href}><Link href={href} className={`inline-flex min-h-[44px] items-center ${TEXT}`}>{title}</Link></li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </ul>
+            </div>
           </section>
         </div>
       </main>

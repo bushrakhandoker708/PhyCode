@@ -38,16 +38,16 @@ const FirstScreen: React.FC<{ gap: React.RefObject<HTMLDivElement>; next: Recomm
     <div className="grid flex-1 gap-x-10 px-5 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] xl:gap-x-16 xl:px-14">
       <div className="pointer-events-auto flex flex-col justify-center py-7 lg:py-6">
         <h1 id="hero" className="text-[clamp(2.6rem,min(5vw,9.2svh),5rem)] leading-[1.04]">
-          What if you could see your code <span className="text-link">come alive?</span>
+          What if your code could <span className="text-link">change the universe?</span>
         </h1>
-        <p className="mt-4 max-w-xl text-xl leading-relaxed">Write algorithms. Experiment with physics. Discover why things happen.</p>
+        <p className="mt-4 max-w-xl text-xl leading-relaxed">Launch a rocket. Predict a collision. Find a rover&apos;s way home. Learn physics and algorithms by watching your Python code come alive.</p>
         {next && (
           <p className="mt-4 max-w-xl border-l-2 border-action pl-3 leading-snug" data-testid="home-next">
             {next.text} <Link href={next.href} className="font-semibold text-link underline underline-offset-4" data-testid="home-next-go">{next.label} →</Link>
           </p>
         )}
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/mission/escape-from-earth" className={`${primaryAction} text-lg max-sm:!px-4`} data-testid="hero-mission">Try a mission</Link>
+          <Link href="/mission/escape-from-earth" className={`${primaryAction} text-lg max-sm:!px-4`} data-testid="hero-mission">Launch your first rocket</Link>
           <button type="button" onClick={() => callPhi() || open()} className={`${secondaryAction} text-lg max-sm:!px-4`} data-testid="hero-phi">Meet Phi</button>
         </div>
         <p className="mt-3 text-muted">No account needed. Your progress stays on this device.</p>

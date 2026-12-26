@@ -103,7 +103,7 @@ def until(check, seconds=10):
 @test('T01', 'Home opens')
 def _(a):
     assert a.go('/').status == 200
-    expect(a.page.get_by_role('heading', level=1)).to_contain_text('come alive')
+    expect(a.page.get_by_role('heading', level=1)).to_contain_text('change the universe')
     expect(a.page.get_by_role('heading', name='Can your code escape Earth?')).to_be_visible()
 
 
@@ -683,7 +683,7 @@ def _(a):
     a.page.go_back()
     expect(heading).to_have_text('DSA Mastery')
     a.page.go_back()
-    expect(heading).to_contain_text('come alive')
+    expect(heading).to_contain_text('change the universe')
     a.page.go_forward()
     expect(a.page.get_by_test_id('topic-card')).to_have_count(3, timeout=20000)
 
@@ -769,7 +769,7 @@ def _(a):
         b.page.wait_for_timeout(1500)
         moved = b.page.evaluate('window.frames_') - before
         assert moved < 10, moved
-        expect(b.page.get_by_role('heading', level=1)).to_contain_text('come alive')
+        expect(b.page.get_by_role('heading', level=1)).to_contain_text('change the universe')
     finally: b.context.close()
 
 
@@ -2921,6 +2921,23 @@ def _(a):
     expect(switch).to_have_attribute('aria-pressed', 'false')
     playing = a.page.evaluate("() => [...document.querySelectorAll('audio')].some(x => !x.paused) || (window.speechSynthesis && speechSynthesis.speaking)")
     assert not playing, 'sound still plays after Stop and turning the voice off'
+
+
+@test('T140', 'Home: the rover comparison shows the two routes the searches really find, and every group of links leads somewhere')
+def _(a):
+    a.go('/')
+    box = a.page.get_by_test_id('rover-compare')
+    box.scroll_into_view_if_needed()
+    expect(box.get_by_test_id('rover-numbers')).to_contain_text('36 moves, 126 energy')
+    expect(box.get_by_test_id('rover-numbers')).to_contain_text('38 moves, 93 energy')
+    expect(box.get_by_test_id('rover-saved')).to_have_text('2 extra moves save 33 energy (26.2%).')
+    box.get_by_test_id('rover-dijkstra').click()
+    expect(box.get_by_test_id('rover-dijkstra')).to_have_attribute('aria-pressed', 'true')
+    expect(box.get_by_role('img')).to_have_accessible_name(re.compile('38 moves, 93 energy'))
+    hrefs = a.page.get_by_test_id('intents').get_by_role('link').evaluate_all('ls => ls.map(l => l.getAttribute("href"))')
+    for href in hrefs:
+        assert a.page.request.get(URL + href.split('#')[0]).status == 200, href
+    assert not a.problems, a.problems
 
 
 def main():
