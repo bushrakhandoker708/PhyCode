@@ -4,7 +4,7 @@ import type { Change, Experiment, Propose, Quantity } from "../investigate/propo
 import { tokens } from "./retrieve.ts";
 import { hasBengali, romanised } from "./language.ts";
 import { againstFilm, BOTH_START, conditionOf, judge, statementIn } from "./claims.ts";
-import { complete, FIRST as FIRST_STEP, memoryOf, tell, widen, type Kept, type Tells } from "./memory.ts";
+import { complete, FIRST as FIRST_STEP, memoryOf, outcomeOf, tell, widen, type Kept, type Tells } from "./memory.ts";
 import { t, type T } from "./words.ts";
 
 /**
@@ -191,6 +191,7 @@ function changesIn(s: string): Found {
   // "That 35 m thing", "if the slowing part is 25 m": a length in the picture, no new road.
   if (/\d metres (?:thing|mark|part|sign)\b|\bpart is \d/.test(s)) return found;
   if (fuller && /\bif\b.*\b(?:driver|i|he|she)\b.{0,24}\bimmediately\b/.test(s) && !/\d/.test(s)) { found.set.reaction = { value: 0 }; return found; }
+  const guessed = new Set<Quantity>();
   const parts = s.split(/\b(?:and|but|with|while|plus|ar|o|kintu)\b|,|আর|এবং|কিন্তু/).map((x) => x.trim()).filter(Boolean);
   for (const part of parts.length > 1 && parts.filter((x) => kindOf(x).length).length > 1 ? parts : [s]) {
     const kinds = kindOf(part);
@@ -204,19 +205,21 @@ function changesIn(s: string): Found {
     if (q === "distance" && found.set.speed && /\bneeds?\b|\btakes?\b|\bhow much\b/.test(s)) continue;
     const a = amount(part, q);
     // "Reacts slower, like 1.5 seconds": the number is in the next part and names no quantity.
-    if (fuller && !a && !q && found.took) { const o = (Object.keys(found.set) as Quantity[]).pop(), b = o && amount(part, o); if (o && b && !b.took) { found.set[o] = b.change; found.took = false; continue; } }
+    if (fuller && !a && !q && found.took) { const o = (Object.keys(found.set) as Quantity[]).pop(), b = o && amount(part, o); if (o && b && !b.took) { found.set[o] = b.change; found.took = false; guessed.delete(o); continue; } }
     if (!a) {
       if (q) found.named ??= q;
       continue;
     }
     // "Reacts faster, say in 0.5 seconds": the number belongs to what was named before.
     const open = found.took ? (Object.keys(found.set) as Quantity[]).pop() : undefined;
-    if (!q && open && !a.took && "times" in found.set[open]!) { const b = amount(part, open); if (b && !b.took) { found.set[open] = b.change; found.took = false; continue; } }
+    if (!q && open && !a.took && "times" in found.set[open]!) { const b = amount(part, open); if (b && !b.took) { found.set[open] = b.change; found.took = false; guessed.delete(open); continue; } }
     if (q === "decision" && a.took && Object.keys(found.set).length) continue;
     if (q !== "decision" && found.took && found.set.decision && "add" in found.set.decision) { delete found.set.decision; found.took = false; }
     if (!q) found.loose = a.change;
-    else (found.set[q] = a.change), (found.took ||= a.took);
+    else (found.set[q] = a.change), (found.took ||= a.took), a.took ? guessed.add(q) : guessed.delete(q);
   }
+  // Beside a wish with a number, "will it stop further away?" is a question and no second wish.
+  if (fuller && guessed.size && guessed.size < Object.keys(found.set).length) { guessed.forEach((q) => delete found.set[q]); found.took = false; }
   return found;
 }
 
@@ -366,7 +369,10 @@ export const sceneAt = (scenes: Timed[], at: number): Timed => scenes.find((s) =
 function focus(text: string): string {
   const all = text.split(/(?<=[?!।])\s+|(?<=[^\d\s]{2}\.)\s+/).map((x) => x.trim()).filter((x) => /[a-z\u0980-\u09ff]{2}/i.test(x));
   if (all.length < 2 || text.trim().split(/\s+/).length < 10) return text;
-  const wishes = all.map((x) => { const s = plain(x), f = changesIn(s); return { x, f, asks: /\bif\b|\bmake\b|\bset\b|\bchange\b|\btry\b|\binstead\b|\blet'?s\b|\bwhat about\b|\brun\b|\bwant\b|\bkoro\b|করো|চাই/.test(s) }; }).filter(({ f, asks }) => asks && Object.keys(f.set).length);
+  const wishes = all.map((x) => { const s = plain(x), f = changesIn(s); return { x, f, asks: /\bif\b|\bmake\b|\bset\b|\bchange\b|\btry\b|\binstead\b|\blet'?s\b|\bwhat about\b|\brun\b|\bwant\b|\bkoro\b|করো|চাই/.test(s) || (fuller && /\bkore dekh|\brakho\b|করে দেখ|রাখো|\bincrease\b|\bkeep\b/.test(s)) }; }).filter(({ f, asks }) => asks && Object.keys(f.set).length);
+  // "Set the brakes to 8. Now run it with 15 m/s." Two orders with their own numbers belong together.
+  const sure = fuller ? wishes.filter(({ f }) => !f.took) : [];
+  if (sure.length > 1 && !sure.some(({ x }) => /\?/.test(x))) return sure.map(({ x }) => x.replace(/[.!।]+$/, "")).join(", ");
   if (wishes.length) return (wishes.find(({ f }) => !f.took) ?? wishes[0]).x;
   const asked = all.filter((x) => /\?\W*$/.test(x) && wordsOf(x).length > 0);
   return asked.length ? asked.join(" ") : text;
@@ -382,8 +388,12 @@ export function askFilm(whole: string, { memory = MEMORY, ...on }: Parameters<ty
     const first = wide === FIRST_STEP ? m.steps[0] : null, text = first ? "undo" : wide, a = ask(text, { ...on, heard: whole });
     const said = first ? null : focus(text), s = said && plain(said), set = a.propose?.do === "compare";
     const assumed = a.propose?.do === "compare" && Object.entries(a.propose.set).every(([q, c]) => "value" in c && Math.abs(c.value - m.current[q as Quantity]) < 1e-6);
-    const told = s && (!set || assumed) && a.kind !== "choose" && !a.maths ? tell(said!, s, kindOf(s), m) : null;
+    const answer = s && (!set || assumed) && !a.maths ? tell(said!, s, kindOf(s), m, assumed) : null, back = !assumed && m.experiment && a.propose?.do === "compare" && (Object.keys(m.current) as Quantity[]).every((q) => { const c = (a.propose as { set: Partial<Record<Quantity, Change>> }).set[q]; return Math.abs((c && "value" in c ? c.value : c ? NaN : m.current[q]) - m.original[q]) < 1e-6; });
+    // Every number is on the screen already: the run is there, so its result is the answer.
+    const shown = assumed && !answer && m.experiment ? { tells: "outcome" as const, says: outcomeOf(m) } : answer, told = shown && (a.kind !== "choose" || shown.tells === "outcome") ? shown : null;
     const b: FilmAnswer = first ? { ...a, kind: "change", says: Object.keys(first).map((q) => LOOK[q as Quantity]), propose: { do: "compare", set: first } }
+      // "Speed back to 20": with that the drive of the film is there again.
+      : back ? { ...a, kind: "do", propose: { do: "reset" } }
       : told ? { ...a, kind: "explain", verdict: undefined, intent: "other", tells: told.tells, says: [...told.says, ...(m.experiment || told.tells !== "outcome" ? [] : a.kind === "explain" && !a.verdict ? a.says.slice(0, 1) : [])], topic: m.experiment || a.kind !== "explain" || a.verdict ? null : a.topic, propose: undefined, source: undefined, talk: { ...a.talk, note: m.concept, simple: false } } : a;
     return { ...b, talk: { ...b.talk, kept: { steps: b.propose?.do === "compare" ? [...m.steps, b.propose.set].slice(-8) : b.propose?.do === "reset" ? [] : m.steps, guess: a.intent === "prediction" ? whole.slice(0, 200) : m.guess, did: b.kind } } };
   } finally {
@@ -427,7 +437,7 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   const change = (wish: Partial<Record<Quantity, Change>>, took = false) => {
     // "Double it again" counts from the number on the screen. Every other "twice" counts from the film.
     const o = experiment?.other, now = o && { speed: o.road.v, distance: o.road.D, deceleration: o.road.a, reaction: o.reaction, decision: o.wait };
-    const set = (took || has(s, /\bagain\b|\bonce more\b|\banother (?:double|half)\b/)) && now ? Object.fromEntries(Object.entries(wish).map(([q, c]) => [q, "times" in c! ? { value: now[q as Quantity] * c.times } : c])) as typeof wish : wish;
+    const set = (took || has(s, /\bagain\b|\bonce more\b|\banother (?:double|half)\b/) || (fuller && has(s, /\b(?:double|triple|half|halve|quadruple) (?:it|that|this)\b|\b(?:eta|ota) (?:double|half|triple|ditto)|(?:এটা|ওটা)(?:কে)? (?:double|half|দ্বিগুণ|অর্ধেক)/))) && now ? Object.fromEntries(Object.entries(wish).map(([q, c]) => [q, "times" in c! ? { value: now[q as Quantity] * c.times } : c])) as typeof wish : wish;
     const all = Object.keys(set) as Quantity[];
     const last = all[all.length - 1];
     const note = about(WHY_AFTER[last]);
@@ -485,6 +495,8 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   const found = changesIn(s);
   // A number that is only mentioned is no wish. "How does X affect Y?" and "..., right?" ask for an explanation.
   const asksIf = has(text.toLowerCase(), /\bbut with\b|\d ?(?:m\/s|km\/h|m|s|sec|meter|second)?\s+(?:hoy|hoi|kore|dile)\b/) || has(s, /\bif\b|\bsuppose\b|\bmake\b|\bset\b|\bchange (?!in\b)|\bincrease (?:the|speed|it|by)\b|\breduce\b|\bdecrease\b|\braise\b|\btry\b|\bshow me\b|\binstead\b|\bwhat about\b|\bhow about\b|\bwhat happens?\b|\blet'?s\b|\bhow (?:much|far) (?:\S+ ){0,3}(?:would|will)\b|\bnew\b|দাও|\bdao\b|\bkoro\b|\bdiye dekh/);
+  // "Is the braking always the same, or does it change?"
+  const constant = fuller && /\?/.test(text) && has(s, /\bconstant\b|\balways\b|সব ?সময়? (?:একই|same)|\bshob ?(?:somoy|shomoy)\b/) && has(s, /\bbrake\b|\bdeceleration\b|\bslowdown\b|\bmss\b/) && !has(s, /\bif\b/);
   const nowDone = fuller && has(s, /(?:\bnow\b|এখন|\bekhon\b).{0,24}\b(?:increase|less)\b.{0,14}\d/);
   const claims = has(s, /\b(?:right|correct|true|is it like)$|\bcorrect\b.*(?:কি|কী|ki)?$|\bdoes that mean\b|\bthat means\b|\bmust be\b|\bis it (?:always|like|true)\b|\bi think\b|\bdoes the fact\b|মনে হ|\bmone hoy\b|বুঝতে পার/);
   const relates = has(s, /\baffect\b|\brelation\b|\brepresent\b|\bactually enough\b/) || has(s, /^(?:how|why|what) (?:does|do|is|are|did|can)\b/) && !has(s, /\bif\b(?!.*\bis so\b)/);
@@ -496,7 +508,10 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   const plainWish = fuller && requests && !found.took && has(s, /\b(?:if|suppose) (?:i|we|you|the|it)\b.*\d|\bif\b.*\b(?:double|triple|half)\b|\blet'?s say\b|\bwhat if\b|\bif\b.{0,14}\b(?:speed|road|brake|reaction)\b.{0,16}\d/) && !has(s, /\bcorrect$|\bright$|\bi think\b|\bmone hoy\b|মনে হ|\balways\b|\btravels?\b|\bcovers?\b/);
   const wonders = fuller && found.took && (has(s, /\bdoes (?:it|this) mean\b|\b(?:would|do|should) i (?:need|have)\b/) || (/\?/.test(text) && !has(s, /\bif\b|\bmake\b|\bset\b|\bcan (?:you|we|i)\b|\bplease\b|\bwhat about\b|\bhow about\b|\bwhat happens\b|\btry\b/) && s.split(" ").length < 9));
   if (wonders) found.set = {};
-  if (!plainWish && !nowDone && (claims || relates || (!asksIf && s.split(" ").length > 6 && !has(s, /\bmore \d|\d+ \w+ more\b/)) || (found.took && !has(s, /\bif\b/) && has(s, /\bhow much (?:more )?(?:metres|road|speed|time|further)\b/)) || has(s, /\bhow (?:fast|quickly|far|much|long|early) (?:should|must|do i|does \w+ need)\b/) || (found.took && !asksIf && !has(s, /\bcan you\b|\bplease\b/) && s.split(" ").length > 4)) && Object.keys(found.set).length) found.set = {};
+  if (constant || (fuller && has(s, /\bwhat does\b.*\bmean\b|\brepresent|বোঝাচ্ছে|বোঝায়/) && !has(s, /\bif\b/))) found.set = {};
+  // "Now keep the reaction at 0.7 s but raise the speed to 25": an order with a number.
+  const orders = fuller && !found.took && !has(s, /\bmust\b|\bi think\b/) && (/^\W*(?:(?:now|ok|okay|finally|so|then|and|please|thanks|next|just)\W+)*(?:let'?s |can (?:you|we) |could you )?(?:keep|set|make|increase|reduce|decrease|raise|lower|change|use|try|run|put|do)\b/i.test(text) || has(s, /\bkore dekh\w*|\brakho\b|\bkoro\b|করে দেখ|রাখো|করো(?= |$)/));
+  if (!plainWish && !nowDone && !orders && (claims || relates || (!asksIf && s.split(" ").length > 6 && !has(s, /\bmore \d|\d+ \w+ more\b/)) || (found.took && !has(s, /\bif\b/) && has(s, /\bhow much (?:more )?(?:metres|road|speed|time|further)\b/)) || has(s, /\bhow (?:fast|quickly|far|much|long|early) (?:should|must|do i|does \w+ need)\b/) || (found.took && !asksIf && !has(s, /\bcan you\b|\bplease\b/) && s.split(" ").length > 4)) && Object.keys(found.set).length) found.set = {};
   if (claims || relates) found.loose = null;
   // "Keep the 30 m/s": what is on the screen already is no second wish.
   if (experiment && Object.keys(found.set).length > 1) {
@@ -516,7 +531,7 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   if (OTHER.test(s)) return answer({ kind: "unknown", says: [NOT_HERE] });
   const back = refersTo(text);
   if (back) return back;
-  const claim = fuller && ((plainWish && sets) || has(s, /\breason (?:ta )?(?:ki|কি|কী)(?= |$)/)) ? null : statementIn(text, plain);
+  const claim = fuller && (((plainWish || orders) && sets) || constant || has(s, /\breason (?:ta )?(?:ki|কি|কী)(?= |$)/)) ? null : statementIn(text, plain);
   // "Speed is double" before any experiment is a wish.
   if (claim && !(claim.bare && !experiment && Object.keys(found.set).length)) {
     const given = claim.parts.length < 3 ? conditionOf(s) : null, inner = given && statementIn(`it ${given.rest}`, plain);
@@ -579,11 +594,13 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
 
   const asksWhy = has(s, /\bwhy\b|\bhow come\b|\bwhere\b.*\bfrom\b|\bwhat does\b.*\bmean\b|\bexplain\b/);
   if (sets && (!asksWhy || (asksIf && !has(s, /\bwhy\b/)))) return change(found.set, found.took);
+  if (constant && !sets) return explain(about("slowing")!);
   // "Can the brakes be changed?" The quantity is known, the amount is not.
   if (!sets && found.named && !asksWhy && !claims && !relates && has(s, /\b(?:change|changed|changing|different|another|other)\b/) && kindOf(s).length === 1) return howMuch(found.named);
   if (!sets && kindOf(s).length > 1 && !asksWhy && !claims && !relates && has(s, /\bchange\b/) && s.split(" ").length < 9) return which({ times: 1.5 });
   if (!sets && !kindOf(s).length && !asksWhy && !Object.keys(ideas(s)).length && has(s, /\bchange\b/) && has(s, /\bcan\b|\bpossible\b|সম্ভব|\bjabe\b|যাবে|যায়|\bjay\b/)) return which({ times: 1.5 });
   const wish = has(s, /\bif\b|\bmake\b|\bset\b|\bchange\b|\bincrease\b|\breduce\b|\bdecrease\b|\braise\b|\btry\b|\bnow\b|\bwhat about\b|\bhow about\b/);
+  if (fuller && !sets && has(s, /\bif (?:i|we|you)\b.{0,8}\bchange (?:the |a )?(?:\w+ )?(?:things?|more)\b/)) return which({ times: 1.5 });
   if (fuller && has(s, /\b(?:can|could) (?:you|we|i) (?:also )?add\b|\badd (?:a|an|another|some)\b/) && !has(s, /\d/)) return answer({ kind: "unknown", says: [NOT_HERE] });
   // "Change the speed, but keep the brakes": the first one is meant, the amount is not said.
   if (fuller && !sets && !asksWhy && !claims && !relates && !wonders && s.match(/\bchange\b/g)?.length === 1 && has(s, /\bif (?:i|we|you)\b|\bkoro\b|করো|করে|চাই|\bwant\b/) && !has(s, /\bstop\b|\bcrash\b|\bhow\b/) && kindOf(s.split(/\bbut\b|\band\b|\bkintu\b|কিন্তু|আর | , /).find((x) => /\bchange\b/.test(x)) ?? "").length) return howMuch(kindOf(s.split(/\bbut\b|\band\b|\bkintu\b|কিন্তু|আর | , /).find((x) => /\bchange\b/.test(x))!)[0]);
@@ -611,6 +628,9 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   const show = has(s, /\bshow me\b|\bvisual/);
   const best = match(k, text, scene.id, talk.last, asksWhy ? (Object.keys(found.set) as Quantity[]) : []);
   if (fuller) {
+    const howMuchOf = has(s, /\bhow (?:much|long|many|far)\b/), stops = has(s, /\bstop\b/);
+    if (((howMuchOf && has(s, /\btime\b|\bseconds\b|\bhow long\b/) && (stops || has(s, /\bbrake time\b/))) || has(s, /\bstop in (?:exactly )?\d+(?:\.\d+)? seconds\b/)) && !has(s, /\breaction\b|\bdriver\b|\broad\b|\bwall\b/)) return explain(about("stoptime")!);
+    if (stops && has(s, /\bhow (?:much (?:road|metres|further)|far|many metres)\b/) && !has(s, /\bwall\b|\breaction\b|\bbrake\b/)) return explain(about("parts")!);
     if (has(s, /\bthose numbers\b|\bthese numbers\b/)) return explain(about(k.scenes[scene.id]?.note ?? null) ?? again);
     if (has(s, /\d m\/s (?:ta |mane |মানে )?how much(?: |$)(?!time|road|metres)/)) return explain(about("kmh")!);
     if (has(s, /\bbefore\b.{0,16}\bbrake\b.{0,10}\b(?:start|begin)/) && !has(s, /\breaction\b/)) return explain(about("parts")!);
@@ -621,7 +641,7 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   if (fuller && !hasOnlyForeign(s)) {
     if (easy) return explain(again, { simple: true });
     const [one, more] = kindOf(s);
-    if (one && !more && has(s, /\bwhy\b|\bhow\b|\breason\b/) && s.split(" ").length < 9) return explain(about(WHY_AFTER[one])!);
+    if (one && !more && has(s, /\bwhy\b|\bhow\b|\breason\b|\bwhere\b/) && s.split(" ").length < 12) return explain(about(WHY_AFTER[one])!);
   }
   return answer({ kind: "unknown", says: [NOT_HERE] });
 }

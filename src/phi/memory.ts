@@ -38,7 +38,15 @@ export function memoryOf(talk: { note: string | null; last: Quantity | null; lan
 const b = (list: string) => new RegExp(`(?<![a-z])(?:${list})(?![a-z])`, "gi");
 const WIDER: [RegExp, string][] = ([
   [/তাহলে|তা হলে/g, "তবে"], [b("tahole|taile|tahle"), "tobe"],
-  [/\$|\\?\btext(?=\{)|(?<![a-z])ext ?(?=\{)|[{}\\]/g, ""], [/য়/g, "য়"], [/ড়/g, "ড়"],
+  [/\$|\\?\btext(?=\{)|(?<![a-z])ext ?(?=\{)|[{}\\\t]/g, ""], [/(\d) ?(?:\\?t)?imes (?=\d)/g, "$1 × "],
+  // "The reaction (0.7 s) raised to 1 s", "from 8 to 3", "not 8 but 10": only the new number is a wish.
+  [/\(\s*[\d০-৯.]+[^()\d০-৯]{0,16}\)(?=.{0,40}[\d০-৯])/g, " "], [/\bfrom -?\d+(?:\.\d+)? ?(?:m\/s²?|m\/s\^2|km\/h|m|s|seconds|metres)? to (?=-?\d)/gi, "to "], [/(\d+(?:\.\d+)?) ?(?:m\/s²?|km\/h|m|s)? theke (?=\d+(?:\.\d+)? ?(?:m\/s²?|km\/h|m|s)? (?:kor|hole|kore))/gi, ""],
+  [/(?:বাড়িয়ে|কমিয়ে|নামিয়ে|অর্ধেক করে) (?=[\d০-৯.]+ ?[^\s\d০-৯]* ?(?:কর|রাখ|দি))/g, ""], [/\b(?:bariye|komiye|kombie) (?=\d+(?:\.\d+)? ?\S* ?(?:kor|rakh|di))/gi, ""],
+  [/[\d০-৯.]+ ?(?:m\/s²?|মিটার\/সেকেন্ড|মিটার)? না কমিয়ে /g, ""], [/প্রতি সেকেন্ডে (?:করে )?([\d০-৯.]+) ?(?:m\/s|মিটার\/সেকেন্ড|মিটার প্রতি সেকেন্ড|মিটার)(?: ?(?:করে )?কম\S*)?/g, "ব্রেক $1 m/s²"],
+  [/\b(?:slow(?:s|ing|ed)?|reduc(?:es?|ing|ed)|los(?:es?|ing)|drop(?:s|ped)?)\b(?: (?:it|the car|car|down|speed|the speed)){0,3} by (\d+(?:\.\d+)?) ?m\/s (?:every|per|each|a) second/gi, "the brake is $1 m/s²"],
+  [/\breacted\b/gi, "reacts"], [/\b(?:start(?:s|ing)?|go(?:es|ing)?|drive(?:s)?) (?:at|with) (\d+(?:\.\d+)? ?(?:m\/s|km\/h))/gi, "speed is $1"],
+  [/আগের(?! ?ধাপ)(?!টা(?:য়|তে)? ফির)(?!\S* .{0,10}(?:বোঝা|বুঝি|ব্যাখ্যা|বলো))[\u0980-\u09ff]*/g, "before"], [/মিলিয়ে দেখ\S*/g, "তুলনা"], [b("age chilo|ager(?! ?(?:dhap|step|ta|kotha))"), "before"], [/কতক্ষণ\S*/g, "কত সময়"], [/কঠিন লাগ\S*/g, "বুঝি না"], [/য়/g, "য়"], [/ড়/g, "ড়"],
+  [/ব্রেকিং ?(?:রেট|পাওয়ার|ফোর্স)?(?:টা|টাকে|এর)?/g, "ব্রেক "], [/চালিয়ে দেখি|চালিয়ে দেখা যাক/g, "আবার চালাও"], [b("(?:bhenge|venge) (?:gelo|dilo|felo)\\w*"), "dhakka"], [b("(?:thama|thamte|stop korte) koto (?:e )?dure? (?:hobe|lagbe)"), "thamte koto rasta lagbe"],
   // Bengali: English words in Bengali letters, other endings, "instead of".
   [/বাড়ি(?:য়ে|য়েছি|য়ে দিলে|য়ে দিই)\S*|বাড়া(?:লাম|লে|ই|তে|নো|ব)\S*/g, "বাড়াই"], [/থেমে|স্টপ\S*/g, "থামে"], [/আগের মতো(?:ই|ন|নই)?/g, "একই"], [/বাস্তব(?: জীবন\S*)?/g, "real life"], [/(?:এই|ওই|ঐ|সেই) সংখ্যা(?:গুলো|গুলি)?\S*/g, "those numbers"], [/(?<!\S)কার(?:টা|টি|টার|ের)?(?=[\s?!.,।]|$)/g, "গাড়ি"],
   [/চেঞ্জ\S*/g, "পরিবর্তন"], [/এফেক্ট\S*|ইফেক্ট\S*/g, "প্রভাব"], [/স্লো\S*/g, "আস্তে"], [/ফাস্ট\S*/g, "দ্রুত"], [/(?:রিঅ্যাক্ট|রিএক্ট|রিয়্যাক্ট)\S*(?: কর\S*)?|রিএকশন\S*|রিঅ্যাকশান\S*/g, "প্রতিক্রিয়া"], [/ওয়াল\S*/g, "দেয়াল"], [/টাইম\S*/g, "সময়"], [/ডিস(?:ট্যান্স|ট্যান্স|টেন্স|টান্স)\S*/g, "রাস্তা"], [/ফর্মুলা\S*/g, "সূত্র"], [/লজিক\S*/g, "কারণ"], [/ব্রেকিং\S*|ব্রেইক\S*/g, "ব্রেক"], [/হাফ/g, "অর্ধেক"], [/মি ?\/ ?সে(?:কেন্ড)?\S*/g, "m/s"], [/ভেলোসিটি\S*/g, "বেগ"], [/সেফ|নিরাপদ\S*/g, "safe"], [/ধাক্কা (?:খা|লাগ|মার)\S*|বাড়ি খা\S*|ক্র্যাশ\S*|ক্রাশ\S*/g, "ধাক্কা"],
@@ -70,7 +78,7 @@ export function complete(text: string, m: Memory): string {
   if (back && count < 7 && !/\d|\bwhy\b|keno|কেন/.test(raw) && /\b(?:back|again|return|switch|pls|please|reply|answer|write|speak|talk|abar|e bolo)\b|আবার|বলো|ফিরে|লেখো/.test(raw)) return /english|ইংরেজি/.test(back[0]) ? "explain in english" : "explain in bengali";
   if (count < 8 && m.did !== "change" && !/\b(?:road|distance|rasta|wall|time|metres?)\b|রাস্তা|সময়/.test(raw) && /\b(?:shorter|shorten|briefly|in short|summary|summari[sz]e|too long|choto kore|short kore|short e|songkhepe)\b|ছোট করে|সংক্ষেপে|সংক্ষিপ্ত/.test(raw)) return /[\u0980-\u09ff]/.test(raw) ? "আরও সহজ করে বলো" : /kore|songkhepe/.test(raw) ? "aro shohoj kore bolo" : "explain it simpler";
   if (/\b\d+(?:\.\d+)? ?\+ ?\d+(?:\.\d+)? ?\+ ?\d+/.test(raw)) return "where does 21 come from";
-  const run = /^(.*?)\b(?:run|do|show|play|try|start)\b(?: me)? .{0,40}?\bagain,? (?:but |just |only |now )*(?:with|at|for)\b(.*)$/i.exec(text);
+  const run = /^(.*?)\b(?:run|do|show|play|try|start)\b(?: me)? .{0,40}?\bagain,? (?:but |just |only |now |maybe )*(?:with|at|for)\b(.*)$/i.exec(text);
   if (run && /\d|\b(?:double|twice|half|faster|slower|stronger|weaker|longer|shorter)\b/i.test(run[2])) return `what if with${run[2]}`;
   const did = /\b(?:i|we)(?:'ve| have)? (?:just |now )?(?:changed|set|put|made|reduced|increased|lowered|raised) (?:the |its )?([a-z ]{3,24}?) (?:to|at) (\d+(?:\.\d+)? ?(?:m\/s²?|km\/h|metres?|m|seconds?|s)?)/i.exec(text);
   if (did) return `what if the ${did[1]} were ${did[2]}`;
@@ -91,7 +99,7 @@ const valueOf = (m: Memory, q: Quantity): T => {
   return Math.abs(was - now) < 1e-6 ? t(`${up(name.en)} is ${say(q, now)}, the same as in the film.`, `${name.bn} ${say(q, now)}, ফিল্মের মতোই।`)
     : t(`${up(name.en)} is ${say(q, now)} now. In the film it is ${say(q, was)}.`, `${name.bn} এখন ${say(q, now)}। ফিল্মে ${say(q, was)}।`);
 };
-const outcomeOf = (m: Memory): T[] => {
+export const outcomeOf = (m: Memory): T[] => {
   const mine = ends(sideOf(m.setup));
   if (!m.experiment) return [t(`At this moment of the film the car ${mine.en}.`, `ফিল্মের এই মুহূর্তে গাড়ি ${mine.bn}।`)];
   const film = ends(sideOf(m.experiment.film));
@@ -114,7 +122,7 @@ export type Tells = "outcome" | "value" | "amount" | "parts" | "time" | "needed"
 export interface Told { tells: Tells; says: T[] }
 
 /** `s` is the question in the small vocabulary, `kinds` the quantities in it. Null: the question is not about the drive on the screen. */
-export function tell(text: string, s: string, kinds: Quantity[], m: Memory): Told | null {
+export function tell(text: string, s: string, kinds: Quantity[], m: Memory, assumed = false): Told | null {
   const raw = text.toLowerCase().replace(/[’‘`]/g, "'"), count = s.split(" ").length, has = (re: RegExp) => re.test(s);
   if (count > 60 || has(/\bwhy\b|\bbecause\b|\breason\b|\bexplain\b|\bequation\b|\bcode\b|\bheavy mass\b|\bgravity\b|\breal\b|\balways\b|\bevery\b/) || /কারণ|\bkaron\b/.test(raw)) return null;
   // A number that is not on the screen belongs to another drive. This answer would be about the wrong one.
@@ -135,7 +143,11 @@ export function tell(text: string, s: string, kinds: Quantity[], m: Memory): Tol
       : which === "deceleration" ? t(`With everything else as it is now, the brakes need at least ${say("deceleration", x)}.`, `বাকি সব এখনকার মতো থাকলে ব্রেকের জোর লাগে অন্তত ${say("deceleration", x)}।`)
       : t(`With everything else as it is now, the car needs at least ${n(x)} m of road.`, `বাকি সব এখনকার মতো থাকলে গাড়ির লাগে অন্তত ${n(x)} m রাস্তা।`), t("Calculated with the model of the film. Try it: change that number.", "ফিল্মের মডেল দিয়ে হিসাব করা। সংখ্যাটা বদলে চালিয়ে দেখো।")] };
   }
-  if (count > 18) return null;
+  // "Speed 20, road 60, brakes 8, reaction 0.7: what will happen?" All of it is on the screen already.
+  if (has(/\bwhat (?:happens?|will happen|is the (?:result|outcome))\b/) && (s.match(/\d/g) ?? []).length > 2 && count < 30) return { tells: "outcome", says: outcomeOf(m) };
+  if (count > (assumed ? 30 : 18)) return null;
+  // "How long does the driver need?"
+  if (has(/\bdriver\b/) && has(/\bhow (?:much|long|many)\b/) && has(/\btime\b|\bseconds?\b|\bhow long\b/) && !has(/\bstop\b|\broad\b|\bif\b/)) return { tells: "value", says: [valueOf(m, "reaction")] };
   const compares = has(/\b(?:faster|slower|better|worse|stronger|weaker|longer|shorter|different|difference|affect|relation|mean|same)\b/);
   // "How much stronger?" right after a change
   if (m.experiment && m.last && count < 7 && has(/^(?:so |and |but |by |ok |okay |then |from )*how much(?: (?:is|did|was|does|it|that|this|more|less|stronger|weaker|faster|slower|longer|shorter|later|earlier|different|change|changed|you|have|i|if))*$/)) return { tells: "amount", says: [valueOf(m, m.last)] };
@@ -144,13 +156,13 @@ export function tell(text: string, s: string, kinds: Quantity[], m: Memory): Tol
   if (m.experiment && kinds.length === 1 && has(/\b(?:is|are|was|does|do|did|stay|stays)\b/) && has(/\bsame\b|\bchange(?:d|s)?(?: too| also| as well)?$|\bchange (?:too|also)\b/) && count < 9 && !what) return { tells: "value", says: [valueOf(m, q)] };
   // "How far from the wall?", "does it stop?"
   if (has(/\bhow (?:far|close|much|near)\b.{0,24}\bwall\b|\bwall\b.{0,20}\bhow (?:far|much)\b/) && !has(/\breaction\b|\bbrake\b/)) return { tells: "outcome", says: outcomeOf(m) };
-  if (!what && !compares && !has(/\bhow\b|\bwhere\b|\bwhen\b|\btime\b|\bif\b/) && has(/\bstop\b|\bcrash\b|\bsafe\b|\bin time\b/) && (!has(/\breaction\b|\bdecide\b|\bmissing\b|\bgold\b/) || has(/\bcar stop\b/)) || (m.experiment && has(/\b(?:is|was) (?:it|that|this) (?:safer|safe|dangerous|better|worse)\b|\bwhat (?:is|was) the (?:result|outcome)\b/)) || /(?:ফলাফল|রেজাল্ট)\S* (?:কী|কি)(?=[\s?।]|$)|\bresult (?:ta )?ki\b/.test(raw)) return { tells: "outcome", says: outcomeOf(m) };
+  if (!what && !compares && !has(/\bhow\b|\bwhere\b|\bwhen\b|\btime\b/) && (assumed || !has(/\bif\b/)) && has(/\bstop\b|\bcrash\b|\bsafe\b|\bin time\b/) && (!has(/\breaction\b|\bdecide\b|\bmissing\b|\bgold\b/) || has(/\bcar stop\b/)) || (m.experiment && has(/\b(?:is|was) (?:it|that|this) (?:safer|safe|dangerous|better|worse)\b|\bwhat (?:is|was) the (?:result|outcome)\b/)) || /(?:ফলাফল|রেজাল্ট)\S* (?:কী|কি)(?=[\s?।]|$)|\bresult (?:ta )?ki\b/.test(raw)) return { tells: "outcome", says: outcomeOf(m) };
   if (kinds.length === 1 && what && (now || (m.experiment && has(/^(?:so |and |ok )*what (?:is|was) (?:the|my|its|that) (?:new |present )?(?:speed|brake|reaction(?: time)?|road)$/))) && !has(/\bstop\b|\bneed/) && count < 10) return { tells: "value", says: [valueOf(m, q)] };
   // With a changed drive, "how many metres" and "how many seconds" ask for the present drive, not for the numbers of the film.
   // "How many more metres?" asks for a difference, which is not one of these numbers.
   if (/\bmore\b/.test(s) || !m.experiment || /\d/.test(s) || has(/\bshould\b|\bmust\b/)) return null;
   const pair = (name: T, a: number, z: number, unit: string): T => t(`${name.en}: ${n(a, 2)} ${unit}, in the film ${n(z, 2)} ${unit}.`, `${name.bn}: ${n(a, 2)} ${unit}, ফিল্মে ${n(z, 2)} ${unit}।`);
   if (has(/\bhow long\b.{0,24}\b(?:stop|brake)\b|\bhow much time\b|\btime\b.{0,12}\bhow much\b|\bhow many seconds\b/) && !has(/\broad\b|\breaction\b/)) return { tells: "time", says: [pair(t("Seconds with the brakes on", "ব্রেক চলার সময়"), mine.takes, film!.takes, "s")] };
-  if (has(/\bhow (?:far|many metres|much (?:\w+ )?(?:road|metres|space|room))\b|\bwhat (?:is|was) the (?:\w+ ){0,2}(?:brake|stop|reaction|total)(?: \w+)? road\b|\broad\b.{0,14}\bhow much\b/)) return { tells: "parts", says: [pair(t("Reacting", "প্রতিক্রিয়ায়"), mine.react, film!.react, "m"), pair(t("Braking", "ব্রেকে"), mine.brake, film!.brake, "m"), pair(t("The whole stop", "পুরো থামা"), mine.total, film!.total, "m")] };
+  if (has(/\bhow (?:far|many metres|much (?:\w+ )?(?:road|metres|space|room|further))\b|\bwhat (?:is|was) the (?:\w+ ){0,2}(?:brake|stop|reaction|total)(?: \w+)? road\b|\broad\b.{0,14}\bhow much\b/)) return { tells: "parts", says: [pair(t("Reacting", "প্রতিক্রিয়ায়"), mine.react, film!.react, "m"), pair(t("Braking", "ব্রেকে"), mine.brake, film!.brake, "m"), pair(t("The whole stop", "পুরো থামা"), mine.total, film!.total, "m")] };
   return null;
 }

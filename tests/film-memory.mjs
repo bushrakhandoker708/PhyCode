@@ -22,6 +22,10 @@ talk([["make the road 100 m", { D: 100 }], ["and the speed 30", { v: 30, D: 100 
 talk([["গতি ৩০ করো", { v: 30 }], ["এখন কি গাড়িটা থামবে?", { tells: "outcome", lang: "bn" }], ["দেয়াল থেকে কত দূরে?", { tells: "outcome" }], ["এখন গতি কত?", { tells: "value" }], ["রাস্তা ১০০ মিটার করলে?", { v: 30, D: 100 }], ["বাদ দাও", { v: 30, D: 60 }]]);
 talk([["speed 30 koro", { v: 30, lang: "bn" }], ["ekhon ki thambe?", { tells: "outcome", lang: "bn" }], ["brake ta aro joralo koro", { v: 30, a: 10 }], ["koto joralo?", { tells: "amount" }], ["ager ta te fire jao", { a: 8 }]]);
 talk([["I think it will still stop if I double the speed", { v: 40 }], ["was my guess right?", { tells: "guess", says: /do not judge/ }], ["what if I brake immediately", { r: 0, v: 40 }]]);
+// Section 7 of the brief: "again" takes the value of now, a language changes only the words, "because" is a reason, "what if" is a wish.
+talk([["make the road 40 m", { D: 40 }], ["double it", { D: 80 }], ["now double it again", { D: 160 }]]);
+talk([["double the speed", { v: 40 }], ["now explain in Bengali", { v: 40, lang: "bn", kind: "explain" }], ["because the brakes are weaker", { v: 40, a: 8 }], ["what if the brakes were weaker?", { a: 4, says: /named no number/ }], ["compare with the original", { do: "compare_original", v: 40, a: 4 }], ["one step back", { v: 40, a: 8 }], ["reset", { v: 20 }]]);
+talk([["speed 10 m/s koro", { v: 10 }], ["Speed abar 20 m/s e return koro", { v: 20, do: "reset" }], ["Let's see what happens if the driver reacts slower, say 1 second instead of 0.7s", { r: 1, v: 20 }], ["Now, set the brakes to 10 m/s^2. Then run it with 25 m/s.", { a: 10, v: 25, r: 1 }]]);
 // A number of another drive: no answer about the wrong one.
 talk([["make the speed 25", { v: 25 }], ["what brakes would i need to stop at 35 m/s?", { tells: undefined, v: 25 }], ["If it goes 30 m/s it must need twice the road.", { v: 25 }]]);
 // The engine confirms every limit: with it the car stops, a little beyond it does not.
@@ -34,4 +38,4 @@ for (const v of [10, 20, 30, 40]) for (const D of [40, 60, 120]) for (const a of
 // Seen statements: no yes, no no, and no more changed experiments than without the memory.
 const moved = (memory) => ["talks.txt", "talks3.txt"].flatMap((f) => read(f)).filter((r) => r.group.startsWith("statement")).filter((r) => { const a = askFilm(r.q, { film, at: secondOf(r.scene), scenes, ...before(r), memory }); assert.ok(!["right", "wrong"].includes(a.verdict)); return a.propose?.do === "compare"; }).length;
 assert.ok(moved(true) <= moved(false), `${moved(true)} > ${moved(false)}`);
-console.log(`film memory ok: 6 conversations, ${n} limits confirmed by the engine, ${moved(true)} seen statements changed the experiment (${moved(false)} without)`);
+console.log(`film memory ok: 9 conversations, ${n} limits confirmed by the engine, ${moved(true)} seen statements changed the experiment (${moved(false)} without)`);
