@@ -477,7 +477,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
               {button}
             </button>
             {won && mode === "play" && (
-              <Link href={codeOf(equation.id).href} data-testid="solve" className="pointer-events-auto inline-flex min-h-[56px] flex-col justify-center rounded bg-action px-6 leading-tight text-onAction hover:bg-actionHover max-sm:flex-1 max-sm:items-center max-sm:whitespace-nowrap max-sm:px-3">
+              <Link href={codeOf(equation.id).href} data-testid="solve" className="pointer-events-auto inline-flex min-h-[56px] flex-col justify-center rounded bg-action px-6 max-sm:min-w-0 max-sm:text-center leading-tight text-onAction hover:bg-actionHover max-sm:flex-1 max-sm:items-center max-sm:px-3">
                 <span className="text-xl font-semibold max-sm:text-base">Now solve it with code</span>
                 <span className="text-sm max-sm:hidden">{codeOf(equation.id).title}</span>
               </Link>

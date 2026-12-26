@@ -209,7 +209,7 @@ const PhiPlay: React.FC<{ language: Lang; back: () => void }> = ({ language, bac
   const whole = useRef<HTMLElement>(null);
   const next = useRef<HTMLDivElement>(null);
   // The instruction is seen first, and on a small phone the three ways on are seen when the line is finished.
-  useEffect(() => whole.current?.scrollIntoView({ block: "start" }), []);
+  useEffect(() => void whole.current?.scrollIntoView({ block: "start" }), []);
   useEffect(() => {
     if (phase === "done") next.current?.scrollIntoView({ block: "nearest" });
   }, [phase]);

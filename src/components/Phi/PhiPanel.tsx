@@ -532,7 +532,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
               {game && <button type="button" className={`${CHIP} ${met ? "" : "!min-h-[48px] !text-lg"}`} data-testid="phi-surprise" onClick={() => (remember(), setSurprise((n) => (n === null ? new Date().getMinutes() % SURPRISES.length : (n + 1) % SURPRISES.length)))}>{word(surprise === null ? t("Surprise me", "চমকে দাও") : t("Another surprise", "আরেকটা চমক"), language)}</button>}
             </div>
             {game && surprise !== null && (
-              <div ref={(box) => box?.scrollIntoView({ block: "nearest" })} className="mt-4 rounded-lg border border-line bg-paper/50 p-4" role="status" data-testid="phi-surprise-card">
+              <div ref={(box) => void box?.scrollIntoView({ block: "nearest" })} className="mt-4 rounded-lg border border-line bg-paper/50 p-4" role="status" data-testid="phi-surprise-card">
                 <p className="text-xl leading-snug"><Say text={SURPRISES[surprise].ask} language={language} /></p>
                 <button type="button" className={`${CHIP} mt-3 !min-h-[48px] !border-link !text-lg`} onClick={() => go(SURPRISES[surprise].href)} data-testid="phi-surprise-go">{word(SURPRISES[surprise].go, language)}</button>
               </div>
