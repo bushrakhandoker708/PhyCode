@@ -1,3 +1,5 @@
+import { chat, chatOf, SAYS } from "./chat.ts";
+import { followOf } from "./follow.ts";
 import { isFound, LIMIT, momentOf, partner, partnerFor, type Move, type Partner } from "./partner.ts";
 import { LINES } from "./lines.ts";
 import { energyFor, energyMoment, energyMove } from "./energy.ts";
@@ -252,11 +254,13 @@ function modeOf(reply: Reply, talk: Talk, c: Context): Mode {
   return reply.topic ? "CONCEPT_EXPLANATION" : "GENERAL_CONVERSATION";
 }
 
+/** Small talk and short follow-ups. Off unless NEXT_PUBLIC_PHI_MEMORY=1 at build time, like the memory beside the films. */
+const SMALL_TALK = process.env.NEXT_PUBLIC_PHI_MEMORY === "1";
 export interface Answered {
   reply: Reply;
   talk: Talk;
 }
-export function converse(asked: Ask, seen: Context, own: Own | null = null, level = 0, before: Talk = NEW_TALK, last: Reply | null = null): Answered {
+export function converse(asked: Ask, seen: Context, own: Own | null = null, level = 0, before: Talk = NEW_TALK, last: Reply | null = null, small = SMALL_TALK): Answered {
   const talk: Talk = { ...before, before: [...before.before], paused: [...before.paused], tried: { ...before.tried }, quizzes: [...before.quizzes] };
   // The page reports an open question a moment after it is drawn. Phi's own question is known at once.
   const mine = talk.doing?.kind === "quiz" ? talk.doing.question : undefined;
@@ -526,6 +530,22 @@ export function converse(asked: Ask, seen: Context, own: Own | null = null, leve
   const want = wantIn(text);
   const request = isRequest(text);
   const here = (): Topic | null => talk.topic ?? (c.code?.report ? "code" : ideaHere ? `concept:${ideaHere}` : null);
+
+  // ---------- Small talk and short follow-ups ----------
+  // Never while an answer is expected: "no" and "sure" are answers then.
+  if (small && !talk.doing && !last?.awaits && !(c.question && !c.question.answered)) {
+    const id = chatOf(raw), follow = followOf(raw, talk.topic ? "explain" : null, false), about = talk.topic && talk.topic !== "code" ? talk.topic : null;
+    const simpler = (follow && "say" in follow && follow.say === "explain it simpler") || (id === "hard" && Boolean(about));
+    if (simpler && about) return doWith(talk.way === "plain" ? "example" : "plain", about);
+    if (simpler && !id && !c.code?.report && !ideaHere) return clarify(t("Gladly. Which idea shall I make simpler?", "অবশ্যই। কোন ধারণাটা সহজ করব?"));
+    if (follow && "ask" in follow && about) return doWith("more", about);
+    if (about && /^\W*(?:(?:ar|but|kintu|accha|ok|আচ্ছা|কিন্তু) )?(?:(?:eita|eta|ota|oita|emon|erokom|এটা|এইটা|ওটা|এমন|এরকম) )?(?:keno|kno|কেন)(?: (?:eta|emon|erokom|এমন|এরকম))?(?: (?:hoy|hocche|hochche|hoche|hoi|ghote|hobe|হয়|হয়|হচ্ছে|ঘটে|হবে))?\W*$/i.test(raw)) return doWith("more", about);
+    if (id && id !== "ok" && id !== "no") {
+      // The next wording after the one that was said last.
+      const said = SAYS[id].say.findIndex(({ en }) => en === last?.say[0]?.en), { say: lines, mood, offers } = chat(id, said + 1);
+      return finish(say("greet", lines, { mood, options: offers.map(({ label, href, text: words }) => (href ? { label, href } : { label, ask: { text: words!.en } })) }));
+    }
+  }
 
   // ---------- The student's own launches ----------
   if (scene) {
