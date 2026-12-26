@@ -324,7 +324,7 @@ export const Apply: React.FC<{ hunt: E.Hunt; onHint: () => void; onDone: (alone:
         <section className="space-y-3 border-t border-line pt-5" aria-label="Your discovery" data-testid="discovery">
           <h3 className="text-2xl">Your discovery</h3>
           <p className={SAY}>{guess ? `Your first guess was ${E.speedOf(guess.at).toFixed(2)} km/s. The answer is ${E.speedOf(E.ANSWER).toFixed(2)}. ` : ""}Each test can throw half of the answers away, but only when yes and no stand in order. Your progress is saved on this device.</p>
-          <p className="flex flex-wrap gap-x-6"><Link href="/review" className={QUIET} data-testid="to-journal">See it in your Journal</Link><Link href="/learn/lesson/binary-search#understand" className={QUIET}>Go deeper: every step of the search</Link></p>
+          <p className="flex flex-wrap gap-x-6"><Link href="/review" className={QUIET} data-testid="to-journal">See it in your Journal</Link><Link href="/learn/lesson/binary-search#understand" className={QUIET}>Go deeper: every step of the search</Link><Link href="/mission/escape-from-earth" className={QUIET} data-testid="to-mission">Next: the full mission, with your own code</Link><Link href="/films#film-one-launch-512-answers" className={QUIET}>The film</Link></p>
         </section>
       )}
       {!result?.good && all && <p className="text-muted">The wall is the last part. After it, your discovery is complete.</p>}

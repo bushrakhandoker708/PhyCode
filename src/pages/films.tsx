@@ -4,6 +4,8 @@ import React from "react";
 import Navbar from "@/components/Navbar/Navbar";
 import FilmPlayer from "@/components/Films/FilmPlayer";
 import type { FilmFolder } from "@/films/folder";
+import Link from "next/link";
+import { MOMENTS } from "@/films/moments";
 
 /**
  * Every film in public/films, each in the plain player. Nothing loads until a film is played.
@@ -36,6 +38,11 @@ export default function Films({ films }: { films: FilmFolder[] }) {
               <li key={f.name} aria-labelledby={`film-${f.name}`}>
                 <h2 id={`film-${f.name}`} className="mb-4 text-3xl">{f.title}</h2>
                 <FilmPlayer film={f} />
+                {MOMENTS[f.name] && (
+                  <p className="mt-3 text-lg">
+                    After the film: <Link href={MOMENTS[f.name].go.href} className="font-semibold text-link underline underline-offset-4" data-testid="film-next">{MOMENTS[f.name].go.name.en} →</Link>
+                  </p>
+                )}
               </li>
             ))}
           </ul>
