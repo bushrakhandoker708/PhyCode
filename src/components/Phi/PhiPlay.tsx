@@ -216,7 +216,7 @@ const PhiPlay: React.FC<{ language: Lang; back: () => void }> = ({ language, bac
   return (
     <section ref={whole} aria-label={word(t("Play with Phi", "ফাই এর সাথে খেলো"))} className="flex min-h-full flex-col gap-3" data-testid="phi-play-panel" data-phase={phase}>
       <p className="text-xl leading-snug" id="spark-help">{word(still ? t("Move the spark. I draw your line.", "আলোটা সরাও। আমি তোমার রেখা আঁকি।") : t("Drag the spark. Watch my feather.", "আলোটা টানো। আমার পালক দেখো।"))}</p>
-      <div ref={stage} className="relative min-h-[230px] max-[359px]:min-h-[180px] flex-1 overflow-hidden rounded-lg border border-line bg-[radial-gradient(120%_90%_at_50%_100%,#1d3b3c_0%,#10201f_45%,#0a0d0c_100%)]" data-testid="phi-stage">
+      <div ref={stage} className={`relative min-h-[230px] max-[359px]:min-h-[180px] flex-1 overflow-hidden rounded-lg border border-line bg-[radial-gradient(120%_90%_at_50%_100%,#1d3b3c_0%,#10201f_45%,#0a0d0c_100%)] ${still ? "[&_*]:!transition-none" : ""}`} data-testid="phi-stage">
         <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
           <polyline ref={faint} fill="none" stroke="#f2c84b" strokeOpacity={phase === "done" ? 0.55 : 0.14} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" data-testid="phi-line" />
           <polyline ref={bright} fill="none" stroke="#ffd76a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
