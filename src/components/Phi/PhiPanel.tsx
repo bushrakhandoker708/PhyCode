@@ -652,7 +652,7 @@ const PhiDock: React.FC = () => {
   const router = useRouter();
   const button = useRef<HTMLButtonElement>(null);
   const was = useRef(false);
-  const { up, tucked } = useClear(button, ready && !isOpen);
+  const { up, tucked } = useClear(button, ready && !isOpen, aliveOn());
   const quill = useQuill();
   const [flat, setFlat] = useState(false);
   const [settled, setSettled] = useState(false);

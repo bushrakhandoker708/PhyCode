@@ -26,6 +26,8 @@ export interface Wish {
   /** Turned around its own axis, leaned to the side, leaned to the front. */
   yaw: number;
   roll: number;
+  /** Turned exactly this far, now: while it hangs from a finger. */
+  hangs: number | null;
   pitch: number;
   /** 1 is its own height. Below 1 it is pressed together. */
   squash: number;
@@ -46,7 +48,7 @@ export interface Wish {
   speed: { x: number; y: number };
   blink: number;
 }
-export const calm = (): Wish => ({ emotion: "neutral", look: { x: 0, y: 0 }, yaw: 0, roll: 0, pitch: 0, squash: 1, flap: 0, hang: 0, cross: 0, beak: 0, head: { nod: 0, roll: 0, yaw: 0 }, crest: null, tail: null, wing: 0, arm: 0, speed: { x: 0, y: 0 }, blink: 0 });
+export const calm = (): Wish => ({ emotion: "neutral", look: { x: 0, y: 0 }, yaw: 0, roll: 0, hangs: null, pitch: 0, squash: 1, flap: 0, hang: 0, cross: 0, beak: 0, head: { nod: 0, roll: 0, yaw: 0 }, crest: null, tail: null, wing: 0, arm: 0, speed: { x: 0, y: 0 }, blink: 0 });
 
 type Joint = THREE.Object3D & { userData: { rest: THREE.Vector3 } };
 /** Bends everything that hangs on this joint, more towards the end, like a real feather. */
@@ -202,7 +204,7 @@ export class Body {
     s.skew.to = f.skew;
     s.beak.to = Math.max(f.beak, w.beak);
     s.squash.to = w.squash * (asleep ? 0.86 : 1);
-    s.yaw.to = w.yaw;
+    s.yaw.to = w.yaw + s.hy.x * 0.32;
     s.roll.to = w.roll;
     s.pitch.to = w.pitch;
     s.gx.to = w.look.x;
@@ -225,6 +227,7 @@ export class Body {
     s.hang.to = w.hang;
     for (const spring of Object.values(s)) still ? spring.jump(spring.to) : spring.step(dt);
 
+    if (w.hangs !== null) (s.roll.v = (w.hangs - s.roll.x) / Math.max(dt, 0.001)), (s.roll.x = w.hangs);
     const tall = Math.max(0.55, Math.min(1.3, s.squash.x)) * (1 + (still ? 0 : air));
     this.squeeze.scale.set(1 / Math.sqrt(tall), tall, 1 / Math.sqrt(tall));
     this.holder.rotation.set(s.pitch.x, s.yaw.x, s.roll.x);

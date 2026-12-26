@@ -7,11 +7,11 @@ import { t, type T } from "./words.ts";
  */
 export const aliveOn = () => process.env.NEXT_PUBLIC_PHI_ALIVE === "1";
 
-export type Emotion = "neutral" | "happy" | "curious" | "excited" | "surprised" | "confused" | "thinking" | "sleepy" | "asleep" | "playful" | "focused" | "proud" | "embarrassed" | "concerned" | "laughing";
+export type Emotion = "neutral" | "happy" | "curious" | "excited" | "surprised" | "confused" | "thinking" | "sleepy" | "asleep" | "playful" | "focused" | "proud" | "embarrassed" | "concerned" | "laughing" | "startled" | "suspicious" | "relieved";
 export type Activity = "idle" | "observing" | "playing" | "petted" | "dragged" | "falling" | "flying" | "jumping" | "sleeping";
 export type Part = "head" | "nose" | "cheek" | "feather" | "tail" | "wing" | "belly" | "feet";
 export type Planet = "earth" | "moon" | "mars";
-export type Act = "pat" | "boop" | "smile" | "ruffle" | "turn" | "flutter" | "tickle" | "hop" | "dodge" | "yawn" | "wake" | "shake" | "dance" | "land" | "look" | "cheer" | "miss" | "balance" | "point";
+export type Act = "pat" | "boop" | "smile" | "ruffle" | "turn" | "flutter" | "tickle" | "hop" | "dodge" | "yawn" | "wake" | "shake" | "dance" | "land" | "look" | "cheer" | "miss" | "balance" | "point" | "soft" | "inspect" | "reach" | "sneeze" | "peek" | "count";
 
 /** A face, in the measures of the model. The first ones are the ten poses of the character package. */
 export interface Face {
@@ -43,18 +43,26 @@ export const FACES: Record<Emotion, Face> = {
   asleep: face(0, { shut: "sleep", crest: 0.62, wing: 1.1, nod: 0.26, roll: -0.2 }),
   playful: face([1, 0.86], { brow: 0.03, skew: -0.16, beak: 0.05, crest: -0.12, wing: 0.1, roll: 0.14 }),
   focused: face(0.72, { brow: -0.03, tilt: -0.4, beak: 0, crest: 0.12, wing: 0.42 }),
-  proud: face(0, { beak: 0.07, crest: -0.2, wing: -0.3, nod: -0.12 }),
+  proud: face(0, { shut: "sleep", beak: 0.07, crest: -0.2, wing: -0.3, nod: -0.12 }),
   embarrassed: face(0.66, { brow: -0.01, tilt: 0.34, crest: 0.34, wing: 0.6, nod: 0.12, roll: 0.16 }),
   concerned: face(0.86, { tilt: 0.42, crest: 0.2, wing: 0.4 }),
+  startled: face(1.2, { brow: 0.06, tilt: 0.16, beak: 0.13, crest: -0.3, wing: -0.55, nod: -0.1 }),
+  suspicious: face([0.42, 0.62], { brow: -0.03, skew: -0.2, crest: 0.16, wing: 0.55, roll: 0.16 }),
+  relieved: face(0, { shut: "sleep", brow: 0, beak: 0.05, crest: 0.16, wing: 0.42, nod: 0.05 }),
   laughing: face(0, { beak: 0.12, crest: -0.12, wing: -0.2, nod: -0.05 }),
 };
 
 /** A soft spring. It overshoots a little and comes to rest, the same way on a slow and on a fast computer. */
 export class Spring {
   v = 0;
+  x: number;
   to: number;
-  constructor(public x: number, private stiff: number, private damp: number) {
-    this.to = x;
+  private stiff: number;
+  private damp: number;
+  constructor(x: number, stiff: number, damp: number) {
+    this.x = this.to = x;
+    this.stiff = stiff;
+    this.damp = damp;
   }
   step(dt: number) {
     const n = Math.max(1, Math.ceil(Math.min(0.1, dt) / 0.004));
@@ -73,18 +81,38 @@ export class Spring {
 
 // ---------- The jump ----------
 export const PLANETS: Record<Planet, { name: T; g: number }> = {
-  earth: { name: t("Earth", "পৃথিবী"), g: 9.8 },
+  earth: { name: t("Earth", "পৃথিবী"), g: 9.81 },
   mars: { name: t("Mars", "মঙ্গল"), g: 3.71 },
   moon: { name: t("Moon", "চাঁদ"), g: 1.62 },
 };
-/** Phi is as tall as a school ruler, and leaves the ground at the same speed everywhere: the legs push equally hard. */
-export const TALL = 0.3;
-export const PUSH = 1.05;
+/** Phi stands one metre tall, as in the 3D laboratories, and leaves the ground at the same speed everywhere: its legs push equally hard. */
+export const TALL = 1;
+export const PUSH = 3;
 /** The jump of the physics engine of the laboratory: a throw straight up. Height in metres, time in seconds. */
 export function jumpOn(planet: Planet) {
   const run = runOf("projectile", { v: PUSH, angle: 90, g: PLANETS[planet].g });
   return { time: run.length, height: run.at(run.length / 2).y as number, at: (s: number) => run.at(s).y as number };
 }
+
+// ---------- Carried ----------
+/**
+ * Hanging from a finger. `hold` is the held point seen from the middle of the body (right, up), `angle` how far it is turned; everything in
+ * its own heights. The weight pulls the body under the finger, the movement of the finger swings it, and the wings slow the swing.
+ */
+export function swing(angle: number, turn: number, hold: { x: number; y: number }, push: { x: number; y: number }, g: number, dt: number) {
+  const n = Math.max(1, Math.ceil(dt / 0.005)), h = dt / n;
+  const k = hold.x * hold.x + hold.y * hold.y + 0.07;
+  for (let i = 0; i < n; i++) {
+    const [c, s] = [Math.cos(angle), Math.sin(angle)];
+    const [rx, ry] = [-(hold.x * c - hold.y * s), -(hold.x * s + hold.y * c)];
+    turn += ((rx * (-g - push.y) + ry * push.x) / k - turn * (2.4 + 2.2 * Math.min(1, Math.abs(angle)))) * h;
+    angle += turn * h;
+    if (Math.abs(angle) > 1.3) (angle = 1.3 * Math.sign(angle)), (turn *= -0.3);
+  }
+  return { angle, turn };
+}
+/** What it may do by itself. The small one in the corner only does the quiet ones. */
+export const ALONE: { small: Act[]; big: Act[] } = { small: ["inspect", "reach", "peek"], big: ["inspect", "reach", "peek", "balance", "count", "sneeze", "turn", "look"] };
 
 // ---------- What it says ----------
 /** Short words for a touch. Two or three each, and most touches say nothing. The recorded voice has the English ones. */
@@ -93,31 +121,36 @@ export const SAYS = {
   stroke: [t("Okay, that's nice.", "আহা, ভালো লাগছে।"), t("Don't stop. This is important research.", "থেমো না। এটা জরুরি গবেষণা।")],
   nose: [t("Boop!", "টুং!"), t("That was my beak.", "ওটা আমার ঠোঁট।")],
   cheek: [t("Hehe!", "হিহি!"), t("Hey!", "এই যে!")],
-  feather: [t("Careful! That's my pencil.", "সাবধান! ওটা আমার পেন্সিল।"), t("It bends. I checked.", "ওটা বাঁকে। আমি পরীক্ষা করেছি।")],
+  feather: [t("Careful! That's my pencil.", "সাবধান! ওটা আমার পেন্সিল।"), t("It tickles!", "সুড়সুড়ি লাগছে!"), t("Careful. I've got equations in there.", "সাবধান। ওর ভেতরে সমীকরণ আছে।"), t("My most important scientific instrument.", "আমার সবচেয়ে জরুরি বৈজ্ঞানিক যন্ত্র।")],
   tail: [t("You mean my tail?", "মানে আমার লেজটা?"), t("I was using that!", "ওটা তো আমার লাগছিল!")],
   wing: [t("Want to see me fly?", "আমার ওড়া দেখবে?"), t("Whoa!", "আরে!")],
   belly: [t("Okay, okay! You win!", "আচ্ছা আচ্ছা! তুমিই জিতলে!"), t("Hehe! Stop! No, don't stop.", "হিহি! থামো! না, থেমো না।")],
   hold: [t("What are you planning?", "কী মতলব তোমার?")],
-  lift: [t("Where are we going?", "আমরা কোথায় যাচ্ছি?"), t("Whoa!", "আরে!")],
-  land: [t("Gravity. Every time.", "মহাকর্ষ। প্রতিবারই।"), t("One more time?", "আরেকবার?")],
+  lift: [t("Where are we going?", "আমরা কোথায় যাচ্ছি?"), t("Excellent view from here.", "এখান থেকে দারুণ দেখা যায়।"), t("I can fly, you know.", "আমি কিন্তু উড়তে পারি।"), t("Are we conducting an experiment?", "আমরা কি কোনো পরীক্ষা করছি?")],
+  high: [t("Higher!", "আরও উঁচুতে!")],
+  land: [t("Gravity. Every time.", "মহাকর্ষ। প্রতিবারই।"), t("I should have predicted that.", "এটা আমার আগেই হিসাব করা উচিত ছিল।"), t("That was approximately as expected.", "মোটামুটি যেমন ভেবেছিলাম, তেমনই।"), t("Let's try that on the Moon.", "চলো, এটা চাঁদে করে দেখি।")],
+  soft: [t("Soft landing. Thank you.", "নরম অবতরণ। ধন্যবাদ।")],
   doze: [t("Just resting my equations…", "সমীকরণগুলোকে একটু জিরোতে দিচ্ছি…")],
-  wake: [t("Did we discover something?", "আমরা কি কিছু আবিষ্কার করলাম?"), t("Oh!", "ওহ!")],
+  wake: [t("Did we discover something?", "আমরা কি কিছু আবিষ্কার করলাম?"), t("I was dreaming about Saturn.", "শনি গ্রহের স্বপ্ন দেখছিলাম।"), t("Five more milliseconds.", "আর পাঁচ মিলিসেকেন্ড।"), t("Oh! You're back!", "ওহ! তুমি এসেছ!")],
   dodge: [t("You missed!", "লাগেনি!"), t("Too slow!", "ধরতে পারলে না!")],
   again: [t("Again?", "আবার?")],
-  jump: [t("Of course!", "অবশ্যই!")],
+  earth: [t("That was easy!", "এ তো সোজা!"), t("Pretty high!", "বেশ উঁচু!")],
+  invite: [t("Want to see what happens on the Moon?", "চাঁদে কী হয়, দেখবে?")],
+  moon: [t("Wait… why am I still up here?", "দাঁড়াও… আমি এখনও ওপরে কেন?")],
+  mars: [t("Somewhere in between!", "মাঝামাঝি কোথাও!")],
+  why: [t("Same jump. Different gravity. Can you work out why?", "একই লাফ, আলাদা মহাকর্ষ। কেন, বের করতে পারবে?")],
+  spark: [t("Wait a second.", "এক সেকেন্ড।"), t("Is that a spark?", "ওটা কি একটা আলো?")],
+  caught: [t("Got it!", "পেয়ে গেছি!"), t("Aha!", "ধরেছি!")],
+  missed: [t("Almost!", "প্রায় হয়ে গিয়েছিল!"), t("It moved!", "ওটা সরে গেল!")],
   angle: [t("Pick the first angle.", "প্রথম কোণটা বেছে নাও।")],
   python: [t("Let's write some Python.", "চলো, একটু পাইথন লিখি।")],
   spin: [t("My coordinates!", "আমার স্থানাঙ্ক!")],
-  moon: [t("Whoa! Same jump. Different gravity.", "আরে! একই লাফ। শুধু মহাকর্ষ আলাদা।")],
-  spark: [t("Wait a second.", "এক সেকেন্ড।"), t("Is that a spark?", "ওটা কি একটা আলো?")],
-  caught: [t("Aha!", "ধরেছি!"), t("Got it!", "পেয়ে গেছি!")],
-  missed: [t("Almost!", "প্রায় হয়ে গিয়েছিল!"), t("It moved!", "ওটা সরে গেল!")],
 } satisfies Record<string, T[]>;
 export type Say = keyof typeof SAYS;
 /** The next words for this touch: never the same twice in a row. The first touch always gets words, later ones only sometimes. */
 export function sayFor(key: Say, count: number): T | null {
   const list = SAYS[key];
-  return count < list.length ? list[count] : count % 3 === 0 ? list[(count / 3) % list.length | 0] : null;
+  return count < list.length ? list[count] : count % 3 === 0 ? list[(list.length - 1 + count / 3) % list.length] : null;
 }
 
 // ---------- Calling it ----------
@@ -158,13 +191,20 @@ export const ACTS: Record<Act, { time: number; at: (k: number, side: number) => 
   dodge: { time: 1.2, at: (k, side) => ({ emotion: "playful", roll: k < 0.35 ? -side * 0.3 : 0, turn: during(k, 0.4, 0.95) ? -side * 0.5 : 0, look: k > 0.4 ? { x: -side, y: 0.1 } : undefined }) },
   // On one leg, wings out, and it nearly works.
   balance: { time: 2.6, at: (k) => ({ emotion: k < 0.7 ? "focused" : k < 0.82 ? "surprised" : "proud", roll: k < 0.7 ? 0.2 + 0.07 * Math.sin(k * 24) : k < 0.82 ? -0.3 : 0, wing: k < 0.8 ? -0.9 : 0, tilt: k < 0.7 ? -0.2 : 0 }) },
+  soft: { time: 1.3, at: (k) => ({ emotion: k < 0.6 ? "relieved" : "happy", nod: k < 0.4 ? 0.12 : 0 }) },
+  // By itself, when nobody touches it. Short and silent.
+  inspect: { time: 2.8, at: (k) => ({ emotion: k < 0.75 ? "suspicious" : "happy", look: { x: k < 0.4 ? -0.6 : 0.2, y: 1 }, nod: -0.14, crest: during(k, 0.35, 0.42) ? { x: 0.6, z: 0.4 } : during(k, 0.55, 0.62) ? { x: -0.5, z: 0.4 } : undefined }) },
+  reach: { time: 1.9, at: (k) => ({ emotion: during(k, 0.15, 0.7) ? "relieved" : "neutral", arm: during(k, 0.1, 0.72) ? -1.35 : 0, roll: during(k, 0.1, 0.72) ? -0.12 : 0, tilt: during(k, 0.2, 0.7) ? 0.14 : 0 }) },
+  sneeze: { time: 2, at: (k) => ({ emotion: k < 0.5 ? "sleepy" : k < 0.62 ? "startled" : "embarrassed", crest: k < 0.42 ? { x: 0.25, z: 1.1 } : undefined, nod: k < 0.5 ? -0.2 : k < 0.6 ? 0.4 : 0, squash: during(k, 0.5, 0.58) ? 0.84 : 1, blink: during(k, 0.46, 0.6) ? 1 : 0, wing: during(k, 0.5, 0.62) ? -0.8 : 0 }) },
+  peek: { time: 2.2, at: (k) => ({ emotion: k < 0.7 ? "curious" : "happy", pitch: during(k, 0.08, 0.7) ? 0.24 : 0, tilt: during(k, 0.2, 0.7) ? 0.24 : 0, look: { x: 0, y: 0.05 }, blink: during(k, 0.44, 0.5) ? 1 : 0 }) },
+  count: { time: 2.8, at: (k) => ({ emotion: k < 0.8 ? "thinking" : "proud", arm: during(k, 0.1, 0.22) || during(k, 0.5, 0.62) ? -0.9 : 0, wing: during(k, 0.3, 0.42) ? -0.7 : 0, nod: during(k, 0.1, 0.22) || during(k, 0.3, 0.42) || during(k, 0.5, 0.62) ? 0.12 : 0, look: { x: k < 0.3 ? -0.8 : k < 0.5 ? 0.8 : -0.8, y: -0.3 } }) },
   point: { time: 2, at: (k) => ({ emotion: k < 0.8 ? "excited" : "happy", arm: k < 0.85 ? -1.5 : 0, turn: -0.35, tilt: -0.12, look: { x: k > 0.35 && k < 0.6 ? 0 : -1, y: k > 0.35 && k < 0.6 ? 0 : -0.5 } }) },
   yawn: { time: 2.4, at: (k) => ({ emotion: "sleepy", beak: during(k, 0.15, 0.6) ? 0.17 : 0, nod: during(k, 0.1, 0.62) ? -0.26 : 0.1, wing: during(k, 0.2, 0.6) ? -0.7 : 0, squash: during(k, 0.15, 0.6) ? 1.06 : 0.95, blink: during(k, 0.2, 0.6) ? 1 : 0 }) },
   // One eye, a shake of the feather, and then awake.
   wake: { time: 2.4, at: (k) => ({ emotion: k < 0.4 ? "sleepy" : k < 0.65 ? "surprised" : "curious", blink: during(k, 0.3, 0.36) || during(k, 0.44, 0.5) ? 1 : 0, squash: k < 0.35 ? 0.9 : during(k, 0.42, 0.52) ? 1.1 : 1, crest: during(k, 0.5, 0.58) ? { x: 0.8, z: 0 } : during(k, 0.58, 0.66) ? { x: -0.8, z: 0 } : undefined }) },
   shake: { time: 1.6, at: (k) => ({ emotion: k < 0.7 ? "confused" : "embarrassed", roll: 0.36 * wave(k, 3), tilt: -0.3 * wave(k, 2.5), look: { x: Math.sin(k * 22) * (1 - k), y: Math.cos(k * 22) * (1 - k) } }) },
   dance: { time: 4.2, at: (k) => ({ emotion: k > 0.85 ? "proud" : "happy", roll: 0.3 * Math.sin(k * Math.PI * 8), tilt: -0.22 * Math.sin(k * Math.PI * 8 - 0.7), wing: Math.sin(k * Math.PI * 8) > 0 ? -0.9 : 0, squash: 1 - 0.09 * Math.abs(Math.sin(k * Math.PI * 8)), yaw: during(k, 0.5, 0.75) ? 0.6 * Math.sin(k * Math.PI * 16) : 0 }) },
-  land: { time: 1.1, at: (k) => ({ emotion: k < 0.3 ? "surprised" : "embarrassed", blink: k < 0.12 ? 1 : 0, wing: k < 0.25 ? -0.7 : 0, nod: k < 0.16 ? 0.22 : 0 }) },
+  land: { time: 1.6, at: (k) => ({ emotion: k < 0.3 ? "startled" : k < 0.75 ? "embarrassed" : "relieved", blink: k < 0.12 ? 1 : 0, wing: k < 0.25 ? -0.7 : 0, nod: k < 0.16 ? 0.22 : 0 }) },
   look: { time: 2, at: (k) => ({ emotion: "thinking", look: { x: 0.2, y: 1 }, wing: k > 0.2 && k < 0.8 ? -0.6 : 0, nod: -0.12 }) },
   cheer: { time: 1.6, at: (k) => ({ emotion: k < 0.7 ? "excited" : "proud", flap: during(k, 0.1, 0.6) ? 0.8 : 0, roll: 0.1 * wave(k, 3) }) },
   miss: { time: 1.5, at: (k) => ({ emotion: k < 0.35 ? "surprised" : "confused", tilt: k > 0.35 ? 0.16 : 0 }) },

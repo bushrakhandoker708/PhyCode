@@ -1,23 +1,34 @@
 import { useEffect, useState, type RefObject } from "react";
 
 const CONTROLS = "a[href], button, input, select, textarea, summary, label, [role=button], [role=slider], [role=tab]";
+const WORDS = "p, h1, h2, h3, h4, li, td, th, dt, dd, code, pre, figcaption";
 const ROOM = 6;
 const STEP = 12;
+
+/** Is there really a line of text at this point, and not only the empty end of a paragraph? */
+function reads(one: Element, x: number, y: number) {
+  const words = one.closest(WORDS);
+  if (!words) return false;
+  const range = document.createRange();
+  range.selectNodeContents(words);
+  return Array.from(range.getClientRects()).some((r) => r.width > 2 && x > r.left - ROOM && x < r.right + ROOM && y > r.top && y < r.bottom);
+}
 
 /**
  * Keeps Phi's floating button off the controls of the page. Its usual place is looked at after scrolling, resizing and every now and then,
  * because a button can appear without either. If a control lies there, Phi moves straight up to the first free place; if there is none, it tucks into the edge.
  */
-export function useClear(ref: RefObject<HTMLElement>, on: boolean): { up: number; tucked: boolean } {
+export function useClear(ref: RefObject<HTMLElement>, on: boolean, /** Keep off the text as well. */ text = false): { up: number; tucked: boolean } {
   const [place, setPlace] = useState({ up: 0, tucked: false });
   useEffect(() => {
     if (!on) return;
     const free = (left: number, top: number, right: number, bottom: number) => {
-      // Controls here are at least 44 px, so nine points across the button cannot miss one.
-      for (const x of [left - ROOM, (left + right) / 2, right])
-        for (const y of [top - ROOM, (top + bottom) / 2, bottom + ROOM])
+      // Close enough together that no control and no line of text fits between two points.
+      const points = (from: number, to: number, step: number) => Array.from({ length: Math.ceil((to - from) / step) + 1 }, (_, i) => Math.min(to, from + i * step));
+      for (const x of points(left - ROOM, right, 34))
+        for (const y of points(top - ROOM, bottom + ROOM, text ? 18 : 34))
           for (const one of document.elementsFromPoint(Math.min(x, innerWidth - 1), Math.min(y, innerHeight - 1)))
-            if (!one.closest("[data-phi=dock]") && one.closest(CONTROLS)) return false;
+            if (!one.closest("[data-phi=dock]") && (one.closest(CONTROLS) || (text && reads(one, x, y)))) return false;
       return true;
     };
     const look = () => {
@@ -55,6 +66,6 @@ export function useClear(ref: RefObject<HTMLElement>, on: boolean): { up: number
       window.removeEventListener("scroll", settle, { capture: true });
       window.removeEventListener("resize", settle);
     };
-  }, [ref, on]);
+  }, [ref, on, text]);
   return place;
 }
