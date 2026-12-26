@@ -50,6 +50,12 @@ const ROAD = [
   ["Change the speed and set the road to 100 m", {}], ["Set the speed to 20 kg", {}], ["set the road to 30 seconds", {}],
   ...["25 m/s", "90 km/h", "twenty five metres per second", "পঁচিশ মিটার প্রতি সেকেন্ড", "২৫ মিটার প্রতি সেকেন্ড", "pochish meter per second"].map((x) => [`Set the speed to ${x}`, { speed: 25 }]), ["Speed ta 25 kore dao", { speed: 25 }],
 ];
+// Slower is slower and faster is faster, also when nobody names the quantity.
+for (const [q, k, up] of [["যদি আরও আস্তে যেত, তাহলে কি থামতো?", "speed", false], ["গাড়িটা আরেকটু জোরে চালাও", "speed", true], ["gari ta aste chalao", "speed", false], ["gari ta aro jore chalao", "speed", true], ["যদি ড্রাইভার আরও দ্রুত প্রতিক্রিয়া দেখাত?", "reaction", false], ["what if the driver reacts faster?", "reaction", false], ["what if the driver reacts more slowly?", "reaction", true], ["what if the car went slower?", "speed", false], ["what if it drove faster?", "speed", true], ["what if the brakes were stronger?", "deceleration", true], ["what if the braking was slower?", "deceleration", false], ["brake aro joralo hole ki hoto?", "deceleration", true], ["ব্রেক দুর্বল হলে?", "deceleration", false], ["driver aro taratari react korle?", "reaction", false], ["make the driver slower to react", "reaction", true], ["bring the wall closer", "distance", false], ["what if the wall was further away?", "distance", true]]) {
+  const { a, now } = talkWith().say(q), then = a.predict?.[k]?.value ?? now[k];
+  if (up ? !(then > BASE[k]) : !(then < BASE[k])) { console.log("DIRECTION", q, k, then); process.exitCode = 1; }
+}
+ROAD.push(["ব্রেক বদলিও না, রাস্তা ১০০ করো", { distance: 100 }], ["speed change koro na, brake 6 koro", { deceleration: 6 }], ["leave the speed alone and halve the road", { distance: 30 }], ["speed ta 10 barao", { speed: 30 }], ["speed 25|I meant 28", { speed: 28 }], ["I do not want to double the speed", {}]);
 for (const [c, want] of ROAD) { const t = talkWith(); let r; for (const q of c.split("|")) r = t.say(q); for (const [k, v] of Object.entries({ ...BASE, ...want })) assert.ok(Math.abs(r.now[k] - v) < 1e-3, `${c}: ${k} is ${r.now[k]}, not ${v}`); }
 console.log(`film values ok: ${ROAD.length} conversations, each value has its own history`);
 // Two falling balls: no verdict on the sentence, both times from fallTime() of the checked claims. The names for the character never celebrate.

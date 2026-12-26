@@ -120,7 +120,17 @@ function spelled(text: string): string {
   });
 }
 /** The question in the small vocabulary. Numbers in Bengali digits become ordinary ones. */
+const SEEN_BEFORE = new Map<string, string>();
+/** The same few sentences are read several times for one answer, so the last ones are kept. */
 export function plain(text: string): string {
+  const had = SEEN_BEFORE.get(text);
+  if (had !== undefined) return had;
+  const made = plainOf(text);
+  if (SEEN_BEFORE.size > 200) SEEN_BEFORE.clear();
+  SEEN_BEFORE.set(text, made);
+  return made;
+}
+function plainOf(text: string): string {
   let out = ` ${spelled(text.toLowerCase()).normalize("NFC").replace(/য়/g, "য়").replace(/ড়/g, "ড়").replace(/[’‘`]/g, "'").replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))} `;
   for (const [from, to] of LEXICON) out = out.replace(from, to).replace(/\s+/g, " ");
   out = out.replace(/ more +(less|simpler|earlier|later|faster|slower|better|stronger|weaker|further|increase|double|half)(?= )/g, " $1");
@@ -404,6 +414,11 @@ export function askFilm(whole: string, { memory = MEMORY, act = false, ...on }: 
   const plainly = (part: Partial<FilmAnswer> & Pick<FilmAnswer, "kind" | "says">, more: Partial<Kept> = {}): FilmAnswer => { const a = aside(whole, on, m, "yes"); return keep({ ...a, lang: tongue(a.lang), choose: undefined, ...part, talk: { ...a.talk, note: part.topic ?? a.talk.note, simple: false, kept: { ...a.talk.kept!, did: part.kind } } }, more); };
   const values = (set: Partial<Record<Quantity, { value: number }>>) => (Object.keys(set) as Quantity[]).map((q) => t(`${NAMES[q].en} at ${amountOf(q, set[q]!.value)}`, `${NAMES[q].bn} ${amountOf(q, set[q]!.value)}`));
   const join = (l: T[]): T => t(l.map((x) => x.en).join(", "), l.map((x) => x.bn).join(", "));
+  /** "Do not change anything, just explain the 14 m": nothing moves, and the rest is answered. */
+  const leaveIt = (): FilmAnswer => {
+    const rest = clausesOf(text).filter((c) => moodOf(c.raw, c.s) !== "leave" && c.s.split(" ").length > 2).map((c) => c.raw).join(", "), b = rest ? askKept(rest, whole, on) : null;
+    return b?.kind === "explain" && !b.propose ? keep({ ...b, verdict: undefined }) : plainly({ kind: "unknown", says: [t("All right, I change nothing. Everything on the screen stays as it is.", "ঠিক আছে, কিছু বদলাচ্ছি না। স্ক্রিনে সব যেমন আছে তেমনই থাকল।")] });
+  };
   /** "20 m/s, 0.7 s, why 14 m?" repeats what is there already. The question in it is what counts. */
   const repeated = (): FilmAnswer | null => {
     const part = clausesOf(text).filter((c) => /\bwhy\b|\bwhere\b|\bhow\b|\bunderstand\b|\bdifference\b/.test(c.s) || /[?]/.test(c.raw)).map((c) => c.raw), all = ask(whole, on);
@@ -428,7 +443,7 @@ export function askFilm(whole: string, { memory = MEMORY, act = false, ...on }: 
   /** An order. Only now the experiment changes, and only in what was named. */
   const run = (set: Partial<Record<Quantity, { value: number }>>, restored = false): FilmAnswer => {
     const left = (Object.keys(set) as Quantity[]).filter((q) => Math.abs(m.current[q] - set[q]!.value) > 1e-6);
-    if (!left.length && /\b(?:hit|stop|crash|happens?|show me|run)\b/.test(s)) return plainly({ kind: "explain", tells: "outcome", says: outcomeOf(m) });
+    if (!left.length && (/\b(?:hit|stop|crash|happens?|show me|run|if)\b/.test(s) || /দেখাও/.test(raw))) return plainly({ kind: "explain", tells: "outcome", says: outcomeOf(m) });
     if (!left.length) return plainly({ kind: "explain", tells: "value", says: (Object.keys(set) as Quantity[]).map((q) => valueOf({ ...m, original }, q)) });
     const next = Object.fromEntries(left.map((q) => [q, set[q]!])) as typeof set, home = m.experiment && MOVING.every((q) => Math.abs((next[q]?.value ?? m.current[q]) - original[q]) < 1e-6) && !m.changed.includes("decision");
     const a = ask(orderOf(Object.fromEntries(left.map((q) => [q, next[q]!.value]))), { ...on, heard: whole }), others = m.changed.filter((q) => !(q in next));
@@ -439,7 +454,7 @@ export function askFilm(whole: string, { memory = MEMORY, act = false, ...on }: 
   if (r) switch (r.intent) {
     case "commit": return run(m.pending!.set);
     case "cancel": return plainly({ kind: "unknown", says: [t("All right. I ran nothing, and your experiment is as it was.", "ঠিক আছে। কিছুই চালাইনি, তোমার পরীক্ষা যেমন ছিল তেমনই আছে।")] });
-    case "leave": return plainly({ kind: "unknown", says: [t("All right, I change nothing. Everything on the screen stays as it is.", "ঠিক আছে, কিছু বদলাচ্ছি না। স্ক্রিনে সব যেমন আছে তেমনই থাকল।")] });
+    case "leave": return leaveIt();
     case "keep": return plainly({ kind: "explain", tells: "value", says: r.steps.map((x) => valueOf({ ...m, original }, x.parameter)) });
     case "howmuch": return keep(ask(`change the ${r.parameter === "deceleration" ? "brakes" : r.parameter === "distance" ? "road" : r.parameter}`, { ...on, heard: whole }));
     case "absent": return plainly({ kind: "unknown", says: [t("The mass is not part of this experiment, so I changed nothing. Here you can change the speed, the road, the brakes and the reaction.", "এই পরীক্ষায় ভর নেই, তাই কিছু বদলাইনি। এখানে বেগ, রাস্তা, ব্রেক আর প্রতিক্রিয়ার সময় বদলাতে পারো।")] });
@@ -451,8 +466,10 @@ export function askFilm(whole: string, { memory = MEMORY, act = false, ...on }: 
   const cause = m.last && m.last !== "distance" && /\bwhy\b.*\broad\b.*\b(?:change\w*|longer|more|increase\w*|bigger|grow\w*|further|less|shorter|double)\b/.test(s) && kindsIn(s).every((q) => q === "distance") && s.split(" ").length < 12;
   if (cause) return keep(askKept("why did that happen", whole, { ...on, talk: on.talk && { ...on.talk, note: WHY_AFTER[m.last!] } }));
   // Everything else goes the old way. But whatever it proposes, only an order may change the experiment.
-  const a = askKept(text, whole, on), mood = act ? "act" : moodOf(raw, s);
-  if (mood === "leave" && a.propose && ["compare", "undo", "reset"].includes(a.propose.do)) return plainly({ kind: "unknown", says: [t("All right, I change nothing. Everything on the screen stays as it is.", "ঠিক আছে, কিছু বদলাচ্ছি না। স্ক্রিনে সব যেমন আছে তেমনই থাকল।")] });
+  // "Do not touch the speed, make the brakes weaker": only the second half is an order.
+  const parts = clausesOf(text), moods = parts.map((c) => moodOf(c.raw, c.s)), half = !act && moods.includes("leave") && moods.includes("act") ? parts.filter((_, i) => moods[i] === "act").map((c) => c.raw).join(", ") : null;
+  const a = askKept(half ?? text, whole, on), mood = act || half ? "act" : moodOf(raw, s);
+  if (mood === "leave" && a.propose && ["compare", "undo", "reset"].includes(a.propose.do)) return leaveIt();
   if (a.propose?.do !== "compare" || mood === "act") return keep(a);
   const c = check(a.propose, { at: on.at, length: 1e9, now: on.experiment });
   // The student only repeats the values that are there already ("20 m/s, 0.7 s, why 14 m?"): the question is what counts.
@@ -472,7 +489,7 @@ function clausesOf(text: string): { raw: string; s: string }[] {
   let open = "";
   parts.forEach((x, i) => {
     const raw = `${open}${x}`, s = plain(widen(raw));
-    if (i + 1 < parts.length && kindsIn(s).length && !/\d|\b(?:double|triple|half|change|back|same|keep|not|restore|undo|reset|original|before|why|how)\b|আগের|ফির|(?<![a-z])(?:ager|fire|phire|na)(?![a-z])/.test(`${s} ${raw.toLowerCase()}`) && !/[?!।]$/.test(x)) open = `${raw} and `; else { out.push({ raw: raw.toLowerCase().replace(/[’‘`]/g, "'"), s }); open = ""; }
+    if (i + 1 < parts.length && kindsIn(s).length && !/\d|\b(?:double|triple|half|change|back|same|keep|not|restore|undo|reset|original|before|why|how)\b|আগের|ফির|(?<![\u0980-\u09ff])না(?![\u0980-\u09ff])|(?<![a-z])(?:ager|fire|phire|na)(?![a-z])/.test(`${s} ${raw.toLowerCase()}`) && !/[?!।]$/.test(x)) open = `${raw} and `; else { out.push({ raw: raw.toLowerCase().replace(/[’‘`]/g, "'"), s }); open = ""; }
   });
   return out;
 }

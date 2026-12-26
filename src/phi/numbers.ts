@@ -54,8 +54,32 @@ function words(text: string, map: Record<string, number>, extra: string): string
   });
 }
 const FRACTION: Record<string, number> = { half: 1 / 2, third: 1 / 3, quarter: 1 / 4, fourth: 1 / 4, fifth: 1 / 5, tenth: 1 / 10 };
-export function digits(whole: string): string {
-  let x = whole.normalize("NFC").replace(/য়/g, "য়").replace(/ড়/g, "ড়").replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6)).replace(/(\d),(?=\d{3}(?!\d))/g, "$1").replace(/(\d)½/g, "$1.5").replace(/½/g, "0.5").replace(/¾/g, "0.75").replace(/¼/g, "0.25");
+/**
+ * How people say it without naming the quantity: "drive slower" is the speed, "react faster" is a shorter reaction time.
+ * Read before anything else, because "আরও আস্তে" holds the word for "more" and would turn into the wrong direction.
+ */
+const GO_BN = "(?=(?:যেত|যায়|গেলে|যাক|যেতে|চালাও|চালাই|চালাতে|চালালে|চালাত|চলত|চলে|চললে|চলুক|চালান))", GO_BL = "(?=(?:jay|jeto|gele|jak|jete|chalao|chalai|chalale|chalato|chalan|cholto|chole|cholle|choluk)(?![a-z]))";
+const PART: Record<string, number> = { "দুই": 2, "তিন": 3, "চার": 4, "পাঁচ": 5, dui: 2, tin: 3, char: 4, pach: 5, panch: 5 };
+const SAID: [RegExp, string | ((all: string, ...g: string[]) => string)][] = [
+  [new RegExp(`(?:(?:আরও|আরো|একটু|আরেকটু|অনেক|বেশি) )*(?:আস্তে|ধীরে) (?:আস্তে )?${GO_BN}`, "g"), "কম গতিতে "], [new RegExp(`(?:(?:আরও|আরো|একটু|আরেকটু|অনেক|বেশি) )*(?:জোরে|দ্রুত|তাড়াতাড়ি) ${GO_BN}`, "g"), "বেশি গতিতে "],
+  [/(?<![a-z])(?:(?:aro|ektu|arektu|onek|beshi) )*(?:aste|asthe|dhire|slow) chala(?:o|n|i)(?![a-z])/gi, "speed komao"], [/(?<![a-z])(?:(?:aro|ektu|arektu|onek|beshi) )*(?:jore|druto|fast|taratari) chala(?:o|n|i)(?![a-z])/gi, "speed beshi koro"],
+  [new RegExp(`(?<![a-z])(?:(?:aro|ektu|arektu|onek|beshi) )*(?:aste|asthe|dhire|slow) ${GO_BL}`, "gi"), "speed komiye "], [new RegExp(`(?<![a-z])(?:(?:aro|ektu|arektu|onek|beshi) )*(?:jore|druto|fast|taratari) ${GO_BL}`, "gi"), "speed bariye "],
+  [/(?:(?:আরও|আরো|একটু|অনেক) )*(?:দ্রুত|তাড়াতাড়ি|আগে) (?:প্রতিক্রিয়া|রিঅ্যাক্ট|রিয়্যাক্ট|রিয়েক্ট)/g, "প্রতিক্রিয়ার সময় কম"], [/(?:(?:আরও|আরো|একটু|অনেক) )*(?:দেরিতে|দেরি করে|আস্তে|ধীরে) (?:প্রতিক্রিয়া|রিঅ্যাক্ট|রিয়্যাক্ট|রিয়েক্ট)/g, "প্রতিক্রিয়ার সময় বেশি"],
+  [/(?<![a-z])(?:(?:aro|ektu|onek) )*(?:druto|taratari|fast) react(?:ion)?(?! ?time)/gi, "reaction time kom"], [/(?<![a-z])(?:(?:aro|ektu|onek) )*(?:deri te|derite|deri kore|aste) react(?:ion)?(?! ?time)/gi, "reaction time beshi"],
+  [/((?<![a-z])speed (?:ta )?\d+(?:\.\d+)?(?: ?(?:m\/s|km\/h))?) er (?:jonne|jonno|khetre)(?![a-z])/gi, "$1 hole"], [/((?:গতি|বেগ|স্পিড) [\d০-৯.]+(?: ?(?:m\/s|km\/h|মি\/সে))?)(?: ?এর|র) (?:জন্য|ক্ষেত্রে)/g, "$1 হলে"],
+  [/(?<![a-z])bar(?:ao|an)(?! ?na)(?![a-z])/gi, "beshi koro"],
+  [/\bwhy not (?=(?:double|triple|halve|half|set|make|increase|raise|reduce|lower)\b)/gi, "what if we "],
+  [/(?<![a-z])agar(?![a-z])/gi, "jodi"], [/\breact time\b/gi, "reaction time"],
+  [/(দুই|তিন|চার|পাঁচ) ভাগের এক ভাগ|(?<![a-z])(dui|tin|char|pach|panch) (?:bhag|vag)er (?:ek|1) (?:bhag|vag)(?![a-z])/gi, (_, a, b) => `${n(100 / PART[a ?? b.toLowerCase()])}%`],
+  [/(?:ঘণ্টায়|ঘন্টায়|(?<![a-z])ghonta(?:y|e|i)) ([\d০-৯.]+) ?(?:km|kilometers?|কিলোমিটার|কিমি)(?![a-z])/gi, "$1 km/h"],
+  [/\b(speed|road|distance|brakes?|reaction time) change (?:(?:from|theke) )?([\d.]+) ?([a-z/²^2]*) (?:to|theke|->|o) (?=\d)/gi, "set the $1 to "],
+];
+export function digits(raw: string): string {
+  let whole = raw.normalize("NFC").replace(/য়/g, "য়").replace(/ড়/g, "ড়");
+  for (const [from, to] of SAID) whole = whole.replace(from, to as string);
+
+  // "$25 \text{ m/s}$" as models and maths pages write it
+  let x = whole.replace(/\\?\bt?ext ?\{ ?([^}]*)\}/g, "$1").replace(/\$/g, " ").normalize("NFC").replace(/য়/g, "য়").replace(/ড়/g, "ড়").replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6)).replace(/(\d),(?=\d{3}(?!\d))/g, "$1").replace(/(\d)½/g, "$1.5").replace(/½/g, "0.5").replace(/¾/g, "0.75").replace(/¼/g, "0.25");
   // দেড়, আড়াই, সাড়ে তিন, পৌনে দুই
   x = x.replace(/দেড়(?=\s?(?:গুণ|গুন|সেকেন্ড|মিটার|শো|শ(?![\u0980-\u09ff])))/g, "1.5").replace(/আড়াই(?=\s)/g, "2.5").replace(/(?<![a-z])(?:der|dher)(?= ?(?:gun|sec|second|metre|meter))/gi, "1.5").replace(/(?<![a-z])(?:arai|aarai)(?= ?(?:gun|sec|second|metre|meter|km))/gi, "2.5").replace(/1\.5 ?(?:শো|শ)(?![\u0980-\u09ff])/g, "150");
   x = words(x, BN, "শো|শত|দশমিক|পয়েন্ট");

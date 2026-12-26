@@ -37,9 +37,9 @@ const KIND: [Quantity, RegExp][] = [["reaction", /\breaction\b|\bseconds to reac
 export const kindsIn = (s: string): Quantity[] => { const r = s.replace(/\b(?:brake|stop|stopping|reaction) road\b/g, " "); return KIND.filter(([, re]) => re.test(r)).map(([q]) => q); };
 
 /* ---- Order, question or "do not"? ---- */
-const NOT = /\b(?:not|never|no need to|without|stop(?= (?:\w+ )?\w+ing\b))\s+(?:\w+\s+){0,2}?(?:double|triple|half|change|chang\w*|set|increas\w*|reduc\w*|decreas\w*|make|mak\w*|touch|reset|undo|raise|lower|run|move|put|less|faster|slower|alter|modify|start|do|apply)\b/;
-const NOT_BN = /(?:করো|কোরো|করবে|করবেন|করিস|করবা|দিও|দিবে|দেবে|বাড়িও|বাড়াবে|কমিও|কমাবে|বদলিও|বদলাবে|বদলিয়ো|পাল্টিও|পাল্টাবে|চালিও|চালাবে|করতে হবে|করার দরকার|বদলানোর দরকার|দরকার|করতে চাই) ?(?:না|নেই|নাই)(?![\u0980-\u09ff])/;
-const NOT_BL = latin("(?:kor(?:o|io|iyo|be|ben|is|ba|te hobe|ar dorkar)|dio|diyo|dibe|bariyo|bariye dio|barabe|komiyo|komabe|bodl(?:io|abe|iyo)|palt(?:io|abe)|chalabe|chalio|dorkar|korte chai) ?(?:na|nai|nei)");
+const NOT = /^\W*leave (?:it|that|this|everything|all)(?: \w+){0,4}\W*$|\bnot (?:want|wanna|like)\b(?! to see\b).{0,40}\b(?:chang\w*|move|different|faster|slower|double|half|reset|touch\w*)\b|\b(?:not|never|no need to|without|stop(?= (?:\w+ )?\w+ing\b))\s+(?:\w+\s+){0,2}?(?:double|triple|half|change|chang\w*|set|increas\w*|reduc\w*|decreas\w*|make|mak\w*|touch|reset|undo|raise|lower|run|move|put|less|faster|slower|alter|modify|start|do|apply)\b/;
+const NOT_BN = /(?:করো|কোরো|করবে|করবেন|করিস|করবা|দিও|দিবে|দেবে|বাড়িও|বাড়াবে|কমিও|কমাবে|বদলিও|বদলাবে|বদলিয়ো|বাড়াও|কমাও|বদলাও|পাল্টাও|চালাও|পাল্টিও|পাল্টাবে|চালিও|চালাবে|করতে হবে|করার দরকার|বদলানোর দরকার|দরকার|করতে চাই) ?(?:না|নেই|নাই)(?![\u0980-\u09ff])/;
+const NOT_BL = latin("(?:kor(?:o|io|iyo|be|ben|is|ba|te hobe|ar dorkar)|dio|diyo|dibe|bariyo|bariye dio|barabe|komiyo|komabe|bodl(?:io|abe|iyo)|palt(?:io|abe)|chalabe|chalio|barao|komao|bodlao|paltao|chalao|dorkar|korte chai) ?(?:na|nai|nei)");
 const YES = /^(?:(?:oh|ok|okay|well|phi|bhai|and|now|acha|accha|আচ্ছা) )*(?:yes|yeah|yep|yup|yea|ya|sure|of course|please do|do it|do that|go ahead|run it|run that|try it|try that|show me|show it|let'?s (?:do it|go|see|try it|run it)|make it so|apply it|ha|haa|haan|hae|hya|hyan|ji|hoy|dekhao|koro|kore dao|cholo|chalao|হ্যাঁ|হ্যা|হুম|জি|দেখাও|করো|চলো|করে দাও|চালাও|চালিয়ে দাও)(?: (?:please|plz|phi|bhai|then|now|dekhao|koro|do it|run it|show me|try it|chalao|kore dao|দেখাও|করো|চালাও|প্লিজ|করে দাও))*$/;
 const NO = /^(?:(?:oh|ok|okay|phi|bhai|actually|আচ্ছা|acha) )*(?:no|nope|nah|no thanks?|cancel(?: (?:it|that|this))?|never ?mind|forget (?:it|that|about it)|leave it(?: as it is| alone)?|not now|na|na thak|thak|thak na|bad dao|ota bad dao|eta bad dao|dorkar nai|lagbe na|না|না থাক|থাক|থাক না|বাদ দাও|ওটা বাদ দাও|এটা বাদ দাও|দরকার নেই|লাগবে না)(?: (?:please|plz|phi|bhai|thanks?|thak|bad dao|থাক|বাদ দাও|ধন্যবাদ))*$/;
 /** An order in the words of the student. `s` is the small vocabulary, where many verbs are the same in all languages. */
@@ -51,7 +51,7 @@ const SHOWS = /\bshow me\b|\brun it\b|\btry it\b|\bsee (?:it|that)\b|\b(?:and|th
 /** A question about a change that nobody ordered. */
 const MAYBE = /\bwhat if\b|\bif\b|\bsuppose\b|\bimagine\b|\bwhat happens\b|\bwhat would\b|\bwhat will\b|\bwhat about\b|\bhow about\b|\bwould\b|\bwill\b|\bhow (?:much|far|long|does|do|would|will|did)\b|\bwhat does\b|\bdoes\b|\bdo i\b|\bdid\b|\bis (?:it|there|that)\b|\bwhy\b/;
 const MAYBE_BN = /যদি|হলে|করলে|দিলে|রাখলে|বাড়ালে|কমালে|থাকলে|হতো|কেন|(?<![\u0980-\u09ff])(?:কি|কী)(?![\u0980-\u09ff])/;
-const MAYBE_BL = latin("jodi|hole|hoile|korle|dile|rakhle|barale|komale|thakle|hoto|keno|ki|kemon");
+const MAYBE_BL = latin("jodi|hole|hoile|korle|dile|rakhle|barale|komale|thakle|hoto|keno|ki|kemon|dhorbo|dhori|dhorle");
 
 const SHORT = /(?<![\w/])-?\d+(?:\.\d+)?%?|[,.!()'"]|(?<![a-z])(?:speed|brake|road|reaction|driver|wall|car|times|percent|m\/s|km\/h|mph|mss|metres|seconds|double|triple|half|faster|slower|stronger|weaker|longer|shorter|more|less|wet|original|immediately|tired|time|to|at|now|with|by|the|a|an|of|as|and|then|please|just|only|maybe|instead|again|ok|okay|yes|no|but|same|bit|little|much|earlier|later|back|before|for|in|every|per|i|meant|mean|sorry|ta|e|er|ke|eta|ota|ebar|ekhon|ar|aro|ektu|shudhu|sudhu|kintu|it|that|this|new|another|onek)(?![a-z])|(?<![\u0980-\u09ff])(?:এবার|এখন|আর|আরও|একটু|শুধু|কিন্তু|এটা|ওটা|টা|এ|তে|এর|র|করে|নতুন|সময়|অনেক)(?![\u0980-\u09ff])/g;
 export type Mood = "act" | "predict" | "leave" | "none";
@@ -64,7 +64,7 @@ export function moodOf(raw: string, s: string): Mood {
     const no = NOT.test(part.replace(/\bdo ?n'?t\b|\bdont\b|\bdo not\b|\bshould ?n'?t\b|\bmust ?n'?t\b/g, "not").replace(/\bnot (?:you|we|i)\b/g, " ")) || NOT_BN.test(part) || NOT_BL.test(part);
     if ((no || (/\bnever ?mind\b/.test(part) && /\b(?:brakes?|speed|road|driver|reaction)\b/.test(part))) && !/\bwhy (?:not|don'?t)\b|\?/.test(part)) { if (best === "none") best = "leave"; continue; }
     const asks = ASKS.test(part), maybe = MAYBE.test(part) || MAYBE_BN.test(part) || MAYBE_BL.test(part), lead = part.replace(/^\W+/, ""), order = DO.test(lead) || /^(?:let'?s|let me|i want|i wanna|i would like|i'd like)\b/.test(lead);
-    const bn = /[\u0980-\u09ff]/.test(part), said = part.replace(/(?<![a-z])dekhi (?:koto|ki|kemon)(?![a-z])/g, " ").replace(/(?<![a-z])(?:check|hisab|calculate|explain|bujhte help) kor(?:o|e dao|e dekhao)(?![a-z])|(?:চেক|হিসাব|ব্যাখ্যা) কর(?:ো|ে দাও|ে দেখাও)/g, " "), verb = bn ? DO_BN.test(said) : DO_BL.test(said);
+    const bn = /[\u0980-\u09ff]/.test(part), said = part.replace(/(?<![a-z])dekhi (?:koto|ki|kemon)(?![a-z])/g, " ").replace(/(?<![a-z])(?:check|hisab|calculate|explain|bujhte help) kor(?:o|e dao|e dekhao)(?![a-z])|(?:চেক|হিসাব|ব্যাখ্যা) কর(?:ো|ে দাও|ে দেখাও)/g, " "), must = !/[?]/.test(part) && (/(?:বাড়াতে|কমাতে|করতে|দিতে|রাখতে|বদলাতে) হবে(?! ?(?:না|কি|কত))/.test(part) || latin("(?:barate|komate|korte|dite|rakhte|bodlate) hobe").test(part)) && !/কত|কি |কী |কেন/.test(part) && !latin("koto|ki|keno|na").test(part), verb = must || (bn ? DO_BN.test(said) : DO_BL.test(said));
     // "If I set it to 30, what happens?" holds an order word, but it is a question. "..., show me" makes it an order again.
     const conditional = /\bwhat if\b|\bif\b|\bsuppose\b|\bimagine\b|\bwhat happens (?:when|if)\b|\bhow (?:does|do|would|will|much|far|long)\b/.test(part) || /যদি|হলে|করলে|দিলে|বাড়ালে|কমালে/.test(part) || latin("jodi|hole|hoile|korle|dile|barale|komale").test(part);
     const shows = SHOWS.test(part) || (conditional && (/(?:দেখাও|চালাও|দেখান|দেখতে চাই|করে দেখি)/.test(part) || latin("dekhao|chalao|dekhan|dekhte chai|kore dekhi").test(part))) || (asks && /\b(?:run|show|try|test|simulate|see)\b/.test(part));
@@ -107,7 +107,7 @@ function sizeOf(whole: string, q: Quantity | null): Size | null {
   if (by && (UP.test(s) || down)) { const k = Number(by[1] ?? by[3]), u = by[2] ?? by[4]; return { operation: "add", value: (down ? -1 : 1) * k * (u === "km/h" ? 1 / 3.6 : u === "mph" ? 0.44704 : 1) }; }
   return null;
 }
-const SUPPOSE = /\bwhat if\b|\bif\b|\bsuppose\b|\bimagine\b|\bwhat about\b|\bhow about\b|\bwhat happens\b|\bwould\b|\bshould i\b|\band (?:half|double|triple|\d)/;
+const SUPPOSE = /ধরি|ধরলে|(?<![a-z])dhor(?:bo|i|le)(?![a-z])|\bwhat if\b|\bif\b|\bsuppose\b|\bimagine\b|\bwhat about\b|\bhow about\b|\bwhat happens\b|\bwould\b|\bshould i\b|\band (?:half|double|triple|\d)/;
 const ONLY_A_NUMBER = /(?<![a-z])(?:what|about|how|if|make|set|try|put|were|was|is|let'?s|let|me|do|koro|kore|dao|din|rakho|could|can|you|we|i|change|go|run|with|using|use|show|happens|would|hole|hoy|be|say|like|kor|use|explain me|করো|দাও|রাখো|দিন|করে|হলে|চাই|chai|want|give|take|need)(?![a-z\u0980-\u09ff])/g;
 const FOREIGN = /(\d+(?:\.\d+)?) ?(kg|kilograms?|kilos?|grams?|newtons?|degrees?|volts?|litres?|liters?|কেজি|গ্রাম|ডিগ্রি)(?![a-z])/;
 const CLASS: Record<Quantity, RegExp> = { speed: /^(?:m\/s|km\/h|mph)$/, deceleration: /^(?:mss|m\/s)$/, reaction: /^seconds$/, distance: /^metres$/, decision: /^seconds$/ };
@@ -187,6 +187,7 @@ export function readIntent(raw: string, s: string, clauses: { raw: string; s: st
     else if (clause === "act" && /\d/.test(c.s)) unread++;
   }
   const real = steps.filter((x) => x.operation !== "keep");
+  if (left && !real.length && clauses.some((c) => moodOf(c.raw, c.s) === "act")) return open.length ? { intent: "howmuch", parameter: open[0], execute: false } : null;
   if (left && !real.length && !open.length && !unread) return { intent: "leave", steps: [], execute: false };
   // Only plain numbers: the reader of whole messages binds them, and the gate in film.ts decides whether they may move anything.
   if (real.length && !special && !left && !open.length) return null;
@@ -195,7 +196,7 @@ export function readIntent(raw: string, s: string, clauses: { raw: string; s: st
   if (open.some((q) => !real.some((x) => x.parameter === q))) return { intent: "howmuch", parameter: open[0], execute: false };
   if (unread) return null;
   // "What if the road were twice as long?" once more, when it is: the same drive is meant, not a third one.
-  if (mood === "predict") for (const x of real) if (x.operation === "multiply" && same(m.current[x.parameter], m.original[x.parameter] * x.value!) && !/\bagain\b|\bit\b|\bnow\b/.test(s)) x.to = m.current[x.parameter];
+  if (mood === "predict" || /\bwhat if\b|করলে|হলে/.test(raw) || latin("korle|hole").test(raw)) for (const x of real) if (x.operation === "multiply" && same(m.current[x.parameter], m.original[x.parameter] * x.value!) && !/\bagain\b|\bit\b|\bnow\b/.test(s)) x.to = m.current[x.parameter];
   return finish(real, m, mood === "act" ? "act" : mood === "predict" ? "predict" : "none");
 }
 function nearest(s: string, kinds: Quantity[]): Quantity | null {
