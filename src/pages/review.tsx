@@ -9,6 +9,7 @@ import ConceptMap from "@/components/Problems/ConceptMap";
 import ReturnJourney from "@/components/Problems/ReturnJourney";
 import Discoveries from "@/components/Learn/Discoveries";
 import Today from "@/components/Learn/Today";
+import RecordKinds from "@/components/Learn/RecordKinds";
 import ForgetBrowser from "@/components/Learn/ForgetBrowser";
 import { CHAPTERS } from "@/learn/chapters";
 import { equationById } from "@/learn/equations";
@@ -212,6 +213,7 @@ export default function ReviewPage() {
         </section>
       )}
       <Today />
+      <RecordKinds />
       <Discoveries />
       <ReturnJourney />
       <MistakeLab />

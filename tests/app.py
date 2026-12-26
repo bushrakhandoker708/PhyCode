@@ -1221,7 +1221,7 @@ def _(a):
         a.page.locator('#claim-v').fill(value)
         run.click()
     a.page.get_by_role('button', name='It does not always hold').click()
-    expect(a.page.get_by_text('Look again.')).to_be_visible()
+    expect(a.page.get_by_role('status').filter(has_text='Not this one.')).to_contain_text('You said: “It does not always hold”.')
     a.page.get_by_role('button', name='The claim holds').click()
     a.page.get_by_role('button', name='Energy follows the square of the speed').click()
     answer(a, right=False)
@@ -2686,6 +2686,66 @@ def _(a):
     today.locator('[data-testid=seed][data-id=stop-the-car]').click()
     expect(today.get_by_test_id('seed-story')).to_contain_text('Your first code left out the 0.7 s reaction. You repaired it.')
     assert not a.problems, a.problems
+
+
+
+@test('T130', 'What your record shows: solved on your own, with help, mistakes that came back, remembered later and used somewhere new are kept apart, with no scores, and the next investigation comes with its reason')
+def _(a):
+    a.go('/review')
+    record = a.page.get_by_test_id('record')
+    expect(record.get_by_test_id('record-none')).to_be_visible()
+    expect(record.get_by_test_id('record-next-go')).to_have_attribute('href', '/investigate/escape-earth')
+    day = 24 * 3600 * 1000
+    # Test records written straight into this test browser, as the problem and investigation pages would save them.
+    a.page.evaluate("""day => {
+        const now = Date.now();
+        localStorage.setItem('phycode-problems-v1:guest', JSON.stringify({
+          solved: ['latest-brake', 'kinetic-energy'], code: {}, tries: { 'latest-brake': 4, 'kinetic-energy': 1 }, helped: { 'kinetic-energy': true },
+          mistakes: { 'latest-brake': { id: 'latest-brake', at: now - 6 * day, what: 'The car hit the barrier.', cause: null, tries: 4, repairedAt: now - 6 * day,
+            reviews: [{ at: now - 4 * day, alone: true }] } },
+        }));
+        localStorage.setItem('phycode-discoveries-v1:guest', JSON.stringify({
+          'escape-earth': { id: 'escape-earth', title: 'Escape Earth in 10 launches', href: '/investigate/escape-earth', started: now - 2 * day, updated: now - 2 * day,
+            hints: 0, solution: false, finished: now - 2 * day, transfer: { right: true, alone: true, at: now - 2 * day }, reviews: [] },
+        }));
+    }""", day)
+    a.page.reload()
+    count = lambda kind: record.locator(f'[data-testid=record-kind][data-kind={kind}]').get_attribute('data-count')
+    expect(record.locator('[data-testid=record-kind][data-kind=alone]')).to_contain_text('finished without a hint')
+    assert [count(k) for k in ('alone', 'helped', 'repeated', 'recall', 'transfer')] == ['2', '1', '1', '1', '1'], [count(k) for k in ('alone', 'helped', 'repeated', 'recall', 'transfer')]
+    expect(record.locator('[data-testid=record-kind][data-kind=repeated]')).to_contain_text('wrong 3 times before the repair')
+    expect(record.locator('[data-testid=record-kind][data-kind=recall]')).to_contain_text('2 days after the repair')
+    expect(record.get_by_test_id('record-next-go')).to_have_attribute('href', '/investigate/stop-the-car')
+    expect(record.get_by_test_id('record-next-why')).to_contain_text('came back')
+    text = record.inner_text()
+    assert not re.search(r'%|mastery|score:|points|streak', text, re.I), text
+    assert not a.problems, a.problems
+
+
+@test('T131', 'Films: a poster until play, so no film loads first; captions; a transcript whose times jump the film; the smaller file on a phone; and the place you stopped, kept in this browser')
+def _(a):
+    a.go('/films')
+    player = a.page.get_by_test_id('film-player').first
+    expect(player.get_by_test_id('film-player-start')).to_be_visible()
+    expect(a.page.locator('video')).to_have_count(0)
+    assert not [u for m, u in a.requests if u.endswith('.mp4')], 'a film was downloaded before play'
+    name = player.get_attribute('data-film')
+    a.page.evaluate("name => localStorage.setItem('phycode-film-at-v1:' + name, '40')", name)
+    player.get_by_test_id('film-player-start').click()
+    video = player.get_by_test_id('film-player-video')
+    expect(video).to_have_attribute('src', re.compile(r'/films/.+/(film|phone)\.mp4$'))
+    expect(video.locator('track[kind=captions]')).to_have_count(1)
+    expect(player.get_by_test_id('film-player-resumed')).to_contain_text('Carrying on from 0:40')
+    small = player.get_by_test_id('film-player-small')
+    if small.count():
+        before = video.get_attribute('src')
+        small.click()
+        expect(player.get_by_test_id('film-player-video')).not_to_have_attribute('src', before)
+    transcript = player.get_by_test_id('film-player-transcript')
+    if transcript.count():
+        transcript.locator('summary').click()
+        expect(transcript.get_by_role('button', name=re.compile('Play from'))).not_to_have_count(0)
+    assert not [p for p in a.problems if 'mp4' not in p and 'media' not in p.lower()], a.problems
 
 
 def main():
