@@ -1641,7 +1641,7 @@ def _(a):
     a.context.set_offline(True)
     expect(phi(a).get_by_test_id('phi-usage')).to_contain_text("Offline. Phi's own help still works.")
     tell(a, 'explain this simply')
-    expect(last(a)).to_contain_text('planet')
+    expect(last(a)).to_contain_text('Gravity')
     a.context.set_offline(False)
     phi(a).get_by_text('Menu', exact=True).click()
     phi(a).get_by_role('button', name='Make Phi small').click()
@@ -1666,8 +1666,9 @@ def _(a):
     a.page.wait_for_timeout(600)
     expect(a.page.get_by_test_id('phi-notice')).to_have_count(0)
     a.page.get_by_role('button', name='Open Phi').click()
-    tell(a, 'what should I do next')
+    tell(a, 'I have 15 minutes. What should I study?')  # "What next" follows the page's own topic, not the record.
     expect(last(a)).to_contain_text('not using your learning record')
+    expect(last(a)).not_to_contain_text('open mistake')
     a.go('/phi')
     memory = a.page.get_by_test_id('phi-memory')
     memory.get_by_role('button', name=re.compile('^Delete: ')).first.click()
@@ -1835,7 +1836,9 @@ def _(a):
     for mode in ('down', 'refuse'):
         Model.mode = mode
         a.page.wait_for_timeout(1600)
+        before = phi(a).get_by_test_id('phi-answer').count()
         last(a).get_by_role('button', name=re.compile('Try again|Ask the AI')).first.click()
+        expect(phi(a).get_by_test_id('phi-answer')).to_have_count(before + 1)  # Wait for this round's own answer.
         expect(last(a)).to_contain_text('did not give an answer')
     tell(a, 'what is density')
     expect(last(a)).to_contain_text('volume')
