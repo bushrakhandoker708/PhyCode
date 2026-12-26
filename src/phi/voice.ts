@@ -128,7 +128,7 @@ export function loudness(samples: Float32Array, rate: number): number[] {
   }
   const top = out.reduce((a, b) => Math.max(a, b), 0);
   // What is nearly silent is a pause between words, so the beak closes there.
-  return top < 1e-4 ? out.map(() => 0) : out.map((x) => (x / top < 0.06 ? 0 : x / top));
+  return top < 1e-4 ? out.map(() => 0) : out.map((x) => (x / top < 0.06 ? 0 : Math.pow(x / top, 0.65)));
 }
 /** How loud Phi is right now, from 0 to 1. */
 export function level(): number {
@@ -206,6 +206,17 @@ export function remark(line: string, first = false) {
   small = { line, turn };
 }
 let small: { line: string; turn: number } | null = null;
+let asked = 0;
+/** A question was asked just now. Its answer may arrive before the panel that shows it is open, and is still a new one. */
+export const expect = () => void (asked = Date.now());
+let said = { id: 0, at: 0 };
+/** True once for each answer. (React's strict mode opens a panel twice at the same moment.) */
+export function expected(id: number) {
+  const now = Date.now();
+  if (now - asked > 5000 || (said.id === id && now - said.at > 300)) return false;
+  said = { id, at: now };
+  return true;
+}
 /** Stops a short line when it leaves the screen, and nothing else. */
 export const hush = (line: string) => void (small?.line === line && small.turn === turn && stop());
 /** The voice of the device, only after a press on the button that names it. */

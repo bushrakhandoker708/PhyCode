@@ -15,6 +15,7 @@ import { notice, type Ask, type Context, type Own, type Reply } from "@/phi/brai
 import { converse, NEW_TALK, type Depth, type Talk } from "@/phi/talk";
 import { t, type Lang, type T } from "@/phi/words";
 import { quillOn, type Look } from "@/phi/quill";
+import { expect } from "@/phi/voice";
 
 /** Holds what Phi sees and what was said. The panel and the small help buttons only draw this. */
 export interface Settings {
@@ -392,6 +393,7 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const { reply, talk: after } = converse(asked, seenNow, ownNow, levelNow, { ...before, depth: wish.depth }, last?.from === "phi" ? last.reply : null);
       const id = (serial.current += 2);
       write((old) => [...old, ...(text ? [{ id: id - 1, from: "student" as const, text: text.slice(0, 1000) }] : []), { id, from: "phi", reply }], after);
+      expect();
       open();
       // Somebody who writes Bengali, or asks for a language, gets it, whatever was chosen before.
       const follows = (wish.language === "en" && after.tongue === "bn") || (wish.language === "bn" && after.asked === "en");

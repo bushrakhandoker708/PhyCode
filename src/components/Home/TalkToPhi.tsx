@@ -33,7 +33,8 @@ export default function TalkToPhi({ className = "" }: { className?: string }) {
         <div className="min-w-0 max-w-3xl flex-1 basis-72">
           <h2 id="talk" className="text-4xl leading-tight sm:text-5xl" data-testid="talk-meet">{meet}</h2>
           {back && <Link href={`/investigate/${back.next}`} className="mt-3 inline-flex min-h-[48px] items-center text-xl text-link underline underline-offset-4" data-testid="talk-next">{OTHERS[back.next]}</Link>}
-          <p className="mt-2 text-lg leading-relaxed">I explain the physics and the code. If I have nothing checked on your question, I say so. {LINES.rules}</p>
+          <p className="mt-2 text-lg leading-relaxed">I explain the physics and the code. If I have nothing checked on your question, I say so.</p>
+          <p className="mt-2 text-xl leading-snug text-link">{LINES.rules}</p>
           <VoiceButton lines={[meet]} tongue="en" first className="mt-3" />
           <div className="mt-5 flex flex-wrap gap-3">
             {ANYWHERE.slice(0, 3).map(({ label }) => (

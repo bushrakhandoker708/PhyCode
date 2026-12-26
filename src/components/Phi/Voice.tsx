@@ -1,7 +1,7 @@
 import Router from "next/router";
 import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { useQuill } from "./PhiProvider";
-import { hush, readByDevice, recorded, remark, SILENT, speak, stop, turnSound, voice, type Tongue } from "@/phi/voice";
+import { expected, hush, readByDevice, recorded, remark, SILENT, speak, stop, turnSound, voice, type Tongue } from "@/phi/voice";
 import { t } from "@/phi/words";
 
 export const useVoice = () => useSyncExternalStore(voice.subscribe, voice.now, () => SILENT);
@@ -10,16 +10,21 @@ if (typeof window !== "undefined") Router.events.on("routeChangeStart", (_: stri
 
 /** Reads each new answer while the sound is on. An answer that was already there when the panel opened stays silent. */
 export function useReadAloud(id: number | undefined, lines: string[]) {
-  const seen = useRef(id);
+  const seen = useRef<number | null | undefined>(null);
   const now = useRef(lines);
   now.current = lines;
   useEffect(() => {
     if (seen.current === id) return;
+    const opened = seen.current === null;
     seen.current = id;
+    if (opened && !(id !== undefined && expected(id))) return;
     stop();
     if (id !== undefined) void speak(now.current);
   }, [id]);
-  useEffect(() => stop, []);
+  useEffect(() => () => {
+    stop();
+    seen.current = null;
+  }, []);
 }
 
 /** One short line of Phi beside an experiment. It always stands there as text. With the voice on it is also said, once, unless Phi already speaks. */
