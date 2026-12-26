@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ACTS, ALONE, calling, catches, jumpOn, leapTo, PLANETS, roam, PUSH, SAYS, sayFor, swing, TALL, wantsCode, type Act, type Emotion, type Part, type Planet, type Say } from "@/phi/alive";
-import { hush, level, remark, stop } from "@/phi/voice";
+import { ACTS, ALONE, calling, catches, jumpOn, leapTo, PLANETS, reactionTo, roam, PUSH, SAYS, sayFor, swing, TALL, wantsCode, wordsAt, type Act, type Emotion, type Part, type Planet, type Say } from "@/phi/alive";
+import { playChirp, type Chirp } from "@/phi/chirp";
+import { hush, prime, remark, speech, stop, voice } from "@/phi/voice";
 import { casual, type Casual } from "@/phi/chat";
+import { quillSrc } from "@/phi/quill";
 import { t, type Lang, type T } from "@/phi/words";
 import { usePhi, usePhiState, useQuill } from "../PhiProvider";
 import VoiceButton from "../Voice";
@@ -13,12 +15,16 @@ import { Body, calm, ROOM } from "./body";
  */
 const word = (text: T, language: Lang) => (language === "en" || !text.bn ? text.en : text.bn);
 const NAP = 50;
+/** A small sound that is not a word: only with the voice switched on, and never over a sentence. */
+const chirp = (name: Chirp) => void (voice.now().on && !voice.now().speaking && playChirp(name));
 /** The middle of the body, above its feet, in its own heights. */
 const MIDDLE = 1.27 / 4.4;
 const KEYS: Record<string, Part> = { Enter: "head", " ": "head", ArrowUp: "feather", ArrowLeft: "tail", ArrowRight: "wing", ArrowDown: "belly" };
 const PYTHON: Casual["offers"] = [{ label: t("How long does a fall take?", "পড়তে কত সময় লাগে?"), href: "/solve/fall-time" }];
 const LAB = "/experiment/projectile";
 const TWO: Casual["offers"] = [{ label: t("Throw it two ways", "দুইভাবে ছোড়ো"), href: LAB }];
+/** Where the picture of the highest point stands beside Phi, in its own heights. */
+const SIDE: Record<Planet, number> = { earth: 0.95, moon: 0, mars: 0.95 };
 const PLACES: Planet[] = ["earth", "moon", "mars"];
 const STARS = "radial-gradient(1.5px 1.5px at 18% 22%,#fff,transparent),radial-gradient(1px 1px at 33% 41%,#fff,transparent),radial-gradient(1.5px 1.5px at 61% 14%,#fff,transparent),radial-gradient(1px 1px at 74% 36%,#fff,transparent),radial-gradient(1px 1px at 47% 9%,#fff,transparent),radial-gradient(1.5px 1.5px at 84% 19%,#fff,transparent),radial-gradient(1px 1px at 9% 58%,#fff,transparent),radial-gradient(1px 1px at 92% 55%,#fff,transparent)";
 /** What is around it while it plays: the page, dimmed, in the light of the place. A picture only: the numbers come from the physics engine. */
@@ -79,7 +85,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
   }, []);
   const forwards = useRef<() => void>(() => {});
   /** How high it went, on each planet, as lines behind it: where, and how high above the ground in pixels. */
-  const [marks, setMarks] = useState<{ planet: Planet; x: number; up: number }[]>([]);
+  const [marks, setMarks] = useState<{ planet: Planet; up: number; tall: number }[]>([]);
   const far = marks.length > 0;
   const live = useRef({ near, up, tucked, left, quiet, planet, language, far });
   live.current = { near, up, tucked, left, quiet, planet, language, far };
@@ -125,7 +131,8 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
     let mood: { emotion: Emotion; until: number } = { emotion: "neutral", until: 0 };
     let now = 0, touched = 0, blink = 2, glance = 4, tired = 0, asleep = false, excited = 0;
     let look = { x: 0, y: 0 }, mouse: { x: number; y: number; at: number } | null = null;
-    let leap: { planet: Planet; from: number; crouch: number; floor: number; said: boolean } | null = null;
+    let leap: { planet: Planet; from: number; crouch: number; floor: number; said: boolean; words: number | null } | null = null;
+    let row: { part: Part; times: number; at: number } | null = null, talked = -9, paused = false, twitch = 9;
     let lately: Act | null = null;
     let squash = 1, impact = 0, sizeNow = 0;
     let spark: { from: number; mode: "leaves" | "roams" | "finger" | "caught" | "home"; at: number; x: number; y: number; id: number; tries: number; cx: number } | null = null;
@@ -142,7 +149,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       const floor = h - (near ? Math.max(118, (bar.current?.offsetHeight ?? 60) + 46) : 16 + up);
       // For a jump the camera goes back, as far on every planet, so that the highest one fits into the picture.
       const wide = near ? Math.min(phone ? 270 : 350, h * 0.42) : phone ? 76 : 104;
-      const tall = near && (far || leap) ? Math.min(wide, (floor - 74) / (1.02 + jumpOn("moon").height / TALL)) : wide;
+      const tall = near && (far || leap) ? Math.min(wide, (floor - (phone ? 138 : 82)) / (1.02 + jumpOn("moon").height / TALL)) : wide;
       const edge = tall * 0.52 + 10;
       const base = near ? w / 2 : left ? edge - (tucked && !near ? tall * 0.6 : 0) : w - edge + (tucked && !near ? tall * 0.6 : 0);
       return { tall, x: near && p.home !== null ? Math.max(tall * 0.45, Math.min(w - tall * 0.45, p.home)) : base, floor, w, h };
@@ -163,18 +170,27 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       stop();
       act = null;
       p.home = null;
-      leap = { planet, from: 0, crouch: now, floor: aims().floor, said: false };
+      const mine = (leap = { planet, from: 0, crouch: now, floor: aims().floor, said: false, words: null as number | null });
+      // The sentence for the air is fetched while it still stands, and its length says when it has to begin.
+      if (planet === "moon") {
+        const { time } = jumpOn(planet);
+        mine.words = wordsAt(time, 2);
+        void prime(SAYS.moon[0].en).then((long) => long && (mine.words = wordsAt(time, long)));
+        void prime(SAYS.why[0].en);
+      }
       state = "jump";
       if (still()) (leap = null), (state = "stand"), landed(planet);
     };
     const landed = (planet: Planet) => {
       const up = (jumpOn(planet).height / TALL) * p.tall;
-      setMarks((old) => [...old.filter((m) => m.planet !== planet), { planet, x: 0, up }]);
+      setMarks((old) => [...old.filter((m) => m.planet !== planet), { planet, up, tall: p.tall }]);
       setOffers([]);
       jumps.current++;
       if (planet === "earth") say("earth", true);
       else if (planet === "mars") say("mars", true);
-      later(() => say(jumps.current > 1 ? "why" : "invite", true), planet === "moon" ? 500 : 2300);
+      chirp("land");
+      if (planet === "moon") setLine(null);
+      later(() => say(jumps.current > 1 ? "why" : "invite", true), planet === "moon" ? 900 : 2300);
     };
     const release = () => {
       if (still() || spark || !live.current.near) return;
@@ -213,11 +229,18 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
         return say("dodge");
       }
       if (twice && (part === "head" || part === "belly")) return jump(), say("again");
-      const [name, words]: [Act, Say] = part === "head" ? ["pat", "hello"] : part === "nose" ? ["boop", "nose"] : part === "cheek" ? ["smile", "cheek"] : part === "feather" ? ["ruffle", "feather"] : part === "tail" ? ["turn", "tail"] : part === "wing" ? ["flutter", "wing"] : ["tickle", "belly"];
+      // The same place again and again is not the same thing again and again.
+      row = row && row.part === part && now - row.at < 7 ? { part, times: row.times + 1, at: now } : { part, times: 0, at: now };
+      const name = reactionTo(part, row.times);
+      const words = ({ head: "hello", nose: "nose", cheek: "cheek", feather: "feather", tail: "tail", wing: "wing", belly: "belly", feet: "belly" } as const)[part];
       start(name, side);
+      const silent = name === "huff" || (name === "sneeze" && part === "nose");
       if (part === "feather") kick = { x: side * 1.2, z: 0.5, until: now + 0.16 };
       if (part === "tail") pull = { x: -0.9, y: -0.6, until: now + 0.16 };
-      say(words);
+      const before = counts.current[words] ?? 0;
+      if (!silent) say(words);
+      // Without words there is a small sound.
+      if (silent || !sayFor(words, before)) chirp(name === "huff" ? "huff" : part === "feather" || part === "tail" || part === "wing" ? "rustle" : part === "nose" ? "gasp" : row.times ? "curious" : "happy");
     };
     let kick: { x: number; z: number; until: number } | null = null;
     let pull: { x: number; y: number; until: number } | null = null;
@@ -263,7 +286,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
         if (hold.mode === "carry") lift();
       }
       if (hold.mode === "stroke" && hold.moved > p.tall * 0.42) (hold.mode = "carry"), lift();
-      if (hold.mode === "stroke" && hold.path > p.tall * 0.25 && !hold.said) (hold.said = true), say("stroke");
+      if (hold.mode === "stroke" && hold.path > p.tall * 0.25 && !hold.said) (hold.said = true), counts.current.stroke ? chirp("happy") : say("stroke");
       if (hold.mode === "pull" && hold.moved > p.tall * 0.16 && !hold.said) {
         hold.said = true;
         say(hold.part === "tail" ? "tail" : "feather");
@@ -288,7 +311,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       hold = null;
       touched = now;
       if (was.mode === "press" && now - was.at < 0.6 && e.type === "pointerup") return touch(was.part, was.x > p.x ? 1 : -1);
-      if (was.mode === "stroke") return void feel("happy", 1.6);
+      if (was.mode === "stroke") return void start("nuzzle", was.dx < 0 ? -1 : 1);
       if (was.mode === "carry") {
         state = "fall";
         bounced = false;
@@ -308,6 +331,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
     hands.current = { touch: (part, side) => ((touched = now), touch(part, side)), jump: () => ((touched = now), jump()), down, grab, act: (name) => ((touched = now), asleep ? awake() : state === "stand" && start(name)), sleep: () => ((touched = now - NAP - 1), (tired = 0)), wake: () => void (asleep ? awake() : start("wake")), spark: () => ((touched = now), release()) };
 
     const place = (tall: number, h: number, floor: number) => {
+      const { near } = live.current;
       const side = tall * ROOM;
       const css = Math.round(side);
       if (Math.abs(css - sizeNow) > (css === Math.round(aims().tall * ROOM) ? 0 : 40)) {
@@ -337,7 +361,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
         const toRight = p.x < wide * 0.42;
         const bx = wide < 640 ? p.x - bw / 2 : toRight ? p.x + tall * 0.4 : p.x - tall * 0.4 - bw;
         const by = wide < 640 ? p.y - tall * 1.06 - bh : p.y - tall * 0.82 - bh / 2;
-        cloud.current.style.transform = `translate3d(${Math.max(10, Math.min(wide - bw - 10, bx))}px,${Math.max(8, Math.min(h - bh - 8, by))}px,0)`;
+        cloud.current.style.transform = `translate3d(${Math.max(10, Math.min(wide - bw - 10, bx))}px,${Math.max(near && live.current.far && wide < 640 ? 66 : 8, Math.min(h - bh - 8, by))}px,0)`;
       }
     };
 
@@ -400,6 +424,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
             turned = { angle: 0, turn: 0 };
             const gently = fellFrom < 0.22;
             start(dizzy ? "shake" : gently ? "soft" : "land");
+            chirp("land");
             say(dizzy ? "spin" : gently ? "soft" : "land");
             dizzy = false;
           }
@@ -409,21 +434,26 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
         if (!leap.from && (Math.abs(p.tall - tall) > 4 || Math.abs(p.x - x) > 3)) leap.crouch = now;
         if (!leap.from) (p.x += (x - p.x) * (1 - Math.exp(-dt * 9))), (p.y = floor);
         const t = now - leap.crouch;
-        if (t > 0.34) {
+        if (t > 0.72) {
           leap.from ||= now;
           const flight = jumpOn(leap.planet);
           const s = now - leap.from;
-          if (leap.planet === "moon" && !leap.said && s > flight.time * 0.42) (leap.said = true), say("moon", true);
+          if (!s && leap.planet !== "earth") say("up", true), voice.now().made?.[SAYS.up[0].en] || chirp("whee");
+          if (leap.words !== null && !leap.said && s > leap.words) (leap.said = true), say("moon", true);
           p.y = floor - (flight.at(Math.min(s, flight.time)) / TALL) * p.tall;
           p.vy = (p.y - wasY) / Math.max(dt, 0.001);
           if (s >= flight.time) {
             state = "stand";
             p.y = floor;
             p.vy = 0;
-            impact = -0.16;
+            impact = -0.2;
             landed(leap.planet);
-            feel(leap.planet === "earth" ? "proud" : "excited", 1.8);
+            feel(leap.planet === "earth" ? "proud" : leap.planet === "moon" ? "confused" : "excited", 2.2);
             leap = null;
+            // One small bounce, with a seventh of the speed, under the same gravity.
+            state = "hop";
+            p.vx = 0;
+            p.vy = -((PUSH / 7) * p.tall) / TALL;
           }
         }
       } else if (state === "hop") {
@@ -531,24 +561,33 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       }
       wish.look = { ...look };
       if (!calmly && now > blink) {
-        if (now > blink + 0.13) blink = now + 2 + Math.random() * 4;
+        // Now and then two blinks together, never at a fixed time.
+        if (now > blink + 0.13) blink = now + (Math.random() < 0.18 ? 0.12 : 1.4 + Math.random() * 4.6);
         else wish.blink = 1;
       }
       let emotion: Emotion = now < mood.until ? mood.emotion : excited > 0.75 ? "playful" : (seen || spark) && near ? "curious" : "neutral";
       if (state === "stand" && !act && !hold && !calmly) {
         // By itself, at its own times and in no fixed order.
         if (idle < 5) alone = Math.max(alone, now + 3 + Math.random() * 4);
-        else if (now > alone && !asleep && !tired && !leap && !spark && !level()) {
+        else if (now > alone && !asleep && !tired && !leap && !spark && !speech()) {
           const list = near ? ALONE.big : ALONE.small;
           let pick = Math.floor(Math.random() * list.length);
           if (list[pick] === lately) pick = (pick + 1) % list.length;
           lately = list[pick];
           start(lately, Math.random() < 0.5 ? -1 : 1);
+          if (near) lately === "count" || lately === "look" ? chirp("hum") : lately === "inspect" ? chirp("rustle") : lately === "peek" && chirp("curious");
           alone = now + (near ? 6 : 13) + Math.random() * (near ? 6 : 14);
         }
-        if (!asleep && idle > NAP && !tired) (tired = now), start("yawn"), near && say("doze", true);
+        if (!asleep && idle > NAP && !tired) (tired = now), start("yawn"), near && (voice.now().on ? chirp("yawn") : null, say("doze", true));
         if (tired && idle < NAP) tired = 0;
         if (tired && now - tired > 2.4) (asleep = true), (tired = 0);
+      }
+      if (!calmly && state === "stand" && !asleep) {
+        // Its weight goes from one foot to the other, the eyes are never quite still, and the feather catches a little air.
+        wish.roll += 0.022 * Math.sin(now * 0.61) + 0.014 * Math.sin(now * 0.23 + 1);
+        wish.head.roll += 0.03 * Math.sin(now * 0.37 + 2);
+        wish.look.x += 0.05 * Math.sign(Math.sin(now * 1.9) + Math.sin(now * 0.83));
+        if (now > twitch && !act) (kick = { x: (Math.random() - 0.5) * 0.9, z: Math.random() * 0.3, until: now + 0.12 }), (twitch = now + 5 + Math.random() * 9);
       }
       if (asleep) (emotion = "asleep"), (wish.look = { x: 0, y: -0.4 });
       if (act) {
@@ -571,7 +610,9 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
           wish.blink = 1;
           wish.head.roll = Math.max(-0.3, Math.min(0.3, -dx * 1.4));
           wish.head.nod = 0.08;
-          squash = 0.95;
+          // It leans into the hand.
+          wish.roll = Math.max(-0.14, Math.min(0.14, -dx * 0.7));
+          squash = 0.95 + 0.015 * Math.sin(now * 9);
         } else if (hold.mode === "pull" && hold.part === "feather") (wish.crest = { x: dx * 3.2, z: dy * 2 }), (emotion = "surprised"), (wish.head.roll -= dx * 0.5), (wish.look = { x: dx, y: 1 });
         else if (hold.mode === "pull") (wish.tail = { x: dx * 3, y: -dy * 3 }), (wish.roll = -dx * 0.25), act || (emotion = "surprised");
         else if (hold.mode === "press" && now - hold.at > 0.6) {
@@ -599,16 +640,39 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
         else (squash = 1.03), (wish.roll = (p.vx / p.tall) * -0.05), (wish.wing = -0.2);
       } else if (state === "stand" && next.crouch) (squash = 0.8), (wish.wing = 0.4), (emotion = "focused");
       else if (state === "jump" && leap) {
-        // Pressed together before it leaves the ground, long while it rises, and the wings help it to land.
-        if (!leap.from) (squash = 0.78), (emotion = "focused"), (wish.wing = 0.5), (wish.look = { x: 0, y: 1 });
-        else (squash = p.vy < 0 ? 1.1 : 1.02), (emotion = "excited"), (wish.hang = 0.6), (wish.wing = -0.6), (wish.flap = leap.planet === "earth" ? 0 : 0.25);
+        // Down, a breath, a look to the sky, and off. Up with wide wings and joy, near the top a look down, and then ready for the ground.
+        const wait = now - leap.crouch, flight = jumpOn(leap.planet).time, k = leap.from ? (now - leap.from) / flight : 0;
+        const long = flight > 1;
+        if (!leap.from) (squash = wait < 0.12 ? 0.94 : wait < 0.56 ? 0.8 : 0.72), (emotion = "focused"), (wish.wing = wait < 0.4 ? 0.3 : 0.65), (wish.look = { x: 0, y: wait < 0.3 ? -0.6 : 1 }), (wish.pitch = 0.08);
+        else if (k < (long ? 0.36 : 0.45)) (squash = 1.12), (emotion = "excited"), (wish.wing = -0.75), (wish.hang = 0.7), (wish.look = { x: 0, y: 0.9 }), (wish.pitch = -0.08);
+        else if (long && k < 0.8) (squash = 1.02), (emotion = k < 0.52 ? "startled" : "confused"), (wish.wing = -0.45), (wish.flap = k > 0.44 && k < 0.6 ? 0.5 : 0), (wish.hang = 1), (wish.look = { x: k > 0.62 ? 0.5 : -0.2, y: -1 }), (wish.head.nod = 0.16);
+        else (squash = 1.05), (emotion = "focused"), (wish.wing = -0.9), (wish.hang = 0.3), (wish.look = { x: 0, y: -0.9 }), (wish.head.nod = 0.1), (wish.pitch = 0.05);
       }
       impact *= Math.exp(-dt * 9);
       if (mouse && hold) mouse.at = now;
       wish.squash = squash + impact;
       wish.emotion = emotion;
-      const loud = level();
-      if (loud) wish.beak = Math.max(wish.beak, loud * 0.17), (wish.head.nod += loud * 0.05);
+      // ---- Speaking ----
+      const says = calmly ? null : speech();
+      if (says) {
+        talked = now;
+        if (says.about) {
+          // A breath before the first word, and the eyes go to the person.
+          wish.head.nod -= 0.07;
+          wish.squash += 0.025;
+          if (!act && !hold && state === "stand") wish.look = { x: 0, y: 0.1 };
+        } else {
+          wish.talks = true;
+          wish.beak = says.open * 0.2;
+          // An important word gets a nod and the brows. Between two sentences it blinks once.
+          wish.head.nod += says.open * 0.03 + says.stress * 0.13;
+          wish.head.roll += 0.05 * Math.sin(now * 1.7);
+          wish.brow = says.stress * 0.035;
+          if (says.pause && !paused && blink > now + 0.4) blink = now;
+          paused = says.pause;
+        }
+      } else if (now - talked < 0.5 && !act && state === "stand") wish.head.nod += 0.05;
+      el.dataset.beak = says && !says.about ? says.open.toFixed(2) : "";
       body.move(wish, dt, calmly);
       place(p.tall, h, floor);
       body.draw();
@@ -648,6 +712,10 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
     if (live.current.near) return;
     setNear(true);
     say("hello", true);
+    // The words for the first touches are fetched now, one after the other, so that a sound comes with its movement and not after it.
+    void (async () => {
+      for (const key of ["feather", "tail", "stroke", "nose", "cheek", "wing", "belly", "lift", "land", "earth", "invite", "up", "moon", "why"] as Say[]) await prime(SAYS[key][0].en);
+    })();
     requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
   };
   forwards.current = forward;
@@ -741,10 +809,15 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
         {PLACES.map((x) => <div key={x} className={`absolute inset-0 rounded-[50%_50%_0_0/3.2rem_3.2rem_0_0] shadow-[inset_0_2px_0_rgb(255_226_150/0.35)] transition-opacity duration-[400ms] ${x === planet ? "" : "opacity-0"}`} style={{ background: GROUND[x] }} />)}
       </div>
       <div ref={lines}>
+        {/* Phi as it was at the top of each jump, in the same scale. */}
+        {done.map((m) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={m.planet} src={quillSrc("surprised")} alt="" className={`pointer-events-none fixed left-1/2 top-0 z-40 opacity-30 [--side:-1] sm:[--side:1] ${explains ? "max-sm:hidden" : ""}`} style={{ height: m.tall, transform: `translate(calc(-50% + var(--side) * ${SIDE[m.planet] * m.tall}px), calc(var(--floor) - ${m.up + m.tall * 0.98}px))` }} />
+        ))}
         {done.map((m) => {
           const { height, time } = jumpOn(m.planet);
           return (
-            <p key={m.planet} data-testid={`phi-mark-${m.planet}`} className="pointer-events-none fixed left-1/2 top-0 z-40 w-[min(34rem,94vw)] border-t-2 border-dashed border-action text-right font-mono text-lg leading-tight" style={{ transform: `translate(-50%, calc(var(--floor) - ${m.up}px))` }}>
+            <p key={m.planet} data-testid={`phi-mark-${m.planet}`} className={`pointer-events-none fixed left-1/2 top-0 z-40 w-[min(34rem,94vw)] border-t-2 border-dashed border-action text-right font-mono text-lg leading-tight ${explains ? "max-sm:hidden" : ""}`} style={{ transform: `translate(-50%, calc(var(--floor) - ${m.up}px))` }}>
               <span className="mt-1 inline-block bg-surface/90 px-2 py-0.5 text-left"><b className="font-heading text-xl font-normal text-link">{word(PLANETS[m.planet].name, language)}</b><br />{height.toFixed(2)} m<br />{time.toFixed(2)} s</span>
             </p>
           );
@@ -752,7 +825,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       </div>
       {far && (
         <p role="status" className="fixed left-3 right-16 top-3 z-40 text-base leading-snug text-muted sm:inset-x-24 sm:text-center" data-testid="phi-scale">
-          {en ? `Same jump everywhere: ${PUSH} m/s upwards. One scale, real time. Phi is ${TALL} m tall, seen from further back.` : `সবখানে একই লাফ: ওপরের দিকে ${PUSH} m/s। মাপ একটাই, সময় আসল। ফাই ${TALL} m লম্বা, ক্যামেরা একটু পেছনে।`}
+          {en ? <>Same push everywhere: {PUSH} m/s.<br className="sm:hidden" /> One scale, real time.<span className="max-sm:hidden"> Phi is {TALL} m tall, seen from further back.</span></> : `সবখানে একই লাফ: ওপরের দিকে ${PUSH} m/s। মাপ একটাই, সময় আসল। ফাই ${TALL} m লম্বা, ক্যামেরা একটু পেছনে।`}
         </p>
       )}
       <div ref={shade} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-40 rounded-[50%] bg-[radial-gradient(closest-side,rgb(10_6_0/0.95),rgb(10_6_0/0.6)_45%,transparent)]" style={{ width: 0 }} />
@@ -777,7 +850,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
             <div ref={ember} aria-hidden="true" data-testid="phi-ember" onPointerDown={(e) => hands.current?.grab(e)} className="fixed left-0 top-0 z-50 -ml-6 -mt-6 h-12 w-12 cursor-grab touch-none rounded-full bg-[radial-gradient(circle,#fff_0_9%,#ffe08a_16%,rgb(255_190_60/0.55)_30%,transparent_68%)]" />
           )}
           {explains && done.length > 0 && (
-            <div className="fixed left-3 top-[17.5rem] z-50 max-w-[min(21rem,calc(100vw-1.5rem))] border-l-2 border-action bg-surface/95 px-4 py-3 text-lg leading-snug sm:left-8 sm:top-24" data-testid="phi-physics">
+            <div className="fixed left-3 top-20 z-50 max-w-[min(21rem,calc(100vw-1.5rem))] border-l-2 border-action bg-surface/95 px-4 py-3 text-lg leading-snug sm:left-8 sm:top-24" data-testid="phi-physics">
               <p>{en ? `Phi leaves the ground with ${PUSH} m/s each time. Weaker gravity takes that speed away more slowly.` : `প্রতিবার ফাই ${PUSH} m/s বেগে মাটি ছাড়ে। মহাকর্ষ দুর্বল হলে সেই বেগ কমতে বেশি সময় লাগে।`}</p>
               <p className="mt-2 font-mono text-base">h = v² ÷ (2g)<br />t = 2v ÷ g</p>
               <ul className="mt-2 font-mono text-base">
@@ -786,9 +859,9 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
             </div>
           )}
           <button type="button" className={`${BUTTON} fixed right-3 top-3 z-50 w-11 !px-0 sm:right-5 sm:top-5`} data-testid="phi-away" onClick={away} aria-label={en ? "Back to the page" : "পাতায় ফিরে যাও"}>✕</button>
-          <div ref={bar} className="fixed inset-x-0 bottom-3 z-50 mx-auto flex w-fit max-w-[calc(100vw-1rem)] flex-col items-center gap-2" data-testid="phi-bar">
+          <div ref={bar} className="fixed inset-x-0 bottom-3 z-50 mx-auto flex w-fit max-w-[calc(100vw-1rem)] flex-col items-center gap-2.5" data-testid="phi-bar">
             {done.length > 0 ? (
-              <div className="flex flex-wrap justify-center gap-2" data-testid="phi-places">
+              <div className="flex flex-wrap justify-center gap-2.5" data-testid="phi-places">
                 {PLACES.map((x) => (
                   <button key={x} type="button" data-testid={`phi-jump-${x}`} aria-pressed={x === planet} className={`${BUTTON} ${x === planet ? "!border-link text-link" : ""}`} onClick={() => jumpOnto(x)}>{word(PLANETS[x].name, language)}</button>
                 ))}
@@ -796,7 +869,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
                 {done.length > 1 && <button type="button" data-testid="phi-python" className={`${BUTTON} !border-action`} onClick={() => go(PYTHON[0].href!)}>{en ? "Write the Python" : "পাইথন লেখো"} →</button>}
               </div>
             ) : offers.length > 0 && (
-              <div className="flex flex-wrap justify-center gap-2">
+              <div className="flex flex-wrap justify-center gap-2.5">
                 {offers.map((o) => (
                   <button key={o.label.en} type="button" data-testid="phi-offer" className={`${BUTTON} !border-action`} onClick={() => (o.href === LAB ? throwIt() : o.href ? go(o.href) : o.text && hear(word(o.text, language)))}>{word(o.label, language)}{o.href ? " →" : ""}</button>
                 ))}
@@ -809,7 +882,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
                 <button type="button" className={BUTTON} data-testid="phi-ask" onClick={ask}>{en ? "All talks" : "সব কথা"}</button>
               </form>
             )}
-            <div className="flex items-center justify-center gap-2">
+            <div className="flex items-center justify-center gap-2.5">
               <button type="button" className={BUTTON} data-testid="phi-jump" onClick={() => jumpOnto(planet)}>{done.length ? (en ? "Jump again" : "আবার লাফ") : en ? "Jump" : "লাফ"}</button>
               {!quiet && <button type="button" className={`${BUTTON} motion-reduce:hidden`} data-testid="phi-spark-go" disabled={glows} onClick={() => hands.current?.spark()}>{en ? "Spark" : "আলো"}</button>}
               <button type="button" className={BUTTON} data-testid="phi-talk" aria-expanded={talks} onClick={() => setTalks(!talks)}>{en ? "Talk" : "কথা বলো"}</button>

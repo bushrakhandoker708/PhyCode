@@ -1,7 +1,9 @@
 // The living Phi: the jump, the swing, the spark and the words. Run: node --no-warnings --experimental-strip-types tests/alive.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { ACTS, ALONE, catches, FACES, jumpOn, leapTo, PLANETS, PUSH, roam, SAYS, sayFor, Spring, swing, TALL, wantsCode } from "../src/phi/alive.ts";
+import { LONG, samplesOf } from "../src/phi/chirp.ts";
+import { hissing, loudness, speechAt } from "../src/phi/voice.ts";
+import { ACTS, ALONE, catches, FACES, jumpOn, leapTo, reactionTo, TOUCHED, wordsAt, PLANETS, PUSH, roam, SAYS, sayFor, Spring, swing, TALL, wantsCode } from "../src/phi/alive.ts";
 
 // The jump: the same push everywhere, h = v^2 / 2g and t = 2v / g.
 for (const [planet, height, time] of [["earth", 0.46, 0.61], ["moon", 2.78, 3.7], ["mars", 1.21, 1.62]]) {
@@ -46,6 +48,29 @@ for (const [key, list] of Object.entries(SAYS)) {
   assert.ok(quiet > 10, key);
 }
 assert.ok(wantsCode("Can we calculate that?") && wantsCode("show me the python") && !wantsCode("jump again"));
+
+// Touched again and again: another move each time, and all of them exist.
+for (const [part, acts] of Object.entries(TOUCHED)) { for (const act of acts) assert.ok(ACTS[act], act); for (let n = 0; n < 9; n++) assert.notEqual(reactionTo(part, n), reactionTo(part, n + 1), part); }
+
+// The words in the air end before the feet touch the ground, and a sentence that is too long is left out and never cut or squeezed in.
+const air = jumpOn("moon").time;
+for (const long of [0.8, 1.4, 2, 2.6, 2.9]) { const at = wordsAt(air, long); assert.ok(at > 0.2 && at + long < air - 0.45, `${long}`); }
+assert.equal(wordsAt(air, 3.6), null);
+assert.equal(wordsAt(jumpOn("earth").time, 1), null);
+
+// The beak: open with a vowel, nearly closed with a hiss, closed in a pause and after the end, and a nod for a loud word.
+const rate = 24000, tone = (f, a, s) => Array.from({ length: Math.round(rate * s) }, (_, i) => a * Math.sin((2 * Math.PI * f * i) / rate)), hush = (s) => Array(Math.round(rate * s)).fill(0);
+const talk = Float32Array.from([...tone(220, 0.4, 0.6), ...hush(0.4), ...tone(6000, 0.4, 0.3), ...hush(0.3), ...tone(220, 0.3, 0.5), ...tone(220, 0.8, 0.2)]);
+const [heard, hiss] = [loudness(talk, rate), hissing(talk, rate)], at = (s) => speechAt(heard, hiss, s);
+assert.ok(at(0.3).open > 0.5 && !at(0.3).pause);
+assert.ok(at(0.8).open === 0 && at(0.8).pause);
+assert.ok(at(1.15).open < at(0.3).open * 0.6, "hiss");
+assert.ok(at(2.2).stress > 0.4 && at(1.9).stress < 0.1, "stress");
+assert.ok(at(9).open === 0 && at(9).pause);
+
+// The small sounds: none is silent, too loud or cut off, and each has its own length.
+assert.equal(new Set(Object.values(LONG)).size, Object.keys(LONG).length);
+for (const name of Object.keys(LONG)) { const x = samplesOf(name, rate); const top = Math.max(...x.map(Math.abs)); assert.ok(top > 0.05 && top <= 0.9, `${name} ${top}`); assert.ok(Math.abs(x[0]) < 0.05 && Math.abs(x.at(-1)) < 0.05, `${name} ends`); }
 
 // Every recording that is named is there.
 const made = JSON.parse(fs.readFileSync("public/phi-voice/v2/lines.json", "utf8"));

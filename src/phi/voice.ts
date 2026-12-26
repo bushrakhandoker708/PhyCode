@@ -106,15 +106,18 @@ export function turnSound(on: boolean) {
 }
 /** How loud each thirtieth of a second of a file is, from 0 to 1. Only for the beak: the sound itself never waits for it. */
 const STEP = 1 / 30;
-const heights = new Map<string, number[]>();
+/** For each file: how loud it is, how much of it is hiss (s, f, t), and how long it lasts. */
+const heights = new Map<string, { loud: number[]; hiss: number[]; long: number; at?: string }>();
 let loud: { file: string } | null = null;
 let word = 0;
 async function measure(file: string) {
-  if (heights.has(file)) return;
-  heights.set(file, []);
+  if (heights.get(file)?.long) return;
+  heights.set(file, { loud: [], hiss: [], long: 0 });
   try {
-    const sound = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await (await fetch(file)).arrayBuffer());
-    heights.set(file, loudness(sound.getChannelData(0), sound.sampleRate));
+    const data = await (await fetch(file)).blob();
+    const sound = await new OfflineAudioContext(1, 1, 24000).decodeAudioData(await data.arrayBuffer());
+    const samples = sound.getChannelData(0);
+    heights.set(file, { loud: loudness(samples, sound.sampleRate), hiss: hissing(samples, sound.sampleRate), long: sound.duration, at: URL.createObjectURL(data) });
   } catch {} // The beak stays closed. The words are still heard.
 }
 export function loudness(samples: Float32Array, rate: number): number[] {
@@ -130,13 +133,65 @@ export function loudness(samples: Float32Array, rate: number): number[] {
   // What is nearly silent is a pause between words, so the beak closes there.
   return top < 1e-4 ? out.map(() => 0) : out.map((x) => (x / top < 0.06 ? 0 : Math.pow(x / top, 0.65)));
 }
-/** How loud Phi is right now, from 0 to 1. */
-export function level(): number {
-  if (!state.speaking) return 0;
-  if (loud && player && !player.paused) return heights.get(loud.file)?.[Math.floor(player.currentTime / STEP)] ?? 0;
-  // A voice of the device tells no loudness, only where a word begins.
-  return word ? Math.max(0, 0.8 - (performance.now() - word) / 260) : 0;
+/** 0 for an open vowel, up to 1 for a hiss: how often the sound crosses zero. A beak is nearly closed for an s and open for an a. */
+export function hissing(samples: Float32Array, rate: number): number[] {
+  const size = Math.max(1, Math.round(rate * STEP));
+  const out: number[] = [];
+  for (let at = 0; at < samples.length; at += size) {
+    const end = Math.min(samples.length, at + size);
+    let turns = 0;
+    for (let i = at + 1; i < end; i++) if (samples[i] >= 0 !== samples[i - 1] >= 0) turns++;
+    out.push(Math.max(0, Math.min(1, ((turns / (end - at)) * rate) / 2 / 3500 - 0.25)));
+  }
+  return out;
 }
+/** What the sound does at this moment, for the beak and the head. */
+export interface Speech {
+  /** The sound was asked for and is not heard yet: time to take a breath. */
+  about: boolean;
+  /** How far the beak is open, 0 to 1. */
+  open: number;
+  /** An important word: clearly louder than the words before it. 0 to 1. */
+  stress: number;
+  /** Between two words or sentences. */
+  pause: boolean;
+}
+/** The same for any recording: read from its loudness at `at` seconds. */
+export function speechAt(loud: number[], hiss: number[], at: number): Speech {
+  const k = Math.max(0, at / STEP - 0.5), i = Math.floor(k), f = k - i;
+  const get = (list: number[], n: number) => list[Math.max(0, Math.min(list.length - 1, n))] ?? 0;
+  if (i >= loud.length) return { about: false, open: 0, stress: 0, pause: true };
+  const now = get(loud, i) * (1 - f) + get(loud, i + 1) * f;
+  let before = 0, n = 0;
+  for (let b = i - 18; b < i - 2; b++) if (b >= 0 && loud[b] > 0) (before += loud[b]), n++;
+  const usual = n ? before / n : 0.55;
+  const pause = [-1, 0, 1, 2].every((d) => get(loud, i + d) < 0.12);
+  return { about: false, open: now < 0.08 ? 0 : now * (1 - 0.6 * get(hiss, i)), stress: Math.max(0, Math.min(1, (now - usual - 0.12) * 2.4)), pause };
+}
+/** Null while Phi is silent. The beak has a little weight, so it looks a moment ahead, and then it opens together with the sound. */
+const AHEAD = 0.05;
+export function speech(): Speech | null {
+  if (!state.speaking) return null;
+  if (loud && player && !player.paused && player.currentTime > 0) {
+    const own = heights.get(loud.file);
+    return own ? speechAt(own.loud, own.hiss, player.currentTime + AHEAD) : { about: false, open: 0, stress: 0, pause: true };
+  }
+  // A voice of the device tells no loudness, only where a word begins.
+  if (word) return { about: false, open: Math.max(0, 0.8 - (performance.now() - word) / 260), stress: 0, pause: false };
+  return { about: true, open: 0, stress: 0, pause: true };
+}
+/** How loud Phi is right now, from 0 to 1. */
+export const level = (): number => speech()?.open ?? 0;
+/** Fetches a sentence before its moment comes, so that it starts at once. Gives how long it lasts in seconds, or null without a recording. */
+export async function prime(line: string): Promise<number | null> {
+  if (!state.on) return null;
+  await prepare();
+  const file = state.made?.[line.trim()];
+  if (!file) return null;
+  await measure(file);
+  return heights.get(file)?.long || null;
+}
+
 const play = (file: string, beak = true) =>
   new Promise<void>((done, fail) => {
     player ??= new Audio();
@@ -146,7 +201,9 @@ const play = (file: string, beak = true) =>
     own.onplaying = () => clearTimeout(late);
     own.onended = own.onpause = end(done);
     own.onerror = end(() => fail(new Error(file)));
-    own.src = file;
+    // What was fetched already starts at once. The name of the file stays on the player.
+    own.dataset.file = file;
+    own.src = heights.get(file)?.at ?? file;
     loud = beak ? { file } : null;
     if (beak) void measure(file);
     own.play().catch((error) => end(() => fail(error))());

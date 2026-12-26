@@ -38,6 +38,10 @@ export interface Wish {
   /** Eyes to the beak. */
   cross: number;
   beak: number;
+  /** It speaks: then only the sound opens the beak, and not the face. */
+  talks: boolean;
+  /** Brows up. */
+  brow: number;
   head: { nod: number; roll: number; yaw: number };
   /** A finger bends the feathers: sideways, and to the front. */
   crest: { x: number; z: number } | null;
@@ -48,7 +52,7 @@ export interface Wish {
   speed: { x: number; y: number };
   blink: number;
 }
-export const calm = (): Wish => ({ emotion: "neutral", look: { x: 0, y: 0 }, yaw: 0, roll: 0, hangs: null, pitch: 0, squash: 1, flap: 0, hang: 0, cross: 0, beak: 0, head: { nod: 0, roll: 0, yaw: 0 }, crest: null, tail: null, wing: 0, arm: 0, speed: { x: 0, y: 0 }, blink: 0 });
+export const calm = (): Wish => ({ emotion: "neutral", look: { x: 0, y: 0 }, yaw: 0, roll: 0, hangs: null, pitch: 0, squash: 1, flap: 0, hang: 0, cross: 0, beak: 0, talks: false, brow: 0, head: { nod: 0, roll: 0, yaw: 0 }, crest: null, tail: null, wing: 0, arm: 0, speed: { x: 0, y: 0 }, blink: 0 });
 
 type Joint = THREE.Object3D & { userData: { rest: THREE.Vector3 } };
 /** Bends everything that hangs on this joint, more towards the end, like a real feather. */
@@ -199,10 +203,10 @@ export class Body {
     const shut = 1 - w.blink;
     s.openL.to = f.open[0] * shut;
     s.openR.to = f.open[1] * shut;
-    s.brow.to = f.brow - w.blink * 0.02;
+    s.brow.to = f.brow + w.brow - w.blink * 0.02;
     s.tilt.to = f.tilt;
     s.skew.to = f.skew;
-    s.beak.to = Math.max(f.beak, w.beak);
+    s.beak.to = w.talks ? w.beak + f.beak * 0.12 : Math.max(f.beak, w.beak);
     s.squash.to = w.squash * (asleep ? 0.86 : 1);
     s.yaw.to = w.yaw + s.hy.x * 0.32;
     s.roll.to = w.roll;

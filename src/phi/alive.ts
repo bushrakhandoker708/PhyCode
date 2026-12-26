@@ -7,11 +7,11 @@ import { t, type T } from "./words.ts";
  */
 export const aliveOn = () => process.env.NEXT_PUBLIC_PHI_ALIVE === "1";
 
-export type Emotion = "neutral" | "happy" | "curious" | "excited" | "surprised" | "confused" | "thinking" | "sleepy" | "asleep" | "playful" | "focused" | "proud" | "embarrassed" | "concerned" | "laughing" | "startled" | "suspicious" | "relieved";
+export type Emotion = "neutral" | "happy" | "curious" | "excited" | "surprised" | "confused" | "thinking" | "sleepy" | "asleep" | "playful" | "focused" | "proud" | "embarrassed" | "concerned" | "laughing" | "startled" | "suspicious" | "relieved" | "squint" | "annoyed" | "listening" | "celebrating";
 export type Activity = "idle" | "observing" | "playing" | "petted" | "dragged" | "falling" | "flying" | "jumping" | "sleeping";
 export type Part = "head" | "nose" | "cheek" | "feather" | "tail" | "wing" | "belly" | "feet";
 export type Planet = "earth" | "moon" | "mars";
-export type Act = "pat" | "boop" | "smile" | "ruffle" | "turn" | "flutter" | "tickle" | "hop" | "dodge" | "yawn" | "wake" | "shake" | "dance" | "land" | "look" | "cheer" | "miss" | "balance" | "point" | "soft" | "inspect" | "reach" | "sneeze" | "peek" | "count";
+export type Act = "pat" | "boop" | "smile" | "ruffle" | "turn" | "flutter" | "tickle" | "hop" | "dodge" | "yawn" | "wake" | "shake" | "dance" | "land" | "look" | "cheer" | "miss" | "balance" | "point" | "soft" | "inspect" | "reach" | "sneeze" | "peek" | "count" | "nuzzle" | "shield" | "guard" | "huff" | "nudge";
 
 /** A face, in the measures of the model. The first ones are the ten poses of the character package. */
 export interface Face {
@@ -49,6 +49,11 @@ export const FACES: Record<Emotion, Face> = {
   startled: face(1.2, { brow: 0.06, tilt: 0.16, beak: 0.13, crest: -0.3, wing: -0.55, nod: -0.1 }),
   suspicious: face([0.42, 0.62], { brow: -0.03, skew: -0.2, crest: 0.16, wing: 0.55, roll: 0.16 }),
   relieved: face(0, { shut: "sleep", brow: 0, beak: 0.05, crest: 0.16, wing: 0.42, nod: 0.05 }),
+  squint: face(0.34, { brow: -0.05, tilt: -0.22, crest: 0.3, wing: 0.3, nod: 0.06 }),
+  // Annoyed only in play: one eye still looks whether you are laughing.
+  annoyed: face([0.4, 0.56], { brow: -0.045, tilt: -0.44, beak: 0, crest: 0.1, wing: 0.75, nod: -0.05 }),
+  listening: face(0.98, { brow: 0.025, skew: 0.08, crest: -0.14, wing: 0.24, roll: -0.13, nod: 0.03 }),
+  celebrating: face(0, { beak: 0.1, crest: -0.26, wing: -0.6, nod: -0.12 }),
   laughing: face(0, { beak: 0.12, crest: -0.12, wing: -0.2, nod: -0.05 }),
 };
 
@@ -121,7 +126,7 @@ export const SAYS = {
   stroke: [t("Okay, that's nice.", "আহা, ভালো লাগছে।"), t("Don't stop. This is important research.", "থেমো না। এটা জরুরি গবেষণা।")],
   nose: [t("Boop!", "টুং!"), t("That was my beak.", "ওটা আমার ঠোঁট।")],
   cheek: [t("Hehe!", "হিহি!"), t("Hey!", "এই যে!")],
-  feather: [t("Careful! That's my pencil.", "সাবধান! ওটা আমার পেন্সিল।"), t("It tickles!", "সুড়সুড়ি লাগছে!"), t("Careful. I've got equations in there.", "সাবধান। ওর ভেতরে সমীকরণ আছে।"), t("My most important scientific instrument.", "আমার সবচেয়ে জরুরি বৈজ্ঞানিক যন্ত্র।")],
+  feather: [t("Careful! That's my pencil.", "সাবধান! ওটা আমার পেন্সিল।"), t("Heyyy! That's my favourite feather!", "এইইই! ওটা আমার সবচেয়ে প্রিয় পালক!"), t("It tickles!", "সুড়সুড়ি লাগছে!"), t("Careful. I've got equations in there.", "সাবধান। ওর ভেতরে সমীকরণ আছে।"), t("My most important scientific instrument.", "আমার সবচেয়ে জরুরি বৈজ্ঞানিক যন্ত্র।")],
   tail: [t("You mean my tail?", "মানে আমার লেজটা?"), t("I was using that!", "ওটা তো আমার লাগছিল!")],
   wing: [t("Want to see me fly?", "আমার ওড়া দেখবে?"), t("Whoa!", "আরে!")],
   belly: [t("Okay, okay! You win!", "আচ্ছা আচ্ছা! তুমিই জিতলে!"), t("Hehe! Stop! No, don't stop.", "হিহি! থামো! না, থেমো না।")],
@@ -137,8 +142,10 @@ export const SAYS = {
   earth: [t("That was easy!", "এ তো সোজা!"), t("Pretty high!", "বেশ উঁচু!")],
   invite: [t("Want to see what happens on the Moon?", "চাঁদে কী হয়, দেখবে?")],
   moon: [t("Wait… why am I still up here?", "দাঁড়াও… আমি এখনও ওপরে কেন?")],
+  /** While it goes up. */
+  up: [t("Wheeee!", "হুইইই!")],
   mars: [t("Somewhere in between!", "মাঝামাঝি কোথাও!")],
-  why: [t("Same jump. Different gravity. Can you work out why?", "একই লাফ, আলাদা মহাকর্ষ। কেন, বের করতে পারবে?")],
+  why: [t("I jumped just as hard. So… what changed?", "আমি একই জোরে লাফ দিয়েছি। তাহলে… বদলাল কী?"), t("Same jump. Different gravity. Can you work out why?", "একই লাফ, আলাদা মহাকর্ষ। কেন, বের করতে পারবে?")],
   spark: [t("Wait a second.", "এক সেকেন্ড।"), t("Is that a spark?", "ওটা কি একটা আলো?")],
   caught: [t("Got it!", "পেয়ে গেছি!"), t("Aha!", "ধরেছি!")],
   missed: [t("Almost!", "প্রায় হয়ে গিয়েছিল!"), t("It moved!", "ওটা সরে গেল!")],
@@ -161,6 +168,25 @@ export const callPhi = () => (calling.come ? (calling.come(), true) : false);
 /** "Can we calculate that?", asked after a jump. */
 export const wantsCode = (text: string) => /calculat|work (it|that|this) out|python|\bcode\b|prove (it|that)|hisab|হিসাব|কোড|পাইথন/i.test(text);
 
+// ---------- Touched again ----------
+/** What a touch does the first, the second and every further time in a row. It gets less patient, and it never repeats one move. */
+export const TOUCHED: Record<Part, Act[]> = {
+  head: ["pat", "nudge", "huff"], nose: ["boop", "sneeze", "huff"], cheek: ["smile", "nudge", "huff"], feather: ["ruffle", "shield", "huff"],
+  tail: ["turn", "guard", "huff"], wing: ["flutter", "reach", "huff"], belly: ["tickle", "nudge", "huff"], feet: ["tickle", "balance", "huff"],
+};
+/** The next one: after three touches in a row it starts again with the second, so two that follow each other always differ. */
+export const reactionTo = (part: Part, times: number): Act => TOUCHED[part][times < 3 ? times : 1 + ((times - 1) % 2)];
+
+// ---------- The words in the air ----------
+/**
+ * When the sentence about the long flight begins, in seconds after take-off: near the highest point, but early enough that it ends while Phi is
+ * still in the air. The flight is never changed for the words. Null when the sentence does not fit into it.
+ */
+export function wordsAt(flight: number, long: number, before = 0.5): number | null {
+  const last = flight - before - long;
+  return last < 0.25 ? null : Math.min(flight * 0.4, last);
+}
+
 // ---------- The spark ----------
 /** Where the spark flies by itself, `s` seconds after it left the feather: -1 to 1 in both directions. It gets slower, so that everybody can be caught in the end. */
 export const roam = (s: number) => {
@@ -178,8 +204,18 @@ export interface Move { emotion?: Emotion; squash?: number; yaw?: number; roll?:
 const wave = (k: number, times: number) => Math.sin(k * Math.PI * 2 * times) * (1 - k);
 const during = (k: number, from: number, to: number) => k >= from && k < to;
 export const ACTS: Record<Act, { time: number; at: (k: number, side: number) => Move }> = {
-  // Pressed together first, then two blinks, and only then it looks up.
-  pat: { time: 1.5, at: (k) => ({ emotion: k < 0.25 ? "surprised" : "happy", squash: k < 0.1 ? 0.84 : 1, blink: during(k, 0.02, 0.12) || during(k, 0.2, 0.27) ? 1 : 0, nod: k < 0.12 ? 0.2 : k < 0.7 ? -0.12 : 0, crest: during(k, 0.3, 0.42) ? { x: 0.7, z: 0 } : during(k, 0.42, 0.54) ? { x: -0.7, z: 0 } : undefined }) },
+  // A tap on the forehead: eyes tight, back from the finger, and then it wants to know who that was.
+  pat: { time: 1.6, at: (k) => ({ emotion: k < 0.3 ? "squint" : k < 0.52 ? "surprised" : k < 0.8 ? "curious" : "happy", squash: k < 0.09 ? 0.84 : during(k, 0.3, 0.38) ? 1.06 : 1, pitch: k < 0.26 ? -0.2 : 0, nod: k < 0.26 ? 0.18 : k < 0.5 ? -0.12 : 0, blink: k < 0.1 || during(k, 0.34, 0.4) || during(k, 0.44, 0.5) ? 1 : 0, wing: k < 0.22 ? -0.35 : 0, crest: during(k, 0.6, 0.68) ? { x: 0.7, z: 0 } : during(k, 0.68, 0.76) ? { x: -0.7, z: 0 } : undefined }) },
+  // The second tap: it knows now, and gives a small push back.
+  nudge: { time: 1.4, at: (k, side) => ({ emotion: k < 0.18 ? "squint" : "playful", pitch: during(k, 0.3, 0.46) ? 0.26 : k < 0.18 ? -0.1 : 0, nod: during(k, 0.3, 0.46) ? 0.24 : 0, tilt: k > 0.46 ? -side * 0.2 : 0, squash: during(k, 0.18, 0.3) ? 0.9 : during(k, 0.3, 0.42) ? 1.08 : 1, blink: k < 0.12 ? 1 : 0 }) },
+  // After a stroke: the eyes open slowly, and it would like more.
+  nuzzle: { time: 1.7, at: (k, side) => ({ emotion: k < 0.4 ? "relieved" : "happy", tilt: k < 0.55 ? -side * 0.22 : 0, roll: k < 0.45 ? -side * 0.07 : 0, squash: k < 0.4 ? 0.95 : 1, look: k > 0.45 ? { x: side * 0.6, y: 0.35 } : undefined }) },
+  // The feather again: both wings go up around it, and it watches the hand.
+  shield: { time: 2.1, at: (k, side) => ({ emotion: k < 0.16 ? "startled" : k < 0.8 ? "suspicious" : "playful", wing: during(k, 0.12, 0.72) ? -1.35 : 0, nod: during(k, 0.12, 0.72) ? 0.14 : 0, tilt: during(k, 0.12, 0.72) ? -side * 0.18 : 0, squash: during(k, 0.12, 0.2) ? 0.88 : 1, look: during(k, 0.3, 0.5) ? { x: side, y: 0.6 } : during(k, 0.5, 0.72) ? { x: -side, y: 0.6 } : { x: 0, y: 0.9 } }) },
+  // The tail again: it turns the golden pencil away from the hand and holds a wing over it.
+  guard: { time: 2.4, at: (k) => ({ emotion: k < 0.2 ? "startled" : k < 0.78 ? "suspicious" : "relieved", yaw: during(k, 0.1, 0.76) ? 0.75 : 0, turn: during(k, 0.22, 0.76) ? -0.75 : 0, look: k < 0.76 ? { x: -0.9, y: -0.35 } : undefined, wing: during(k, 0.12, 0.76) ? 0.5 : 0, squash: during(k, 0.1, 0.18) ? 0.88 : 1, roll: during(k, 0.12, 0.76) ? -0.07 : 0 }) },
+  // Enough, for a moment: it turns its back a little, stamps, and cannot help looking whether you are still there.
+  huff: { time: 2.6, at: (k, side) => ({ emotion: k < 0.7 ? "annoyed" : "playful", yaw: k < 0.6 ? -side * 0.6 : 0, turn: k < 0.42 ? -side * 0.25 : during(k, 0.42, 0.6) ? side * 0.55 : 0, look: k < 0.42 ? { x: -side, y: 0.35 } : during(k, 0.42, 0.68) ? { x: side, y: 0 } : undefined, squash: during(k, 0.05, 0.14) ? 1.12 : during(k, 0.2, 0.26) || during(k, 0.32, 0.38) ? 0.9 : 1, blink: during(k, 0.06, 0.2) ? 1 : 0, wing: k < 0.6 ? 0.3 : 0 }) },
   boop: { time: 1.5, at: (k) => ({ emotion: k < 0.62 ? "surprised" : "laughing", cross: k < 0.6 ? 1 : 0, nod: k < 0.08 ? -0.22 : 0, squash: during(k, 0.6, 0.68) ? 0.9 : 1 }) },
   smile: { time: 1.4, at: (k, side) => ({ emotion: k < 0.15 ? "surprised" : "laughing", turn: k < 0.75 ? side * 0.55 : 0, tilt: k < 0.75 ? -side * 0.2 : 0 }) },
   ruffle: { time: 1.5, at: (k) => ({ emotion: k < 0.5 ? "surprised" : "embarrassed", look: k < 0.6 ? { x: 0, y: 1 } : undefined, nod: k < 0.5 ? -0.16 : 0 }) },
