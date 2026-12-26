@@ -410,7 +410,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       });
       // It never stands before the rocket: its body is to the right of its tail and above it. Before and after the flight it waits at the side of the picture.
       const flies = phase === "fly" && !hold && h < EDGE;
-      quill.frame({ pen: flies ? place : null, size: reach * (stage.upright ? 0.062 : 0.06), side: "right", low: phase === "done", beside: UP, eyes: place });
+      quill.frame({ pen: flies ? place : null, size: reach * (stage.upright ? 0.062 : 0.06), side: "right", low: phase === "done", beside: stage.camera.position.clone().lerp(UP, 0.45), eyes: place });
       return phase === "fly" || glow > 0 || !still || (phase === "done" && left > 0 && Boolean(climb?.v && climb.bound)) || (phase === "aim" ? past < 1 : past > 0);
     },
     shot: () => {
