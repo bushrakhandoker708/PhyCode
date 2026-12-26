@@ -483,7 +483,7 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
     }
     // "What about 25?" goes on with the quantity that was changed last.
     const only = /^\W*(?:(?:and|or|now|ok|okay|then|what|how|about|if|it|is|was|were|to|at|make|try|with|ar|আর|যদি|jodi|hole|হলে)\W+)*(\d+(?:\.\d+)?)\W*(?:হলে|hole|dile|দিলে|instead|now|then)?\W*$/.exec(raw.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6)));
-    if (only && last !== "decision" && !(fuller && kindOf(s).length)) return change({ [last]: { value: Number(only[1]) } });
+    if (only && last !== "decision" && !((fuller || /[\u0980-\u09ff]/.test(text)) && kindOf(s).length)) return change({ [last]: { value: Number(only[1]) } });
     return null;
   };
   const which = (c: Change) => answer({
