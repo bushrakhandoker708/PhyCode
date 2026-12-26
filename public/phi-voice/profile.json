@@ -1,15 +1,36 @@
 {
-  "folder": "v1",
+  "folder": "v2",
   "chime": "chime.wav",
   "profile": {
-    "version": 1,
-    "status": "In use until the final voice is chosen.",
+    "version": 2,
+    "name": "Sunny",
+    "status": "The final voice, chosen on 26 December 2026.",
     "model": "Kokoro 82M v1.0, ONNX, Apache 2.0",
-    "blend": { "af_heart": 1 },
+    "blend": {
+      "af_jessica": 1
+    },
     "speed": 1.0,
-    "pitch": 1.0,
+    "semitones": 2.5,
+    "tries": [
+      0.92,
+      0.98,
+      1.04,
+      1.1
+    ],
+    "question_lift_semitones": 0.8,
+    "exclamation_hop_semitones": 0.56,
     "language": "en-us",
-    "pronunciation": { "m/s": "metres per second", "km/s": "kilometres per second", "√(2GM/R)": "the square root of two G M over R", "×": "times", "÷": "divided by", "=": "is", "0.7": "zero point seven", "11.2": "eleven point two" },
-    "processing": "24 kHz to 48 kHz, loudness -16 LUFS, soft limit at 0.85, fades of 5 ms and 20 ms, MP3 mono 48 kbit/s"
+    "processing": "Every sentence is spoken alone at four speeds and the one with the liveliest melody is kept. Pitch and formants up 2.5 semitones together at an unchanged speaking speed, 48 kHz, loudness -16 LUFS, soft limit at 0.88, MP3 mono 64 kbit/s.",
+    "pronunciation": {
+      "m/s": "metres per second",
+      "km/s": "kilometres per second",
+      "√(2GM/R)": "the square root of two G M over R",
+      "×": "times",
+      "÷": "divided by",
+      "=": "is",
+      "0.7": "zero point seven",
+      "11.2": "eleven point two",
+      "PhyCode": "Fye-code"
+    }
   }
 }

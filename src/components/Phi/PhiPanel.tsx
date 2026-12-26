@@ -24,6 +24,7 @@ import { LOOKS, moodToPose, type Look } from "@/phi/quill";
 import { KNOWS, starters } from "@/phi/starters";
 import { SURPRISES } from "@/phi/play";
 import PhiPlay from "./PhiPlay";
+import { stop as silence } from "@/phi/voice";
 import VoiceButton, { DeviceVoice, useReadAloud, useVoice } from "./Voice";
 
 /** Bengali first when both are wanted. A text without a translation stays English. */
@@ -405,7 +406,8 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   // An answer that has no translation is shown in English, so it is read in English.
   const spoken = (language === "en" ? "en" : reply && !reply.reply.say.every((line) => line.bn) ? "en" : "bn") as "en" | "bn";
   const lines = reply ? heard(reply, spoken) : [];
-  useReadAloud(newest, lines);
+  useReadAloud(newest, testing ? [] : lines);
+  useEffect(() => void (testing && silence()), [testing]);
   /** Quill listens while somebody writes. It is never delighted here: nothing that was typed is a checked result. */
   const pose = thinking !== null ? "thinking" : text.trim() ? "curious" : speaking && moodToPose(mood) !== "unsure" ? "explaining" : moodToPose(mood);
 
@@ -661,7 +663,8 @@ const PhiDock: React.FC = () => {
     return () => window.removeEventListener("keydown", press);
   });
 
-  if (!ready) return null;
+  // The pages of the administrator show other people's data. Phi is not there.
+  if (!ready || router.pathname.startsWith("/admin")) return null;
   const last = talk[talk.length - 1];
   const mood: Mood = thinking !== null ? "thinking" : !online ? "offline" : isOpen ? (last?.from === "phi" ? last.reply.mood : "idle") : hello ? "investigating" : "idle";
   if (isOpen) return <Panel mood={mood} />;

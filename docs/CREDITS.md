@@ -40,7 +40,7 @@ PhyCode's own licence: none has been chosen yet, so none is granted (see the REA
 | Model | Use | Licence |
 |---|---|---|
 | Phi Diagnose | a small text classifier trained for PhyCode with scikit-learn (BSD 3-Clause), exported to run in the browser | PhyCode |
-| Kokoro-82M | the narration voice of the films and Phi's recorded answers (`public/phi-voice/v1`), made on the developer's computer | Apache 2.0 |
+| Kokoro-82M | the narration voice of the films and Phi's recorded answers (`public/phi-voice/v2`, the voice "Sunny" made from af_jessica; `v1` is the earlier voice), made on the developer's computer | Apache 2.0 |
 | Gemma | compared in the evaluation and used for some replies on the developer's computer only; not used on the public site | Gemma Terms of Use |
 
 ## Science sources

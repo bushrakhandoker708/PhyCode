@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import type { FilmFolder } from "@/films/folder";
+import PhiMoment from "./PhiMoment";
 import { clock, keepPlace, resumeAt, smallFirst } from "@/films/player";
 
 const QUIET = "inline-flex min-h-[44px] items-center rounded-md px-3 font-semibold text-link underline decoration-2 underline-offset-4 hover:text-heading";
@@ -110,6 +111,7 @@ const FilmPlayer: React.FC<{ film: FilmFolder; onAsk?: (at: number) => void }> =
         )}
       </div>
       <figcaption className="space-y-2">
+        {open && !failed && <PhiMoment film={film.name} now={now} video={video} />}
         {failed && <p role="alert" className="text-danger">This film could not be loaded. Check the connection, or read the transcript below.</p>}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {resumed !== null && (
