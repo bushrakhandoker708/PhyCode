@@ -385,7 +385,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   const lines = reply ? heard(reply, spoken) : [];
   useReadAloud(newest, lines, spoken);
   /** Quill listens while somebody writes. It is never delighted here: nothing that was typed is a checked result. */
-  const pose = thinking !== null ? "thinking" : text.trim() ? "curious" : speaking ? "explaining" : moodToPose(mood);
+  const pose = thinking !== null ? "thinking" : text.trim() ? "curious" : speaking && moodToPose(mood) !== "unsure" ? "explaining" : moodToPose(mood);
 
   const top = useRef<HTMLElement>(null);
   // On a touch screen the keyboard would jump up, so there only the panel is focused.
@@ -394,6 +394,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
     // The newest answer starts at the top of the panel, so its first line is read first.
     const answer = log.current?.querySelector<HTMLElement>(`[data-entry="${newest}"]`);
     if (log.current && answer) log.current.scrollTop = answer.offsetTop - 72;
+    else if (log.current && newest === undefined) log.current.scrollTop = 0;
   }, [newest]);
   useEffect(() => {
     document.documentElement.toggleAttribute("data-phi-wide", wide);
@@ -485,9 +486,9 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
         {talk.length === 0 && (
           <div className="flex min-h-full flex-col justify-end">
             <div className="phi-welcome mb-5 flex flex-col items-start gap-3">
-              {quill.on ? !quill.hidden && <PhiAvatar pose={pose} place="figure" size={112} reducedMotion={quill.quiet} /> : <PhiAvatar mood={mood} className="h-16 w-16" />}
+              {quill.on ? !quill.hidden && <PhiAvatar pose={pose} place="figure" size={112} reducedMotion={quill.quiet} className="max-[699px]:hidden" /> : <PhiAvatar mood={mood} className="h-16 w-16" />}
               <p className="font-heading text-3xl leading-tight">{word(t("What shall we work out?", "কী নিয়ে ভাবব?"), language)}</p>
-              <p className="text-base text-muted">
+              <p className="text-base text-muted max-[699px]:hidden">
                 <Say text={t("Ask about this page, your code or an equation. Or teach me something.", "এই পাতা, তোমার কোড বা একটা সূত্র নিয়ে জিজ্ঞেস করো। অথবা আমাকে কিছু শেখাও।")} language={language} />
               </p>
               <p className="text-base text-muted"><Say text={KNOWS} language={language} /></p>
@@ -616,6 +617,8 @@ const PhiDock: React.FC = () => {
   }, [isOpen]);
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
+      // A question that was tapped is gone, and the focus with it. Escape closes the panel then as well.
+      if (event.key === "Escape" && isOpen && document.activeElement === document.body) return close();
       if (!event.altKey || !event.shiftKey || event.code !== "KeyP") return;
       event.preventDefault();
       if (isOpen) close();

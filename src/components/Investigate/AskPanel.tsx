@@ -1,7 +1,7 @@
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
-import { useQuill } from "@/components/Phi/PhiProvider";
+import { usePhiState, useQuill } from "@/components/Phi/PhiProvider";
 import VoiceButton, { useReadAloud, useVoice } from "@/components/Phi/Voice";
 import { poseOf } from "@/phi/pose";
 import { primaryAction } from "@/components/Feedback/StatusPanel";
@@ -111,8 +111,10 @@ export default function AskPanel<E, A extends { do: string }>({ kit, chat, chang
   const { entries, lang, experiment } = chat;
   const quill = useQuill();
   useFocusRoom();
+  const { close: closePhi } = usePhiState();
   useEffect(() => {
     live.current = true;
+    closePhi(); // One talk at a time.
     if (window.matchMedia("(pointer: fine)").matches) field.current?.focus({ preventScroll: true });
     return () => void (live.current = false);
   }, []);
@@ -228,7 +230,6 @@ export default function AskPanel<E, A extends { do: string }>({ kit, chat, chang
           <PhiAvatar className="h-10 w-10 shrink-0" mood={busy ? "thinking" : "idle"} pose={quill.hidden ? undefined : !busy && text.trim() ? "curious" : !busy && speaking ? "explaining" : FACE[poseOf(busy ? null : ((last?.answer ?? { kind: "explain" }) as { kind: "explain" }))]} place="mark" size={44} />
           <h2 className="text-2xl leading-tight">{kit.title[lang]} <span className="font-mono text-lg text-muted">{kit.mark}</span></h2>
         </div>
-        <VoiceButton lines={done} tongue={spoken} />
         {earlier.length > 0 && <details data-testid="ask-earlier"><summary className="flex min-h-[44px] cursor-pointer items-center text-muted hover:text-link">{t(`Your earlier questions: ${earlier.length}`, `তোমার আগের প্রশ্ন: ${earlier.length}টি`)[lang]}</summary><div className="space-y-6 pt-2">{earlier.map(entry)}</div></details>}
         {last && entry(last)}
         {experiment && <Changes list={kit.changes(experiment)} lang={lang} undo={undo} whole={kit.undo[lang]} reset={() => change((c) => ({ ...c, experiment: null, past: [], stage: { kind: "film" } }))} />}
@@ -239,6 +240,7 @@ export default function AskPanel<E, A extends { do: string }>({ kit, chat, chang
         {!inside && row}
         <form className={`flex gap-2 ${chat.edit ? "max-lg:hidden" : ""}`} onSubmit={(e) => (e.preventDefault(), void ask(text))}>
           <input ref={field} value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={t("Your question", "তোমার প্রশ্ন")[lang]} aria-label={kit.title[lang]} className="min-h-[48px] min-w-0 flex-1 rounded border border-line bg-[#17170f] px-3 text-lg text-ink placeholder:text-muted focus:border-link" data-testid="ask-text" />
+          <VoiceButton small lines={done} tongue={spoken} />
           <button type="submit" disabled={busy || !text.trim()} className={`${primaryAction} disabled:opacity-60`} data-testid="ask-send">{t("Ask", "জিজ্ঞেস করো")[lang]}</button>
         </form>
       </div>

@@ -148,7 +148,8 @@ export class Stage {
   private cut = true;
   private times: number[] = [];
   private stuff = new Set<{ dispose: () => void }>();
-  private undo: (() => void)[] = [];
+  /** Runs when the world closes. */
+  readonly undo: (() => void)[] = [];
   private lost = false;
   /** Points for each screen point while things move, and whether the still picture is drawn with more. */
   private ratio = 1;
@@ -570,6 +571,15 @@ export class Stage {
     return p.z > 1 || p.z < -1 ? null : { x: ((p.x + 1) / 2) * this.width, y: ((1 - p.y) / 2) * this.height };
   }
 
+  /** Is this place on the page over a thing of the world? */
+  over(event: { clientX: number; clientY: number }, thing: THREE.Object3D): boolean {
+    const box = this.renderer.domElement.getBoundingClientRect();
+    const at = new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
+    if (Math.abs(at.x) > 1 || Math.abs(at.y) > 1) return false;
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(at, this.camera);
+    return ray.intersectObject(thing, true).length > 0;
+  }
   // Hands
   private pointers(canvas: HTMLCanvasElement) {
     const caster = new THREE.Raycaster();

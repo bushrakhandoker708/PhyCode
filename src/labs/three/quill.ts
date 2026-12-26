@@ -156,13 +156,34 @@ export class Quill {
     this.shade.visible = false;
     stage.scene.add(this.holder, this.line.line, this.dot, this.shade);
     stage.late = (dt) => this.late(dt);
-    let far = 0;
-    stage.handles.unshift({
-      targets: () => (this.holder.visible && this.wish?.tap ? [this.holder] : []),
-      cursor: "pointer",
-      start: () => void (far = 0),
-      move: (dx, dy) => void (far = Math.max(far, Math.hypot(dx, dy))),
-      end: () => far < 10 && this.wish?.tap?.(),
+    this.taps();
+  }
+  /** A tap on the bird. The page lays empty boxes over the canvas, so it listens to the whole page, and leaves every control alone. */
+  private taps() {
+    let from: { x: number; y: number } | null = null;
+    let lit: HTMLElement | null = null;
+    const hit = (event: MouseEvent) => {
+      const on = event.target as Element | null;
+      if (!this.wish?.tap || !this.holder.visible || !on?.closest?.("main") || on.closest("button, a, input, select, textarea, label, video, summary, [role=slider], .cm-editor")) return null;
+      return this.stage.over(event, this.holder) ? (on as HTMLElement) : null;
+    };
+    const down = (event: PointerEvent) => void (from = { x: event.clientX, y: event.clientY });
+    const click = (event: MouseEvent) => {
+      if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) < 10 && hit(event)) this.wish?.tap?.();
+    };
+    const move = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || event.buttons) return;
+      const now = hit(event);
+      if (lit && lit !== now) lit.style.cursor = "";
+      if ((lit = now)) lit.style.cursor = "pointer";
+    };
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("click", click);
+    this.stage.undo.push(() => {
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("click", click);
     });
   }
   set(next: Companion | null | undefined) {
