@@ -394,7 +394,7 @@ export function askFilm(whole: string, { memory = MEMORY, act = false, ...on }: 
   if (!memory) return ask(whole, on);
   const m = memoryOf(on.talk, on.experiment, on.at);
   // "Faster than 8 m/s each second", when it is 8: the 8 is what the student compares with, not an amount.
-  const text = digits(whole).replace(/\s+than (\d+(?:\.\d+)?)(?! ?km| ?%| ?times| ?mph)(?: ?(?:m\/s²|m\/s\^2|m\/s\/s|m\/s|metres?|meters?|m|seconds?|s)(?![a-z\/²^]))?/gi, (all, n: string) => (MOVING.some((q) => Math.abs(m.current[q] - Number(n)) < 1e-6) ? "" : all)).replace(/আরেকটু/g, "আরও একটু").replace(/\bslow(?:s|ed|ing)? down (?:faster|quicker|harder)\b/gi, "brakes harder"), original = read(filmSetup(on.at, m.changed)), trail = follow(m.trail, original, m.current), raw = text.toLowerCase().replace(/[’‘`]/g, "'"), s = plain(widen(text));
+  const text = digits(whole).replace(/\s+than (\d+(?:\.\d+)?)(?! ?km| ?%| ?times| ?mph)(?: ?(?:m\/s²|m\/s\^2|m\/s\/s|m\/s|metres?|meters?|m|seconds?|s)(?![a-z\/²^]))?/gi, (all, n: string) => (MOVING.some((q) => Math.abs(m.current[q] - Number(n)) < 1e-6) ? "" : all)).replace(/আরেকটু/g, "আরও একটু").replace(/\bslow(?:s|ed|ing)? down (?:faster|quicker|harder)\b/gi, "brakes harder").replace(/\b(brak(?:es?|ing)(?: \w+){0,2}?) (?:slower|more slowly)\b/gi, "$1 weaker").replace(/(ব্রেক\S*(?: \S+)?) ধীর(?![\u0980-\u09ff])/g, "$1 দুর্বল").replace(/(?:মন্দন|ত্বরণ)(?:টা|ের|টাকে)?(?![\u0980-\u09ff])/g, "ব্রেক").replace(/\b(\d+(?:\.\d+)?) (?:extra|more|additional) (?:metres|meters|m)\b(?=[^a-z]*$)(?! of)/i, "the road $1 metres longer"), original = read(filmSetup(on.at, m.changed)), trail = follow(m.trail, original, m.current), raw = text.toLowerCase().replace(/[’‘`]/g, "'"), s = plain(widen(text));
   const seen: Seen = { original, current: m.current, trail, last: m.last, changed: m.changed, pending: m.pending, between: m.between, subject: m.subject ?? OF_NOTE[m.concept ?? ""] ?? null, together: m.together ?? [] };
   const tongue = (lang: FilmLang): FilmLang => on.talk?.lang ?? (hasBengali(whole) || /(?<![a-z])(?:kor(?:o|e|le|ben|io|bo|te)|dao|jao|niye|rakho|hobe|hole|ager|amar|ami|tumi|dekhao|thambe?|moto|eta|ota|koto|keno|chai|cholo|shudhu|barao|komao|bariye|komiye|dhoro|thak|thik)(?![a-z])/i.test(whole) ? "bn" : lang);
   const named = kindsIn(s), keep = (a: FilmAnswer, more: Partial<Kept> = {}): FilmAnswer => {
@@ -412,7 +412,7 @@ export function askFilm(whole: string, { memory = MEMORY, act = false, ...on }: 
   };
   /** A question about a change: the engine calculates it on a copy. The drive on the screen stays. */
   const onCopy = (set: Partial<Record<Quantity, { value: number }>>, first: T[] = []): FilmAnswer => {
-    if ((Object.keys(set) as Quantity[]).every((q) => Math.abs(m.current[q] - set[q]!.value) < 1e-6)) { const b = repeated(); if (b) return b; }
+    if ((Object.keys(set) as Quantity[]).every((q) => Math.abs(m.current[q] - set[q]!.value) < 1e-6) && (/\d/.test(text) || /\bwhy\b/.test(s))) { const b = repeated(); if (b) return b; }
     const c = check({ do: "compare", set }, { at: on.at, length: 1e9, now: on.experiment }), last = (Object.keys(set) as Quantity[]).pop()!;
     if (!c.ok) return Object.entries(set).every(([q, v]) => Math.abs(m.current[q as Quantity] - v!.value) < 1e-6) ? plainly({ kind: "explain", tells: "outcome", predict: set, says: outcomeOf(m) }, { pending: null }) : plainly({ kind: "unknown", predict: set, says: [c.why] });
     if (c.action.do !== "compare") return plainly({ kind: "unknown", says: [] });

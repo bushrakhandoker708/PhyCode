@@ -174,3 +174,5 @@ After the sixth score I wrote that there is no third try. At 23:19 reakha read b
 11. The suggested questions still work, the page tests of the film still pass with the switch off, and 95% of the answers take less than 50 ms.
 
 If one mark is missed, the stable version stays.
+
+**Fixed before the messages exist (23:55).** The conversation goes on exactly as each version leaves it: after a prediction nobody presses "Run it". A value that the limits refuse counts like a run with that value, for all versions, because the page says why. The scorer is `score-three.mjs`. A true `tell` in an old set, where the label did not foresee it, is listed one by one.
