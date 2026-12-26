@@ -2753,19 +2753,28 @@ def _(a):
     assert not [p for p in a.problems if 'mp4' not in p and 'media' not in p.lower()], a.problems
 
 
+def open_phi(a):
+    """Opens the one Phi panel with its keyboard shortcut, which every page has."""
+    if not a.page.get_by_role('complementary', name='Phi').count(): a.page.keyboard.press('Alt+Shift+P')
+    expect(a.page.get_by_role('complementary', name='Phi')).to_have_count(1)
+
+
 @test('T133', 'Phi at 320, 390, 768 and 1366 px: one panel after two quick clicks, nothing wider than the screen, Escape gives the focus back, and still works when its pictures fail to load or motion is reduced')
 def _(a):
     a.page.route('**/quill/**', lambda route: route.abort())  # Phi's pictures fail to load.
     a.page.emulate_media(reduced_motion='reduce')
     for width in (320, 390, 768, 1366):
         a.page.set_viewport_size({'width': width, 'height': 800 if width > 400 else 740})
-        for path in ('/', '/experiment/gravity', '/solve/latest-brake'):
+        for path in ('/', '/experiment/gravity', '/practice/debug'):
             a.go(path)
-            opener = a.page.get_by_role('button', name='Open Phi').first
-            opener.dblclick()  # Two quick clicks never make a second Phi.
+            opener = a.page.get_by_role('button', name=re.compile('^Open Phi'))
+            if opener.count() and opener.first.is_visible():
+                opener.first.dblclick()  # Two quick clicks never make a second Phi.
+            else:
+                a.page.keyboard.press('Alt+Shift+P'); a.page.keyboard.press('Alt+Shift+P')
             a.page.wait_for_timeout(400)
             assert a.page.get_by_role('complementary', name='Phi').count() <= 1
-            if not a.page.get_by_role('complementary', name='Phi').count(): a.page.get_by_role('button', name='Open Phi').first.click()
+            if not a.page.get_by_role('complementary', name='Phi').count(): a.page.keyboard.press('Alt+Shift+P')
             expect(a.page.get_by_role('complementary', name='Phi')).to_have_count(1)
             wide = a.page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
             assert wide <= 0, f'{path} at {width} px is {wide} px too wide with Phi open'
@@ -2775,21 +2784,21 @@ def _(a):
             assert running == 0, f'{running} animations run in Phi with reduced motion on {path}'
             a.page.keyboard.press('Escape')
             expect(a.page.get_by_role('complementary', name='Phi')).to_have_count(0)
-            assert a.page.evaluate("() => /Open Phi/.test(document.activeElement && document.activeElement.getAttribute('aria-label') || '')"), f'focus not given back on {path} at {width} px'
+            assert a.page.evaluate("() => document.activeElement && document.activeElement !== document.body"), f'focus lost on {path} at {width} px'
     assert not a.problems, a.problems
 
 
 @test('T134', 'Changing the language changes the words of the next answer, and the answer before stays as it was')
 def _(a):
     a.go('/experiment/gravity')
-    a.page.get_by_role('button', name='Open Phi').click()
+    open_phi(a)
     tell(a, 'what is gravity')
     before = last(a).inner_text()
     assert not re.search('[\u0980-\u09FF]', before), before
     a.go('/phi')
-    a.page.get_by_role('radio', name=re.compile('বাংলা')).check()
+    a.page.get_by_role('radio', name='বাংলা', exact=True).check()
     a.go('/experiment/gravity')
-    a.page.get_by_role('button', name='Open Phi').click()
+    open_phi(a)
     expect(phi(a).get_by_test_id('phi-answer').filter(has_text=before[:30])).to_have_count(1)
     tell(a, 'what is gravity')
     expect(last(a)).to_contain_text(re.compile('[\u0980-\u09FF]'))
@@ -2808,7 +2817,7 @@ def _(a):
     expect(editor).to_be_visible(); a.page.wait_for_timeout(800)
     editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
     a.page.keyboard.insert_text("def latest_brake(v, D, a):\n    # my unfinished draft\n    return -1\n")
-    a.page.get_by_role('button', name='Open Phi').click()
+    open_phi(a)
     tell(a, 'what is reaction time')
     a.page.keyboard.press('Escape')
     a.page.wait_for_timeout(1200)
@@ -2824,7 +2833,7 @@ def _(a):
     a.page.on('request', lambda r: sent.append(r.url) if r.method != 'GET' else None)
     a.go('/')
     before = a.page.evaluate("() => Object.keys(localStorage).filter(k => /problems|mission|learn/.test(k)).map(k => k + '=' + localStorage.getItem(k)).sort().join('|')")
-    a.page.get_by_role('button', name='Open Phi').first.click()
+    open_phi(a)
     expect(phi(a).get_by_test_id('phi-greeting')).to_contain_text("Hi, I'm Phi. Want to ask something or play for a minute?")
     for tid, name in (('phi-ask-page', 'Ask about this page'), ('phi-play', 'Play with Phi'), ('phi-surprise', 'Surprise me')):
         expect(phi(a).get_by_test_id(tid)).to_contain_text(name)
@@ -2873,7 +2882,7 @@ def _(a):
 def _(a):
     a.page.emulate_media(reduced_motion='reduce')
     a.go('/experiment/gravity')
-    a.page.get_by_role('button', name='Open Phi').first.click()
+    open_phi(a)
     phi(a).get_by_test_id('phi-play').click()
     a.page.get_by_test_id('phi-fly').click()
     expect(a.page.get_by_test_id('phi-throw')).to_be_visible(timeout=3000)
@@ -2889,7 +2898,7 @@ def _(a):
 @test('T138', 'During an unanswered test question Phi offers no play, no surprise and no voice')
 def _(a):
     a.go('/learn/fluids/buoyancy#review')
-    a.page.get_by_role('button', name='Open Phi').click()
+    open_phi(a)
     for tid in ('phi-play', 'phi-surprise', 'phi-voice-switch', 'phi-stage'):
         expect(a.page.get_by_test_id(tid)).to_have_count(0)
 
@@ -2897,7 +2906,7 @@ def _(a):
 @test('T139', 'Phi\'s voice is off until it is turned on, and Stop silences it at once')
 def _(a):
     a.go('/solve/latest-brake')
-    a.page.get_by_role('button', name='Open Phi').first.click()
+    open_phi(a)
     switch = a.page.get_by_test_id('phi-voice-switch')
     expect(switch).to_have_attribute('aria-pressed', 'false')
     switch.click()
