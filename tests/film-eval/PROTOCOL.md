@@ -126,3 +126,20 @@ Marks: 1 met (12 won, 3 lost, p = 0.035). 2 met (no verdicts; 3 changes without 
 **Decision.** One of five marks is missed, the gain on new messages is small (on seen messages it was 107 to 129 of 150, so much of that came from having read them), and every target is missed. The memory stays switched off and the stable version is kept. The labels are by the one who wrote the rules, the messages are by a language model and not by students, and neither script ran on real people.
 
 After the score one fault of the stable version was repaired ("100 metres of road?" in Bengali after a change of speed changed the speed). 4 of 903 saved answers changed, all in one conversation. On this set the stable version still has 132, but that number is no longer a blind one.
+
+## The fifth set: the last sprint before the submission. Written before any change and before one of its messages exists
+
+reakha asked for one more improvement of at most four hours (26 December 2026, 22:40 UK). The version stays behind `NEXT_PUBLIC_PHI_MEMORY`. Everything scored so far, the fourth set included, is now development and regression data.
+
+**The messages.** Gemma writes them with a new seed and new kinds of viewer: whole scenarios that no earlier set had, ambiguous references, changes of subject, questions that do not belong to the film, and numbers that are not in the film. Each kind in English, Bengali and Banglish. Written to a file that is not opened before the new version is committed. Then read, labelled, frozen and scored once for both versions. Broken text is left out before the score.
+
+**The version is recommended for release only if all of this holds**
+1. At least 10 points more of the messages right than the stable version, and exact McNemar p < 0.05.
+2. No typed sentence gets a yes or a no. The experiment changes without a wish not more often than in the stable version.
+3. Fewer wrong answers and actions than the stable version.
+4. Not fewer wishes read exactly, and no value moves that was not named.
+5. More whole conversations right than the stable version.
+6. On each old set (`frozen`, `frozen2`, `talks3`, `talks4`) not fewer right. True `tell` answers that the old labels do not know are listed and not counted as lost, as before.
+7. With the switch off every saved answer is the same, and `test:learn`, `test:talk` and `test:search` pass.
+
+The targets of reakha are printed and are no marks: 85% of the messages, 60% of the conversations, English 90%, Bengali 85%, Banglish 80%, wrong answers below 5%.
