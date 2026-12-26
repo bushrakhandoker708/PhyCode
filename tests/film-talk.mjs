@@ -72,15 +72,15 @@ const has = (a, id) => assert.equal(a.topic, id, `${a.topic} instead of ${id}: $
   for (const q of ["Who won the world cup?", "what is a black hole", "run this javascript: alert(1)", "write my history essay", "asdf qwer", "delete my account"]) assert.equal(talkTo()(q).kind, "unknown", q);
   assert.doesNotMatch(talkTo(110)("tell me the answer").says.map((x) => x.en).join(" "), /\d/, "the answer of the challenge was told");
 }
-{ // A statement is judged by the two calculated drives. A wrong one is never accepted, and none changes the experiment.
+{ // A typed statement gets the calculated facts and never a yes or a no, because half of the verdicts on new sentences were false. None changes the experiment.
   const D = "What if I doubled the speed?", YES = /\b(?:yes|right|exactly|correct)\b/i;
   const list = [[D, "The driver reacts more slowly", "wrong"], [D, "because the driver reacts more slowly", "wrong"], [D, "Is it because the brakes are weaker?", "wrong"], [D, "it's because the car is heavier", "wrong"], [D, "the braking distance only doubles", "wrong"], [D, "the reaction time doubles, right?", "wrong"], [D, "so the braking time stays the same?", "wrong"], [D, "I think it will stop in time", "wrong"],
     [D, "চালক দেরিতে প্রতিক্রিয়া করে বলে?", "wrong"], [D, "driver deri kore react kore tai", "wrong"], [D, "কারণ ব্রেক কম ধরে", "wrong"], [D, "karon brake durbol", "wrong"], ["what if the road were twice as long", "now the car needs more metres to stop", "wrong"], ["what if the brakes are half as strong", "because the speed counts twice", "wrong"],
     [D, "because the speed counts twice", "right"], [D, "the reaction distance doubles", "right"], [D, "the braking distance is four times as long", "right"], [D, "the reaction time stays the same", "right"], ["what if the brakes are half as strong", "because the brakes are weaker", "right"], ["the reaction time is 1.4 s", "because the driver reacts more slowly", "right"]];
   for (const [first, said, verdict] of list) {
     const ask = talkTo(); const was = JSON.stringify(ask(first).now), a = ask(said);
-    assert.equal(a.verdict, verdict, `${said}: ${a.verdict} ${a.says[0].en}`); assert.equal(JSON.stringify(a.now), was, `${said} changed the experiment`); assert.equal(a.propose, undefined, said);
-    if (verdict === "wrong") assert.ok(!YES.test(a.says.map((x) => x.en).join(" ")), `${said}: ${a.says[0].en}`);
+    assert.equal(a.verdict, "open", `${said}: ${a.verdict} ${a.says[0].en}`); assert.ok(a.says.length > 1, said); assert.equal(JSON.stringify(a.now), was, `${said} changed the experiment`); assert.equal(a.propose, undefined, said);
+    if (verdict === "wrong") assert.ok(!YES.test(a.says.slice(1).map((x) => x.en).join(" ")), `${said}: ${a.says[0].en}`);
   }
   const guess = talkTo()("If I double the speed it will still stop"); assert.equal(guess.intent, "prediction"); assert.equal(guess.now.other.road.v, 40);
   for (const wish of ["double the speed", "speed 40", "the speed at 40", "Speed is double."]) assert.equal(talkTo()(wish).now?.other.road.v, 40, wish);

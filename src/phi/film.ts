@@ -176,9 +176,11 @@ const kindOf = (s: string) => KINDS.filter(([, re]) => re.test(s)).map(([q]) => 
 function changesIn(s: string): Found {
   const found: Found = { set: {}, took: false, loose: null, named: null };
   // "Twice the speed and half the road": every part has its own number.
-  if (/\bneeds?\b|\btakes?\b|\bhow much\b/.test(s) && /\bspeed\b|\bfast/.test(s) && /\broad\b/.test(s)) s = s.replace(/\b(?:(?:double|triple|half|more|\d+ times) (?:the |as (?:much|long) )?)?road\b/g, " ");
+  if (/\bneeds?\b|\btakes?\b|\bhow much\b/.test(s) && /\bspeed\b|\bfast/.test(s) && /\broad\b/.test(s) && !/\broad (?:is |was |= ?)?\d/.test(s)) s = s.replace(/\b(?:(?:double|triple|half|more|\d+ times) (?:the |as (?:much|long) )?)?road\b/g, " ");
   // "If ..., how much further does it stop?" The question behind the wish names no second change.
   s = s.replace(/(\bif\b.*?),? (?:and |then )?\b(?:how (?:much|far|long|does|would|will|do)|what (?:would|does|will|happens))\b.*$/, "$1");
+  // "That 35 m thing", "if the slowing part is 25 m": a length in the picture, no new road.
+  if (/\d metres (?:thing|mark|part|sign)\b|\bpart is \d/.test(s)) return found;
   const parts = s.split(/\b(?:and|but|with|while|plus|ar|o|kintu)\b|,|আর|এবং|কিন্তু/).map((x) => x.trim()).filter(Boolean);
   for (const part of parts.length > 1 && parts.filter((x) => kindOf(x).length).length > 1 ? parts : [s]) {
     const kinds = kindOf(part);
@@ -376,7 +378,7 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
     talk.note = talk.last && WHY_AFTER[talk.last];
   }
   const scene = sceneAt(scenes, at);
-  const s = plain(text);
+  const s = plain(text.replace(/\b(?:thik|bhalo|valo) kore\b/gi, " "));
   const wants = has(s, /\bbengali\b/) ? "bn" : has(s, /\benglish\b/) ? "en" : null;
   // An asked language stays. Otherwise the answer follows the question.
   if (wants) talk.lang = wants;
@@ -452,7 +454,7 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   const howMuch = (q: Quantity) => answer({ kind: "choose", says: [t("Yes. How much?", "হ্যাঁ। কতটা?")], choose: ([["twice", "double"], ["half", "half"]] as const).map(([en, say]) => ({ label: t(`${en}: ${NAMES[q].en}`, `${say === "half" ? "অর্ধেক" : "দ্বিগুণ"}: ${NAMES[q].bn}`), text: `what if ${say} ${NAMES[q].en}` })) });
   const found = changesIn(s);
   // A number that is only mentioned is no wish. "How does X affect Y?" and "..., right?" ask for an explanation.
-  const asksIf = has(s, /\bif\b|\bsuppose\b|\bmake\b|\bset\b|\bchange (?!in\b)|\bincrease (?:the|speed|it|by)\b|\breduce\b|\bdecrease\b|\braise\b|\btry\b|\bshow me\b|\binstead\b|\bwhat about\b|\bhow about\b|\bwhat happens?\b|\blet'?s\b|\bhow (?:much|far) (?:\S+ ){0,3}(?:would|will)\b|\bnew\b|দাও|\bdao\b|\bkoro\b|\bdiye dekh/);
+  const asksIf = has(text.toLowerCase(), /\bbut with\b|\d ?(?:m\/s|km\/h|m|s|sec|meter|second)?\s+(?:hoy|hoi|kore|dile)\b/) || has(s, /\bif\b|\bsuppose\b|\bmake\b|\bset\b|\bchange (?!in\b)|\bincrease (?:the|speed|it|by)\b|\breduce\b|\bdecrease\b|\braise\b|\btry\b|\bshow me\b|\binstead\b|\bwhat about\b|\bhow about\b|\bwhat happens?\b|\blet'?s\b|\bhow (?:much|far) (?:\S+ ){0,3}(?:would|will)\b|\bnew\b|দাও|\bdao\b|\bkoro\b|\bdiye dekh/);
   const claims = has(s, /\b(?:right|correct|true|is it like)$|\bcorrect\b.*(?:কি|কী|ki)?$|\bdoes that mean\b|\bthat means\b|\bmust be\b|\bis it (?:always|like|true)\b|\bi think\b|\bdoes the fact\b|মনে হ|\bmone hoy\b|বুঝতে পার/);
   const relates = has(s, /\baffect\b|\brelation\b|\brepresent\b|\bactually enough\b/) || has(s, /^(?:how|why|what) (?:does|do|is|are|did|can)\b/) && !has(s, /\bif\b(?!.*\bis so\b)/);
   const film0: Record<Quantity, number> = { speed: 20, distance: 60, deceleration: 8, reaction: 0.7, decision: 1.75 };
@@ -487,6 +489,8 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
       return { ...a, intent: "prediction", says: [t("Good, a guess before the run. Now compare it with what the car does.", "ভালো, চালানোর আগেই অনুমান করলে। এবার গাড়ি কী করে তার সাথে মেলাও।"), ...a.says] };
     }
     const found2 = given && inner?.says ? judge({ ...inner, cause: claim.cause, guess: claim.guess }, given.experiment) : judge(claim, experiment ?? null);
+    // On new sentences half of the verdicts were false (tests/film-eval/PROTOCOL.md, third score). So a typed reason gets the calculated facts and no yes or no. Verdicts belong to the options.
+    if (found2.verdict !== "open") return answer({ kind: "explain", intent: claim.guess && !claim.cause ? "prediction" : "claim", verdict: "open", says: [NO_VERDICT, ...found2.says], topic: found2.note, source: about(found2.note) ? sourceOf(about(found2.note)!) : undefined }, { note: found2.note ?? talk.note, simple: false });
     const own = about(found2.note);
     // Without a verdict the written explanation helps more, but it must not sound like a yes.
     const near = found2.verdict === "open" && !own ? match(k, text, scene.id, talk.last)?.note ?? null : own;
@@ -539,7 +543,7 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   const asksWhy = has(s, /\bwhy\b|\bhow come\b|\bwhere\b.*\bfrom\b|\bwhat does\b.*\bmean\b|\bexplain\b/);
   if (sets && (!asksWhy || (asksIf && !has(s, /\bwhy\b/)))) return change(found.set, found.took);
   // "Can the brakes be changed?" The quantity is known, the amount is not.
-  if (!sets && found.named && !asksWhy && !claims && !relates && has(s, /\b(?:change|different|another|other)\b/) && kindOf(s).length === 1) return howMuch(found.named);
+  if (!sets && found.named && !asksWhy && !claims && !relates && has(s, /\b(?:change|changed|changing|different|another|other)\b/) && kindOf(s).length === 1) return howMuch(found.named);
   if (!sets && kindOf(s).length > 1 && !asksWhy && !claims && !relates && has(s, /\bchange\b/) && s.split(" ").length < 9) return which({ times: 1.5 });
   if (!sets && !kindOf(s).length && !asksWhy && !Object.keys(ideas(s)).length && has(s, /\bchange\b/) && has(s, /\bcan\b|\bpossible\b|সম্ভব|\bjabe\b|যাবে|যায়|\bjay\b/)) return which({ times: 1.5 });
   const wish = has(s, /\bif\b|\bmake\b|\bset\b|\bchange\b|\bincrease\b|\breduce\b|\bdecrease\b|\braise\b|\btry\b|\bnow\b|\bwhat about\b|\bhow about\b/);
@@ -580,6 +584,7 @@ function unknownWords(s: string): boolean {
 }
 /** Bengali words that the vocabulary left as they are: with several of them the question is about something else. */
 const hasOnlyForeign = (s: string) => (s.match(/[\u0980-\u09ff]{4,}/g) ?? []).length > 3;
+const NO_VERDICT = t("I do not say yes or no to a sentence in your own words, because I could misread it. Compare it with what the two drives show:", "তোমার নিজের কথায় লেখা বাক্যে আমি হ্যাঁ বা না বলি না, কারণ ভুল বুঝতে পারি। দুটো গাড়ি যা দেখায়, তার সাথে মেলাও:");
 const NOT_HERE = t("I have no checked answer to that beside this film. Ask about the reaction, the brakes, the graph or the code, or change the speed, the road, the brakes or the driver.", "এই ফিল্মের পাশে এর কোনো যাচাই করা উত্তর আমার কাছে নেই। প্রতিক্রিয়া, ব্রেক, গ্রাফ বা কোড নিয়ে প্রশ্ন করো। অথবা বেগ, রাস্তা, ব্রেক বা চালককে বদলাও।");
 const CHALLENGES: Record<string, { title: string; why: T }> = {
   "latest-brake": { title: "Emergency braking: the last safe moment", why: t("Write the function that finds the last moment to decide, for any speed, road and brakes. Your code then drives the car.", "এমন ফাংশন লেখো যা যেকোনো বেগ, রাস্তা আর ব্রেকের জন্য সিদ্ধান্তের শেষ মুহূর্ত বের করে। তারপর তোমার কোডই গাড়ি চালাবে।") },

@@ -15,7 +15,7 @@ A student pauses "The missing 14 metres" and asks about that moment. Phi explain
 | Every number of the result | physics calculation, the same engine that checks student code | `src/labs/brake.ts` |
 | The question back, and which choice is right | calculated from both drives | `src/investigate/propose.ts` |
 | Is it a statement or a guess, and about what? | rules | `src/phi/claims.ts` |
-| Does the statement fit? | calculated from both drives. Phi says yes or no only when it can check every part of the sentence, otherwise neither | `src/phi/claims.ts` |
+| Does the statement fit? | Phi says neither yes nor no to typed sentences. It shows what both drives give. Right and wrong exist only for the options under a question | `src/phi/claims.ts` |
 | The coding challenge | rules, from the problems that exist | `src/phi/film.ts` |
 
 ```mermaid
@@ -40,7 +40,7 @@ flowchart TD
 
 **A longer road does not change how the car stops.** It changes the room before the wall. Phi says so, and the test compares the braking metres before and after.
 
-**Where a language model could help.** It could read a question that the rules miss, and only choose from the same list of actions and explanations. Gemma 4 is compared with the rules on the same questions in `tests/film-eval/`. It runs only on the owner's computer and is not part of the site.
+**Where a language model could help.** It could read a question that the rules miss, and only choose from the same list of actions and explanations. Gemma 4 was compared with the rules on the same questions and did worse, see below. It runs only on the owner's computer and is not part of the site.
 
 **Tests.** `tests/propose.mjs` checks the actions: the numbers, 23 malformed proposals, the limits, follow-ups, and that each question back has exactly one right choice. `tests/film-talk.mjs` runs the conversation of the brief as one talk, then in other words and in another order, in English, Banglish and Bengali. Questions that nobody tuned for: `tests/film-eval/PROTOCOL.md`.
 
@@ -53,6 +53,11 @@ flowchart TD
 | 96 statements | second | 24 (25%). Five wrong ones got a yes, eight changed the experiment |
 | 16 conversations, 96 messages | second | 64 (67%, 70% wanted). No conversation right to the end |
 
-After that the statements were repaired: Phi now holds back when it cannot check a whole sentence. That version has no score on new sentences yet.
+| 93 other statements | third, `c4ba873` | Two wrong ones got a yes, three right ones a no, one changed the experiment. Phi held back on most |
+| 25 other conversations, 150 messages | third | 101 (67%, 70% wanted). Two conversations right to the end. 27 of 49 wishes read exactly |
+
+In the third test five of Phi's ten verdicts on typed sentences were false. So Phi gives none any more: it shows the calculated facts, and right or wrong is only said about the options, which are calculated. Some wishes were repaired too. This last version has no score on new sentences.
+
+**Against a language model.** On the same 233 questions Gemma 4, free and on our own computer, got 118 right (51%) and the rules of the second version 179 (77%). It needed about 1.2 seconds a question. A larger model was not tested.
 
 **Limits.** One film. The talk is kept until the page closes, not longer. Asking works beside the film, not in "Read it instead". The words "Hit at", "Barrier", "Replay" and "Pause" in the picture stay English. It was tried in Chromium at phone and desktop sizes, not yet on a real phone, with a screen reader or by a student. The Bengali was not checked by a teacher. Rules only know the words they were given. Phi says "I have no checked answer" more often than a chatbot would.

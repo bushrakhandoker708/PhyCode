@@ -39,6 +39,14 @@ export default function AiEvidence() {
         </p>
         <p>By our own reading, 117 of the 170 got a text that fully answers the question. The first version, on another set of questions, showed the right answer in 36 of 121.</p>
 
+        <h2 className={H2}>Asking Phi beside a film</h2>
+        <p data-testid="ai-film">
+          These are rules, not a trained model. On 233 new AI-written questions about the film “The missing 14 metres”, Phi’s rules got <strong>179</strong> right. A free language model on our own computer got 118 of the same questions. The first version of the rules got 83.
+        </p>
+        <p>
+          Whole conversations are harder. In a later test with 25 new ones, a newer version got 101 of 150 messages right (67%), below our aim of 70%. Only two conversations were right to the end. It also said yes to two wrong statements. So Phi now says neither yes nor no to a sentence you type, and shows what the calculation gives. We have not scored the version after that change.
+        </p>
+
         <h2 className={H2}>Finding the mistake in a program</h2>
         <p data-testid="ai-detective">
           When your answer is wrong, Phi searches for causes that give your numbers. This is a search, not a trained model. On 138 new programs, 34 with one mistake, it found the cause in <strong>15</strong>, and our older rules in 24. It pointed at a wrong cause for 7 programs, the rules for 32. It missed two of the five pass marks that we wrote down first, so Phi asks you instead of telling you what you did wrong. On an earlier set it found 83 of 103.
