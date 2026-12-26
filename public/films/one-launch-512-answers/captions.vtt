@@ -1,0 +1,91 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.305
+You have 1,024 possible launch speeds.
+
+00:00:03.305 --> 00:00:05.775
+You can afford 10 launches.
+
+00:00:05.805 --> 00:00:09.475
+Can you guarantee that you find the slowest escape speed?
+
+00:00:09.625 --> 00:00:12.829
+The fastest one escapes. That much we know.
+
+00:00:13.079 --> 00:00:15.447
+Let’s try halfway up the list.
+
+00:00:19.297 --> 00:00:22.497
+If this one falls back, what else have we learned?
+
+00:00:24.147 --> 00:00:26.198
+Every slower launch fails too.
+
+00:00:26.228 --> 00:00:29.536
+With less energy, it turns back even sooner.
+
+00:00:29.686 --> 00:00:33.406
+One test just ruled out 512 speeds.
+
+00:00:38.056 --> 00:00:39.806
+This one escapes.
+
+00:00:39.836 --> 00:00:42.991
+Should we throw it away, with the faster ones?
+
+00:00:44.641 --> 00:00:45.680
+Keep it.
+
+00:00:45.710 --> 00:00:48.143
+It might be the slowest speed that works.
+
+00:00:48.173 --> 00:00:50.559
+Only the faster ones can go.
+
+00:00:52.009 --> 00:00:56.740
+Each time, we ask one question and cut the possibilities in half.
+
+00:01:05.190 --> 00:01:07.900
+Our final rocket failed. We’re out of launches.
+
+00:01:07.900 --> 00:01:09.400
+Have we lost?
+
+00:01:10.850 --> 00:01:13.904
+Actually, that failure gave us the answer.
+
+00:01:14.154 --> 00:01:16.566
+Everything slower fails. This one escapes.
+
+00:01:16.566 --> 00:01:18.752
+We’ve found the boundary.
+
+00:01:19.302 --> 00:01:21.281
+That’s binary search.
+
+00:01:23.131 --> 00:01:25.246
+Watch what the code keeps.
+
+00:01:25.696 --> 00:01:27.937
+A failed speed drops out.
+
+00:01:29.387 --> 00:01:31.874
+A successful speed stays in.
+
+00:01:32.724 --> 00:01:36.768
+Now change one thing. Throw the successful speed away too.
+
+00:01:37.618 --> 00:01:39.882
+Your code returns No. 559.
+
+00:01:39.882 --> 00:01:42.983
+And that rocket falls back.
+
+00:01:43.633 --> 00:01:47.384
+Keep the speed that worked, and the code finds the answer.
+
+00:01:49.634 --> 00:01:51.938
+Now imagine 1,000,000 speeds.
+
+00:01:51.968 --> 00:01:55.674
+How many launches would you need to guarantee an answer?

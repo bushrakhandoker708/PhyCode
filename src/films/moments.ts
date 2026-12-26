@@ -23,4 +23,11 @@ export const MOMENTS: Record<string, Moment> = {
     ask: t("Why does a car need more road at double speed?", "দ্বিগুণ বেগে থামার দূরত্ব চার গুণ কেন?"),
     go: { name: t("Try it with the car", "গাড়ি দিয়ে চেষ্টা করো"), href: "/investigate/stop-the-car" },
   },
+  "one-launch-512-answers": {
+    scene: "ruled-out",
+    at: 33.5,
+    say: t("One launch, and 512 speeds are gone. Which speed would you test next?", "একটা উৎক্ষেপণেই ৫১২টা বেগ বাদ। এরপর কোন বেগটা পরীক্ষা করবে?"),
+    ask: t("What is binary search?", "বাইনারি সার্চ কী?"),
+    go: { name: t("Launch the rocket yourself", "নিজে রকেট ছাড়ো"), href: "/investigate/escape-earth" },
+  },
 };

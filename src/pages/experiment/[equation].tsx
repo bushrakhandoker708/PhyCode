@@ -25,7 +25,12 @@ const goalFor = ({ result, vars }: Equation) => {
   return `Find out what happens to the ${result.charAt(0).toLowerCase() + result.slice(1)} when you change the ${said}.`;
 };
 
+/** A link from one experiment to another starts a new page. The numbers of the old one do not fit the new equation. */
 export default function EquationPage({ id }: { id: string }) {
+  return <OneEquation key={id} id={id} />;
+}
+
+function OneEquation({ id }: { id: string }) {
   const equation = equationById(id)!;
   const learn = useLearn();
   const { visit, answer, owner } = learn;
