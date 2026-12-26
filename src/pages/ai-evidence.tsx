@@ -41,7 +41,7 @@ export default function AiEvidence() {
 
         <h2 className={H2}>Asking Phi beside a film</h2>
         <p data-testid="ai-film">
-          These are rules, not a trained model. On 233 new AI-written questions about the film “The missing 14 metres”, Phi’s rules got <strong>179</strong> right. A free language model on our own computer got 118 of the same questions. The first version of the rules got 83.
+          These are rules, not a trained model. On 233 new AI-written questions about the film “The missing 14 metres”, Phi’s rules got <strong>179</strong> right. Gemma 4, a free language model with 7.5 billion parameters on our own computer, got 118 of the same questions. The first version of the rules got 83.
         </p>
         <p>
           Whole conversations are harder. In a later test with 25 new ones, a newer version got 101 of 150 messages right (67%), below our aim of 70%. Only two conversations were right to the end. It also said yes to two wrong statements. So Phi now says neither yes nor no to a sentence you type, and shows what the calculation gives. We have not scored the version after that change.

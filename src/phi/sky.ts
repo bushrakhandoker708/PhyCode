@@ -1,6 +1,8 @@
 import { PLANETS } from "../mission/escape.ts";
 import type { Change } from "../investigate/propose.ts";
+import { flightOf } from "../investigate/proposeSky.ts";
 import type { ProposeSky, SkyExperiment, SkyQuantity, WorldId } from "../investigate/proposeSky.ts";
+import { TILT } from "../mission/hunt.ts";
 import { plain, type FilmAnswer, type FilmLang } from "./film.ts";
 import { hasBengali, romanised } from "./language.ts";
 import { tokens } from "./retrieve.ts";
@@ -167,6 +169,10 @@ export function askSky(text: string, { v, over, lang = "en", talk: before, exper
   if (!asksWhy && !relates && has(/\b(?:change|make|increase|reduce)\b.{0,12}\b(?:it|this|that|something)\b/)) return which({ times: 0.5 });
   if (has(/\b(?:can|let|want|may|i)\b.{0,12}\b(?:try|fly|test|do it)\b|\bmyself\b/)) return answer({ kind: "do", says: [t("Yes. Choose a speed on the scale and launch.", "হ্যাঁ। স্কেলে একটা বেগ বেছে নিয়ে উৎক্ষেপণ করো।")], propose: { do: "try_it" } });
 
+  // "Why did it fall back?" about a launch that did not: nothing on the screen fell.
+  const flown = experiment ? [experiment.mine, experiment.other] : v === null ? [] : [{ v, lean: TILT, world: "earth" as const, pull: 1 }];
+  if (asksWhy && flown.length && has(/\bfall|\bfell\b|\bcome back\b|\bcame back\b|ফিরে/) && !has(/\bnot\b|\bnever\b/) && flown.every((l) => !flightOf(l).climb.bound)) return answer({ kind: "explain", says: [t("This launch did not fall back, it escaped. Its push was enough for the whole climb.", "এই উৎক্ষেপণ ফিরে আসেনি, মুক্ত হয়ে গেছে। এর ধাক্কা পুরো পথ ওঠার জন্য যথেষ্ট ছিল।")], topic: "escape" }, { note: "escape", simple: false });
+
   // The explanation
   const words = (x: string) => tokens(x).filter((y) => !SMALL.has(y)), mine = new Set(words(s));
   const best = notes.map((n) => {
@@ -176,7 +182,7 @@ export function askSky(text: string, { v, over, lang = "en", talk: before, exper
     return { n, points };
   }).sort((a, b) => b.points - a.points)[0];
   const easy = has(/\bsimpler\b|\bnot (?:understand|get)\b|\bconfus|\blost\b/);
-  const bare = Array.from(mine).filter((x) => !TALK.has(x)).length === 0 && !/[\u0980-\u09ff]{4,}/.test(s.replace(/এটা|এমন|হলো|কারণ/g, ""));
+  const bare = Array.from(mine).filter((x) => !TALK.has(x) && !/^(?:এটা|এমন|হলো|হয়|কারণ|কি|কী)$/.test(x)).length === 0 && !/[\u0980-\u09ff]{4,}/.test(s.replace(/এটা|এমন|হলো|কারণ/g, ""));
   if ((wants || easy || asksWhy || has(/\bhow\b|\bwhat\b/)) && bare) return explain(again, easy || (Boolean(wants) && talk.simple));
   const strange = Array.from(mine).filter((x) => /^[a-z]{4,}$/.test(x) && !TALK.has(x) && !notes.some((n) => words(plain([...n.asked, n.say.en].join(" "))).includes(x))).length;
   if (from && from !== "earth" && best && best.n.id !== "world" && (asksWhy || relates)) return explain(about("world")!, easy);

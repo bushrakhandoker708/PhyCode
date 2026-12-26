@@ -38,6 +38,8 @@ Test 4 counts pointing, also by a question. Tests 2 and 3 count naming. Do not p
 - **If it is not live:** say "in the next version" before Phi picks a test, or show Break my algorithm and Phi Diagnose, which are live.
 - Phi Diagnose: "a small model that we trained, still experimental. It taught in 98 of 150 test sentences and was right in 89 of those."
 
+- **Rules and language model:** "On 233 questions about one film, written by an AI and not by students, our rules reacted rightly to 179 (77%). A language model on our own computer, Gemma 4 (e4b, 7.5 billion parameters, 4-bit), got 118 (51%). We kept the rules, and the physics engine calculates every number." Add if there is room: "On whole conversations a newer version of the rules got 101 of 150 messages right." It covers one film, one small model with one prompt, and labels that one reader set. So it does not show that rules beat language models in general.
+
 ## Not true, so please do not say it
 
 - "Phi found the cause in 83 of 103" about the version that people can open. That was an earlier version of the search, and it was never live.
