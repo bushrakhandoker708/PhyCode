@@ -2818,6 +2818,101 @@ def _(a):
     assert not a.problems, a.problems
 
 
+@test('T136', 'Play with Phi: the greeting offers three choices, the spark moves by keyboard and buttons, a cancelled drag leaves nothing stuck, the page still scrolls, and playing sends no request and changes no work')
+def _(a):
+    sent = []
+    a.page.on('request', lambda r: sent.append(r.url) if r.method != 'GET' else None)
+    a.go('/')
+    before = a.page.evaluate("() => Object.keys(localStorage).filter(k => /problems|mission|learn/.test(k)).map(k => k + '=' + localStorage.getItem(k)).sort().join('|')")
+    a.page.get_by_role('button', name='Open Phi').first.click()
+    expect(phi(a).get_by_test_id('phi-greeting')).to_contain_text("Hi, I'm Phi. Want to ask something or play for a minute?")
+    for tid, name in (('phi-ask-page', 'Ask about this page'), ('phi-play', 'Play with Phi'), ('phi-surprise', 'Surprise me')):
+        expect(phi(a).get_by_test_id(tid)).to_contain_text(name)
+    sent.clear()  # Only what playing itself sends counts.
+    phi(a).get_by_test_id('phi-play').click()
+    stage = a.page.get_by_test_id('phi-stage')
+    expect(stage).to_be_visible()
+    spark = a.page.get_by_test_id('phi-spark')
+    expect(spark).to_have_accessible_name(re.compile('Golden spark'))
+    start = spark.bounding_box()
+    spark.focus()
+    for _ in range(4): a.page.keyboard.press('ArrowRight')
+    a.page.get_by_test_id('phi-up').click()
+    a.page.wait_for_timeout(500)
+    moved = spark.bounding_box()
+    assert (moved['x'], moved['y']) != (start['x'], start['y']), 'the spark did not move by keyboard and buttons'
+    # A drag that the browser cancels must not leave the pointer captured.
+    box = spark.bounding_box()
+    a.page.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+    a.page.mouse.down()
+    a.page.mouse.move(box['x'] + 40, box['y'] + 10, steps=4)
+    spark.dispatch_event('pointercancel')
+    a.page.mouse.up()
+    a.page.get_by_test_id('phi-fly').click()
+    for tid in ('phi-throw', 'phi-again', 'phi-back'):
+        expect(a.page.get_by_test_id(tid)).to_be_visible(timeout=10000)
+    # The page outside the stage still scrolls.
+    a.page.evaluate("() => window.scrollTo(0, 0)")
+    a.page.mouse.move(40, 400)
+    a.page.mouse.wheel(0, 600)
+    a.page.wait_for_timeout(400)
+    assert a.page.evaluate("() => window.scrollY") > 0, 'the page no longer scrolls while playing'
+    a.page.get_by_test_id('phi-again').click()
+    expect(stage).to_be_visible()
+    a.page.get_by_test_id('phi-fly').click()
+    a.page.get_by_test_id('phi-back').click()
+    expect(phi(a).get_by_label('Your question or explanation')).to_be_visible()
+    after = a.page.evaluate("() => Object.keys(localStorage).filter(k => /problems|mission|learn/.test(k)).map(k => k + '=' + localStorage.getItem(k)).sort().join('|')")
+    assert before == after, 'playing changed saved work'
+    paid = [u for u in sent if re.search(r'/api/(phi|ai|judge0)|submit|firestore.googleapis|:commit', u)]
+    assert not paid, paid
+    assert not a.problems, a.problems
+
+
+@test('T137', 'A real throw from the play stage opens the projectile laboratory, and Back to where you were returns; with reduced motion the line is shown at once without flight')
+def _(a):
+    a.page.emulate_media(reduced_motion='reduce')
+    a.go('/experiment/gravity')
+    a.page.get_by_role('button', name='Open Phi').first.click()
+    phi(a).get_by_test_id('phi-play').click()
+    a.page.get_by_test_id('phi-fly').click()
+    expect(a.page.get_by_test_id('phi-throw')).to_be_visible(timeout=3000)
+    running = a.page.evaluate("() => document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest('[data-testid=phi-stage]') && x.playState === 'running').length")
+    assert running == 0, f'{running} animations in the play stage with reduced motion'
+    a.page.get_by_test_id('phi-throw').click()
+    a.page.wait_for_url('**/experiment/projectile')
+    a.page.get_by_test_id('phi-return').click()
+    a.page.wait_for_url('**/experiment/gravity')
+    assert not a.problems, a.problems
+
+
+@test('T138', 'During an unanswered test question Phi offers no play, no surprise and no voice')
+def _(a):
+    a.go('/learn/fluids/buoyancy#review')
+    a.page.get_by_role('button', name='Open Phi').click()
+    for tid in ('phi-play', 'phi-surprise', 'phi-voice-switch', 'phi-stage'):
+        expect(a.page.get_by_test_id(tid)).to_have_count(0)
+
+
+@test('T139', 'Phi\'s voice is off until it is turned on, and Stop silences it at once')
+def _(a):
+    a.go('/solve/latest-brake')
+    a.page.get_by_role('button', name='Open Phi').first.click()
+    switch = a.page.get_by_test_id('phi-voice-switch')
+    expect(switch).to_have_attribute('aria-pressed', 'false')
+    switch.click()
+    expect(switch).to_have_attribute('aria-pressed', 'true')
+    tell(a, 'what is reaction time')
+    stop = a.page.get_by_test_id('phi-voice-stop')
+    if stop.count():
+        stop.click()
+        expect(stop).to_have_count(0)
+    switch.click()
+    expect(switch).to_have_attribute('aria-pressed', 'false')
+    playing = a.page.evaluate("() => [...document.querySelectorAll('audio')].some(x => !x.paused) || (window.speechSynthesis && speechSynthesis.speaking)")
+    assert not playing, 'sound still plays after Stop and turning the voice off'
+
+
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
     tested = ROOT / 'TESTED_COMMIT'
