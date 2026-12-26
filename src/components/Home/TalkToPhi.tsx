@@ -15,7 +15,7 @@ const CHIP = "min-h-[48px] rounded-full border border-[#8D824F]/80 px-5 py-2 tex
 
 /** The clear way to Phi on the home page: the bird itself, three questions that it answers, and a free one. */
 export default function TalkToPhi({ className = "" }: { className?: string }) {
-  const { ask, open } = usePhi();
+  const { ask, open, play } = usePhi();
   const quill = useQuill();
   const { speaking } = useVoice();
   const { get, ready } = useDiscoveries();
@@ -41,6 +41,7 @@ export default function TalkToPhi({ className = "" }: { className?: string }) {
               <button key={label.en} type="button" className={CHIP} onClick={() => ask({ text: label.en }, label.en)} data-testid="talk-question">{label.en}</button>
             ))}
             <button type="button" onClick={open} className={`${secondaryAction} text-lg`} data-testid="talk-open">Ask your own question</button>
+            {!quill.hidden && <button type="button" onClick={() => play(true)} className={`${secondaryAction} text-lg`} data-testid="talk-play">Play with Phi</button>}
           </div>
         </div>
       </div>

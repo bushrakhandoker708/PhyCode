@@ -70,10 +70,13 @@ interface Stable {
   tell: (from: string, part: Partial<Context> | null) => void;
   ask: (ask: Ask, words?: string) => void;
   open: () => void;
+  /** Opens the panel with the game, or closes the game again. Never on a page with an unanswered test question. */
+  play: (on: boolean) => void;
 }
 interface State extends Stable {
   ready: boolean;
   isOpen: boolean;
+  playing: boolean;
   close: () => void;
   settings: Settings;
   change: (part: Partial<Settings>) => void;
@@ -114,7 +117,7 @@ function withCode(own: Own, owner: string): Own {
   return { ...own, wrong, next: [{ title: problem(rec.target)?.title ?? rec.label, why: rec.text, href: rec.href }, ...own.next] };
 }
 
-const StableContext = createContext<Stable>({ tell: () => {}, ask: () => {}, open: () => {} });
+const StableContext = createContext<Stable>({ tell: () => {}, ask: () => {}, open: () => {}, play: () => {} });
 const StateContext = createContext<State | null>(null);
 export const usePhi = () => useContext(StableContext);
 export const usePhiState = () => useContext(StateContext)!;
@@ -179,6 +182,7 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [settings, setSettings] = useState<Settings>(USUAL);
   const [ready, setReady] = useState(false);
   const [isOpen, setOpen] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [shelf, setShelf] = useState<Shelf>(() => ({ now: fresh(), old: [] }));
   const held = useRef(shelf);
   const [parts, setParts] = useState<Record<string, Partial<Context>>>({});
@@ -382,6 +386,14 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setOpen(true);
   }, []);
 
+  const play = useCallback((on: boolean) => {
+    setPlaying(on);
+    if (!on) return;
+    setHello(null);
+    setOpen(true);
+  }, []);
+  // Another page, or a closed panel, ends the game.
+  useEffect(() => setPlaying(false), [path]);
   const asking = useRef<(entry: number) => void>(() => {});
   const ask = useCallback(
     (asked: Ask, words?: string) => {
@@ -394,6 +406,7 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const id = (serial.current += 2);
       write((old) => [...old, ...(text ? [{ id: id - 1, from: "student" as const, text: text.slice(0, 1000) }] : []), { id, from: "phi", reply }], after);
       expect();
+      setPlaying(false);
       open();
       // Somebody who writes Bengali, or asks for a language, gets it, whatever was chosen before.
       const follows = (wish.language === "en" && after.tongue === "bn") || (wish.language === "bn" && after.asked === "en");
@@ -527,9 +540,9 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   asking.current = askAi;
 
-  const stable = useMemo<Stable>(() => ({ tell, ask, open }), [tell, ask, open]);
+  const stable = useMemo<Stable>(() => ({ tell, ask, open, play }), [tell, ask, open, play]);
   const state: State = {
-    ...stable, ready, isOpen, close: () => setOpen(false), settings, change, talk, context, seen, removed, act, leaving, hello, usage, thinking, online, askAi, mark, keep, begin, reopen,
+    ...stable, ready, isOpen, close: () => (setOpen(false), setPlaying(false)), playing: playing && !(context.question?.exam && !context.question.answered), settings, change, talk, context, seen, removed, act, leaving, hello, usage, thinking, online, askAi, mark, keep, begin, reopen,
     state: shelf.now.state, old: shelf.old,
     stop: () => running.current?.abort("stopped"),
     forget: () => put({ now: fresh(shelf.now.state.asked), old: [] }),
