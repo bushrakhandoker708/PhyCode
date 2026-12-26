@@ -57,7 +57,7 @@ The window opened on 20 Dec 2026 at 17:00 UK. The commits of 20 Dec at 01:46 to 
 - 24 Dec, `9d02645`: a personal discovery for each investigation, kept in the browser, shown in the Journal.
 - 24 Dec, `7d35c43`: a usability test plan for ten adult volunteers. No session has been run yet.
 - 24 Dec, `0917ecb`: the Misconception Detective. A wrong answer shows what the code believes, in a table where only one input changes.
-- 24 Dec, `96bfdaa` (20:29 UTC): `a857606` published as the live tester version after 107 of 107 browser tests; report in `docs/evidence-2026-12-24/release-a857606/`.
+- 24 Dec, `96bfdaa` (20:29 UTC): `a857606` published as the live tester version after smoke tests on the live site (the 107 of 107 browser run reported then tested an outdated copy of the code, found 26 Dec); report in `docs/evidence-2026-12-24/release-a857606/`.
 - 24 Dec, `ee511d8`: Phi asks and does not name the mistake, because its search missed two of five pass marks on a frozen test. Results: 83 of 103, then 15 of 34; none of 158 right programs accused.
 - 24 Dec, `a7fe356`: the public research page, /research.
 - 24 Dec, `0d9a98f`: the Parallel Universe Debugger. A wrong braking or energy program runs beside the reference on one clock, with the first measured difference.

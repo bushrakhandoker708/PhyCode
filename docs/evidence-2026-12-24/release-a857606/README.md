@@ -15,7 +15,7 @@ Published on 24 December 2026 at about 20:45 UK, with reakha's approval given in
 
 | Check | Result |
 |---|---|
-| Full browser suite on exactly a857606 (Chromium, Firebase emulators, a clean copy) | 107 PASS, 0 FAIL, 0 SKIP |
+| Full browser suite on exactly a857606 (Chromium, Firebase emulators, a clean copy) | Reported then as 107 PASS. **Correction, 26 Dec:** that run tested an outdated copy of the code (its home page test could not pass on a857606), so it does not show that a857606 passes. |
 | Production build (`next build`) on a clean copy of a857606 | Builds |
 | Environment variables the code reads | The same names as the version that was live, so no new setting is needed on Vercel |
 | Firestore rules, indexes, firebase.json | Unchanged since the live version; no rules were published |

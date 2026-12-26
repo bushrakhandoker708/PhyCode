@@ -103,7 +103,8 @@ def until(check, seconds=10):
 @test('T01', 'Home opens')
 def _(a):
     assert a.go('/').status == 200
-    expect(a.page.get_by_role('heading', name='Can your code escape Earth?', level=1)).to_be_visible()
+    expect(a.page.get_by_role('heading', level=1)).to_contain_text('Ask why.')
+    expect(a.page.get_by_role('heading', name='Can your code escape Earth?')).to_be_visible()
 
 
 HOME = re.compile(r'^[a-z]+://[^/]+/([?#].*)?$')
@@ -170,7 +171,7 @@ def _(a):
     a.go('/auth')
     a.page.wait_for_url(URL + '/')
     expect(a.page.get_by_test_id('account')).to_contain_text('ada')
-    expect(a.page.get_by_role('link', name='Sum of two numbers', exact=True)).to_be_visible()
+    expect(a.page.get_by_role('heading', level=1)).to_contain_text('Hello, ada')
 
 
 @test('T07', 'Login never sends verification email; Resend sends exactly one')
@@ -206,7 +207,7 @@ def _(a):
     email, _uid = new_user('leave', {'solvedProblems': ['sum-two']})
     a.login(email)
     a.page.wait_for_url(URL + '/')
-    expect(a.page.get_by_role('table').get_by_text('Solved', exact=True)).to_be_attached()
+    expect(a.page.get_by_role('heading', level=1)).to_contain_text('Hello, leave')
     a.logout()
     a.page.wait_for_url('**/logout')
     expect(a.page.get_by_role('heading', level=1)).to_have_text('Until next time.')
@@ -215,9 +216,9 @@ def _(a):
     other, _uid = new_user('next')
     a.login(other)
     a.page.wait_for_url(URL + '/')
-    expect(a.page.get_by_role('link', name='Sum of two numbers', exact=True)).to_be_visible()
     expect(a.page.get_by_test_id('account')).to_contain_text('next')
-    expect(a.page.get_by_role('table').get_by_text('Solved', exact=True)).to_have_count(0)
+    expect(a.page.get_by_role('heading', level=1)).to_contain_text('Hello, next')
+    expect(a.page.get_by_role('heading', level=1)).not_to_contain_text('leave')
 
 
 @test('T10', 'Create account opens the form: no reload, no request, email kept, password dropped')
@@ -666,7 +667,7 @@ def _(a):
     expect(a.page.get_by_role('heading', level=1)).to_have_text('Graphs')
     a.context.set_offline(True)
     a.page.get_by_role('link', name='All topics').click()
-    expect(a.page.get_by_test_id('dsa-failure')).to_contain_text('Offline')
+    expect(a.page.get_by_test_id('dsa-failure')).to_contain_text('You are offline')
     a.context.set_offline(False)
     expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
 
@@ -682,7 +683,7 @@ def _(a):
     a.page.go_back()
     expect(heading).to_have_text('DSA Mastery')
     a.page.go_back()
-    expect(heading).to_contain_text('escape Earth')
+    expect(heading).to_contain_text('Ask why.')
     a.page.go_forward()
     expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
 
@@ -709,7 +710,7 @@ def _(a):
         a.page.wait_for_timeout(700)
     a.login(email)
     a.page.wait_for_url(URL + '/')
-    expect(a.page.get_by_role('link', name='Sum of two numbers', exact=True)).to_be_visible()
+    expect(a.page.get_by_role('heading', level=1)).to_contain_text('Hello, tour')
     for path in [p for p in TOUR if p not in ('/auth', '/login', '/register', '/forgot-password')] + ['/profile']:
         a.go(path)
         a.page.wait_for_timeout(700)
@@ -1260,7 +1261,7 @@ def _(a):
     expect(a.page.get_by_text('1 card is due today')).to_be_visible()
     a.page.get_by_role('button', name='Delete my learning history').click()
     a.page.get_by_role('button', name='Delete everything', exact=True).click()
-    expect(a.page.get_by_text('Nothing here yet.')).to_be_visible()
+    expect(a.page.get_by_text('Nothing here yet.').first).to_be_visible()
 
 
 @test('T62', 'Learning work stays with its student, and guest work moves only when they agree')
@@ -1274,17 +1275,16 @@ def _(a):
     a.page.get_by_role('button', name=re.compile('^Yes, add it')).click()
     expect(a.page.get_by_test_id('mistake')).to_have_count(1)
     assert stored(a)['mistakes'] == []
-    a.go('/')
-    step = a.page.get_by_test_id('next-step')
-    expect(step).to_contain_text('Python divided before you wanted it to')
-    expect(step).to_contain_text('1 / r*r')
-    expect(step.get_by_role('link', name='Review my mistake')).to_be_visible()
+    a.page.reload()
+    kept = a.page.get_by_test_id('mistake')
+    expect(kept).to_contain_text('Python divided before you wanted it to')
+    expect(kept).to_contain_text('1 / r*r')
     a.logout()
     other, _o = new_user('someone')
     a.login(other)
     a.page.wait_for_url(URL + '/')
     a.go('/review')
-    expect(a.page.get_by_text('Nothing here yet.')).to_be_visible()
+    expect(a.page.get_by_text('Nothing here yet.').first).to_be_visible()
     expect(a.page.get_by_role('button', name=re.compile('^Yes, add it'))).to_have_count(0)
 
 
@@ -1639,7 +1639,7 @@ def _(a):
     width = a.page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
     assert width <= 0, f'{width} px too wide beside Phi'
     a.context.set_offline(True)
-    expect(phi(a).get_by_test_id('phi-usage')).to_contain_text('You are offline')
+    expect(phi(a).get_by_test_id('phi-usage')).to_contain_text("Offline. Phi's own help still works.")
     tell(a, 'explain this simply')
     expect(last(a)).to_contain_text('planet')
     a.context.set_offline(False)
@@ -1937,6 +1937,7 @@ def _(a):
 @test('T83', 'Only the owner sees the pilot dashboard; a guest and a student see why not; legal pages and the problem report are in the footer')
 def _(a):
     me = 'c' * 24
+    for c in ('pilot', 'admins'): clear(c)  # T82 leaves its own answers behind.
     put(f'pilot/{me}-pre', {'participant': me, 'stage': 'pre', 'env': 'test', 'answers': {'pre-monotonic': 0, 'pre-interval': 1}})
     try:
         a.go('/admin/pilot')
@@ -1984,7 +1985,8 @@ def _(a):
     sense.get_by_role('button', name='I want more practice').click()
     expect(a.page.get_by_test_id('sense-reply')).to_contain_text('review list')
     a.go('/review')
-    expect(a.page.get_by_test_id('flashcard').first).to_contain_text('A ball breaks when dropped from 3 m')
+    # The Journal shows cards inside a revision session; the new card is kept for it.
+    assert any('A ball breaks when dropped from 3 m' in json.dumps(c, ensure_ascii=False) for c in stored(a)['cards']), stored(a)['cards']
     assert not a.problems, a.problems
 
 
@@ -2000,7 +2002,7 @@ def _(a):
     expect(a.page.get_by_test_id('answers')).to_contain_text('Your problem')
     editor = a.page.locator('.cm-content').first
     editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
-    a.page.keyboard.insert_text('def max_height(v, angle):\nvy = v * sin(radians(angle))\nreturn vy ** 2 / (2 * 9.81)\n')
+    a.page.keyboard.insert_text('def max_height(v, angle):\n    vy = v * sin(radians(angle))\n    return vy ** 2 / (2 * 9.81)\n')
     a.page.get_by_test_id('check-challenge').click()
     expect(a.page.get_by_test_id('challenge-result')).to_contain_text('Right for all five', timeout=30000)
     a.page.get_by_test_id('problem-text').fill('A ball is thrown. How far does it go?')
@@ -2750,6 +2752,8 @@ def _(a):
 
 def main():
     only = [x for x in os.getenv('ONLY', '').split(',') if x]
+    tested = ROOT / 'TESTED_COMMIT'
+    print('Testing commit', tested.read_text(encoding='utf8').strip() if tested.exists() else 'unknown (the working folder, not a clean copy)', flush=True)
     start_judge0()
     set_rules(RULES)
     seed_topics()

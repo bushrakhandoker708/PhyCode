@@ -198,11 +198,18 @@ def start_next(port, folder, values, mode):
     if mode == 'start' and not os.getenv('SKIP_BUILD'):
         build = subprocess.run([*cli, 'build'], cwd=ROOT, env=env, capture_output=True, text=True, encoding='utf8')
         assert build.returncode == 0, build.stdout[-3000:] + build.stderr[-3000:]
+    # A server left from an earlier run would answer in place of this build and test old code.
+    try:
+        urllib.request.urlopen(f'http://127.0.0.1:{port}/favicon.png', timeout=2)
+        raise AssertionError(f'Port {port} is already serving something: stop it first, or this run would test old code')
+    except OSError:
+        pass
     log = open(ROOT / folder / 'server.log', 'w', encoding='utf8') if (ROOT / folder).exists() else subprocess.DEVNULL
     process = subprocess.Popen([*cli, mode, '-p', str(port)], cwd=ROOT, env=env, stdout=log, stderr=log)
     for _ in range(120):
         try:
             urllib.request.urlopen(f'http://127.0.0.1:{port}/favicon.png', timeout=2)
+            assert process.poll() is None, f'The Next.js server on {port} stopped; something else answered'
             return process
         except OSError:
             assert process.poll() is None, 'The Next.js server stopped'

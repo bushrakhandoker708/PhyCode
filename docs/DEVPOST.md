@@ -57,7 +57,7 @@ Everything works without an account. Work is kept in the browser, and one button
 ## Accomplishments we're proud of
 
 - A live site that a judge can use in two minutes without signing up.
-- 107 of 107 browser tests on the exact version that is live, and a release report with a rollback point.
+- A release report with a rollback point and smoke tests on the live site. (Correction, 26 Dec: the full browser runs we reported as passing from 24 Dec onward tested an outdated copy of the code, so they do not count. The final full run on the submitted version is reported in the README.)
 - An evaluation that reports its own failures, and a product decision taken because of them.
 
 ## What we learned
