@@ -25,7 +25,7 @@ import { LOOKS, moodToPose, type Look } from "@/phi/quill";
 import { KNOWS, starters } from "@/phi/starters";
 import { SURPRISES } from "@/phi/play";
 import PhiPlay from "./PhiPlay";
-import { aliveOn } from "@/phi/alive";
+import { aliveOn, calling } from "@/phi/alive";
 import { stop as silence } from "@/phi/voice";
 import VoiceButton, { DeviceVoice, useReadAloud, useVoice } from "./Voice";
 
@@ -58,6 +58,9 @@ export const DEPTHS: { id: Settings["depth"]; name: string; about: string }[] = 
   { id: "simple", name: "Very simple", about: "Everyday words and a comparison" }, { id: "school", name: "School", about: "A short, exact answer" }, { id: "university", name: "University", about: "With the equation and what it assumes" },
   { id: "derivation", name: "Derivation", about: "Where the equation comes from, if Phi has it" }, { id: "research", name: "Research", about: "With sources, limits and what Phi does not know" },
 ];
+
+/** These pages already draw a world of their own, so no second 3D picture is opened beside it. */
+const WORLDS = /^\/(experiment|investigate|mission|labs|mystery|solve|problems|demo|films|try)(\/|$)/;
 
 const CHIP = "min-h-[40px] rounded-full border border-[#8D824F]/70 bg-paper/60 px-4 py-1.5 text-left text-[0.95rem] font-medium transition-colors hover:border-link hover:bg-action/10 hover:text-link";
 const TOOL = "flex min-h-[40px] items-center rounded border border-transparent px-2 text-sm text-muted hover:border-line hover:text-link";
@@ -396,6 +399,8 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   useEffect(() => void (talk.length && remember()), [talk.length]);
   const [surprise, setSurprise] = useState<number | null>(null);
   const testing = Boolean(context.question?.exam && !context.question.answered);
+  // Where the living Phi can stand on the page, the play is with Phi itself.
+  const living = aliveOn() && !WORLDS.test(useRouter().pathname) && settings.size === "full";
   const game = quill.on && !quill.hidden && !testing;
   const menu = useRef<HTMLDetailsElement>(null);
   const [text, setText] = useState("");
@@ -530,7 +535,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
                   {word(label, language)}
                 </button>
               ))}
-              {game && <button type="button" className={`${CHIP} ${met ? "" : "!min-h-[48px] !text-lg"}`} data-testid="phi-play" onClick={() => (remember(), play(true))}>{word(t("Play with Phi", "ফাই এর সাথে খেলো"), language)}</button>}
+              {game && <button type="button" className={`${CHIP} ${met ? "" : "!min-h-[48px] !text-lg"}`} data-testid="phi-play" onClick={() => (remember(), living ? ((calling.wanted = true), close()) : play(true))}>{word(t("Play with Phi", "ফাই এর সাথে খেলো"), language)}</button>}
               {game && <button type="button" className={`${CHIP} ${met ? "" : "!min-h-[48px] !text-lg"}`} data-testid="phi-surprise" onClick={() => (remember(), setSurprise((n) => (n === null ? new Date().getMinutes() % SURPRISES.length : (n + 1) % SURPRISES.length)))}>{word(surprise === null ? t("Surprise me", "চমকে দাও") : t("Another surprise", "আরেকটা চমক"), language)}</button>}
             </div>
             {game && surprise !== null && (
@@ -640,8 +645,6 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
 
 /** The living Phi is its own piece of code and comes after the page. Until then, and wherever it cannot come, the flat one is there. */
 const PhiAlive = dynamic(() => import("./alive/PhiAlive"), { ssr: false });
-/** These pages already draw a world of their own, so no second 3D picture is opened beside it. */
-const WORLDS = /^\/(experiment|investigate|mission|labs|mystery|solve|problems|demo|films|try)(\/|$)/;
 
 /** The button on every page, the one sentence beside it, and the panel. */
 const PhiDock: React.FC = () => {

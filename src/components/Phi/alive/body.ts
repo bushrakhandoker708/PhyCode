@@ -41,11 +41,12 @@ export interface Wish {
   crest: { x: number; z: number } | null;
   tail: { x: number; y: number } | null;
   wing: number;
+  arm: number;
   /** How fast the whole bird moves over the page, in its own heights each second. */
   speed: { x: number; y: number };
   blink: number;
 }
-export const calm = (): Wish => ({ emotion: "neutral", look: { x: 0, y: 0 }, yaw: 0, roll: 0, pitch: 0, squash: 1, flap: 0, hang: 0, cross: 0, beak: 0, head: { nod: 0, roll: 0, yaw: 0 }, crest: null, tail: null, wing: 0, speed: { x: 0, y: 0 }, blink: 0 });
+export const calm = (): Wish => ({ emotion: "neutral", look: { x: 0, y: 0 }, yaw: 0, roll: 0, pitch: 0, squash: 1, flap: 0, hang: 0, cross: 0, beak: 0, head: { nod: 0, roll: 0, yaw: 0 }, crest: null, tail: null, wing: 0, arm: 0, speed: { x: 0, y: 0 }, blink: 0 });
 
 type Joint = THREE.Object3D & { userData: { rest: THREE.Vector3 } };
 /** Bends everything that hangs on this joint, more towards the end, like a real feather. */
@@ -218,7 +219,7 @@ export class Body {
     s.ty.to = w.tail ? w.tail.y : -w.speed.y * 0.5 + 0.04 * Math.sin(this.clock * 1.3);
     this.beat += dt * (11 + 13 * w.flap);
     const flap = w.flap * Math.sin(this.beat) * 0.85;
-    s.wl.to = f.wing + w.wing - w.flap * 0.55;
+    s.wl.to = f.wing + w.wing + w.arm - w.flap * 0.55;
     s.wr.to = f.wing + w.wing * 0.8 - w.flap * 0.55;
     s.legs.to = -w.speed.x * 0.5;
     s.hang.to = w.hang;

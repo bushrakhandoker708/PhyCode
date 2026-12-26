@@ -4,6 +4,7 @@ import { secondaryAction } from "@/components/Feedback/StatusPanel";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
 import { usePhi, useQuill } from "@/components/Phi/PhiProvider";
 import VoiceButton, { useVoice } from "@/components/Phi/Voice";
+import { callPhi } from "@/phi/alive";
 import { useDiscoveries } from "@/learn/discoveries";
 import { backLine, LINES } from "@/phi/lines";
 import { ANYWHERE } from "@/phi/starters";
@@ -26,7 +27,7 @@ export default function TalkToPhi({ className = "" }: { className?: string }) {
       <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
         {!quill.hidden && (
           // The button beside it does the same, so the picture needs no second stop for the keyboard.
-          <button type="button" tabIndex={-1} aria-label="Talk to Phi" onClick={open} className="shrink-0 rounded-full transition-transform hover:-translate-y-1 motion-reduce:transition-none" data-testid="talk-quill">
+          <button type="button" tabIndex={-1} aria-label="Talk to Phi" onClick={() => callPhi() || open()} className="shrink-0 rounded-full transition-transform hover:-translate-y-1 motion-reduce:transition-none" data-testid="talk-quill">
             <PhiAvatar pose="curious" place="figure" size={168} speaking={speaking} reducedMotion={quill.quiet} />
           </button>
         )}
@@ -41,7 +42,7 @@ export default function TalkToPhi({ className = "" }: { className?: string }) {
               <button key={label.en} type="button" className={CHIP} onClick={() => ask({ text: label.en }, label.en)} data-testid="talk-question">{label.en}</button>
             ))}
             <button type="button" onClick={open} className={`${secondaryAction} text-lg`} data-testid="talk-open">Ask your own question</button>
-            {!quill.hidden && <button type="button" onClick={() => play(true)} className={`${secondaryAction} text-lg`} data-testid="talk-play">Play with Phi</button>}
+            {!quill.hidden && <button type="button" onClick={() => callPhi() || play(true)} className={`${secondaryAction} text-lg`} data-testid="talk-play">Play with Phi</button>}
           </div>
         </div>
       </div>

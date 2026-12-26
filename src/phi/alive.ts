@@ -11,7 +11,7 @@ export type Emotion = "neutral" | "happy" | "curious" | "excited" | "surprised" 
 export type Activity = "idle" | "observing" | "playing" | "petted" | "dragged" | "falling" | "flying" | "jumping" | "sleeping";
 export type Part = "head" | "nose" | "cheek" | "feather" | "tail" | "wing" | "belly" | "feet";
 export type Planet = "earth" | "moon" | "mars";
-export type Act = "pat" | "boop" | "smile" | "ruffle" | "turn" | "flutter" | "tickle" | "hop" | "dodge" | "yawn" | "wake" | "shake" | "dance" | "land" | "look" | "cheer" | "miss";
+export type Act = "pat" | "boop" | "smile" | "ruffle" | "turn" | "flutter" | "tickle" | "hop" | "dodge" | "yawn" | "wake" | "shake" | "dance" | "land" | "look" | "cheer" | "miss" | "balance" | "point";
 
 /** A face, in the measures of the model. The first ones are the ten poses of the character package. */
 export interface Face {
@@ -79,7 +79,7 @@ export const PLANETS: Record<Planet, { name: T; g: number }> = {
 };
 /** Phi is as tall as a school ruler, and leaves the ground at the same speed everywhere: the legs push equally hard. */
 export const TALL = 0.3;
-export const PUSH = 1.15;
+export const PUSH = 1.05;
 /** The jump of the physics engine of the laboratory: a throw straight up. Height in metres, time in seconds. */
 export function jumpOn(planet: Planet) {
   const run = runOf("projectile", { v: PUSH, angle: 90, g: PLANETS[planet].g });
@@ -105,6 +105,8 @@ export const SAYS = {
   dodge: [t("You missed!", "লাগেনি!"), t("Too slow!", "ধরতে পারলে না!")],
   again: [t("Again?", "আবার?")],
   jump: [t("Of course!", "অবশ্যই!")],
+  angle: [t("Pick the first angle.", "প্রথম কোণটা বেছে নাও।")],
+  python: [t("Let's write some Python.", "চলো, একটু পাইথন লিখি।")],
   spin: [t("My coordinates!", "আমার স্থানাঙ্ক!")],
   moon: [t("Whoa! Same jump. Different gravity.", "আরে! একই লাফ। শুধু মহাকর্ষ আলাদা।")],
   spark: [t("Wait a second.", "এক সেকেন্ড।"), t("Is that a spark?", "ওটা কি একটা আলো?")],
@@ -118,9 +120,28 @@ export function sayFor(key: Say, count: number): T | null {
   return count < list.length ? list[count] : count % 3 === 0 ? list[(count / 3) % list.length | 0] : null;
 }
 
+// ---------- Calling it ----------
+/** Other buttons ("Play with Phi") call the living one. False when it is not on this page, so that they can do what they did before. */
+export const calling = { wanted: false, come: null as (() => void) | null };
+export const callPhi = () => (calling.come ? (calling.come(), true) : false);
+
+/** "Can we calculate that?", asked after a jump. */
+export const wantsCode = (text: string) => /calculat|work (it|that|this) out|python|\bcode\b|prove (it|that)|hisab|হিসাব|কোড|পাইথন/i.test(text);
+
+// ---------- The spark ----------
+/** Where the spark flies by itself, `s` seconds after it left the feather: -1 to 1 in both directions. It gets slower, so that everybody can be caught in the end. */
+export const roam = (s: number) => {
+  const a = 5.2 * (1 - Math.exp(-s / 6)) + s * 0.55;
+  return { x: Math.sin(a), y: Math.sin(a * 1.63 + 0.8) };
+};
+/** Does this try work? The first one may miss, two misses in a row are enough. `luck` is from 0 to 1. */
+export const catches = (tries: number, luck: number) => tries >= 2 || luck > 0.45;
+/** A leap that is highest at `high`: how fast up, and how long until the top. All in the same units as `g`. */
+export const leapTo = (high: number, g: number) => ({ up: Math.sqrt(2 * g * high), time: Math.sqrt((2 * high) / g) });
+
 // ---------- What it does ----------
 /** What one gesture adds to the body at `k`, from 0 (it begins) to 1 (it is over). The springs of the body make it soft. */
-export interface Move { emotion?: Emotion; squash?: number; yaw?: number; roll?: number; pitch?: number; flap?: number; wing?: number; cross?: number; nod?: number; tilt?: number; turn?: number; crest?: { x: number; z: number }; blink?: number; look?: { x: number; y: number }; beak?: number }
+export interface Move { emotion?: Emotion; squash?: number; yaw?: number; roll?: number; pitch?: number; flap?: number; wing?: number; /** One wing alone, up to the side of the picture. */ arm?: number; cross?: number; nod?: number; tilt?: number; turn?: number; crest?: { x: number; z: number }; blink?: number; look?: { x: number; y: number }; beak?: number }
 const wave = (k: number, times: number) => Math.sin(k * Math.PI * 2 * times) * (1 - k);
 const during = (k: number, from: number, to: number) => k >= from && k < to;
 export const ACTS: Record<Act, { time: number; at: (k: number, side: number) => Move }> = {
@@ -135,6 +156,9 @@ export const ACTS: Record<Act, { time: number; at: (k: number, side: number) => 
   tickle: { time: 1.8, at: (k) => ({ emotion: "laughing", roll: 0.24 * wave(k, 5), squash: 1 - 0.09 * Math.abs(wave(k, 5)), wing: -0.3 * Math.abs(wave(k, 4)), nod: -0.1 }) },
   hop: { time: 1.1, at: (k) => ({ emotion: k < 0.2 ? "focused" : "excited" }) },
   dodge: { time: 1.2, at: (k, side) => ({ emotion: "playful", roll: k < 0.35 ? -side * 0.3 : 0, turn: during(k, 0.4, 0.95) ? -side * 0.5 : 0, look: k > 0.4 ? { x: -side, y: 0.1 } : undefined }) },
+  // On one leg, wings out, and it nearly works.
+  balance: { time: 2.6, at: (k) => ({ emotion: k < 0.7 ? "focused" : k < 0.82 ? "surprised" : "proud", roll: k < 0.7 ? 0.2 + 0.07 * Math.sin(k * 24) : k < 0.82 ? -0.3 : 0, wing: k < 0.8 ? -0.9 : 0, tilt: k < 0.7 ? -0.2 : 0 }) },
+  point: { time: 2, at: (k) => ({ emotion: k < 0.8 ? "excited" : "happy", arm: k < 0.85 ? -1.5 : 0, turn: -0.35, tilt: -0.12, look: { x: k > 0.35 && k < 0.6 ? 0 : -1, y: k > 0.35 && k < 0.6 ? 0 : -0.5 } }) },
   yawn: { time: 2.4, at: (k) => ({ emotion: "sleepy", beak: during(k, 0.15, 0.6) ? 0.17 : 0, nod: during(k, 0.1, 0.62) ? -0.26 : 0.1, wing: during(k, 0.2, 0.6) ? -0.7 : 0, squash: during(k, 0.15, 0.6) ? 1.06 : 0.95, blink: during(k, 0.2, 0.6) ? 1 : 0 }) },
   // One eye, a shake of the feather, and then awake.
   wake: { time: 2.4, at: (k) => ({ emotion: k < 0.4 ? "sleepy" : k < 0.65 ? "surprised" : "curious", blink: during(k, 0.3, 0.36) || during(k, 0.44, 0.5) ? 1 : 0, squash: k < 0.35 ? 0.9 : during(k, 0.42, 0.52) ? 1.1 : 1, crest: during(k, 0.5, 0.58) ? { x: 0.8, z: 0 } : during(k, 0.58, 0.66) ? { x: -0.8, z: 0 } : undefined }) },
