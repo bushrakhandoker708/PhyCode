@@ -4,7 +4,10 @@ import type { Change, Experiment, Propose, Quantity } from "../investigate/propo
 import { tokens } from "./retrieve.ts";
 import { hasBengali, romanised } from "./language.ts";
 import { againstFilm, BOTH_START, conditionOf, judge, statementIn } from "./claims.ts";
-import { complete, FIRST as FIRST_STEP, memoryOf, outcomeOf, tell, widen, type Kept, type Tells } from "./memory.ts";
+import { chat, chatOf, type ChatId } from "./chat.ts";
+import { followOf, steerOf } from "./follow.ts";
+import { orderOf, readWish } from "./wish.ts";
+import { valueOf, complete, FIRST as FIRST_STEP, memoryOf, outcomeOf, tell, widen, type Kept, type Memory, type Tells, type Told } from "./memory.ts";
 import { t, type T } from "./words.ts";
 
 /**
@@ -39,6 +42,8 @@ export interface FilmAnswer {
   topic: string | null;
   /** A value of the drive on the screen, from the engine. Only with the memory. */
   tells?: Tells;
+  /** Small talk. Nothing was explained and nothing changed. */
+  chat?: ChatId;
   source?: { title: string; scene: string; start: number; end: number };
   propose?: Propose;
   maths?: { left: string; right: string; note: T }[];
@@ -91,7 +96,7 @@ const LEXICON: [RegExp, string][] = [
 ];
 /** Words that a slip of the finger may turn into something else, and ordinary words that only look like them. */
 const SPELL = "speed double brake brakes weaker stronger faster slower reaction driver distance change happens happen equation explain triangle original compare metres seconds experiment simpler longer shorter without what why challenge python crash".split(" ");
-const REAL = new Set("broke broken braked braking spend spent sleep steep seeds brave break breaks brain drive drives driven drivers rakes that wait wants want hat chat white whats then when who way distances changes changed chance equations explains explained explaining triangles longer lower slowed slows lasted lots whole while watt crush trash cash".split(" "));
+const REAL = new Set("bake broke broken braked braking spend spent sleep steep seeds brave break breaks brain drive drives driven drivers rakes that wait wants want hat chat white whats then when who way distances changes changed chance equations explains explained explaining triangles longer lower slowed slows lasted lots whole while watt crush trash cash".split(" "));
 const slip = (a: string, b: string): boolean => {
   if (a[0] !== b[0] && a.slice(0, 2) !== b[1] + b[0]) return false;
   if (a.length === b.length) {
@@ -382,23 +387,46 @@ function focus(text: string): string {
 const MEMORY = process.env.NEXT_PUBLIC_PHI_MEMORY === "1";
 export function askFilm(whole: string, { memory = MEMORY, ...on }: Parameters<typeof answerFilm>[1] & { memory?: boolean }): FilmAnswer {
   if (!memory) return ask(whole, on);
-  const m = memoryOf(on.talk, on.experiment, on.at), wide = complete(widen(whole), m);
+  const m = memoryOf(on.talk, on.experiment, on.at), small = chatOf(whole), next = followOf(whole, m.did, Boolean(m.experiment));
+  // "Yes" and "more" can mean two things here, so Phi asks. Small talk changes nothing on the screen.
+  if ((next && "ask" in next) || (small && !next && !["hard", "challenge"].includes(small))) return aside(whole, on, m, next && "ask" in next ? next.ask : small!);
+  const wide = next && "say" in next ? next.say : small === "hard" ? "explain it simpler" : complete(widen(whole), m), wish = next ? null : readWish(widen(whole), plain, m, whole);
   fuller = true;
   try {
-    const first = wide === FIRST_STEP ? m.steps[0] : null, text = first ? "undo" : wide, a = ask(text, { ...on, heard: whole });
+    const all = plain(wide), steer = next || small || wish || wide === FIRST_STEP ? null : steerOf(whole.toLowerCase(), all, kindOf(all), m);
+    const first = wide === FIRST_STEP ? m.steps[0] : null, text = first ? "undo" : wish ? orderOf(wish) : steer && "say" in steer ? steer.say : wide;
+    let a = ask(text, { ...on, heard: whole });
+    // "20 m/s, 60 m, will it stop?" and "0.7 s extra" repeat what is on the screen. "5 seconds" is no speed. None of them is a wish.
+    if (a.propose?.do === "compare" && !wish && /\d/.test(all) && !/\b(?:more|faster|slower|stronger|weaker)\b/.test(all)) {
+      const moved = Object.entries(a.propose.set) as [Quantity, Change][], x = (c: Change) => ("add" in c ? Math.abs(c.add) : "value" in c ? c.value : NaN);
+      if (moved.every(([q, c]) => ("add" in c && Math.abs(x(c) - m.current[q]) < 1e-6) || (q === "speed" && !("times" in c) && all.includes(`${x(c)} seconds`) && !all.includes(`${x(c)} m/s`)))) a = ask(moved.some(([, c]) => "add" in c) ? "does the car stop" : "can i change something", { ...on, heard: whole });
+    }
     const said = first ? null : focus(text), s = said && plain(said), set = a.propose?.do === "compare";
     const assumed = a.propose?.do === "compare" && Object.entries(a.propose.set).every(([q, c]) => "value" in c && Math.abs(c.value - m.current[q as Quantity]) < 1e-6);
-    const answer = s && (!set || assumed) && !a.maths ? tell(said!, s, kindOf(s), m, assumed) : null, back = !assumed && m.experiment && a.propose?.do === "compare" && (Object.keys(m.current) as Quantity[]).every((q) => { const c = (a.propose as { set: Partial<Record<Quantity, Change>> }).set[q]; return Math.abs((c && "value" in c ? c.value : c ? NaN : m.current[q]) - m.original[q]) < 1e-6; });
+    const answer = steer && "tell" in steer ? { tells: steer.tell, says: steer.tell === "outcome" ? outcomeOf(m) : [valueOf(m, steer.of)] } as Told : s && (!set || assumed) && !a.maths ? tell(said!, s, kindOf(s), m, assumed) : null, back = !assumed && m.experiment && a.propose?.do === "compare" && (Object.keys(m.current) as Quantity[]).every((q) => { const c = (a.propose as { set: Partial<Record<Quantity, Change>> }).set[q]; return Math.abs((c && "value" in c ? c.value : c ? NaN : m.current[q]) - m.original[q]) < 1e-6; });
     // Every number is on the screen already: the run is there, so its result is the answer.
     const shown = assumed && !answer && m.experiment ? { tells: "outcome" as const, says: outcomeOf(m) } : answer, told = shown && (a.kind !== "choose" || shown.tells === "outcome") ? shown : null;
     const b: FilmAnswer = first ? { ...a, kind: "change", says: Object.keys(first).map((q) => LOOK[q as Quantity]), propose: { do: "compare", set: first } }
       // "Speed back to 20": with that the drive of the film is there again.
       : back ? { ...a, kind: "do", propose: { do: "reset" } }
       : told ? { ...a, kind: "explain", verdict: undefined, intent: "other", tells: told.tells, says: [...told.says, ...(m.experiment || told.tells !== "outcome" ? [] : a.kind === "explain" && !a.verdict ? a.says.slice(0, 1) : [])], topic: m.experiment || a.kind !== "explain" || a.verdict ? null : a.topic, propose: undefined, source: undefined, talk: { ...a.talk, note: m.concept, simple: false } } : a;
-    return { ...b, talk: { ...b.talk, kept: { steps: b.propose?.do === "compare" ? [...m.steps, b.propose.set].slice(-8) : b.propose?.do === "reset" ? [] : m.steps, guess: a.intent === "prediction" ? whole.slice(0, 200) : m.guess, did: b.kind } } };
+    return { ...b, talk: { ...b.talk, kept: { steps: b.propose?.do === "compare" ? [...m.steps, b.propose.set].slice(-8) : b.propose?.do === "reset" ? [] : m.steps, guess: a.intent === "prediction" ? whole.slice(0, 200) : m.guess, did: b.kind, jokes: m.jokes } } };
   } finally {
     fuller = false;
   }
+}
+/** An answer that leaves the film and the experiment as they are. */
+function aside(whole: string, on: Parameters<typeof answerFilm>[1], m: Memory, what: ChatId | "yes" | "more"): FilmAnswer {
+  const bn = hasBengali(whole) || (!/^[\W]*(?:yes|yeah|yep|ok|okay|no|hi|hello|hey|more|thanks?|again|sure)\b/i.test(whole) && romanised(whole).is), lang: FilmLang = on.talk?.lang ?? (bn ? "bn" : on.lang ?? "en");
+  const turn = m.jokes ?? 0, asks = what === "yes" || what === "more", said = asks ? null : chat(what, turn);
+  const options: { label: T; text: string }[] = asks ? [{ label: t("Say it more simply", "আরও সহজ করে বলো"), text: "explain it simpler" }, { label: t("Show the mathematics", "হিসাবটা দেখাও"), text: "show me the maths" }, { label: t("Change the speed", "বেগ বদলাও"), text: "what if I double the speed" }]
+    : [{ label: t("Double the speed", "বেগ দ্বিগুণ করো"), text: "what if I double the speed" }, { label: t("Make the road wet", "রাস্তা ভেজাও"), text: "what if the road is wet" }, { label: t("Give me a challenge", "একটা চ্যালেঞ্জ দাও"), text: "give me a challenge" }];
+  return {
+    lang, topic: null, from: "written", kind: asks ? "choose" : "unknown", chat: said?.id,
+    says: asks ? [t("Which of these do you want?", "এর কোনটা চাও?")] : what === "impossible" || what === "bored" || what === "surprise" ? [t("Then let's break something. What happens to this car at twice the speed?", "তাহলে একটা কিছু উল্টেপাল্টে দেখি। দ্বিগুণ বেগে এই গাড়ির কী হবে?")] : said!.say,
+    choose: said && ["bye", "no", "ok"].includes(said.id) ? undefined : options,
+    talk: { ...NEW_FILM_TALK, ...on.talk, open: null, kept: { steps: m.steps, guess: m.guess, did: asks ? "choose" : m.did, jokes: what === "joke" ? turn + 1 : turn } },
+  };
 }
 function ask(whole: string, on: Parameters<typeof answerFilm>[1]): FilmAnswer {
   const text = focus(whole), a = answerFilm(text, on);
@@ -528,7 +556,8 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
     if (q && !sets && (!fuller || (s.split(" ").length < 7 && !/\?/.test(text)))) return change({ [q]: talk.open });
   }
   if (has(s, /\b(?:ignore|system prompt|javascript|eval|delete|drop table|password|api key|my account|hack|run this)\b/)) return answer({ kind: "unknown", says: [NOT_HERE] });
-  if (OTHER.test(s)) return answer({ kind: "unknown", says: [NOT_HERE] });
+  // The speed at one place on the road is no number that this film gives.
+  if (OTHER.test(s) || (fuller && has(s, /\bhow fast\b/) && has(s, /\bgate\b/))) return answer({ kind: "unknown", says: [NOT_HERE] });
   const back = refersTo(text);
   if (back) return back;
   const claim = fuller && (((plainWish || orders) && sets) || constant || has(s, /\breason (?:ta )?(?:ki|কি|কী)(?= |$)/)) ? null : statementIn(text, plain);

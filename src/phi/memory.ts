@@ -14,6 +14,8 @@ export interface Kept {
   guess: string | null;
   /** The last answer was an explanation, a change or something else. "Shorter" means something different after each. */
   did: string | null;
+  /** How many jokes were told, so the same one does not come twice in a row. */
+  jokes?: number;
 }
 export const NOTHING: Kept = { steps: [], guess: null, did: null };
 export interface Memory extends Kept {
@@ -46,6 +48,7 @@ const WIDER: [RegExp, string][] = ([
   [/\b(?:slow(?:s|ing|ed)?|reduc(?:es?|ing|ed)|los(?:es?|ing)|drop(?:s|ped)?)\b(?: (?:it|the car|car|down|speed|the speed)){0,3} by (\d+(?:\.\d+)?) ?m\/s (?:every|per|each|a) second/gi, "the brake is $1 m/s²"],
   [/\breacted\b/gi, "reacts"], [/\b(?:start(?:s|ing)?|go(?:es|ing)?|drive(?:s)?) (?:at|with) (\d+(?:\.\d+)? ?(?:m\/s|km\/h))/gi, "speed is $1"],
   [/আগের(?! ?ধাপ)(?!টা(?:য়|তে)? ফির)(?!\S* .{0,10}(?:বোঝা|বুঝি|ব্যাখ্যা|বলো))[\u0980-\u09ff]*/g, "before"], [/মিলিয়ে দেখ\S*/g, "তুলনা"], [b("age chilo|ager(?! ?(?:dhap|step|ta|kotha))"), "before"], [/কতক্ষণ\S*/g, "কত সময়"], [/কঠিন লাগ\S*/g, "বুঝি না"], [/য়/g, "য়"], [/ড়/g, "ড়"],
+  [/(?:মিটার|মি) ?\/ ?(?:সেকেন্ড|সে) ?(?:\/ ?(?:সেকেন্ড|সে)|²|\^ ?2)/g, "m/s²"], [/(?:মিটার|মি) ?\/ ?(?:সেকেন্ড|সে)(?:ে)?/g, "m/s"], [/এম\/?এস|এম ?\/ ?সে/g, "m/s"],
   [/ব্রেকিং ?(?:রেট|পাওয়ার|ফোর্স)?(?:টা|টাকে|এর)?/g, "ব্রেক "], [/চালিয়ে দেখি|চালিয়ে দেখা যাক/g, "আবার চালাও"], [b("(?:bhenge|venge) (?:gelo|dilo|felo)\\w*"), "dhakka"], [b("(?:thama|thamte|stop korte) koto (?:e )?dure? (?:hobe|lagbe)"), "thamte koto rasta lagbe"],
   // Bengali: English words in Bengali letters, other endings, "instead of".
   [/বাড়ি(?:য়ে|য়েছি|য়ে দিলে|য়ে দিই)\S*|বাড়া(?:লাম|লে|ই|তে|নো|ব)\S*/g, "বাড়াই"], [/থেমে|স্টপ\S*/g, "থামে"], [/আগের মতো(?:ই|ন|নই)?/g, "একই"], [/বাস্তব(?: জীবন\S*)?/g, "real life"], [/(?:এই|ওই|ঐ|সেই) সংখ্যা(?:গুলো|গুলি)?\S*/g, "those numbers"], [/(?<!\S)কার(?:টা|টি|টার|ের)?(?=[\s?!.,।]|$)/g, "গাড়ি"],
@@ -94,7 +97,7 @@ export const FIRST = "\u0001first";
 const n = (x: number, places = 1) => String(Number(x.toFixed(places)));
 const say = (q: Quantity, x: number) => (q === "speed" ? `${n(x)} m/s (${n(x * 3.6)} km/h)` : `${n(x, 2)} ${LIMITS[q].unit}`);
 const up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const valueOf = (m: Memory, q: Quantity): T => {
+export const valueOf = (m: Memory, q: Quantity): T => {
   const [was, now] = [m.original[q], m.current[q]], { name } = LIMITS[q];
   return Math.abs(was - now) < 1e-6 ? t(`${up(name.en)} is ${say(q, now)}, the same as in the film.`, `${name.bn} ${say(q, now)}, ফিল্মের মতোই।`)
     : t(`${up(name.en)} is ${say(q, now)} now. In the film it is ${say(q, was)}.`, `${name.bn} এখন ${say(q, now)}। ফিল্মে ${say(q, was)}।`);
