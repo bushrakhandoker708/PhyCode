@@ -38,7 +38,12 @@ export function memoryOf(talk: { note: string | null; last: Quantity | null; lan
 
 /* ---- Words and forms that the small vocabulary does not know. Each becomes one that it knows, in the same script. ---- */
 const b = (list: string) => new RegExp(`(?<![a-z])(?:${list})(?![a-z])`, "gi");
+/** "Two seconds", "speed to thirty", "bish metres": numbers written as words, only where a unit or "to" shows that a number is meant. */
+const COUNT: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, eighty: 80, hundred: 100, ek: 1, dui: 2, tin: 3, char: 4, pach: 5, panch: 5, dosh: 10, bish: 20, tirish: 30, chollish: 40, ponchash: 50, eksho: 100, "এক": 1, "দুই": 2, "তিন": 3, "চার": 4, "পাঁচ": 5, "দশ": 10, "বিশ": 20, "কুড়ি": 20, "ত্রিশ": 30, "চল্লিশ": 40, "পঞ্চাশ": 50, "একশো": 100 };
+const COUNTED = new RegExp(`(?<![a-z\\u0980-\\u09ff])(?:a (?=hundred))?(${Object.keys(COUNT).join("|")})(?![a-z\\u0980-\\u09ff])( ?(?:m\\/s²?|km\\/h|kmh|met(?:re|er)s?|seconds?|sec|kilomet(?:re|er)s?|সেকেন্ড|মিটার|কিলোমিটার))(?![a-z])`, "gi");
 const WIDER: [RegExp, string][] = ([
+  [/\b(?:a second and a half|one and a half seconds?)\b/gi, "1.5 seconds"], [/\bhalf (?:a |of a )?second\b|\b(?:adha|half) (?:second|sec)\b/gi, "0.5 seconds"], [/\ba quarter (?:of a )?second\b/gi, "0.25 seconds"], [/আধা? সেকেন্ড|অর্ধেক সেকেন্ড/g, "0.5 সেকেন্ড"], [/দেড় সেকেন্ড|দেড় সেকেন্ড/g, "1.5 সেকেন্ড"], [/(?<![a-z])(?:der|dher) (?:second|sec)(?![a-z])/gi, "1.5 seconds"],
+  [/\b(?:film|video|original|age)(?:er| er) (?:cheye|theke) (?:ki )?(?:bhalo|valo|kharap|better|worse|nirapod|safe)\w*/gi, "is this better or worse than the film"], [/(?:ফিল্মের|ভিডিওর|আসলটার|আগেরটার) (?:চেয়ে|চেয়ে|থেকে) (?:কি )?(?:ভালো|খারাপ|নিরাপদ)/g, "is this better or worse than the film"],
   [/তাহলে|তা হলে/g, "তবে"], [b("tahole|taile|tahle"), "tobe"],
   [/\$|\\?\btext(?=\{)|(?<![a-z])ext ?(?=\{)|[{}\\\t]/g, ""], [/(\d) ?(?:\\?t)?imes (?=\d)/g, "$1 × "],
   // "The reaction (0.7 s) raised to 1 s", "from 8 to 3", "not 8 but 10": only the new number is a wish.
@@ -48,6 +53,9 @@ const WIDER: [RegExp, string][] = ([
   [/\b(?:slow(?:s|ing|ed)?|reduc(?:es?|ing|ed)|los(?:es?|ing)|drop(?:s|ped)?)\b(?: (?:it|the car|car|down|speed|the speed)){0,3} by (\d+(?:\.\d+)?) ?m\/s (?:every|per|each|a) second/gi, "the brake is $1 m/s²"],
   [/\breacted\b/gi, "reacts"], [/\b(?:start(?:s|ing)?|go(?:es|ing)?|drive(?:s)?) (?:at|with) (\d+(?:\.\d+)? ?(?:m\/s|km\/h))/gi, "speed is $1"],
   [/আগের(?! ?ধাপ)(?!টা(?:য়|তে)? ফির)(?!\S* .{0,10}(?:বোঝা|বুঝি|ব্যাখ্যা|বলো))[\u0980-\u09ff]*/g, "before"], [/মিলিয়ে দেখ\S*/g, "তুলনা"], [b("age chilo|ager(?! ?(?:dhap|step|ta|kotha))"), "before"], [/কতক্ষণ\S*/g, "কত সময়"], [/কঠিন লাগ\S*/g, "বুঝি না"], [/য়/g, "য়"], [/ড়/g, "ড়"],
+  [/\b(?:no|without|not) (?:any |more )?(?:ice|rain|snow|water|wet)\b|\bnot (?:wet|icy|slippery)\b|\b(?:dry|clean) (?:road|again|street)?/gi, " brakes to 8 "], [/(?<![a-z])shuk(?:no|na)\w*(?: (?:rasta|road))?(?: hole)?/gi, " brakes to 8 "], [/(?:রাস্তা )?শুকনো(?: রাস্তা)?(?: হলে)?/g, " ব্রেক 8 হলে "],
+  [/ঘুমিয়ে|ঘুমিয়ে|ঘুমন্ত|ঘুম ঘুম|ক্লান্ত/g, " tired "], [/(?<![a-z])(?:ghumiye|ghumay|klanto)(?![a-z])/gi, " tired "], [/ tired +(?:থাকলে|অবস্থায়)/g, " tired হলে"], [/ tired +thakle(?![a-z])/gi, " tired hole"], [/(?<![a-z])brake(?:r| er)? (?:jor|shokti|power)(?![a-z])/gi, "brake"], [/ব্রেকের (?:জোর|শক্তি|ক্ষমতা)/g, "ব্রেক"], [/(?<![a-z])komale(?![a-z])/gi, "komiye dile"], [/(?<![a-z])barale(?![a-z])/gi, "bariye dile"],
+  [/সবচেয়ে বেশি|সবচেয়ে বেশি|সর্বোচ্চ/g, " maximum "], [/(?<![a-z])(?:shobcheye|sobcheye) beshi(?![a-z])/gi, "maximum"], [/\bweigh(?:s|ed|ing)?\b/gi, "mass"],
   [/(?:মিটার|মি) ?\/ ?(?:সেকেন্ড|সে) ?(?:\/ ?(?:সেকেন্ড|সে)|²|\^ ?2)/g, "m/s²"], [/(?:মিটার|মি) ?\/ ?(?:সেকেন্ড|সে)(?:ে)?/g, "m/s"], [/এম\/?এস|এম ?\/ ?সে/g, "m/s"],
   [/ব্রেকিং ?(?:রেট|পাওয়ার|ফোর্স)?(?:টা|টাকে|এর)?/g, "ব্রেক "], [/চালিয়ে দেখি|চালিয়ে দেখা যাক/g, "আবার চালাও"], [b("(?:bhenge|venge) (?:gelo|dilo|felo)\\w*"), "dhakka"], [b("(?:thama|thamte|stop korte) koto (?:e )?dure? (?:hobe|lagbe)"), "thamte koto rasta lagbe"],
   // Bengali: English words in Bengali letters, other endings, "instead of".
@@ -69,6 +77,7 @@ const HOY = /\b(speed|road|rasta|brake|reaction(?: time)?|goti|beg|distance)(?: 
 export function widen(text: string): string {
   let out = text.normalize("NFC");
   for (const [from, to] of WIDER) out = out.replace(from, to);
+  out = out.replace(COUNTED, (_, x: string, rest: string) => `${COUNT[x.toLowerCase()]}${rest}`);
   const said = out.match(HOY);
   if (said) out = out.replace(HOY, (_, q: string, x: string, unit = "") => `jodi ${q} ${x}${unit ? ` ${unit}` : ""} hole`);
   return out.replace(/ {2,}/g, " ").trim();

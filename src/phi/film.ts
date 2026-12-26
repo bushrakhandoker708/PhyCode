@@ -6,7 +6,7 @@ import { hasBengali, romanised } from "./language.ts";
 import { againstFilm, BOTH_START, conditionOf, judge, statementIn } from "./claims.ts";
 import { chat, chatOf, type ChatId } from "./chat.ts";
 import { followOf, steerOf } from "./follow.ts";
-import { orderOf, readWish } from "./wish.ts";
+import { orderOf, readWish, type Wish } from "./wish.ts";
 import { valueOf, complete, FIRST as FIRST_STEP, memoryOf, outcomeOf, tell, widen, type Kept, type Memory, type Tells, type Told } from "./memory.ts";
 import { t, type T } from "./words.ts";
 
@@ -390,7 +390,10 @@ export function askFilm(whole: string, { memory = MEMORY, ...on }: Parameters<ty
   const m = memoryOf(on.talk, on.experiment, on.at), small = chatOf(whole), next = followOf(whole, m.did, Boolean(m.experiment));
   // "Yes" and "more" can mean two things here, so Phi asks. Small talk changes nothing on the screen.
   if ((next && "ask" in next) || (small && !next && !["hard", "challenge"].includes(small))) return aside(whole, on, m, next && "ask" in next ? next.ask : small!);
-  const wide = next && "say" in next ? next.say : small === "hard" ? "explain it simpler" : complete(widen(whole), m), wish = next ? null : readWish(widen(whole), plain, m, whole);
+  // "Put the brakes back" when nobody changed the brakes: say how they are.
+  const same = (q: Quantity) => Math.abs(m.current[q] - m.original[q]) < 1e-6;
+  const wide = next && "restore" in next && same(next.restore) ? `what is the ${next.restore === "deceleration" ? "brake" : next.restore === "distance" ? "road" : next.restore} now` : next && "say" in next ? next.say : small === "hard" ? "explain it simpler" : complete(widen(whole), m), it = /^\W*(?:(?:ok|okay|and|now|then|please|so|can you|could you|let'?s) )*(?:make|set|change|put|try) (?:it|that|this)(?: to| at)? (\d+(?:\.\d+)?) ?[a-z/²]*\W*$/i.exec(whole), spokenOf = it && !m.last ? OF_NOTE[m.concept ?? ""] : undefined,
+    wish: Wish | null = next && "restore" in next && same(next.restore) ? null : next && "restore" in next ? { [next.restore]: m.original[next.restore] } : next ? null : spokenOf ? { [spokenOf]: Number(it![1]) } : readWish(widen(whole), plain, m, whole, m.last ?? OF_NOTE[m.concept ?? ""]);
   fuller = true;
   try {
     const all = plain(wide), steer = next || small || wish || wide === FIRST_STEP ? null : steerOf(whole.toLowerCase(), all, kindOf(all), m);
@@ -403,18 +406,21 @@ export function askFilm(whole: string, { memory = MEMORY, ...on }: Parameters<ty
     }
     const said = first ? null : focus(text), s = said && plain(said), set = a.propose?.do === "compare";
     const assumed = a.propose?.do === "compare" && Object.entries(a.propose.set).every(([q, c]) => "value" in c && Math.abs(c.value - m.current[q as Quantity]) < 1e-6);
-    const answer = steer && "tell" in steer ? { tells: steer.tell, says: steer.tell === "outcome" ? outcomeOf(m) : [valueOf(m, steer.of)] } as Told : s && (!set || assumed) && !a.maths ? tell(said!, s, kindOf(s), m, assumed) : null, back = !assumed && m.experiment && a.propose?.do === "compare" && (Object.keys(m.current) as Quantity[]).every((q) => { const c = (a.propose as { set: Partial<Record<Quantity, Change>> }).set[q]; return Math.abs((c && "value" in c ? c.value : c ? NaN : m.current[q]) - m.original[q]) < 1e-6; });
+    const answer = steer && "tell" in steer ? steer.tell === "needed" ? tell(NEED[steer.of], plain(NEED[steer.of]), [steer.of], m) : { tells: steer.tell, says: steer.tell === "outcome" ? outcomeOf(m) : [valueOf(m, steer.of)] } as Told : s && (!set || assumed) && !a.maths ? tell(said!, s, kindOf(s), m, assumed) : null, back = !assumed && m.experiment && a.propose?.do === "compare" && (Object.keys(m.current) as Quantity[]).every((q) => { const c = (a.propose as { set: Partial<Record<Quantity, Change>> }).set[q]; return Math.abs((c && "value" in c ? c.value : c ? NaN : m.current[q]) - m.original[q]) < 1e-6; });
     // Every number is on the screen already: the run is there, so its result is the answer.
     const shown = assumed && !answer && m.experiment ? { tells: "outcome" as const, says: outcomeOf(m) } : answer, told = shown && (a.kind !== "choose" || shown.tells === "outcome") ? shown : null;
     const b: FilmAnswer = first ? { ...a, kind: "change", says: Object.keys(first).map((q) => LOOK[q as Quantity]), propose: { do: "compare", set: first } }
       // "Speed back to 20": with that the drive of the film is there again.
-      : back ? { ...a, kind: "do", propose: { do: "reset" } }
+      : back ? { ...a, kind: "do", says: wish ? [t("With that, the drive of the film is back.", "এতে ফিল্মের গাড়িটাই ফিরে এল।")] : a.says, propose: { do: "reset" } }
       : told ? { ...a, kind: "explain", verdict: undefined, intent: "other", tells: told.tells, says: [...told.says, ...(m.experiment || told.tells !== "outcome" ? [] : a.kind === "explain" && !a.verdict ? a.says.slice(0, 1) : [])], topic: m.experiment || a.kind !== "explain" || a.verdict ? null : a.topic, propose: undefined, source: undefined, talk: { ...a.talk, note: m.concept, simple: false } } : a;
     return { ...b, talk: { ...b.talk, kept: { steps: b.propose?.do === "compare" ? [...m.steps, b.propose.set].slice(-8) : b.propose?.do === "reset" ? [] : m.steps, guess: a.intent === "prediction" ? whole.slice(0, 200) : m.guess, did: b.kind, jokes: m.jokes } } };
   } finally {
     fuller = false;
   }
 }
+/** "Why 0.7?" and then "make it 0.2": the number belongs to what was explained last. */
+const OF_NOTE: Record<string, Quantity> = { driver: "reaction", reaction: "reaction", seventenths: "reaction", fourteen: "reaction", brakes: "deceleration", slowing: "deceleration", square: "speed", kmh: "speed", room: "distance" };
+const NEED = { speed: "what is the maximum speed to stop safely?", distance: "what is the minimum road needed to stop?", deceleration: "what is the minimum brake needed to stop?" };
 /** An answer that leaves the film and the experiment as they are. */
 function aside(whole: string, on: Parameters<typeof answerFilm>[1], m: Memory, what: ChatId | "yes" | "more"): FilmAnswer {
   const bn = hasBengali(whole) || (!/^[\W]*(?:yes|yeah|yep|ok|okay|no|hi|hello|hey|more|thanks?|again|sure)\b/i.test(whole) && romanised(whole).is), lang: FilmLang = on.talk?.lang ?? (bn ? "bn" : on.lang ?? "en");
@@ -505,7 +511,7 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
     if (count < 8 && q2 && !sets && has(raw, /\bsame\b.{0,8}\b(?:with|but)\b/)) { const a = amount(s, q2); if (a) return change({ [q2]: a.change }, a.took); }
     if (count < 7 && factor && !sets && has(raw, /\b(?:other|opposite) way(?: a?round)?\b|\bthe opposite\b|\bthe reverse\b|উল্টো|\bulto\b/)) return change({ [last]: { times: 1 / factor } });
     // "More", "a bit less", "too much": one small step from the number on the screen.
-    if (count < 6 && !(fuller && /\?/.test(raw)) && !kindOf(s).some((q) => q !== last && q !== "decision") && !/\d/.test(raw) && !found.loose && !has(raw, /\b(?:why|how|what is|tell|explain|know|about|detail\w*|example\w*|question\w*|time|one more|simpl\w*|slowly|clear\w*|koto\w*|bol\w*|bujh\w*|[sh]+ohoj\w*)\b|কেন|keno|কত|সহজ|বোঝ|বুঝ|বল/)) {
+    if (count < 6 && !(fuller && /\?/.test(raw)) && !kindOf(s).some((q) => q !== last && q !== "decision") && !/\d/.test(raw) && !found.loose && !has(raw, /\b(?:why|which|how|what is|tell|explain|know|about|detail\w*|example\w*|question\w*|time|one more|simpl\w*|slowly|clear\w*|koto\w*|bol\w*|bujh\w*|[sh]+ohoj\w*)\b|কেন|keno|কত|সহজ|বোঝ|বুঝ|বল/)) {
       const less = has(raw, /\b(?:less|lower|smaller|too (?:much|big|high|fast|strong|long)|reduce it|kom|komao|onek beshi)\b|কম|অনেক বেশি/), more = has(raw, /\b(?:more|higher|bigger|too (?:little|small|low|slow|weak|short)|increase it|beshi|aro|barao)\b|বেশি|আরও|আরো|বাড়াও/);
       if ((less || more) && last !== "decision" && now[last] > 0) return change({ [last]: { times: less ? 0.8 : 1.25 } }, true);
     }

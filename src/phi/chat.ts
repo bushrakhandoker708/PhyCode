@@ -19,7 +19,7 @@ export interface Chat {
 
 const A = "(?<![a-z])", Z = "(?![a-z])";
 /** What may stand around the message without changing it. */
-const AROUND = new RegExp(`${A}(?:so|oh|ok|okay|well|hey|hi|phi|bird|please|pls|bro|bhai|vai|dost|really|very|just|now|again|man|wow|haha+|lol|um+|hmm+|amar|ami|tumi|apni|khub|onek|ekta|ekdom|to|na|re|ektu|i'?m|i|am|this|that'?s|it'?s|it|is|that|the|a|me|you|your|u|for|of|here|quill|too|also|and|but|actually|kind|eta|ei|eita|ekhon|hocche|hochche|lagche|lagtese|everything)${Z}|এটা|এই|আমার|আমি|তুমি|আমাকে|খুব|অনেক|একটা|একটু|একদম|তো|এখন|ভাই|বন্ধু|ফাই|ফি|আচ্ছা|লাগছে|হচ্ছে|আরে|সব`, "g");
+const AROUND = new RegExp(`${A}(?:so|oh|ok|okay|well|hey|hi|phi|bird|please|pls|bro|bhai|vai|dost|really|very|just|now|again|man|wow|haha+|lol|um+|hmm+|amar|ami|tumi|apni|khub|onek|ekta|ekdom|to|na|re|ektu|i'?m|i|am|this|that'?s|it'?s|it|is|that|the|a|me|you|your|u|for|of|here|quill|too|also|and|but|actually|kind|eta|ei|eita|ekhon|hocche|hochche|lagche|lagtese|everything)${Z}|এটা|এই|আমার|তোমার|তোমাকে|আপনার|আমি|তুমি|আমাকে|খুব|অনেক|একটা|একটু|একদম|তো|এখন|ভাই|বন্ধু|ফাই|ফি|আচ্ছা|লাগছে|হচ্ছে|আরে|সব`, "g");
 const IS: [ChatId, RegExp][] = ([
   ["howareyou", "how(?:'s| are| r)?(?: it going| things| doing)?|how do feel|what'?s up|sup|ki obostha|ki khobor|kemon acho|kemon achen|kemon aso", "কেমন আছ(?:ো|েন)?|কী খবর|কি খবর|কী অবস্থা|কি অবস্থা"],
   ["doing", "what (?:are|r) doing|what doing|wyd|busy|ki kor(?:cho|chho|techo|teso|so|chen)|ki kortes(?:o|en)", "(?:কী|কি) কর(?:ছ|ছো|ছেন|তেছ)|ব্যস্ত"],
@@ -39,9 +39,9 @@ const IS: [ChatId, RegExp][] = ([
   ["who", "who|who (?:are|r)|what (?:are|r)|are (?:real|human|robot|ai|bot|chatgpt|gpt)|(?:a )?(?:robot|human|ai|bot|chatgpt)|what can do|what do do|what'?s name|name ki|ke|ki korte paro|how old|do have feelings", "কে|কী পারো|কি পারো|নাম কী|নাম কি|মানুষ|রোবট"],
   ["thanks", "thanks?(?: so much| a lot| alot| much)?|thank|thx|ty|dhonnobad|dhonnobaad|helpful|nice one|good job|great|awesome|nice|perfect|bah", "ধন্যবাদ|দারুণ|চমৎকার|বাহ"],
   ["bye", "bye+|goodbye|good night|see later|later|gotta go|have to go|jai|tata|allah hafez|khoda hafez", "বাই|বিদায়|যাই|শুভ রাত্রি|আল্লাহ হাফেজ|টাটা"],
-  ["cool", "cool|amazing|interesting|fun|sick|mind blown|moja|darun|osthir|joss|love|beautiful|wonderful", "মজা|মজার|অসাধারণ|জোস"],
+  ["cool", "cool|wow+|whoa|omg|amazing|interesting|fun|sick|mind blown|moja|darun|osthir|joss|love|beautiful|wonderful", "মজা|মজার|অসাধারণ|জোস"],
   ["doubt", "(?:do ?n'?t|dont|do not|can'?t) (?:believe|trust)|(?:think )?(?:are|r|'?re) (?:wrong|lying)|think wrong|liar|sure|are sure|bishshash hoy|biswas hoy|vul|bhul|vul bolcho|bhul bolcho|prove", "বিশ্বাস হয় না|ভুল বলছ|ভুল|নিশ্চিত"],
-  ["surprise", "surprise|show something(?: cool| fun| interesting| nice)?|something (?:cool|fun|interesting)|random|anything|kichu dekhao|moja(?:r)? kichu dekhao|chomke dao", "চমকে দাও|(?:মজার |নতুন )?কিছু দেখাও"],
+  ["surprise", "surprise|what'?s next|what next|what now|what should do(?: next)?|erpor ki|ekhon ki korbo|show something(?: cool| fun| interesting| nice)?|something (?:cool|fun|interesting)|random|anything|kichu dekhao|moja(?:r)? kichu dekhao|chomke dao", "চমকে দাও|(?:মজার |নতুন )?কিছু দেখাও"],
   ["challenge", "(?:give|want|need)?(?: another| some)? ?challenge(?: dao| chai)?|test|something (?:hard|harder|difficult|tricky)|tricky (?:one|version)|quiz", "চ্যালেঞ্জ(?: দাও| চাই)?|পরীক্ষা নাও"],
   ["no", "no+|nope|nah|not now|no thanks|dorkar nai|lagbe|thak", "না|নাহ|লাগবে না|দরকার নেই|থাক"],
   ["ok", "k|kk|got|got you|understood|i see|see|makes sense|bujhlam|bujhsi|bujhechi|accha|acha|thik ache|thik ase|right|fine|alright|aha|ah", "বুঝলাম|বুঝেছি|ঠিক আছে|ওকে|আচ্ছা"],

@@ -14,7 +14,7 @@ const WORDS: [Quantity, RegExp][] = [
 /** Lengths and times that the film itself speaks about. Alone they are no wish. */
 const SHOWN: Record<string, number[]> = { metres: [14, 21, 25, 35, 39], seconds: [1.75, 1.05, 2.5], "km/h": [54, 72] };
 /** An order or a wish. It counts without a question mark. Bengali verbs are looked for in the student's own words. */
-const ORDERS = /\bwhat if\b|\bwhat happens\b|\bwhat about\b|\bhow about\b|\blet(?:'?s| me| us)\b|\b(?:can|could|would) (?:you|we|i|u)\b|\b(?:want|wanna|would like|'d like|gonna)\b|^(?:\W|\b(?:ok|okay|now|then|and|so|please|next|just|maybe|finally|wait|also|great|thanks)\b)*(?:try|run|set|make|change|keep|put|use|test|increase|reduce|decrease|raise|lower|give|start|do|show)\b|\bshow me\b|\bnext time\b|\bplease\b|\brun (?:it|the|again)\b|\btry\b/;
+const ORDERS = /\bwhat if\b|\bwhat happens\b|\bwhat about\b|\bhow about\b|\blet(?:'?s| me| us)\b|\b(?:can|could|would) (?:you|we|i|u)\b|\b(?:want|wanna|would like|'d like|gonna)\b|^(?:\W|\b(?:ok|okay|now|then|and|so|please|next|just|maybe|finally|wait|also|great|thanks)\b)*(?:try|run|set|make|change|keep|put|use|test|increase|reduce|decrease|raise|lower|give|start|do|show)\b|\bgo again\b|\bshow me\b|\bnext time\b|\bplease\b|\brun (?:it|the|again)\b|\btry\b/;
 const ORDERS_BN = /(?<![a-z])(?:kor(?:o|a|en|un|uk|te chai|bo)|kore ?dao|dao|daw|din|rakh(?:o|en|un|le)|chai|chalao|cholo|dekh(?:o|ao|i|te|an)|dhor(?:o|un|en)|ki hobe)(?![a-z])|কর(?:ো|ুন|তে চাই|া যাক)|দা(?:ও|ই)|দি(?:ই|ন)(?![\u0980-\u09ff])|রাখো|চাই|চালা|দেখ|ধর[োুি]|(?:কী|কি) হবে/i;
 /** A condition. It is a wish only in a question. */
 const CONDITIONS = /\bif\b|\bsuppose\b|\bsay\b|\bnow\b|\bmaybe\b|\blike\b|\bwith\b/;
@@ -38,7 +38,7 @@ const near = (part: string, at: number, end: number): Quantity | null => {
   return best;
 };
 
-export function readWish(whole: string, plain: (x: string) => string, m: Memory, raw = whole): Wish | null {
+export function readWish(whole: string, plain: (x: string) => string, m: Memory, raw = whole, about: Quantity | null = m.last): Wish | null {
   // "The same as the last run (30 m/s, 60 m)" repeats numbers.
   const bare = whole.replace(/\([^()]*\d[^()]*\)/g, " "), text = (/\d|[০-৯]/.test(bare) ? bare : whole).replace(/\bzero\b|শূন্য/gi, "0"), told = !/\?/.test(raw) && ORDERS_BN.test(raw.toLowerCase());
   const sentences = text.split(/(?<=[?!।])\s+|(?<=[^\d\s]{2}\.|\^2\.|\d\.)\s+(?=\D)|\n/).filter((x) => /\S/.test(x));
@@ -58,7 +58,7 @@ export function readWish(whole: string, plain: (x: string) => string, m: Memory,
       if (/\b(?:from|instead of|rather than|than|not|every|per|after|by|factor of|negative|aro|আরও|more|extra|another)(?: the| a| only)?(?: original)? $/.test(before) || /^ ?(?:times|%|percent|er bodole|theke|থেকে|না রেখে|না করে|দিয়ে (?:increase|less)|er jaygay|thing|mark|part)/.test(part.slice(end))) continue;
       const word = near(part, at, end) ?? (kinds.length || unit === "m/s" ? null : last);
       const q: Quantity | null = unit === "mss" ? "deceleration" : unit === "km/h" || unit === "mph" ? "speed" : unit === "m/s" ? (word === "deceleration" ? "deceleration" : "speed")
-        : unit === "metres" ? (word === "distance" || (!word && "speed" in seen && Number(x[1]) > 40) || /\b(?:longer|away)\b/.test(part) ? "distance" : null) : unit === "seconds" ? (word === "reaction" ? "reaction" : null) : word;
+        : unit === "metres" ? (word === "distance" || (!word && "speed" in seen && Number(x[1]) > 40) || /\b(?:longer|away)\b/.test(part) ? "distance" : null) : unit === "seconds" ? (word === "reaction" || (!word && !kinds.length && about === "reaction") ? "reaction" : null) : word;
       const value = Number(x[1]) * (unit === "km/h" ? 1 / 3.6 : unit === "mph" ? 0.44704 : 1);
       if (!q || SHOWN[unit]?.includes(Number(x[1])) || (value === 0 && q !== "reaction") || (/\b(?:more|less|extra|earlier|later|sooner)\b/.test(part.slice(end, end + 10)) && unit)) continue;
       seen[q] = value;

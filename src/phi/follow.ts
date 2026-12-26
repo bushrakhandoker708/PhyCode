@@ -5,19 +5,20 @@ import type { Memory } from "./memory.ts";
  * Short messages that only make sense after what came before: "ager obosthay niye jao", "compare them", "yes", "again".
  * Each becomes the plain sentence that the film reader already knows. When two meanings are possible, Phi asks.
  */
-export type Follow = { say: string } | { ask: "yes" | "more" };
+export type Follow = { say: string } | { restore: Quantity } | { ask: "yes" | "more" };
 
 const latin = (list: string) => new RegExp(`(?<![a-z])(?:${list})(?![a-z])`);
-const FIRST = latin("originals?|original ta|mul|mool|asol|ashol|shuru(?:r|te|ta)?|suru(?:r|te|ta)?|prothom(?:er|e|ta)?|start(?:ing)?|beginning|very first|film(?:er)?|default|normal");
-const FIRST_BN = /মূল|আসল|শুরু|প্রথম|ফিল্মের/;
-const BACK = latin("go back|back|return|restore|reset|bring|take me|fire|phire|firiye|phiriye|ferot|pherot|niye (?:jao|cholo|asho|esho)|ano|undo|revert|as it was|how it was|like it was");
-const BACK_BN = /ফির|ফেরত|নিয়ে (?:যাও|চলো|আসো|এসো)|আনো|আগের মতো করে? ?(?:দাও|করো|দিন)|আগের মতো করো/;
+const FIRST = latin("originals?|original ta|mul|mool|asol|ashol|shuru(?:r|te|ta)?|suru(?:r|te|ta)?|prothom(?:er|e|ta)?|start(?:ing)?|beginning|very first|film(?:er)?|default|normal|reset|everything|shob(?: ?kichu)?|sob(?: ?kichu)?");
+const FIRST_BN = /মূল|আসল|শুরু|প্রথম|ফিল্মের|সব ?কিছু|সবকিছু|সবটা/;
+const BACK = latin("go back|back|return|restore|reset|bring|take me|fire|phire|firiye|phiriye|ferot|pherot|niye (?:jao|cholo|asho|esho)|ano|undo|revert|as it was|how it was|like it was|as before|like before|ek dhap (?:pechone|pichone|piche)|(?:pechone|pichone|piche) jao|moto kore? ?(?:dao|daw|koro)|moto koro");
+const BACK_BN = /ফির|পেছনে|পিছনে|পিছিয়ে|ফেরত|নিয়ে (?:যাও|চলো|আসো|এসো)|আনো|আগের মতো করে? ?(?:দাও|করো|দিন)|আগের মতো করো/;
 const PAST = latin("ager(?: ta| obostha\\w*| moto\\w*)?|agerta(?:y|te|r)?|previous|before|last (?:one|run|setting|change|step)|earlier");
 const PAST_BN = /আগের/;
 const COMPARE = latin("compare|comparison|side by side|both (?:runs|cars|drives)|tulona|pasha ?pashi|pashapashi|difference(?: ta)?|diff|versus|vs");
 const COMPARE_BN = /তুলনা|পাশাপাশি|পার্থক্য|তফাত/;
-const PLAIN = latin("(?:in )?(?:simpler|easier|simple|easy|plain)(?: words?| terms?| language| way)?|easily|dumb it down|like i'?m (?:five|a kid|a child)|sho?ho?j\\w*|easy(?:vabe| kore)?|bujh\\w* (?:na|nai|ni|parchi na|pari ?na)|bujhini|do ?n'?t (?:get|understand)|not get|still confused|confus\\w+|huh|mathay dhuk\\w* na");
+const PLAIN = latin("(?:in )?(?:simpler|easier|simple|easy|plain)(?: words?| terms?| language| way)?|easily|dumb it down|like i'?m (?:five|six|ten|a kid|a child|stupid|dumb)|sho?ho?j\\w*|easy(?:vabe| kore)?|bujh\\w* (?:na|nai|ni|parchi na|pari ?na)|bujhini|do ?n'?t (?:get|understand)|not get|still confused|confus\\w+|huh|mathay dhuk\\w* na");
 const PLAIN_BN = /সহজ|বুঝ(?:ি|লাম|তে পার(?:ছি|ি|লাম))? ?(?:না|নি)|বুঝিনি|মাথায় ঢুক/;
+const PART: Partial<Record<Quantity, RegExp>> & Record<string, RegExp> = { speed: /(?<![a-z])(?:speed|goti|beg)(?![a-z])|বেগ|গতি|স্পিড/, deceleration: /(?<![a-z])(?:brakes?|braking)(?![a-z])|ব্রেক/, reaction: /(?<![a-z])(?:reaction|driver)(?![a-z])|প্রতিক্রিয়া|চালক|ড্রাইভার|রিঅ্যাকশন/, distance: /(?<![a-z])(?:road|wall|rasta|distance)(?![a-z])|রাস্তা|দেয়াল|দূরত্ব/ };
 const YES = /^(?:(?:oh|ok|okay|well|phi|bhai|and) )*(?:yes|yeah|yep|yup|yea|ya|sure|sure thing|of course|please do|do it|do that|go ahead|show me|show it|let'?s (?:do it|go|see)|ha|haa|haan|hae|hya|hyan|ji|dekhao|koro|kore dao|cholo|হ্যাঁ|হ্যা|হুম|জি|দেখাও|করো|চলো|করে দাও)(?: (?:please|plz|phi|bhai|dekhao|koro|do it|দেখাও|করো|প্লিজ))*$/;
 const MORE = /^(?:(?:ok|okay|and|yes|oh) )*(?:more|tell me more|go on|continue|and then|then|then what|keep going|next|aro|aro bolo|ar|tarpor|tar por|tarpore|আরও|আরো|আরও বলো|তারপর|এরপর|then ki)$/;
 const AGAIN = /^(?:(?:ok|okay|and|now|yes|please) )*(?:again|once more|one more time|replay|repeat(?: it| that)?|run (?:it|that|this)(?: again)?|play (?:it )?again|do (?:it|that) again|show (?:it|that|me)(?: again)?|abar|abar (?:dekhao|chalao|koro)|আবার|আবার (?:দেখাও|চালাও|করো))(?: (?:please|plz))?$/;
@@ -28,10 +29,19 @@ export function followOf(text: string, did: string | null, changed: boolean): Fo
   const x = text.toLowerCase().normalize("NFC").replace(/য়/g, "য়").replace(/ড়/g, "ড়").replace(/[’‘`]/g, "'").replace(/[^a-z'\u0980-\u09ff ]/g, " ").replace(/\s+/g, " ").trim(), count = x.split(" ").length;
   if (!x || count > 12 || /(?<![a-z])(?:english|bengali|bangla)(?![a-z])|ইংরেজি|বাংলা/.test(x)) return null;
   const has = (a: RegExp, b: RegExp) => a.test(x) || b.test(x), asks = /\b(?:why|how|what|keno|kivabe|kibhabe)\b|কেন|কীভাবে|কিভাবে/.test(x), wish = /\bif\b|jodi|যদি|\bbut\b|kintu|কিন্তু|(?<![a-z])(?:speed|brakes?|braking|reaction|road|driver|wall|goti|beg|rasta)(?![a-z])|বেগ|গতি|স্পিড|ব্রেক|প্রতিক্রিয়া|রাস্তা|চালক/.test(x);
+  if (changed && /^(?:(?:and|so|ok|okay|ar|আর) )*(?:now|ebar|ekhon|এবার|এখন)$/.test(x)) return { say: "does the car stop now" };
+  // "And if he isn't?" takes the last change away again.
+  if (changed && count < 7 && /^(?:(?:hmm|and|but|ok|okay|ar|আর|কিন্তু|kintu) )*(?:if (?:he|she|it|they|the driver|the road)(?: is|'s| was| does| are)?(?: ?n'?t| not)|if not|without (?:it|that)|na hole|না হলে|তা না হলে)$/.test(x)) return { say: "undo" };
+  if (changed && count < 7 && /^(?:what'?s|what (?:is|has|have|did)|kiki|ki ki|কী কী) .*\b(?:changed|different)\b/.test(x)) return { say: "compare this with the original" };
   if (YES.test(x)) return did === "change" ? { say: changed ? "compare this with the original" : "run it again" } : did ? { ask: "yes" } : null;
-  if (MORE.test(x)) return did === "explain" ? { ask: "more" } : null;
+  if (MORE.test(x)) return did === "explain" || did === "do" ? { ask: "more" } : null;
   if (AGAIN.test(x)) return { say: "show this scene again" };
   if (!asks && !wish && count < 11 && has(COMPARE, COMPARE_BN)) return { say: "compare this with the original" };
+  // "Put the speed back as it was": one number of the film again, the rest stays.
+  const parts = (Object.keys(PART) as Quantity[]).filter((q) => PART[q]!.test(x));
+  if (changed && !asks && parts.length === 1 && !/\bif\b|jodi|যদি/.test(x) && has(BACK, BACK_BN) && (has(PAST, PAST_BN) || has(FIRST, FIRST_BN) || /\b(?:back|was|before|restore|reset)\b|ফির|ferot|fire/.test(x))) return { restore: parts[0] };
+  // "What did I change?" with the verb of the student
+  if (changed && count < 6 && /^(?:(?:ami|amra|আমি|আমরা) )?(?:ki|কী|কি)(?: ki| কী| কি)? (?:bodla\w*|change \w+|বদল\S*|পাল্ট\S*|পরিবর্তন \S+)$/.test(x)) return { say: "compare this with the original" };
   if (!asks && !wish && has(BACK, BACK_BN)) {
     if (has(FIRST, FIRST_BN)) return { say: "go back to the original" };
     if (has(PAST, PAST_BN) || count < 5) return { say: "undo" };
@@ -44,7 +54,7 @@ export function followOf(text: string, did: string | null, changed: boolean): Fo
  * Longer messages without a new number. `s` is the message in the small vocabulary of film.ts.
  * "I want to change the reaction and look again" names no amount, so Phi asks. Numbers that are on the screen already are no wish.
  */
-export type Steer = { say: string } | { tell: "outcome" } | { tell: "value"; of: Quantity };
+export type Steer = { say: string } | { tell: "outcome" } | { tell: "value"; of: Quantity } | { tell: "needed"; of: "speed" | "distance" | "deceleration" };
 const NAMED: Record<Quantity, string> = { speed: "speed", distance: "road", deceleration: "brake", reaction: "reaction time", decision: "decision" };
 export function steerOf(raw: string, s: string, kinds: Quantity[], m: Memory): Steer | null {
   const has = (re: RegExp) => re.test(s), count = s.split(" ").length, numbers = (s.match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
@@ -58,6 +68,9 @@ export function steerOf(raw: string, s: string, kinds: Quantity[], m: Memory): S
   if (has(/\baverage\b/) && kinds.includes("speed") && !has(/\bif i\b|\bset\b|\bmake\b/)) return { say: "what is the average speed" };
   const values = has(/\b(?:number|numbers|value|values|parameter|parameters|setting|settings|amount|variable|variables)\b/) || /সংখ্যা|মান(?:গুলো)?(?= |$)/.test(raw), vary = kinds.filter((q) => q !== "decision");
   if (old && alters && wants && !moves && !why && count < 26 && (vary.length || values) && !has(/\bhow (?:does|do|did|will|would|can|could|much|far|long)\b.{0,30}\bchange|\bmade of\b|\bi think\b|\bmaybe\b|\bwhat changed\b|\bdid i change\b|\bcrash\b|\bstop\b/)) return { say: new Set(vary).size === 1 ? `change the ${NAMED[vary[0]]}` : "can i change something" };
+  if (/\bimpact\b/.test(raw) && has(/\bhow (?:fast|hard)\b/) || has(/\bhow (?:fast|hard)\b.{0,24}\b(?:hit|crash)\b/) && !why && !moves && !alters && old && count < 12) return { tell: "outcome" };
+  // "How much is the minimum?" goes on with what was changed last.
+  if (m.last && m.last !== "decision" && m.last !== "reaction" && !kinds.length && !numbers.length && count < 8 && has(/\bhow much\b|\bwhat\b/) && has(/\bminimum\b|\bmaximum\b|\bat least\b|\bat most\b/)) return { tell: "needed", of: m.last };
   if (numbers.length || moves || alters) return null;
   if (count < 12 && !why && kinds[0] === "deceleration" && new Set(kinds).size === 1 && has(/\bhow (?:much )?(?:strong|hard|powerful)\b|\bhow much (?:hard|strong|power|force)\b/)) return { tell: "value", of: "deceleration" };
   if (count < 14 && !why && kinds[0] === "speed" && has(/\bnow\b/) && has(/\bhow (?:much|fast)\b|\bwhat\b/) && !has(/\bstop\b|\bcrash\b|\bneed/)) return { tell: "value", of: "speed" };

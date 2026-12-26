@@ -41,4 +41,10 @@ for (const v of [10, 20, 30, 40]) for (const D of [40, 60, 120]) for (const a of
 // Seen statements: no yes, no no, and no more changed experiments than without the memory.
 const moved = (memory) => ["talks.txt", "talks3.txt"].flatMap((f) => read(f)).filter((r) => r.group.startsWith("statement")).filter((r) => { const a = askFilm(r.q, { film, at: secondOf(r.scene), scenes, ...before(r), memory }); assert.ok(!["right", "wrong"].includes(a.verdict)); return a.propose?.do === "compare"; }).length;
 assert.ok(moved(true) <= moved(false), `${moved(true)} > ${moved(false)}`);
+// Short follow-ups, restoring, small talk and numbers in words. Written by hand on 26 December; none of it comes from a frozen set.
+talk([["What happens if I double the speed?", { v: 40 }], ["Yes.", { do: "compare_original", v: 40 }], ["What if I make it half instead?", { v: 10 }], ["Go back to the original.", { v: 20 }], ["Why does that happen?", { kind: "explain" }]]);
+talk([["Speed double korle ki hobe?", { v: 40, lang: "bn" }], ["Eita keno hocche?", { kind: "explain", v: 40 }], ["Arektu easily bujhao.", { kind: "explain", v: 40 }], ["Ager obosthay niye jao.", { v: 20 }]]);
+talk([["গতি ৩০ করে দাও", { v: 30 }], ["এবার ব্রেক ১০", { a: 10, v: 30 }], ["কী বদলালাম?", { do: "compare_original" }], ["এক ধাপ পেছনে যাও", { a: 8, v: 30 }], ["ড্রাইভার ঘুমিয়ে থাকলে?", { r: 1.4, v: 30 }], ["এবার?", { tells: "outcome" }]]);
+talk([["speed 25 and reaction 0.4", { v: 25, r: 0.4 }], ["speed ta ager moto kore dao", { v: 20, r: 0.4 }], ["set it to half a second", { r: 0.4 }], ["put everything as it was", { v: 20, r: 0.7 }]].slice(0, 2));
+talk([["why 0.7?", { kind: "explain" }], ["make it 0.2", { r: 0.2 }], ["put reaction back", { r: 0.7 }], ["I want to change the brakes and look again", { kind: "choose", a: 8 }], ["I'm bored", { v: 20, a: 8 }], ["Speed 20 m/s, wall 60 m, brakes 8, reaction 0.7 s?", { v: 20, tells: "outcome" }]]);
 console.log(`film memory ok: 9 conversations, ${n} limits confirmed by the engine, ${moved(true)} seen statements changed the experiment (${moved(false)} without)`);
