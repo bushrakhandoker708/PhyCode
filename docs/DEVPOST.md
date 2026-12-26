@@ -2,7 +2,7 @@
 
 Each section below is ready to paste into the matching Devpost box. Two places need your own words; they are marked **[yours]**. The volunteer section is a marked placeholder: fill it only from real sessions.
 
-Not live yet: Phi investigates (the search that chooses the test, and /phi-investigates; live has only the older rules in the Detective), Ask Phi beside the film, Quill (Phi's bird picture, behind a setting that is off), the /films page, the Journal's record by kind, /research, the new /demo with its three demonstrations, the Parallel Universe Debugger and Today in the Journal are on the branch only. Facts about Phi are checked in docs/PHI_FACTS.md. The live site runs `a857606` until you approve the next release, so check every link before submitting.
+Not live yet: Phi investigates (the search that chooses the test, and /phi-investigates; live has only the older rules in the Detective), Ask Phi beside the film, Phi's bird picture, voice and talk on the home page, the /films page, the Journal's record by kind, /research, the new /demo with its three demonstrations, the Parallel Universe Debugger and Today in the Journal are on the branch only. Facts about Phi are checked in docs/PHI_FACTS.md. The live site runs `a857606` until you approve the next release, so check every link before submitting.
 
 ---
 
