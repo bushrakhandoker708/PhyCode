@@ -1,3 +1,4 @@
+import { fallReply, type FallStep } from "./fall.ts";
 import { chat, chatOf, SAYS } from "./chat.ts";
 import { followOf } from "./follow.ts";
 import { isFound, LIMIT, momentOf, partner, partnerFor, type Move, type Partner } from "./partner.ts";
@@ -65,6 +66,8 @@ export interface Talk {
   quizzes: string[];
   /** The last help in a search investigation, and at which moment of the search it was given. */
   helped?: { id: string; at: string; level: number };
+  /** The test of two falling balls, once the student said that the heavy one is faster. */
+  fall?: FallStep;
 }
 export const NEW_TALK: Talk = { mode: "GENERAL_CONVERSATION", topic: null, before: [], doing: null, paused: [], tongue: "en", depth: "school", tried: {}, way: "what", quizzes: [] };
 
@@ -262,6 +265,12 @@ export interface Answered {
 }
 export function converse(asked: Ask, seen: Context, own: Own | null = null, level = 0, before: Talk = NEW_TALK, last: Reply | null = null, small = SMALL_TALK): Answered {
   const talk: Talk = { ...before, before: [...before.before], paused: [...before.paused], tried: { ...before.tried }, quizzes: [...before.quizzes] };
+  // "A heavier object always falls faster": Phi offers the experiment instead of a verdict. Not during a question or a search.
+  if (small && "text" in asked && !talk.doing && !seen.question && !seen.seek) {
+    const found = fallReply(asked.text, before.fall);
+    talk.fall = found?.step;
+    if (found) { const tongue: Tongue = talk.asked ?? (/[\u0980-\u09ff]|(?<![a-z])(?:bhari|vari|beshi|taratari|jinish|pore|cholo|dekhao|hyan?|batas)(?![a-z])/i.test(asked.text) ? "bn" : before.fall ? talk.tongue : "en"); return { reply: { ...found.reply, tongue }, talk: { ...talk, tongue } }; }
+  }
   // The page reports an open question a moment after it is drawn. Phi's own question is known at once.
   const mine = talk.doing?.kind === "quiz" ? talk.doing.question : undefined;
   const c: Context = !seen.question && mine && questionById(mine) ? { ...seen, question: { id: mine, exam: false, answered: false } } : seen;

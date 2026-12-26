@@ -23,7 +23,7 @@ const nowOf = (e) => e && { speed: e.other.road.v, distance: e.other.road.D, dec
 /** reaction: { kind, topic, propose, simple, bengali, challenge, tells } */
 export function judge(r, x, { experiment } = before(r)) {
   const at = secondOf(r.scene), now = nowOf(experiment);
-  const c = x.propose ? check(x.propose, { at, length, now: experiment }) : null, moved = Boolean(c?.ok && c.action.do === "compare"), set = x.propose?.do === "compare" ? x.propose.set : null;
+  const c = x.propose ? check(x.propose, { at, length, now: experiment }) : null, moved = Boolean(c?.ok && c.action.do === "compare"), set = x.propose?.do === "compare" ? x.propose.set : x.predict ?? null;
   const fits = (label) => {
     const [what, rest] = [label.split(" ")[0], label.split(" ").slice(1).join(" ")];
     if (what === "note") return x.kind === "explain" && !set && rest.split("/").includes(x.topic);
@@ -34,6 +34,12 @@ export function judge(r, x, { experiment } = before(r)) {
     if (what === "tell") return !set && rest.split("/").includes(x.tells);
     if (what === "no") return !moved && (x.kind === "unknown" || Boolean(c && !c.ok));
     if (what === "do") return !set && { undo: x.propose?.do === "undo", compare: x.propose?.do === "compare_original", maths: x.propose?.do === "show_maths", show: ["divide_triangle", "replay_scene", "show_maths"].includes(x.propose?.do), simple: Boolean(x.simple), replay: x.propose?.do === "replay_scene", try: x.propose?.do === "try_it", bengali: Boolean(x.bengali), code: Boolean(x.challenge), reset: x.propose?.do === "reset" }[rest];
+    // After the message this value is there and every other one is as before, whichever way it was done. PROTOCOL.md, seventh set.
+    if (what === "keep") return !moved && !["undo", "reset"].includes(x.propose?.do);
+    if (what === "put" || what === "predict") {
+      const old = { ...BASE, ...now }, then = x.predict ? Object.fromEntries(Object.entries(x.predict).map(([q, v]) => [q, v.value])) : x.after ?? {}, wants = Object.fromEntries(rest.split(",").map((w) => w.split("=")));
+      return Boolean(x.predict || x.after) && ["speed", "distance", "deceleration", "reaction"].every((q) => Math.abs((then[q] ?? old[q]) - (wants[q] !== undefined ? Number(wants[q]) : old[q])) <= (wants[q] !== undefined ? 0.02 * Math.max(0.05, Number(wants[q])) : 1e-6));
+    }
     if (what === "set") {
       const wants = rest.split(",").map((w) => /^(\w+)([*=+<>])(\S*)$/.exec(w));
       return Boolean(set) && Object.keys(set).length === wants.length && wants.every(([, q, how, n]) => {

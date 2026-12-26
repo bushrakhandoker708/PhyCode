@@ -1,5 +1,6 @@
 import { brakeRun } from "../labs/brake.ts";
 import { ends, filmSetup, LIMITS, read, sideOf, type Change, type Experiment, type Quantity, type Setup } from "../investigate/propose.ts";
+import type { Operation, Trail } from "./intent.ts";
 import { t, type T } from "./words.ts";
 
 /**
@@ -16,6 +17,15 @@ export interface Kept {
   did: string | null;
   /** How many jokes were told, so the same one does not come twice in a row. */
   jokes?: number;
+  /** Every value with its own history, so "put the speed back" leaves the road alone. */
+  trail?: Trail;
+  /** A change that was only calculated on a copy, or a size that waits for its quantity. "Yes" runs it. */
+  pending?: { set: Partial<Record<Quantity, { value: number }>>; how?: { operation: Operation; value: number } } | null;
+  between?: Quantity[];
+  /** What the student spoke about last, also without changing it. */
+  subject?: Quantity | null;
+  /** What the last change moved together. "Double it" is not clear after two values. */
+  together?: Quantity[];
 }
 export const NOTHING: Kept = { steps: [], guess: null, did: null };
 export interface Memory extends Kept {
@@ -131,7 +141,7 @@ export const holdsWith = (m: Memory, q: "speed" | "deceleration" | "distance", x
   const { road, wait, reaction } = m.setup, drive = { ...road, wait: q === "speed" ? 0 : wait, reaction, ...(q === "speed" ? { v: x } : q === "distance" ? { D: x } : { a: x }) };
   return !brakeRun(drive).touch;
 };
-export type Tells = "outcome" | "value" | "amount" | "parts" | "time" | "needed" | "guess";
+export type Tells = "outcome" | "value" | "amount" | "parts" | "time" | "needed" | "guess" | "predict";
 export interface Told { tells: Tells; says: T[] }
 
 /** `s` is the question in the small vocabulary, `kinds` the quantities in it. Null: the question is not about the drive on the screen. */

@@ -7,6 +7,9 @@ import { againstFilm, BOTH_START, conditionOf, judge, statementIn } from "./clai
 import { chat, chatOf, type ChatId } from "./chat.ts";
 import { followOf, steerOf } from "./follow.ts";
 import { orderOf, readWish, type Wish } from "./wish.ts";
+import { check, ends, filmSetup, LIMITS, read, sideOf } from "../investigate/propose.ts";
+import { digits } from "./numbers.ts";
+import { follow, kindsIn, moodOf, MOVING, readIntent, setOf, type Seen } from "./intent.ts";
 import { needed, valueOf, complete, FIRST as FIRST_STEP, memoryOf, outcomeOf, tell, widen, type Kept, type Memory, type Tells, type Told } from "./memory.ts";
 import { t, type T } from "./words.ts";
 
@@ -42,6 +45,8 @@ export interface FilmAnswer {
   topic: string | null;
   /** A value of the drive on the screen, from the engine. Only with the memory. */
   tells?: Tells;
+  /** The values of a run that was only calculated on a copy, or refused by the limits. Nothing on the screen moved. */
+  predict?: Partial<Record<Quantity, { value: number }>>;
   /** Small talk. Nothing was explained and nothing changed. */
   chat?: ChatId;
   source?: { title: string; scene: string; start: number; end: number };
@@ -385,8 +390,94 @@ function focus(text: string): string {
 
 /** Off unless NEXT_PUBLIC_PHI_MEMORY=1 at build time. The tests ask for each version by name. */
 const MEMORY = process.env.NEXT_PUBLIC_PHI_MEMORY === "1";
-export function askFilm(whole: string, { memory = MEMORY, ...on }: Parameters<typeof answerFilm>[1] & { memory?: boolean }): FilmAnswer {
+export function askFilm(whole: string, { memory = MEMORY, act = false, ...on }: Parameters<typeof answerFilm>[1] & { memory?: boolean; act?: boolean }): FilmAnswer {
   if (!memory) return ask(whole, on);
+  const m = memoryOf(on.talk, on.experiment, on.at);
+  // "Faster than 8 m/s each second", when it is 8: the 8 is what the student compares with, not an amount.
+  const text = digits(whole).replace(/\s+than (\d+(?:\.\d+)?)(?! ?km| ?%| ?times| ?mph)(?: ?(?:m\/s²|m\/s\^2|m\/s\/s|m\/s|metres?|meters?|m|seconds?|s)(?![a-z\/²^]))?/gi, (all, n: string) => (MOVING.some((q) => Math.abs(m.current[q] - Number(n)) < 1e-6) ? "" : all)).replace(/আরেকটু/g, "আরও একটু").replace(/\bslow(?:s|ed|ing)? down (?:faster|quicker|harder)\b/gi, "brakes harder"), original = read(filmSetup(on.at, m.changed)), trail = follow(m.trail, original, m.current), raw = text.toLowerCase().replace(/[’‘`]/g, "'"), s = plain(widen(text));
+  const seen: Seen = { original, current: m.current, trail, last: m.last, changed: m.changed, pending: m.pending, between: m.between, subject: m.subject ?? OF_NOTE[m.concept ?? ""] ?? null, together: m.together ?? [] };
+  const tongue = (lang: FilmLang): FilmLang => on.talk?.lang ?? (hasBengali(whole) || /(?<![a-z])(?:kor(?:o|e|le|ben|io|bo|te)|dao|jao|niye|rakho|hobe|hole|ager|amar|ami|tumi|dekhao|thambe?|moto|eta|ota|koto|keno|chai|cholo|shudhu|barao|komao|bariye|komiye|dhoro|thak|thik)(?![a-z])/i.test(whole) ? "bn" : lang);
+  const named = kindsIn(s), keep = (a: FilmAnswer, more: Partial<Kept> = {}): FilmAnswer => {
+    const moved = a.propose?.do === "compare" ? (Object.keys(a.propose.set) as Quantity[]) : null, kept: Kept = { ...(a.talk.kept ?? { steps: m.steps, guess: m.guess, did: a.kind, jokes: m.jokes }), trail, together: moved ?? (a.propose?.do === "reset" || a.propose?.do === "undo" ? [] : m.together), subject: moved?.length === 1 ? moved[0] : named.length === 1 ? named[0] : m.subject ?? null, pending: a.propose || a.kind !== "explain" ? null : m.pending ?? null, ...more };
+    return { ...a, talk: { ...a.talk, kept } };
+  };
+  const plainly = (part: Partial<FilmAnswer> & Pick<FilmAnswer, "kind" | "says">, more: Partial<Kept> = {}): FilmAnswer => { const a = aside(whole, on, m, "yes"); return keep({ ...a, lang: tongue(a.lang), choose: undefined, ...part, talk: { ...a.talk, note: part.topic ?? a.talk.note, simple: false, kept: { ...a.talk.kept!, did: part.kind } } }, more); };
+  const values = (set: Partial<Record<Quantity, { value: number }>>) => (Object.keys(set) as Quantity[]).map((q) => t(`${NAMES[q].en} at ${amountOf(q, set[q]!.value)}`, `${NAMES[q].bn} ${amountOf(q, set[q]!.value)}`));
+  const join = (l: T[]): T => t(l.map((x) => x.en).join(", "), l.map((x) => x.bn).join(", "));
+  /** "20 m/s, 0.7 s, why 14 m?" repeats what is there already. The question in it is what counts. */
+  const repeated = (): FilmAnswer | null => {
+    const part = clausesOf(text).filter((c) => /\bwhy\b|\bwhere\b|\bhow\b|\bunderstand\b|\bdifference\b/.test(c.s) || /[?]/.test(c.raw)).map((c) => c.raw), all = ask(whole, on);
+    for (const x of part) { const b = askKept(x, whole, on); if (b.kind === "explain" && !b.propose && b.topic) return keep(b); }
+    return all.kind === "explain" && !all.propose && all.topic ? keep({ ...all, verdict: undefined }) : null;
+  };
+  /** A question about a change: the engine calculates it on a copy. The drive on the screen stays. */
+  const onCopy = (set: Partial<Record<Quantity, { value: number }>>, first: T[] = []): FilmAnswer => {
+    if ((Object.keys(set) as Quantity[]).every((q) => Math.abs(m.current[q] - set[q]!.value) < 1e-6)) { const b = repeated(); if (b) return b; }
+    const c = check({ do: "compare", set }, { at: on.at, length: 1e9, now: on.experiment }), last = (Object.keys(set) as Quantity[]).pop()!;
+    if (!c.ok) return Object.entries(set).every(([q, v]) => Math.abs(m.current[q as Quantity] - v!.value) < 1e-6) ? plainly({ kind: "explain", tells: "outcome", predict: set, says: outcomeOf(m) }, { pending: null }) : plainly({ kind: "unknown", predict: set, says: [c.why] });
+    if (c.action.do !== "compare") return plainly({ kind: "unknown", says: [] });
+    const [then, now] = [sideOf(c.action.other), sideOf(m.setup)], n = (x: number) => String(Number(x.toFixed(1)));
+    return plainly({ kind: "explain", tells: "predict", predict: set, topic: WHY_AFTER[last], choose: [{ label: t("Run it", "চালাও"), text: "yes, run it" }, { label: t("Why?", "কেন?"), text: "why?" }], says: [
+      ...first,
+      t(`I calculate that on a copy, with ${join(values(set)).en}: the car ${ends(then).en}.`, `একটা কপিতে হিসাব করলাম, ${join(values(set)).bn}: গাড়ি ${ends(then).bn}।`),
+      t(`Reacting takes ${n(then.react)} m and braking ${n(then.brake)} m. On your screen it is ${n(now.react)} m and ${n(now.brake)} m.`, `প্রতিক্রিয়ায় লাগে ${n(then.react)} m, ব্রেকে ${n(then.brake)} m। তোমার স্ক্রিনে এখন ${n(now.react)} m আর ${n(now.brake)} m।`),
+      ...("speed" in set && !m.changed.includes("speed") && !m.changed.includes("decision") ? [t("In that run the driver decides at the start.", "ওই চালানোতে চালক শুরুতেই সিদ্ধান্ত নেয়।")] : []),
+      t("Your experiment stays as it is. Shall I run this one?", "তোমার পরীক্ষা যেমন ছিল তেমনই আছে। এটা চালাব?"),
+    ] }, { pending: { set }, subject: last, ...(/\bi (?:think|guess|bet|predict|suppose|believe)\b|(?<![a-z])mone ho(?:y|cche)(?![a-z])|মনে হ(?:য়|চ্ছে)/.test(raw) ? { guess: whole.slice(0, 200) } : {}) });
+  };
+  /** An order. Only now the experiment changes, and only in what was named. */
+  const run = (set: Partial<Record<Quantity, { value: number }>>, restored = false): FilmAnswer => {
+    const left = (Object.keys(set) as Quantity[]).filter((q) => Math.abs(m.current[q] - set[q]!.value) > 1e-6);
+    if (!left.length && /\b(?:hit|stop|crash|happens?|show me|run)\b/.test(s)) return plainly({ kind: "explain", tells: "outcome", says: outcomeOf(m) });
+    if (!left.length) return plainly({ kind: "explain", tells: "value", says: (Object.keys(set) as Quantity[]).map((q) => valueOf({ ...m, original }, q)) });
+    const next = Object.fromEntries(left.map((q) => [q, set[q]!])) as typeof set, home = m.experiment && MOVING.every((q) => Math.abs((next[q]?.value ?? m.current[q]) - original[q]) < 1e-6) && !m.changed.includes("decision");
+    const a = ask(orderOf(Object.fromEntries(left.map((q) => [q, next[q]!.value]))), { ...on, heard: whole }), others = m.changed.filter((q) => !(q in next));
+    const says = home ? [t("With that, the drive of the film is back.", "এতে ফিল্মের গাড়িটাই ফিরে এল।")] : restored ? [t(`${up(join(values(next)).en)} again. ${others.length ? `I keep the rest: ${join(others.map((q) => t(`${NAMES[q].en} at ${amountOf(q, m.current[q])}`, ""))).en}.` : "Nothing else changes."}`, `আবার ${join(values(next)).bn}। ${others.length ? `বাকিটা রেখে দিলাম: ${join(others.map((q) => t("", `${NAMES[q].bn} ${amountOf(q, m.current[q])}`))).bn}।` : "আর কিছু বদলায়নি।"}`)] : a.says;
+    return keep({ ...a, lang: tongue(a.lang), kind: home ? "do" : "change", verdict: undefined, says: a.says.length || home || restored ? says : left.map((q) => LOOK[q]), propose: home ? { do: "reset" } : { do: "compare", set: next }, talk: { ...a.talk, last: left[left.length - 1], kept: { steps: home ? [] : [...m.steps, next].slice(-8), guess: m.guess, did: home ? "do" : "change", jokes: m.jokes } } }, { pending: null });
+  };
+  const r = act ? null : readIntent(raw, s, clausesOf(text), (part, about, order) => readWish(widen(order && !/^\W*set\b/i.test(part) ? `set ${part}` : part), plain, { ...m, last: about }, order ? `set ${part.replace(/\?/g, "")}` : `${part}?`, about), seen);
+  if (r) switch (r.intent) {
+    case "commit": return run(m.pending!.set);
+    case "cancel": return plainly({ kind: "unknown", says: [t("All right. I ran nothing, and your experiment is as it was.", "ঠিক আছে। কিছুই চালাইনি, তোমার পরীক্ষা যেমন ছিল তেমনই আছে।")] });
+    case "leave": return plainly({ kind: "unknown", says: [t("All right, I change nothing. Everything on the screen stays as it is.", "ঠিক আছে, কিছু বদলাচ্ছি না। স্ক্রিনে সব যেমন আছে তেমনই থাকল।")] });
+    case "keep": return plainly({ kind: "explain", tells: "value", says: r.steps.map((x) => valueOf({ ...m, original }, x.parameter)) });
+    case "howmuch": return keep(ask(`change the ${r.parameter === "deceleration" ? "brakes" : r.parameter === "distance" ? "road" : r.parameter}`, { ...on, heard: whole }));
+    case "absent": return plainly({ kind: "unknown", says: [t("The mass is not part of this experiment, so I changed nothing. Here you can change the speed, the road, the brakes and the reaction.", "এই পরীক্ষায় ভর নেই, তাই কিছু বদলাইনি। এখানে বেগ, রাস্তা, ব্রেক আর প্রতিক্রিয়ার সময় বদলাতে পারো।")] });
+    case "clash": return plainly({ kind: "choose", says: [t(`I measure ${NAMES[r.parameter].en} in ${UNITS[r.parameter]}, so ${r.unit === "mss" ? "m/s²" : r.unit} does not fit. I changed nothing. Which value do you mean?`, `${NAMES[r.parameter].bn} মাপি ${UNITS[r.parameter]} দিয়ে, তাই ${r.unit === "mss" ? "m/s²" : r.unit} মেলে না। কিছু বদলাইনি। কোন মানটা চাও?`)] }, { subject: r.parameter });
+    case "ask": return plainly({ kind: "choose", says: [t(`Do you mean ${r.between.map((q) => NAMES[q].en).join(" or ")}?`, `কোনটার কথা বলছ, ${r.between.map((q) => NAMES[q].bn).join(" না ")}?`)], choose: r.between.map((q) => ({ label: NAMES[q], text: `the ${q === "deceleration" ? "brakes" : q === "distance" ? "road" : q}` })) }, { between: r.between, pending: { set: {}, how: JSON.parse(r.change) } });
+    default: return r.execute ? run(setOf(r.steps), r.steps.every((x) => x.operation === "restore")) : onCopy(setOf(r.steps));
+  }
+  // "Why did the braking distance change?" asks about the last change, not about the brakes.
+  const cause = m.last && m.last !== "distance" && /\bwhy\b.*\broad\b.*\b(?:change\w*|longer|more|increase\w*|bigger|grow\w*|further|less|shorter|double)\b/.test(s) && kindsIn(s).every((q) => q === "distance") && s.split(" ").length < 12;
+  if (cause) return keep(askKept("why did that happen", whole, { ...on, talk: on.talk && { ...on.talk, note: WHY_AFTER[m.last!] } }));
+  // Everything else goes the old way. But whatever it proposes, only an order may change the experiment.
+  const a = askKept(text, whole, on), mood = act ? "act" : moodOf(raw, s);
+  if (mood === "leave" && a.propose && ["compare", "undo", "reset"].includes(a.propose.do)) return plainly({ kind: "unknown", says: [t("All right, I change nothing. Everything on the screen stays as it is.", "ঠিক আছে, কিছু বদলাচ্ছি না। স্ক্রিনে সব যেমন আছে তেমনই থাকল।")] });
+  if (a.propose?.do !== "compare" || mood === "act") return keep(a);
+  const c = check(a.propose, { at: on.at, length: 1e9, now: on.experiment });
+  // The student only repeats the values that are there already ("20 m/s, 0.7 s, why 14 m?"): the question is what counts.
+  const same = Object.entries(a.propose.set).every(([q, v]) => "value" in v! && Math.abs(m.current[q as Quantity] - v.value) < 1e-6);
+  if (!c.ok && same) { const b = repeated(); if (b) return b; }
+  if (!c.ok || c.action.do !== "compare") return same ? plainly({ kind: "explain", tells: "outcome", says: outcomeOf(m) }) : plainly({ kind: "unknown", predict: Object.fromEntries((Object.entries(a.propose.set) as [Quantity, Change][]).map(([q, v]) => [q, { value: "value" in v ? v.value : "times" in v ? m.original[q] * v.times : m.current[q] + v.add }])), says: c.ok ? [] : [c.why] });
+  const now = read(c.action.other), set = Object.fromEntries(Object.keys(a.propose.set).map((q) => [q, { value: now[q as Quantity] }])) as Partial<Record<Quantity, { value: number }>>;
+  if (mood === "predict") return onCopy(set, a.says.filter((x) => /named no number/.test(x.en)));
+  return plainly({ kind: "choose", says: [t(`I changed nothing yet. Shall I try ${join(values(set)).en}?`, `এখনো কিছু বদলাইনি। ${join(values(set)).bn} দিয়ে চালাব?`)], choose: [{ label: t("Run it", "চালাও"), text: "yes, run it" }, { label: t("No, leave it", "না, থাক"), text: "no, leave it" }] }, { pending: { set } });
+}
+const up = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+const UNITS: Record<Quantity, string> = { speed: "m/s, km/h", distance: "m", deceleration: "m/s²", reaction: "s", decision: "s" };
+const amountOf = (q: Quantity, x: number) => (q === "speed" ? `${Number(x.toFixed(1))} m/s (${Number((x * 3.6).toFixed(1))} km/h)` : `${Number(x.toFixed(2))} ${LIMITS[q].unit}`);
+/** The parts of a message that can each hold one order. A part without an amount belongs to the next one: "put the speed and the road back". */
+function clausesOf(text: string): { raw: string; s: string }[] {
+  const parts = text.replace(/,?\s+(?:let'?s\s+)?say,?\s+(?=[\d a-z]*\d)/i, " ").split(/(?<=[?!।;])\s*|(?<=[^\d\s]\.|\d\.)\s+|\n|,(?!\d)|\s(?:and then|and|but|then|while|kintu|ebong|tarpor|ar|কিন্তু|এবং|আর|তারপর|তবে)\s/i).map((x) => x.trim()).filter((x) => /[a-z0-9\u0980-\u09ff]/i.test(x)), out: { raw: string; s: string }[] = [];
+  let open = "";
+  parts.forEach((x, i) => {
+    const raw = `${open}${x}`, s = plain(widen(raw));
+    if (i + 1 < parts.length && kindsIn(s).length && !/\d|\b(?:double|triple|half|change|back|same|keep|not|restore|undo|reset|original|before|why|how)\b|আগের|ফির|(?<![a-z])(?:ager|fire|phire|na)(?![a-z])/.test(`${s} ${raw.toLowerCase()}`) && !/[?!।]$/.test(x)) open = `${raw} and `; else { out.push({ raw: raw.toLowerCase().replace(/[’‘`]/g, "'"), s }); open = ""; }
+  });
+  return out;
+}
+/** The reader of 26 December. `whole` has its numbers in digits, `heard` are the student's own words. */
+function askKept(whole: string, heard: string, on: Parameters<typeof answerFilm>[1]): FilmAnswer {
   const m = memoryOf(on.talk, on.experiment, on.at), small = chatOf(whole), next = followOf(whole, m.did, Boolean(m.experiment));
   // "Yes" and "more" can mean two things here, so Phi asks. Small talk changes nothing on the screen.
   if ((next && "ask" in next) || (small && !next && !["hard", "challenge"].includes(small))) return aside(whole, on, m, next && "ask" in next ? next.ask : small!);
@@ -398,11 +489,11 @@ export function askFilm(whole: string, { memory = MEMORY, ...on }: Parameters<ty
   try {
     const all = plain(wide), steer = next || small || (wish && Object.keys(wish).length) || wide === FIRST_STEP ? null : wish ? { tell: "outcome" as const } : steerOf(whole.toLowerCase(), all, kindOf(all), m);
     const first = wide === FIRST_STEP ? m.steps[0] : null, text = first ? "undo" : wish && Object.keys(wish).length ? orderOf(wish) : steer && "say" in steer ? steer.say : wide;
-    let a = ask(text, { ...on, heard: whole });
+    let a = ask(text, { ...on, heard });
     // "20 m/s, 60 m, will it stop?" and "0.7 s extra" repeat what is on the screen. "5 seconds" is no speed. None of them is a wish.
     if (a.propose?.do === "compare" && !wish && /\d/.test(all) && !/\b(?:more|faster|slower|stronger|weaker)\b/.test(all)) {
       const moved = Object.entries(a.propose.set) as [Quantity, Change][], x = (c: Change) => ("add" in c ? Math.abs(c.add) : "value" in c ? c.value : NaN);
-      if (moved.every(([q, c]) => ("add" in c && Math.abs(x(c) - m.current[q]) < 1e-6) || (q === "speed" && !("times" in c) && all.includes(`${x(c)} seconds`) && !all.includes(`${x(c)} m/s`)))) a = ask(moved.some(([, c]) => "add" in c) ? "does the car stop" : "can i change something", { ...on, heard: whole });
+      if (moved.every(([q, c]) => ("add" in c && Math.abs(x(c) - m.current[q]) < 1e-6) || (q === "speed" && !("times" in c) && all.includes(`${x(c)} seconds`) && !all.includes(`${x(c)} m/s`)))) a = ask(moved.some(([, c]) => "add" in c) ? "does the car stop" : "can i change something", { ...on, heard });
     }
     const said = first ? null : focus(text), s = said && plain(said), set = a.propose?.do === "compare";
     const assumed = a.propose?.do === "compare" && Object.entries(a.propose.set).every(([q, c]) => "value" in c && Math.abs(c.value - m.current[q as Quantity]) < 1e-6);

@@ -9,7 +9,9 @@ const at = secondOf("both");
 function talk(list) {
   let t = null, now = null; const past = [];
   for (const [q, expect] of list) {
-    const a = askFilm(q, { film, at, scenes, talk: t, experiment: now, memory: true });
+    let a = askFilm(q, { film, at, scenes, talk: t, experiment: now, memory: true });
+    // "What if ...?" is calculated on a copy. Here the student presses "Run it".
+    if (a.predict && expect.tells !== "predict") { assert.ok(!a.propose, q); const b = askFilm("yes, run it", { film, at, scenes, talk: a.talk, experiment: now, memory: true }); if (b.propose) a = { ...b, lang: a.lang, says: [...a.says, ...b.says] }; }
     if (a.propose) { const c = check(a.propose, { at, length, now }); if (c.ok && c.action.do === "compare") { past.push(now); now = c.action; } else if (c.ok && c.action.do === "undo") now = past.pop() ?? null; else if (c.ok && c.action.do === "reset") now = null; }
     t = a.talk;
     const o = now?.other, is = { kind: a.kind, tells: a.tells, do: a.propose?.do, lang: a.lang, v: o?.road.v ?? 20, D: o?.road.D ?? 60, a: o?.road.a ?? 8, r: o?.reaction ?? 0.7 };

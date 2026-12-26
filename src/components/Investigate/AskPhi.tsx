@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import type { Timed } from "@/films/types";
+import { emitPhi, eventOfFilm } from "@/phi/events";
 import { clock, FILM_NAME, tight, type Chat } from "@/investigate/chat";
 import { changesOf, check, compare, ends, numbersOf, predictionOf, staysOf, withOriginal, type Action, type Experiment, type Quantity } from "@/investigate/propose";
 import { askFilm, type FilmTalk } from "@/phi/film";
@@ -47,7 +48,11 @@ const AskPhi: React.FC<{ film: string; scenes: Timed[]; length: number; chat: Ch
   const kit = useMemo<Kit<Experiment, Action>>(() => ({
     title: t("Ask about this moment", "এই মুহূর্তটা নিয়ে জিজ্ঞেস করো"), mark: clock(chat.at), first: FIRST, next: NEXT,
     undo: t("Undo my changes: back to the drive of the film", "আমার বদল মুছে ভিডিওর গাড়িতে ফিরে যাও"),
-    ask: (words, { at, lang, talk, experiment }) => askFilm(words, { film, at, scenes, lang, talk: talk as FilmTalk | null, experiment }),
+    ask: (words, { at, lang, talk, experiment }) => {
+      const answer = askFilm(words, { film, at, scenes, lang, talk: talk as FilmTalk | null, experiment });
+      if (process.env.NEXT_PUBLIC_PHI_MEMORY === "1") emitPhi(eventOfFilm(answer));
+      return answer;
+    },
     check: (propose, { at, experiment }) => check(propose, { at, length, now: experiment }),
     apply: (action, { experiment }) => {
       if (action.do === "compare") {
@@ -62,7 +67,7 @@ const AskPhi: React.FC<{ film: string; scenes: Timed[]; length: number; chat: Ch
     names: (e, lang) => [FILM_NAME[lang], compare(e).title[lang]],
     numbers: (e) => numbersOf(e, chat.at),
     set: (id, value) => ({ do: "compare", set: { [id]: { value } } }),
-    hear: (id, value, { at, talk, experiment }) => askFilm(WORDS[id as Quantity](value), { film, at, scenes, lang: "en", talk: talk as FilmTalk | null, experiment }).talk,
+    hear: (id, value, { at, talk, experiment }) => askFilm(WORDS[id as Quantity](value), { film, at, scenes, lang: "en", talk: talk as FilmTalk | null, experiment, act: true }).talk,
     stays: (e, id) => staysOf(e, id as Quantity),
     prediction: predictionOf,
     over: (e) => now >= compare(e).other.run.length - 0.03,
