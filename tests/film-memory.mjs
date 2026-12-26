@@ -29,6 +29,9 @@ talk([["speed 10 m/s koro", { v: 10 }], ["Speed abar 20 m/s e return koro", { v:
 // A number of another drive: no answer about the wrong one.
 talk([["make the speed 25", { v: 25 }], ["what brakes would i need to stop at 35 m/s?", { tells: undefined, v: 25 }], ["If it goes 30 m/s it must need twice the road.", { v: 25 }]]);
 // The engine confirms every limit: with it the car stops, a little beyond it does not.
+// The words of the film in the normal conversation: once "reaction" alone brought nuclear fission.
+const { converse } = await import("../src/phi/talk.ts");
+for (const [q, x] of [["What is reaction time?", /0\.7 seconds/], ["What is reaction distance?", /14 metres/], ["What is thinking distance?", /14 metres/], ["What is braking distance?", /25 metres/], ["What is stopping distance?", /39 metres/], ["প্রতিক্রিয়ার দূরত্ব কী?", /14 metres/], ["What is a nuclear reaction?", /Fission/]]) assert.match(converse({ text: q }, { path: "/films" }).reply.say.map((y) => y.en).join(" "), x, q);
 let n = 0;
 for (const v of [10, 20, 30, 40]) for (const D of [40, 60, 120]) for (const a of [4, 8, 11]) for (const reaction of [0, 0.7, 1.5]) {
   const setup = { road: { v, D, a }, wait: 0.5, reaction }, m = memoryOf(null, { film: setup, other: setup, changed: [] }, at);
