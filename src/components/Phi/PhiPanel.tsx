@@ -400,7 +400,8 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   const [surprise, setSurprise] = useState<number | null>(null);
   const testing = Boolean(context.question?.exam && !context.question.answered);
   // Where the living Phi can stand on the page, the play is with Phi itself.
-  const living = aliveOn() && !WORLDS.test(useRouter().pathname) && settings.size === "full";
+  const { pathname } = useRouter();
+  const living = aliveOn() && !WORLDS.test(pathname) && settings.size === "full";
   const game = quill.on && !quill.hidden && !testing;
   const menu = useRef<HTMLDetailsElement>(null);
   const [text, setText] = useState("");
