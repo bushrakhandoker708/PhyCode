@@ -12,15 +12,17 @@ import { callPhi } from "@/phi/alive";
 import { journeyHref } from "@/problems/journey";
 import RoverCompare from "./RoverCompare";
 import TodayCard from "./TodayCard";
+import { CollisionPreview, PhiPreview, RoverCodePreview } from "./WayPreviews";
 
 /** Where "Start coding" leads: the braking problem, where a wrong answer can be watched in 3D. */
 export const BEGIN = journeyHref("latest-brake");
 const TEXT = "underline decoration-line underline-offset-4 hover:text-link hover:decoration-action";
 const WAYS: [string, string, string | null, string][] = [
-  ["Experiment", "Change the numbers and watch the physics happen in 3D.", "/experiment", "Open the laboratory"],
-  ["Code", "Solve real-world problems in Python, and watch your own answer drive the car or the rocket.", "/problems", "See the problems"],
-  ["Ask Phi", "Explain your idea or your mistake. Phi asks questions until you find the cause.", null, "Ask Phi"],
+  ["Experiment", "Change a variable and watch the physics answer, in 3D.", "/experiment", "Open the laboratory"],
+  ["Code", "Run a solution in Python and watch your own answer drive the rover, the car or the rocket.", "/problems", "See the problems"],
+  ["Ask Phi", "Ask a question or explain a mistake. Phi asks back until you find the cause.", null, "Ask Phi"],
 ];
+const PREVIEWS: Record<string, React.ReactNode> = { Experiment: <CollisionPreview />, Code: <RoverCodePreview />, "Ask Phi": <PhiPreview /> };
 const GROUPS: [string, [string, string][]][] = [
   ["Learn", [["Learn a concept", "/learn"], ["Films", "/films"], ["Today's scientific mystery", "/mystery"], ["90-second tour", "/demo"]]],
   ["Practise", [["Problems", "/problems"], ["Missions", "/practice"], ["Coding roadmap", "/dsa"]]],
@@ -46,6 +48,7 @@ export default function VisitorHome() {
             <ul className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-3" data-testid="ways">
               {WAYS.map(([title, text, href, label]) => (
                 <li key={title} className="flex flex-col border-t border-line pt-5">
+                  {PREVIEWS[title]}
                   <h3 className="text-3xl text-link">{title}</h3>
                   <p className="mt-2 max-w-sm flex-1 text-lg leading-relaxed">{text}</p>
                   {href ? (
