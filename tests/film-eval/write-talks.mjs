@@ -1,5 +1,5 @@
 // Gemma 4 writes statements and whole conversations for the film. It never sees Phi's words, answers or rules. Goes on where it stopped.
-// node tests/film-eval/write-talks.mjs <raw.json> [seed] [memory|fifth]   memory: only conversations, eleven kinds of viewer, three languages
+// node tests/film-eval/write-talks.mjs <raw.json> [seed] [memory|fifth|sixth]   memory: only conversations, eleven kinds of viewer, three languages
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const out = process.argv[2], SEED = Number(process.argv[3] ?? 31000);
 const { scenes } = JSON.parse(readFileSync(new URL("../../public/films/missing-14-metres/scenes.json", import.meta.url), "utf8"));
@@ -18,7 +18,14 @@ const FIFTH = [
   "a frustrated beginner who asks for simpler words and then tries something alone", "a night driver who thinks about rain, tired drivers and long roads, and asks what the film says about that", "a teacher who checks the numbers of the helper with other values",
   "a child who types short messages with spelling slips", "a programmer who wants to know how the numbers of the film turn up in the code and tests other inputs", "a viewer who thinks in kilometres per hour and asks for changes in that unit",
 ];
-if (process.argv[4] === "fifth") FIFTH.forEach((plan, i) => ["en", "bn", "bl"].forEach((lang, k) => jobs.push({ group: "talk", after: null, lang, n: 6, plan: i, scene: scenes[(i * 7 + k * 3 + 1) % scenes.length].id, tell: `The viewer is ${WHO[(i + k + 2) % 4]}, and is ${plan}. Write the 6 messages that this viewer types one after another in one conversation. Later messages go on from earlier ones. Write only the viewer's messages. Language: ${LANG[lang]}.` })));
+// The sixth set: a second try after the fifth missed one mark. Again scenarios that no earlier set had.
+const SIXTH = [
+  "a viewer who keeps correcting the helper: no, not that one, the other number, a bit more", "a viewer who makes a guess before every experiment and then checks it", "a viewer who starts with a wrong idea about braking and tests it step by step",
+  "a viewer who is tired after school, complains a little, and is won over by one experiment", "a viewer who changes three things one after another and then takes them back one by one", "a cyclist who compares the car with a slower vehicle by changing its numbers",
+  "a viewer who asks the same thing again in other words because the first answer was too hard", "a viewer who wants the safest settings and asks for limits such as the highest speed or the shortest road", "a younger brother or sister who asks silly questions between the real ones",
+  "a viewer who explains the scene to a friend and asks whether the helper agrees", "a viewer who gives numbers without units or writes them as words", "a viewer who jumps between the graph, the code and the drive",
+];
+if (process.argv[4] === "fifth" || process.argv[4] === "sixth") (process.argv[4] === "sixth" ? SIXTH : FIFTH).forEach((plan, i) => ["en", "bn", "bl"].forEach((lang, k) => jobs.push({ group: "talk", after: null, lang, n: 6, plan: i, scene: scenes[(i * 7 + k * 3 + 1) % scenes.length].id, tell: `The viewer is ${WHO[(i + k + 2) % 4]}, and is ${plan}. Write the 6 messages that this viewer types one after another in one conversation. Later messages go on from earlier ones. Write only the viewer's messages. Language: ${LANG[lang]}.` })));
 else if (process.argv[4] === "memory") [...PLAN, ...MORE].forEach((plan, i) => ["en", "bn", "bl"].forEach((lang, k) => jobs.push({ group: "talk", after: null, lang, n: 6, plan: i, scene: scenes[(i * 3 + k * 2 + 2) % scenes.length].id, tell: `The viewer is ${WHO[(i + k) % 4]}, and is ${plan}. Write the 6 messages that this viewer types one after another in one conversation. Later messages go on from earlier ones. Write only the viewer's messages. Language: ${LANG[lang]}.` })));
 else {
 DID.forEach(([after, tell], i) => ["en", "en", "bn", "bl"].forEach((lang, k) => SAY.forEach((what, j) => jobs.push({ group: `statement-${["wrong", "right", "guess"][j]}`, after, lang, n: 2, scene: scenes[(i * 4 + k + j) % scenes.length].id, tell: `${tell}\nThe viewer is ${WHO[(i + k + j) % 4]}. Write 2 different short messages. Each one states ${what}. They are statements, not requests. Language: ${LANG[lang]}.` }))));

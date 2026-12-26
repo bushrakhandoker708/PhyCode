@@ -143,3 +143,9 @@ reakha asked for one more improvement of at most four hours (26 December 2026, 2
 7. With the switch off every saved answer is the same, and `test:learn`, `test:talk` and `test:search` pass.
 
 The targets of reakha are printed and are no marks: 85% of the messages, 60% of the conversations, English 90%, Bengali 85%, Banglish 80%, wrong answers below 5%.
+
+**Fifth score (26 December 2026, 22:59, version 7510b58, once).** 216 messages in 36 conversations. Without the memory 157 right (72.7%), with it 178 (82.4%). English 48 to 56 of 72, Bengali 52 to 61, Banglish 57 to 61. Wrong answers or actions 42 to 29. Wishes read exactly 30 to 43 of 50. Whole conversations 7 to 13 of 36. 23 won, 2 lost, exact McNemar p < 0.0001. **Mark 1 is missed:** 9.7 points more, the mark asked for 10, one message short. Marks 2 to 7 are met. Every miss is in `docs/evidence-2026-12-25/film-questions/fifth-score.md`. The version is therefore not recommended for release on this test. The labels were not touched after the score.
+
+## The sixth set: one second try. Written before its messages exist
+
+The misses of the fifth set are repaired by their causes, and the fifth set becomes regression data. Then Gemma writes 36 new conversations with twelve new kinds of viewer, seed 91000, to a file that stays closed until the repaired version is committed. Same labelling, one score, **the same seven marks**, with `talks5` added to the old sets of mark 6. A second try makes it easier to pass by luck, so both results are always reported together, and there is no third try before the submission.
