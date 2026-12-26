@@ -103,7 +103,7 @@ def until(check, seconds=10):
 @test('T01', 'Home opens')
 def _(a):
     assert a.go('/').status == 200
-    expect(a.page.get_by_role('heading', level=1)).to_contain_text('Ask why.')
+    expect(a.page.get_by_role('heading', level=1)).to_contain_text('come alive')
     expect(a.page.get_by_role('heading', name='Can your code escape Earth?')).to_be_visible()
 
 
@@ -683,7 +683,7 @@ def _(a):
     a.page.go_back()
     expect(heading).to_have_text('DSA Mastery')
     a.page.go_back()
-    expect(heading).to_contain_text('Ask why.')
+    expect(heading).to_contain_text('come alive')
     a.page.go_forward()
     expect(a.page.get_by_test_id('topic-card')).to_have_count(3, timeout=20000)
 
@@ -769,7 +769,7 @@ def _(a):
         b.page.wait_for_timeout(1500)
         moved = b.page.evaluate('window.frames_') - before
         assert moved < 10, moved
-        expect(b.page.get_by_role('heading', level=1)).to_contain_text('Ask why')
+        expect(b.page.get_by_role('heading', level=1)).to_contain_text('come alive')
     finally: b.context.close()
 
 
