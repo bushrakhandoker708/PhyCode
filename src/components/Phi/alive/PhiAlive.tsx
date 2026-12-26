@@ -685,6 +685,9 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
     if (marks.length && wantsCode(said)) return say("python", true);
     const answer = casual(said, turns.current++);
     if (!answer) return question({ text: said }, said);
+    // Talking is done close by.
+    setMarks([]);
+    setExplains(false);
     tell(answer.say);
     setOffers(answer.offers);
     const h = hands.current;
@@ -700,6 +703,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
     setPlanet(to);
     clearTimeout(soon.current);
     setExplains(false);
+    setLine(null);
     setTimeout(() => hands.current?.jump(), to === planet ? 0 : 420);
   };
   // The page behind stands still while Phi plays in front of it, and the Tab key stays with Phi.
