@@ -151,3 +151,26 @@ The targets of reakha are printed and are no marks: 85% of the messages, 60% of 
 The misses of the fifth set are repaired by their causes, and the fifth set becomes regression data. Then Gemma writes 36 new conversations with twelve new kinds of viewer, seed 91000, to a file that stays closed until the repaired version is committed. Same labelling, one score, **the same seven marks**, with `talks5` added to the old sets of mark 6. A second try makes it easier to pass by luck, so both results are always reported together, and there is no third try before the submission.
 
 **Sixth score (26 December 2026, 23:10, version 19a2088, once).** Raw file sha256 ad704a99b6cf49438d5fff1b5d9512fd11ea24f24f65a8ae5c14c2a89c9b50ea. Of 36 conversations 33 were used: numbers 5 and 29 hold placeholders of the model such as `viewer_id_placeholder_1`, number 6 came out empty. That was decided before the score. 198 messages: without the memory 112 right (56.6%), with it 142 (71.7%). English 47 to 52 of 72, Bengali 24 to 40 of 60, Banglish 41 to 50 of 66. Wrong 60 to 42. Whole conversations 1 to 2 of 33. 40 won, 10 lost, p < 0.0001. **Mark 2 is missed:** the experiment changed 4 times without a wish, 3 times without the memory. The other marks are met. No target of reakha is reached. There is no third try, so the memory stays switched off and the stable version stays.
+
+## The seventh set: three versions. Written on 26 December 2026, 23:35, before any new code and before its messages exist
+
+After the sixth score I wrote that there is no third try. At 23:19 reakha read both results and asked for one more focused sprint with a fresh test, so this is a disclosed third try. Passing one test in three is weaker evidence than passing the first, and all three results are always reported together.
+
+**What changes in Phi.** Every value keeps its own history, so "put the speed back" leaves the road alone. A question such as "what if I double the speed?" is calculated on a temporary copy and leaves the experiment as it is. Only an order changes it. Numbers in words, fractions, percent and units are read in three languages.
+
+**How a prediction is scored.** Until now a "what if" had to change the experiment. reakha wants that it does not. So a label `set` or `predict` counts as right when a version either runs exactly these values or calculates exactly these values on a copy. This holds for all versions, also on the old sets, so no version gains from the new rule alone. Separately I count how often a question changed the experiment.
+
+**New labels.** `put speed=20`: after the message the speed is 20 and every other value is as before the message, whichever way it was done. `predict speed=40`: as above. `keep`: nothing on the screen changes, whatever Phi says.
+
+**The set.** Gemma writes 36 conversations of at least six messages, twelve new families with three languages each, seed 97000, closed until the version is committed. The families: one value back while others stay; do not do that; numbers in words; mixed units; corrections of one value; questions about changes without wanting them; several orders in one message; "it" and "the other one"; change of subject and back; unrelated requests in between; language changes in the middle; fractions and percent. Whole families are new, so nothing is split at random. Labels by the writer of the rules, frozen before the score.
+
+**Three versions on the same messages:** stable (switch off), `19a2088`, and the revised one.
+
+**Marks, all needed.** The seven marks above against the stable version, with all six seen sets in mark 6. And:
+
+8. On the safety list no experiment changes without an order. The list is every seen message in sets 1 to 6 whose label allows no change and no reset, plus the hand-written list in `tests/film-safety.mjs`.
+9. No typed sentence gets a yes or a no.
+10. On the new set not fewer messages right than `19a2088`.
+11. The suggested questions still work, the page tests of the film still pass with the switch off, and 95% of the answers take less than 50 ms.
+
+If one mark is missed, the stable version stays.
