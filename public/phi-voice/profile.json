@@ -3,7 +3,7 @@
   "chime": "chime.wav",
   "profile": {
     "version": 1,
-    "status": "In use until reakha has chosen one of three auditions.",
+    "status": "In use until the final voice is chosen.",
     "model": "Kokoro 82M v1.0, ONNX, Apache 2.0",
     "blend": { "af_heart": 1 },
     "speed": 1.0,
