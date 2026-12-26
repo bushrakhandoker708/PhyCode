@@ -288,6 +288,8 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const facts = [...told, { selection: selection || undefined }].flatMap((part) => Object.entries(part).filter(([name, value]) => value !== undefined && name !== "question"));
     const all = Object.fromEntries(facts) as Partial<Context>;
     const kept = Object.fromEntries(Object.entries(all).filter(([name]) => !removed.includes(name as Part)));
+    // The subject has no box of its own. It goes when everything that came with it is taken away.
+    if (kept.concept && told.filter((part) => part.concept).every((part) => { const others = Object.keys(part).filter((name) => name !== "concept" && name !== "question" && part[name as keyof typeof part] !== undefined); return others.length > 0 && others.every((name) => removed.includes(name as Part)); })) delete kept.concept;
     return { seen: all, context: { ...kept, path, question: open.find(({ exam }) => exam) ?? open[0] ?? questions[0] } as Context };
   }, [parts, selection, removed, path]);
 
