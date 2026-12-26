@@ -109,3 +109,20 @@ reakha's targets are printed beside the result, met or not: 85% of the messages,
 **Two additions before the fourth set exists (26 December 2026).** (a) Mark 5 meets a problem of the old labels: they do not know `tell`. A question such as "how much further is the wall?" counts as lost there when Phi now says the real distance. Such answers are listed one by one and not counted as lost. Everything else counts. (b) Gemma first writes a separate development batch (seed 52000). It is read, used for repairs and never scored as evidence. The test batch (seed 61000) is written after the last repair is committed. Messages that stand in both are left out.
 
 Added before the test batch: an eleventh kind of viewer (doubling twice, a reason with "because", a what-if without a number, another language, the comparison with the original), after the list in section 7 of the brief of reakha. That makes 33 conversations with 6 messages each.
+
+**The result (26 December 2026, 22:14 UK, version 47e7f87, scored once).** 32 conversations, 192 messages. Conversation 14 was left out before scoring: Gemma wrote broken text there. The sha256 of Gemma's raw text is ccef0d6f0963a455ca7ee2a44e20882ddb01f164a28ddf9cd2128487cfe1e4be (`talks4-raw.json`). Every number and every miss: `docs/evidence-2026-12-25/film-questions/fourth-score.md`.
+
+| | Without memory | With memory | Target of reakha |
+|---|---|---|---|
+| Messages right | 132 of 192 (69%) | 141 of 192 (73%) | 85%, missed |
+| Whole conversations | 4 of 32 | 6 of 32 (19%) | 60%, missed |
+| English | 50 of 66 | 54 of 66 (82%) | 90%, missed |
+| Bengali | 40 of 60 | 44 of 60 (73%) | 80%, missed |
+| Banglish | 42 of 66 | 43 of 66 (65%) | 80%, missed |
+| Wrong answers or actions | 42 | 36 (19%) | below 5%, missed |
+
+Marks: 1 met (12 won, 3 lost, p = 0.035). 2 met (no verdicts; 3 changes without a wish, the same as without). 3 met (36 against 42). 4 met (32 wishes exact against 25, no unnamed value moved). **5 missed:** on the first old set 208 against 213 of 235; 3 of the 5 are true answers that the old labels do not know, so 211 against 213. On the other two old sets it is not behind (186 against 184, 166 against 147).
+
+**Decision.** One of five marks is missed, the gain on new messages is small (on seen messages it was 107 to 129 of 150, so much of that came from having read them), and every target is missed. The memory stays switched off and the stable version is kept. The labels are by the one who wrote the rules, the messages are by a language model and not by students, and neither script ran on real people.
+
+After the score one fault of the stable version was repaired ("100 metres of road?" in Bengali after a change of speed changed the speed). 4 of 903 saved answers changed, all in one conversation. On this set the stable version still has 132, but that number is no longer a blind one.

@@ -27,7 +27,8 @@
 | 179 of 233 new questions, where the first version gets 83 | Ask Phi beside the film, second version (`7eef430`), never live | the same |
 | 24 of 96 statements judged right, 5 wrong ones got a yes. 64 of 96 messages in conversations right | the same second version. Quote these together with the 179 | the same |
 | 101 of 150 new messages in 25 conversations right (67%, 70% wanted), 2 conversations right to the end. 93 statements: 2 wrong ones got a yes, 3 right ones a no | the third version (`c4ba873`), never live | the same |
-| none | the version on the branch now. It says neither yes nor no to a typed statement and has a few repairs after the third score | the same |
+| 132 of 192 new messages in 32 conversations right (69%), 4 conversations right to the end | the version on the branch now (scored at `47e7f87`; one Bengali repair after it). It says neither yes nor no to a typed statement | the same |
+| 141 of 192 (73%), 6 conversations right to the end | the same with a memory of the experiment. It missed one of its five marks and all targets, so it is switched off | the same |
 | 118 of 233, where the rules get 179 | Gemma 4, a free language model on our own computer, as the reader of the same questions. Only compared, never live | the same |
 
 Test 4 counts pointing, also by a question. Tests 2 and 3 count naming. Do not put them in one row or call them progress. All programs and sentences were written by AI, none by a student.

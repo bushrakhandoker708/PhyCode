@@ -67,6 +67,12 @@ Later runs on these questions are regression checks and no new evidence. The pre
 
 **The sentence for judges.** "On 233 questions about one film, written by an AI and not by students, our rules reacted rightly to 179 (77%). A language model on our own computer, Gemma 4 (e4b, 7.5 billion parameters, 4-bit), got 118 (51%). We kept the rules, and the physics engine calculates every number." Add if there is room: "On whole conversations a newer version of the rules got 101 of 150 messages right." It covers one film, one small model with one prompt, and labels that one reader set. So it does not show that rules beat language models in general.
 
+### The fourth test: does a memory of the experiment help?
+
+192 new messages in 32 conversations, written by a language model, labelled and frozen before either version ran. The stable version: 132 right (69%), 4 whole conversations. With the memory: 141 right (73%), 6 whole conversations, 36 wrong answers in place of 42 (exact McNemar p = 0.035). It missed one of the five marks set before (the oldest set, 211 against 213) and every target (85% of messages, 60% of conversations). So it stays switched off. Marks, limits and every miss: `tests/film-eval/PROTOCOL.md` and `docs/evidence-2026-12-25/film-questions/fourth-score.md`.
+
+`node --no-warnings --experimental-strip-types tests/film-eval/score-pair.mjs talks4.txt out.json`
+
 ## Run it again
 
 `npm run test:diagnose`, `npm run benchmark:diagnose`, `node --no-warnings --experimental-strip-types tests/diagnose/selective.mjs`
