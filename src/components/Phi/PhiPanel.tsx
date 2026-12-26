@@ -1,6 +1,7 @@
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Maths from "@/components/Learn/Maths";
 import QuestionCard from "@/components/Learn/QuestionCard";
 import { claimById } from "@/learn/claims";
@@ -24,6 +25,7 @@ import { LOOKS, moodToPose, type Look } from "@/phi/quill";
 import { KNOWS, starters } from "@/phi/starters";
 import { SURPRISES } from "@/phi/play";
 import PhiPlay from "./PhiPlay";
+import { aliveOn } from "@/phi/alive";
 import { stop as silence } from "@/phi/voice";
 import VoiceButton, { DeviceVoice, useReadAloud, useVoice } from "./Voice";
 
@@ -636,6 +638,11 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   );
 };
 
+/** The living Phi is its own piece of code and comes after the page. Until then, and wherever it cannot come, the flat one is there. */
+const PhiAlive = dynamic(() => import("./alive/PhiAlive"), { ssr: false });
+/** These pages already draw a world of their own, so no second 3D picture is opened beside it. */
+const WORLDS = /^\/(experiment|investigate|mission|labs|mystery|solve|problems|demo|films|try)(\/|$)/;
+
 /** The button on every page, the one sentence beside it, and the panel. */
 const PhiDock: React.FC = () => {
   const { ready, isOpen, open, close, settings, change, talk, hello, quietly, ask, thinking, online, context, state } = usePhiState();
@@ -644,6 +651,15 @@ const PhiDock: React.FC = () => {
   const was = useRef(false);
   const { up, tucked } = useClear(button, ready && !isOpen);
   const quill = useQuill();
+  const [flat, setFlat] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const noBody = useCallback(() => setFlat(true), []);
+  // The page comes first: the model is asked for when the browser has nothing better to do.
+  useEffect(() => {
+    if (!aliveOn()) return;
+    const wait = setTimeout(() => setSettled(true), 1200);
+    return () => clearTimeout(wait);
+  }, []);
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-phi-open", isOpen);
@@ -685,6 +701,8 @@ const PhiDock: React.FC = () => {
       </button>
     );
   const language: Lang = settings.language === "auto" ? state.tongue : settings.language;
+  if (aliveOn() && settled && !flat && quill.on && !quill.hidden && !hello && !WORLDS.test(router.pathname))
+    return <PhiAlive dock={button} language={language} left={left} up={up} tucked={tucked} ask={open} failed={noBody} />;
   return (
     <div className={`fixed bottom-3 z-40 flex flex-col gap-2 sm:bottom-5 ${glide} ${side}`} style={moved} data-phi="dock">
       {hello ? (

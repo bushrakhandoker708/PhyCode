@@ -55,7 +55,7 @@ export interface Ask {
 const TIP = new THREE.Vector3(-1.57, -1.62, -1.52);
 
 /** Puts all that never moves against its parent into one piece for each kind of surface: 85 meshes become about 20. */
-function joined(root: THREE.Object3D, moving: Set<string>, stage: Stage, light: number) {
+export function joined(root: THREE.Object3D, moving: Set<string>, stage: Pick<Stage, "keep">, light: number) {
   // A part that moves by itself, such as the lower beak, gets a holder with its name, so that the gesture still finds it.
   const alone: THREE.Mesh[] = [];
   root.traverse((part) => void ((part as THREE.Mesh).isMesh && moving.has(part.name) && alone.push(part as THREE.Mesh)));
