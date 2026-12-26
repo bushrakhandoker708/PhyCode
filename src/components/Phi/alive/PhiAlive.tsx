@@ -458,7 +458,9 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
           const { x: rx, y: ry } = roam(now - spark.from);
           const wide = Math.min(w * 0.4, p.tall * 1.35);
           const cx = Math.max(wide + 20, Math.min(w - wide - 20, spark.cx));
-          slide(cx + rx * wide, floor - p.tall * (1.18 + 0.3 * ry), spark.mode === "leaves" && s < 1 ? 1.6 : 5);
+          // After two misses the spark lets itself be caught, at any screen size.
+          if (state === "hop" && next.leap && next.works && spark.tries > 1) slide(mouth.x, mouth.y, 9);
+          else slide(cx + rx * wide, floor - p.tall * (1.18 + 0.3 * ry), spark.mode === "leaves" && s < 1 ? 1.6 : 5);
           if (spark.mode === "leaves" && s > 1.5) spark.mode = "roams";
         } else if (spark.mode === "caught") {
           slide(mouth.x, mouth.y, 26);

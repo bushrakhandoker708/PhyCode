@@ -475,3 +475,12 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math, 
 .quill-in { animation: quill-in 260ms ease-out both; }
 @keyframes quill-in { from { opacity: 0; transform: translateY(4px) scale(0.97); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .quill-in { animation: none; } }
+
+/* The hello before the home page. It goes away by itself, also when no script runs. */
+html[data-welcome="no"] .welcome { display: none; }
+.welcome { transition: opacity 0.4s; animation: welcome-ends 0.4s 7s forwards; }
+.welcome[data-leaves="true"] { opacity: 0; pointer-events: none; }
+.welcome-phi { animation: welcome-hop 1.1s cubic-bezier(0.3, 0, 0.5, 1) infinite; transform-origin: 50% 100%; }
+@keyframes welcome-ends { to { opacity: 0; visibility: hidden; } }
+@keyframes welcome-hop { 0%, 58%, 100% { transform: none; } 10% { transform: scale(1.05, 0.93); } 32% { transform: translateY(-16px); } 52% { transform: scale(1.03, 0.96); } }
+@media (prefers-reduced-motion: reduce) { .welcome { transition: none; } .welcome-phi { animation: none; } }
