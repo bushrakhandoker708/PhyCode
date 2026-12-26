@@ -685,7 +685,7 @@ def _(a):
     a.page.go_back()
     expect(heading).to_contain_text('Ask why.')
     a.page.go_forward()
-    expect(a.page.get_by_test_id('topic-card')).to_have_count(3)
+    expect(a.page.get_by_test_id('topic-card')).to_have_count(3, timeout=20000)
 
 
 @test('T40', 'An unknown address gives a 404 page with working ways out')
@@ -971,7 +971,7 @@ def _(a):
         put(f'users/{uid}', {'uid': uid, 'email': email, 'displayName': name, 'solvedProblems': []})
         a.page.reload()
         heading = a.page.locator('h1 em')
-        expect(heading).to_have_text(name.replace(' B', '\u00a0B').replace(' 3', '\u00a03'), use_inner_text=False)
+        expect(heading).to_have_text(name.replace(' B', '\u00a0B').replace(' 3', '\u00a03'), use_inner_text=False, timeout=20000)  # The emulator's first read after a reload can take seconds.
         for width in (320, 390, 768, 1366, 1920):
             a.page.set_viewport_size({'width': width, 'height': 800})
             lines, over = heading.evaluate("""(box) => {
@@ -2751,6 +2751,71 @@ def _(a):
         transcript.locator('summary').click()
         expect(transcript.get_by_role('button', name=re.compile('Play from'))).not_to_have_count(0)
     assert not [p for p in a.problems if 'mp4' not in p and 'media' not in p.lower()], a.problems
+
+
+@test('T133', 'Phi at 320, 390, 768 and 1366 px: one panel after two quick clicks, nothing wider than the screen, Escape gives the focus back, and still works when its pictures fail to load or motion is reduced')
+def _(a):
+    a.page.route('**/quill/**', lambda route: route.abort())  # Phi's pictures fail to load.
+    a.page.emulate_media(reduced_motion='reduce')
+    for width in (320, 390, 768, 1366):
+        a.page.set_viewport_size({'width': width, 'height': 800 if width > 400 else 740})
+        for path in ('/', '/experiment/gravity', '/solve/latest-brake'):
+            a.go(path)
+            opener = a.page.get_by_role('button', name='Open Phi').first
+            opener.dblclick()  # Two quick clicks never make a second Phi.
+            a.page.wait_for_timeout(400)
+            assert a.page.get_by_role('complementary', name='Phi').count() <= 1
+            if not a.page.get_by_role('complementary', name='Phi').count(): a.page.get_by_role('button', name='Open Phi').first.click()
+            expect(a.page.get_by_role('complementary', name='Phi')).to_have_count(1)
+            wide = a.page.evaluate("() => document.documentElement.scrollWidth - innerWidth")
+            assert wide <= 0, f'{path} at {width} px is {wide} px too wide with Phi open'
+            tell(a, 'what is gravity')
+            expect(last(a)).to_contain_text('ravity')
+            running = a.page.evaluate("() => document.getAnimations().filter(x => x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest('.phi') && x.playState === 'running').length")
+            assert running == 0, f'{running} animations run in Phi with reduced motion on {path}'
+            a.page.keyboard.press('Escape')
+            expect(a.page.get_by_role('complementary', name='Phi')).to_have_count(0)
+            assert a.page.evaluate("() => /Open Phi/.test(document.activeElement && document.activeElement.getAttribute('aria-label') || '')"), f'focus not given back on {path} at {width} px'
+    assert not a.problems, a.problems
+
+
+@test('T134', 'Changing the language changes the words of the next answer, and the answer before stays as it was')
+def _(a):
+    a.go('/experiment/gravity')
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'what is gravity')
+    before = last(a).inner_text()
+    assert not re.search('[\u0980-\u09FF]', before), before
+    a.go('/phi')
+    a.page.get_by_role('radio', name=re.compile('বাংলা')).check()
+    a.go('/experiment/gravity')
+    a.page.get_by_role('button', name='Open Phi').click()
+    expect(phi(a).get_by_test_id('phi-answer').filter(has_text=before[:30])).to_have_count(1)
+    tell(a, 'what is gravity')
+    expect(last(a)).to_contain_text(re.compile('[\u0980-\u09FF]'))
+    a.go('/phi')
+    a.page.get_by_role('radio', name='English').check()
+
+
+@test('T135', 'A guest can reach the rover map without an account, and a code draft survives opening Phi, leaving and coming back')
+def _(a):
+    a.go('/mission/last-signal')
+    expect(a.page.get_by_test_id('auth-form')).to_have_count(0)
+    assert '/login' not in a.page.url and '/auth' not in a.page.url, a.page.url
+    expect(a.page.locator('canvas, svg').first).to_be_visible()
+    a.go('/solve/latest-brake')
+    editor = a.page.locator('.cm-content').first
+    expect(editor).to_be_visible(); a.page.wait_for_timeout(800)
+    editor.click(); a.page.keyboard.press('Control+A'); a.page.keyboard.press('Delete')
+    a.page.keyboard.insert_text("def latest_brake(v, D, a):\n    # my unfinished draft\n    return -1\n")
+    a.page.get_by_role('button', name='Open Phi').click()
+    tell(a, 'what is reaction time')
+    a.page.keyboard.press('Escape')
+    a.page.wait_for_timeout(1200)
+    a.go('/experiment/gravity')
+    a.go('/solve/latest-brake')
+    expect(a.page.locator('.cm-content').first).to_contain_text('my unfinished draft', timeout=15000)
+    assert not a.problems, a.problems
 
 
 def main():
