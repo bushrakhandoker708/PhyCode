@@ -1,0 +1,51 @@
+# Why each of the 49 missed messages of the third score failed (c4ba873). One root cause each, set by reading, 26 December 2026.
+# The one who wrote the rules sorted them, nobody else has checked it. number | cause | note
+102 | intent | the viewer reports an own change
+103 | intent | asks for the whole road, got the driver
+109 | intent | asks why the first car stopped, got the speed square
+110 | language | "Braking শক্তি বাড়িয়ে" not read as a wish
+112 | language | "গতি আরও বাড়ালাম (যেমন 30 m/s)" not read as a wish
+114 | experiment | moved the decision in place of asking about the reaction
+116 | experiment | took the result 1.05 s for the new reaction time
+118 | language | "speed ta 10 m/s kore"
+119 | language | a list of numbers in Banglish
+125 | intent | a wish followed by "how does that affect" was read as a question only
+126 | knowledge | which speed stops exactly at the wall: no backward calculation
+136 | language | "২০ এর চেয়ে কম"
+138 | experiment | "৪ এর বদলে ৮": took the old number
+139 | language | "wall te dhukbe na"
+143 | language | a wish without a number in Banglish
+148 | knowledge | friction coefficient as a new parameter
+158 | language | "রিঅ্যাক্ট করতে"
+162 | experiment | "২০ না চালিয়ে ১০": changed the brakes
+163 | language | "koto hoy" about km/h
+166 | language | "koto dure chole giyechilo"
+168 | language | braking time and slope in Banglish
+177 | experiment | a number in a description changed the speed
+178 | experiment | "দেরি না করতো" moved the decision the wrong way
+179 | knowledge | backward calculation again
+180 | intent | asks about real life
+181 | language | "age thame ni"
+187 | intent | an opinion that is half a wish
+188 | reference | "that 35m thing"
+190 | knowledge | asks about the lamps in the picture
+191 | intent | "what if we changed the braking" without a number
+195 | experiment | a length in the picture became a new road
+197 | experiment | "stop faster" raised the speed
+199 | memory | "the first one", "those numbers"
+202 | memory | "only the last one, from what came before"
+205 | intent | a list of numbers and "stop before wall?"
+206 | language | "road 100 hoy, speed 30 hoy"
+211 | intent | asks where the three numbers come from, got the formula
+215 | experiment | took twice the reaction although 1.5 s was said
+218 | experiment | "does it mean" changed the brakes
+224 | language | "থেমে না গেল"
+230 | language | "logic ta ki"
+233 | language | "speed 15 m/s hoy"
+237 | experiment | two wishes, only one was made
+238 | intent | asks whether the brakes change too
+240 | intent | "run it again but with" was read as a replay
+247 | language | "এই কারটা কি থামবে"
+248 | reference | "the earlier one a bit slower"
+250 | memory | "make it shorter": the answer before
+255 | language | does not understand, in Banglish

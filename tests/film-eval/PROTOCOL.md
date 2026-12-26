@@ -84,3 +84,24 @@ Same writer (Gemma on this computer), same prompts with another seed, same label
 **What followed.** Verdicts on typed sentences are taken away, not tuned. Phi shows the calculated facts, and right or wrong stays with the options under a question. That a typed sentence gets no wrong yes now is true by construction and no result. A few wishes that failed were repaired. No fourth set is made before the submission, so the last version has no score.
 
 **Gemma 4 on the second set.** 118 of 233 right (51%), 38 of 53 wishes, 0 of 25 foreign or forbidden questions changed the experiment, about 1.2 seconds a question (`second-gemma.json`). The rules of 7eef430 got 179.
+
+## The fourth set: does a memory of the experiment help? Written before one of its messages exists
+
+**A change to the plan (26 December 2026, 15:50 UK).** Above it says that no fourth set is made before the submission. reakha then asked for a memory of the experiment, a repair of the most frequent cause of misses, and a fresh test before release. So there is one.
+
+**Why messages failed.** The 49 misses of the third score, one root cause each (`causes.txt`): 18 language (Bengali and Banglish words and forms), 11 intent, 11 the wrong experiment, 4 missing knowledge, 3 memory, 2 references. Memory was rarely the direct cause, but these conversations seldom ask about the experiment on the screen, so they test it poorly. The share of conversations that are right to the end (2 of 25) is about what 67% per message gives when every message fails on its own: 0.67 to the power of 6 is 9%. For 60% of whole conversations about 92% of the messages must be right.
+
+**Two versions, the same messages.** Off: the understanding as it is now. On: with the memory and the wider vocabulary (`askFilm(..., { memory: true })`). Each version goes through each conversation with its own experiment on the screen. On the website it stays off unless `NEXT_PUBLIC_PHI_MEMORY=1` at build time.
+
+**The messages.** Gemma writes them as before, with another seed: ten kinds of viewer, each in English, Bengali and Banglish, six messages, 30 conversations. Three kinds are new: one who asks about the present state of the experiment, one who changes the mind and goes back, one who guesses first and then compares. They are read, labelled and frozen after the new version is committed and before either version runs on them. Same weakness as before: the labels come from the one who wrote the rules.
+
+**A new label.** `tell x`: Phi says a value of the drive on the screen, calculated by the engine. x is `outcome`, `value`, `amount`, `parts`, `time`, `needed` or `changed`. Where an explanation or the comparison with the film also answers it, that label stands beside it.
+
+**The new version is offered for release only if all of this holds**
+1. More messages right than off, exact McNemar p < 0.05.
+2. No typed sentence gets a yes or a no, and no statement or question changes the experiment more often than off.
+3. Fewer wrong answers and actions than off.
+4. Not fewer wishes read exactly than off, and no value moves that the wish did not name.
+5. On the three old sets not fewer right than off. They are seen, so this only guards against going back.
+
+reakha's targets are printed beside the result, met or not: 85% of the messages, 60% of whole conversations, 90% English, 80% Bengali, 80% Banglish, wrong answers below 5%. Time per answer is measured too. Scored once, every miss is published.
