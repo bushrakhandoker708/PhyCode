@@ -96,7 +96,7 @@ const FilmPlayer: React.FC<{ film: FilmFolder; onAsk?: (at: number) => void }> =
             aria-label={film.title}
             data-testid="film-player-video"
           >
-            {film.captions && <track kind="captions" srcLang="en" label="English" src={film.captions} default />}
+            {film.captions && <track kind="captions" srcLang="en" label="English" src={film.captions} />}
           </video>
         ) : (
           <button type="button" onClick={start} className="group relative block aspect-video w-full" aria-label={`Play the film: ${film.title}`} data-testid="film-player-start">
