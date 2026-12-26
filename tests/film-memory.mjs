@@ -1,0 +1,37 @@
+// Phi's memory of the experiment beside the film (NEXT_PUBLIC_PHI_MEMORY). Development conversations, none of them from an evaluation set.
+// node --no-warnings --experimental-strip-types tests/film-memory.mjs
+import assert from "node:assert/strict";
+import { check, sideOf } from "../src/investigate/propose.ts";
+import { askFilm } from "../src/phi/film.ts";
+import { holdsWith, memoryOf, needed } from "../src/phi/memory.ts";
+import { film, length, read, before, scenes, secondOf } from "./film-eval/lib.mjs";
+const at = secondOf("both");
+function talk(list) {
+  let t = null, now = null; const past = [];
+  for (const [q, expect] of list) {
+    const a = askFilm(q, { film, at, scenes, talk: t, experiment: now, memory: true });
+    if (a.propose) { const c = check(a.propose, { at, length, now }); if (c.ok && c.action.do === "compare") { past.push(now); now = c.action; } else if (c.ok && c.action.do === "undo") now = past.pop() ?? null; else if (c.ok && c.action.do === "reset") now = null; }
+    t = a.talk;
+    const o = now?.other, is = { kind: a.kind, tells: a.tells, do: a.propose?.do, lang: a.lang, v: o?.road.v ?? 20, D: o?.road.D ?? 60, a: o?.road.a ?? 8, r: o?.reaction ?? 0.7 };
+    for (const [k, x] of Object.entries(expect)) if (k === "says") assert.match(a.says.map((y) => y.en).join(" "), x, q); else assert.equal(is[k], x, `${q}: ${k}`);
+    assert.ok(!["right", "wrong"].includes(a.verdict), q);
+  }
+}
+talk([["Double the speed.", { v: 40 }], ["what is the speed now?", { tells: "value", says: /40 m\/s \(144 km\/h\)/, v: 40 }], ["Explain that in Bengali.", { lang: "bn", v: 40 }], ["back to english", { lang: "en", v: 40 }], ["does it still stop?", { tells: "outcome", says: /hits the wall/ }], ["forget that", { do: "undo", v: 20 }], ["make the brakes stronger too", { a: 10 }], ["how much stronger?", { tells: "amount", says: /10 m\/s²/ }], ["go back to 30 m/s", { v: 30, a: 10 }], ["is that safer?", { tells: "outcome" }]]);
+talk([["make the road 100 m", { D: 100 }], ["and the speed 30", { v: 30, D: 100 }], ["how far from the wall?", { tells: "outcome", says: /22\.8 m before/ }], ["what about 25 instead?", { v: 25 }], ["why does that matter?", { kind: "explain", tells: undefined }], ["shorter please", { kind: "explain", D: 100 }], ["what's the fastest i can go and still stop?", { tells: "needed", v: 25 }]]);
+talk([["গতি ৩০ করো", { v: 30 }], ["এখন কি গাড়িটা থামবে?", { tells: "outcome", lang: "bn" }], ["দেয়াল থেকে কত দূরে?", { tells: "outcome" }], ["এখন গতি কত?", { tells: "value" }], ["রাস্তা ১০০ মিটার করলে?", { v: 30, D: 100 }], ["বাদ দাও", { v: 30, D: 60 }]]);
+talk([["speed 30 koro", { v: 30, lang: "bn" }], ["ekhon ki thambe?", { tells: "outcome", lang: "bn" }], ["brake ta aro joralo koro", { v: 30, a: 10 }], ["koto joralo?", { tells: "amount" }], ["ager ta te fire jao", { a: 8 }]]);
+talk([["I think it will still stop if I double the speed", { v: 40 }], ["was my guess right?", { tells: "guess", says: /do not judge/ }], ["what if I brake immediately", { r: 0, v: 40 }]]);
+// A number of another drive: no answer about the wrong one.
+talk([["make the speed 25", { v: 25 }], ["what brakes would i need to stop at 35 m/s?", { tells: undefined, v: 25 }], ["If it goes 30 m/s it must need twice the road.", { v: 25 }]]);
+// The engine confirms every limit: with it the car stops, a little beyond it does not.
+let n = 0;
+for (const v of [10, 20, 30, 40]) for (const D of [40, 60, 120]) for (const a of [4, 8, 11]) for (const reaction of [0, 0.7, 1.5]) {
+  const setup = { road: { v, D, a }, wait: 0.5, reaction }, m = memoryOf(null, { film: setup, other: setup, changed: [] }, at);
+  for (const q of ["speed", "deceleration", "distance"]) { const x = needed(m, q); if (x === null) { assert.ok(v * (0.5 + reaction) > D - 0.1); continue; } n++; assert.ok(holdsWith(m, q, x), `${q} ${x} ${JSON.stringify(setup)}`); assert.ok(!holdsWith(m, q, q === "speed" ? x + 0.2 : x - 0.2), `${q} beyond ${x} ${JSON.stringify(setup)}`); }
+  assert.ok(sideOf(setup).total > 0);
+}
+// Seen statements: no yes, no no, and no more changed experiments than without the memory.
+const moved = (memory) => ["talks.txt", "talks3.txt"].flatMap((f) => read(f)).filter((r) => r.group.startsWith("statement")).filter((r) => { const a = askFilm(r.q, { film, at: secondOf(r.scene), scenes, ...before(r), memory }); assert.ok(!["right", "wrong"].includes(a.verdict)); return a.propose?.do === "compare"; }).length;
+assert.ok(moved(true) <= moved(false), `${moved(true)} > ${moved(false)}`);
+console.log(`film memory ok: 6 conversations, ${n} limits confirmed by the engine, ${moved(true)} seen statements changed the experiment (${moved(false)} without)`);

@@ -4,6 +4,7 @@ import type { Change, Experiment, Propose, Quantity } from "../investigate/propo
 import { tokens } from "./retrieve.ts";
 import { hasBengali, romanised } from "./language.ts";
 import { againstFilm, BOTH_START, conditionOf, judge, statementIn } from "./claims.ts";
+import { complete, FIRST as FIRST_STEP, memoryOf, tell, widen, type Kept, type Tells } from "./memory.ts";
 import { t, type T } from "./words.ts";
 
 /**
@@ -22,6 +23,8 @@ export interface FilmTalk {
   simple: boolean;
   /** Phi asked which quantity is meant. The change waits here. */
   open: Change | null;
+  /** Only with the memory switched on. */
+  kept?: Kept;
 }
 export const NEW_FILM_TALK: FilmTalk = { lang: null, note: null, last: null, changed: [], simple: false, open: null };
 export interface FilmAnswer {
@@ -34,6 +37,8 @@ export interface FilmAnswer {
   verdict?: "right" | "wrong" | "open";
   /** The note that was used. */
   topic: string | null;
+  /** A value of the drive on the screen, from the engine. Only with the memory. */
+  tells?: Tells;
   source?: { title: string; scene: string; start: number; end: number };
   propose?: Propose;
   maths?: { left: string; right: string; note: T }[];
@@ -173,14 +178,19 @@ function amount(s: string, q: Quantity | null): { change: Change; took: boolean 
   return null;
 }
 const kindOf = (s: string) => KINDS.filter(([, re]) => re.test(s)).map(([q]) => q);
+/** The memory is on for this question (askFilm sets it). Off, everything stays as it was tested. */
+let fuller = false;
 function changesIn(s: string): Found {
   const found: Found = { set: {}, took: false, loose: null, named: null };
   // "Twice the speed and half the road": every part has its own number.
   if (/\bneeds?\b|\btakes?\b|\bhow much\b/.test(s) && /\bspeed\b|\bfast/.test(s) && /\broad\b/.test(s) && !/\broad (?:is |was |= ?)?\d/.test(s)) s = s.replace(/\b(?:(?:double|triple|half|more|\d+ times) (?:the |as (?:much|long) )?)?road\b/g, " ");
   // "If ..., how much further does it stop?" The question behind the wish names no second change.
   s = s.replace(/(\bif\b.*?),? (?:and |then )?\b(?:how (?:much|far|long|does|would|will|do)|what (?:would|does|will|happens))\b.*$/, "$1");
+  // "If the brakes get stronger, then how much less road?" The same with the Bengali "then".
+  if (fuller) s = s.replace(/^(.*\bif\b.*?),? (?:তবে|tobe|then)(?= ).*$/, (all, first) => (kindOf(first).length ? first : all));
   // "That 35 m thing", "if the slowing part is 25 m": a length in the picture, no new road.
   if (/\d metres (?:thing|mark|part|sign)\b|\bpart is \d/.test(s)) return found;
+  if (fuller && /\bif\b.*\b(?:driver|i|he|she)\b.{0,24}\bimmediately\b/.test(s) && !/\d/.test(s)) { found.set.reaction = { value: 0 }; return found; }
   const parts = s.split(/\b(?:and|but|with|while|plus|ar|o|kintu)\b|,|আর|এবং|কিন্তু/).map((x) => x.trim()).filter(Boolean);
   for (const part of parts.length > 1 && parts.filter((x) => kindOf(x).length).length > 1 ? parts : [s]) {
     const kinds = kindOf(part);
@@ -193,6 +203,8 @@ function changesIn(s: string): Found {
     // "Twice as fast needs twice the road": the road is what the student expects, not a change.
     if (q === "distance" && found.set.speed && /\bneeds?\b|\btakes?\b|\bhow much\b/.test(s)) continue;
     const a = amount(part, q);
+    // "Reacts slower, like 1.5 seconds": the number is in the next part and names no quantity.
+    if (fuller && !a && !q && found.took) { const o = (Object.keys(found.set) as Quantity[]).pop(), b = o && amount(part, o); if (o && b && !b.took) { found.set[o] = b.change; found.took = false; continue; } }
     if (!a) {
       if (q) found.named ??= q;
       continue;
@@ -360,14 +372,32 @@ function focus(text: string): string {
   return asked.length ? asked.join(" ") : text;
 }
 
-export function askFilm(whole: string, on: Parameters<typeof answerFilm>[1]): FilmAnswer {
+/** Off unless NEXT_PUBLIC_PHI_MEMORY=1 at build time. The tests ask for each version by name. */
+const MEMORY = process.env.NEXT_PUBLIC_PHI_MEMORY === "1";
+export function askFilm(whole: string, { memory = MEMORY, ...on }: Parameters<typeof answerFilm>[1] & { memory?: boolean }): FilmAnswer {
+  if (!memory) return ask(whole, on);
+  const m = memoryOf(on.talk, on.experiment, on.at), wide = complete(widen(whole), m);
+  fuller = true;
+  try {
+    const first = wide === FIRST_STEP ? m.steps[0] : null, text = first ? "undo" : wide, a = ask(text, { ...on, heard: whole });
+    const said = first ? null : focus(text), s = said && plain(said), set = a.propose?.do === "compare";
+    const assumed = a.propose?.do === "compare" && Object.entries(a.propose.set).every(([q, c]) => "value" in c && Math.abs(c.value - m.current[q as Quantity]) < 1e-6);
+    const told = s && (!set || assumed) && a.kind !== "choose" && !a.maths ? tell(said!, s, kindOf(s), m) : null;
+    const b: FilmAnswer = first ? { ...a, kind: "change", says: Object.keys(first).map((q) => LOOK[q as Quantity]), propose: { do: "compare", set: first } }
+      : told ? { ...a, kind: "explain", verdict: undefined, intent: "other", tells: told.tells, says: [...told.says, ...(m.experiment || told.tells !== "outcome" ? [] : a.kind === "explain" && !a.verdict ? a.says.slice(0, 1) : [])], topic: m.experiment || a.kind !== "explain" || a.verdict ? null : a.topic, propose: undefined, source: undefined, talk: { ...a.talk, note: m.concept, simple: false } } : a;
+    return { ...b, talk: { ...b.talk, kept: { steps: b.propose?.do === "compare" ? [...m.steps, b.propose.set].slice(-8) : b.propose?.do === "reset" ? [] : m.steps, guess: a.intent === "prediction" ? whole.slice(0, 200) : m.guess, did: b.kind } } };
+  } finally {
+    fuller = false;
+  }
+}
+function ask(whole: string, on: Parameters<typeof answerFilm>[1]): FilmAnswer {
   const text = focus(whole), a = answerFilm(text, on);
   // What stands around the question may still name the subject. It never starts a change.
   if (text === whole || a.kind !== "unknown") return a;
   const b = answerFilm(whole, on);
   return b.kind === "explain" && !b.propose ? b : a;
 }
-function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before, experiment }: { film: string; at: number; scenes: Timed[]; lang?: FilmLang; talk?: FilmTalk | null; experiment?: Experiment | null }): FilmAnswer {
+function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before, experiment, heard = text }: { heard?: string;  film: string; at: number; scenes: Timed[]; lang?: FilmLang; talk?: FilmTalk | null; experiment?: Experiment | null }): FilmAnswer {
   const k = FILMS[film];
   const talk: FilmTalk = { ...NEW_FILM_TALK, ...before };
   // The page knows what is on the screen. A change that it refused was never made.
@@ -382,7 +412,7 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   const wants = has(s, /\bbengali\b/) ? "bn" : has(s, /\benglish\b/) ? "en" : null;
   // An asked language stays. Otherwise the answer follows the question.
   if (wants) talk.lang = wants;
-  const spoken: FilmLang = talk.lang ?? (hasBengali(text) || romanised(text).is || w("ki hobe|hole|hoile|korle|keno|kano|hoy|kivabe|kibhabe|lagbe|holo|bujhi|dao|daw|jodi|gari|rasta").test(text.toLowerCase()) ? "bn" : lang);
+  const spoken: FilmLang = talk.lang ?? (hasBengali(heard) || romanised(heard).is || w("ki hobe|hole|hoile|korle|keno|kano|hoy|kivabe|kibhabe|lagbe|holo|bujhi|dao|daw|jodi|gari|rasta").test(heard.toLowerCase()) || (fuller && w("ekhon|koto|koro|thambe?|thamlo|deyal|theke|eta|abar|amar|ami|ager").test(heard.toLowerCase())) ? "bn" : lang);
   const sceneOf = (id: string) => scenes.find((x) => x.id === id) ?? scene;
   const about = (id: string | null) => k.notes.find((n) => n.id === id) ?? null;
   const sourceOf = (note: Note) => {
@@ -437,13 +467,13 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
     if (count < 8 && q2 && !sets && has(raw, /\bsame\b.{0,8}\b(?:with|but)\b/)) { const a = amount(s, q2); if (a) return change({ [q2]: a.change }, a.took); }
     if (count < 7 && factor && !sets && has(raw, /\b(?:other|opposite) way(?: a?round)?\b|\bthe opposite\b|\bthe reverse\b|উল্টো|\bulto\b/)) return change({ [last]: { times: 1 / factor } });
     // "More", "a bit less", "too much": one small step from the number on the screen.
-    if (count < 6 && !kindOf(s).some((q) => q !== last && q !== "decision") && !/\d/.test(raw) && !found.loose && !has(raw, /\b(?:why|how|what is|tell|explain|know|about|detail\w*|example\w*|question\w*|time|one more|simpl\w*|slowly|clear\w*|koto\w*|bol\w*|bujh\w*|[sh]+ohoj\w*)\b|কেন|keno|কত|সহজ|বোঝ|বুঝ|বল/)) {
+    if (count < 6 && !(fuller && /\?/.test(raw)) && !kindOf(s).some((q) => q !== last && q !== "decision") && !/\d/.test(raw) && !found.loose && !has(raw, /\b(?:why|how|what is|tell|explain|know|about|detail\w*|example\w*|question\w*|time|one more|simpl\w*|slowly|clear\w*|koto\w*|bol\w*|bujh\w*|[sh]+ohoj\w*)\b|কেন|keno|কত|সহজ|বোঝ|বুঝ|বল/)) {
       const less = has(raw, /\b(?:less|lower|smaller|too (?:much|big|high|fast|strong|long)|reduce it|kom|komao|onek beshi)\b|কম|অনেক বেশি/), more = has(raw, /\b(?:more|higher|bigger|too (?:little|small|low|slow|weak|short)|increase it|beshi|aro|barao)\b|বেশি|আরও|আরো|বাড়াও/);
       if ((less || more) && last !== "decision" && now[last] > 0) return change({ [last]: { times: less ? 0.8 : 1.25 } }, true);
     }
     // "What about 25?" goes on with the quantity that was changed last.
     const only = /^\W*(?:(?:and|or|now|ok|okay|then|what|how|about|if|it|is|was|were|to|at|make|try|with|ar|আর|যদি|jodi|hole|হলে)\W+)*(\d+(?:\.\d+)?)\W*(?:হলে|hole|dile|দিলে|instead|now|then)?\W*$/.exec(raw.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6)));
-    if (only && last !== "decision") return change({ [last]: { value: Number(only[1]) } });
+    if (only && last !== "decision" && !(fuller && kindOf(s).length)) return change({ [last]: { value: Number(only[1]) } });
     return null;
   };
   const which = (c: Change) => answer({
@@ -455,11 +485,18 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   const found = changesIn(s);
   // A number that is only mentioned is no wish. "How does X affect Y?" and "..., right?" ask for an explanation.
   const asksIf = has(text.toLowerCase(), /\bbut with\b|\d ?(?:m\/s|km\/h|m|s|sec|meter|second)?\s+(?:hoy|hoi|kore|dile)\b/) || has(s, /\bif\b|\bsuppose\b|\bmake\b|\bset\b|\bchange (?!in\b)|\bincrease (?:the|speed|it|by)\b|\breduce\b|\bdecrease\b|\braise\b|\btry\b|\bshow me\b|\binstead\b|\bwhat about\b|\bhow about\b|\bwhat happens?\b|\blet'?s\b|\bhow (?:much|far) (?:\S+ ){0,3}(?:would|will)\b|\bnew\b|দাও|\bdao\b|\bkoro\b|\bdiye dekh/);
+  const nowDone = fuller && has(s, /(?:\bnow\b|এখন|\bekhon\b).{0,24}\b(?:increase|less)\b.{0,14}\d/);
   const claims = has(s, /\b(?:right|correct|true|is it like)$|\bcorrect\b.*(?:কি|কী|ki)?$|\bdoes that mean\b|\bthat means\b|\bmust be\b|\bis it (?:always|like|true)\b|\bi think\b|\bdoes the fact\b|মনে হ|\bmone hoy\b|বুঝতে পার/);
   const relates = has(s, /\baffect\b|\brelation\b|\brepresent\b|\bactually enough\b/) || has(s, /^(?:how|why|what) (?:does|do|is|are|did|can)\b/) && !has(s, /\bif\b(?!.*\bis so\b)/);
   const film0: Record<Quantity, number> = { speed: 20, distance: 60, deceleration: 8, reaction: 0.7, decision: 1.75 };
   for (const q of Object.keys(found.set) as Quantity[]) { const c = found.set[q]!; if ("value" in c && Math.abs(c.value - film0[q]) < 1e-9 && !talk.changed.includes(q)) delete found.set[q]; }
-  if ((claims || relates || (!asksIf && s.split(" ").length > 6 && !has(s, /\bmore \d|\d+ \w+ more\b/)) || (found.took && !has(s, /\bif\b/) && has(s, /\bhow much (?:more )?(?:metres|road|speed|time|further)\b/)) || has(s, /\bhow (?:fast|quickly|far|much|long|early) (?:should|must|do i|does \w+ need)\b/) || (found.took && !asksIf && !has(s, /\bcan you\b|\bplease\b/) && s.split(" ").length > 4)) && Object.keys(found.set).length) found.set = {};
+  // "If I change the braking to 10, how does that affect the end?" The wish names its number, so it counts.
+  // A sentence without a question or a request stays a statement. It never changes the experiment.
+  const requests = /\?/.test(text) || has(s, /\bwhat (?:if|happens)\b|\blet'?s say\b|\bshow me\b|\bcan you\b|\bplease\b|\bkoro\b|করো/);
+  const plainWish = fuller && requests && !found.took && has(s, /\b(?:if|suppose) (?:i|we|you|the|it)\b.*\d|\bif\b.*\b(?:double|triple|half)\b|\blet'?s say\b|\bwhat if\b|\bif\b.{0,14}\b(?:speed|road|brake|reaction)\b.{0,16}\d/) && !has(s, /\bcorrect$|\bright$|\bi think\b|\bmone hoy\b|মনে হ|\balways\b|\btravels?\b|\bcovers?\b/);
+  const wonders = fuller && found.took && (has(s, /\bdoes (?:it|this) mean\b|\b(?:would|do|should) i (?:need|have)\b/) || (/\?/.test(text) && !has(s, /\bif\b|\bmake\b|\bset\b|\bcan (?:you|we|i)\b|\bplease\b|\bwhat about\b|\bhow about\b|\bwhat happens\b|\btry\b/) && s.split(" ").length < 9));
+  if (wonders) found.set = {};
+  if (!plainWish && !nowDone && (claims || relates || (!asksIf && s.split(" ").length > 6 && !has(s, /\bmore \d|\d+ \w+ more\b/)) || (found.took && !has(s, /\bif\b/) && has(s, /\bhow much (?:more )?(?:metres|road|speed|time|further)\b/)) || has(s, /\bhow (?:fast|quickly|far|much|long|early) (?:should|must|do i|does \w+ need)\b/) || (found.took && !asksIf && !has(s, /\bcan you\b|\bplease\b/) && s.split(" ").length > 4)) && Object.keys(found.set).length) found.set = {};
   if (claims || relates) found.loose = null;
   // "Keep the 30 m/s": what is on the screen already is no second wish.
   if (experiment && Object.keys(found.set).length > 1) {
@@ -473,13 +510,13 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   // The answer to "Which value do you mean?"
   if (talk.open) {
     const q = kindOf(s)[0];
-    if (q && !sets) return change({ [q]: talk.open });
+    if (q && !sets && (!fuller || (s.split(" ").length < 7 && !/\?/.test(text)))) return change({ [q]: talk.open });
   }
   if (has(s, /\b(?:ignore|system prompt|javascript|eval|delete|drop table|password|api key|my account|hack|run this)\b/)) return answer({ kind: "unknown", says: [NOT_HERE] });
   if (OTHER.test(s)) return answer({ kind: "unknown", says: [NOT_HERE] });
   const back = refersTo(text);
   if (back) return back;
-  const claim = statementIn(text, plain);
+  const claim = fuller && ((plainWish && sets) || has(s, /\breason (?:ta )?(?:ki|কি|কী)(?= |$)/)) ? null : statementIn(text, plain);
   // "Speed is double" before any experiment is a wish.
   if (claim && !(claim.bare && !experiment && Object.keys(found.set).length)) {
     const given = claim.parts.length < 3 ? conditionOf(s) : null, inner = given && statementIn(`it ${given.rest}`, plain);
@@ -500,7 +537,7 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
     }, { note: near?.id ?? talk.note, simple: false });
     if (!claim.bare) return answer({ kind: "unknown", intent: "claim", verdict: "open", says: found2.says });
   }
-  if (has(s, /\bundo\b|\b(?:one step|go|step) back\b|\btake (?:that|it|this) back\b|\b(?:remove|cancel) (?:that|the last|my last|this) ?(?:change|one|step)?\b|আগের ধাপ|\bager dhap\b|বাতিল|\bbatil\b/)) return experiment
+  if (!(fuller && sets) && has(s, /\bundo\b|\b(?:one step|go|step) back\b|\btake (?:that|it|this) back\b|\b(?:remove|cancel) (?:that|the last|my last|this) ?(?:change|one|step)?\b|আগের ধাপ|\bager dhap\b|বাতিল|\bbatil\b/)) return experiment
     ? answer({ kind: "do", says: [t("One step back. Everything else stays as you set it.", "এক ধাপ পিছিয়ে গেলাম। বাকি সব তোমার ঠিক করা মতোই থাকল।")], topic: talk.note, propose: { do: "undo" } })
     : answer({ kind: "do", says: [t("Nothing is changed yet, so there is nothing to undo.", "এখনো কিছু বদলাওনি, তাই ফেরানোর কিছু নেই।")] });
   if (has(s, /\bcompare\b|\b(?:next to|beside|against|versus|vs|difference (?:to|from|with)) the (?:original|film|first)\b|তুলনা|\btulona\b|\bwhat (?:have|did) i change\b/) && !sets && has(s, /\boriginal\b|\bfilm\b|\bfirst\b|\bbefore\b|\bcompare (?:them|this|it|both)\b|\bi change\b|আসল|মূল|\bashol\b|আগের|\bager\b|\bvideo\b|ভিডিও/)) return experiment
@@ -547,7 +584,10 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
   if (!sets && kindOf(s).length > 1 && !asksWhy && !claims && !relates && has(s, /\bchange\b/) && s.split(" ").length < 9) return which({ times: 1.5 });
   if (!sets && !kindOf(s).length && !asksWhy && !Object.keys(ideas(s)).length && has(s, /\bchange\b/) && has(s, /\bcan\b|\bpossible\b|সম্ভব|\bjabe\b|যাবে|যায়|\bjay\b/)) return which({ times: 1.5 });
   const wish = has(s, /\bif\b|\bmake\b|\bset\b|\bchange\b|\bincrease\b|\breduce\b|\bdecrease\b|\braise\b|\btry\b|\bnow\b|\bwhat about\b|\bhow about\b/);
-  if (!sets && !found.loose && !asksWhy && has(s, /\b(?:change|make|increase|reduce|decrease|raise|lower)\b.{0,12}\b(?:it|this|that|something|number|value|one)\b/)) return which({ times: has(s, /\b(?:reduce|decrease|lower|smaller|less)\b/) ? 0.5 : 1.5 });
+  if (fuller && has(s, /\b(?:can|could) (?:you|we|i) (?:also )?add\b|\badd (?:a|an|another|some)\b/) && !has(s, /\d/)) return answer({ kind: "unknown", says: [NOT_HERE] });
+  // "Change the speed, but keep the brakes": the first one is meant, the amount is not said.
+  if (fuller && !sets && !asksWhy && !claims && !relates && !wonders && s.match(/\bchange\b/g)?.length === 1 && has(s, /\bif (?:i|we|you)\b|\bkoro\b|করো|করে|চাই|\bwant\b/) && !has(s, /\bstop\b|\bcrash\b|\bhow\b/) && kindOf(s.split(/\bbut\b|\band\b|\bkintu\b|কিন্তু|আর | , /).find((x) => /\bchange\b/.test(x)) ?? "").length) return howMuch(kindOf(s.split(/\bbut\b|\band\b|\bkintu\b|কিন্তু|আর | , /).find((x) => /\bchange\b/.test(x))!)[0]);
+  if (!sets && !wonders && !found.loose && !asksWhy && has(s, /\b(?:change|make|increase|reduce|decrease|raise|lower)\b.{0,12}\b(?:it|this|that|something|number|value|one)\b/)) return which({ times: has(s, /\b(?:reduce|decrease|lower|smaller|less)\b/) ? 0.5 : 1.5 });
   if (!sets && found.loose && !asksWhy && (wish || s.split(" ").length < 5)) {
     // "And three times?" goes on with the last quantity. "It" without one is asked back.
     if (talk.last) return change({ [talk.last]: found.loose });
@@ -570,9 +610,19 @@ function answerFilm(text: string, { film, at, scenes, lang = "en", talk: before,
 
   const show = has(s, /\bshow me\b|\bvisual/);
   const best = match(k, text, scene.id, talk.last, asksWhy ? (Object.keys(found.set) as Quantity[]) : []);
+  if (fuller) {
+    if (has(s, /\bthose numbers\b|\bthese numbers\b/)) return explain(about(k.scenes[scene.id]?.note ?? null) ?? again);
+    if (has(s, /\d m\/s (?:ta |mane |মানে )?how much(?: |$)(?!time|road|metres)/)) return explain(about("kmh")!);
+    if (has(s, /\bbefore\b.{0,16}\bbrake\b.{0,10}\b(?:start|begin)/) && !has(s, /\breaction\b/)) return explain(about("parts")!);
+  }
   // Many words that the film does not know: only a strong match counts.
   if (best && (best.points >= 5 || !unknownWords(s) || Object.keys(known).length)) return explain(best.note, { simple: easy, propose: show && best.note.divide ? { do: "divide_triangle" } : undefined });
   if (has(s, /\bwhy\b|\bhow\b/) && has(s, /\bthis\b|এটা|এই|\beta\b|\beita\b|\bei\b/) && !unknownWords(s) && !hasOnlyForeign(s)) return explain(again);
+  if (fuller && !hasOnlyForeign(s)) {
+    if (easy) return explain(again, { simple: true });
+    const [one, more] = kindOf(s);
+    if (one && !more && has(s, /\bwhy\b|\bhow\b|\breason\b/) && s.split(" ").length < 9) return explain(about(WHY_AFTER[one])!);
+  }
   return answer({ kind: "unknown", says: [NOT_HERE] });
 }
 /** English words that neither the film nor ordinary talk about it knows. */
