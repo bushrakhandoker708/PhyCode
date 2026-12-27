@@ -10,6 +10,11 @@ A focused review before the release. This is not a full security audit, and the 
 | No basic safety headers: pages could be framed by other sites, and the server announced its framework | Low | Every page | `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, a `Permissions-Policy` that refuses camera, microphone and location, and no `X-Powered-By` (`4e72c07`) | T141 reads the headers | No Content Security Policy yet: the 3D scenes, workers and video embeds would need it tested first |
 | Four high-severity advisories in dependencies: `es-toolkit` (through `recharts`) and `parse5` (through `jsdom` and `isomorphic-dompurify`) | Medium on paper; not reachable as far as we can see | Charts, HTML cleaning | Not changed on submission day: the `es-toolkit` issue is in its `template` helper, which the site does not call; the `parse5` one needs a breaking upgrade of `jsdom` | `npm audit --omit=dev`, 27 Dec | Upgrade after the event |
 | The home page takes more than 5 s to show its headline after Back from another page, because the 3D Earth is rebuilt | Low (speed) | Home page | Not changed; the test now waits up to 20 s and says why | T39 | Slower phones will wait longer |
+| With browser storage blocked or full, the gravity laboratory stopped with "This page stopped working" | Major | Laboratories, and any page that saves on the device | Before any page runs, storage that cannot be used is replaced by storage kept in memory for the visit (`src/lib/safeStorage.ts`) | T142 found it and passes after the fix | Nothing is kept for the next visit in such a browser |
+| Arrows started beside the body, or were drawn with a false minimum length | Major (scientific display) | Escape Earth, laboratories, book drawings | Fixed by the 3D work (`ab71654`, `5fc5b6a`) | Checked by the 3D work, pictures in its evidence | At the very largest pressure setting (325,000 Pa) the arrows are longer than the picture |
+| Escape closed Phi before the living Phi had loaded, and the keyboard focus was lost | Major (accessibility) | Phi, with the living Phi on | The button takes the focus when it appears (`08b00a8`) | T133; 320, 390 and 1366 px, closing early and late | |
+| "Play with Phi" did nothing with the living Phi on and no WebGL | Major | Phi | The flat play stage opens (`08b00a8`) | Seen with WebGL blocked | |
+| Closing Phi in the middle of a jump still started a sentence on landing | Minor | Phi's voice | `640ce66` | Play calls counted before (one extra) and after (none) | |
 | `[FILLED IN AFTER THE FINAL RUN]` | | | | | |
 
 ## Checked and found in order
@@ -28,6 +33,8 @@ A focused review before the release. This is not a full security audit, and the 
 | Keys | Only Firebase's public web settings use `NEXT_PUBLIC_`. Judge0 and model keys are read on the server only. `.env.example` holds placeholders; no key was found in the history (the only match is a format check) | `git log -S`, 27 Dec |
 | Rendered content | No user text is rendered as HTML. The one `dangerouslySetInnerHTML` is a fixed script of the loading screen with no user input | `src/components/Home/Welcome.tsx` |
 | Browser storage off or full | The main pages open without page errors | T142 |
+| Phi's voice | At most one sentence at a time during eight quick jump presses; silent after Escape, after leaving the page and when the tab is hidden | 3D work, 27 Dec |
+| Physics at the edges | Scientific and cinematic views give the same outcome at 1, 8, 11 and 12 km/s; 8 km/s worked by hand gives 4,764 km high and 10,301 km far (page 4,760 and 10,300), 11 km/s gives 183,500 km (page 184,000). Smallest and largest settings of every laboratory end their runs, and the numbers recomputed by hand agree | 3D work, 27 Dec |
 | Missing WebGL, quick presses, memory | Without WebGL the home page, eleven laboratories and Escape Earth show the flat drawing; seven quick presses and leaving during a run give no error; six visits to 3D pages leave memory and listeners level | Checked by the 3D thread on its development server, 27 Dec |
 
 ## Not verified
@@ -38,6 +45,9 @@ A focused review before the release. This is not a full security audit, and the 
 - Load or abuse at scale; the rate limits are kept in each server's memory, so several Vercel instances each have their own count.
 - A Content Security Policy.
 - Screen readers beyond the automated checks of names and focus.
+- Safari, Firefox and 200% zoom of Phi's overlay. The smallest and largest settings were not run in 3D for the velocity laboratory and the largest buoyancy value.
+- Nine of Phi's sentences have no recording and are shown as text only.
+- A hydration warning on /learn in development (a difference in the 14th digit of a circle's position), with no visible effect.
 
 ## Rollback
 
