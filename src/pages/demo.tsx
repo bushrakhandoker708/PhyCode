@@ -83,7 +83,14 @@ export default function DemoPage() {
           <Link href="/mission/escape-from-earth?demo=1" className="font-semibold text-link underline" data-testid="demo-go-phi">
             two explanations of the same wrong code get different help from Phi
           </Link>
-          . The explanations are examples written by the PhyCode team, not real students, and Phi can be wrong.
+          . This is Phi Diagnose, a small text classifier we trained, running in your browser. The explanations are examples written by the PhyCode team, not real students, and Phi can be wrong.
+        </p>
+
+        <p className="mt-4 max-w-3xl text-lg">
+          <Link href="/phi-investigates" className="font-semibold text-link underline" data-testid="demo-investigates">
+            Watch Phi investigate a wrong program
+          </Link>
+          : a search that chooses the test case which best separates the possible mistakes, then asks you instead of guessing.
         </p>
 
         <p className="mt-4 max-w-3xl text-lg">
