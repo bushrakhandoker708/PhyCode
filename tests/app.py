@@ -2239,6 +2239,8 @@ def _(a):
     a.page.get_by_test_id('ask').get_by_role('button', name='About 288 J').click()
     expect(a.page.get_by_test_id('outcome')).to_contain_text('On target.', timeout=30000)
     expect(a.page.get_by_test_id('solve')).to_have_attribute('href', '/solve/kinetic-energy')
+    # Without WebGL the page is in 2D already, and the menu has no such button.
+    a.page.get_by_test_id('more').click()
     a.page.get_by_role('button', name='2D', exact=True).click() if a.page.get_by_role('button', name='2D', exact=True).count() else None
     expect(a.page.get_by_test_id('view-2d')).to_be_visible()
     a.go('/experiment')
