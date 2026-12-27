@@ -71,6 +71,12 @@ export default function PhiInvestigates() {
             The program. You can change it.
             <textarea ref={editor} value={code} onChange={(e) => { setCode(e.target.value); setRun(null); }} rows={Math.min(9, Math.max(4, code.split("\n").length))} spellCheck={false} className="mt-1 w-full rounded border border-line bg-surface p-3 font-mono text-base" data-testid="case-code" />
           </label>
+          {/* True for this program only: 0.5 × 1,000 × 1 and 0.5 × 1,000 × 1² are both 500. */}
+          {one.id === "cause" && code === one.code && (
+            <p className="text-[17px] leading-snug" data-testid="case-first-test">
+              <strong className="text-success">✓ The first test passes:</strong> 1,000 kg at 1 m/s gives 500 J, as physics does. Is the program right?
+            </p>
+          )}
           <p className="text-base text-muted" data-testid="case-inputs">
             Inputs: {meta.inputs.map(({ name, unit }) => (unit ? `${name} in ${unit}` : name)).join(", ")}. Answer: {meta.output.name} in {meta.output.unit}.
           </p>

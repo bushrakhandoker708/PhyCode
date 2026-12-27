@@ -233,6 +233,17 @@ export default function Detective({ p, source, quiet, onWatch, onFound, onHelp }
             testId={() => "detective-choice"}
             saysId="detective-said"
           />
+          {/* Read from the two measured cases above, so it is right for any program. */}
+          {picked === right.ratio && one.got !== null && two.got !== null && one.got > 0 && two.got > 0 && (
+            <dl className="grid grid-cols-3 gap-2 text-base" data-testid="detective-times">
+              {([[input.name, two.args[table!.arg] / one.args[table!.arg], "text-ink"], [`${meta.output.name}, your code`, two.got / one.got, "text-ink"], [`${meta.output.name}, physics`, two.want / one.want, "text-link"]] as const).map(([name, times, color]) => (
+                <div key={name} className="flex flex-col justify-between rounded bg-paper p-3">
+                  <dt className="leading-tight first-letter:uppercase">{name}</dt>
+                  <dd className={`mt-1 font-mono text-2xl ${color}`}>×{Number(times.toPrecision(3))}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       )}
       <div className="flex flex-wrap gap-3">
