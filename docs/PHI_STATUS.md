@@ -34,6 +34,11 @@ State of 26 December 2026. Everything here is in the local version. The public s
 | It stays away from laboratories, investigations, problems, practice, films, sign-in and registration, where the flat Phi stays. | One laboratory page in the browser; the others by the list in `PhiPanel.tsx` |
 | Frame time on the computer it was built on, development version: 7 ms in the corner, 14 ms while playing, 21 ms at worst. | 150 frames each |
 | Loading screen of the home page: once per visit, 1 to 5 seconds, ends with a press or a key, and ends by itself when pictures never arrive. | Browser |
+| Beak and head follow the real sound of a recording. Ten small sounds are calculated in `src/phi/chirp.ts` and are heard only with the voice switched on. | Browser; `tests/alive.mjs` |
+| Never two recorded sentences at once, and silence after Escape, after leaving the page and when the tab is hidden. | Browser, eight quick jumps, 27 December |
+| Escape gives the keyboard focus back to Phi's button, also while the living Phi is still loading. | Browser at 320, 390 and 1366 px, 27 December |
+| Where 3D is missing, "Play with Phi" opens the flat play stage. | Browser with WebGL blocked, 27 December |
+| From the jump view, Talk and then "Ask Phi" opens the conversation with its greeting and questions. | Browser at 320, 390 and 1366 px, 27 December |
 
 Limits: the body is made of rigid parts, so nothing is soft skin. The small talk is a fixed set of written answers and not a language model; other questions go to the ordinary Phi. Six short sounds are only text. No person has listened to all the new recordings. Not tried on a real phone, nor on a slow computer.
 
