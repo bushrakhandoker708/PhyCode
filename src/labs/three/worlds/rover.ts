@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Cell, Grid, SearchName } from "../../../mission/rover.ts";
 import type { Trace } from "../../search.ts";
+import { Quill, type Companion } from "../quill.ts";
 import type { Shot, Stage } from "../stage.ts";
 import { planet } from "./space.ts";
 
@@ -34,6 +35,8 @@ export interface Moon {
   /** `step` squares are examined, and the rover has driven the share `drive` of the route. Returns true while something moves by itself. */
   frame: (step: number, drive: number, dt: number) => boolean;
   shot: () => Shot;
+  /** Phi flies along. It looks at the square that is examined, or at the rover. */
+  phi: (next: Companion | null) => void;
 }
 
 export async function moonscape(stage: Stage, map: { grid: Grid; height: number[][]; start: Cell; goal: Cell }, press: (cell: Cell) => void): Promise<Moon> {
@@ -333,6 +336,8 @@ export async function moonscape(stage: Stage, map: { grid: Grid; height: number[
   const released = (e: PointerEvent) => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
     down = null;
+    // A press on Phi talks to Phi. It puts no rock behind it.
+    if (body.visible && stage.over(e, body)) return;
     const b = canvas.getBoundingClientRect();
     caster.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), stage.camera);
     // Walking along the ray is far quicker than asking every triangle of the ground.
@@ -348,6 +353,9 @@ export async function moonscape(stage: Stage, map: { grid: Grid; height: number[
   canvas.addEventListener("pointerdown", pressed);
   canvas.addEventListener("pointerup", released);
   stage.undo.push(() => (canvas.removeEventListener("pointerdown", pressed), canvas.removeEventListener("pointerup", released)));
+
+  const bird = new Quill(stage, 0.1), body = scene.getObjectByName("quill")!;
+  let dressed = false;
 
   const paint = () => {
     for (let k = 0; k < ROWS * COLS; k++) {
@@ -406,15 +414,23 @@ export async function moonscape(stage: Stage, map: { grid: Grid; height: number[
       head.rotation.y = Math.sin(blinking * 0.7) * 0.4;
       const reach = view === "ride" ? 6 : 17;
       stage.aimSun(SUN, view === "ride" ? rover.position : middle, reach);
+      // Over the map it is far above the ground, so it throws no shadow on the squares.
+      if (!dressed && body.children.length) (dressed = true), body.traverse((part) => void (part.castShadow = false));
+      const last = s > 0 && s < now.steps.length ? now.steps[s - 1].cell : null;
+      const eyes = last && !ride ? V(last[1], 0.2, last[0]) : rover.position;
+      // It keeps close to the camera, so that no hill comes between. On a phone the map needs the whole width, and Phi waits below it.
+      const close = stage.camera.position.clone().add(stage.camera.getWorldDirection(V(0, 0, 0)).multiplyScalar(ride ? 1.7 : stage.camera.position.distanceTo(middle) * 0.45));
+      bird.frame({ side: "left", beside: close, eyes, floor: !ride && stage.width < 600 });
       return Math.abs(aim - price.value) > 0.01;
     },
+    phi: (next) => bird.set(next),
     shot() {
       if (view === "ride") {
         const q = rover.position, dir = V(Math.cos(yaw), 0, -Math.sin(yaw));
         return { from: q.clone().addScaledVector(dir, -2.6).add(V(0, 1.05, 0)).addScaledVector(V(dir.z, 0, -dir.x), -1), to: q.clone().addScaledVector(dir, 1.2).add(V(0, 0.55, 0)), fov: 48, grip: drive > 0 && drive < 1 ? 2.2 : 4 };
       }
       const upright = stage.width < stage.height * 1.15, up = upright ? 0.98 : 0.72;
-      const far = stage.fit(COLS + 4.6, ROWS * 0.72, 38);
+      const far = stage.fit(COLS + 4.6, ROWS, 38);
       return { from: middle.clone().add(V(0, Math.sin(up) * far, Math.cos(up) * far)), to: middle.clone().add(V(0.5, -0.4, upright ? 0 : -1.2)), fov: 38, grip: 3 };
     },
   };

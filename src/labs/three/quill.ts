@@ -50,6 +50,8 @@ export interface Ask {
   cut?: boolean;
   /** On a phone held upright it waits low, where the sky is empty. */
   low?: boolean;
+  /** It waits at the lower edge, because the middle of the picture is needed. */
+  floor?: boolean;
 }
 /** The end of the golden tail, in the frame of the model. */
 const TIP = new THREE.Vector3(-1.57, -1.62, -1.52);
@@ -361,7 +363,7 @@ export class Quill {
     // The free spot: under the heading and the speed, at one side.
     const edge = tall * 0.56 + 14;
     const x = free.left + free.width - edge + (2 * edge - free.width) * l;
-    const under = ask.low && stage.upright ? free.top + free.height - tall * 0.5 : Math.min(free.top + 118 + tall * 0.6, free.top + free.height - tall * 0.35);
+    const under = (ask.low && stage.upright) || ask.floor ? free.top + free.height - tall * 0.5 : Math.min(free.top + 118 + tall * 0.6, free.top + free.height - tall * 0.35);
     const roof = ask.above && stage.upright ? stage.project(ask.above) : null;
     const y = under + (roof ? (Math.min(under, roof.y - tall * 0.42) - under) * l : 0) - Math.sin(Math.PI * l) * tall * 0.25;
     const far = Math.max(camera.near * 4, deep(ask.beside));
