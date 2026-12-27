@@ -40,6 +40,18 @@ Everything works without an account. Work is kept in the browser, and one button
 
 ## The AI, and how we tested it
 
+**What is in the released site, by kind:**
+
+| Part | Kind | Where a judge finds it |
+| --- | --- | --- |
+| Phi Diagnose v3 | a small text classifier we trained (TF-IDF and a linear SVM), running in the browser | /demo, "two explanations of the same wrong code", in the mission Escape from Earth |
+| Phi investigates | a search: it picks the test case that best separates the possible mistakes, and the physics engine runs it | /demo, "Watch Phi investigate a wrong program", and /phi-investigates |
+| Break my algorithm | a search for a failing case, shrunk to the smallest one, run by the physics engine | /demo, "Run code that passes" |
+| Phi's conversation and the answers beside films | written rules and checked texts with word matching. Not machine learning, and not a language model | the Ask Phi button on every page |
+| Every number on screen | the physics engine | everywhere |
+
+No language model is connected on the public site. Gemma and fifteen small models were compared on our computer and left out, for the reasons below.
+
 - We wrote the pass marks down first, froze the test programs, and scored each test once.
 - On 285 new programs, an earlier version of Phi's search found the cause in **83 of 103**. On a second set, another earlier version found **15 of 34**. They accused **none of 158** correct programs.
 - It missed two of five pass marks, so **Phi does not name mistakes. It asks.**
@@ -48,6 +60,7 @@ Everything works without an account. Work is kept in the browser, and one button
 - Phi Diagnose, on 150 frozen sentences, taught in 98 cases and chose the right step in 89; otherwise it asked a question.
 - **Asking Phi beside a film:** On 233 questions about one film, written by an AI and not by students, our rules reacted rightly to 179 (77%). A language model on our own computer, Gemma 4 (e4b, 7.5 billion parameters, 4-bit), got 118 (51%). We kept the rules, and the physics engine calculates every number. This covers one film and one small model, so it does not show that rules beat language models in general (version `7eef430`, never live). On whole conversations a newer version got 101 of 150 messages right but only 2 of 25 conversations right to the end, so Phi no longer says yes or no to typed sentences.
 - **A Phi with a memory of the experiment** was tried on three fresh sets of messages, each scored once: 178 of 216 right against 157 for the present version, 142 of 198 against 112, and on the last set 149 (a revised try 141) of 203 against 131. Each time it missed pass marks written beforehand, so it stays switched off.
+- The conversation of the released Phi, scored on fresh messages: 132 of 192 messages right (scored at `47e7f87`), and in the newest closed test 131 of 203.
 - All test programs and sentences were written with AI help, not by students.
 
 ## Challenges we ran into
