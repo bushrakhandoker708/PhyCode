@@ -1,4 +1,4 @@
-[![PhyCode: Why doesn't it crash? Phi, a teal bird, points at a golden satellite above the curved Earth.](docs/media/thumbnail.png)](https://phy-code.vercel.app/)
+[![PhyCode: Run your code. See the physics. Phi, a teal bird, watches a rocket climb above the Earth while a rover drives on the Moon.](docs/media/thumbnail.png)](https://phy-code.vercel.app/)
 
 # PhyCode — See Your Code Come Alive
 
