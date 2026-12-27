@@ -116,9 +116,10 @@ export class Lens {
           c *= mix(shade, 1.0, smoothstep(0.35, 1.6, light) * 0.6);
           vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * 0.62;
           if (glowing > 0.0) c += textureLod(tGlow, vUv, 0.0).rgb * glowing / toneMappingExposure;
-          c = AgXToneMapping(c);
-          c = pow(c, vec3(1.34)); float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-          c = max(vec3(0.0), mix(vec3(l), c, 1.14)) * 1.12;
+          // The ACES curve of the film industry. The worlds were exposed for a flatter curve, so it gets less light.
+          c = ACESFilmicToneMapping(c * 0.66);
+          c = pow(c, vec3(1.1)); float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          c = max(vec3(0.0), mix(vec3(l), c, 0.96)) * 1.04;
           // One grade for all worlds: cool shadows, warm light.
           c *= mix(vec3(0.86, 0.99, 1.1), vec3(1.07, 1.01, 0.9), smoothstep(0.015, 0.42, l));
           c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
@@ -239,6 +240,8 @@ export function aged(material: THREE.Material, wear: number) {
   const seat = m.name.startsWith("seat");
   const paint = m.name.startsWith("paint") || m.name === "steel_paint";
   const metal = !paint && m.metalness > 0.5;
+  // Plain rough surfaces get a fine relief, so that light from the side shows what they are made of.
+  const relief = wear > 0.3 && !metal && !m.normalMap && !m.transparent && m.roughness > 0.45;
   m.onBeforeCompile = (shader, renderer) => {
     before(shader, renderer);
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -284,7 +287,23 @@ export function aged(material: THREE.Material, wear: number) {
       )
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (dustW - 0.42) * ${(0.75 * wear).toFixed(3)}, 0.05, 1.0);${paint || metal ? `
         float hairW = smoothstep(0.6, 0.68, texture2D(tNoise, vec2(flatW.x * 0.4 + flatW.y * 0.09, flatW.y * 7.3)).g) * smoothstep(0.4, 0.6, farW.g); roughnessFactor = clamp(roughnessFactor + hairW * 0.22, 0.05, 1.0); diffuseColor.rgb += hairW * 0.035;` : ""}`);
+    if (relief)
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+        float highW = (nearW.b * 0.0011 + texture2D(tNoise, flatW * 4.3).b * 0.00022) * ${wear.toFixed(3)};
+        vec3 sideW = dFdx(-vViewPosition), upW = dFdy(-vViewPosition), aW = cross(upW, normal), bW = cross(normal, sideW);
+        float detW = dot(sideW, aW) * faceDirection;
+        normal = normalize(abs(detW) * normal - sign(detW) * (dFdx(highW) * aW + dFdy(highW) * bW));`,
+      );
+    // Every surface mirrors more at its edge. This makes upright things stand out a little from what is behind them.
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `float rimW = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 4.0) * (1.0 - abs(inverseTransformDirection(normal, viewMatrix).y));
+      outgoingLight += rimW * (0.05 + 0.5 * diffuseColor.rgb) * vec3(0.34, 0.36, 0.4);
+      #include <opaque_fragment>`,
+    );
   };
-  m.customProgramCacheKey = () => `${key}|${wear.toFixed(3)}|${paint}|${metal}|${seat}|${Boolean(m.userData.baked)}`;
+  m.customProgramCacheKey = () => `${relief}|${key}|${wear.toFixed(3)}|${paint}|${metal}|${seat}|${Boolean(m.userData.baked)}`;
   m.needsUpdate = true;
 }

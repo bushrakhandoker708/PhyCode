@@ -168,7 +168,7 @@ export class Stage {
     this.renderer = new THREE.WebGLRenderer({ antialias: quality === "low", powerPreference: "high-performance" });
     const { renderer } = this;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.info.autoReset = true;
@@ -180,7 +180,7 @@ export class Stage {
     this.sun.castShadow = true;
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.02;
-    this.sun.shadow.radius = 2.5;
+    this.sun.shadow.radius = 4;
     this.scene.add(this.sun, this.sun.target, this.far, this.far.target);
 
     const fail = (event: Event) => {
@@ -295,7 +295,7 @@ export class Stage {
     this.lens?.dispose();
     this.lens = quality === "low" && !large ? null : new Lens(this.renderer, samples || 2, quality !== "low");
     // The film look without the lens.
-    this.renderer.domElement.style.filter = this.lens ? "" : "contrast(1.14) saturate(1.08)";
+    this.renderer.domElement.style.filter = this.lens ? "" : "contrast(1.04)";
     this.ratio = Math.min(window.devicePixelRatio || 1, ratio);
     this.sharp = false;
     this.renderer.setPixelRatio(this.ratio);
@@ -538,7 +538,7 @@ export class Stage {
   private render() {
     if (this.lens) this.drawn = this.lens.render(this.scene, this.camera, this.camera.position.distanceTo(this.look), this.soft, this.exposure);
     else {
-      this.renderer.toneMappingExposure = this.exposure;
+      this.renderer.toneMappingExposure = this.exposure * 0.66;
       this.renderer.render(this.scene, this.camera);
       this.drawn = { calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles };
     }
