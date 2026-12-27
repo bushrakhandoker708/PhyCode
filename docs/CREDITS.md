@@ -13,6 +13,7 @@ PhyCode's own licence: none has been chosen yet, so none is granted (see the REA
 | Landsat 8, Mars Reconnaissance Orbiter | NASA 3D Resources | free to use, as NASA states there |
 | Car Concept (the car and the crash car) | Khronos Group, glTF Sample Assets; changed | CC BY 4.0 |
 | Skies, floors, textures and props (barrier, workshop, club, lake and others) | Poly Haven and ambientCG; changed | CC0 |
+| Earth texture in the "Always falling" lesson | `earth_atmos_2048.jpg` from the three.js examples | MIT repository; the picture's own licence is not stated there |
 | Metal and wood sounds | "100 CC0 metal and wood SFX" by rubberduck, OpenGameArt | CC0 |
 | Everything else in the 3D scenes | original work for PhyCode, made with the scripts in `art/` | PhyCode |
 | Phi's bird character (ten 2D poses in `public/quill/v1/`, and a 3D model) | made for PhyCode by the author with AI tools, from the author's own concept, in December 2026 | PhyCode |
@@ -41,6 +42,7 @@ PhyCode's own licence: none has been chosen yet, so none is granted (see the REA
 |---|---|---|
 | Phi Diagnose | a small text classifier trained for PhyCode with scikit-learn (BSD 3-Clause), exported to run in the browser | PhyCode |
 | Kokoro-82M | the narration voice of the films and Phi's recorded answers (`public/phi-voice/v2`, the voice "Sunny" made from af_jessica; `v1` is the earlier voice), made on the developer's computer | Apache 2.0 |
+| Kokoro-82M, voice af_heart | the narration of the "Always falling" lesson (`public/lessons/always-falling`) | Apache 2.0 |
 | Gemma | compared in the evaluation and used for some replies on the developer's computer only; not used on the public site | Gemma Terms of Use |
 
 ## Science sources

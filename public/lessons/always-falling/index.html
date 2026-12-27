@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Always falling · PhyCode</title><link rel="icon" href="/favicon.png">
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#060a13;color:#faf4dd;font:17px/1.5 system-ui;max-width:1080px;padding:18px}header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{padding-bottom:14px}strong,h1{font:normal clamp(24px,4vw,38px) Georgia;margin:0}small{letter-spacing:2px;color:#ffcf62}video{width:100%;display:block;border-radius:10px}section{padding:22px 0;border-bottom:1px solid #304355}button{font:inherit;font-weight:600;color:#faf4dd;padding:10px 18px;background:#102030;border:1px solid #597182;border-radius:7px;cursor:pointer}button:hover,button:focus-visible,#go{background:#ffcf62;color:#061120}#quiz{padding:18px;background:#102030;border-left:3px solid #ffcf62}h2{font-size:21px;margin:0 0 12px}p{margin:10px 0;color:#bcd2de}input{accent-color:#ffcf62;display:block;width:100%;margin:20px 0}output,b{color:#67e4d4}article{flex:1;min-width:min(100%,300px)}code{font-size:16px;color:#ffcf62}svg{width:min(245px,80vw);margin:auto}footer{color:#91aabc;font-size:13px;padding:18px 0}a{color:inherit}
+#actor{width:clamp(88px,22vw,186px);float:left;margin-right:18px}#actor img{width:100%;height:auto;display:block}#quiz{display:flow-root}#quiz[hidden]{display:none}#choices{justify-content:start}#choices button[aria-pressed=true]{background:#69e3cf;color:#07121a}#quiz button{min-height:45px}@media(max-width:580px){#actor{margin-right:8px;width:80px}#question{font-size:17px;min-height:88px}#choices{clear:both;gap:6px}#choices button{flex:1;font-size:15px;padding:8px}} #choices button[aria-pressed=true].retry{background:#ffcf62} math{font-size:clamp(22px,6vw,37px);color:#ffd16b;margin:auto}.views button{font-size:15px;padding:10px}.views .row{justify-content:start;gap:8px}.views button[aria-pressed=true]{background:#ffcf62;color:#060a13}</style>
+<header><strong><a href="/learn">← PhyCode</a></strong><small>ORBIT LAB　/　04</small></header>
+<video controls playsinline preload="metadata" src="Phi-Orbit-3D.mp4" poster="PhyCode-YouTube-16x9.jpg"></video>
+<div id="quiz" hidden><div id="actor" aria-hidden="true"></div><h2 id="question"></h2><div id="choices" class="row"></div><p id="hint" aria-live="polite"></p><button id="go">Continue →</button></div>
+<section><div><h1>Always falling</h1><p>Predict the path twice with Phi. The film pauses for your answer.</p></div><button id="reset">Replay lesson ↻</button></section>
+<section class="views"><article><small>CHANGE YOUR VIEW</small>
+<h2>Is something pushing outwards?</h2>
+<div class="row"><button id="fixed" aria-pressed="true">Watch from space</button><button id="spin" aria-pressed="false">Ride along</button></div>
+<p id="why" aria-live="polite"></p>
+</article><svg viewBox="-160 -160 320 320" role="img" aria-label="Orbit and radial force arrows">
+<circle r="94" stroke="#5b7185" stroke-dasharray="3 4" fill="none"/>
+<circle r="47" fill="#184269" stroke="#69abdd"/>
+<path d="M-18 -34Q-36 -27 -30 -5L-12 3L-9 31L7 11L5 -3L23 -19Z" fill="#518287"/>
+<g id="arrows"><path d="M94 0H43m8 -5L43 0l8 5" stroke="#ffd16b" stroke-width="3" fill="none"/>
+<path id="out" d="M94 0h51m-8 -5l8 5l-8 5" stroke="#ff917f" stroke-width="3" fill="none" visibility="hidden"/>
+<circle cx="94" r="5" fill="white"/></g></svg></section>
+<section><article><small>THE MATHS</small><h2>Why does the radius matter?</h2>
+<p>In a circular orbit, gravity provides the acceleration that turns the satellite. Multiply both sides by the radius and take the positive square root to find the speed.</p>
+<p>μ is Earth’s gravitational parameter, GM. The distance <em>r</em> includes the radius of Earth and the altitude above it.</p></article>
+<math display="block" aria-label="GM over r squared equals v squared over r, so v equals the square root of GM over r"><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><msup><mi>r</mi><mn>2</mn></msup></mfrac><mo>=</mo><mfrac><msup><mi>v</mi><mn>2</mn></msup><mi>r</mi></mfrac><mspace width=".45em"/><mo>⇒</mo><mi>v</mi><mo>=</mo><msqrt><mfrac><mrow><mi>G</mi><mi>M</mi></mrow><mi>r</mi></mfrac></msqrt></math></section>
+<section><article><small>TRY IT　/　CIRCULAR ORBITS</small><h2>What changes when you move higher?</h2><label>Altitude above Earth　<b id="h"></b><input aria-label="Altitude in kilometres" id="alt" type="range" min="200" max="8000" step="10" value="400"></label><code>v = sqrt(398600 / (6371 + h))</code><p id="radius"></p><output id="result"></output><p id="coach" aria-live="polite"></p><p>Assume a spherical Earth, no drag and no thrust. The dot shows position. Time runs 600 times faster. The diagram uses the true radius ratio, so a low orbit looks close to Earth.</p></article>
+<svg viewBox="-150 -150 300 300" role="img" aria-label="Circular orbit scaled to the selected altitude"><defs><radialGradient id="sea" cx=".76" cy=".23" r=".78"><stop stop-color="#75bee7"/><stop offset=".6" stop-color="#20547d"/><stop offset="1" stop-color="#081527"/></radialGradient></defs><circle r="60" fill="url(#sea)" stroke="#66cce2"/><circle id="ring" r="64" fill="none" stroke="#ffcf62" stroke-width="1.5"/><circle id="craft" r="2.7" fill="#fff5cc"/></svg></section>
+<footer>Phi · PhyCode character artwork　/　Synthetic narration · Kokoro af_heart　/　Earth texture · <a href="https://github.com/mrdoob/three.js/blob/dev/examples/textures/planets/earth_atmos_2048.jpg">Three.js examples</a>　/　Captions appear in the film. A separate VTT is included for integration.</footer>
+<script>
+let mood=1,changed=0,prev=-1;
+function react(n){mood=n;changed=performance.now();prev=-1;animatePhi(changed)}
+function animatePhi(t){
+ if(!active)return;
+ let state=(t-changed>1200 && !matchMedia('(prefers-reduced-motion: reduce)').matches)?({2:8,3:7}[mood]||mood):mood;
+ if(state===prev)return;
+ prev=state;
+ const img=new Image();
+ img.src=({1:'curious',2:'thinking',3:'delighted',7:'wink',8:'explaining'})[state]+'.png'; img.alt='';
+ el('actor').replaceChildren(img)
+}
+const el=id=>document.getElementById(id),v=document.querySelector('video');
+const prompts=[
+[11.05,'Gravity switches off. Which path does the satellite take?',['A · Straight ahead','B · Away along the radius'],0,'Its existing velocity points along the tangent.','The radius points outwards. Removing gravity gives the satellite no outward push. It keeps its sideways velocity.'],
+[117.34,'For a higher circular orbit, what speed do we need?',['A · Faster','B · Slower'],1,'A larger radius makes the fraction under the square root smaller.','Reaching a higher orbit can take extra energy. Once there, the speed for a circular orbit is lower.']];
+let done=new Set,active=false;
+v.ontimeupdate=()=>{if(active||v.seeking||v.paused)return;for(const [at,q,opts,key,yes,no] of prompts){
+if(done.has(at)||v.currentTime<at||v.currentTime>at+1.85)continue;
+done.add(at);active=true;react(1);v.pause();el('quiz').hidden=false;el('question').textContent=q;el('hint').textContent='';el('go').textContent='Show me →';
+el('choices').replaceChildren(...opts.map((s,j)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>{react(j===key?3:2);b.classList.toggle("retry",j!==key);for(const other of el('choices').children)other.setAttribute('aria-pressed',String(other===b));el('hint').textContent=j===key?'Phi · Exactly! '+yes:'Phi · Let’s check that. '+no;el('go').textContent='Continue →'};return b}));
+if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});el('choices').firstChild.focus({preventScroll:true});el('quiz').scrollIntoView({block:'nearest'});break}};
+function clearPrompt(){active=false;el('quiz').hidden=true;el('actor').replaceChildren()}
+v.onplay=clearPrompt;v.onseeking=clearPrompt;el('go').onclick=()=>{clearPrompt();v.play()};el('reset').onclick=()=>{done.clear();clearPrompt();v.currentTime=0;v.play()};
+let r,speed,ang=0,last=performance.now();
+function update(){let h=+el('alt').value;r=6371+h;speed=Math.sqrt(398600/r);el('h').textContent=h+' km';el('radius').textContent='Radius from centre · '+r+' km';el('result').textContent=speed.toFixed(2)+' km/s　·　'+(2*Math.PI*r/speed/60).toFixed(1)+' min per orbit';el('ring').setAttribute('r',60*r/6371)}
+el('alt').oninput=()=>{update();el('coach').textContent='Phi · '+(Math.abs(2*Math.PI*r/speed/60-120)<0.15?'You found it! One orbit takes almost exactly two hours.':r>6771?'Higher up, you need less speed. Can you make one lap take two hours?':r<6771?'Closer to Earth, the satellite must travel faster to stay in a circular orbit.':'Back at our starting orbit!')};update();
+let rotating=false,phase=0;
+function camera(b){rotating=b;el('out').setAttribute('visibility',b?'visible':'hidden');el('spin').setAttribute('aria-pressed',String(b));el('fixed').setAttribute('aria-pressed',String(!b));el('why').textContent=b?'Phi · We turn with the satellite, so it looks stationary. The coral arrow is the apparent centrifugal force in this rotating frame. It balances gravity here. No new object is pushing the satellite.':'Phi · Watch the gold arrow turn. Gravity acts towards Earth. Sideways motion carries the satellite forward while gravity bends its path. The inward pull is the centripetal force.'}
+el('fixed').onclick=()=>camera(false);el('spin').onclick=()=>camera(true);camera(false);
+function tick(t){animatePhi(t);if(!rotating&&!matchMedia('(prefers-reduced-motion: reduce)').matches)phase+=.035*(t-last);el('arrows').setAttribute('transform','rotate('+(rotating?0:phase)+')');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)ang+=(t-last)*.6*speed/r;last=t;el('craft').setAttribute('cx',60*r/6371*Math.cos(ang));el('craft').setAttribute('cy',60*r/6371*Math.sin(ang));requestAnimationFrame(tick)}tick(last)
+</script></html>

@@ -121,6 +121,16 @@ export default function LearnPage() {
         </ul>
       </section>
 
+      <section className="mt-16 max-w-6xl" aria-labelledby="orbit-lesson">
+        <h2 id="orbit-lesson" className="text-4xl">
+          Watch and predict
+        </h2>
+        <a href="/lessons/always-falling/index.html" className="group mt-4 block border-t border-line py-4" data-testid="learn-orbit">
+          <span className="block font-heading text-2xl group-hover:text-link">Always falling: why doesn&apos;t a satellite hit Earth?</span>
+          <span className="mt-1 block text-muted">A two-minute film with Phi that stops twice for your prediction, then an orbit you can move.</span>
+        </a>
+      </section>
+
       <section className="mt-16 max-w-6xl" aria-labelledby="universe">
         <h2 id="universe" className="text-4xl">
           Explore the collections

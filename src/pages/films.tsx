@@ -47,6 +47,14 @@ export default function Films({ films }: { films: FilmFolder[] }) {
             ))}
           </ul>
         )}
+        <section className="mt-14" aria-labelledby="orbit-lesson">
+          <h2 id="orbit-lesson" className="mb-4 text-3xl">Always falling</h2>
+          <a href="/lessons/always-falling/index.html" className="group block" data-testid="film-orbit">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/lessons/always-falling/PhyCode-YouTube-16x9.jpg" alt="" loading="lazy" className="aspect-video w-full rounded-lg object-cover" />
+            <span className="mt-3 block text-lg">Why doesn&apos;t a satellite hit Earth? A two-minute lesson with Phi that stops twice for your prediction. <span className="font-semibold text-link underline underline-offset-4">Open the lesson →</span></span>
+          </a>
+        </section>
         <p className="mt-16 text-muted">Narration voice: Kokoro-82M (Apache 2.0), made on the developer&apos;s computer. Credits: see the project&apos;s credits page in the repository.</p>
       </main>
     </>

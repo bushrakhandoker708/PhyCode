@@ -1,0 +1,80 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.674
+My satellite is falling. So why doesn't it hit Earth?
+
+00:00:03.676 --> 00:00:07.220
+I'm Phi. Let's try switching gravity off for a moment.
+
+00:00:07.222 --> 00:00:13.247
+Which way will it go? Straight ahead, or out along the radius?
+
+00:00:13.249 --> 00:00:16.773
+Straight ahead! Without gravity, nothing bends its path.
+
+00:00:16.775 --> 00:00:20.341
+Now, let's bring gravity back. Watch the gold arrow.
+
+00:00:20.343 --> 00:00:24.335
+It points towards Earth's centre, even as the satellite moves.
+
+00:00:24.337 --> 00:00:29.077
+The satellite falls towards Earth, but Earth's surface curves away beneath it.
+
+00:00:29.079 --> 00:00:33.901
+Let's zoom in. In one second, we travel nearly eight kilometres sideways.
+
+00:00:33.903 --> 00:00:37.466
+Gravity pulls us about four metres below the straight path.
+
+00:00:37.468 --> 00:00:42.504
+And look! The circular path drops by just as much. Our height stays the same.
+
+00:00:42.506 --> 00:00:46.605
+Give it just the right sideways speed, and it keeps missing the ground.
+
+00:00:46.607 --> 00:00:52.093
+That's a circular orbit. The speed stays constant, but the direction keeps changing.
+
+00:00:52.095 --> 00:00:56.213
+But what about centrifugal force? Is something pushing us out?
+
+00:00:56.215 --> 00:01:03.191
+From a non-rotating view, no! Gravity alone provides the inward force. We call that centripetal force.
+
+00:01:03.193 --> 00:01:11.514
+Now turn with the satellite. It looks still! In this rotating view, we add an apparent outward force. That's centrifugal force.
+
+00:01:11.516 --> 00:01:19.389
+Let's go back. Gravity supplies exactly the acceleration we need to turn. Solving for speed gives us this formula.
+
+00:01:19.391 --> 00:01:23.576
+So, how fast is fast enough? Let's write one line of Python.
+
+00:01:23.578 --> 00:01:28.957
+Take Earth's gravitational parameter, and divide it by the distance from Earth's centre.
+
+00:01:28.959 --> 00:01:32.979
+Then take the square root. Wait. I typed four hundred.
+
+00:01:32.981 --> 00:01:37.561
+That's our height above the surface. We need to add Earth's radius!
+
+00:01:37.563 --> 00:01:44.710
+See the whole line? From the centre to the satellite. Six thousand, seven hundred and seventy one kilometres.
+
+00:01:44.712 --> 00:01:48.385
+Now we get seven point six seven kilometres per second.
+
+00:01:48.387 --> 00:01:51.931
+At that speed, one lap takes about ninety-two minutes.
+
+00:01:51.933 --> 00:01:59.623
+Your turn. Move the satellite higher. Does a circular orbit need more speed, or less?
+
+00:01:59.625 --> 00:02:03.937
+Less! A bigger radius makes the number inside the square root smaller.
+
+00:02:03.939 --> 00:02:09.653
+So when you see a satellite, remember. It's falling all the way around the world.
+
