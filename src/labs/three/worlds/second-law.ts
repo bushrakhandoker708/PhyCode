@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { PULL_ROOM } from "../../physics.ts";
 import { Arrow, CORAL, materialsOf, PALE, SAGE, shade } from "../props.ts";
 import { Quill } from "../quill.ts";
 import type { Shot } from "../stage.ts";
@@ -13,6 +14,8 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const DECK = 0.2;
 const PULL = 0.17;
 const WINCH = 16.4;
+/** Where the track ends: two rubber pads, with the rope between them. */
+const STOP = PULL_ROOM;
 const BLINK = 0.25;
 /** The camera cannot stand further from the platform than this without leaving the hall. */
 const ROOM = 7.8;
@@ -63,12 +66,76 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
     at.needsUpdate = true;
   };
   cable.frustumCulled = false;
+  // The end of the track. The run is calculated up to the pads. How they give way and how the load jolts is drawn, and more speed gives more of it.
+  const [steel, rubber, warn] = [{ color: 0x8b8f92, metalness: 0.9, roughness: 0.4 }, { color: 0x1a1a1b, roughness: 0.9 }, { color: 0xd8a21f, roughness: 0.55 }].map((m) => stage.keep(new THREE.MeshStandardMaterial(m)));
+  const block = (into: THREE.Object3D, w: number, h: number, d: number, material: THREE.Material, x: number, y: number, z: number) => {
+    const mesh = new THREE.Mesh(stage.keep(new THREE.BoxGeometry(w, h, d)), material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = mesh.receiveShadow = true;
+    into.add(mesh);
+  };
+  const pads = [-0.27, 0.27].map((z) => {
+    block(scene, 0.5, 0.02, 0.24, steel, STOP + 0.42, 0.01, z);
+    block(scene, 0.09, 0.42, 0.2, warn, STOP + 0.3, 0.21, z);
+    const brace = new THREE.Group();
+    brace.position.set(STOP + 0.45, 0.17, z);
+    brace.rotation.z = 0.85;
+    block(brace, 0.06, 0.4, 0.08, steel, 0, 0, 0);
+    scene.add(brace);
+    // The pad gets shorter towards the post when it is pressed.
+    const pad = new THREE.Group();
+    pad.position.set(STOP + 0.255, 0.19, z);
+    for (let i = 0; i < 3; i++) block(pad, 0.066, 0.17, 0.17, i % 2 ? steel : rubber, -0.04 - i * 0.08, 0, 0);
+    scene.add(pad);
+    return pad;
+  });
+  const puff = document.createElement("canvas");
+  puff.width = puff.height = 64;
+  const ink = puff.getContext("2d")!;
+  const round = ink.createRadialGradient(32, 32, 2, 32, 32, 32);
+  round.addColorStop(0, "rgba(255,255,255,0.5)");
+  round.addColorStop(1, "rgba(255,255,255,0)");
+  ink.fillStyle = round;
+  ink.fillRect(0, 0, 64, 64);
+  const cloud = stage.keep(new THREE.PointsMaterial({ color: 0xb9ad97, map: stage.keep(new THREE.CanvasTexture(puff)), transparent: true, depthWrite: false, size: 0.3, opacity: 0 }));
+  const ways = Array.from({ length: 26 }, (_, i) => V(Math.sin(i * 2.4) * 0.45 - 0.1, 0.05 + ((i * 7) % 10) * 0.032, Math.cos(i * 2.4) * 0.5));
+  const dust = new THREE.Points(stage.keep(new THREE.BufferGeometry().setFromPoints(ways)), cloud);
+  dust.frustumCulled = false;
+  dust.visible = false;
+  scene.add(dust);
+  let hitAt: number | null = null;
+  const JOLT = 1.1;
+  /** All that the stop moves, `s` seconds after the platform touched the pads with the speed v. Its shape is drawn. */
+  const jolt = (s: number, v: number) => {
+    const hard = Math.min(1, v / 13);
+    const deep = 0.035 + 0.13 * hard;
+    // In quickly, back slowly, and a little pressed at the end, because the winch still pulls.
+    const press = s < 0.06 ? deep * Math.sin((s / 0.06) * (Math.PI / 2)) : 0.02 + (deep - 0.02) * Math.exp(-(s - 0.06) * 9);
+    const rock = Math.abs(Math.sin(Math.min(s, JOLT) * 8.5)) * Math.exp(-3.6 * s) * hard;
+    for (const pad of pads) pad.scale.x = 1 - press / 0.255;
+    rig.position.x += press;
+    rig.rotation.z = -0.24 * rock;
+    [...boxes.ten, ...boxes.five, ...boxes.one].forEach((box, i) => {
+      box.position.y = box.userData.y + (0.14 + (i % 3) * 0.03) * rock;
+      box.rotation.z = -(0.2 + (i % 2) * 0.12) * rock;
+    });
+    dust.visible = s < JOLT;
+    dust.position.set(STOP + 0.1, 0.03, 0);
+    dust.scale.setScalar(0.5 + 1.3 * Math.sqrt(s));
+    cloud.opacity = 0.75 * hard * Math.max(0, 1 - s / JOLT);
+  };
+  const calm = () => {
+    for (const pad of pads) pad.scale.x = 1;
+    for (const box of [...boxes.ten, ...boxes.five, ...boxes.one]) box.position.y = box.userData.y, (box.rotation.z = 0);
+    dust.visible = false;
+  };
+
   const quill = new Quill(stage);
   let was = 0;
 
   // A chalk mark every quarter of a second: the gaps grow because the speed does.
   const chalk = [0xe9e4d3, SAGE].map((color, k) => {
-    const marks = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.035, k ? 0.16 : 0.3).rotateX(-Math.PI / 2), stage.keep(new THREE.MeshStandardMaterial({ color, roughness: 0.95, transparent: true, opacity: k ? 0.7 : 0.9, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })), 9);
+    const marks = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.035, k ? 0.16 : 0.3).rotateX(-Math.PI / 2), stage.keep(new THREE.MeshStandardMaterial({ color, roughness: 0.95, transparent: true, opacity: k ? 0.7 : 0.9, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })), 25);
     marks.frustumCulled = false;
     marks.receiveShadow = true;
     scene.add(stage.keep(marks));
@@ -104,7 +171,7 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
       },
     },
   ];
-  const times = (length: number, until: number) => Array.from({ length: 9 }, (_, i) => i * BLINK).filter((t) => t <= Math.min(length, until) + 1e-9);
+  const times = (length: number, until: number) => Array.from({ length: 25 }, (_, i) => i * BLINK).filter((t) => t <= Math.min(length, until) + 1e-9);
   return {
     set: (next) => {
       look = next;
@@ -114,6 +181,7 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
       boxes.ten.forEach((b, i) => ((b.visible = i < tens), b.position.set(spots[i][0], DECK, spots[i][1])));
       boxes.five.forEach((b) => ((b.visible = fives > 0), b.position.set(-0.24, DECK, -0.17)));
       boxes.one.forEach((b, i) => ((b.visible = i < ones), b.position.set(i % 2 ? -0.16 : -0.34, DECK + (i > 1 ? 0.12 : 0), 0.19)));
+      for (const box of [...boxes.ten, ...boxes.five, ...boxes.one]) box.userData.y = box.position.y;
       const last = next.before[0];
       mark(chalk[1], last ? times(last.length, 99).map((t) => last.at(t).x) : [], 0.78);
     },
@@ -125,6 +193,12 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
       // The rope goes tight, and the load rocks once. Both are drawn, the way is calculated.
       hang(0.12 * Math.max(0, 1 - t / 0.12));
       rig.rotation.z = Math.min(0.014, run.result * 0.0016) * Math.exp(-5 * t) * Math.sin(16 * t);
+      const there = f.x >= STOP - 1e-6;
+      if (!there) hitAt = null;
+      else hitAt ??= stage.reduced || was < t - 0.3 ? -Infinity : performance.now();
+      const since = there ? Math.min(JOLT, (performance.now() - hitAt!) / 1000) : 0;
+      if (there) jolt(since, f.vx);
+      else calm();
       for (const wheel of wheels) wheel.rotation.z = -f.x / 0.062;
       drum.rotation.z = -f.x / 0.055;
       meter.position.x = f.x;
@@ -144,8 +218,8 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
       const cut = was - t > 0.3;
       was = t;
       // On a phone the floor at the lower right is free.
-      quill.frame({ side: stage.upright ? "right" : "left", low: true, beside: V(f.x - 0.6, 0.5, -0.5), eyes: V(f.x - 0.5, 0.35, 0), above: V(f.x - 1.1, 1.15, 0), ground: true, cut });
-      return playing;
+      quill.frame({ side: stage.upright || there ? "right" : "left", low: !there, beside: V(f.x - 0.6, 0.5, there && stage.upright ? 0.7 : -0.5), eyes: V(f.x - 0.5, 0.35, 0), above: V(f.x - 1.1, 1.15, 0), ground: true, cut });
+      return playing || (there && since < JOLT);
     },
     shot: (t, playing): Shot => {
       const { run } = look!;

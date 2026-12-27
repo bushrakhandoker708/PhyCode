@@ -1,4 +1,4 @@
-import { RUN_UP, type Run } from "./physics.ts";
+import { PULL_ROOM, RUN_UP, type Run } from "./physics.ts";
 import type { BrakeRun } from "./brake.ts";
 import type { Clock } from "./clock.ts";
 
@@ -29,6 +29,16 @@ interface Plan {
   joints?: boolean;
 }
 const PLANS: Record<string, (run: Run) => Plan> = {
+  // The platform rolls on its wheels and runs into the pads at the end of the track.
+  "second-law": (run) => {
+    const end = run.at(run.length);
+    return {
+      hit: end.x >= PULL_ROOM - 1e-6 ? run.length : null,
+      power: Math.min(0.5, 0.06 + end.vx * 0.03),
+      pitch: 0.8,
+      roll: (t) => ({ level: Math.min(0.2, run.at(t).vx * 0.014), tone: 80 + run.at(t).vx * 20, grit: Math.min(0.1, run.at(t).vx * 0.006) }),
+    };
+  },
   "kinetic-energy": (run) => {
     const { m, v } = run.values;
     return {
