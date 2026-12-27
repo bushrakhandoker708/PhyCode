@@ -2964,8 +2964,8 @@ def _(a):
         try { Object.defineProperty(window, name, { configurable: true, get() { return broken } }) } catch (e) {}
       }""")
     for path in ('/', '/experiment/gravity', '/solve/latest-brake', '/review', '/films', '/mission/escape-from-earth'):
-        a.go(path)
-        expect(a.page.locator('main').first).to_be_visible()
+        assert a.go(path).status == 200, path
+        expect(a.page.get_by_role('navigation', name='Main')).to_be_visible()
         a.page.wait_for_timeout(1500)
     problems = [p for p in a.problems if 'page error' in p]
     assert not problems, problems
