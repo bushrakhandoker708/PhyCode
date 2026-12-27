@@ -21,7 +21,7 @@ const SUMMARY = [
   {
     name: "Automated investigation",
     big: "0 false accusations in 158 correct synthetic programs",
-    small: "An earlier version of Phi's search, on 285 new programs: it named a cause for none of the 158 correct ones and found the cause in 83 of 103 with one mistake. The present search accused none of 214 correct programs over three later sets.",
+    small: "Two earlier versions of Phi's search, on the first two sets of new programs (285 and 138): none of the 158 correct programs was accused, and on the first set the cause was found in 83 of 103 with one mistake. Separately, the present search accused none of 214 correct programs over the second to fourth sets.",
     limit: "AI-written programs. On a later set it found only 15 of 34 causes, so Phi asks instead of naming the mistake.",
   },
   {
