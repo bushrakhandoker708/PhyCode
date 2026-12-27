@@ -31,6 +31,8 @@ export interface LabRecord {
   /** Goals that were reached. */
   won: number[];
   code: string | null;
+  /** The student found the rule in their own tries. */
+  rule?: boolean;
   /** When the last try was made, in milliseconds. Older records have none. */
   last?: number;
 }

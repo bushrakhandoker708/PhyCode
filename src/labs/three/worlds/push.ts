@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { PUSH, type PushRun } from "../../push.ts";
 import { materialsOf, painted } from "../props.ts";
+import { Quill } from "../quill.ts";
 import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
 import { NOSE, openTrack, WHEEL } from "./track.ts";
@@ -160,12 +161,15 @@ export const push: MakeWorld = async (stage, tell) => {
   const lanes = [lane(LANES[0], whole, wheels, whole.getObjectByName("body")!), lane(LANES[1], second, wheelsOf(second), second.getObjectByName("body")!)];
   for (const m of materialsOf(whole)) if (m.name.startsWith("Paint 1")) m.color.set(0x35525f);
 
+  const quill = new Quill(stage);
+  let last = 0;
   let look: Look | null = null;
   const runs = () => [look!.run as PushRun, (look!.other as PushRun | null | undefined) ?? null];
   const widest = () => Math.min(LONG, Math.max(0.9, ...runs().map((r) => r?.far ?? 0), (look!.guess ?? 0) / PUSH, ...look!.before.map((r) => (r as PushRun).far)));
   return {
     set: (next) => {
       look = next;
+      quill.set(next.quill);
       // The marks of the place itself stay away.
       other.set({ ...next, run: { ...next.run, id: "velocity" }, goal: null, guess: null, before: [], other: null, arrows: false });
       const two = Boolean(next.other);
@@ -186,6 +190,11 @@ export const push: MakeWorld = async (stage, tell) => {
       const f = look.run.at(t);
       for (const m of lights) m.emissive.set(0xff1a0a), (m.emissiveIntensity = 0.6);
       follow(Math.min(f.x, widest()));
+      // From the end back to the start is a cut, not a flight.
+      const cut = last - t > 0.5;
+      last = t;
+      const middle = V(Math.min(f.x, widest()) - NOSE, 0.7, b ? (LANES[0] + LANES[1]) / 2 : LANES[0]);
+      quill.frame({ side: "left", beside: middle, eyes: V(Math.max(-1, Math.min(f.x, widest())), 0.5, middle.z), above: V(middle.x - NOSE, 0.6, LANES[1] + 1.4), ground: true, low: f.x < -4 && t < look.run.length, cut });
       return playing;
     },
     shot: (t, playing): Shot => {

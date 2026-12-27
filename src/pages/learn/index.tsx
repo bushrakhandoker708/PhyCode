@@ -62,6 +62,7 @@ export default function LearnPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-5"><Link href="/films" className="inline-flex min-h-[44px] items-center gap-2 text-lg text-link underline underline-offset-4" data-testid="learn-films"><span aria-hidden="true">▶</span> Watch the films: short narrated explanations with captions</Link></p>
         </section>
       }
     >
