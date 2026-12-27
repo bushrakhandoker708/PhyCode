@@ -12,6 +12,25 @@ The live site runs version 2, `c1ecb81` (on master as `4fe5a0b`), live since 27 
 
 Entry for ForgeHacks, December 2026 (AI + Education).
 
+## See it run
+
+Recorded from the live website, <https://phy-code.vercel.app>, on 27 December 2026.
+
+| | |
+|---|---|
+| ![A wrong program passes its first test. Phi finds two cases that show the mistake: speed ×2, program ×2, physics ×4.](docs/media/02-break-my-algorithm.gif) | ![A rocket launched at 3.02 km/s climbs above the Earth and falls back.](docs/media/04-escape-earth.gif) |
+| **[Break my algorithm](https://phy-code.vercel.app/phi-investigates).** It passed the first test and is still wrong. | **[Escape Earth](https://phy-code.vercel.app/investigate/escape-earth).** 1,024 speeds, ten launches: binary search. |
+| ![The car hits the barrier at 54 km/h. With one repaired line it stops in front of it, beside the old run.](docs/media/06-braking.gif) | ![Two rovers drive with the same battery: 36 moves use 126 energy, 38 moves use 93.](docs/media/07-rover-race.gif) |
+| **[Stop the car](https://phy-code.vercel.app/investigate/stop-the-car).** Repair one line, then drive both versions. | **[Rescue the rover](https://phy-code.vercel.app/).** The shortest path is not the cheapest. |
+
+![Phi jumps with the same push on Earth, 0.46 m, and on the Moon, 2.78 m.](docs/media/09-phi-on-the-moon.gif)
+
+**Meet Phi.** The same push on Earth and on the Moon.
+
+**The film (2:59).** [Watch PhyCode in under three minutes](docs/media/phycode-film.mp4), narrated by the author; only Phi's voice is computer-generated.
+
+More pictures from the live site, with captions: [docs/media](docs/media).
+
 ## Three things to try
 
 All three are in the start-here section of the home page, with no account and a working example to start from. The old address /demo leads there.

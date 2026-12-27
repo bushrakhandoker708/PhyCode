@@ -1,0 +1,47 @@
+PhyCode: captions for the gallery, in this order
+Pictures 2 to 15 were taken from the live website https://phy-code.vercel.app on 27 December 2026.
+
+01-phycode-thumbnail.jpg
+PhyCode: learn physics and algorithms by watching your Python code come alive.
+
+02-break-my-algorithm.gif
+A program passes its first test and is still wrong. Phi finds two cases that show it: the speed doubles, the program gives twice the energy, physics gives four times.
+
+03-home.jpg
+The home page. Change the launch speed in the code and watch the flight. No account needed.
+
+04-escape-earth.gif
+Escape Earth: 1,024 launch speeds, ten launches. Each result removes a part of the range, and that is binary search.
+
+05-start-here.jpg
+Three experiments to start with: a hidden mistake, a rocket and a rover.
+
+06-braking.gif
+The code decides too late and the car hits the barrier at 54 km/h. One repaired line later, the car stops in front of it, beside the old run in gold. Simplified simulation.
+
+07-rover-race.gif
+Two rovers, the same battery. Breadth-first search takes 36 moves and 126 energy, Dijkstra takes 38 moves and 93 energy.
+
+08-python-in-the-browser.jpg
+Python runs in the browser. After the visible cases, five hidden tests check the function.
+
+09-phi-on-the-moon.gif
+Phi jumps with the same push on Earth and on the Moon: 0.46 m and 2.78 m high.
+
+10-laboratory-buoyancy.jpg
+3D laboratory: how much air lifts a cannon from the sea floor?
+
+11-laboratory-projectile.jpg
+3D laboratory: choose speed and angle, then land the ball on the target.
+
+12-the-missing-14-metres.jpg
+After the impact, the learner can go back to the start, the decision, the brakes or the contact.
+
+13-one-launch.jpg
+3.02 km/s falls back after 260 km. Can any slower speed escape?
+
+14-how-phi-investigates.jpg
+How Phi investigates: 33 possible causes, tested until one is left. Then it asks and does not name the mistake.
+
+15-ai-evidence.jpg
+Our own test results for the AI, with their limits. The test sentences and programs were written by AI. No real student has been measured yet.
