@@ -2,6 +2,7 @@ import * as THREE from "three";
 
 /**
  * The camera of a laboratory world: contact shade in corners, focus, film tone, a little grain and darker corners of the picture.
+ * What is really bright, like a lamp or the sun on metal, glows a little: three small passes at a quarter of the size.
  * One pass at half size and one at full size. Weak devices skip it and use the tone curve of the renderer.
  */
 const SCREEN = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
@@ -17,8 +18,12 @@ export class Lens {
   private quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
   private corners: THREE.ShaderMaterial;
   private film: THREE.ShaderMaterial;
+  private glow: [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget] | null = null;
+  private bright: THREE.ShaderMaterial;
+  private spread: THREE.ShaderMaterial;
 
-  constructor(private renderer: THREE.WebGLRenderer, samples: number) {
+  constructor(private renderer: THREE.WebGLRenderer, samples: number, glows = true) {
+    if (glows) this.glow = [0, 1].map(() => new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedInt101111Type, format: THREE.RGBFormat, depthBuffer: false })) as [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget];
     this.target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedInt101111Type, format: THREE.RGBFormat, samples });
     this.target.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     this.shade = new THREE.WebGLRenderTarget(4, 4, { format: THREE.RedFormat, depthBuffer: false });
@@ -48,14 +53,41 @@ export class Lens {
           gl_FragColor = vec4(clamp(1.0 - dark * reach * 0.17, 0.0, 1.0));
         }`,
     });
+    const plain = { vertexShader: SCREEN, depthTest: false, depthWrite: false, toneMapped: false };
+    this.bright = new THREE.ShaderMaterial({
+      ...plain,
+      uniforms: { tColour: { value: this.target.texture }, pixel: shared.pixel, exposure: { value: 1 } },
+      fragmentShader: `varying vec2 vUv; uniform sampler2D tColour; uniform vec2 pixel; uniform float exposure;
+        void main() {
+          vec3 sum = vec3(0.0); float all = 0.0;
+          for (int i = 0; i < 4; i++) {
+            vec2 o = vec2(i < 2 ? -1.0 : 1.0, i == 0 || i == 2 ? -1.0 : 1.0) * pixel;
+            vec3 c = min(textureLod(tColour, vUv + o, 0.0).rgb * exposure, vec3(24.0));
+            // One very bright point must not flicker, so it counts less than its neighbours.
+            float w = 1.0 / (1.0 + max(c.r, max(c.g, c.b))); sum += c * w; all += w;
+          }
+          sum /= all; float most = max(sum.r, max(sum.g, sum.b));
+          gl_FragColor = vec4(sum * smoothstep(1.1, 3.2, most), 1.0);
+        }`,
+    });
+    this.spread = new THREE.ShaderMaterial({
+      ...plain,
+      uniforms: { tGlow: { value: null }, way: { value: new THREE.Vector2() } },
+      fragmentShader: `varying vec2 vUv; uniform sampler2D tGlow; uniform vec2 way;
+        void main() {
+          vec3 sum = vec3(0.0); float all = 0.0;
+          for (int i = -6; i <= 6; i++) { float w = exp(-float(i * i) / 12.0); sum += textureLod(tGlow, vUv + way * float(i), 0.0).rgb * w; all += w; }
+          gl_FragColor = vec4(sum / all, 1.0);
+        }`,
+    });
     this.film = new THREE.ShaderMaterial({
-      uniforms: { ...shared, tColour: { value: this.target.texture }, tShade: { value: this.shade.texture }, focus: { value: 5 }, soft: { value: 0 }, toneMappingExposure: { value: 1 }, size: { value: new THREE.Vector2() } },
+      uniforms: { ...shared, tColour: { value: this.target.texture }, tShade: { value: this.shade.texture }, tGlow: { value: this.glow?.[0].texture ?? null }, glowing: { value: glows ? 0.3 : 0 }, focus: { value: 5 }, soft: { value: 0 }, toneMappingExposure: { value: 1 }, size: { value: new THREE.Vector2() } },
       vertexShader: SCREEN,
       depthTest: false,
       depthWrite: false,
       toneMapped: false,
       fragmentShader: `${DEPTH}
-        uniform sampler2D tColour, tShade; uniform float focus, soft; uniform vec2 size;
+        uniform sampler2D tColour, tShade, tGlow; uniform float focus, soft, glowing; uniform vec2 size;
         ${THREE.ShaderChunk.tonemapping_pars_fragment}
         float blurOf(float z) { return clamp(soft * abs(z - focus) / z, 0.0, 9.0); }
         void main() {
@@ -82,10 +114,13 @@ export class Lens {
           // Shade takes most from the pale light of the sky, and less from what the sun lights.
           float light = dot(c, vec3(0.2126, 0.7152, 0.0722));
           c *= mix(shade, 1.0, smoothstep(0.35, 1.6, light) * 0.6);
-          vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * 0.4;
+          vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * 0.62;
+          if (glowing > 0.0) c += textureLod(tGlow, vUv, 0.0).rgb * glowing / toneMappingExposure;
           c = AgXToneMapping(c);
-          c = pow(c, vec3(1.22)); float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-          c = max(vec3(0.0), mix(vec3(l), c, 1.12)) * 1.06;
+          c = pow(c, vec3(1.34)); float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          c = max(vec3(0.0), mix(vec3(l), c, 1.14)) * 1.12;
+          // One grade for all worlds: cool shadows, warm light.
+          c *= mix(vec3(0.86, 0.99, 1.1), vec3(1.07, 1.01, 0.9), smoothstep(0.015, 0.42, l));
           c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
           float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
           gl_FragColor = vec4(c + g * 0.028 * (1.0 - l * 0.6), 1.0);
@@ -101,6 +136,7 @@ export class Lens {
   setSize(width: number, height: number) {
     this.target.setSize(width, height);
     this.shade.setSize(Math.ceil(width / 2), Math.ceil(height / 2));
+    this.glow?.forEach((g) => g.setSize(Math.ceil(width / 4), Math.ceil(height / 4)));
     this.corners.uniforms.pixel.value.set(1 / width, 1 / height);
     this.film.uniforms.size.value.set(width, height);
   }
@@ -119,6 +155,23 @@ export class Lens {
     quad.material = corners as unknown as THREE.MeshBasicMaterial;
     renderer.setRenderTarget(this.shade);
     renderer.render(this.scene, this.eye);
+    if (this.glow) {
+      const [a, b] = this.glow;
+      const pass = (material: THREE.ShaderMaterial, to: THREE.WebGLRenderTarget) => {
+        quad.material = material as unknown as THREE.MeshBasicMaterial;
+        renderer.setRenderTarget(to);
+        renderer.render(this.scene, this.eye);
+      };
+      this.bright.uniforms.exposure.value = exposure;
+      pass(this.bright, a);
+      const { tGlow, way } = this.spread.uniforms;
+      tGlow.value = a.texture;
+      way.value.set(1.6 / a.width, 0);
+      pass(this.spread, b);
+      tGlow.value = b.texture;
+      way.value.set(0, 1.6 / a.height);
+      pass(this.spread, a);
+    }
     quad.material = film as unknown as THREE.MeshBasicMaterial;
     renderer.setRenderTarget(null);
     renderer.render(this.scene, this.eye);
@@ -128,6 +181,9 @@ export class Lens {
     this.target.depthTexture?.dispose();
     this.target.dispose();
     this.shade.dispose();
+    this.glow?.forEach((g) => g.dispose());
+    this.bright.dispose();
+    this.spread.dispose();
     this.corners.dispose();
     this.film.dispose();
     this.quad.geometry.dispose();
@@ -182,6 +238,7 @@ export function aged(material: THREE.Material, wear: number) {
   const key = m.onBeforeCompile.toString();
   const seat = m.name.startsWith("seat");
   const paint = m.name.startsWith("paint") || m.name === "steel_paint";
+  const metal = !paint && m.metalness > 0.5;
   m.onBeforeCompile = (shader, renderer) => {
     before(shader, renderer);
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -225,8 +282,9 @@ export function aged(material: THREE.Material, wear: number) {
         ${paint ? `float chipW = smoothstep(0.69, 0.71, texture2D(tNoise, flatW * 2.7).b * 0.5 + nearW.g * 0.5 + dirtW * 0.05); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.13, 0.11), chipW * 0.7);` : ""}
         ${seat ? "vec2 cellW = floor(vec2(vWear.x / 0.5875, vWear.y / 0.42) + 0.001); float oneW = fract(sin(dot(cellW + floor(vWear.z), vec2(127.1, 311.7))) * 43758.5453); diffuseColor.rgb *= 0.62 + 0.6 * oneW;" : ""}`,
       )
-      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (dustW - 0.42) * ${(0.75 * wear).toFixed(3)}, 0.05, 1.0);`);
+      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + (dustW - 0.42) * ${(0.75 * wear).toFixed(3)}, 0.05, 1.0);${paint || metal ? `
+        float hairW = smoothstep(0.6, 0.68, texture2D(tNoise, vec2(flatW.x * 0.4 + flatW.y * 0.09, flatW.y * 7.3)).g) * smoothstep(0.4, 0.6, farW.g); roughnessFactor = clamp(roughnessFactor + hairW * 0.22, 0.05, 1.0); diffuseColor.rgb += hairW * 0.035;` : ""}`);
   };
-  m.customProgramCacheKey = () => `${key}|${wear.toFixed(3)}|${paint}|${seat}|${Boolean(m.userData.baked)}`;
+  m.customProgramCacheKey = () => `${key}|${wear.toFixed(3)}|${paint}|${metal}|${seat}|${Boolean(m.userData.baked)}`;
   m.needsUpdate = true;
 }

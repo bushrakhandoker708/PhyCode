@@ -293,7 +293,7 @@ export class Stage {
     // A slow graphics chip draws about 670,000 points in time, whatever the size of the screen.
     const ratio = quality === "low" && large ? Math.min(0.8, Math.sqrt(670000 / (window.innerWidth * window.innerHeight))) : LEVELS[quality].ratio;
     this.lens?.dispose();
-    this.lens = quality === "low" && !large ? null : new Lens(this.renderer, samples || 2);
+    this.lens = quality === "low" && !large ? null : new Lens(this.renderer, samples || 2, quality !== "low");
     // The film look without the lens.
     this.renderer.domElement.style.filter = this.lens ? "" : "contrast(1.14) saturate(1.08)";
     this.ratio = Math.min(window.devicePixelRatio || 1, ratio);
