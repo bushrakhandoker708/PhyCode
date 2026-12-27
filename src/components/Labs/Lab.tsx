@@ -345,7 +345,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
           {mode !== "play" && <button type="button" className={QUIET} onClick={() => choose("play")}>Back to the challenge</button>}
           <button type="button" className={QUIET} aria-expanded={more} onClick={() => setMore(!more)} data-testid="more">More controls<ChevronDown className="h-4 w-4 max-sm:hidden" aria-hidden="true" /></button>
           {more && (
-            <div className="absolute right-0 top-full z-20 mt-1 flex w-60 flex-col rounded bg-surface p-1 shadow-lg max-sm:left-0 max-sm:right-auto" onKeyDown={(event) => event.key === "Escape" && setMore(false)}>
+            <div className="absolute right-0 top-full z-20 mt-1 flex w-60 flex-col rounded bg-surface p-1 shadow-lg max-sm:left-0 max-sm:right-auto" onKeyDown={(event) => event.key === "Escape" && (setMore(false), (event.currentTarget.parentElement?.querySelector("[data-testid=more]") as HTMLElement | null)?.focus())}>
               {MODES.filter((m) => m.id !== mode).map(({ id, name }) => <button key={id} type="button" className={ITEM} onClick={() => choose(id)}>{name}</button>)}
               {able && <button type="button" className={ITEM} onClick={() => (setMore(false), flat(view === "3d"))}>{view === "3d" ? "2D" : "3D"}</button>}
               <button type="button" className={ITEM} aria-pressed={tools} onClick={() => (setMore(false), setTools(!tools))} data-testid="tools">{tools ? "Hide time and slow motion" : "Time and slow motion"}</button>
