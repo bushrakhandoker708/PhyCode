@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/Auth/AuthProvider";
 import { primaryAction } from "@/components/Feedback/StatusPanel";
 import { GUIDE, GUIDE_EVENT, guideNow, setGuide, stepFor, type GuideStep } from "@/phi/guide";
-import PhiAvatar from "./PhiAvatar";
 import { useQuill } from "./PhiProvider";
 
 /** The step somebody is at. Null on the server, in the first drawing, and while the guide is off. */
@@ -76,16 +75,14 @@ export const PhiGuide: React.FC = () => {
   const next = GUIDE[here + 1];
   const small = "inline-flex min-h-[44px] items-center px-2 font-semibold underline decoration-line underline-offset-4 hover:text-link";
   return (
-    <aside ref={box} aria-label="Phi's guide" className="sticky top-0 z-[51] flex flex-wrap items-center gap-x-4 border-b border-line bg-surface px-4 pt-2 text-ink sm:px-8 lg:pb-2 lg:flex-nowrap" data-testid="phi-guide" data-step={step.id}>
-      <div className="flex min-w-0 flex-1 basis-80 items-center gap-3" role="status">
-        {!quill.hidden && <PhiAvatar pose={step.pose} place="mark" size={48} reducedMotion={quill.quiet} />}
-        <p className="text-[17px] leading-tight">
-          <strong className="text-link">Phi, {here + 1} of {GUIDE.length}:</strong> {step.own && asPath.startsWith(step.own.href) ? step.own.text : step.text}
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-2 max-lg:w-full max-lg:justify-end">
+    <aside ref={box} aria-label="Phi's guide" className="sticky top-0 z-[51] flex items-center gap-x-3 border-b border-line bg-surface pl-4 pr-2 text-ink sm:px-8" data-testid="phi-guide" data-step={step.id}>
+      {/* No picture here: Phi itself is on the page already. */}
+      <p className="min-w-0 flex-1 py-1 text-base leading-tight sm:text-[17px]" role="status">
+        <strong className="text-link">Phi {here + 1}/{GUIDE.length}:</strong> {step.own && asPath.startsWith(step.own.href) ? step.own.text : <><span className="sm:hidden">{step.brief}</span><span className="max-sm:hidden">{step.text}</span></>}
+      </p>
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         <button type="button" className={`${small} text-muted`} onClick={() => setGuide(null)} aria-label={next ? "Stop the guide" : "Finish the guide"} data-testid="guide-stop">{next ? <>Stop<span className="max-sm:hidden">&nbsp;the guide</span></> : "Finish"}</button>
-        {next && <Link href={hrefOf(next, Boolean(user))} className={`${small} text-link`} data-testid="guide-next">Next: {next.name} →</Link>}
+        {next && <Link href={hrefOf(next, Boolean(user))} className={`${small} text-link`} aria-label={`Next: ${next.name}`} data-testid="guide-next">Next<span className="max-lg:hidden">: {next.name}</span>&nbsp;→</Link>}
       </div>
     </aside>
   );

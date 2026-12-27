@@ -724,7 +724,9 @@ const PhiDock: React.FC = () => {
       </button>
     );
   const language: Lang = settings.language === "auto" ? state.tongue : settings.language;
-  if (aliveOn() && settled && PhiAlive && !flat && quill.on && !quill.hidden && !hello && !WORLDS.test(router.pathname))
+  // Phi is in the page itself there, so the button has only its name: never two birds in one view.
+  const inPage = aliveOn() && /^\/(phi-investigates|investigate)(\/|$)/.test(router.pathname);
+  if (aliveOn() && settled && PhiAlive && !flat && quill.on && !quill.hidden && !hello && !inPage && !WORLDS.test(router.pathname))
     return <PhiAlive dock={button} language={language} left={left} up={up} tucked={tucked} ask={open} failed={noBody} />;
   return (
     <div className={`fixed bottom-3 z-40 flex flex-col gap-2 sm:bottom-5 ${glide} ${side}`} style={moved} data-phi="dock">
@@ -746,7 +748,7 @@ const PhiDock: React.FC = () => {
         )
       )}
       <button ref={button} type="button" onClick={open} onFocus={() => void (calling.focus = true)} onBlur={() => void (calling.focus = false)} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" title="Phi (Alt+Shift+P)" className="rounded-full shadow-[0_10px_26px_-10px_rgb(0_0_0/0.9)]">
-        {!quill.on ? <PhiAvatar mood={mood} /> : quill.hidden ? <span className="flex h-14 min-w-14 items-center justify-center rounded-full border border-line bg-surface px-4 font-heading text-xl text-link">Φ</span> : <PhiAvatar pose={moodToPose(mood)} place="mark" size={56} reducedMotion={quill.quiet} />}
+        {!quill.on ? <PhiAvatar mood={mood} /> : tucked ? <span className={`flex items-center rounded-full border border-action bg-surface font-heading text-xl text-link ${inPage ? "h-12 w-[92px]" : "h-14 w-14"} ${left ? "justify-end pr-3" : "pl-3"}`}>Φ</span> : inPage ? <span className="flex h-12 w-[92px] items-center justify-center rounded-full border border-action bg-surface text-[17px] font-semibold text-link shadow-lg">{word(t("Ask Phi", "ফাই"), language)}</span> : quill.hidden ? <span className="flex h-14 min-w-14 items-center justify-center rounded-full border border-line bg-surface px-4 font-heading text-xl text-link">Φ</span> : <PhiAvatar pose={moodToPose(mood)} place="mark" size={56} reducedMotion={quill.quiet} />}
       </button>
     </div>
   );

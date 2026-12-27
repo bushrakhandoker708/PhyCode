@@ -149,10 +149,12 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       const phone = w < 640;
       const floor = h - (near ? Math.max(118, (bar.current?.offsetHeight ?? 60) + 46) : 16 + up);
       // For a jump the camera goes back, as far on every planet, so that the highest one fits into the picture.
-      const wide = near ? Math.min(phone ? 270 : 350, h * 0.42) : phone ? 76 : 104;
+      // With no free place beside the page it stands small at the edge, but always whole.
+      const aside = tucked && !near;
+      const wide = near ? Math.min(phone ? 270 : 350, h * 0.42) : aside ? 46 : phone ? 76 : 104;
       const tall = near && (far || leap) ? Math.min(wide, (floor - (phone ? 138 : 82)) / (1.02 + jumpOn("moon").height / TALL)) : wide;
-      const edge = tall * 0.52 + 10;
-      const middle = near ? w / 2 : left ? edge - (tucked && !near ? tall * 0.6 : 0) : w - edge + (tucked && !near ? tall * 0.6 : 0);
+      const edge = tall * 0.52 + (aside ? 6 : 10);
+      const middle = near ? w / 2 : left ? edge : w - edge;
       return { tall, x: near && p.home !== null ? Math.max(tall * 0.45, Math.min(w - tall * 0.45, p.home)) : middle, floor, w, h };
     };
     const start = (name: Act, side = 1) => (act = { name, from: now, side });
@@ -863,7 +865,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       <div ref={world} aria-hidden="true" className={`pointer-events-none fixed left-0 top-0 z-40 ${ready ? "" : "opacity-0"}`} />
       {!near && (
         // As large as the bird, so that it can keep off the page, and it takes a press only where the bird is.
-        <button ref={dock} type="button" data-phi="dock" onClick={forward} onFocus={() => void (calling.focus = true)} onBlur={() => void (calling.focus = false)} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" title="Phi" style={{ clipPath: "ellipse(38% 46% at 50% 54%)", transform: up || tucked ? `translate(${tucked ? (left ? "-55%" : "55%") : "0"}, ${-up}px)` : undefined }} className={`fixed bottom-3 z-40 h-[78px] w-[70px] sm:h-[108px] sm:w-[96px] ${left ? "left-[14px] sm:left-[16px]" : "right-[14px] sm:right-[16px]"}`} />
+        <button ref={dock} type="button" data-phi="dock" onClick={forward} onFocus={() => void (calling.focus = true)} onBlur={() => void (calling.focus = false)} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" title="Phi" style={{ clipPath: tucked ? `circle(24px at ${left ? 72 : 28}% 76%)` : "ellipse(38% 46% at 50% 54%)", transform: up || tucked ? `translate(${tucked ? (left ? "-55%" : "55%") : "0"}, ${-up}px)` : undefined }} className={`fixed bottom-3 z-40 h-[78px] w-[70px] sm:h-[108px] sm:w-[96px] ${left ? "left-[14px] sm:left-[16px]" : "right-[14px] sm:right-[16px]"}`} />
       )}
       {near && (
         <>
