@@ -89,10 +89,6 @@ More: [the AI for judges](docs/FOR_JUDGES_AI.md), [model card](docs/DETECTIVE_MO
 - **Seeds:** a sunflower whose seeds are the learner's investigations and remembered mistakes, in the state the record shows: not explored, started, finished with help, finished alone, due.
 - No points, streaks, leaderboards or mastery percentages. Everything is kept in the learner's browser, and one button deletes it.
 
-## Volunteer feedback
-
-> **[For the author to fill in from real sessions only.]** No volunteer session has been reported here yet.
-
 ## What was built during ForgeHacks
 
 ForgeHacks ran from 20 Dec 2026 17:00 to 27 Dec 2026 17:00 UK. PhyCode existed before the event, and the table separates the two. Dates are real git commit dates.
