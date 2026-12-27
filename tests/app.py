@@ -27,6 +27,8 @@ class App:
     """One fresh browser profile."""
     def __init__(self, browser, **options):
         self.context = browser.new_context(**{'viewport': {'width': 1366, 'height': 768}, **options})
+        # The home loading screen shows once per visit and would catch the first click; the tests start as somebody who has seen it.
+        self.context.add_init_script("try { sessionStorage.setItem('phycode-welcomed', '1') } catch (e) {}")
         self.page = self.context.new_page()
         self.page.set_default_timeout(15000)
         self.problems, self.requests = [], []
