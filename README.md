@@ -1,3 +1,5 @@
+[![PhyCode: Why doesn't it crash? Phi, a teal bird, points at a golden satellite above the curved Earth.](docs/media/thumbnail.png)](https://phy-code.vercel.app/)
+
 # PhyCode — See Your Code Come Alive
 
 An interactive physics laboratory where students write Python, watch their code control simulations, and investigate mistakes with an intelligent learning companion, Phi.
