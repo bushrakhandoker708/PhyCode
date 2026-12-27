@@ -7,7 +7,8 @@ import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
 import { Debris } from "./debris.ts";
 import { panels } from "./panels.ts";
-import { NOSE, openTrack, WHEEL } from "./track.ts";
+import { layer } from "../props.ts";
+import { HEART, NOSE, openTrack, WHEEL } from "./track.ts";
 
 /**
  * The last safe moment to brake. The nose of the car starts at x = 0 and a wall of concrete blocks stands across the road.
@@ -380,9 +381,10 @@ export const brake: MakeWorld = async (stage, tell) => {
         twinWheels.forEach((wheel) => (wheel.rotation.z = -g2.x / WHEEL));
       }
       if (look.arrows && since < 0) {
-        arrows.v.set(V(f.x - NOSE, 0.62, 0), V(f.vx * 0.16, 0, 0));
-        if (f.a) arrows.a.set(V(f.x - NOSE, 0.42, 0), V(f.a * 0.4, 0, 0));
+        arrows.v.set(V(f.x - NOSE, HEART, 0), V(f.vx * 0.16, 0, 0));
+        if (f.a) arrows.a.set(V(f.x - NOSE, HEART, 0), V(f.a * 0.4, 0, 0));
         else arrows.a.hide();
+        layer(arrows.v, arrows.a);
       } else Object.values(arrows).forEach((a) => a.hide());
       follow(f.x);
       // While the car drives, the road before it is free. When it stands, the free part is behind it, away from the wall and the number.

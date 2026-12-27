@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { climbOf, groundOf, pullAt, TILT, type Climb, type Place } from "../../mission/hunt.ts";
-import { Arrow, CORAL, GOLD, PALE, Trail } from "./props.ts";
+import { Arrow, CORAL, layer, GOLD, PALE, Trail } from "./props.ts";
 import { Quill, type Companion } from "./quill.ts";
 import type { Shot, Stage } from "./stage.ts";
 import { planet, space } from "./worlds/space.ts";
@@ -11,6 +11,7 @@ import { planet, space } from "./worlds/space.ts";
  * light that marks the spacecraft from far away. The model has one push at the ground, so no engine burns on the way.
  * One thing is an illustration: a real rocket leaves its pad upright. So the drawing starts upright and leans over into the
  * calculated path within the first part of the way. Its height is the calculated one at every moment, and no number uses it.
+ * The scientific view leaves that illustration out: there the rocket leans at 45° from the start, and the drawn path is the calculated one.
  */
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const RADIUS = 6371;
@@ -56,7 +57,11 @@ export interface Tag {
   id: string;
   text: string;
   at: THREE.Vector3;
-  tone: "gold" | "plain" | "faint";
+  tone: "gold" | "plain" | "faint" | "coral";
+  /** The other end of the arrow that this label belongs to: the words stand beyond its head. */
+  from?: THREE.Vector3;
+  /** A point on the path behind the spacecraft. The words keep off that line. */
+  behind?: THREE.Vector3;
 }
 export interface EscapeWorld {
   /** `science` adds the arrows of speed and gravity. */
@@ -142,14 +147,31 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   };
   const marker = light(new THREE.Color(2.4, 1.9, 1));
   const ghost = light(new THREE.Color(0.75, 0.85, 0.95));
-  const speedArrow = new Arrow(stage, GOLD);
-  const pullArrow = new Arrow(stage, CORAL);
+  // Both start at the centre of mass of the spacecraft: the middle of the model.
+  const speedArrow = new Arrow(stage, GOLD, 0.0026, true);
+  const pullArrow = new Arrow(stage, CORAL, 0.0026, true);
+  speedArrow.group.name = "speed";
+  pullArrow.group.name = "gravity";
+  body.name = "spacecraft";
   scene.add(speedArrow.group, pullArrow.group);
   const push = light(new THREE.Color(5, 2.9, 1.2));
+  // Near the ground the Earth would cut the round light in half.
+  (push.material as THREE.SpriteMaterial).depthTest = false;
   /** Where it came down. */
   const landing = light(new THREE.Color(2.2, 1.5, 0.6));
   landing.scale.setScalar(0.02);
-  const trail = new Trail(stage, GOLD, 2.5, 0.9, 120);
+  // On an upright screen the picture is small, so the line is stronger there.
+  const trail = new Trail(stage, GOLD, stage.upright ? 4 : 2.5, 0.9, 120);
+  /** The fire of the one push at the start. It is out when the rocket only flies on: from then on nothing but gravity acts on it. */
+  const fire = Array.from({ length: 7 }, (_, i) => {
+    const puff = light(new THREE.Color(4.2 - i * 0.45, 2.5 - i * 0.3, 1.1 - i * 0.12));
+    puff.visible = false;
+    (puff.material as THREE.SpriteMaterial).depthTest = false;
+    return puff;
+  });
+  /** Heights that a visitor may know, said when the spacecraft passes them. */
+  const HEIGHTS = [{ h: 100, text: "Space begins: 100 km" }, { h: 400, text: "Space station: about 400 km" }];
+  let passed: { text: string; at: THREE.Vector3; until: number } | null = null;
   const guide = new Trail(stage, PALE, 1.2, 0.22, 2);
   const dots = Array.from({ length: 12 }, () => {
     const dot = light(new THREE.Color(1.1, 0.42, 0.3));
@@ -169,6 +191,8 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   let before: Climb | null = null;
   let science = false;
   const tip = { speed: V(0, 0, 0), pull: V(0, 0, 0) };
+  /** The centre of mass of the spacecraft in this picture. */
+  const core = V(0, 0, 0);
   let t = 0;
   let now: Moment & Partial<Place> = { h: 0, u: 0, pace: 0 };
   let highest = 0;
@@ -180,7 +204,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   let left = 1;
   let past = 1;
   /** Where along the ground it is drawn: upright at first, and soon exactly on the calculated path. */
-  const bend = (turn: number) => turn + BEND * grain(climb) * Math.exp(-turn / (BEND * grain(climb)));
+  const bend = (turn: number) => (science ? turn : turn + BEND * grain(climb) * Math.exp(-turn / (BEND * grain(climb))));
   let glow = 0;
   let told = 0;
   let fast = 1;
@@ -197,6 +221,14 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
   const shown = (): View => {
     const view = around((phase === "aim" || phase === "fly" ? start : LOW) * Math.max(0.45, grain(climb)));
     if (hold > 0) return view;
+    if (climb && phase === "fly" && stage.upright) {
+      // On a phone the camera goes along with the spacecraft: the ground below it and the sky before it, not the whole way back to the start.
+      const [h, turn] = [km(now.h), bend(now.turn ?? 0)];
+      const [place, wide] = [at(h, turn), Math.max(start * grain(climb), h * 0.5)];
+      const close: View = [Infinity, -Infinity, Infinity, -Infinity];
+      seen(close, at(0, turn)), seen(close, place);
+      return [close[0] - wide * 0.32, close[1] + wide * 0.42, close[2], close[3] + wide * 0.42];
+    }
     if (climb && phase !== "rest" && phase !== "aim") for (let i = 0; i <= 24; i++) seen(view, track(i / 24));
     if (climb && phase === "fly") {
       // The picture is already where the spacecraft will be in a moment, so that it never runs out of it.
@@ -230,6 +262,8 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
     since += dt;
     t += pace * dt * THREE.MathUtils.smoothstep(since, -0.25, 0.9);
     const m = c.at(t);
+    const over = HEIGHTS.find((x) => now.h < x.h && m.h >= x.h && m.u > 0);
+    if (over) passed = { text: over.text, at: at(km(over.h), bend(m.turn)), until: since + 1.5 };
     now = { ...m, pace };
     walked = m.turn;
     highest = Math.max(highest, km(now.h));
@@ -285,6 +319,7 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       // The camera first comes back to the pad. Then the rocket goes.
       hold = quick ? 1.1 : 0.5;
       since = 0;
+      passed = null;
       left = 1;
       now = { ...climb.at(0), pace: 0 };
       glow = 0;
@@ -352,41 +387,52 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
       const h = km(now.h);
       const turn = now.turn ?? 0;
       const place = at(h, bend(turn));
-      const [out, on] = [outward(turn), onward(turn)];
+      const [out, on] = [outward(bend(turn)), onward(bend(turn))];
       /** Where it is going, and the direction to the right of that. */
       const upright = now.rise === undefined || !climb?.v;
-      const going = upright ? out.clone() : out.clone().multiplyScalar(now.rise!).addScaledVector(on, (now.side ?? 0) * (1 - Math.exp(-turn / (BEND * grain(climb))))).normalize();
-      const beside = going.clone().cross(V(0, 0, 1)).normalize();
+      const straight = science ? 0 : Math.exp(-turn / (BEND * grain(climb)));
+      const going = upright ? (science && phase === "aim" ? PUSH.clone() : out.clone()) : out.clone().multiplyScalar(now.rise!).addScaledVector(on, (now.side ?? 0) * (1 - straight)).normalize();
       const far = stage.camera.position.distanceTo(place);
       // A model near the ground, a light further away. The model never grows with the distance.
-      const tall = TALL * grain(climb) * left;
+      // On a phone it keeps a size at which it can be recognised. The page says that the rocket is drawn larger than it is.
+      const tall = Math.max(TALL * grain(climb), stage.upright && phase === "fly" ? far * 0.075 : 0) * left;
       const model = THREE.MathUtils.smoothstep(tall / far, 0.012, 0.04);
       body.visible = model > 0.02;
       body.scale.setScalar(Math.max(1e-6, tall));
       // It stands on its tail at the start and comes down on its nose.
-      const nose = climb && climb.landTurn > 0 && climb.bound ? THREE.MathUtils.smoothstep(turn / climb.landTurn, 0.2, 0.9) : 0;
-      body.position.copy(place).addScaledVector(going, -tall * nose);
+      const nose = climb && climb.landTurn > 0 && climb.bound ? THREE.MathUtils.smoothstep(turn / climb.landTurn, 0.2, 0.8) : 0;
+      // In flight the centre of mass is on the calculated path. Only on the ground does it stand half a rocket away from it.
+      const heart = place.clone().addScaledVector(going, tall * (0.5 - nose) * (1 - THREE.MathUtils.smoothstep(h, 0, tall * 2.5)));
+      body.position.copy(heart).addScaledVector(going, -tall * 0.5);
       body.quaternion.setFromUnitVectors(V(0, 1, 0), going);
-      marker.position.copy(place).addScaledVector(going, tall * 0.5 * model);
+      marker.position.copy(heart);
       marker.visible = h < EDGE && phase !== "done";
       marker.scale.setScalar(0.034);
       (marker.material as THREE.SpriteMaterial).opacity = 1 - model;
+      const burn = phase === "fly" && !hold && !science && !stage.reduced ? 1 - THREE.MathUtils.smoothstep(since, 0.9, 1.9) : 0;
+      fire.forEach((puff, i) => {
+        puff.visible = burn > 0.01;
+        if (!puff.visible) return;
+        const flicker = 0.85 + 0.15 * Math.sin(since * 41 + i * 2.1);
+        puff.position.copy(body.position).addScaledVector(going, -tall * (0.06 + i * 0.17) * (0.6 + 0.4 * burn));
+        puff.scale.setScalar((tall / far) * (0.5 - i * 0.06) * flicker);
+        (puff.material as THREE.SpriteMaterial).opacity = burn * (0.95 - i * 0.12) * flicker;
+      });
       const other = phase === "fly" && before && t < before.backTime ? before.at(t) : null;
       ghost.visible = Boolean(other && km(other.h) < EDGE);
       if (other) ghost.position.copy(at(km(other.h), other.turn));
       ghost.scale.setScalar(0.024);
-      // The arrows grow with the picture, so that they always read the same: full speed is one fixed length on the screen.
-      const wide = reach * 0.22;
+      // One length on the screen for full speed (11 km/s) and one for full gravity (9.82 m/s²), however far away the camera is.
       const drawn = science && (phase === "fly" || phase === "aim") && h < EDGE;
-      const foot = place.clone().addScaledVector(beside, 0.06 * reach);
-      const rise = going.clone().multiplyScalar((Math.abs(now.u) / 11) * reach * 0.34);
-      const pull = out.clone().multiplyScalar(-(pullAt(now.h) / 9.82) * reach * 0.3);
-      if (drawn && phase === "fly") speedArrow.set(foot, rise, wide);
-      else speedArrow.group.visible = false;
-      if (drawn) pullArrow.set(foot.clone().addScaledVector(beside, 0.045 * reach), pull, wide);
-      else pullArrow.group.visible = false;
-      tip.speed.copy(foot).add(rise);
-      tip.pull.copy(foot).addScaledVector(beside, 0.045 * reach).add(pull);
+      const [rise, pull] = [going.clone().multiplyScalar((Math.abs(now.u) / 11) * far * 0.17), heart.clone().normalize().multiplyScalar(-(pullAt(now.h) / 9.82) * far * 0.14)];
+      if (drawn && phase === "fly") speedArrow.set(heart, rise, far);
+      else speedArrow.hide();
+      if (drawn) pullArrow.set(heart, pull, far);
+      else pullArrow.hide();
+      layer(speedArrow, pullArrow);
+      core.copy(heart);
+      tip.speed.copy(heart).add(rise);
+      tip.pull.copy(heart).add(pull);
       push.position.copy(at(0, phase === "done" && climb?.bound ? climb.landTurn : bend(0)));
       push.visible = glow > 0.01;
       push.scale.setScalar(0.03 + 0.07 * glow);
@@ -431,13 +477,14 @@ export async function escapeWorld(stage: Stage, tell: { moment: (m: Moment) => v
     tags: () => {
       const list: Tag[] = [];
       const h = km(now.h);
+      if (speedArrow.group.visible) list.push({ id: "speed", text: `v ${Math.abs(now.u).toFixed(1)} km/s`, at: tip.speed, from: core, tone: "gold" });
+      if (pullArrow.group.visible) list.push({ id: "pull", text: `g ${pullAt(now.h).toFixed(pullAt(now.h) < 1 ? 2 : 1)} m/s²`, at: tip.pull, from: core, behind: core.clone().multiplyScalar(2).sub(tip.speed), tone: "coral" });
       if (phase === "fly" || phase === "done") {
-        if (h < EDGE && !speedArrow.group.visible) list.push({ id: "craft", text: phase === "done" ? "" : "Your spacecraft", at: at(h, bend(now.turn ?? 0)), tone: "gold" });
+        if (h < EDGE && !speedArrow.group.visible) list.push({ id: "craft", text: phase === "done" ? "" : "Your spacecraft", at: core, tone: "gold" });
+        if (phase === "fly" && passed && since < passed.until) list.push({ id: "passed", text: passed.text, at: passed.at, tone: "plain" });
         if (phase === "done" && climb && km(climb.top) < EDGE) list.push({ id: "top", text: `${Number(climb.top.toPrecision(3)).toLocaleString("en")} km high at ${climb.v.toFixed(1)} km/s`, at: at(highest, climb.topTurn).addScaledVector(outward(climb.topTurn), (stage.upright ? 0.13 : 0.05) * reach), tone: "gold" });
         if (phase === "done" && climb?.bound && km(climb.top) < EDGE && climb.v > 0) list.push({ id: "back", text: `Landed ${Number(groundOf(climb.landTurn).toPrecision(3)).toLocaleString("en")} km away`, at: at(0, climb.landTurn), tone: "plain" });
       }
-      if (speedArrow.group.visible) list.push({ id: "speed", text: `Speed ${Math.abs(now.u).toFixed(1)} km/s`, at: tip.speed, tone: "gold" });
-      if (pullArrow.group.visible) list.push({ id: "pull", text: `Gravity ${pullAt(now.h).toFixed(1)} m/s²`, at: tip.pull, tone: "plain" });
       if (ghost.visible && before) list.push({ id: "ghost", text: `Last launch: ${before.v.toFixed(1)} km/s`, at: ghost.position, tone: "faint" });
       const mine = phase === "done" ? climb?.v : undefined;
       marks.forEach((m, i) => {

@@ -299,11 +299,15 @@ export class Trail {
 }
 
 /**
- * A measured arrow: its length is the number times one fixed scale. `front` is for an arrow that starts inside a body, at the point
- * where the force acts: it is drawn over the body, with a dot at that point.
+ * A measured arrow in the world: its length is the number times one fixed scale, and a value near zero gives no arrow. `front` is for an
+ * arrow that starts inside a body: it is drawn over the body, with a dot at that point.
+ * One rule for every world: speed (gold) and acceleration (coral) start at the centre of mass. A force that touches a body starts where it
+ * touches, and pressure stands on the surface that it presses.
  */
 export class Arrow {
   readonly group = new THREE.Group();
+  /** Its length in the world. */
+  length = 0;
   private shaft: THREE.Mesh;
   private head: THREE.Mesh;
   private dot: THREE.Mesh | null = null;
@@ -326,16 +330,17 @@ export class Arrow {
     this.group.visible = false;
   }
   set(from: THREE.Vector3, along: THREE.Vector3, size = 1) {
-    const length = along.length();
-    this.group.visible = length > 1e-3;
+    const length = (this.length = along.length());
+    this.group.visible = length > this.thick * size;
     if (!this.group.visible) return;
-    const r = this.thick * size;
-    const tip = Math.min(length * 0.45, r * 7);
+    // A short arrow gets thinner as a whole. It is never made longer than its number.
+    const r = Math.min(this.thick * size * 0.7, length / 11);
+    const tip = r * 9;
     this.group.position.copy(from);
     this.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), along.clone().normalize());
     this.shaft.scale.set(r, Math.max(1e-4, length - tip), r);
     this.shaft.position.y = (length - tip) / 2;
-    this.head.scale.set(r * 2.6, tip, r * 2.6);
+    this.head.scale.set(r * 3, tip, r * 3);
     this.head.position.y = length - tip / 2;
     this.dot?.scale.setScalar(r * 2);
     [this.shaft, this.head, this.dot].forEach((part, i) => {
@@ -346,8 +351,15 @@ export class Arrow {
   }
   hide() {
     this.group.visible = false;
+    this.length = 0;
+  }
+  set level(k: number) {
+    [this.shaft, this.head, this.dot].forEach((part) => part && (part.renderOrder = 21 + 2 * k));
+    this.edge.forEach((part) => (part.renderOrder = 20 + 2 * k));
   }
 }
+/** Arrows that start at one point can lie on one line. The shorter one is then drawn over the longer one, so both can be read. */
+export const layer = (...arrows: Arrow[]) => [...arrows].sort((a, b) => b.length - a.length).forEach((a, k) => (a.level = k));
 
 /** The soft dark where something nearly touches the ground, darkest in the middle. The live shadow alone leaves things floating. */
 export function shade(stage: Stage, length: number, width: number, strength: number) {

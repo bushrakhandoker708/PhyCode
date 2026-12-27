@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Arrow, CORAL, GOLD, materialsOf, PALE } from "../props.ts";
+import { Arrow, layer, CORAL, GOLD, materialsOf, PALE } from "../props.ts";
 import type { Shot, Stage } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
 
@@ -241,7 +241,7 @@ export const buoyancy: MakeWorld = async (stage, tell) => {
   const DEEP = -7;
   const HOOK = 0.95;
   const hold = new THREE.Mesh(stage.keep(new THREE.SphereGeometry(0.75, 12, 8)), stage.keep(new THREE.MeshBasicMaterial({ visible: false })));
-  const [up, down, wish] = [new Arrow(stage, CORAL, 0.02, true), new Arrow(stage, PALE, 0.02, true), new Arrow(stage, GOLD, 0.013, true)];
+  const [up, down, wish] = [new Arrow(stage, CORAL, 0.02, true), new Arrow(stage, PALE, 0.02, true), new Arrow(stage, GOLD, 0.02, true)];
   stage.scene.add(gun, bag, hold, up.group, down.group, wish.group);
   /** Both forces have one scale. */
   const LONG = 0.85 / 4900;
@@ -280,8 +280,9 @@ export const buoyancy: MakeWorld = async (stage, tell) => {
       const air = middle(t);
       if (t > 0 || look.open) up.set(air, V(0, run.result * LONG, 0));
       else up.hide();
-      if (guess !== null) wish.set(air.clone().add(V(0.14, 0, 0)), V(0, guess * LONG, 0));
+      if (guess !== null) wish.set(air, V(0, guess * LONG, 0));
       else wish.hide();
+      layer(up, wish);
       stage.aimSun(SUN, V(0, y + 0.8, 0), 2.4);
       return playing;
     },
@@ -306,7 +307,7 @@ export const buoyancy: MakeWorld = async (stage, tell) => {
       const tags: Label[] = [{ id: "down", text: `Weight ${whole(values.W)} N`, at: V(wide, y + HEART.y - values.W * LONG * 0.8, 0) }];
       if (t === 0 || !stage.upright) tags.push({ id: "air", text: `${n(values.V, 2)} m³ of air`, at: V(-0.62 * s - wide, air.y, 0), tone: "gold" });
       if (t > 0 || look!.open) tags.push({ id: "up", text: `Push ${whole(run.result)} N`, at: V(0, air.y + run.result * LONG + 0.05, 0) });
-      else if (guess !== null) tags.push({ id: "guess", text: `Your guess ${whole(guess)} N`, at: V(0.14, air.y + guess * LONG + 0.05, 0), tone: "gold" });
+      else if (guess !== null) tags.push({ id: "guess", text: `Your guess ${whole(guess)} N`, at: V(0, air.y + guess * LONG + 0.05, 0), tone: "gold" });
       return tags;
     },
   };

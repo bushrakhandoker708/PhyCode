@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { CRUSH_FORCE, RUN_UP } from "../../physics.ts";
-import { Arrow, CORAL, dress, GOLD, materialsOf, painted, placed, repeat, shade, SAGE } from "../props.ts";
+import { Arrow, CORAL, dress, GOLD, materialsOf, PALE, painted, placed, repeat, shade, SAGE } from "../props.ts";
 import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
 import { Debris } from "./debris.ts";
@@ -110,7 +110,7 @@ export const kineticEnergy: MakeWorld = async (stage, tell) => {
   });
   const grip = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.4, 0.42).translate(-0.27, 0.14, 0), new THREE.MeshBasicMaterial({ visible: false }));
   cart.add(grip);
-  const arrows = { v: new Arrow(stage, CORAL, 0.012, true), f: new Arrow(stage, GOLD, 0.012, true) };
+  const arrows = { v: new Arrow(stage, GOLD, 0.012, true), f: new Arrow(stage, PALE, 0.012, true) };
   scene.add(arrows.v.group, arrows.f.group);
 
   // What a hit does besides the crushing: only for the eye. The depth and the energy come from the run.
