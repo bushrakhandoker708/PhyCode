@@ -131,7 +131,11 @@ export class Stage {
   /** Called before every drawn frame with the real seconds since the last one. Return true to keep drawing. */
   onFrame: (dt: number) => boolean = () => false;
   /** After the camera has its place for this picture and before it is drawn: for things that keep a place in the picture. */
-  late: (dt: number) => boolean = () => false;
+  late: (dt: number) => boolean | "hover" = () => false;
+  /** Only Phi hovers, and all else stands still: half the pictures are enough. `tired` when the machine cannot keep up even with those. */
+  private easy = false;
+  private late30 = 0;
+  tired = false;
   shot: () => Shot = () => ({ from: new THREE.Vector3(3, 2, 5), to: new THREE.Vector3() });
   onQuality?: (quality: Quality) => void;
   handles: Handle[] = [];
@@ -474,6 +478,7 @@ export class Stage {
     if (!idle) this.frame = requestAnimationFrame(this.tick);
     else {
       this.last = 0;
+      this.easy = false;
       this.asleep = true;
       // A still picture is drawn once more with all the points of the screen. There is time for it now.
       if (this.wanted || !this.visible || document.hidden || this.lost || this.sharp || !this.lens) return;
@@ -490,11 +495,21 @@ export class Stage {
       this.render();
       return;
     }
-    this.rest = 0;
-    if (this.sharp) this.points(this.ratio);
-    this.sharp = false;
     const gap = this.last ? now - this.last : 16;
-    if (this.last) this.measure(gap);
+    if (this.easy) {
+      if (gap < 30 && this.last) return;
+      this.times = [];
+      this.late30 = Math.max(0, this.late30 + (gap > 60 ? 1 : -1));
+      if (this.late30 > 20) this.tired = true;
+      this.rest ||= now;
+      const full = Math.min(window.devicePixelRatio || 1, 1.5);
+      if (!this.sharp && this.lens && this.quality !== "low" && full > this.ratio && now - this.rest > 300) this.points(full), (this.sharp = true);
+    } else {
+      this.rest = 0;
+      if (this.sharp) this.points(this.ratio);
+      this.sharp = false;
+      if (this.last) this.measure(gap);
+    }
     this.last = now;
     const dt = Math.min(0.1, gap / 1000);
     this.wanted = false;
@@ -503,7 +518,10 @@ export class Stage {
     this.sway = this.reduced ? 0 : Math.max(0, Math.min(1, this.sway + (more ? dt * 2 : -dt * 3)));
     const moving = this.place(dt);
     this.camera.updateMatrixWorld();
-    if (this.late(dt) || more || moving || this.sway > 0 || this.jolt > 0) this.wanted = true;
+    const late = this.late(dt);
+    const busy = more || moving || this.sway > 0 || this.jolt > 0;
+    if (late || busy) this.wanted = true;
+    this.easy = late === "hover" && !busy;
     const lent: THREE.Object3D[] = [];
     if (this.still.length) for (const thing of this.movers) thing.traverse((part) => void (part.castShadow && (lent.push(part), (part.castShadow = false))));
     this.render();

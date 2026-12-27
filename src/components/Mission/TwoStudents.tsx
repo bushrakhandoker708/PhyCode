@@ -255,7 +255,7 @@ const TwoStudents: React.FC<{ open?: boolean }> = ({ open = false }) => {
         </button>
       ) : (
         <>
-          <div className={`${PANEL} grid gap-5 lg:grid-cols-2`}>
+          <div className={`${PANEL} grid gap-5 lg:grid-cols-2 [&>*]:min-w-0`}>
             <div>
               <p className="text-sm uppercase tracking-wide text-muted">The same code for both</p>
               <pre className="mt-2 overflow-x-auto rounded bg-paper p-3 font-mono text-base" data-testid="two-code">{SAME_CODE}</pre>
@@ -279,7 +279,7 @@ const TwoStudents: React.FC<{ open?: boolean }> = ({ open = false }) => {
           {model === "missing" && <p className="text-lg" role="status">Phi Diagnose could not load in this browser, so there is no diagnosis to compare. Phi would give written guidance instead.</p>}
           {run && run !== "error" && model && model !== "missing" && (
             <>
-              <div className="grid gap-5 lg:grid-cols-2">
+              <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
                 {STUDENTS.map((s) => (
                   <Card key={s.id} label={s.label} text={s.text} finding={run.finding} traced={run.traced} model={model} testId={`two-${s.id}`} />
                 ))}

@@ -50,6 +50,8 @@ export interface Ask {
   cut?: boolean;
   /** On a phone held upright it waits low, where the sky is empty. */
   low?: boolean;
+  /** It waits at the lower edge, because the middle of the picture is needed. */
+  floor?: boolean;
 }
 /** The end of the golden tail, in the frame of the model. */
 const TIP = new THREE.Vector3(-1.57, -1.62, -1.52);
@@ -114,6 +116,14 @@ export function joined(root: THREE.Object3D, moving: Set<string>, stage: Pick<St
   }));
 }
 
+interface Place {
+  p: THREE.Vector3;
+  q: THREE.Quaternion;
+}
+const place = (part: THREE.Object3D): Place => ({ p: part.position.clone(), q: part.quaternion.clone() });
+/** So long goes one gesture over into the next. */
+const OVER = 0.35;
+
 export class Quill {
   private readonly holder = new THREE.Group();
   private readonly line: Trail;
@@ -122,6 +132,10 @@ export class Quill {
   private clips = new Map<string, THREE.AnimationAction>();
   private now: THREE.AnimationAction | null = null;
   private pose: Pose | null = null;
+  /** The parts that a gesture moves: where the gesture has them, where they were when it began, and where it begins. */
+  private limbs: { part: THREE.Object3D; now: Place; from: Place; base: Place; flies: boolean; bill: boolean }[] = [];
+  /** Seconds since the gesture began. */
+  private age = 9;
   private state: "none" | "coming" | "ready" | "failed" = "none";
   private wish: Companion | null = null;
   private told: boolean | null = null;
@@ -237,12 +251,17 @@ export class Quill {
       this.mixer = new THREE.AnimationMixer(scene);
       for (const clip of animations) {
         const action = this.mixer.clipAction(clip);
-        // One gesture, and then it stands still. Nothing moves in the corner of the eye while somebody reads.
-        action.setLoop(THREE.LoopOnce, 1);
+        // Each gesture ends where it begins, so it goes on without a seam: a bird in the air has to beat its wings, also while the picture waits.
+        action.setLoop(THREE.LoopRepeat, Infinity);
         action.clampWhenFinished = true;
         this.clips.set(clip.name, action);
       }
       for (const name of POSES) if (!this.clips.has(name)) throw new Error(`Quill has no pose "${name}".`);
+      // The lids are left out: folded away, they must never blend through open eyes.
+      parts.forEach((name) => {
+        const part = scene.getObjectByName(name);
+        if (part && !/^Eye/.test(name)) this.limbs.push({ part, now: place(part), from: place(part), base: place(part), flies: /^(Flight|Tail)/.test(name), bill: /^Bill/.test(name) });
+      });
       this.holder.add(scene);
       await this.stage.join(this.holder);
       if (this.stage.dead) return;
@@ -262,12 +281,41 @@ export class Quill {
     const next = this.clips.get(pose);
     this.pose = pose;
     if (!next || !this.mixer) return;
-    // At once: eyelids that are folded away must never blend through open eyes.
+    for (const { part, from } of this.limbs) from.p.copy(part.position), from.q.copy(part.quaternion);
+    this.age = this.now && !this.jump && !this.stage.reduced && !this.wish?.still ? 0 : OVER;
     this.now?.stop();
     this.now = next;
-    next.reset().play();
+    next.reset().setLoop(THREE.LoopRepeat, Infinity).play();
     this.mixer.update(0);
+    for (const { part, now, base } of this.limbs) {
+      for (const at of [now, base]) at.p.copy(part.position), at.q.copy(part.quaternion);
+    }
+    this.blend(0);
     this.stage.draw();
+  }
+  /** The next moment of the gesture. `w`: the end of the tail draws, so what would move it away from its point rests. */
+  private act(dt: number, w: number) {
+    if (!this.mixer || !this.now) return;
+    for (const { part, now } of this.limbs) part.position.copy(now.p), part.quaternion.copy(now.q);
+    this.age += dt;
+    // After the gesture itself it only hovers: slower, and not like a machine.
+    this.now.timeScale = this.age < 2 ? 1 : 0.74 + 0.1 * Math.sin(this.clock * 0.7);
+    // A machine that cannot keep up lets it finish, and then rest.
+    if (this.stage.tired) this.now.setLoop(THREE.LoopOnce, 1);
+    this.mixer.update(dt);
+    for (const { part, now } of this.limbs) now.p.copy(part.position), now.q.copy(part.quaternion);
+    this.blend(w);
+  }
+  private blend(w: number) {
+    const k = Math.min(1, this.age / OVER);
+    const in_ = 1 - k * k * (3 - 2 * k);
+    // The beak moves in the gesture itself. After that it moves only for real words.
+    const shut = Math.min(1, Math.max(0, (this.age - 1.7) / 0.3));
+    for (const { part, from, base, flies, bill } of this.limbs) {
+      const rest = flies ? w : bill ? shut : 0;
+      if (rest) part.position.lerp(base.p, rest), part.quaternion.slerp(base.q, rest);
+      if (in_) part.position.lerp(from.p, in_), part.quaternion.slerp(from.q, in_);
+    }
   }
   /** What this moment asks for. The place itself is worked out in `late`, when the camera has moved. */
   frame(ask: Ask) {
@@ -283,7 +331,7 @@ export class Quill {
    * The bird flies between two places: a free spot of the picture, and the pen, where the end of its tail is exactly at the thing it draws.
    * It gathers speed and slows down again. Returns true while it moves.
    */
-  private late(dt: number): boolean {
+  private late(dt: number): boolean | "hover" {
     const { stage, ask, holder } = this;
     const { camera } = stage;
     // Only when the world is open and drawn, so that the first picture never waits for the bird.
@@ -315,7 +363,7 @@ export class Quill {
     // The free spot: under the heading and the speed, at one side.
     const edge = tall * 0.56 + 14;
     const x = free.left + free.width - edge + (2 * edge - free.width) * l;
-    const under = ask.low && stage.upright ? free.top + free.height - tall * 0.5 : Math.min(free.top + 118 + tall * 0.6, free.top + free.height - tall * 0.35);
+    const under = (ask.low && stage.upright) || ask.floor ? free.top + free.height - tall * 0.5 : Math.min(free.top + 118 + tall * 0.6, free.top + free.height - tall * 0.35);
     const roof = ask.above && stage.upright ? stage.project(ask.above) : null;
     const y = under + (roof ? (Math.min(under, roof.y - tall * 0.42) - under) * l : 0) - Math.sin(Math.PI * l) * tall * 0.25;
     const far = Math.max(camera.near * 4, deep(ask.beside));
@@ -386,9 +434,11 @@ export class Quill {
       this.shade.scale.setScalar(size * (2.6 + height * 1.2));
       (this.shade.material as THREE.MeshBasicMaterial).opacity = 0.55 * Math.exp(-height * 1.1);
     }
-    if (!calm) this.mixer?.update(Math.min(dt, 0.08));
+    if (!calm) this.act(Math.min(dt, 0.08), w);
     const turning = Math.abs(yaw - this.gaze.x) + Math.abs(nod - this.gaze.y) > 0.01;
-    return (!calm && Boolean(this.now?.isRunning())) || w !== (pen ? 1 : 0) || l !== (ask.side === "left" ? 1 : 0) || v > 0.02 || Math.abs(this.crest) + Math.abs(this.swing) > 0.02 || turning || Boolean(speaks) || this.chat > 0 || this.beak > 0;
+    const acts = !calm && this.age < 2;
+    const moves = acts || w !== (pen ? 1 : 0) || l !== (ask.side === "left" ? 1 : 0) || v > 0.02 || Math.abs(this.crest) + Math.abs(this.swing) > 0.02 || turning || Boolean(speaks) || this.chat > 0 || this.beak > 0;
+    return moves || (!calm && Boolean(this.now?.isRunning()) && "hover");
   }
   /** Holders around the parts that also move by themselves, so that a gesture and a turn of the head add up. */
   private bones(root: THREE.Object3D) {
