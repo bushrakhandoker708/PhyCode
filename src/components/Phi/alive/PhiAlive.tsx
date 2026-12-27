@@ -84,8 +84,8 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
     soon.current = setTimeout(what, ms);
   }, []);
   const forwards = useRef<() => void>(() => {});
-  /** How high it went, on each planet, as lines behind it: where, and how high above the ground in pixels. */
-  const [marks, setMarks] = useState<{ planet: Planet; up: number; tall: number }[]>([]);
+  /** How high it went, on each planet, as lines behind it: where, and how high above the ground, in heights of Phi. */
+  const [marks, setMarks] = useState<{ planet: Planet; up: number }[]>([]);
   const far = marks.length > 0;
   const live = useRef({ near, up, tucked, left, quiet, planet, language, far, talks });
   live.current = { near, up, tucked, left, quiet, planet, language, far, talks };
@@ -185,8 +185,8 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
     const landed = (planet: Planet) => {
       // Sent back to its corner in the middle of a jump, it comes down without a word.
       if (!live.current.near) return;
-      const up = (jumpOn(planet).height / TALL) * p.tall;
-      setMarks((old) => [...old.filter((m) => m.planet !== planet), { planet, up, tall: p.tall }]);
+      const up = jumpOn(planet).height / TALL;
+      setMarks((old) => [...old.filter((m) => m.planet !== planet), { planet, up }]);
       setOffers([]);
       jumps.current++;
       if (planet === "earth") say("earth", true);
@@ -347,7 +347,9 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       if (zone.current) (zone.current.style.width = zone.current.style.height = `${side}px`), (zone.current.style.transform = `translate3d(${x}px,${y}px,0)`);
       if (main.current) main.current.style.transform = `translate3d(${p.x - tall * 0.36}px,${p.y - tall * 0.98}px,0)`, (main.current.style.width = `${tall * 0.72}px`), (main.current.style.height = `${tall}px`);
       if (ground.current) (ground.current.style.top = `${floor - 26}px`);
+      // The ground and the size of Phi now, so that every line stays in the scale of the picture.
       lines.current?.style.setProperty("--floor", `${floor}px`);
+      lines.current?.style.setProperty("--tall", `${p.tall}px`);
       if (spark && ember.current) ember.current.style.transform = `translate3d(${spark.x}px,${spark.y}px,0)`;
       const high = Math.max(0, floor - p.y) / tall;
       if (shade.current) {
@@ -368,9 +370,23 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       }
     };
 
+    /** With reduced motion a small Phi that has nothing to do is a still picture: it is drawn again only when one of these changes. */
+    let rested = 0, rest = 0;
+    const scene = () => {
+      const { near, planet, left } = live.current;
+      return [near, planet, left, state, act?.name, hold?.id, spark?.mode, Boolean(speech()), ...Object.values(aims())].join();
+    };
+    const sleep = (was: string) => {
+      rest = window.setTimeout(() => (still() && scene() === was ? sleep(was) : ((rested = 0), (frame = requestAnimationFrame(tick)))), 100);
+    };
     const tick = (stamp: number) => {
-      frame = requestAnimationFrame(tick);
       const { near, planet } = live.current;
+      if (still() && !near && !hold && !act && !spark && state === "stand" && !speech()) {
+        rested ||= stamp;
+        // A moment to reach its place first.
+        if (stamp - rested > 1200) return sleep(scene());
+      } else rested = 0;
+      frame = requestAnimationFrame(tick);
       const busy = near || hold || state !== "stand" || act || Math.abs(p.tall - aims().tall) > 1;
       // The small one is drawn less often, and a sleeping one less again.
       if (!busy && stamp - drawn < (asleep ? 90 : 38)) return;
@@ -706,6 +722,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       dead = true;
       calling.come = null;
       cancelAnimationFrame(frame);
+      clearTimeout(rest);
       el.removeEventListener("webglcontextlost", lost);
       removeEventListener("pointermove", move);
       removeEventListener("pointerup", up_);
@@ -826,12 +843,12 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
         {/* Phi as it was at the top of each jump, in the same scale. */}
         {done.map((m) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={m.planet} src={quillSrc("surprised")} alt="" className={`pointer-events-none fixed left-1/2 top-0 z-40 opacity-30 [--side:-1] sm:[--side:1] ${explains ? "max-sm:hidden" : ""}`} style={{ height: m.tall, transform: `translate(calc(-50% + var(--side) * ${SIDE[m.planet] * m.tall}px), calc(var(--floor) - ${m.up + m.tall * 0.98}px))` }} />
+          <img key={m.planet} src={quillSrc("surprised")} alt="" className={`pointer-events-none fixed left-1/2 top-0 z-40 opacity-30 [--side:-1] sm:[--side:1] ${explains ? "max-sm:hidden" : ""}`} style={{ height: "var(--tall)", transform: `translate(calc(-50% + var(--side) * ${SIDE[m.planet]} * var(--tall)), calc(var(--floor) - ${m.up + 0.98} * var(--tall)))` }} />
         ))}
         {done.map((m) => {
           const { height, time } = jumpOn(m.planet);
           return (
-            <p key={m.planet} data-testid={`phi-mark-${m.planet}`} className={`pointer-events-none fixed left-1/2 top-0 z-40 w-[min(34rem,94vw)] border-t-2 border-dashed border-action text-right font-mono text-lg leading-tight ${explains ? "max-sm:hidden" : ""}`} style={{ transform: `translate(-50%, calc(var(--floor) - ${m.up}px))` }}>
+            <p key={m.planet} data-testid={`phi-mark-${m.planet}`} className={`pointer-events-none fixed left-1/2 top-0 z-40 w-[min(34rem,94vw)] border-t-2 border-dashed border-action text-right font-mono text-lg leading-tight ${explains ? "max-sm:hidden" : ""}`} style={{ transform: `translate(-50%, calc(var(--floor) - ${m.up} * var(--tall)))` }}>
               <span className="mt-1 inline-block bg-surface/90 px-2 py-0.5 text-left"><b className="font-heading text-xl font-normal text-link">{word(PLANETS[m.planet].name, language)}</b><br />{height.toFixed(2)} m<span className="sm:hidden"> </span><br className="max-sm:hidden" />{time.toFixed(2)} s</span>
             </p>
           );
