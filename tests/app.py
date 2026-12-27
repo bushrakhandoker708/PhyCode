@@ -71,7 +71,11 @@ class App:
         self.open('login', path)
         self.fill(email=email, password=password)
         self.submit()
-        expect(self.form).to_have_count(0)
+        # Sign-in against the emulator plus the profile read took 5 to 8 s on this PC while the 3D home page loads.
+        # Allow 15 s, and print every slow one so that it is seen, not hidden.
+        started = time.time()
+        expect(self.form).to_have_count(0, timeout=15000)
+        if time.time() - started > 5: print(f'     slow sign-in: {time.time() - started:.1f} s on {path}', flush=True)
 
     def logout(self):
         button = self.page.get_by_role('button', name='Log out')
@@ -2842,7 +2846,7 @@ def _(a):
     if os.environ.get('NEXT_PUBLIC_PHI_ALIVE') == '1':
         # With the living Phi, playing on the home page opens Phi itself; the spark game is on the working pages.
         phi(a).get_by_test_id('phi-play').click()
-        expect(a.page.get_by_test_id('phi-stage-live')).to_be_visible()
+        expect(a.page.get_by_test_id('phi-stage-live')).to_be_attached()  # Its parts are fixed to the screen, so the box itself has no size.
         expect(a.page.get_by_test_id('phi-jump')).to_be_visible()
         a.page.get_by_test_id('phi-away').click()
         a.go('/experiment/gravity')
