@@ -67,6 +67,16 @@ export default function ExperimentPage() {
         <Image src="/labs/cards/rover.webp" alt="" width={1200} height={600} className="order-1 aspect-[2/1] h-full w-full object-cover md:order-2" unoptimized />
       </Link>
 
+      <Link href="/experiment/electricity" className="group mt-5 grid overflow-hidden rounded-lg bg-surface/85 hover:bg-elevated md:grid-cols-[3fr_2fr]" data-testid="electricity-card">
+        <Image src="/labs/cards/electricity.webp" alt="" width={1200} height={600} className="aspect-[2/1] h-full w-full object-cover" unoptimized />
+        <span className="flex flex-col items-start justify-center gap-2 p-6 lg:p-9">
+          <span className="text-lg font-semibold text-link">Electricity in 3D</span>
+          <span className="font-heading text-3xl leading-tight xl:text-4xl">What makes a lamp bright?</span>
+          <span className="block text-lg leading-snug">Read the meter, find V = I × R yourself, and use it on two lamps.</span>
+          <span className="mt-3 inline-flex min-h-[52px] items-center rounded bg-action px-7 text-xl font-semibold text-onAction group-hover:bg-actionHover">Switch it on</span>
+        </span>
+      </Link>
+
       <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <h2 className="text-4xl">Experiments</h2>
         <div role="group" aria-label="Subject" className="flex flex-wrap gap-2" data-testid="subjects">

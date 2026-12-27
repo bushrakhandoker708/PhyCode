@@ -43,6 +43,8 @@ export interface Ask {
   beside: THREE.Vector3;
   /** On a narrow screen it flies above this, because there is no room at the side. */
   above?: THREE.Vector3;
+  /** Its picture is small and wide on a phone, so it flies above there too. */
+  small?: boolean;
   /** What it looks at. */
   eyes?: THREE.Vector3;
   /** There is a flat ground at height 0. */
@@ -367,7 +369,7 @@ export class Quill {
     const edge = tall * 0.56 + 14;
     const x = free.left + free.width - edge + (2 * edge - free.width) * l;
     const under = Math.min(free.top + 118 + tall * 0.6, free.top + free.height - tall * 0.35);
-    const roof = ask.above && stage.upright ? stage.project(ask.above) : null;
+    const roof = ask.above && (stage.upright || (ask.small && stage.width < 640)) ? stage.project(ask.above) : null;
     const high = under + (roof ? (Math.min(under, roof.y - tall * 0.42) - under) * l : 0) - Math.sin(Math.PI * l) * tall * 0.25;
     // The way down to the lower edge, and up again.
     const y = high + (free.top + free.height - tall * 0.5 - high) * soft(this.toLow);
