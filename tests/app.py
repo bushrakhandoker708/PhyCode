@@ -2103,7 +2103,7 @@ def _(a):
     a.page.keyboard.insert_text("def minimum_escape_velocity(low, high, epsilon):\n    while high - low > epsilon:\n        mid = (low + high) / 2\n        if escapes(mid):\n            high = mid\n        else:\n            low = mid\n    return low\n")
     a.page.get_by_test_id('run-code').click()
     mentor = a.page.get_by_test_id('mentor')
-    expect(mentor.get_by_test_id('diagnose-status')).to_contain_text('Phi Diagnose · On-device AI', timeout=60000)
+    expect(mentor.get_by_test_id('diagnose-status')).to_contain_text('Phi Diagnose · a small AI model we trained', timeout=60000)
     expect(mentor).not_to_contain_text('Which one did you return')  # the general question waits behind the hint
     for words, step, visual in [
         ('When high minus low got smaller than epsilon I stopped and returned low, because it was the closest.', 'When to stop', 'Watch where my loop stopped'),
@@ -2523,11 +2523,15 @@ def _(a):
 
 
 
-@test('T123', 'The front door: /demo offers Escape Earth, Phi investigating a faulty solution and the rover rescue, plus Phi Diagnose and the braking tour, and each opens its working page without an account')
+@test('T123', 'Start here on the home page (and the old /demo address): Break my algorithm, Escape Earth with its trained-AI link, and the rover rescue, plus the braking tour, each working without an account')
 def _(a):
+    # /demo became the start-here section of the home page on 27 Dec; the old address leads there.
     a.go('/demo')
-    expect(a.page.get_by_role('heading', level=1)).to_have_text('What happens when your code meets physics?')
+    a.page.wait_for_url('**/#start')
+    expect(a.page.locator('#start-title')).to_have_text('What happens when your code meets physics?')
     expect(a.page.get_by_test_id('demo-ways').locator('li')).to_have_count(3)
+    expect(a.page.get_by_test_id('demo-way-investigate')).to_contain_text('Break my algorithm')
+    expect(a.page.get_by_test_id('start-trained-ai')).to_have_attribute('href', '/mission/escape-from-earth?demo=1')
     a.page.get_by_test_id('demo-go-rover').click()
     a.page.get_by_test_id('rover-drive').click()
     expect(a.page.get_by_test_id('rover-phi')).to_contain_text('saved 33 energy units', timeout=15000)

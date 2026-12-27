@@ -64,10 +64,13 @@ const FirstScreen: React.FC<{ gap: React.RefObject<HTMLDivElement>; next: Recomm
           </p>
         )}
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/mission/escape-from-earth" className={`${primaryAction} text-lg max-sm:!px-4`} data-testid="hero-mission">Launch your first rocket</Link>
+          <Link href="/#start" className={`${primaryAction} text-lg max-sm:!px-4`} data-testid="hero-demo">Start here</Link>
           <button type="button" onClick={() => callPhi() || open()} className={`${secondaryAction} text-lg max-sm:!px-4`} data-testid="hero-phi">Meet Phi</button>
         </div>
-        <p className="mt-3 text-muted">No account needed. Your progress stays on this device.</p>
+        <p className="mt-3 text-muted">
+          No account needed.{" "}
+          <Link href="/mission/escape-from-earth" className="font-semibold text-link underline underline-offset-4" data-testid="hero-mission">Or launch your first rocket →</Link>
+        </p>
       </div>
       <div className="flex min-w-0 flex-col max-lg:pb-6 lg:py-6">
         <div className="pointer-events-auto max-lg:border-t max-lg:border-line/70 max-lg:pt-6">

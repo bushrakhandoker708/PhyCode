@@ -29,6 +29,8 @@ const nextConfig = {
       { source: '/missions', destination: '/practice', permanent: false },
       { source: '/laboratory', destination: '/experiment', permanent: false },
       { source: '/discover', destination: '/', permanent: false },
+      // The demo page became the start-here section of the home page.
+      { source: '/demo', destination: '/#start', permanent: false },
     ];
   },
   transpilePackages: ['react', 'react-dom'],
