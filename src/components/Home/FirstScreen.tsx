@@ -65,15 +65,10 @@ const FirstScreen: React.FC<{ gap: React.RefObject<HTMLDivElement>; next: Recomm
           </p>
         )}
         <div className="mt-6 flex flex-wrap gap-3">
-          <GuideStart className={`${primaryAction} text-lg max-sm:!px-4`} />
+          <GuideStart className={`${primaryAction} text-lg max-sm:!px-4`}>Start interactive demo →</GuideStart>
           <button type="button" onClick={() => callPhi() || open()} className={`${secondaryAction} text-lg max-sm:!px-4`} data-testid="hero-phi">Meet Phi</button>
         </div>
-        <p className="mt-3 text-muted">
-          No account needed.{" "}
-          <Link href="/#start" className="font-semibold text-link underline underline-offset-4" data-testid="hero-demo">See the three experiments</Link>
-          {" · "}
-          <Link href="/mission/escape-from-earth" className="font-semibold text-link underline underline-offset-4" data-testid="hero-mission">Launch your first rocket</Link>
-        </p>
+        <p className="mt-3 text-muted">No account required · Runs in your browser</p>
       </div>
       <div className="flex min-w-0 flex-col max-lg:pb-6 lg:py-6">
         <div className="pointer-events-auto max-lg:border-t max-lg:border-line/70 max-lg:pt-6">

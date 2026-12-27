@@ -1,8 +1,6 @@
 import Link from "next/link";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { secondaryAction } from "@/components/Feedback/StatusPanel";
-import PhiAvatar from "@/components/Phi/PhiAvatar";
-import { useQuill } from "@/components/Phi/PhiProvider";
 import { missionMap, routeEnergy, search, type Cell, type SearchName } from "@/mission/rover";
 
 const S = 20;
@@ -25,7 +23,6 @@ const Rover: React.FC<{ at: Cell; colour: string }> = ({ at, colour }) => (
 
 /** The rover map of the Last Signal mission, with both routes that its searches really find, driven at the same pace. Every number is calculated here. */
 export default function RoverCompare({ className = "" }: { className?: string }) {
-  const quill = useQuill();
   const map = useMemo(() => missionMap(), []);
   const routes = useMemo(() => {
     const one = (name: SearchName): Route => {
@@ -94,8 +91,7 @@ export default function RoverCompare({ className = "" }: { className?: string })
           </p>
           {done && step > 0 && (
             <div className="mt-4 flex items-center gap-3" data-testid="rover-phi">
-              {!quill.hidden && <PhiAvatar pose="curious" place="mark" size={48} reducedMotion={quill.quiet} />}
-              <p className="rounded-2xl border border-line bg-surface/80 px-4 py-2 leading-snug">Two more steps and we saved {saved} energy units? Interesting…</p>
+              <p className="rounded-2xl border border-line bg-surface/80 px-4 py-2 leading-snug"><span className="font-semibold text-link">Phi:</span> Two more steps and we saved {saved} energy units? Interesting…</p>
             </div>
           )}
           <Link href="/mission/last-signal" className="mt-4 inline-flex min-h-[44px] items-center text-lg underline underline-offset-4 hover:text-link">Write the rover&apos;s search yourself →</Link>
