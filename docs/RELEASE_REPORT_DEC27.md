@@ -45,7 +45,7 @@ A focused review before the release. This is not a full security audit, and the 
 - Load or abuse at scale; the rate limits are kept in each server's memory, so several Vercel instances each have their own count.
 - A Content Security Policy.
 - Screen readers beyond the automated checks of names and focus.
-- Safari, Firefox and 200% zoom of Phi's overlay. The smallest and largest settings were not run in 3D for the velocity laboratory and the largest buoyancy value.
+- Safari, Firefox and 200% zoom of Phi's overlay. The smallest and largest settings were not run in 3D for the velocity laboratory.
 - Nine of Phi's sentences have no recording and are shown as text only.
 - A hydration warning on /learn in development (a difference in the 14th digit of a circle's position), with no visible effect.
 
