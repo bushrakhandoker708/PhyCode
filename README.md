@@ -4,15 +4,15 @@ An interactive physics laboratory where students write Python, watch their code 
 
 LeetCode tells you whether your algorithm passes. PhyCode shows you what happens when it fails, investigates why, and helps you discover the science underneath.
 
-**Live:** https://phy-code.vercel.app/ · **Start here:** [/demo](https://phy-code.vercel.app/demo). No account needed for anything below.
+**Live:** https://phy-code.vercel.app/ · **Start here:** the home page, then the three experiments below its first screen. Direct links: [Break my algorithm](https://phy-code.vercel.app/phi-investigates) · [Escape Earth](https://phy-code.vercel.app/investigate/escape-earth) · [Rescue the rover](https://phy-code.vercel.app/#rover) · [Phi Diagnose, our trained AI](https://phy-code.vercel.app/mission/escape-from-earth?demo=1). No account needed.
 
-The live site runs the tested version `a857606` (24 Dec). Phi's investigation and /phi-investigates, the three-card /demo, the Parallel Universe Debugger, Ask Phi beside the film, /research and Today in the Journal are on the `forgehacks-dec-2026` branch and go live only with the next release. Facts about Phi, checked against the code: [docs/PHI_FACTS.md](docs/PHI_FACTS.md).
+The live site runs the tested version `a857606` (24 Dec). Phi's investigation and /phi-investigates, the start-here section of the home page, the Parallel Universe Debugger, Ask Phi beside the film, /research and Today in the Journal are on the `forgehacks-dec-2026` branch and go live only with the next release. Facts about Phi, checked against the code: [docs/PHI_FACTS.md](docs/PHI_FACTS.md).
 
 Entry for ForgeHacks, December 2026 (AI + Education).
 
 ## Three things to try
 
-All three are on [/demo](https://phy-code.vercel.app/demo), with no account and a working example to start from.
+All three are in the start-here section of the home page, with no account and a working example to start from. The old address /demo leads there.
 
 | | The question | What happens |
 |---|---|---|
@@ -20,7 +20,7 @@ All three are on [/demo](https://phy-code.vercel.app/demo), with no account and 
 | 🧠 **Break my algorithm** | Why is my answer wrong? | Give Phi a faulty energy formula. Phi keeps the mass fixed, doubles the speed, and shows your code's numbers beside the physics: your answer doubles, the energy grows four times. It asks you for the relationship before it says anything about the mistake. |
 | 🌙 **Rescue the rover** | Why can travelling further save energy? | Two searches drive the same Moon map at once: BFS takes 36 moves and 126 energy, Dijkstra 38 moves and 93 energy. |
 
-Also on /demo: Phi Diagnose telling two explanations of the same wrong code apart, Phi breaking code that passes every test, and the 90-second braking tour ("the missing 14 metres").
+Also there: Phi Diagnose telling two explanations of the same wrong code apart, Phi breaking code that passes every test, and the 90-second braking tour ("the missing 14 metres").
 
 ## How it fits together
 
@@ -132,7 +132,7 @@ Phi works without any AI model: written explanations, a search over this project
 
 ## 🚀 Usage
 
-1. **Start**: open `/demo` for the three demonstrations, or `/` to ask a question.
+1. **Start**: open `/` and scroll to Start here for the three experiments, or ask a question.
 2. **Problems**: `/problems`. Python, in the browser, no sign-in needed.
 3. **Investigations**: `/investigate/escape-earth`, `/investigate/stop-the-car`, `/investigate/car-and-truck`.
 4. **Journal**: `/review`.

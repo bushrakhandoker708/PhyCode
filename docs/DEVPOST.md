@@ -56,9 +56,9 @@ Everything works without an account. Work is kept in the browser, and one button
 
 | Part | Kind | Where a judge finds it |
 | --- | --- | --- |
-| Phi Diagnose v3 | a small text classifier we trained (TF-IDF and a linear SVM), running in the browser | /demo, "two explanations of the same wrong code", in the mission Escape from Earth |
-| Phi investigates | a search: it picks the test case that best separates the possible mistakes, and the physics engine runs it | /demo, "Watch Phi investigate a wrong program", and /phi-investigates |
-| Break my algorithm | a search for a failing case, shrunk to the smallest one, run by the physics engine | /demo, "Run code that passes" |
+| Phi Diagnose v3 | a small text classifier we trained (TF-IDF and a linear SVM), running in the browser | home page, Start here, "Try our trained AI" on the Escape Earth card (the mission Escape from Earth) |
+| Phi investigates | a search: it picks the test case that best separates the possible mistakes, and the physics engine runs it | home page, Start here, "Break my algorithm" (/phi-investigates) |
+| Break my algorithm | a search for a failing case, shrunk to the smallest one, run by the physics engine | home page, Start here, "Ask Phi to break code that passes every test" |
 | Phi's conversation and the answers beside films | written rules and checked texts with word matching. Not machine learning, and not a language model | the Ask Phi button on every page |
 | Every number on screen | the physics engine | everywhere |
 
@@ -118,6 +118,9 @@ next.js, react, typescript, tailwindcss, three.js, python, skulpt, scikit-learn,
 ## Links
 
 - Live: https://phy-code.vercel.app/
-- Start here: https://phy-code.vercel.app/demo
+- Start here: https://phy-code.vercel.app/ (the three experiments are right below the first screen)
+- Break my algorithm: https://phy-code.vercel.app/phi-investigates
+- Escape Earth: https://phy-code.vercel.app/investigate/escape-earth
+- Our trained AI, Phi Diagnose: https://phy-code.vercel.app/mission/escape-from-earth?demo=1
 - Research: https://phy-code.vercel.app/research
 - Code: https://github.com/bushrakhandoker708/PhyCode
