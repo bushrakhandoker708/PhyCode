@@ -20,8 +20,10 @@ import type { Equation } from "@/learn/equations";
 import { show, type Env } from "@/learn/expr";
 import { carts, nameOf } from "@/labs/compare";
 import Flat from "./Flat";
+import PullRule from "./PullRule";
 import Result from "./Result";
 import Scale from "./Scale";
+import { useCompanion } from "./useCompanion";
 
 const View3D = dynamic(() => import("./View3D"), { ssr: false });
 const CodePanel = dynamic(() => import("./CodePanel"), { ssr: false });
@@ -267,8 +269,10 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
     } catch {} // The student closed the share sheet.
   };
 
+  const phi = useCompanion(equation.id === "second-law", playing ? "focused" : won ? "ready" : "curious");
   const look: Look = useMemo(
     () => ({
+      quill: phi,
       values,
       run,
       guess: marker,
@@ -281,7 +285,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
       camera,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [values, run, marker, goal, task, record.tries, done, mode, arrows, camera, equation.id],
+    [phi, values, run, marker, goal, task, record.tries, done, mode, arrows, camera, equation.id],
   );
   const vars = (mode === "code" ? equation.vars : dials).filter((v) => mode !== "play" || !(v.id in task.fixed));
   const off = done && last ? (goal !== null ? last.result - goal : null) : null;
@@ -407,8 +411,11 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
         </div>
       )}
 
-      <div ref={bar} className={`z-10 pointer-events-none absolute bottom-0 left-0 bg-gradient-to-t from-paper via-paper/90 to-transparent [&_button]:pointer-events-auto [&_input]:pointer-events-auto  pb-4 pl-4 pr-[5.5rem] pt-8 sm:pl-6 ${mode === "code" ? "right-0 max-sm:hidden sm:right-[27rem]" : "right-0"}`}>
-        {done && mode === "play" && last && goal !== null && (
+      <div ref={bar} className={`z-10 pointer-events-none absolute bottom-0 left-0 bg-gradient-to-t from-paper via-paper/90 to-transparent [&_button]:pointer-events-auto [&_input]:pointer-events-auto  pb-4 pl-4 ${equation.id === "second-law" ? "pr-32" : "pr-[5.5rem]"} pt-8 sm:pl-6 ${mode === "code" ? "right-0 max-sm:hidden sm:right-[27rem]" : "right-0"}`}>
+        {done && mode === "play" && last && goal !== null && equation.id === "second-law" && (
+          <PullRule box={card} key={record.tries.length} tries={record.tries} goal={goal} next={task.goals[(task.goals.indexOf(goal) + 1) % task.goals.length]} won={Boolean(won)} found={Boolean(record.rule)} onFound={() => patch({ rule: true })} />
+        )}
+        {done && mode === "play" && last && goal !== null && equation.id !== "second-law" && (
           <Result
             box={card}
             key={record.tries.length}
@@ -429,8 +436,8 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             {said && !done && <span className="text-muted">{said}</span>}
             {done && mode !== "play" && <strong className="text-2xl font-semibold max-sm:text-lg">{said}.</strong>}
           </p>
-          {task.scale && view === "3d" && (moving || done || mode !== "play") && <Scale look={look} time={time} unit={task.unit ?? equation.unit} name={equation.result} />}
-          <dl className={`flex gap-4 max-sm:-mr-16 max-sm:gap-3 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving ? "" : done ? "max-sm:hidden" : mode === "play" ? "hidden" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
+          {task.scale && view === "3d" && (moving || (done && equation.id !== "second-law") || mode !== "play") && <Scale look={look} time={time} unit={task.unit ?? equation.unit} name={equation.result} />}
+          <dl className={`flex gap-4 ${equation.id === "second-law" ? "" : "max-sm:-mr-16"} max-sm:gap-3 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving ? "" : done ? "max-sm:hidden" : mode === "play" ? "hidden" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
             {[...(task.timeless ? [] : [["Time", clockOf(time, run.length)]]), ...f].map(([name, value]) => (
               <div key={name} className="text-right">
                 <dt className="font-sans text-xs text-muted">{name}</dt>
