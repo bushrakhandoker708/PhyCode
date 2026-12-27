@@ -2408,8 +2408,7 @@ def _(a):
 
 @test('T100', 'The 90-second tour: the real braking problem with a labelled example answer, each step ticked only when done, and nothing written to the visitor\'s record')
 def _(a):
-    a.go('/demo')
-    a.page.get_by_test_id('demo-start').click()
+    a.go('/solve/latest-brake?journey=demo')  # Linked from the home page's Learn list since the demo page moved, 27 Dec.
     expect(a.page.get_by_test_id('demo-bar')).to_contain_text('Nothing you do on this tour is saved')
     a.page.wait_for_timeout(1500)
     a.page.get_by_test_id('problem-submit').click()
@@ -2536,13 +2535,13 @@ def _(a):
     a.page.get_by_test_id('rover-drive').click()
     expect(a.page.get_by_test_id('rover-phi')).to_contain_text('saved 33 energy units', timeout=15000)
     for testid, url, ready in (('demo-go-escape', '**/investigate/escape-earth', 'h1'), ('demo-go-investigate', '**/phi-investigates', 'h1'),
-                               ('demo-go-phi', '**/mission/escape-from-earth?demo=1', '[data-testid=two-mine]')):
+                               ('start-trained-ai', '**/mission/escape-from-earth?demo=1', '[data-testid=two-mine]')):
         a.go('/demo')
         a.page.get_by_test_id(testid).click()
         a.page.wait_for_url(url)
         expect(a.page.locator(ready).first).to_be_visible(timeout=30000)
-    a.go('/demo')
-    a.page.get_by_test_id('demo-start').click()
+    a.go('/')
+    a.page.get_by_role('link', name='90-second braking tour').click()
     expect(a.page.get_by_test_id('demo-bar')).to_be_visible()
     assert not a.problems, a.problems
 
@@ -2649,9 +2648,7 @@ def _(a):
 
 @test('T127', 'Break my algorithm from /demo: a labelled example passes every test, Phi breaks it at the smallest case, the repair survives a second attempt, and nothing is saved')
 def _(a):
-    a.go('/demo')
-    a.page.get_by_test_id('demo-go-break').click()
-    a.page.wait_for_url('**/solve/kinetic-energy?journey=demo')
+    a.go('/solve/kinetic-energy?journey=demo')  # The /demo link to it went when the demo page moved, 27 Dec.
     bar = a.page.get_by_test_id('demo-bar')
     expect(bar).to_contain_text('Nothing you do on this tour is saved')
     expect(a.page.locator('.cm-content').first).to_contain_text('hides a limit', timeout=30000)

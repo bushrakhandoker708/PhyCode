@@ -18,7 +18,7 @@ import StartHere from "./StartHere";
 export const BEGIN = journeyHref("latest-brake");
 const TEXT = "underline decoration-line underline-offset-4 hover:text-link hover:decoration-action";
 const GROUPS: [string, [string, string][]][] = [
-  ["Learn", [["Learn a concept", "/learn"], ["Films", "/films"], ["Today's scientific mystery", "/mystery"], ["Start here: three experiments", "/#start"]]],
+  ["Learn", [["Learn a concept", "/learn"], ["Films", "/films"], ["Today's scientific mystery", "/mystery"], ["Start here: three experiments", "/#start"], ["90-second braking tour", "/solve/latest-brake?journey=demo"]]],
   ["Practise", [["Problems", "/problems"], ["Missions", "/practice"], ["Coding roadmap", "/dsa"]]],
   ["Improve", [["Your Journal", "/review"], ["My code gives the wrong result", "/practice/debug"], ["Revise for an exam", "/review#session"], ["Test an AI answer", "/experiment/claims/inverse-square"]]],
 ];

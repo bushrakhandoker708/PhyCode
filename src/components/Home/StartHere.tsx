@@ -1,7 +1,6 @@
 import Link from "next/link";
 import React from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
-import { DEMO_PROBLEM, DEMO_QUERY } from "@/problems/demo";
 
 /**
  * Start here: the three experiences a newcomer, or a judge, should try first, straight below the first screen.
@@ -27,7 +26,6 @@ const WAYS = [
     alt: "A rocket launching from Earth in the Escape Earth investigation",
     href: "/investigate/escape-earth",
     go: "Launch",
-    extra: { href: "/mission/escape-from-earth?demo=1", label: "Try our trained AI", note: "In the Escape from Earth mission, explain a mistake in English, Bengali or Banglish and Phi Diagnose chooses the help. The model is used only in that mission." },
   },
   {
     id: "rover",
@@ -43,7 +41,7 @@ const WAYS = [
 
 export default function StartHere({ className = "" }: { className?: string }) {
   return (
-    <section id="start" className={`scroll-mt-24 ${className}`} aria-labelledby="start-title">
+    <section id="start" className={`scroll-mt-28 ${className}`} aria-labelledby="start-title">
       <p className="text-sm font-semibold uppercase tracking-wider text-link">Start here · no account</p>
       <h2 id="start-title" className="mt-1 text-4xl leading-tight sm:text-5xl">What happens when your code meets physics?</h2>
       <p className="mt-3 text-xl">Three experiments. Start immediately.</p>
@@ -61,32 +59,20 @@ export default function StartHere({ className = "" }: { className?: string }) {
               <Link href={w.href} className={`${i === 0 ? primaryAction : secondaryAction} mt-4 justify-center`} data-testid={`demo-go-${w.id}`}>
                 {w.go} →
               </Link>
-              {"extra" in w && (
-                <p className="mt-3 text-sm text-muted">
-                  <Link href={w.extra.href} className="font-semibold text-link underline underline-offset-4" data-testid="start-trained-ai">{w.extra.label} →</Link> {w.extra.note}
-                </p>
-              )}
             </div>
           </li>
         ))}
       </ul>
 
       <p className="mt-6 text-base text-muted" data-testid="demo-more">
-        <Link href="/ai-evidence" className="text-link underline underline-offset-4" data-testid="demo-research">How the AI works</Link>
+        <Link href="/mission/escape-from-earth?demo=1" className="font-semibold text-link underline underline-offset-4" data-testid="start-trained-ai">Try our trained AI</Link>
+        <span data-testid="demo-go-phi-note">: explain a mistake in English, Bengali or Banglish and Phi Diagnose chooses the help (used only in the Escape from Earth mission)</span>
         {" · "}
-        <Link href="/mission/escape-from-earth?demo=1" className="text-link underline underline-offset-4" data-testid="demo-go-phi">Phi Diagnose, our trained classifier</Link>
+        <Link href="/ai-evidence" className="text-link underline underline-offset-4" data-testid="demo-research">How the AI works</Link>
         {" · "}
         <Link href="/experiment" className="text-link underline underline-offset-4">All laboratories</Link>
         {" · "}
         <Link href="/research" className="text-link underline underline-offset-4" data-testid="demo-evidence">Evaluation results</Link>
-      </p>
-
-      <p className="mt-4 text-base text-muted">
-        Also:{" "}
-        <Link href={`/solve/kinetic-energy?${DEMO_QUERY}`} className="text-link underline underline-offset-4" data-testid="demo-go-break">Ask Phi to break code that passes every test</Link>
-        {" · "}
-        <Link href={`/solve/${DEMO_PROBLEM}?${DEMO_QUERY}`} className="text-link underline underline-offset-4" data-testid="demo-start">The missing 14 metres, a 90-second braking tour</Link>
-        . These are the same pages every learner uses: your code runs in your browser and nothing from the tour is saved.
       </p>
     </section>
   );
