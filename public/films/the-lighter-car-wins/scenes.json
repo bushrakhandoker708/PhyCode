@@ -1,0 +1,54 @@
+{
+ "film": "the-lighter-car-wins",
+ "length": 81.7,
+ "scenes": [
+  {
+   "id": "duel",
+   "start": 0,
+   "end": 8.75,
+   "seen": "A truck of 2,000 kg drives at 30 km/h, a car of 1,000 kg at 60 km/h."
+  },
+  {
+   "id": "push",
+   "start": 8.75,
+   "end": 18.29,
+   "seen": "Truck and car push a piston that pushes back with the same steady force of 50 kN."
+  },
+  {
+   "id": "result",
+   "start": 18.29,
+   "end": 25.71,
+   "seen": "The truck pushes 1.39 m, 69.4 kJ. The light car pushes 2.78 m, 138.9 kJ."
+  },
+  {
+   "id": "alone",
+   "start": 25.71,
+   "end": 35.81,
+   "seen": "One car of 1,000 kg speeds up from 10 to 20 m/s. The energy curve rises from 50 kJ to 200 kJ."
+  },
+  {
+   "id": "square",
+   "start": 35.81,
+   "end": 44.35,
+   "seen": "A square with the side v grows to 2 v and holds four copies, then to 3 v and holds nine."
+  },
+  {
+   "id": "half",
+   "start": 44.35,
+   "end": 61.39,
+   "seen": "A graph of a car that slows evenly to zero. The top of the triangle fits into the gap, so the average speed is half of v."
+  },
+  {
+   "id": "repair",
+   "start": 61.39,
+   "end": 73.54,
+   "seen": "Python: return m * v**2 says 100,000 J, so the car should push the piston 2.0 m. It pushes 1.0 m, 50,000 J. A second run with 0.5 * says 50,000 J and 1.0 m, like the car."
+  },
+  {
+   "id": "back",
+   "start": 73.54,
+   "end": 81.7,
+   "seen": "The car drives backwards at 20 m/s. Forwards it had 200 kJ. Backwards there is a question mark."
+  }
+ ]
+}
