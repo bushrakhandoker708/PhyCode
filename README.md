@@ -2,6 +2,8 @@
 
 An interactive physics laboratory where students write Python, watch their code control simulations, and investigate mistakes with an intelligent learning companion, Phi.
 
+Coding platforms let you practise code, physics simulators let you explore phenomena, and AI tutors explain. PhyCode brings the three together: your code drives the experiment, your mistakes become visible, and Phi helps you discover why.
+
 LeetCode tells you whether your algorithm passes. PhyCode shows you what happens when it fails, investigates why, and helps you discover the science underneath.
 
 **Live:** https://phy-code.vercel.app/ · **Start here:** the home page, then the three experiments below its first screen. Direct links: [Break my algorithm](https://phy-code.vercel.app/phi-investigates) · [Escape Earth](https://phy-code.vercel.app/investigate/escape-earth) · [Rescue the rover](https://phy-code.vercel.app/#rover) · [Phi Diagnose, our trained AI](https://phy-code.vercel.app/mission/escape-from-earth?demo=1). No account needed.

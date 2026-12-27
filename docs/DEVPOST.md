@@ -18,6 +18,15 @@ An interactive physics laboratory where students write Python, watch their code 
 
 What if curiosity could write code?
 
+## Why PhyCode
+
+| | What you do there |
+| --- | --- |
+| Coding platforms | practise writing code |
+| Physics simulators | explore physical phenomena |
+| AI tutors | ask questions and receive explanations |
+| **PhyCode** | **all three together: your code drives the experiment, your mistakes become visible, and Phi helps you discover why** |
+
 ## Tagline
 
 What if your code could change the universe?
