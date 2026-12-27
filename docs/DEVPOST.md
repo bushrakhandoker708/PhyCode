@@ -2,13 +2,13 @@
 
 Each section below is ready to paste into the matching Devpost box. Two places need your own words; they are marked **[yours]**. The volunteer section is a marked placeholder: fill it only from real sessions.
 
-Not live yet: Phi investigates (the search that chooses the test, and /phi-investigates; live has only the older rules in the Detective), Ask Phi beside the film, Phi's bird picture, voice and talk on the home page, the /films page, the Journal's record by kind, /research, the new /demo with its three demonstrations, the Parallel Universe Debugger and Today in the Journal are on the branch only. Facts about Phi are checked in docs/PHI_FACTS.md. The live site runs `a857606` until you approve the next release, so check every link before submitting.
+Not live yet: the new home page (headline, rover race, three ways in), the touchable Phi, Phi investigates (the search that chooses the test, and /phi-investigates; live has only the older rules in the Detective), Ask Phi beside the film, Phi's bird picture, voice and talk on the home page, the /films page, the Journal's record by kind, /research, the new /demo with its three demonstrations, the Parallel Universe Debugger and Today in the Journal are on the branch only. Facts about Phi are checked in docs/PHI_FACTS.md. The live site runs `a857606` until you approve the next release, so check every link before submitting.
 
 ---
 
 ## Tagline
 
-What happens when your code meets the laws of physics?
+What if your code could change the universe?
 
 ## Inspiration
 
@@ -22,6 +22,7 @@ PhyCode lets you write Python that decides something physical, then shows what y
 
 - **The missing 14 metres.** A braking answer forgets the driver's 0.7 s reaction time. At 20 m/s that is 14 metres. The car hits the barrier. You step through the code line by line, repair it, and replay. "What if?" replays the same moment with one thing changed, and the Parallel Universe Debugger runs your program beside the correct physics on one clock, so you can see where the two first differ.
 - **Escape Earth.** 1,024 possible launch speeds and ten test launches: find the slowest that escapes. Then write the binary search in Python and watch your own search fly.
+- **The Moon rover.** The shortest path isn't always the cheapest. On the same lunar map, breadth-first search finds 36 moves costing 126 energy; Dijkstra's algorithm finds 38 moves costing 93. Both rovers drive at once from the same battery, so you watch two extra moves save 33 energy (26.2%). The page calculates every number from the map.
 - **Break my algorithm.** Your code passes every test. Phi tries cases you never thought of, shrinks the first failure to the smallest one, and asks you why before it explains.
 - **Phi investigates.** When a program is wrong, Phi runs experiments on it, such as keeping the mass fixed and doubling the speed, to tell apart the wrong ideas that could explain it. When no experiment can decide, it asks the student instead of guessing.
 - **The Journal.** It remembers each mistake and how you repaired it. The same idea comes back in a new problem after 1, 3, 7 and 14 days. Every morning it suggests what to carry on, what to come back to and what to try, and says why. A sunflower's seeds show your real investigations and mistakes: no points, streaks or mastery percentages.
@@ -46,6 +47,7 @@ Everything works without an account. Work is kept in the browser, and one button
 - Fifteen small trained models and a language model answered more often, but were confidently wrong more often. We left them out. The whole comparison, the failures and the commands to repeat it are public at /research.
 - Phi Diagnose, on 150 frozen sentences, taught in 98 cases and chose the right step in 89; otherwise it asked a question.
 - **Asking Phi beside a film:** On 233 questions about one film, written by an AI and not by students, our rules reacted rightly to 179 (77%). A language model on our own computer, Gemma 4 (e4b, 7.5 billion parameters, 4-bit), got 118 (51%). We kept the rules, and the physics engine calculates every number. This covers one film and one small model, so it does not show that rules beat language models in general (version `7eef430`, never live). On whole conversations a newer version got 101 of 150 messages right but only 2 of 25 conversations right to the end, so Phi no longer says yes or no to typed sentences.
+- **A Phi with memory of the conversation** was tried twice more on fresh messages, each scored once: 178 of 216 right against 157 for the present version, then 142 of 198 against 112. Each time it missed one of the pass marks written beforehand, so it stays switched off.
 - All test programs and sentences were written with AI help, not by students.
 
 ## Challenges we ran into
