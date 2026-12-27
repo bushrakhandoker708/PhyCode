@@ -18,7 +18,7 @@ The fallback does not have the reaction-time fix: there, "What is reaction time?
 
 - `NEXT_PUBLIC_QUILL=1`: Phi's bird, greeting, the Play with Phi game and the home loading screen. Without it the site builds with the earlier gold spiral.
 - `NEXT_PUBLIC_PHI_ALIVE=1` (only together with the one above): the Phi you can touch, carry and watch jump. Leave it out if you want the release without it.
-- Leave `NEXT_PUBLIC_PHI_MEMORY` **unset**. That version missed a pass mark in each of its tests (178 of 216 against 157, then 142 of 198 against 112), so it stays off.
+- Leave `NEXT_PUBLIC_PHI_MEMORY` **unset**. That version missed pass marks in all three of its tests (178 of 216 against 157, 142 of 198 against 112, and 149, or 141 for the revised try, of 203 against 131), so it stays off.
 - Nothing else changes: no new keys, no paid services.
 
 ## What changes on the live site
