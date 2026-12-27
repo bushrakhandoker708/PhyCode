@@ -67,6 +67,8 @@ export default function ExperimentPage() {
         <Image src="/labs/cards/rover.webp" alt="" width={1200} height={600} className="order-1 aspect-[2/1] h-full w-full object-cover md:order-2" unoptimized />
       </Link>
 
+      <p className="mt-6"><Link href="/films" className="inline-flex min-h-[44px] items-center gap-2 text-lg text-link underline underline-offset-4" data-testid="lab-films"><span aria-hidden="true">▶</span> Watch the films: short narrated explanations with captions</Link></p>
+
       <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <h2 className="text-4xl">Experiments</h2>
         <div role="group" aria-label="Subject" className="flex flex-wrap gap-2" data-testid="subjects">
