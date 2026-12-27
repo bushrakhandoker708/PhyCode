@@ -1,3 +1,4 @@
+import "@/lib/safeStorage"; // First: pages keep working when the browser refuses storage.
 import "@/styles/globals.css";                // Global CSS styles
 import type { AppProps } from "next/app";     // Next.js App types
 import Head from "next/head";                 // For SEO meta tags

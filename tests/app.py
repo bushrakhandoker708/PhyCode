@@ -2973,6 +2973,8 @@ def _(a):
       }""")
     for path in ('/', '/experiment/gravity', '/solve/latest-brake', '/review', '/films', '/mission/escape-from-earth'):
         assert a.go(path).status == 200, path
+        a.page.wait_for_timeout(1000)
+        assert a.page.get_by_text('This page stopped working').count() == 0, (path, a.problems[-3:])
         expect(a.page.get_by_role('navigation', name='Main')).to_be_visible()
         a.page.wait_for_timeout(1500)
     problems = [p for p in a.problems if 'page error' in p]
