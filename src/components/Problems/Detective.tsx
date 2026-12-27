@@ -8,6 +8,9 @@ import { detect, META, plan, type Finding, type Series } from "@/problems/detect
 import { investigate, type Case } from "@/problems/investigator";
 import { LAWS } from "@/problems/suspects";
 import { lesson, question } from "@/problems/teach";
+import PhiAvatar from "@/components/Phi/PhiAvatar";
+import { useQuill } from "@/components/Phi/PhiProvider";
+import type { Pose } from "@/phi/quill";
 import TwoCases from "./TwoCases";
 
 type Run = { results?: { result?: unknown; error?: string }[]; error?: string; status?: string };
@@ -93,9 +96,12 @@ export default function Detective({ p, source, quiet, onWatch, onFound, onHelp }
   }, [p, source]);
 
   const read = useMemo(() => reading(source), [source]);
+  const quill = useQuill();
+  const face = (pose: Pose) => !quill.hidden && <PhiAvatar pose={pose} place="mark" size={52} reducedMotion={quill.quiet} />;
   if (found === "busy")
     return (
-      <p className="text-base text-muted" role="status" data-testid="detective-busy">
+      <p className="flex items-center gap-3 text-base text-muted" role="status" data-testid="detective-busy">
+        {face("thinking")}
         Phi is looking for the pattern in your numbers…
       </p>
     );
@@ -124,10 +130,16 @@ export default function Detective({ p, source, quiet, onWatch, onFound, onHelp }
 
   return (
     <section className="space-y-3 border-l-2 border-link pl-3 text-lg" aria-label="What your code believes" data-testid="detective">
-      <p className="text-sm font-semibold uppercase tracking-wider text-link">Measured</p>
-      <p className="font-semibold" data-testid="detective-belief">
-        {found.belief}
-      </p>
+      <div className="flex items-start gap-3">
+        {/* Pleased only after an answer that the page has checked. */}
+        {face(picked !== null && right && shape ? (picked === right.ratio ? "delighted" : "thinking") : study.level === "open" ? "unsure" : asks ? "curious" : "explaining")}
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-link">Measured</p>
+          <p className="font-semibold" data-testid="detective-belief">
+            {found.belief}
+          </p>
+        </div>
+      </div>
       {read && (
         <p className="text-base">
           Python reads line {read.line} as <code className="break-words">{read.grouped}</code>.
