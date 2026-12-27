@@ -1,4 +1,3 @@
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -645,7 +644,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
 };
 
 /** The living Phi is its own piece of code and comes after the page. Until then, and wherever it cannot come, the flat one is there. */
-const PhiAlive = dynamic(() => import("./alive/PhiAlive"), { ssr: false });
+let PhiAlive: typeof import("./alive/PhiAlive").default | null = null;
 
 /** The button on every page, the one sentence beside it, and the panel. */
 const PhiDock: React.FC = () => {
@@ -666,9 +665,20 @@ const PhiDock: React.FC = () => {
   // The page comes first: the model is asked for when the browser has nothing better to do.
   useEffect(() => {
     if (!aliveOn()) return;
-    const wait = setTimeout(() => setSettled(true), 1200);
-    return () => clearTimeout(wait);
-  }, []);
+    let gone = false;
+    const wait = setTimeout(async () => {
+      try {
+        PhiAlive ??= (await import("./alive/PhiAlive")).default;
+        if (!gone) setSettled(true);
+      } catch {
+        if (!gone) noBody();
+      }
+    }, 1200);
+    return () => {
+      gone = true;
+      clearTimeout(wait);
+    };
+  }, [noBody]);
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-phi-open", isOpen);
@@ -714,7 +724,7 @@ const PhiDock: React.FC = () => {
       </button>
     );
   const language: Lang = settings.language === "auto" ? state.tongue : settings.language;
-  if (aliveOn() && settled && !flat && quill.on && !quill.hidden && !hello && !WORLDS.test(router.pathname))
+  if (aliveOn() && settled && PhiAlive && !flat && quill.on && !quill.hidden && !hello && !WORLDS.test(router.pathname))
     return <PhiAlive dock={button} language={language} left={left} up={up} tucked={tucked} ask={open} failed={noBody} />;
   return (
     <div className={`fixed bottom-3 z-40 flex flex-col gap-2 sm:bottom-5 ${glide} ${side}`} style={moved} data-phi="dock">
