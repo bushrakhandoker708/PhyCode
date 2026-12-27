@@ -64,7 +64,9 @@ export default function RoverCompare({ className = "" }: { className?: string })
   const rows = map.grid.length;
   const cols = map.grid[0].length;
   const at = (r: Route) => r.path[Math.min(step, r.path.length - 1)] ?? map.start;
-  const left = (r: Route) => r.energy - (r.spent[Math.min(step, r.spent.length - 1)] ?? 0);
+  /** Both rovers start with the same battery: as much as the dearer route needs. */
+  const battery = Math.max(routes.bfs.energy, routes.dijkstra.energy);
+  const left = (r: Route) => battery - (r.spent[Math.min(step, r.spent.length - 1)] ?? 0);
   const line = (r: Route) => r.path.slice(0, Math.min(step, r.path.length - 1) + 1).map(([y, x]) => `${x * S + S / 2},${y * S + S / 2}`).join(" ");
   return (
     <section className={className} aria-labelledby="rover" data-testid="rover-compare">
@@ -73,7 +75,7 @@ export default function RoverCompare({ className = "" }: { className?: string })
           <p className="font-semibold text-link">Physics changes the algorithm</p>
           <h2 id="rover" className="mt-1 text-4xl leading-tight sm:text-5xl">The shortest path isn&apos;t always the cheapest.</h2>
           <p className="mt-4 text-lg leading-relaxed">
-            A rover on the Moon pays for every slope. Breadth-first search finds the fewest moves; Dijkstra&apos;s algorithm finds the least energy. Drive both at once.
+            A rover on the Moon pays for every slope. Breadth-first search finds the fewest moves; Dijkstra&apos;s algorithm finds the least energy. Both start with the same battery. Drive them at once.
           </p>
           <button type="button" onClick={drive} disabled={running} className={`${secondaryAction} mt-5 text-lg`} data-testid="rover-drive">
             {step ? "Drive them again" : "Drive both rovers"}
@@ -83,7 +85,7 @@ export default function RoverCompare({ className = "" }: { className?: string })
               <div key={k} className="border-t-4 pt-2" style={{ borderColor: LOOK[k].colour }}>
                 <dt className="text-muted">{LOOK[k].long}</dt>
                 <dd>{routes[k].moves} moves, {routes[k].energy} energy</dd>
-                <dd className="font-mono text-base text-muted" data-testid={`rover-left-${k}`} aria-hidden={running}>Energy still to spend: {left(routes[k])}</dd>
+                <dd className="font-mono text-base text-muted" data-testid={`rover-left-${k}`} aria-hidden={running}>Battery left: {left(routes[k])} of {battery}</dd>
               </div>
             ))}
           </dl>

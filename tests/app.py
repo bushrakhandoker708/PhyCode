@@ -2932,11 +2932,11 @@ def _(a):
     expect(box.get_by_test_id('rover-numbers')).to_contain_text('38 moves, 93 energy')
     expect(box.get_by_test_id('rover-saved')).to_have_text('2 extra moves save 33 energy (26.2%).')
     expect(box.get_by_role('img')).to_have_accessible_name(re.compile('36 moves and 126 energy.*38 moves and 93 energy'))
-    expect(box.get_by_test_id('rover-left-dijkstra')).to_contain_text('93')
+    expect(box.get_by_test_id('rover-left-dijkstra')).to_contain_text('Battery left: 126 of 126')
     box.get_by_test_id('rover-drive').click()
     expect(box.get_by_test_id('rover-phi')).to_contain_text('saved 33 energy units', timeout=20000)
-    expect(box.get_by_test_id('rover-left-bfs')).to_contain_text('still to spend: 0')
-    expect(box.get_by_test_id('rover-left-dijkstra')).to_contain_text('still to spend: 0')
+    expect(box.get_by_test_id('rover-left-bfs')).to_contain_text('Battery left: 0 of 126')
+    expect(box.get_by_test_id('rover-left-dijkstra')).to_contain_text('Battery left: 33 of 126')
     hrefs = a.page.get_by_test_id('intents').get_by_role('link').evaluate_all('ls => ls.map(l => l.getAttribute("href"))')
     for href in hrefs:
         assert a.page.request.get(URL + href.split('#')[0]).status == 200, href
