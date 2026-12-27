@@ -6,6 +6,18 @@ Not live yet: the new home page (headline, rover race, three ways in), the touch
 
 ---
 
+## Title
+
+PhyCode — See Your Code Come Alive
+
+## Short description
+
+An interactive physics laboratory where students write Python, watch their code control simulations, and investigate mistakes with an intelligent learning companion.
+
+## Thumbnail headline
+
+What if curiosity could write code?
+
 ## Tagline
 
 What if your code could change the universe?
@@ -57,7 +69,7 @@ No language model is connected on the public site. Gemma and fifteen small model
 - It missed two of five pass marks, so **Phi does not name mistakes. It asks.**
 - The present search, after a repair, on a fourth set of 132 programs, pointed at the mistake in 25 of 35 (the older rules in 21, too close to call) and pointed wrong 4 times (the rules 20). Over the second, third and fourth sets it accused none of 214 correct programs.
 - Fifteen small trained models and a language model answered more often, but were confidently wrong more often. We left them out. The whole comparison, the failures and the commands to repeat it are public at /research.
-- Phi Diagnose, on 150 frozen sentences, taught in 98 cases and chose the right step in 89; otherwise it asked a question.
+- Phi Diagnose, on 150 frozen AI-written sentences: 90.8% precision on the diagnoses it attempted (89 right of 98), with 98 of 150 covered (65%). For the rest it asked a question.
 - **Asking Phi beside a film:** On 233 questions about one film, written by an AI and not by students, our rules reacted rightly to 179 (77%). A language model on our own computer, Gemma 4 (e4b, 7.5 billion parameters, 4-bit), got 118 (51%). We kept the rules, and the physics engine calculates every number. This covers one film and one small model, so it does not show that rules beat language models in general (version `7eef430`, never live). On whole conversations a newer version got 101 of 150 messages right but only 2 of 25 conversations right to the end, so Phi no longer says yes or no to typed sentences.
 - **A Phi with a memory of the experiment** was tried on three fresh sets of messages, each scored once: 178 of 216 right against 157 for the present version, 142 of 198 against 112, and on the last set 149 (a revised try 141) of 203 against 131. Each time it missed pass marks written beforehand, so it stays switched off.
 - The conversation of the released Phi, scored on fresh messages: 132 of 192 messages right (scored at `47e7f87`), and in the newest closed test 131 of 203.

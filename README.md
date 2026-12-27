@@ -1,8 +1,8 @@
-# PhyCode: what happens when your code meets the laws of physics?
+# PhyCode — See Your Code Come Alive
+
+An interactive physics laboratory where students write Python, watch their code control simulations, and investigate mistakes with an intelligent learning companion, Phi.
 
 LeetCode tells you whether your algorithm passes. PhyCode shows you what happens when it fails, investigates why, and helps you discover the science underneath.
-
-You write Python that decides something physical: when a car must brake, how fast a rocket must go, how much energy a crash carries. PhyCode runs your code in a real simulation, shows what it did to the car or the rocket, and Phi, the built-in helper, tests your code to find the idea behind the mistake. It asks you rather than guessing, and the Journal remembers the mistake so it can come back in a new problem a few days later.
 
 **Live:** https://phy-code.vercel.app/ · **Start here:** [/demo](https://phy-code.vercel.app/demo). No account needed for anything below.
 
@@ -12,11 +12,33 @@ Entry for ForgeHacks, December 2026 (AI + Education).
 
 ## Three things to try
 
+All three are on [/demo](https://phy-code.vercel.app/demo), with no account and a working example to start from.
+
 | | The question | What happens |
 |---|---|---|
-| **The missing 14 metres** (`/demo`, first card) | Why did my car crash when my calculation said it would stop? | A braking answer forgets the driver's 0.7 s reaction time. The car hits the barrier. Step through the code line by line, repair it, then try to break your repair. |
-| **Escape Earth** (`/investigate/escape-earth`) | Can you search 1,024 launch speeds in ten attempts? | Find the slowest speed that escapes Earth with ten test launches, then write the binary search in Python and watch your own search fly. |
-| **Break my algorithm** (`/demo`, third card) | Can your program survive an experiment you never considered? | Code that passes every test hides a limit. Phi tries new cases, shrinks the first failure to the smallest one, and asks you why before it explains. |
+| 🚀 **Escape Earth** | Can you find the minimum escape speed in ten launches? | Search 1,024 launch speeds with ten test launches, then write the binary search in Python and watch your own search fly. |
+| 🧠 **Break my algorithm** | Why is my answer wrong? | Give Phi a faulty energy formula. Phi keeps the mass fixed, doubles the speed, and shows your code's numbers beside the physics: your answer doubles, the energy grows four times. It asks you for the relationship before it says anything about the mistake. |
+| 🌙 **Rescue the rover** | Why can travelling further save energy? | Two searches drive the same Moon map at once: BFS takes 36 moves and 126 energy, Dijkstra 38 moves and 93 energy. |
+
+Also on /demo: Phi Diagnose telling two explanations of the same wrong code apart, Phi breaking code that passes every test, and the 90-second braking tour ("the missing 14 metres").
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  S[Student's Python] -->|runs in a web worker, Skulpt| R[Run results]
+  R --> C{Physics checker}
+  P[Physics engine: braking, orbits, collisions] --> C
+  C -->|right| J[Journal and follow-ups]
+  C -->|wrong| D[Phi investigates: a search picks the most telling test]
+  D --> Q[Phi asks the student]
+  E[Student's explanation] --> M[Phi Diagnose: trained text classifier, in the browser]
+  M --> T[One teaching step, or a question]
+  P --> V[2D and 3D replays draw what the engine computed]
+  F[(Firebase, optional accounts)] --- J
+```
+
+Everything above runs in the browser except the optional accounts. No language model is connected on the public site.
 
 After a run, "What if?" replays the same situation with one thing changed (deciding earlier, a wet road), and on the braking and energy problems a wrong program runs beside the correct physics on one clock, so you can see where the two first differ.
 
@@ -26,7 +48,7 @@ When a program is wrong, Phi does not guess why. It runs experiments on the prog
 
 - **How:** Phi holds several possible wrong ideas (speed used once instead of squared, a missing reaction time, a units slip) and picks the test case that best separates them. Example: keep the mass fixed and double the speed. Physics gives four times the energy, a program that forgot the square gives two times.
 - **Measured on frozen test programs, pass marks written down first:** an earlier version of the search found the cause in **83 of 103** of 285 new programs, and another earlier version **15 of 34** on a second set. They accused **none of 158** correct programs. They missed two of five pass marks, **so Phi does not name mistakes. It only asks.** The present search, after a repair, was tested on a fourth set of 132 programs: it pointed at the mistake in 25 of 35 (the older rules in 21, too close to call) and pointed wrong 4 times (the rules 20). Over the second, third and fourth sets it accused none of 214 correct programs. These numbers belong together; please quote them together.
-- **Phi Diagnose**, a small trained text classifier in the Escape Earth mission, reads a student's explanation in English, Bengali or Banglish and picks a teaching step. On 150 frozen synthetic sentences it taught in 98 cases and chose the right step in 89 of them; otherwise it asked a question. It is labelled experimental.
+- **Phi Diagnose**, a small trained text classifier in the Escape Earth mission, reads a student's explanation in English, Bengali or Banglish and picks a teaching step. On 150 frozen AI-written sentences it chose the right step in 89 of the 98 it attempted (90.8% precision), with 98 of 150 covered (65%); otherwise it asked a question. It is labelled experimental.
 - **Asking Phi beside a film:** On 233 questions about one film, written by an AI and not by students, our rules reacted rightly to 179 (77%). A language model on our own computer, Gemma 4 (e4b, 7.5 billion parameters, 4-bit), got 118 (51%). We kept the rules, and the physics engine calculates every number. This covers one film and one small model, so it does not show that rules beat language models in general (version `7eef430`, never live). On whole conversations a newer version got 101 of 150 messages right but only 2 of 25 conversations right to the end, so Phi no longer says yes or no to typed sentences.
 - **What was rejected:** fifteen small trained models and a local language model (Gemma) were compared. They answered more often, but were confidently wrong more often, so they are not used for diagnosis. The comparison is on the /research page (on the branch; public once the next version is released).
 - **Not claimed:** no student has used PhyCode in a study yet, so there is no result on learning. All test programs and sentences were written with AI help, not by students. Passing many tests is not a proof.
