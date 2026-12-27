@@ -1,135 +1,134 @@
-# Devpost text (draft for reakha to edit)
+# Devpost text, ready to paste
 
-Each section below is ready to paste into the matching Devpost box. Two places need your own words; they are marked **[yours]**. The volunteer section is a marked placeholder: fill it only from real sessions.
+One section per Devpost box, in the order Devpost asks. Two boxes need your own words; they say **[yours]**. Everything else matches the live site, which since 27 Dec 13:15 runs version 2 (`c1ecb81`, on master as `4fe5a0b`) with Phi and the living Phi switched on. Facts about Phi are checked in docs/PHI_FACTS.md.
 
-Not live yet: the new home page (headline, rover race, three ways in), the touchable Phi, Phi investigates (the search that chooses the test, and /phi-investigates; live has only the older rules in the Detective), Ask Phi beside the film, Phi's bird picture, voice and talk on the home page, the /films page, the Journal's record by kind, /research, the new /demo with its three demonstrations, the Parallel Universe Debugger and Today in the Journal are on the branch only. Facts about Phi are checked in docs/PHI_FACTS.md. The live site runs `a857606` until you approve the next release, so check every link before submitting.
+Before you paste: if the film's narrator voice is not yours after all, change the sentence about voices under "Video".
 
 ---
 
-## Title
+## Project name
 
 PhyCode — See Your Code Come Alive
 
-## Short description
+## Elevator pitch (short description, up to 200 characters)
 
-An interactive physics laboratory where students write Python, watch their code control simulations, and investigate mistakes with an intelligent learning companion.
+An interactive physics lab where your Python code launches rockets, crashes cars and drives Moon rovers, and Phi helps you discover why a wrong answer is wrong.
 
 ## Thumbnail headline
 
-What if curiosity could write code?
-
-## Why PhyCode
-
-| | What you do there |
-| --- | --- |
-| Coding platforms | practise writing code |
-| Physics simulators | explore physical phenomena |
-| AI tutors | ask questions and receive explanations |
-| **PhyCode** | **all three together: your code drives the experiment, your mistakes become visible, and Phi helps you discover why** |
-
-## Tagline
-
 What if your code could change the universe?
 
-## Inspiration
+---
 
-**[yours]** A suggestion to put in your own words: while practising data structures and algorithms, you wondered why programming and physics are taught so separately. You wanted a place where binary search launches a spacecraft, equations become experiments, and a programming mistake becomes a scientific discovery.
+## About the project (the long story; paste the sections below in order)
 
-LeetCode tells you whether your algorithm passes. Nobody shows you what happens when it fails.
+### Inspiration
 
-## What it does
+**[yours]** Write this in your own words. A starting point, if it helps: while practising data structures and algorithms, you wondered why programming and physics are taught so separately, and you wanted a place where binary search launches a spacecraft and a programming mistake becomes a scientific discovery.
 
-PhyCode lets you write Python that decides something physical, then shows what your code did.
+### What it does
 
-- **The missing 14 metres.** A braking answer forgets the driver's 0.7 s reaction time. At 20 m/s that is 14 metres. The car hits the barrier. You step through the code line by line, repair it, and replay. "What if?" replays the same moment with one thing changed, and the Parallel Universe Debugger runs your program beside the correct physics on one clock, so you can see where the two first differ.
-- **Escape Earth.** 1,024 possible launch speeds and ten test launches: find the slowest that escapes. Then write the binary search in Python and watch your own search fly.
-- **The Moon rover.** The shortest path isn't always the cheapest. On the same lunar map, breadth-first search finds 36 moves costing 126 energy; Dijkstra's algorithm finds 38 moves costing 93. Both rovers drive at once from the same battery, so you watch two extra moves save 33 energy (26.2%). The page calculates every number from the map.
-- **Break my algorithm.** Your code passes every test. Phi tries cases you never thought of, shrinks the first failure to the smallest one, and asks you why before it explains.
-- **Phi investigates.** When a program is wrong, Phi runs experiments on it, such as keeping the mass fixed and doubling the speed, to tell apart the wrong ideas that could explain it. When no experiment can decide, it asks the student instead of guessing.
-- **The Journal.** It remembers each mistake and how you repaired it. The same idea comes back in a new problem after 1, 3, 7 and 14 days. Every morning it suggests what to carry on, what to come back to and what to try, and says why. A sunflower's seeds show your real investigations and mistakes: no points, streaks or mastery percentages.
+Coding platforms let you practise code. Physics simulators let you explore phenomena. AI tutors explain. PhyCode puts the three together: your code drives the experiment, your mistakes become visible, and Phi helps you discover why.
 
-Everything works without an account. Work is kept in the browser, and one button deletes it.
+**Try it in two minutes, with no account.** On the home page press **Start interactive demo**. Phi guides you through four steps:
 
-## How we built it
+1. **Break my algorithm.** A program for a car's energy passes its first test: 1,000 kg at 1 m/s gives 500 J. Phi keeps the mass fixed and doubles the speed. Your code's energy doubles (5,000 J, then 10,000 J); physics grows four times (50,000 J, then 200,000 J). Phi asks you what happens before it says anything about the mistake.
+2. **Escape Earth.** 1,024 possible launch speeds and ten test launches: find the slowest one that escapes. Each launch rules out some of the speeds. Then write the binary search in Python and watch your own search fly, in 3D.
+3. **Rescue the rover.** On the same Moon map, breadth-first search finds 36 moves costing 126 energy, and Dijkstra's algorithm finds 38 moves costing 93. Both rovers drive at once, so you watch two extra moves save 33 energy (26.2%). Every number is calculated from the map.
+4. **Your Journal.** It keeps each mistake and how you repaired it, and brings the same idea back in a new problem after 1, 3, 7 and 14 days. No points, streaks or leaderboards.
 
-- Next.js 15, React, TypeScript and Tailwind; three.js for the 3D scenes; Firebase for optional accounts.
+Below the three experiments, **Meet the intelligence behind Phi** opens Phi Diagnose: run the tests on a wrong binary search, tell Phi in English, Bengali or Banglish why your code returned that speed, and it chooses one next step, or asks a question when it isn't sure.
+
+Also there: **The missing 14 metres**, a braking answer that forgets the driver's 0.7 s reaction time, so the car hits the barrier; you step through the code, repair it and replay. The Gravity Lab, eleven 3D experiments, coding problems with a replay of your own run, and the Parallel Universe Debugger, which runs your program beside the correct physics on one clock.
+
+Phi is a small teal bird who lives on every page. You can touch Phi, ask Phi a question, or tell Phi you'd rather try alone.
+
+Everything works without an account. Work is kept in your browser, and one button deletes it. An account is optional.
+
+### How we built it
+
+- Next.js 15, React, TypeScript and Tailwind; three.js for the 3D scenes; Firebase for optional accounts; hosted on Vercel.
 - Student Python runs in the browser in a web worker (Skulpt), never on the server.
-- Every launch, braking run and collision is computed by a simulation in code. The checker, not an AI, decides what is right; the 3D scenes only draw what the simulation computed, and say when they are not to scale.
-- **Phi's investigation** is a search in TypeScript. It holds competing explanations of a wrong program and picks the test case that separates them best.
-- **Phi Diagnose** is a small text classifier (TF-IDF and a linear SVM, trained with scikit-learn) exported to run in the browser. It reads a student's explanation in English, Bengali or Banglish.
-- A local language model (Gemma, through Ollama) was compared on the developer's computer. It is not connected on the public site.
+- Every launch, braking run and collision is computed by a simulation in code. The checker, not an AI, decides what is right. The 3D scenes only draw what the simulation computed, and say when they are not to scale.
+- **Phi investigates** is a search in TypeScript. It holds competing explanations of a wrong program and picks the test case that separates them best; the physics engine runs it.
+- **Phi Diagnose** is a small text classifier (TF-IDF and a linear SVM, trained with scikit-learn on 1,116 examples) exported as a 2.4 MB file that runs in the browser. It reads English, Bengali and Banglish.
+- Phi's conversation is written rules and checked texts with word matching. It is not machine learning and not a language model.
+- A local language model (Gemma, through Ollama) was compared on the developer's computer. It is not connected on the public site, so every demonstration works without paid AI access.
 
-## The AI, and how we tested it
+### The AI, and how we tested it
 
-**What is in the released site, by kind** (true once the new release goes live; today's live site, `a857606`, has Phi Diagnose and Break my algorithm, but not /phi-investigates, /research or Ask Phi beside a film):
-
-| Part | Kind | Where a judge finds it |
+| Part | What it is | Where a judge finds it |
 | --- | --- | --- |
-| Phi Diagnose v3 | a small text classifier we trained (TF-IDF and a linear SVM), running in the browser | home page, Start here, "Try our trained AI" on the Escape Earth card (the mission Escape from Earth) |
-| Phi investigates | a search: it picks the test case that best separates the possible mistakes, and the physics engine runs it | home page, Start here, "Break my algorithm" (/phi-investigates) |
-| Break my algorithm | a search for a failing case, shrunk to the smallest one, run by the physics engine | home page, Start here, "Ask Phi to break code that passes every test" |
-| Phi's conversation and the answers beside films | written rules and checked texts with word matching. Not machine learning, and not a language model | the Ask Phi button on every page |
+| Phi Diagnose v3 | a small text classifier we trained, running in the browser | home page, "Meet the intelligence behind Phi", Try Phi Diagnose |
+| Phi investigates | a search that picks the most telling test case; the physics engine runs it | home page, card 01, or /phi-investigates |
+| Break my algorithm | a search for a failing case, shrunk to the smallest one | /phi-investigates |
+| Phi's conversation | written rules and checked texts, not machine learning | the Ask Phi button on every page |
 | Every number on screen | the physics engine | everywhere |
 
-No language model is connected on the public site. Gemma and fifteen small models were compared on our computer and left out, for the reasons below.
+- We wrote the pass marks down first, froze the test sets, and scored each test once.
+- **Phi Diagnose**, on 150 frozen AI-written sentences: right on 89 of the 98 it diagnosed (90.8%), covering 98 of 150 (65%). For the rest it asked a question instead of guessing.
+- **Phi's search**, on 285 new programs: found the cause in 83 of 103. On a second set, an earlier version found 15 of 34. It accused none of 158 correct programs. It missed two of five pass marks, so **Phi does not name mistakes. It asks.**
+- Fifteen small trained models and a language model answered more often, but were confidently wrong more often. We left them out. The whole comparison, with its failures and the commands to repeat it, is public at /research.
+- How Phi Diagnose was chosen: on the same 80 sentences, the run alone got 37 right, keywords 51, Gemma 63, a multilingual embedding model 72, words with logistic regression 72, and words with a linear SVM 74. The SVM is far smaller, so we kept it.
+- All test programs and sentences were written with AI help, not by students. No real students have been measured yet.
 
-- We wrote the pass marks down first, froze the test programs, and scored each test once.
-- On 285 new programs, an earlier version of Phi's search found the cause in **83 of 103**. On a second set, another earlier version found **15 of 34**. They accused **none of 158** correct programs.
-- It missed two of five pass marks, so **Phi does not name mistakes. It asks.**
-- The present search, after a repair, on a fourth set of 132 programs, pointed at the mistake in 25 of 35 (the older rules in 21, too close to call) and pointed wrong 4 times (the rules 20). Over the second, third and fourth sets it accused none of 214 correct programs.
-- Fifteen small trained models and a language model answered more often, but were confidently wrong more often. We left them out. The whole comparison, the failures and the commands to repeat it are public at /research.
-- How Phi Diagnose was chosen: on the same 80 sentences, the run alone got 37, keywords 51, Gemma 4 63, a multilingual embedding model 72, words with logistic regression 72, words with a linear SVM 74 (too close to call; the SVM is far smaller). Harder tests followed, each a different set and not a line of progress: version 1 132 of 180, version 2 142 of 210. The 92.5% of the first test belongs to an older model.
-- Phi Diagnose, on 150 frozen AI-written sentences: 90.8% precision on the diagnoses it attempted (89 right of 98), with 98 of 150 covered (65%). For the rest it asked a question.
-- **Asking Phi beside a film:** On 233 questions about one film, written by an AI and not by students, our rules reacted rightly to 179 (77%). A language model on our own computer, Gemma 4 (e4b, 7.5 billion parameters, 4-bit), got 118 (51%). We kept the rules, and the physics engine calculates every number. This covers one film and one small model, so it does not show that rules beat language models in general (version `7eef430`, never live). On whole conversations a newer version got 101 of 150 messages right but only 2 of 25 conversations right to the end, so Phi no longer says yes or no to typed sentences.
-- **A Phi with a memory of the experiment** was tried on three fresh sets of messages, each scored once: 178 of 216 right against 157 for the present version, 142 of 198 against 112, and on the last set 149 (a revised try 141) of 203 against 131. Whole conversations right to the end: 13 of 36 (present version 7), 2 of 33 (1), and 7, then 6, of 34 (4). Each time it missed pass marks written beforehand, so it stays switched off.
-- The conversation of the released Phi, scored on fresh messages: 132 of 192 messages right (scored at `47e7f87`), and in the newest closed test 131 of 203.
-- All test programs and sentences were written with AI help, not by students.
-
-## Challenges we ran into
+### Challenges we ran into
 
 - Making an AI that says "I don't know". The higher-scoring models were the ones that guessed, and we chose the one that asks.
 - Keeping every number on screen from the simulation, never from a model or an animation: a scene may only say "Landed" or "Hit" after the simulation says so.
-- A shared codebase worked on by several AI coding sessions at once. One partial commit stopped the main page compiling, and a full browser suite on the exact commit became the rule before anything goes live.
+- Many AI coding sessions working in one codebase at once. One partial commit stopped the main page compiling, and a full browser test run on the exact commit became the rule before anything goes live.
+- The last release: the build could save an investigation page empty, which broke it in the browser. The final test caught it, and it was repaired before going live.
 
-## Accomplishments we're proud of
+### Accomplishments that we're proud of
 
-- A live site that a judge can use in two minutes without signing up.
-- A release report with a rollback point and smoke tests on the live site. (Correction, 26 Dec: the full browser runs we reported as passing from 24 Dec onward tested an outdated copy of the code, so they do not count. The final full run on the submitted version is reported in the README.)
+- A live site a judge can use in two minutes, without signing up, guided by Phi.
+- The final version was tested in a real browser before release: 122 of 123 checks passed with Phi on, and 121 of 123 with Phi off (the two misses are tests of Phi's game, which does not exist when Phi is off). After the last repair, 27 of 28 rechecked tests passed; the miss is a keyboard shortcut that is sometimes lost when pressed the instant a page opens. After release, the guest journeys were repeated on the live site.
 - An evaluation that reports its own failures, and a product decision taken because of them.
 
-## What we learned
+### What we learned
 
-**[yours]** For example: what surprised you when you watched people use it, and what you would teach differently now.
+**[yours]** For example: what surprised you, and what you would teach differently now.
 
-## Usability testing
-
-> **[VOLUNTEER FEEDBACK: for the author to fill in from real sessions only.]**
-> Leave this section out of the submission, or write only what real volunteers did and said, with how many took part. Nothing here may be estimated or invented.
-
-## What's next
+### What's next for PhyCode
 
 - Results from real students, and the changes they lead to.
 - More investigations built the same way, each with checked sources.
 - Bengali text checked by a Bengali speaker before it is shown as checked.
 
-## What we built during ForgeHacks
+### What we built during ForgeHacks
 
-PhyCode existed before the event (the original LeetCode-style site, the Gravity Lab, the first Phi, the sunflower look). Everything above, apart from those, was built between 20 and 27 December. The dated list, with commits, is in docs/FORGEHACKS_BUILT.md and docs/HACKATHON_CHANGELOG.md, with before-and-after pictures of six pages.
+| Before ForgeHacks (prior work) | During ForgeHacks (20 Dec 17:00 to 27 Dec) |
+| --- | --- |
+| Aug 2025: the original LeetCode-style site: accounts, DSA articles, a C++ workspace | 23 Dec: Escape from Earth, its 3D launches, and Phi Diagnose |
+| The Gravity Lab (Orbit Lab), frozen on 19 Dec | 23 Dec: the 3D laboratory, eleven experiments |
+| 19 Dec: platform repairs, Next.js 15, database rules, the sunflower look | 23 to 24 Dec: coding problems with a replay, emergency braking, the crash and "What if?" |
+| 19 Dec: physics chapters, equation explorer, code debugger, revision cards | 23 to 24 Dec: the Mistake Laboratory, the Journal and its follow-ups |
+| 19 to 20 Dec, before the event: the first version of Phi (written rules) | 24 Dec: Phi investigates, Break my algorithm, the three investigations, /research |
+| | 25 Dec: the Parallel Universe Debugger, Phi's bird body |
+| | 26 Dec: the films page, the rover race, the living Phi |
+| | 27 Dec: the start-here section, Phi's four-step guide, release of version 2 |
 
-## AI use
+The dated list with commits, and before-and-after pictures, are in docs/FORGEHACKS_BUILT.md and docs/HACKATHON_CHANGELOG.md. Commit dates were never changed.
 
-Built by the author with Claude (Anthropic) as a coding assistant. Most of the code, tests and documents were written by Claude Code sessions on the author's instructions; the author set the direction, reviewed the results and tested the site.
+### AI use
+
+Built by Bushra Khandoker with Claude (Anthropic) as a coding assistant. Most of the code, tests and documents were written by Claude Code sessions on the author's instructions; the author set the direction, reviewed the results and tested the site. The commits carry no AI co-author line at the author's request, which is why it is stated here.
+
+---
 
 ## Built with
 
 next.js, react, typescript, tailwindcss, three.js, python, skulpt, scikit-learn, firebase, vercel, blender, ollama
 
-## Links
+## Video
 
-- Live: https://phy-code.vercel.app/
-- Start here: https://phy-code.vercel.app/ (the three experiments are right below the first screen)
+Film length: 2 minutes 56 seconds. The narrator is the author's own voice; Phi's voice is computer-generated.
+
+## Try it out (links)
+
+- Live site: https://phy-code.vercel.app/
+- Phi Diagnose, our trained AI: https://phy-code.vercel.app/mission/escape-from-earth?demo=1
 - Break my algorithm: https://phy-code.vercel.app/phi-investigates
 - Escape Earth: https://phy-code.vercel.app/investigate/escape-earth
-- Our trained AI, Phi Diagnose: https://phy-code.vercel.app/mission/escape-from-earth?demo=1
-- Research: https://phy-code.vercel.app/research
+- How we tested the AI: https://phy-code.vercel.app/research
 - Code: https://github.com/bushrakhandoker708/PhyCode

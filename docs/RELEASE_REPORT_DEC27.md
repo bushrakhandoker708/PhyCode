@@ -1,12 +1,12 @@
 # Security and reliability report: 27 December 2026
 
-A focused review before the release. This is not a full security audit, and the site is not claimed to be completely secure. Everything was checked on the local copy and the Firebase emulator; nothing was tested against the live site or the live database.
+A focused review before the release. This is not a full security audit, and the site is not claimed to be completely secure. Everything was checked on the local copy and the Firebase emulator. After the release (27 Dec 13:15) only the guest journeys were repeated on the live site, gently and one page at a time; nothing was tested against the live database.
 
 ## Confirmed issues
 
 | Issue | Severity | Affected feature | Resolution | Verification evidence | Remaining limitation |
 | --- | --- | --- | --- | --- | --- |
-| A leftover sample route `/api/hello` answered every visitor with the owner's full name | Low (personal data, no account data) | Server routes | Route removed (`4e72c07`) | T141: `/api/hello` gives 404 | The live site keeps it until the release |
+| A leftover sample route `/api/hello` answered every visitor with the owner's full name | Low (personal data, no account data) | Server routes | Route removed (`4e72c07`) | T141: `/api/hello` gives 404 | |
 | No basic safety headers: pages could be framed by other sites, and the server announced its framework | Low | Every page | `X-Content-Type-Options`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, a `Permissions-Policy` that refuses camera, microphone and location, and no `X-Powered-By` (`4e72c07`) | T141 reads the headers | No Content Security Policy yet: the 3D scenes, workers and video embeds would need it tested first |
 | Four high-severity advisories in dependencies: `es-toolkit` (through `recharts`) and `parse5` (through `jsdom` and `isomorphic-dompurify`) | Medium on paper; not reachable as far as we can see | Charts, HTML cleaning | Not changed on submission day: the `es-toolkit` issue is in its `template` helper, which the site does not call; the `parse5` one needs a breaking upgrade of `jsdom` | `npm audit --omit=dev`, 27 Dec | Upgrade after the event |
 | The home page takes more than 5 s to show its headline after Back from another page, because the 3D Earth is rebuilt | Low (speed) | Home page | Not changed; the test now waits up to 20 s and says why | T39 | Slower phones will wait longer |
@@ -15,7 +15,10 @@ A focused review before the release. This is not a full security audit, and the 
 | Escape closed Phi before the living Phi had loaded, and the keyboard focus was lost | Major (accessibility) | Phi, with the living Phi on | The button takes the focus when it appears (`08b00a8`) | T133; 320, 390 and 1366 px, closing early and late | |
 | "Play with Phi" did nothing with the living Phi on and no WebGL | Major | Phi | The flat play stage opens (`08b00a8`) | Seen with WebGL blocked | |
 | Closing Phi in the middle of a jump still started a sentence on landing | Minor | Phi's voice | `640ce66` | Play calls counted before (one extra) and after (none) | |
-| `[FILLED IN AFTER THE FINAL RUN]` | | | | | |
+| The build could save an investigation page empty while its parts were still loading; in the browser that gave hydration errors on /investigate/escape-earth | Major | The three investigation pages | The page waits for its parts before it is saved (`c1ecb81`) | Each saved page over 10 kB (escape-earth 15,874 bytes with Phi on, 15,424 off); no error on the live site after release | |
+| With reduced motion on, the living Phi kept moving on arrival | Minor (accessibility) | Phi, with the living Phi on | Phi draws a few pictures and then rests (`c1ecb81`) | T44 passed in the recheck | |
+| The "two students" panel in step 4 of Escape from Earth is 529 px wide on a 375 px phone | Minor (layout) | Escape from Earth, step 4 | Not in this release; fix `1cd9eee` on branch `phone-two-students` waits for its own yes | Measured in the browser: 529 px before, 375 px with the fix's style | Not yet tested as a build |
+| Alt+Shift+P can be lost when pressed the instant a page opens | Minor | Phi's keyboard shortcut | Not changed | T137, 5 of 5 after a 1.5 s wait | |
 
 ## Checked and found in order
 
@@ -39,7 +42,7 @@ A focused review before the release. This is not a full security audit, and the 
 
 ## Not verified
 
-- Anything on the live site or the live database. The live rules are the 19 Dec version; the proposed ones add the feedback, pilot and events collections and have not been published.
+- Anything on the live database, and anything on the live site beyond the guest journeys. The live rules are the 19 Dec version; the proposed ones add the feedback, pilot and events collections and have not been published.
 - Signing up with a real account on the live site.
 - A real phone. Phone sizes were tried in a desktop browser.
 - Load or abuse at scale; the rate limits are kept in each server's memory, so several Vercel instances each have their own count.
@@ -51,4 +54,4 @@ A focused review before the release. This is not a full security audit, and the 
 
 ## Rollback
 
-The live version `a857606` stays available: promote it again in Vercel, or use the tags `tester-a857606` and `rollback-live-5256018`. No database rule is published by this release.
+Since 13:15 the live version is `c1ecb81`. The earlier version `a857606` stays available: Instant Rollback to it in Vercel, or use the tags `tester-a857606` and `rollback-live-5256018`. No database rule is published by this release.

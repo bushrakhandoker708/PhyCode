@@ -8,7 +8,7 @@ LeetCode tells you whether your algorithm passes. PhyCode shows you what happens
 
 **Live:** https://phy-code.vercel.app/ · **Start here:** the home page, then the three experiments below its first screen. Direct links: [Break my algorithm](https://phy-code.vercel.app/phi-investigates) · [Escape Earth](https://phy-code.vercel.app/investigate/escape-earth) · [Rescue the rover](https://phy-code.vercel.app/#rover) · [Phi Diagnose, our trained AI](https://phy-code.vercel.app/mission/escape-from-earth?demo=1). No account needed.
 
-The live site runs the tested version `a857606` (24 Dec). Phi's investigation and /phi-investigates, the start-here section of the home page, the Parallel Universe Debugger, Ask Phi beside the film, /research and Today in the Journal are on the `forgehacks-dec-2026` branch and go live only with the next release. Facts about Phi, checked against the code: [docs/PHI_FACTS.md](docs/PHI_FACTS.md).
+The live site runs version 2, `c1ecb81` (on master as `4fe5a0b`), live since 27 Dec 13:15 UK, with Phi and the living Phi switched on. On the home page, "Start interactive demo" starts Phi's four-step guide. Facts about Phi, checked against the code: [docs/PHI_FACTS.md](docs/PHI_FACTS.md). Test results and known faults of this release: [docs/RELEASE_REPORT_DEC27.md](docs/RELEASE_REPORT_DEC27.md).
 
 Entry for ForgeHacks, December 2026 (AI + Education).
 
@@ -86,8 +86,10 @@ ForgeHacks ran from 20 Dec 2026 17:00 to 27 Dec 2026 17:00 UK. PhyCode existed b
 | 19 Dec: physics chapters, equation explorer, code debugger, revision cards (`bf1d0cf`) | 23 to 24 Dec: the Mistake Laboratory, the Journal and the follow-up schedule |
 | 19 to 20 Dec (last commit 02:47 on 20 Dec): the first version of Phi (`f0c0162`) | 24 Dec: Phi investigates (the Misconception Detective), Break my algorithm, the three investigations, /demo, the evidence page |
 | | 24 to 25 Dec: the Parallel Universe Debugger, the daily return and seeds, /research |
+| | 25 to 26 Dec: Phi's bird body, the films page, the rover race, the living Phi |
+| | 27 Dec: the start-here section, Phi's four-step guide, release of version 2 |
 
-Before-and-after pictures of six pages, the full list with commits, and the live release report: [docs/FORGEHACKS_BUILT.md](docs/FORGEHACKS_BUILT.md), [docs/HACKATHON_CHANGELOG.md](docs/HACKATHON_CHANGELOG.md), [release of a857606](docs/evidence-2026-12-24/release-a857606/README.md).
+Before-and-after pictures of six pages, the full list with commits, and the live release report: [docs/FORGEHACKS_BUILT.md](docs/FORGEHACKS_BUILT.md), [docs/HACKATHON_CHANGELOG.md](docs/HACKATHON_CHANGELOG.md), [release of a857606](docs/evidence-2026-12-24/release-a857606/README.md), [release of c1ecb81](docs/RELEASE_REPORT_DEC27.md).
 
 ## AI use and credits
 
