@@ -13,8 +13,8 @@ const WAYS = [
     what: "Can Phi find a mistake that passed your first test?",
     kind: "Code investigation",
     time: "1 min",
-    picture: "/demo/break.jpg",
-    alt: "Phi's investigation: a table of the program's energies beside the physics as the speed doubles",
+    picture: "/demo/energy.jpg",
+    alt: "The flag marks the 200 J the code predicted; the cart crushed the block to 4,000 J.",
     href: "/phi-investigates",
     go: "Investigate",
   },
@@ -24,8 +24,8 @@ const WAYS = [
     what: "Find the slowest escape speed in just ten launches.",
     kind: "Binary search",
     time: "2 min",
-    picture: "/demo/escape.jpg",
-    alt: "A rocket launching from Earth in the Escape Earth investigation",
+    picture: "/demo/earth.jpg",
+    alt: "A glowing rocket path from Earth: launched at 10.24 km/s, below escape speed, it goes out and falls back.",
     href: "/investigate/escape-earth",
     go: "Launch",
   },
@@ -35,8 +35,8 @@ const WAYS = [
     what: "Discover why travelling further can save energy.",
     kind: "Pathfinding",
     time: "20 sec",
-    picture: "/demo/rover.jpg",
-    alt: "Two rover routes on a grey Moon map, the shorter blue one and the cheaper gold one",
+    picture: "/demo/rover-3d.jpg",
+    alt: "Two rover routes on the Moon: the shortest, 36 moves and 126 energy, and the gold one around the ridge, 38 moves and 93 energy.",
     href: "/#rover",
     go: "Rescue",
   },
@@ -53,7 +53,7 @@ export default function StartHere({ className = "" }: { className?: string }) {
           <li key={w.id} className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface/85" data-testid={`demo-way-${w.id}`}>
             <div className="aspect-[16/10] w-full overflow-hidden border-b border-line bg-black">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={w.picture} alt={w.alt} width={800} height={500} loading={i === 0 ? "eager" : "lazy"} className="h-full w-full object-cover" />
+              <img src={w.picture} alt={w.alt} width={1200} height={800} loading={i === 0 ? "eager" : "lazy"} className="h-full w-full object-cover" />
             </div>
             <div className="flex flex-1 flex-col p-5">
               <p className="font-mono text-sm text-link" aria-hidden="true">0{i + 1}</p>
