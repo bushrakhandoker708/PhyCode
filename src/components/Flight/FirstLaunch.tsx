@@ -14,6 +14,8 @@ const whole = (km: number) => Number(km.toPrecision(3)).toLocaleString("en");
 const FirstLaunch: React.FC<{ ready: boolean; flying: number | null; moment: Moment | null; shown: number | null; launch: (v: number) => void; onTry: () => void; skip: () => void; calm: boolean; hunt: () => void }> = ({ ready, flying, moment, shown, launch, onTry, skip, calm, hunt }) => {
   const [text, setText] = useState(FIRST);
   const [busy, setBusy] = useState(false);
+  /** Counts the runs, so that the line that gives the speed lights up once for each. */
+  const [runs, setRuns] = useState(0);
   const [error, setError] = useState("");
   const touched = useRef(false);
   const card = useRef<HTMLDivElement>(null);
@@ -36,6 +38,7 @@ const FirstLaunch: React.FC<{ ready: boolean; flying: number | null; moment: Mom
     onTry();
     setError("");
     setBusy(true);
+    setRuns((n) => n + 1);
     const source = `def launch_speed():\n    return ${text.trim() || "None"}\n`;
     const { results, error: failed } = await runMission<{ results?: { result?: unknown; error?: string }[]; error?: string }>(source, "launch_speed", [{ args: [] }]);
     setBusy(false);
@@ -56,7 +59,8 @@ const FirstLaunch: React.FC<{ ready: boolean; flying: number | null; moment: Mom
     <div ref={card} className="max-w-md border-l-2 border-action bg-paper/80 px-4 py-3 backdrop-blur-sm" data-testid="hero-code">
       <form onSubmit={(e) => (e.preventDefault(), void run())}>
         <p className="font-mono text-base"><span className="text-link">def</span> launch_speed():</p>
-        <div className="mt-1 flex items-center gap-2 pl-4 font-mono text-base sm:pl-8">
+        <div className="relative mt-1 flex items-center gap-2 pl-4 font-mono text-base sm:pl-8">
+          {runs > 0 && <i key={runs} className="line-lit" aria-hidden="true" />}
           <label htmlFor="first-speed"><span className="text-link">return</span><span className="sr-only"> the launch speed in kilometres per second</span></label>
           <input id="first-speed" value={text} onChange={(e) => ((touched.current = true), setText(e.target.value.slice(0, 24)))} onFocus={(e) => e.currentTarget.select()} inputMode="decimal" autoComplete="off" spellCheck={false} className="h-11 w-16 rounded sm:w-20 border-2 border-action bg-elevated px-2 text-center text-2xl text-link" data-testid="first-speed" />
           <span className="text-muted">km/s</span>

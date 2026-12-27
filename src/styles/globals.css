@@ -476,6 +476,13 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math, 
 @keyframes quill-in { from { opacity: 0; transform: translateY(4px) scale(0.97); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .quill-in { animation: none; } }
 
+/* The line of code that a run uses: it lights up once and fades. */
+.line-lit { position: absolute; inset: -2px -6px; border-radius: 2px; background: rgb(var(--link) / 0.28); pointer-events: none; opacity: 0; animation: line-lit 700ms ease-out; }
+@keyframes line-lit { 0% { opacity: 0; } 20%, 45% { opacity: 1; } 100% { opacity: 0; } }
+/* A note about loading comes only when the wait is long enough to be noticed. */
+.late { animation: late 250ms 700ms ease-out backwards; }
+@keyframes late { from { opacity: 0; } }
+
 /* The hello before the home page. It goes away by itself, also when no script runs. */
 html[data-welcome="no"] .welcome { display: none; }
 .welcome { transition: opacity 0.4s; animation: welcome-ends 0.4s 7s forwards; }

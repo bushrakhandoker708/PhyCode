@@ -112,6 +112,9 @@ const EscapeScene: React.FC<{ phase: Phase; marks: Mark[]; science: boolean; ins
   return (
     <div className="absolute inset-0" data-testid="view-3d" data-ready={ready}>
       <div ref={host} className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "" : "opacity-0"}`} />
+      {!ready && (
+        <p className="late pointer-events-none absolute top-[42%] px-4 text-center font-mono text-base text-muted max-sm:text-left" style={{ left: insets.left, right: insets.right }} role="status" data-testid="earth-loading">The Earth is on its way…</p>
+      )}
       <div ref={tags} className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true" />
     </div>
   );
