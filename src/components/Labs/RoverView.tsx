@@ -3,6 +3,7 @@ import type { Clock } from "@/labs/clock";
 import type { Trace } from "@/labs/search";
 import { firstQuality, Stage } from "@/labs/three/stage";
 import type { Moon } from "@/labs/three/worlds/rover";
+import type { Companion } from "@/labs/three/quill";
 import type { Cell, Grid } from "@/mission/rover";
 
 export interface MoonLook {
@@ -14,7 +15,7 @@ export interface MoonLook {
 }
 
 /** Opens the Moon on a canvas and closes it again. Every number comes from outside. */
-const RoverView: React.FC<{ map: { grid: Grid; height: number[][]; start: Cell; goal: Cell }; look: MoonLook; clock: Clock; /** What the clock shows: squares examined, and the share of the route that is driven. */ at: () => [number, number]; press: (cell: Cell) => void; onFail: () => void; hand: React.MutableRefObject<Stage | null> }> = ({ map, look, clock, at, press, onFail, hand }) => {
+const RoverView: React.FC<{ map: { grid: Grid; height: number[][]; start: Cell; goal: Cell }; look: MoonLook; clock: Clock; /** What the clock shows: squares examined, and the share of the route that is driven. */ at: () => [number, number]; press: (cell: Cell) => void; onFail: () => void; hand: React.MutableRefObject<Stage | null>; phi: Companion | null }> = ({ map, look, clock, at, press, onFail, hand, phi }) => {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const moon = useRef<Moon | null>(null);
@@ -60,6 +61,10 @@ const RoverView: React.FC<{ map: { grid: Grid; height: number[][]; start: Cell; 
     moon.current?.set(look.now, look.others, look.rocks, look.prices, look.view);
     hand.current?.draw();
   }, [look, ready, hand]);
+  useEffect(() => {
+    moon.current?.phi(phi);
+    hand.current?.draw();
+  }, [phi, ready, hand]);
   return (
     <div className="absolute inset-0" data-testid="moon" data-ready={ready}>
       <div ref={host} className={`absolute inset-0 transition-opacity duration-300 ${ready ? "" : "opacity-0"}`} />

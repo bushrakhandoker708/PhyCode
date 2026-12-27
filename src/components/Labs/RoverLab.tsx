@@ -4,10 +4,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import TerrainCanvas from "@/components/Mission/TerrainCanvas";
 import TerrainMap from "@/components/Mission/TerrainMap";
+import { usePhi, useQuill } from "@/components/Phi/PhiProvider";
+import { useVoice } from "@/components/Phi/Voice";
 import { Clock } from "@/labs/clock";
 import { trace, type Trace } from "@/labs/search";
 import type { Stage } from "@/labs/three/stage";
 import { missionMap, SEARCHES, type Cell, type SearchName } from "@/mission/rover";
+import type { Pose } from "@/phi/quill";
+import { level } from "@/phi/voice";
 import type { MoonLook } from "./RoverView";
 
 const RoverView = dynamic(() => import("./RoverView"), { ssr: false });
@@ -57,6 +61,9 @@ const Flat: React.FC<{ clock: Clock; t: Trace; map: ReturnType<typeof missionMap
     </div>
   );
 };
+
+/** What Phi does follows only from the run: it wonders, it watches, and at the end it is glad or, without a way, unsure. */
+const poseOf = (t: Trace, step: number, playing: boolean): Pose => (playing ? "focused" : step < t.steps.length ? "curious" : t.path ? "ready" : "unsure");
 
 /** The numbers of the square that is examined now, and what the search does with them. */
 const Readout: React.FC<{ clock: Clock; t: Trace; least: number | null; known: boolean }> = ({ clock, t, least, known }) => {
@@ -177,6 +184,18 @@ export default function RoverLab() {
 
   const at = useCallback(() => moment(t, clock.time), [t, clock]);
   const look: MoonLook = useMemo(() => ({ now: t, others: plain.filter((x) => ran.includes(x.name) && x.name !== pick), rocks, prices, view }), [t, plain, ran, pick, rocks, prices, view]);
+  const quill = useQuill();
+  const { open: talk } = usePhi();
+  const { speaking } = useVoice();
+  // Only a new gesture draws the page again, not every square.
+  const [pose, setPose] = useState<Pose>("curious");
+  useEffect(() => {
+    const read = () => setPose(poseOf(t, moment(t, clock.time)[0], clock.playing));
+    read();
+    return clock.listen(read);
+  }, [clock, t]);
+  const [thrifty] = useState(() => typeof navigator !== "undefined" && Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData));
+  const phi = useMemo(() => (quill.hidden || thrifty ? null : { pose: speaking ? ("explaining" as const) : pose, draws: false, still: quill.quiet, tap: talk, speaks: speaking ? level : null }), [quill.hidden, quill.quiet, thrifty, pose, speaking, talk]);
   const block = useCallback((cell: Cell) => {
     if (same(cell, map.start) || same(cell, map.goal) || !map.grid[cell[0]][cell[1]]) return;
     setRan([]);
@@ -190,7 +209,7 @@ export default function RoverLab() {
       <section className="night relative flex flex-col bg-[#04060a] text-ink lg:h-[max(640px,calc(100svh-81px-var(--guide,0px)))] lg:flex-row" aria-label="The rover experiment" data-testid="rover-lab">
         {/* On a phone the Moon stays in view while the words and the buttons scroll under it. */}
         <div className="[&_button]:scroll-mt-28 relative h-[42svh] min-h-[270px] max-lg:[@media(min-height:600px)]:sticky max-lg:top-[81px] max-lg:z-10 lg:order-2 lg:h-auto lg:flex-1">
-          {flat ? <Flat clock={clock} t={t} map={now} /> : <RoverView map={map} look={look} clock={clock} at={at} press={block} onFail={fail} hand={hand} />}
+          {flat ? <Flat clock={clock} t={t} map={now} /> : <RoverView map={map} look={look} clock={clock} at={at} press={block} onFail={fail} hand={hand} phi={phi} />}
           <div className="absolute left-3 top-3 flex flex-wrap gap-2 [&>button]:bg-paper/80">
             {!flat && <>
               <button type="button" className={CHIP} aria-pressed={view === "map"} onClick={() => (hand.current?.straighten(), setView("map"))}>Whole map</button>
