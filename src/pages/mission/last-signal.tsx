@@ -1,5 +1,6 @@
 import Head from "next/head";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { python } from "@codemirror/lang-python";
 import LearnFrame from "@/components/Learn/LearnFrame";
@@ -170,6 +171,7 @@ export default function LastSignal() {
           Five ways to search the same map
         </h2>
         <p className="max-w-3xl text-lg">
+          <Link href="/experiment/rover" className="font-semibold text-link underline underline-offset-4" data-testid="rover-3d">See it in 3D on the Moon</Link>, or compare the searches here.
           The blue circle is the rover, the red square is the base. Each cell costs the energy needed to drive into it, from 1 on flat ground to 9 on steep slopes: brighter gold is dearer. Dark circles are craters. The rover moves up, down, left or right.
         </p>
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Search algorithm">
