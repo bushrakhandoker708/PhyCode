@@ -183,6 +183,8 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       if (still()) (leap = null), (state = "stand"), landed(planet);
     };
     const landed = (planet: Planet) => {
+      // Sent back to its corner in the middle of a jump, it comes down without a word.
+      if (!live.current.near) return;
       const up = (jumpOn(planet).height / TALL) * p.tall;
       setMarks((old) => [...old.filter((m) => m.planet !== planet), { planet, up, tall: p.tall }]);
       setOffers([]);
@@ -445,8 +447,8 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
           leap.from ||= now;
           const flight = jumpOn(leap.planet);
           const s = now - leap.from;
-          if (!s && leap.planet !== "earth") say("up", true), voice.now().made?.[SAYS.up[0].en] || chirp("whee");
-          if (leap.words !== null && !leap.said && s > leap.words) (leap.said = true), say("moon", true);
+          if (!s && near && leap.planet !== "earth") say("up", true), voice.now().made?.[SAYS.up[0].en] || chirp("whee");
+          if (near && leap.words !== null && !leap.said && s > leap.words) (leap.said = true), say("moon", true);
           p.y = floor - (flight.at(Math.min(s, flight.time)) / TALL) * p.tall;
           p.vy = (p.y - wasY) / Math.max(dt, 0.001);
           if (s >= flight.time) {
