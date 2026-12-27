@@ -171,7 +171,7 @@ def _(a):
     a.open('login', '/dsa')
     a.fill(email=f'  {email} ', password=PASSWORD)
     a.page.evaluate("() => { const b = document.querySelector('[data-testid=auth-form] button[type=submit]'); b.click(); b.click(); b.click(); }")
-    expect(a.form).to_have_count(0)
+    expect(a.form).to_have_count(0, timeout=15000)  # Emulator sign-in, see App.login.
     assert a.page.url.endswith('/dsa')
     assert len(a.calls('signInWithPassword')) == 1
     a.go('/auth')
@@ -593,7 +593,7 @@ def _(a):
     assert not Judge0.runs
     a.fill(email=email, password=PASSWORD)
     a.submit()
-    expect(a.form).to_have_count(0)
+    expect(a.form).to_have_count(0, timeout=15000)  # Emulator sign-in, see App.login.
     expect(a.page.locator('.cm-content')).to_contain_text('//ok')  # Guest code is kept after login.
     a.page.get_by_role('button', name='Run', exact=True).click()
     expect(a.page.get_by_test_id('run-report')).to_contain_text('Passed')
@@ -740,7 +740,7 @@ def _(a):
     a.page.keyboard.press('Tab')
     a.page.keyboard.type(PASSWORD)
     a.page.keyboard.press('Enter')
-    expect(a.form).to_have_count(0)
+    expect(a.form).to_have_count(0, timeout=15000)  # Emulator sign-in, see App.login.
     expect(a.page.get_by_test_id('account')).to_be_visible()
 
 
