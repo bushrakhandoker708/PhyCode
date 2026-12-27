@@ -46,7 +46,7 @@ export const Pull: React.FC<SceneProps> = ({ equation, values, result, set }) =>
         <rect x={x - 16} y="212" width="32" height="36" rx="4" fill={GREEN} />
         <circle cx={x} cy="230" r="7" fill="#1E1E10" />
       </g>
-      <Of is="g"><Arrow x={x} y={230} dx={-Math.max(150 * result, 8)} dy={0} color={CORAL} width={9} dot /></Of>
+      <Of is="g"><Arrow x={x} y={230} dx={-150 * result} dy={0} color={CORAL} width={9} dot /></Of>
       <text x={x} y="186" textAnchor={x > 780 ? "end" : "middle"} fill={INK} className="font-semibold">pull {show(result)}</text>
       {set && <text x={x} y="290" textAnchor="middle" fill={MUTED}>Drag ↔</text>}
       <g transform="translate(40 40)">
@@ -98,9 +98,9 @@ export const Orbit: React.FC<SceneProps & { time: number; length: number }> = ({
   const [cx, cy] = [330, 230];
   const [x, y] = [cx + reach * Math.cos(turn), cy - reach * Math.sin(turn)];
   const drag = useDrag(set && ((ax, ay) => set("r", snap(equation, "r", ((Math.hypot(ax - cx, ay - cy) - 92) / 118) * 4.3e7))));
-  const fast = 34 + (result / 10200) * 80;
+  const fast = (result / 10200) * 114;
   const pull = (G * values.M) / values.r ** 2;
-  const bar = 20 + Math.min(1, pull / 10) * 60;
+  const bar = (pull / 10) * 80;
   return (
     <g>
       <Sky />
@@ -108,15 +108,15 @@ export const Orbit: React.FC<SceneProps & { time: number; length: number }> = ({
       <path d={`M${cx + reach} ${cy}A${reach} ${reach} 0 ${turn > Math.PI ? 1 : 0} 0 ${x} ${y}`} fill="none" stroke={GREEN} strokeWidth="4" opacity="0.8" />
       <Of is="M"><Ball id="planet" x={cx} y={cy} r={44 + (values.M / 1e25) * 26} light="#F1D875" dark="#A96719" bands /></Of>
       <Of is="r"><line x1={cx} y1={cy} x2={x} y2={y} stroke={INK} strokeWidth="2" strokeDasharray="2 8" /></Of>
-      <Of is="v"><Arrow x={x} y={y} dx={-Math.sin(turn) * fast} dy={-Math.cos(turn) * fast} color={CORAL} label="v" width={6} /></Of>
-      <Arrow x={x} y={y} dx={-Math.cos(turn) * bar} dy={Math.sin(turn) * bar} color={FORCE} width={5} />
+      <Of is="v"><Arrow x={x} y={y} dx={-Math.sin(turn) * fast} dy={-Math.cos(turn) * fast} color={GOLD} label="v" width={5} /></Of>
+      <Arrow x={x} y={y} dx={-Math.cos(turn) * bar} dy={Math.sin(turn) * bar} color={CORAL} label="g" width={5} />
       <g {...drag} data-testid="grab">
         <circle cx={x} cy={y} r="40" fill="transparent" />
         <circle cx={x} cy={y} r="13" fill={GREEN} stroke="#1E1E10" strokeWidth="3" />
       </g>
       <g transform="translate(640 120)" fill={INK}>
-        <text fill={CORAL} className="font-semibold">v = {show(Number(result.toPrecision(4)))} m/s</text>
-        <text y="38" fill={FORCE}>pull = {show(Number(pull.toPrecision(3)))} m/s²</text>
+        <text fill={GOLD} className="font-semibold">v = {show(Number(result.toPrecision(4)))} m/s</text>
+        <text y="38" fill={CORAL}>g = {show(Number(pull.toPrecision(3)))} m/s²</text>
         <text y="92">One round takes</text>
         <text y="122" className="font-semibold">{show(Number((length / 3600).toPrecision(3)))} hours</text>
         <text y="176" fill={MUTED}>Sizes are not to scale.</text>

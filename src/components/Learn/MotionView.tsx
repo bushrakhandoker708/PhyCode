@@ -1,12 +1,12 @@
 import React from "react";
 import type { Motion, Quantity, Track } from "@/learn/calculus";
 import { show } from "@/learn/expr";
-import { Arrow, CORAL, FORCE, GOLD, GREEN, INK, MUTED, niceStep, useDrag } from "./scenes/kit";
+import { Arrow, CORAL, GOLD, GREEN, INK, MUTED, niceStep, useDrag } from "./scenes/kit";
 
 export const LOOK: Record<Quantity, { name: string; unit: string; color: string }> = {
   position: { name: "Position", unit: "m", color: GREEN },
-  velocity: { name: "Velocity", unit: "m/s", color: CORAL },
-  acceleration: { name: "Acceleration", unit: "m/s²", color: FORCE },
+  velocity: { name: "Velocity", unit: "m/s", color: GOLD },
+  acceleration: { name: "Acceleration", unit: "m/s²", color: CORAL },
 };
 export const ORDER: Quantity[] = ["position", "velocity", "acceleration"];
 const real = (list: (number | null)[]) => list.filter((v): v is number => v !== null);
@@ -126,8 +126,10 @@ export const MotionScene: React.FC<{ motion: Motion; track: Track; index: number
               <stop offset="1" stopColor="#66694B" />
             </radialGradient>
           </defs>
-          {v !== null && <Arrow x={place(s)[0] + (up ? 34 : 0)} y={place(s)[1] - (up ? 0 : 42)} dx={up ? 0 : (v / size("velocity")) * 130} dy={up ? (-v / size("velocity")) * 100 : 0} color={CORAL} label="v" />}
-          {a !== null && <Arrow x={place(s)[0] + (up ? 80 : 0)} y={place(s)[1] - (up ? 0 : 82)} dx={up ? 0 : (a / size("acceleration")) * 130} dy={up ? (-a / size("acceleration")) * 100 : 0} color={FORCE} label="a" />}
+          {/* Both start at the middle of the ball, on one line. The shorter one is drawn over the longer one. */}
+          {[{ id: "v", part: v === null ? 0 : v / size("velocity"), color: GOLD }, { id: "a", part: a === null ? 0 : a / size("acceleration"), color: CORAL }]
+            .sort((one, two) => Math.abs(two.part) - Math.abs(one.part))
+            .map((q) => <Arrow key={q.id} x={place(s)[0]} y={place(s)[1]} dx={up ? 0 : q.part * 130} dy={up ? -q.part * 100 : 0} color={q.color} label={q.id} dot above={!up && q.id === "a"} />)}
         </g>
       )}
     </svg>

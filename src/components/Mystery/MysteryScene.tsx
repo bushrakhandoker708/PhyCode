@@ -214,10 +214,10 @@ function Pull({ t }: { t: number }) {
           <Label x={cx + n * px} y={196}>{n} radii</Label>
         </g>
       ))}
-      {k > 0 && <line x1={cx + 2 * px - 8} x2={cx + 2 * px - 128} y1="140" y2="140" stroke={GOLD} strokeOpacity="0.35" strokeWidth="3" markerEnd="url(#tip)" />}
+      {k > 0 && <line x1={cx + 2 * px} x2={cx + 2 * px - 120} y1="120" y2="120" stroke={GOLD} strokeOpacity="0.35" strokeWidth="3" markerEnd="url(#tip)" />}
       <rect x={x - 6} y="114" width="12" height="12" fill={INK} />
-      <line x1={x - 8} x2={x - 8 - force} y1="120" y2="120" stroke={GOLD} strokeWidth="3" markerEnd="url(#tip)" />
-      <Label x={x - 8 - force / 2} y={108} color={GOLD}>pull</Label>
+      <line x1={x} x2={x - force} y1="120" y2="120" stroke={GOLD} strokeWidth="3" markerEnd="url(#tip)" />
+      <Label x={x - force / 2} y={108} color={GOLD}>pull</Label>
     </>
   );
 }

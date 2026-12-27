@@ -69,7 +69,7 @@ const OrbitStage: React.FC<{ className?: string }> = ({ className = "" }) => {
   const [ax, ay] = place(ahead.x, ahead.y);
   const size = Math.hypot(ax - x, ay - y) || 1;
   const arrow = 3.4 * now.speed;
-  const [tx, ty] = [x + ((ax - x) / size) * (arrow + 16), y + ((ay - y) / size) * (arrow + 16)];
+  const [tx, ty] = [x + ((ax - x) / size) * arrow, y + ((ay - y) / size) * arrow];
   const [lx, ly] = place(0, -LAUNCH);
   const ticks = [1, 2, 3, 4].filter((r) => r < now.distance).map((r) => place((now.x * r) / now.distance, (now.y * r) / now.distance));
 
@@ -96,12 +96,12 @@ const OrbitStage: React.FC<{ className?: string }> = ({ className = "" }) => {
         {ticks.map(([a, b], i) => (
           <circle key={i} cx={a.toFixed(1)} cy={b.toFixed(1)} r="2.6" fill="#16160B" stroke="#BEC892" strokeWidth="1.3" />
         ))}
-        <path d={`M${x.toFixed(1)} ${y.toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}`} stroke="#F4A684" strokeWidth="2" markerEnd={`url(#${id}-tip)`} />
         <marker id={`${id}-tip`} viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
           <path d="M0 0L8 4L0 8z" fill="#F4A684" />
         </marker>
         <path d={`M${lx - 7} ${ly}h14M${lx} ${ly - 7}v14`} stroke="#EFE4BF" strokeWidth="1.3" />
         <image href="/art/probe.webp" x={(x - 35).toFixed(1)} y={(y - 35).toFixed(1)} width="70" height="70" />
+        <path d={`M${x.toFixed(1)} ${y.toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}`} stroke="#F4A684" strokeWidth="2" markerEnd={`url(#${id}-tip)`} />
 
         <g className="max-md:hidden" fontSize="14" fill="#C8C19E" stroke="none">
           <path d="M-196 80L-226 138H-238" fill="none" stroke="#ADA783" strokeWidth="1" />
