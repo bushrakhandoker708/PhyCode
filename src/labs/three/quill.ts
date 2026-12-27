@@ -43,6 +43,8 @@ export interface Ask {
   beside: THREE.Vector3;
   /** On a narrow screen it flies above this, because there is no room at the side. */
   above?: THREE.Vector3;
+  /** Its picture is small and wide on a phone, so it flies above there too. */
+  small?: boolean;
   /** What it looks at. */
   eyes?: THREE.Vector3;
   /** There is a flat ground at height 0. */
@@ -144,6 +146,7 @@ export class Quill {
   private ask: Ask | null = null;
   private toPen = 0;
   private toLeft = 0;
+  private toLow = 0;
   private last = new THREE.Vector3();
   private was = new THREE.Vector3();
   private speed = new THREE.Vector3();
@@ -357,18 +360,29 @@ export class Quill {
     const near = (from: number, to: number, speed: number) => (cut ? to : Math.abs(to - from) < 1e-3 ? to : from + Math.sign(to - from) * Math.min(Math.abs(to - from), dt * speed));
     this.toPen = near(this.toPen, pen ? 1 : 0, 1.25);
     this.toLeft = near(this.toLeft, ask.side === "left" ? 1 : 0, 0.9);
+    const low = (ask.low && stage.upright) || ask.floor ? 1 : 0;
+    this.toLow = near(this.toLow, low, 0.9);
     if (pen) this.last.copy(pen);
     const soft = (k: number) => k * k * k * (k * (6 * k - 15) + 10);
     const [w, l] = [soft(this.toPen), soft(this.toLeft)];
     // The free spot: under the heading and the speed, at one side.
     const edge = tall * 0.56 + 14;
     const x = free.left + free.width - edge + (2 * edge - free.width) * l;
-    const under = (ask.low && stage.upright) || ask.floor ? free.top + free.height - tall * 0.5 : Math.min(free.top + 118 + tall * 0.6, free.top + free.height - tall * 0.35);
-    const roof = ask.above && stage.upright ? stage.project(ask.above) : null;
-    const y = under + (roof ? (Math.min(under, roof.y - tall * 0.42) - under) * l : 0) - Math.sin(Math.PI * l) * tall * 0.25;
+    const under = Math.min(free.top + 118 + tall * 0.6, free.top + free.height - tall * 0.35);
+    const roof = ask.above && (stage.upright || (ask.small && stage.width < 640)) ? stage.project(ask.above) : null;
+    const high = under + (roof ? (Math.min(under, roof.y - tall * 0.42) - under) * l : 0) - Math.sin(Math.PI * l) * tall * 0.25;
+    // The way down to the lower edge, and up again.
+    const y = high + (free.top + free.height - tall * 0.5 - high) * soft(this.toLow);
     const far = Math.max(camera.near * 4, deep(ask.beside));
     const seat = stage.behind(x, y, far);
-    const small = (tall * stage.point(far)) / HEIGHT;
+    let small = (tall * stage.point(far)) / HEIGHT;
+    // Low in the picture the ground is nearer than the thing it looks at: it comes along the line of sight, so its place on the screen stays.
+    if (ask.ground && this.toLow > 0 && seat.y < small * 1.75) {
+      const eye = camera.position;
+      const k = Math.max((camera.near * 4) / far, Math.min(1, eye.y / (eye.y - seat.y + small * 1.75)));
+      seat.sub(eye).multiplyScalar(k).add(eye);
+      small *= k;
+    }
     const size = small + ((ask.size ?? SIZE) - small) * w;
     if (ask.ground) seat.y = Math.max(seat.y, small * 1.75);
 
@@ -384,7 +398,7 @@ export class Quill {
     const flown = cut || dt <= 0 ? new THREE.Vector3() : now.clone().sub(this.was).divideScalar(dt).clampLength(0, 3);
     this.was.copy(now);
     const calm = Boolean(this.wish?.still) || stage.reduced;
-    if (calm || this.toPen % 1 === 0 && this.toLeft % 1 === 0) flown.set(0, 0, 0);
+    if (calm || this.toPen % 1 === 0 && this.toLeft % 1 === 0 && this.toLow % 1 === 0) flown.set(0, 0, 0);
     const ease = cut ? 1 : 1 - Math.exp(-dt * 7);
     this.speed.lerp(flown, ease);
     // The long feather is soft: it follows later than the body and swings a little past.
@@ -437,7 +451,7 @@ export class Quill {
     if (!calm) this.act(Math.min(dt, 0.08), w);
     const turning = Math.abs(yaw - this.gaze.x) + Math.abs(nod - this.gaze.y) > 0.01;
     const acts = !calm && this.age < 2;
-    const moves = acts || w !== (pen ? 1 : 0) || l !== (ask.side === "left" ? 1 : 0) || v > 0.02 || Math.abs(this.crest) + Math.abs(this.swing) > 0.02 || turning || Boolean(speaks) || this.chat > 0 || this.beak > 0;
+    const moves = acts || w !== (pen ? 1 : 0) || l !== (ask.side === "left" ? 1 : 0) || this.toLow !== low || v > 0.02 || Math.abs(this.crest) + Math.abs(this.swing) > 0.02 || turning || Boolean(speaks) || this.chat > 0 || this.beak > 0;
     return moves || (!calm && Boolean(this.now?.isRunning()) && "hover");
   }
   /** Holders around the parts that also move by themselves, so that a gesture and a turn of the head add up. */

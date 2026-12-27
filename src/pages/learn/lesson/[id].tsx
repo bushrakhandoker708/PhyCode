@@ -36,6 +36,7 @@ function LessonBody({ id }: { id: string }) {
   const [caught, setCaught] = useState<number[]>([]);
   const [answered, setAnswered] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
+  const [video, setVideo] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const film = useRef<HTMLDivElement>(null);
   // The answer is a moving picture, so it must be on the screen when it starts.
@@ -162,9 +163,11 @@ function LessonBody({ id }: { id: string }) {
             <WatchNext topic={id} />
           </>
         )}
+        {video && stage !== "master" && <div id="lesson-video" className="scroll-mt-24"><WatchNext topic={id} /></div>}
         <div className="flex flex-wrap items-center gap-4 pt-2">
           {next && <button type="button" onClick={go} disabled={waits} className={stage === "discover" || finished(stage) || mine !== undefined && stage === "predict" ? primaryAction : secondaryAction} data-testid="stage-next">{stage === "discover" ? "Make a prediction" : finished(stage) || stage === "predict" ? `Go on: ${next.name}` : `Skip to: ${next.name}`}</button>}
           {(stage === "visualise" || stage === "understand" || stage === "master") && <Link href={lab.href} className={TEXT_LINK} data-testid="to-lab">{lab.name}</Link>}
+          {stage !== "master" && !video && <button type="button" className={TEXT_LINK} onClick={() => (setVideo(true), setTimeout(() => document.getElementById("lesson-video")?.scrollIntoView({ block: "start" }), 50))} data-testid="lesson-video-open">Watch a video on this</button>}
         </div>
       </div>
     </LearnFrame>

@@ -1,10 +1,11 @@
 import dynamic from "next/dynamic";
 import { LINES } from "@/phi/lines";
-import { PhiSays } from "@/components/Phi/Voice";
+import { PhiSays, useVoice } from "@/components/Phi/Voice";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
-import { usePhiContext } from "@/components/Phi/PhiProvider";
+import { usePhi, usePhiContext, useQuill } from "@/components/Phi/PhiProvider";
+import { level } from "@/phi/voice";
 import * as E from "@/investigate/energy";
 import { Clock } from "@/labs/clock";
 import { canDraw } from "@/labs/draw";
@@ -188,10 +189,18 @@ export default function TwoCars() {
   }), [seen, tries, guess, part, codeRun]));
 
   const panel = part !== "two";
+  // Phi watches the push. What it does follows only from the run, and it is content only after a tie that was calculated.
+  const quill = useQuill();
+  const { open: talk } = usePhi();
+  const { speaking } = useVoice();
+  const thrifty = typeof navigator !== "undefined" && Boolean((navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
+  const pose = playing ? "focused" as const : speaking ? "explaining" as const : last !== null && E.ties(last) ? "ready" as const : "curious" as const;
+  const companion = useMemo(() => (quill.hidden || calm || thrifty ? null : { pose, draws: false, still: quill.quiet, tap: talk, speaks: speaking ? level : null }), [quill.hidden, quill.quiet, calm, thrifty, pose, talk, speaking]);
   const look = useMemo<Look>(() => ({
+    quill: companion,
     values: run.values, run, guess: scene.guess ?? null, pair: [null, null], goal: null, within: 0, before: (scene.before ?? []).map((c) => pushRun(c)), open: true, arrows: false, camera: "auto",
     names: { guess: scene.cars[0].name, goal: scene.cars[1]?.name ?? "" }, other: runs[1]?.run ?? null, ghost: scene.whose, named: scene.cars.some((c) => c.run),
-  }), [run, runs, scene]);
+  }), [run, runs, scene, companion]);
   const insets = useMemo(() => (panel ? (wide ? { left: 600, right: 16, top: 56, bottom: 60 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide ? 100 : 90, bottom: Math.max(0, room - 30) }), [panel, wide, room]);
   const slow = playing && time >= ROLL - 0.02;
   const view = flat ? (
