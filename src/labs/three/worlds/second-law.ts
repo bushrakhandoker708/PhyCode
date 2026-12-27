@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { Arrow, CORAL, materialsOf, PALE, SAGE, shade } from "../props.ts";
+import { Quill } from "../quill.ts";
 import type { Shot } from "../stage.ts";
 import type { Look, MakeWorld } from "../world.ts";
 import { hall } from "./hall.ts";
@@ -46,10 +47,24 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
     rig.add(...boxes[kind]);
     kinds[kind].visible = false;
   }
-  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 1, 8).rotateZ(Math.PI / 2).translate(0.5, 0, 0), stage.keep(new THREE.MeshStandardMaterial({ color: 0x8d9194, metalness: 0.85, roughness: 0.4 })));
+  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1, 8, 48).rotateZ(Math.PI / 2).translate(0.5, 0, 0), stage.keep(new THREE.MeshStandardMaterial({ color: 0x8d9194, metalness: 0.85, roughness: 0.4 })));
   const short = cable.clone();
   cable.castShadow = true;
   scene.add(cable, short);
+
+  // Before the pull the rope hangs a little. This is only drawn.
+  const straight = Float32Array.from(cable.geometry.attributes.position.array);
+  let hangs = -1;
+  const hang = (deep: number) => {
+    if (deep === hangs) return;
+    hangs = deep;
+    const at = cable.geometry.attributes.position;
+    for (let i = 0; i < at.count; i++) at.setY(i, straight[i * 3 + 1] - deep * 4 * straight[i * 3] * (1 - straight[i * 3]));
+    at.needsUpdate = true;
+  };
+  cable.frustumCulled = false;
+  const quill = new Quill(stage);
+  let was = 0;
 
   // A chalk mark every quarter of a second: the gaps grow because the speed does.
   const chalk = [0xe9e4d3, SAGE].map((color, k) => {
@@ -93,6 +108,7 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
   return {
     set: (next) => {
       look = next;
+      quill.set(next.quill);
       const { tens, fives, ones } = load(next.values.m);
       const spots: [number, number][] = [[-0.98, -0.17], [-0.98, 0.17], [-0.58, -0.17], [-0.58, 0.17]];
       boxes.ten.forEach((b, i) => ((b.visible = i < tens), b.position.set(spots[i][0], DECK, spots[i][1])));
@@ -106,6 +122,9 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
       const { run, values } = look;
       const f = run.at(t);
       rig.position.x = f.x;
+      // The rope goes tight, and the load rocks once. Both are drawn, the way is calculated.
+      hang(0.12 * Math.max(0, 1 - t / 0.12));
+      rig.rotation.z = Math.min(0.014, run.result * 0.0016) * Math.exp(-5 * t) * Math.sin(16 * t);
       for (const wheel of wheels) wheel.rotation.z = -f.x / 0.062;
       drum.rotation.z = -f.x / 0.055;
       meter.position.x = f.x;
@@ -122,15 +141,21 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
         else arrows.a.hide();
       } else Object.values(arrows).forEach((a) => a.hide());
       stage.aimSun(V(-0.35, 1, 0.55).normalize(), V(f.x - 0.4, 0.3, 0), 2.6);
+      const cut = was - t > 0.3;
+      was = t;
+      // On a phone the floor at the lower right is free.
+      quill.frame({ side: stage.upright ? "right" : "left", low: true, beside: V(f.x - 0.6, 0.5, -0.5), eyes: V(f.x - 0.5, 0.35, 0), above: V(f.x - 1.1, 1.15, 0), ground: true, cut });
       return playing;
     },
     shot: (t, playing): Shot => {
       const { run } = look!;
       const f = run.at(t);
       const { upright } = stage;
-      const id = look!.camera === "auto" ? (t === 0 || (t < 0.08 && playing) ? "start" : t >= run.length ? "marks" : "follow") : look!.camera;
+      const id = look!.camera === "auto" ? (t === 0 || (t < 0.08 && playing) ? "start" : t >= run.length ? "end" : "follow") : look!.camera;
       if (id === "start") return { from: V(f.x - (upright ? 2.9 : 2.5), upright ? 1.45 : 1.05, upright ? 1.5 : 1.75), to: V(f.x + 0.35, 0.24, -0.1), fov: upright ? 56 : 44, soft: 1, grip: 4 };
       if (id === "follow") return { from: V(f.x - 1.6, 1.0, upright ? 2.9 : 2.3), to: V(f.x + 0.1, 0.26, 0), fov: upright ? 54 : 46, grip: 11 };
+      // It stays close at the end too, and the winch comes into the picture.
+      if (id === "end") return { from: V(f.x - 0.9, 0.95, upright ? 3 : 2.5), to: V(f.x - 0.1, 0.36, 0), fov: upright ? 54 : 46, soft: 1, grip: 3 };
       if (id === "above") return { from: V(f.x - 0.6, stage.fit(3, 2.4, 42) + 0.6, 0.5), to: V(f.x - 0.1, 0, 0), fov: 42, grip: 6 };
       // From the side, wide enough for the whole row of marks. The wall is near, so a long row gets a wider lens, and past that only its end. A phone shows the platform and the last marks.
       const wide = upright ? 2.3 : Math.max(2.4, f.x + 1.8);
