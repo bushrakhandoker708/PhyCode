@@ -10,6 +10,7 @@ import { MotionConfig } from "framer-motion";
 import { AuthProvider } from "@/components/Auth/AuthProvider";
 import ErrorBoundary from "@/components/Feedback/ErrorBoundary";
 import AuthModal from "@/components/Modals/AuthModal";
+import PhiGuide from "@/components/Phi/Guide";
 import PhiDock from "@/components/Phi/PhiPanel";
 import { PhiProvider } from "@/components/Phi/PhiProvider";
 
@@ -76,6 +77,7 @@ export default function App({ Component, pageProps, router }: AppProps) {
       <MotionConfig reducedMotion="user">
         <AuthProvider>
           <PhiProvider>
+            <PhiGuide />
             <ErrorBoundary resetKey={router.asPath}>
               <Component {...pageProps} />
             </ErrorBoundary>
