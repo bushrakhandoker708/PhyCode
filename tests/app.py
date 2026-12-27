@@ -2839,6 +2839,14 @@ def _(a):
     expect(phi(a).get_by_test_id('phi-greeting')).to_contain_text(re.compile("Hi, I.m Phi. Want to ask something or play for a minute\\?"))
     for tid, name in (('phi-ask-page', 'Ask about this page'), ('phi-play', 'Play with Phi'), ('phi-surprise', 'Surprise me')):
         expect(phi(a).get_by_test_id(tid)).to_contain_text(name)
+    if os.environ.get('NEXT_PUBLIC_PHI_ALIVE') == '1':
+        # With the living Phi, playing on the home page opens Phi itself; the spark game is on the working pages.
+        phi(a).get_by_test_id('phi-play').click()
+        expect(a.page.get_by_test_id('phi-stage-live')).to_be_visible()
+        expect(a.page.get_by_test_id('phi-jump')).to_be_visible()
+        a.page.get_by_test_id('phi-away').click()
+        a.go('/experiment/gravity')
+        open_phi(a)
     sent.clear()  # Only what playing itself sends counts.
     phi(a).get_by_test_id('phi-play').click()
     stage = a.page.get_by_test_id('phi-stage')
