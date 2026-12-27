@@ -71,6 +71,11 @@ export default function AiEvidence() {
         </p>
         <p>Eleven of the 150 sentences are close to a training sentence. Without them it is right in 80 of 89. In a harder check on its training sentences, where whole ideas were held back and it could not ask, it was right in 74%.</p>
 
+        <h3 className="mt-8 text-2xl">How the model was chosen</h3>
+        <p>On 80 sentences (23 December, the same author as the training sentences): the run alone 37, keywords 51, Gemma 4 (a language model) 63, a multilingual embedding model with logistic regression 72, words with logistic regression 72, and words with a linear SVM 74. 74 against 72 is too close to call; the SVM was chosen because it is as good and far smaller.</p>
+        <p data-testid="ai-harder">Then harder tests, each with new sentences frozen before scoring. They are different tests, not a line of progress: version 1 got 132 of 180, version 2 got 142 of 210, and version 3, the one in use, 89 right of the 98 it attempted, out of 150. The 92.5% of the first test belongs to an older model on an easier test.</p>
+        <p>The trained part is only the classifier: word and letter features with a linear SVM. Its scores are margins, not probabilities, so it asks when nothing points clearly to one step. What your run showed is not an input of the model; it only limits which steps are allowed.</p>
+
         <h2 className={H2}>The search</h2>
         <p data-testid="ai-search">
           On 170 new questions about subjects PhyCode covers, the right subject was shown as the answer in <strong>124 (73%)</strong>, below our aim of 80%. It was among the first three results in 166 (98%). Two answers were misleading. All 36 questions about other things got an honest “no answer”.
