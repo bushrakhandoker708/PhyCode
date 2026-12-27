@@ -9,6 +9,22 @@ import { dayNumber } from "@/learn/mysteries";
 import type { Recommendation } from "@/problems/mistakes";
 
 
+/*
+ * Two pendulums for a pendulum mystery. The period grows with the square root of the length and does not depend on the weight:
+ * the longer string (2.25 times as long) swings 1.5 times as slowly. Its bob is drawn smaller, as in the question. Decorative.
+ */
+const SWING = `@keyframes swing { from { transform: rotate(18deg) } to { transform: rotate(-18deg) } }
+.swing-a { transform-origin: 14px 2px; animation: swing 0.8s ease-in-out infinite alternate; }
+.swing-b { transform-origin: 34px 2px; animation: swing 1.2s ease-in-out infinite alternate; }`;
+const Pendulums: React.FC = () => (
+  <svg viewBox="0 0 48 44" className="h-10 w-11 shrink-0" aria-hidden="true" data-testid="hero-pendulums">
+    <style>{SWING}</style>
+    <line x1="4" y1="2" x2="44" y2="2" stroke="#8D824F" strokeWidth="1.5" />
+    <g className="swing-a"><line x1="14" y1="2" x2="14" y2="16" stroke="#d9d4c3" strokeWidth="1" /><circle cx="14" cy="18" r="4" fill="#e2b33c" /></g>
+    <g className="swing-b"><line x1="34" y1="2" x2="34" y2="38" stroke="#d9d4c3" strokeWidth="1" /><circle cx="34" cy="39.5" r="2.5" fill="#efe6c8" /></g>
+  </svg>
+);
+
 /** One line about the mystery of the day. The day is the one of the visitor, so it is filled in the browser. */
 const Mystery: React.FC = () => {
   const [today, setToday] = useState<{ question: string; done: boolean } | null>(null);
@@ -20,6 +36,7 @@ const Mystery: React.FC = () => {
   }, []);
   return (
     <Link href="/mystery" className="group flex min-h-[64px] flex-wrap items-center gap-x-6 gap-y-1 border-t border-line/70 bg-[#04060a]/70 px-5 py-3 backdrop-blur-sm sm:px-10 max-lg:py-5 xl:px-14 lg:pr-28" data-testid="hero-mystery">
+      {today && /pendulum/i.test(today.question) && <Pendulums />}
       <span className="font-semibold text-link">Today&apos;s Scientific Mystery</span>
       <span className="min-w-0 flex-1 basis-80 leading-snug" data-testid="hero-mystery-text">{today ? (today.done ? "Solved. A new one comes tomorrow." : today.question) : "\u00a0"}</span>
       <span className="font-semibold underline decoration-action underline-offset-4 group-hover:text-link">{today?.done ? "See your result" : "Solve it in three minutes"} →</span>
