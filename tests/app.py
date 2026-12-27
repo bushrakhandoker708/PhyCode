@@ -2858,6 +2858,7 @@ def _(a):
         expect(a.page.get_by_test_id('phi-jump')).to_be_visible()
         a.page.get_by_test_id('phi-away').click()
         a.go('/experiment/gravity')
+        before = a.page.evaluate("() => Object.keys(localStorage).filter(k => /problems|mission|learn/.test(k)).map(k => k + '=' + localStorage.getItem(k)).sort().join('|')")
         open_phi(a)
     sent.clear()  # Only what playing itself sends counts.
     phi(a).get_by_test_id('phi-play').click()
