@@ -384,14 +384,13 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
     const tick = (stamp: number) => {
       const { near, planet } = live.current;
       if (still() && !near && !hold && !act && !spark && state === "stand" && !speech()) {
-        rested ||= stamp;
-        // A moment to reach its place first.
-        if (stamp - rested > 1200) return sleep(scene());
+        // Nothing glides now, so a few pictures are enough: the head follows the eyes, and the feathers follow the head.
+        if (++rested > 6) return sleep(scene());
       } else rested = 0;
       frame = requestAnimationFrame(tick);
       const busy = near || hold || state !== "stand" || act || Math.abs(p.tall - aims().tall) > 1;
       // The small one is drawn less often, and a sleeping one less again.
-      if (!busy && stamp - drawn < (asleep ? 90 : 38)) return;
+      if (!busy && !rested && stamp - drawn < (asleep ? 90 : 38)) return;
       const dt = Math.min(0.05, last ? (stamp - last) / 1000 : 0.016);
       last = drawn = stamp;
       now += dt;
