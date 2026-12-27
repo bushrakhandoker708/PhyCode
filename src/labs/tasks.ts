@@ -305,7 +305,8 @@ export const TASKS: Record<string, Task> = {
     code: "Write the acceleration of the platform. Your answer moves your mark on the scale. Then the winch pulls, and you see if it is right.",
     meters: (run, t) => {
       const f = run.at(t);
-      return [["Force", `${n(f.force, 0)} N`], ["Speed now", `${n(f.vx)} m/s`], ["Distance", `${n(f.x)} m`]];
+      // The force stands at the rope, and it never changes.
+      return [["Speed now", `${n(f.vx)} m/s`], ["Distance", `${n(f.x)} m`]];
     },
     // Before the pull there is no acceleration to read, and the page must not give the answer away.
     gauge: (run, t) => (t > 0 ? run.result : 0),

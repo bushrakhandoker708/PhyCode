@@ -725,7 +725,7 @@ const PhiDock: React.FC = () => {
     );
   const language: Lang = settings.language === "auto" ? state.tongue : settings.language;
   // Phi is in the page itself there, so the button has only its name: never two birds in one view.
-  const inPage = aliveOn() && /^\/(phi-investigates|investigate|experiment\/rover)(\/|$)/.test(router.pathname);
+  const inPage = aliveOn() && /^\/(phi-investigates|investigate|experiment\/(rover|second-law))(\/|$)/.test(router.pathname === "/experiment/[equation]" ? router.asPath.split(/[?#]/)[0] : router.pathname);
   if (aliveOn() && settled && PhiAlive && !flat && quill.on && !quill.hidden && !hello && !inPage && !WORLDS.test(router.pathname))
     return <PhiAlive dock={button} language={language} left={left} up={up} tucked={tucked} ask={open} failed={noBody} />;
   return (
