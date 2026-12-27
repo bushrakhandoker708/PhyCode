@@ -2523,12 +2523,16 @@ def _(a):
 
 
 
-@test('T123', 'The front door: /demo offers the missing 14 metres, Escape Earth and Break my algorithm, plus Phi telling two students apart, and each opens its working page without an account')
+@test('T123', 'The front door: /demo offers Escape Earth, Phi investigating a faulty solution and the rover rescue, plus Phi Diagnose and the braking tour, and each opens its working page without an account')
 def _(a):
     a.go('/demo')
-    expect(a.page.get_by_role('heading', level=1)).to_have_text('What happens when your code meets the laws of physics?')
+    expect(a.page.get_by_role('heading', level=1)).to_have_text('What happens when your code meets physics?')
     expect(a.page.get_by_test_id('demo-ways').locator('li')).to_have_count(3)
-    for testid, url, ready in (('demo-go-escape', '**/investigate/escape-earth', 'h1'), ('demo-go-phi', '**/mission/escape-from-earth?demo=1', '[data-testid=two-mine]')):
+    a.page.get_by_test_id('demo-go-rover').click()
+    a.page.get_by_test_id('rover-drive').click()
+    expect(a.page.get_by_test_id('rover-phi')).to_contain_text('saved 33 energy units', timeout=15000)
+    for testid, url, ready in (('demo-go-escape', '**/investigate/escape-earth', 'h1'), ('demo-go-investigate', '**/phi-investigates', 'h1'),
+                               ('demo-go-phi', '**/mission/escape-from-earth?demo=1', '[data-testid=two-mine]')):
         a.go('/demo')
         a.page.get_by_test_id(testid).click()
         a.page.wait_for_url(url)

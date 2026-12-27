@@ -10,9 +10,47 @@ const PARTS: [string, string, string][] = [
   ["Generative AI", "Optional. When a language model is connected, it may word a hint, and the page says so. None is connected on the public site.", "Off"],
 ];
 const H2 = "mt-14 text-3xl";
+/** The three results a judge asks about first. Each number is on this page further down, with its test. */
+const SUMMARY = [
+  {
+    name: "Multilingual misconception detection",
+    big: "90.8% precision on attempted diagnoses",
+    small: "89 right of 98 attempted, with 98 of 150 synthetic explanations covered (65%). For the rest Phi asks a question instead. Phi Diagnose v3, a trained text classifier, English, Bengali and Banglish.",
+    limit: "AI-written sentences, not students. One mission only.",
+  },
+  {
+    name: "Automated investigation",
+    big: "0 false accusations in 158 correct synthetic programs",
+    small: "An earlier version of Phi's search, on 285 new programs: it named a cause for none of the 158 correct ones and found the cause in 83 of 103 with one mistake. The present search accused none of 214 correct programs over three later sets.",
+    limit: "AI-written programs. On a later set it found only 15 of 34 causes, so Phi asks instead of naming the mistake.",
+  },
+  {
+    name: "Comparative evaluation",
+    big: "77% versus 51%",
+    small: "Phi's rules against Gemma 4, a local language model, on 233 AI-generated questions about one braking lesson: 179 against 118 right.",
+    limit: "One film and one small model. Whole conversations score lower: see below.",
+  },
+];
 export default function AiEvidence() {
   return (
     <LearnFrame title="What is AI here, and how well it works" lead="The numbers come from tests in the project's code. Where we judged by reading, it says so. No real student has been measured yet.">
+      <section id="evidence" className="scroll-mt-28" aria-label="Main results">
+        <ul className="mt-2 grid max-w-5xl gap-4 md:grid-cols-3" data-testid="ai-summary">
+          {SUMMARY.map((one) => (
+            <li key={one.name} className="flex flex-col rounded-lg border border-line bg-surface/85 p-5">
+              <h2 className="text-lg font-semibold text-link">{one.name}</h2>
+              <p className="mt-2 font-heading text-3xl leading-tight">{one.big}</p>
+              <p className="mt-3 flex-1 text-base leading-relaxed">{one.small}</p>
+              <p className="mt-3 text-sm text-muted">Limits: {one.limit}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-lg">
+          <a href="#film" className={TEXT_LINK}>The weaker results for whole conversations</a> ·{" "}
+          <Link href="/research" className={TEXT_LINK}>Method, test programs and commands to repeat it</Link>
+        </p>
+      </section>
+
       <h2 className={H2}>Which part does what</h2>
       <dl className="mt-4 max-w-4xl divide-y divide-line" data-testid="ai-parts">
         {PARTS.map(([name, what, where]) => (
@@ -39,7 +77,7 @@ export default function AiEvidence() {
         </p>
         <p>By our own reading, 117 of the 170 got a text that fully answers the question. The first version, on another set of questions, showed the right answer in 36 of 121.</p>
 
-        <h2 className={H2}>Asking Phi beside a film</h2>
+        <h2 id="film" className={`${H2} scroll-mt-28`}>Asking Phi beside a film</h2>
         <p data-testid="ai-film">
           These are rules, not a trained model. On 233 new AI-written questions about the film “The missing 14 metres”, Phi’s rules got <strong>179</strong> right. Gemma 4, a free language model with 7.5 billion parameters on our own computer, got 118 of the same questions. The first version of the rules got 83.
         </p>

@@ -2,6 +2,7 @@ import Head from "next/head";
 import Link from "next/link";
 import React from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
+import RoverCompare from "@/components/Home/RoverCompare";
 import Navbar from "@/components/Navbar/Navbar";
 import { DEMO_PROBLEM, DEMO_QUERY, DEMO_STEPS } from "@/problems/demo";
 
@@ -11,31 +12,31 @@ import { DEMO_PROBLEM, DEMO_QUERY, DEMO_STEPS } from "@/problems/demo";
  */
 const WAYS = [
   {
-    id: "collision",
-    title: "The missing 14 metres",
-    asks: "Why did my car crash when my calculation said it would stop?",
-    what: "Run a braking answer that forgets the driver's 0.7 s reaction. Watch the car hit the barrier, step through the code, repair it, then watch the replay again.",
-    href: `/solve/${DEMO_PROBLEM}?${DEMO_QUERY}`,
-    go: "Run the broken code",
-    note: "Starts from one labelled example answer. Nothing from the tour is saved.",
-  },
-  {
     id: "escape",
+    icon: "🚀",
     title: "Escape Earth",
-    asks: "Can you search 1,024 launch speeds in ten attempts?",
-    what: "Find the slowest speed that escapes Earth with ten test launches, then turn your strategy into a binary search in Python and watch it fly.",
+    what: "Find the minimum escape speed using binary search. Ten test launches, then your strategy in Python.",
     href: "/investigate/escape-earth",
-    go: "Open Escape Earth",
+    go: "Launch",
     note: "Escape is decided by orbital energy in a simple two-body model, with no air.",
   },
   {
-    id: "break",
+    id: "investigate",
+    icon: "🧠",
     title: "Break my algorithm",
-    asks: "Can your program survive an experiment you never considered?",
-    what: "Run code that passes every test. Ask Phi to break it: Phi tries new cases and shrinks the first failure to the smallest one. Repair it and try again.",
-    href: `/solve/kinetic-energy?${DEMO_QUERY}`,
-    go: "Run code that passes",
-    note: "Starts from one labelled example answer. Phi's cases come from rules, not a language model.",
+    what: "Give Phi a faulty solution and watch it investigate: it picks the test that tells the most, then asks you.",
+    href: "/phi-investigates",
+    go: "Investigate",
+    note: "A search run by the physics engine, not a language model. Starts with a wrong energy formula.",
+  },
+  {
+    id: "rover",
+    icon: "🌙",
+    title: "Rescue the rover",
+    what: "Discover why travelling further can save energy: two searches drive the same Moon map at once.",
+    href: "#rescue",
+    go: "Rescue",
+    note: "Both routes are the ones the searches really find on the map of the Last Signal mission.",
   },
 ] as const;
 
@@ -43,23 +44,25 @@ export default function DemoPage() {
   return (
     <div className="learn min-h-screen text-ink">
       <Head>
-        <title>What happens when your code meets the laws of physics? | PhyCode</title>
+        <title>What happens when your code meets physics? | PhyCode</title>
       </Head>
       <div className="around">
         <Navbar />
       </div>
       <main className="mx-auto max-w-5xl px-5 pb-20 pt-10">
         <p className="text-sm font-semibold uppercase tracking-wider text-link">No account · no tutorial</p>
-        <h1 className="mt-2 font-heading text-5xl leading-tight sm:text-6xl">What happens when your code meets the laws of physics?</h1>
-        <p className="mt-4 text-xl">Write an algorithm. Watch its consequences. Discover what went wrong.</p>
+        <h1 className="mt-2 font-heading text-5xl leading-tight sm:text-6xl">What happens when your code meets physics?</h1>
+        <p className="mt-4 text-xl">Three experiments. No account. Start immediately.</p>
 
         <ul className="mt-8 grid gap-4 md:grid-cols-3" data-testid="demo-ways">
           {WAYS.map((w, i) => (
             <li key={w.id} className="flex flex-col rounded-lg border border-line bg-surface/85 p-5" data-testid={`demo-way-${w.id}`}>
-              <h2 className="font-heading text-3xl">{w.title}</h2>
-              <p className="mt-1 text-lg font-semibold text-link">{w.asks}</p>
+              <h2 className="font-heading text-3xl">
+                <span aria-hidden="true">{w.icon} </span>
+                {w.title}
+              </h2>
               <p className="mt-2 flex-1 text-lg">{w.what}</p>
-              <Link href={w.href} className={`${i === 0 ? primaryAction : secondaryAction} mt-4`} data-testid={i === 0 ? "demo-start" : `demo-go-${w.id}`}>
+              <Link href={w.href} className={`${i === 0 ? primaryAction : secondaryAction} mt-4`} data-testid={`demo-go-${w.id}`}>
                 {w.go} →
               </Link>
               <p className="mt-3 text-sm text-muted">{w.note}</p>
@@ -67,7 +70,52 @@ export default function DemoPage() {
           ))}
         </ul>
 
-        <details className="mt-10 max-w-3xl">
+        <p className="mt-6 text-lg" data-testid="demo-more">
+          <Link href="/ai-evidence" className="font-semibold text-link underline" data-testid="demo-research">
+            See how the AI works
+          </Link>
+          {" · "}
+          <Link href="/experiment" className="font-semibold text-link underline">
+            Explore all laboratories
+          </Link>
+          {" · "}
+          <Link href="/research" className="font-semibold text-link underline" data-testid="demo-evidence">
+            View evaluation results
+          </Link>
+        </p>
+
+        <section id="rescue" className="mt-12 scroll-mt-24">
+          <RoverCompare />
+          <p className="mt-3 text-lg">
+            <Link href="/mission/last-signal" className="font-semibold text-link underline">
+              Write the search yourself in the Last Signal mission
+            </Link>
+          </p>
+        </section>
+
+        <h2 className="mt-12 font-heading text-3xl">More to try</h2>
+        <ul className="mt-3 max-w-3xl list-disc space-y-2 pl-6 text-lg">
+          <li>
+            <Link href="/mission/escape-from-earth?demo=1" className="font-semibold text-link underline" data-testid="demo-go-phi">
+              Phi Diagnose: two explanations of the same wrong code get different help
+            </Link>
+            . A small text classifier we trained, running in your browser. The explanations are examples written by the PhyCode team, not real students, and Phi can be wrong.
+          </li>
+          <li>
+            <Link href={`/solve/kinetic-energy?${DEMO_QUERY}`} className="font-semibold text-link underline" data-testid="demo-go-break">
+              Ask Phi to break code that passes every test
+            </Link>
+            . Phi&apos;s cases come from rules and a search, not a language model.
+          </li>
+          <li>
+            <Link href={`/solve/${DEMO_PROBLEM}?${DEMO_QUERY}`} className="font-semibold text-link underline" data-testid="demo-start">
+              The missing 14 metres: a 90-second braking tour
+            </Link>
+            . Starts from one labelled example answer; nothing is saved.
+          </li>
+        </ul>
+
+        <details className="mt-6 max-w-3xl">
           <summary className="min-h-[44px] cursor-pointer py-2.5 font-medium">What happens in the missing 14 metres</summary>
           <ol className="mt-2 grid gap-3 sm:grid-cols-2" data-testid="demo-plan">
             {DEMO_STEPS.map((s, i) => (
@@ -77,28 +125,6 @@ export default function DemoPage() {
             ))}
           </ol>
         </details>
-
-        <p className="mt-8 max-w-3xl text-lg">
-          And the AI part:{" "}
-          <Link href="/mission/escape-from-earth?demo=1" className="font-semibold text-link underline" data-testid="demo-go-phi">
-            two explanations of the same wrong code get different help from Phi
-          </Link>
-          . This is Phi Diagnose, a small text classifier we trained, running in your browser. The explanations are examples written by the PhyCode team, not real students, and Phi can be wrong.
-        </p>
-
-        <p className="mt-4 max-w-3xl text-lg">
-          <Link href="/phi-investigates" className="font-semibold text-link underline" data-testid="demo-investigates">
-            Watch Phi investigate a wrong program
-          </Link>
-          : a search that chooses the test case which best separates the possible mistakes, then asks you instead of guessing.
-        </p>
-
-        <p className="mt-4 max-w-3xl text-lg">
-          <Link href="/research" className="font-semibold text-link underline" data-testid="demo-research">
-            How Phi investigates mistakes, the approaches we compared and what it still gets wrong
-          </Link>
-          .
-        </p>
 
         <p className="mt-8 max-w-3xl text-base text-muted">
           These are the same pages every learner uses. Your code runs in your browser, the replays and line traces come from your own run, and the checks are rules written for each problem.{" "}
