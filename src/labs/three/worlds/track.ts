@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { Run } from "../../physics.ts";
-import { Arrow, blades, CORAL, dress, GOLD, materialsOf, openSky, painted, placed, randomFrom, repeat, SAGE, shade, treeLine, turf, varied } from "../props.ts";
+import { Arrow, blades, CORAL, dress, GOLD, layer, materialsOf, openSky, painted, placed, randomFrom, repeat, SAGE, shade, treeLine, turf, varied } from "../props.ts";
 import type { Shot, Stage } from "../stage.ts";
 import type { Label, Look, MakeWorld, Tell, World } from "../world.ts";
 
@@ -10,6 +10,8 @@ import type { Label, Look, MakeWorld, Tell, World } from "../world.ts";
  */
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 export const NOSE = 2.335;
+/** The height of the centre of mass of the car, a usual value for a small car. Speed and acceleration both start there. */
+export const HEART = 0.55;
 export const WHEEL = 0.386;
 
 /** The place, the car and the world that drives it. Another world can use the place and the car for itself. */
@@ -172,6 +174,7 @@ export const openTrack = async (stage: Stage, tell: Tell, carFile = "/labs/car.g
       patches.push(patch);
     }
   scene.add(whole);
+  stage.movers.push(whole);
 
   // Where the car should be, and where the student expects it.
   const line = (colour: number) => {
@@ -199,7 +202,7 @@ export const openTrack = async (stage: Stage, tell: Tell, carFile = "/labs/car.g
     scene.add(mark);
     return mark;
   });
-  const arrows = { v: new Arrow(stage, CORAL, 0.035, true), a: new Arrow(stage, GOLD, 0.035, true) };
+  const arrows = { v: new Arrow(stage, GOLD, 0.035, true), a: new Arrow(stage, CORAL, 0.035, true) };
   scene.add(arrows.v.group, arrows.a.group);
   const grip = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.4, 2.2).translate(-NOSE, 0.7, 0), new THREE.MeshBasicMaterial({ visible: false }));
   whole.add(grip);
@@ -260,9 +263,9 @@ export const openTrack = async (stage: Stage, tell: Tell, carFile = "/labs/car.g
       const braking = driving && f.vx * values.a < 0;
       for (const m of lights) m.emissive.set(0xff1a0a), (m.emissiveIntensity = braking ? 9 : 0.6);
       if (look.arrows) {
-        // Both start at the middle of the car, one just above the other so that they can be read.
-        arrows.v.set(V(f.x - NOSE, 0.62, 0), V(f.vx * 0.22, 0, 0));
-        arrows.a.set(V(f.x - NOSE, 0.42, 0), V(values.a * 0.8, 0, 0));
+        arrows.v.set(V(f.x - NOSE, HEART, 0), V(f.vx * 0.22, 0, 0));
+        arrows.a.set(V(f.x - NOSE, HEART, 0), V(values.a * 0.8, 0, 0));
+        layer(arrows.v, arrows.a);
       } else Object.values(arrows).forEach((a) => a.hide());
       follow(f.x);
       return playing;

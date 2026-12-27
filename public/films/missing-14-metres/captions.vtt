@@ -1,0 +1,103 @@
+WEBVTT
+
+00:00:00.350 --> 00:00:03.077
+I wrote three lines of Python to stop this car.
+
+00:00:03.107 --> 00:00:06.829
+According to my calculation, it should stop right here.
+
+00:00:08.279 --> 00:00:10.519
+54 kilometres an hour.
+
+00:00:10.549 --> 00:00:14.110
+Somewhere in my code, 14 metres disappeared.
+
+00:00:15.660 --> 00:00:17.697
+We have 60 metres of road.
+
+00:00:17.727 --> 00:00:20.583
+Our brakes need 25 metres to stop.
+
+00:00:20.613 --> 00:00:22.676
+So that leaves 35.
+
+00:00:22.706 --> 00:00:27.937
+At 20 metres per second, I can wait exactly 1.75 seconds.
+
+00:00:27.967 --> 00:00:29.835
+Makes sense, right?
+
+00:00:31.285 --> 00:00:33.586
+Except there’s something my code forgot.
+
+00:00:33.616 --> 00:00:37.789
+Deciding to brake and actually slowing down are two different moments.
+
+00:00:37.819 --> 00:00:40.228
+Seven tenths of a second apart.
+
+00:00:40.258 --> 00:00:42.285
+And in that tiny gap...
+
+00:00:42.635 --> 00:00:45.204
+...the car travels 14 metres.
+
+00:00:53.154 --> 00:00:55.923
+But why do the brakes need 25 metres?
+
+00:00:55.953 --> 00:00:59.839
+The car loses 8 metres per second of speed every second.
+
+00:00:59.869 --> 00:01:02.441
+It stops in 2.5 seconds.
+
+00:01:03.091 --> 00:01:06.059
+Its average speed is 10 metres per second.
+
+00:01:06.089 --> 00:01:09.334
+And speed multiplied by time gives distance.
+
+00:01:10.784 --> 00:01:13.545
+Let’s give those missing 14 metres back.
+
+00:01:13.575 --> 00:01:15.485
+21 metres to wait.
+
+00:01:15.515 --> 00:01:17.155
+14 to react.
+
+00:01:17.185 --> 00:01:19.234
+25 to stop.
+
+00:01:22.884 --> 00:01:26.091
+My calculation found when the brakes must engage.
+
+00:01:26.121 --> 00:01:28.895
+I needed to find when to make the decision.
+
+00:01:28.925 --> 00:01:31.779
+One subtraction changes everything.
+
+00:01:34.629 --> 00:01:35.731
+Same car.
+
+00:01:35.761 --> 00:01:36.984
+Same speed.
+
+00:01:37.014 --> 00:01:38.502
+Same brakes.
+
+00:01:38.532 --> 00:01:41.284
+Seven tenths of a second earlier.
+
+00:01:46.134 --> 00:01:49.025
+Now I’ll give you 40 extra metres of road.
+
+00:01:49.055 --> 00:01:52.084
+But your car is travelling 50 percent faster.
+
+00:01:52.114 --> 00:01:54.572
+Have I given you more time to decide...
+
+00:01:54.602 --> 00:01:56.050
+...or less?

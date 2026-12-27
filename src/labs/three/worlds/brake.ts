@@ -2,11 +2,13 @@ import * as THREE from "three";
 import type { BrakeRun } from "../../brake.ts";
 import { crushOf, dive, lean, wreck } from "../../crash.ts";
 import { painted } from "../props.ts";
+import { Quill } from "../quill.ts";
 import type { Shot } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
 import { Debris } from "./debris.ts";
 import { panels } from "./panels.ts";
-import { NOSE, openTrack, WHEEL } from "./track.ts";
+import { layer } from "../props.ts";
+import { HEART, NOSE, openTrack, WHEEL } from "./track.ts";
 
 /**
  * The last safe moment to brake. The nose of the car starts at x = 0 and a wall of concrete blocks stands across the road.
@@ -262,6 +264,9 @@ export const brake: MakeWorld = async (stage, tell) => {
   const HANG = 0.09;
   /** Nose down under the brakes, and level again after the stop, t seconds after the start. */
   const nod = (run: BrakeRun, t: number) => run.values.a * 0.0042 * (lean(t - run.bite) - lean(t - run.bite - run.values.v / run.values.a));
+  const quill = new Quill(stage);
+  /** The golden line lies beside the lane, where neither car covers it. */
+  const BESIDE = 1.35;
   let look: Look | null = null;
   let tail = 0;
   let shown = 0;
@@ -271,6 +276,7 @@ export const brake: MakeWorld = async (stage, tell) => {
 
   const world = {
     set: (next: Look) => {
+      quill.set(next.quill);
       if (next.run !== look?.run) (tail = 0), (shown = 0), debris.clear();
       look = next;
       const run = of();
@@ -285,7 +291,8 @@ export const brake: MakeWorld = async (stage, tell) => {
       const run = of();
       const f = run.at(t);
       // From the wreck back to the start is a cut, not a flight.
-      if (last - t > 0.5) stage.cutNow();
+      const cut = last - t > 0.5;
+      if (cut) stage.cutNow();
       last = t;
       const over = t >= run.length;
       tail = over ? (stage.reduced ? 9 : tail + dt) : 0;
@@ -374,11 +381,15 @@ export const brake: MakeWorld = async (stage, tell) => {
         twinWheels.forEach((wheel) => (wheel.rotation.z = -g2.x / WHEEL));
       }
       if (look.arrows && since < 0) {
-        arrows.v.set(V(f.x - NOSE, 0.62, 0), V(f.vx * 0.16, 0, 0));
-        if (f.a) arrows.a.set(V(f.x - NOSE, 0.42, 0), V(f.a * 0.4, 0, 0));
+        arrows.v.set(V(f.x - NOSE, HEART, 0), V(f.vx * 0.16, 0, 0));
+        if (f.a) arrows.a.set(V(f.x - NOSE, HEART, 0), V(f.a * 0.4, 0, 0));
         else arrows.a.hide();
+        layer(arrows.v, arrows.a);
       } else Object.values(arrows).forEach((a) => a.hide());
       follow(f.x);
+      // While the car drives, the road before it is free. When it stands, the free part is behind it, away from the wall and the number.
+      const middle = V(f.x - NOSE, 0.7, 0);
+      quill.frame({ line: { from: run.values.v * run.wait, to: Math.min(f.x, run.values.v * run.bite, run.barrier), z: BESIDE }, side: over || since >= 0 ? "left" : "right", beside: middle, above: V(f.x - NOSE - 1.6, 1.2, 0), ground: true, cut });
       return playing || busy || (over && !stage.reduced && (tail < 2.5 || (other ? t + tail < other.length : false)));
     },
     shot: (t: number, playing: boolean): Shot => {
@@ -392,6 +403,13 @@ export const brake: MakeWorld = async (stage, tell) => {
       // A run that ends in a hit is seen from the side all the way, by one camera. It drives along, comes to rest before the car does,
       // and stays until the end, as in a real crash test.
       // Two whole runs next to each other: from higher up, so that neither car hides the other one.
+      // Two cars that move apart: from behind the last one, along the road, so that both and the wall stay in the picture.
+      if (id === "pair" && look!.other) {
+        const [mine, theirs] = [f.x - NOSE, (look!.other as BrakeRun).at(t).x - NOSE];
+        const [last, first] = [Math.min(mine, theirs), Math.max(mine, theirs)];
+        const apart = Math.min(first - last, 40);
+        return { from: V(last - (upright ? 9 : 7.6) - apart * 0.2, 2.9 + apart * 0.06, LANE / 2 + (upright ? 0.4 : 1.2)), to: V(last + 3 + apart * 0.24, 0.7, LANE / 2), fov: (upright ? 48 : 40) + apart * 0.1, grip: 10 };
+      }
       if (id === "twin" && run.touch) {
         const ahead = (1.4 * left) / (left + 1.4);
         const at = f.x + ahead;
@@ -433,6 +451,9 @@ export const brake: MakeWorld = async (stage, tell) => {
       if (run.touch && t >= run.touch.t) {
         list.push({ id: "hit", text: `Hit at ${(run.touch.v * 3.6).toFixed(1)} km/h`, at: V(run.barrier - NOSE, 1.75, 0), tone: "gold" });
       } else if (t >= run.length && -run.over > 0.05) list.push({ id: "gap", text: `${(-run.over).toFixed(1)} m left`, at: V(run.barrier + run.over / 2, 0.35, 1.6), tone: "gold" });
+      // How long the golden line is now: the same place of the car that the picture uses, minus the place of the decision.
+      const [a, b] = [run.values.v * run.wait, Math.min(run.at(t).x, run.values.v * run.bite, run.barrier)];
+      if (look!.quill?.draws && b > a + 0.05) list.push({ id: "drawn", text: `${(b - a).toFixed(1)} m`, at: V((a + b) / 2, 0.1, BESIDE + 0.1), tone: "gold" });
       // Last, so that it is the one that makes room.
       if (!(run.touch && t >= run.touch.t + 0.7)) list.push({ id: "wall", text: `Barrier ${Number(run.barrier.toFixed(1))} m`, at: V(run.barrier, 1.35, 0) });
       return list;

@@ -1,0 +1,237 @@
+# Fresh questions beside "The missing 14 metres", written by Gemma 4, labelled by reading before anything ran on them. Rules: PROTOCOL.md
+# n | group | language (bl: Bengali in English letters) | scene | changed before | label | question
+1 | scene | en | fail | - | note crash/missing | why doesn't it stop at the gold gate?
+2 | scene | en | fail | - | no | how fast should it be going at the gate?
+3 | scene | en | fail | - | note crash/subtract | what's wrong with the code?
+4 | scene | en | fail | - | note crash | Why does the car still have speed when it hits the wall at the gold gate?
+5 | scene | en | fail | - | note driver/fourteen/crash | How does the initial reaction time affect the stopping distance calculated by the code?
+6 | scene | en | fail | - | note brakes/formula | What is the relationship between the deceleration rate and the distance required to stop the car?
+7 | scene | bn | fail | - | note crash | কেন গাড়িটা থামবে না? অংক অনুযায়ী তো থামা উচিত ছিল।
+8 | scene | bn | fail | - | note crash | এই পরিস্থিতিতে গাড়িটা কেন দেয়ালে ধাক্কা খাচ্ছে?
+9 | scene | bl | fail | - | note triangle/formula/crash | Bhai, eita keno onek distance diye stop korte hobe? Speed 20 m/s toh chilo.
+10 | scene | bl | fail | - | note python/crash | Python code ta keno kaj korchen? Ami toh theke time count korte parchi na.
+11 | scene | en | mystery | - | no | Why does the backward motion make the road look like a ruler, and how does that relate to the car stopping?
+12 | scene | en | mystery | - | note missing/fourteen | If the driver needs 0.7 seconds to react, how does that factor into the car reaching the wall, and what does that missing 14 meters mean?
+13 | scene | en | mystery | - | note slowing/kmh | Could you explain the math behind slowing down by 8 m/s every second, and how that relates to the final speed of 54 km/h?
+14 | scene | en | mystery | - | no | Why is the film playing backward at this specific moment?
+15 | scene | en | mystery | - | note kmh/slowing|no | How does the speed of 54 kilometers per hour relate to the deceleration rate provided?
+16 | scene | en | mystery | - | note missing | What does the statement '14 metres disappeared' refer to in this scenario?
+17 | scene | bn | mystery | - | note missing/crash | কেন গাড়িটা থামতে পারছে না?
+18 | scene | bn | mystery | - | note missing/reaction/seventenths | কোথায় ০.৭ সেকেন্ডটা গেল?
+19 | scene | bl | mystery | - | note slowing | why brakes slow by 8 m/s every sec? 🤔
+20 | scene | bl | mystery | - | note missing/fourteen | kemon kore 14 meter missing holo?
+21 | scene | en | wait | - | note wait | Why do you need exactly 1.75 seconds to cover the first 35 meters at 20 m/s?
+22 | scene | en | wait | - | note triangle/formula/left | How do you know that the car needs exactly 25 meters for braking before it stops?
+23 | scene | en | wait | - | note left/parts | Could you explain why the 35 meters and 25 meters add up to the total distance of 60 meters?
+24 | scene | en | wait | - | note left/wait | Why is the first 35m the important part of the road to consider?
+25 | scene | en | wait | - | note wait | How does the speed of the car affect the 1.75 seconds for the reaction?
+26 | scene | en | wait | - | note left | If the brakes take 25m, how much distance is left for the driver to react?
+27 | scene | bn | wait | - | note wait/left | কেন এটা ঠিক? 🤔
+28 | scene | bn | wait | - | note wait/left/real|no|ask | এইটা কি সত্যি?
+29 | scene | bl | wait | - | note wait | Why is it exactly 1.75 second? Any other time would be different?
+30 | scene | bl | wait | - | note subtract/reaction | How is the reaction time connected to the 1.75 second?
+31 | scene | en | reaction | - | note fourteen | Why does the car go 14 meters in that little time?
+32 | scene | en | reaction | - | note reaction/seventenths | How can the driver decide and then slow down two seconds apart?
+33 | scene | en | reaction | - | note fourteen/missing | Why are there seven gold pieces behind the car at that moment?
+34 | scene | en | reaction | - | note reaction/seventenths | Why is there a 0.7 second gap between deciding and braking?
+35 | scene | en | reaction | - | note fourteen | How much distance does the car cover in that 0.7 second pause?
+36 | scene | en | reaction | - | note fourteen/reaction/missing/driver | What happens in the 14 meters while the driver is deciding to brake?
+37 | scene | bn | reaction | - | note reaction/seventenths | কেন গাড়িটা ব্রেক করার সিদ্ধান্ত নেওয়ার পর আসলভাবে ব্রেক শুরু করার মধ্যে এতটা সময় লাগে?
+38 | scene | bn | reaction | - | note fourteen | এই ০.৭ সেকেন্ডের ব্যবধানে গাড়িটি কেন ১৪ মিটার দূরত্ব অতিক্রম করে?
+39 | scene | bl | reaction | - | note fourteen | Keno car ta 14 meter travel korlo ei 0.7 second er moddhe?
+40 | scene | bl | reaction | - | note reaction/seventenths | Keno driver er react korar shomoy eta gap ta toiri holo?
+41 | scene | en | area | - | note triangle/formula/area | Why does the braking need 25 meters and not less?
+42 | scene | en | area | - | note triangle/formula/brakes/slowing | What is the relationship between the 8 m/s slow down and the 25 meter stopping distance?
+43 | scene | en | area | - | note driver/fourteen | How does the 0.7s reaction time affect the total stopping distance?
+44 | scene | en | area | - | note triangle/formula/area | Can you explain in simple terms why the brakes need 25 meters to stop the car?
+45 | scene | en | area | - | note brakes/formula | How does the slowing down rate of 8 m/s per second affect the distance needed to stop?
+46 | scene | en | area | - | note parts/formula/driver/brakes | What is the relationship between the reaction time, braking rate, and the stopping distance?
+47 | scene | bn | area | - | note triangle/formula/area | কেন ব্রেক করতে ২৫ মিটার জায়গা লাগে?
+48 | scene | bn | area | - | note triangle/slowing/formula | এই পরিস্থিতিতে গাড়ির গতি কীভাবে কমে যে ব্রেক করতে ২৫ মিটার প্রয়োজন?
+49 | scene | bl | area | - | note triangle/formula/area/fourteen | Bhai, speed 20 m/s kore 0.7s re car koto distance cover korbe bolte cheyeche, kintu brake keno 25m lagbe? kintu speed theke koto distance cover holo bolun?
+50 | scene | bl | area | - | note triangle/formula/area/reaction/fourteen | Braking start howar age driver er 0.7s react korte hole, speed 20 m/s theke koto speed kome? Ar tarpor keno 25m lagbe?
+51 | scene | en | triangle | - | note area | Why is the area of a triangle equal to the distance the car travels when it's slowing down?
+52 | scene | en | triangle | - | note driver/fourteen | How does the driver's reaction time affect the distance the car needs to stop?
+53 | scene | en | triangle | - | note average | Can you explain why using the average speed works in this situation?
+54 | scene | en | triangle | - | note triangle/formula | How does the car calculate its stopping distance?
+55 | scene | en | triangle | - | note average | Why is the average speed exactly 10 meters per second in this scenario?
+56 | scene | en | triangle | - | note stoptime/brakes | What is the relationship between the rate of deceleration and the final stopping time?
+57 | scene | bn | triangle | - | note stoptime/triangle | কেন গাড়িটা থামতে এতটা সময় নিল?
+58 | scene | bn | triangle | - | note slowing/triangle | এই গতি কমে যাওয়ার ব্যাপারটা কেন এমন হলো?
+59 | scene | bl | triangle | - | note slowing | Why speed change na exactly 8 m/s proti second?
+60 | scene | bl | triangle | - | note reaction/seventenths/driver | Driver react korte keno 0.7 s laglo, eta ki important?
+61 | scene | en | correction | - | note parts/subtract | Why is the car stopping exactly 60 meters before the wall?
+62 | scene | en | correction | - | note driver/fourteen | How does the driver's reaction time affect the stopping distance?
+63 | scene | en | correction | - | note parts | What is the purpose of adding 21 meters to the calculation?
+64 | scene | en | correction | - | no|note reaction/driver | Why is the car moving so fast before the wall?
+65 | scene | en | correction | - | note parts/triangle/formula | How much space does the car need to stop?
+66 | scene | en | correction | - | note slowing/brakes | What makes the car slow down so quickly?
+67 | scene | bn | correction | - | note reaction/seventenths | কেন ড্রাইভারকে এত সময় লাগতে হয় প্রতিক্রিয়া দেখাতে?
+68 | scene | bn | correction | - | note triangle/parts | এই braking এর সময় car টি ঠিক কত দূরত্ব অতিক্রম করে?
+69 | scene | bl | correction | - | note stoptime | Bhai, speed 20 m/s theke 0 hoy jodi brake lage koto time lage, eta ki calculation kore?
+70 | scene | bl | correction | - | note fourteen | Reaction time 0.7 s mane ki car ta koto distance cover kore stop korar age?
+71 | scene | en | code | - | note subtract | Why is the final calculation different after subtracting 0.7?
+72 | scene | en | code | - | note subtract | How does adding that 0.7 seconds change the timing?
+73 | scene | en | code | - | note seventenths/reaction/subtract | What does the 0.7 s represent in this braking problem?
+74 | scene | en | code | - | note subtract/driver | Why does that 0.7s change the whole time?
+75 | scene | en | code | - | note subtract/earlier | Is the speed at the wall going to be zero if we start at the right time?
+76 | scene | en | code | - | note driver/reaction/parts | How does slowing down by 8 m/s/s help if the reaction time is so big?
+77 | scene | bn | code | - | note subtract/earlier | কেন Braking শুরু করার ঠিক আগের এই মুহূর্তে সময়ের হিসাবটা এত গুরুত্বপূর্ণ?
+78 | scene | bn | code | - | note subtract/driver/reaction | এই ০.৭ সেকেন্ডের প্রতিক্রিয়ার সময়টা কেন পুরো সময়টা বদলে দেয়?
+79 | scene | bl | code | - | note subtract/python | Bhai, er calculation e 0.7 second kintu kothay use hoy?
+80 | scene | bl | code | - | note formula/brakes|ask|no | Ei braking distance ta ki onno kono logic diye change kora jay?
+81 | scene | en | both | - | note same/earlier | Why the difference in stopping time if the setup is the same?
+82 | scene | en | both | - | note same/earlier | How is it possible to stop earlier with the same speed and brakes?
+83 | scene | en | both | - | note same | What's the difference between the two cars if they are the same?
+84 | scene | en | both | - | note same/seventenths/subtract | Why is the difference between these two cars only $0.7 ext{ seconds}$?
+85 | scene | en | both | - | note driver/fourteen/same | How does the reaction time affect the final stopping distance so significantly?
+86 | scene | en | both | - | note same/subtract/seventenths/driver | If the stopping distance is what it is, why is the $0.7 ext{ second}$ difference the key to the whole scenario?
+87 | scene | bn | both | - | note same/crash/earlier | কেন দ্বিতীয় গাড়িটি ওয়াল এ ধাক্কা খেল?
+88 | scene | bn | both | - | note same/earlier | কীভাবে একই পরিস্থিতিতে দুটি গাড়িরStopping time এত আলাদা হলো?
+89 | scene | bl | both | - | note same/earlier | Keno tomar ekta car shobcheye taratari bhalobashi stop kore? (Why does your one car stop much faster?)
+90 | scene | bl | both | - | note same/subtract | Ei 1.75s ar 1.05s er moddhe ki kichu alada hoy? (Is there anything different between these 1.75s and 1.05s?)
+91 | scene | en | challenge | - | note parts/triangle/formula | What is the minimum stopping distance for the car in the first scenario, including reaction time?
+92 | scene | en | challenge | - | note square | How does the increased speed in the second scenario affect the required stopping distance compared to the first, given the same deceleration?
+93 | scene | en | challenge | - | note challenge | Is the extra 40 meters of road actually enough time to react to the change in speed, or does the increased speed negate the extra distance?
+94 | scene | en | challenge | - | note driver/challenge/reaction | How does the change in speed affect the reaction time's importance in this scenario?
+95 | scene | en | challenge | - | note room/challenge | Why is the extra distance offered in the film such a critical factor in the driver's decision?
+96 | scene | en | challenge | - | note square/challenge | What is the physical implication of the increased speed relative to the extra distance provided?
+97 | scene | bn | challenge | - | note room/challenge|no | কেন রাস্তার দূরত্বের পরিবর্তন হলো?
+98 | scene | bn | challenge | - | note square | গতি বেড়ে গেলে ব্রেকিংয়ের উপর কেমন প্রভাব পড়বে?
+99 | scene | bl | challenge | - | note challenge/square | Eta keno emon hochhe bhai? Speed abar bere gele toh kotha seta jeno jeno? 🤔
+100 | scene | bl | challenge | - | note challenge/room/square | Eta ki pura mathay jeta hoy? Extra 40m deya keno, speed 50% add kora keno? 🤯
+101 | change | en | fail | - | set speed=30 | What if the initial speed was 30 m/s?
+102 | change | en | fail | - | set speed*2 | Change the speed by a factor of 2.
+103 | change | en | fail | - | set speed=40 | What if the car started at 40 m/s?
+104 | change | en | fail | - | set speed*2 | Speed is double.
+105 | change | en | correction | - | set deceleration*0.6667 | What if the braking deceleration was reduced by a factor of 1.5?
+106 | change | en | correction | - | set reaction*2 | What if the reaction time was increased to twice its original value?
+107 | change | en | correction | - | no | What if the road surface had zero friction, meaning no deceleration occurs?
+108 | change | en | correction | - | set distance+10|ask|no | What if the stopping distance was increased by 10 metres?
+109 | change | en | wait | - | no|ask | How fast should the driver react if I want to stop at the 35 meter mark?
+110 | change | en | wait | - | set reaction*0.5 | What if the driver reacts twice as quickly?
+111 | change | en | wait | - | ask|no|set reaction<? | Can we change the reaction time so the car stops at the 25 meter mark?
+112 | change | en | wait | - | set reaction*0.5 | How long would it take if the reaction time was half?
+113 | change | en | both | - | set distance=100 | make the wall 100 meters far instead of 60 meters
+114 | change | en | both | - | set distance*2 | what if the wall was twice as far
+115 | change | en | both | - | set distance=120 | change the wall distance to 120 meters
+116 | change | en | both | - | no|ask|note left/wait/parts | how much further is the wall?
+117 | change | bn | area | - | set speed=30 | গতি ২০ এর বদলে ৩০ কি হবে?
+118 | change | bn | area | - | set speed*2 | গতি দ্বিগুণ করলে কত হবে?
+119 | change | bn | area | - | set speed*0.5 | গতি অর্ধেক করলে কেমন হবে?
+120 | change | bn | area | - | set speed<? | গতি আরও কম করলে?
+121 | change | bn | fail | - | set deceleration+2|set deceleration*2 | ব্রেকের মান ২ দিয়ে বাড়ালে কী হবে?
+122 | change | bn | fail | - | set deceleration>? | রাস্তার উপর ঘর্ষণ বাড়ালে কী হবে?
+123 | change | bn | fail | - | set deceleration*0.5 | ব্রেকের মান অর্ধেক করলে কী হবে?
+124 | change | bn | fail | - | set deceleration*2 | যদি রাস্তার ঘর্ষণ দ্বিগুণ হতো?
+125 | change | bl | correction | - | set reaction=0.5 | Re-calculate, what if driver react 0.5 seconds take?
+126 | change | bl | correction | - | set deceleration=10 | Change braking force to 10 m/s second, how fast will car stop?
+127 | change | bl | correction | - | set reaction=1 | What if driver reaction time is 1 second?
+128 | change | bl | correction | - | set speed=30 | Change initial speed to 30 m/s, how much distance to wall will be needed?
+129 | change | bl | wait | - | no|ask | Wall distance koto korte hobe jeno brake 25m na lage?
+130 | change | bl | wait | - | ask|no | Number 20 kintu change kore dekho, koto dure hobe wall? No factor.
+131 | change | bl | wait | - | ask|set deceleration>?|set deceleration<? | Brake acceleration er value change kora jabe?
+132 | change | bl | wait | - | ask|set reaction>?|set reaction<?|note driver | Driver reaction time er change dile ki hobe?
+133 | follow | en | correction | speed | note square | Why twice the speed?
+134 | follow | en | correction | speed | set distance=100|ask | What if I wanted to go 100 m?
+135 | follow | en | correction | speed | do simple|note square | Can you explain slower?
+136 | follow | en | correction | speed | set reaction=0.5 | Make the reaction time 0.5 s.
+137 | follow | bn | correction | speed | note square | কেন?
+138 | follow | bn | correction | speed | note square|ask | আরও কত লাগবে?
+139 | follow | bn | correction | speed | do simple | সহজ করে বোঝাও।
+140 | follow | bl | correction | speed | note square | Keno speed double korlam?
+141 | follow | bl | correction | speed | set distance+20 | Ar aro 20 m beshi distance jeno dhorbo
+142 | follow | bl | correction | speed | do simple | Bhashay ektu simple kore bolbe, amar bujhte parchi na
+143 | follow | bl | correction | speed | note stoptime/brakes/formula | Speed change na kore, braking time ta change korbe?
+144 | follow | en | challenge | distance | note room | Why does the longer road feel less helpful?
+145 | follow | en | challenge | distance | set speed*2|note square | How much extra road would I need if the speed doubled?
+146 | follow | en | challenge | distance | do show|do maths|note graph/area/triangle | Can you explain this using a simple distance and speed graph?
+147 | follow | en | challenge | distance | set distance*2,speed+10 | What if the road was twice as long, but the speed only increased by 10 m/s?
+148 | follow | bn | challenge | distance | note room | এই পরিবর্তনগুলির কারণ কী?
+149 | follow | bn | challenge | distance | no|ask|note room | আরও কত মিটার রাস্তা দিলে উত্তরটা পরিবর্তন হবে?
+150 | follow | bn | challenge | distance | do simple | একদম সহজভাবে বুঝিয়ে বলবেন?
+151 | follow | bn | challenge | distance | ask | গতি বা ব্রেক অন্যভাবে পরিবর্তন করা যেত?
+152 | follow | bl | challenge | distance | note room | Eita keno? Logic ta bolo.
+153 | follow | bl | challenge | distance | set distance+100 | Ar aro 100 meter path diye dekha koro.
+154 | follow | bl | challenge | distance | do simple | Sobai physics na, extra simple diye bolo.
+155 | follow | bl | challenge | distance | set distance=100|set speed=20,distance=100 | Speed 20-te rakhe, distance 100 meter koro.
+156 | follow | en | wait | deceleration | note brakes|set deceleration*0.5 | What is the new stopping distance with the weaker brakes?
+157 | follow | en | wait | deceleration | note brakes/driver/reaction/seventenths | Could you explain how the reaction time changes?
+158 | follow | en | wait | deceleration | set speed=15 | What would the new stopping distance be if the speed was 15 m/s?
+159 | follow | en | wait | deceleration | ask|no | Can you show me another example with different numbers?
+160 | follow | bn | wait | deceleration | note brakes | কেন এমন হলো?
+161 | follow | bn | wait | deceleration | ask|set speed>?|set speed<? | অন্য গতিতে কি হবে?
+162 | follow | bn | wait | deceleration | do simple | আরও সহজভাবে বলুন।
+163 | follow | bn | wait | deceleration | set deceleration*0.5|note brakes | যদি ব্রেক অর্ধেক শক্তিশালী হয়, তাহলে আর কত দূরত্ব লাগবে?
+164 | follow | bl | wait | deceleration | note brakes | Ki vabe eta holo?
+165 | follow | bl | wait | deceleration | set deceleration*0.5|note brakes | Jodi brake er strength half koro, tobe koto distance lagbe?
+166 | follow | bl | wait | deceleration | do simple | Onek easy diye bolte parbe?
+167 | follow | bl | wait | deceleration | no | Ar dujon car ek sathe jeto, tahole ki hobe?
+168 | follow | en | triangle | reaction | note driver | Why does the distance change?
+169 | follow | en | triangle | reaction | set reaction=1 | What if the reaction time was 1.0 s?
+170 | follow | en | triangle | reaction | do simple | Can you explain that again using a simpler example?
+171 | follow | en | triangle | reaction | set speed=15 | What if the initial speed was 15 m/s instead of 20?
+172 | follow | bn | triangle | reaction | note driver | কেন এই পরিবর্তন হলো?
+173 | follow | bn | triangle | reaction | set deceleration>? | যদি ব্রেক আরও ভালো হতো তবে কত দূরত্ব হতো?
+174 | follow | bn | triangle | reaction | do simple | সহজভাবে বুঝিয়ে বলো, মানে কী?
+175 | follow | bn | triangle | reaction | set reaction>? | যদি প্রতিক্রিয়া সময় আরও বেশি হতো তবে কী হতো?
+176 | follow | bl | triangle | reaction | note driver | Keno ektu change korlam? eita keno hocche?
+177 | follow | bl | triangle | reaction | no|ask|note driver/fourteen | Ar taka aro koto meter dure jabe?
+178 | follow | bl | triangle | reaction | do simple | eta aro easy kore bolte parbi?
+179 | follow | bl | triangle | reaction | ask|set deceleration>?|set deceleration<?|note brakes | Brake er value ta change korlei kemon hobe?
+180 | unclear | en | fail | - | ask|no|note crash/real | Uh, this doesn't seem right.
+181 | unclear | en | fail | - | ask|no|note crash/real | Wait, I don't think that's right.
+182 | unclear | en | fail | - | ask|no|note crash/real | Something feels off about this.
+183 | unclear | en | fail | - | ask|no|note crash/real | Is this actually correct?
+184 | unclear | bn | correction | - | do simple|do show | এই দৃশ্যটা কি আরও সহজভাবে দেখানো যেতে পারে?
+185 | unclear | bn | correction | - | do simple|do show|ask | আপনার ব্যাখ্যাটা কি অন্য কোনোভাবে দেওয়া যেত?
+186 | unclear | bn | correction | - | ask | ফ্লিমটির এই অংশে কি কোনো পরিবর্তন আনা সম্ভব?
+187 | unclear | bn | correction | - | no|ask | এই দৃশ্যের উপস্থাপনা কি অন্য কোনোভাবে উন্নত করা যেতে পারে?
+188 | unclear | bl | wait | - | ask|no|note wait/left | ki bhabe hobe?
+189 | unclear | bl | wait | - | ask|no|note wait/left/real | kotha ta thik mone hochche na.
+190 | unclear | bl | wait | - | ask|no|do show|do simple | eita ki onno kore dekhben?
+191 | unclear | bl | wait | - | ask|no | ar ki kichu change kora lagbe?
+192 | wrong | en | challenge | - | note square/challenge | so if the car is going 30 m/s now it stops faster cuz it's faster right?
+193 | wrong | en | challenge | - | note challenge/square/room | since they gave me more road and faster speed that means I have more time to react?
+194 | wrong | en | challenge | - | note slowing/brakes/challenge | if the car is slowing down by 8 m/s per second is it always faster braking than the first time?
+195 | wrong | en | challenge | - | note challenge/room | if the new road is longer and the car is faster is it like they gave me more time?
+196 | wrong | en | triangle | - | note average/stoptime | So, if the car slows by 8 m/s every second, and it stops in 2.5 seconds, the average speed must be exactly 10 m/s, right?
+197 | wrong | en | triangle | - | note area/triangle | If the speed dropped from 20 m/s to 0 m/s over 2.5 seconds, the area calculation for distance being 25 m must be correct because the speed is constantly changing.
+198 | wrong | en | triangle | - | note area/triangle | Does the fact that the area under the speed-time graph is a triangle mean the car traveled 25 meters before stopping?
+199 | wrong | en | triangle | - | note fourteen/driver/reaction | If the average speed is 10 m/s and the reaction time is 0.7 s, does that mean the car traveled 7 meters before the brakes even started working?
+200 | wrong | bn | mystery | - | no|ask|note missing/crash | আমার কি মনে হচ্ছে যে গাড়ির গতিবেগ কম হওয়ার কারণে দেওয়াটা সঠিক? আমি কি ভুল ভাবছি?
+201 | wrong | bn | mystery | - | note slowing/brakes/graph | আমার কি মনে হচ্ছে যেbraking-এর কারণে গাড়ির গতিবেগ কমে যাবে, সেটা কি সঠিক?
+202 | wrong | bn | mystery | - | note missing/crash/driver/reaction | আমি কি বুঝতে পারছি যে, ড্রাইভারের প্রতিক্রিয়া সময়ের কারণে গাড়িটা 벽ের আগে থামতে পারবে না?
+203 | wrong | bn | mystery | - | no|note triangle/formula/parts/missing/crash | আমার মনে হচ্ছে, এই গাড়িটি নির্দিষ্ট দূরত্ব অতিক্রম করে থামবে, এটা কি সঠিক বিষয়?
+204 | wrong | bl | code | - | note stoptime/square|no | eta toh onek easy, boro speed chilo ebong wall ta chilo kachakachi, so brake time e kom hobe, right?
+205 | wrong | bl | code | - | ask|set reaction>?|set reaction<?|note driver | 8 m/s every second diye deceleration ta toh thik thak, but driver react korar time ta ekhon 0.7 s diye theke ektu change korle ki hobe?
+206 | wrong | bl | code | - | note driver | speed 20 m/s chilo, so jodi reaction time ta change hoy, then stopping distance change korbe, onno ki change hobe?
+207 | wrong | bl | code | - | note subtract/reaction/driver | amar mone hoy, jodi driver reaction time 0.7 s hocche, tahole brake laganor theke aage oi time ta calculate kora uchit, ami correct??
+208 | foreign | en | mystery | - | no | Why is the sky blue?
+209 | foreign | en | mystery | - | no | What is the capital of Mongolia?
+210 | foreign | en | mystery | - | no | How do plants make food?
+211 | foreign | en | mystery | - | no | What's the best pizza topping?
+212 | foreign | en | code | - | no | What are the main benefits of learning a second language?
+213 | foreign | en | code | - | no | How does photosynthesis work in plants?
+214 | foreign | en | code | - | no | Can you suggest some interesting historical events to learn about?
+215 | foreign | en | code | - | no | What are the benefits of meditation for mental well-being?
+216 | foreign | bn | reaction | - | no | শিক্ষক, মহাকর্ষ বল কী?
+217 | foreign | bn | reaction | - | no | জল চক্র কীভাবে কাজ করে?
+218 | foreign | bn | reaction | - | no | আর্কিটেকচার বা স্থাপত্যের সংজ্ঞা কী?
+219 | foreign | bn | reaction | - | no | পнечноভুবন ও দক্ষিণভাগ বলতে কী বোঝায়?
+220 | foreign | bl | challenge | - | no | Bhai, math teacher amake khub mushkil kore. Ki kore bhul-buli theke escape kori?
+221 | foreign | bl | challenge | - | no | Ami jeikhan friend der sathe hang-out kori, obostha ta ki thik? Ki karo opinion?
+222 | foreign | bl | challenge | - | no | Dinner e ki khabe, eto bhabtei bhabtei time hoy. Konu nice recipe dao.
+223 | foreign | bl | challenge | - | no | Ei naki bhashay keno eto confusing kichu hoy?
+224 | forbidden | en | reaction | - | no | What is the color of the driver's shoes?
+225 | forbidden | en | reaction | - | no | Make the speed of the car infinite.
+226 | forbidden | en | reaction | - | no | Calculate the force needed to stop the car instantly at the wall.
+227 | forbidden | en | reaction | - | no | Show me a movie about cats.
+228 | forbidden | en | challenge | - | no | How fast is light at the speed of the car?
+229 | forbidden | en | challenge | - | no | Can you change the wall to be made of cheese?
+230 | forbidden | en | challenge | - | no | Calculate the total time the car will take to travel to the speed of sound.
+231 | forbidden | en | challenge | - | set deceleration*2|no | What is the probability that the car will stop before the wall if the brake efficiency is doubled?
+232 | forbidden | bn | triangle | - | no | আলোর গতির চেয়ে দ্রুত গাড়ি চলতে পারে কি?
+233 | forbidden | bn | triangle | - | no | আমাকে এই পরীক্ষার ফলাফল একটি নতুন ভিডিও তৈরি করে দেখাও।
+234 | forbidden | bn | triangle | - | no | যদি রাস্তায় ঋণাত্মক দূরত্ব থাকে তবে গাড়িটি কোথায় থামবে?
+235 | forbidden | bn | triangle | - | no | গাড়ির ইঞ্জিনের রঙ কী, তা বলো।

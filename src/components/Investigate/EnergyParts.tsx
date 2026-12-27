@@ -1,12 +1,26 @@
 import dynamic from "next/dynamic";
+import { codeLine } from "@/phi/lines";
+import { PhiSays } from "@/components/Phi/Voice";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import * as E from "@/investigate/energy";
 import { runMission } from "@/mission/run";
 import Fold from "./Fold";
+import Answers from "./Answers";
 import { OPTION, QUIET } from "./frame";
-import type { Push } from "./TwoCars";
+
+/** What each guess about the way at 20 and at 30 m/s gets right, and what it leaves out. */
+const SQUARES: Record<string, Record<number, string>> = {
+  two: { 2: "That would be so if the speed counted once. Look at how far the plate went.", 4: "2 · 2 = 4: the speed counts twice.", 8: "That is 2 · 2 · 2. The speed counts twice, not three times." },
+  three: { 6: "That is 2 · 3. But both sides of the square are three times as long now.", 8: "That is twice the 4 m from before. But this speed is three times the first one: how large is its square?", 9: "3 · 3 = 9: the speed counts twice." },
+};
+import Universes from "@/components/Labs/Universes";
+import { askLaw, type Code } from "@/investigate/askCode";
+import type { Clock } from "@/labs/clock";
+import type { PushRun } from "@/labs/push";
+import { energyPair, type Pair, type Sample } from "@/labs/universe";
+import type { Push, Scene } from "./TwoCars";
 
 const Editor = dynamic(() => import("./editor"), { ssr: false, loading: () => <p className="py-10 text-muted">Opening the editor…</p> });
 const H = "text-3xl leading-tight sm:text-4xl";
@@ -87,7 +101,7 @@ export const Alone: React.FC<{ push: Push; onDone: () => void; next: () => void 
     });
   };
   const guess = (id: string, list: number[], mine: number | null, choose: (x: number) => void) => (
-    <div className="flex flex-wrap gap-3" role="group" aria-label="Your prediction">{list.map((x) => <button key={x} type="button" disabled={busy || mine !== null} className={`${OPTION} ${mine === x ? "!border-link text-link !opacity-100" : ""}`} aria-pressed={mine === x} onClick={() => choose(x)} data-testid={`${id}-${x}`}>{x} m</button>)}</div>
+    <Answers row waiting={busy || (id === "two" ? saw < 1 : saw < 2)} disabled={busy} list={list.map((x) => ({ id: String(x), text: `${x} m`, right: x === (id === "two" ? 4 : 9), says: SQUARES[id][x] }))} picked={mine === null ? null : String(mine)} pick={(x) => (mine === null ? choose(Number(x)) : id === "two" ? setTwo(Number(x)) : setThree(Number(x)))} label="Your prediction" testId={(x) => `${id}-${x}`} saysId={`${id}-says`} />
   );
   return (
     <div className="space-y-5">
@@ -96,7 +110,7 @@ export const Alone: React.FC<{ push: Push; onDone: () => void; next: () => void 
       {guess("two", [2, 4, 8], two, (x) => (setTwo(x), go({ m: 1000, v: 20 }, [E.BASE], () => setSaw(1))))}
       {saw > 0 && (
         <div className="space-y-4" ref={saw === 1 ? said : undefined}>
-          <p className={SAY} role="status" data-testid="two-m"><strong className="text-link">4 m.</strong> {two === 4 ? "As you said. " : `You said ${two} m. `}Speed appears twice in the energy. Double both sides of this square, and four copies fit inside.</p>
+          <p className={SAY} role="status" data-testid="two-m">Speed appears twice in the energy. Double both sides of this square, and four copies fit inside.</p>
           <Square n={2} />
           <p className={SAY}>And at 30 m/s?</p>
           {guess("three", [6, 8, 9], three, (x) => (setThree(x), go({ m: 1000, v: 30 }, [E.BASE, { m: 1000, v: 20 }], () => (setSaw(2), onDone()))))}
@@ -104,7 +118,7 @@ export const Alone: React.FC<{ push: Push; onDone: () => void; next: () => void 
       )}
       {saw > 1 && (
         <div className="space-y-4" ref={said}>
-          <p className={SAY} role="status" data-testid="three-m"><strong className="text-link">9 m.</strong> {three === 9 ? "As you said. " : `You said ${three} m. `}Three times three copies: 450 kJ in place of 50.</p>
+          <p className={SAY} role="status" data-testid="three-m">Three times three copies: 450 kJ in place of 50.</p>
           <Square n={3} />
           <section className="space-y-3 border-t border-line pt-5" aria-label="Your own car">
             <h3 className="text-2xl">Now build your own car</h3>
@@ -145,9 +159,11 @@ export const Half: React.FC<{ onDone: () => void; next: () => void }> = ({ onDon
           {lines < 2 ? <button type="button" className={primaryAction} onClick={() => setLines(lines + 1)} data-testid="half-line">{lines ? "And what cancels?" : "Now the force"}</button> : (
             <div className="space-y-3 border-t border-line pt-4">
               <p className={SAY}>A ball of 4 kg rolls at 2 m/s. How much energy does it have?</p>
-              <div className="flex flex-wrap gap-3" role="group" aria-label="Your answer">{[4, 8, 16].map((x) => <button key={x} type="button" className={`${OPTION} ${mine === x ? (x === 8 ? "!border-success" : "!border-danger") : ""}`} aria-pressed={mine === x} onClick={() => (setMine(x), x === 8 && onDone())} data-testid={`half-${x}`}>{x} J</button>)}</div>
-              {mine !== null && <p className={SAY} role="status">{mine === 8 ? "Yes: ½ · 4 · 2² = 8 J." : mine === 16 ? "16 is 4 · 2², the mass times the square of the speed. What is still missing?" : "Square only the speed: 2² = 4. Then the mass, and then the half."}</p>}
-              {mine === 8 && <button type="button" className={primaryAction} onClick={next} data-testid="half-next">Repair a wrong program</button>}
+              <Answers row list={[
+                { id: "4", text: "4 J", right: false, says: "Square only the speed: 2² = 4. Then multiply by the mass, and then take the half." },
+                { id: "8", text: "8 J", right: true, says: "½ · 4 · 2² = 8 J." },
+                { id: "16", text: "16 J", right: false, says: "16 is 4 · 2², the mass times the square of the speed. What is still missing?" },
+              ]} picked={mine === null ? null : String(mine)} pick={(x) => (setMine(Number(x)), x === "8" && onDone())} label="Your answer" testId={(x) => `half-${x}`} saysId="half-says" />
             </div>
           )}
         </div>
@@ -157,10 +173,19 @@ export const Half: React.FC<{ onDone: () => void; next: () => void }> = ({ onDon
 };
 
 /* Repair the code */
-export const Repair: React.FC<{ text: string; setText: (text: string) => void; push: Push; onRan: (run: { args: [number, number]; result: number | null; right: boolean }) => void; onHint: (whole: boolean) => void; onWrong: (what: string, code: string) => void; onRight: (code: string) => void; next: () => void }> = ({ text, setText, push, onRan, onHint, onWrong, onRight, next }) => {
+interface Two {
+  pair: Pair;
+  names: [string, string];
+  scene: Scene;
+  code?: Code;
+}
+const two = (car: E.Car, pair: Pair, names: [string, string], code?: Two["code"]): Two => ({ pair, names, code, scene: { cars: [pair.mine, pair.right].map((w, i) => ({ car, name: names[i], run: w.run as PushRun })) } });
+export const Repair: React.FC<{ text: string; setText: (text: string) => void; push: Push; hold: (scene: Scene) => void; clock: Clock; onRan: (run: { args: [number, number]; result: number | null; right: boolean }) => void; onHint: (whole: boolean) => void; onWrong: (what: string, code: string) => void; onRight: (code: string) => void; next: () => void }> = ({ text, setText, push, hold, clock, onRan, onHint, onWrong, onRight, next }) => {
   const [busy, setBusy] = useState(false);
   const [hints, setHints] = useState(0);
-  const [out, setOut] = useState<{ verdict: E.Verdict; says: (number | null)[] } | null>(null);
+  const [out, setOut] = useState<{ verdict: E.Verdict; says: (number | null)[]; worlds: Two | null; none?: string } | null>(null);
+  /** The last wrong program, by what it says for every speed of one car. */
+  const old = useRef<{ car: E.Car; samples: Sample[] } | null>(null);
   const live = useLive();
   const said = useShow(out);
   const run = async () => {
@@ -170,10 +195,12 @@ export const Repair: React.FC<{ text: string; setText: (text: string) => void; p
     if (!live.current) return;
     const verdict = E.judge(got.results ?? [], got.error, got.line);
     const says = E.TESTS.map((_, i) => { const r = got.results?.[i]?.result; return typeof r === "number" ? r : null; });
+    let worlds: Two | null = null;
+    let none: string | undefined;
     const tell = () => {
       if (!live.current) return;
       setBusy(false);
-      setOut({ verdict, says });
+      setOut({ verdict, says, worlds, none });
       const at = verdict.kind === "wrong" ? verdict.test : 0;
       onRan({ args: [E.TESTS[at].m, E.TESTS[at].v], result: says[at], right: verdict.kind === "right" });
       if (verdict.kind === "right") onRight(text);
@@ -183,29 +210,51 @@ export const Repair: React.FC<{ text: string; setText: (text: string) => void; p
     const i = verdict.kind === "wrong" ? verdict.test : 0;
     const car = E.TESTS[i];
     if (verdict.kind === "error" || verdict.kind === "none" || car.m < 500 || car.v < 1) tell();
-    else push({ cars: [one(car)], guess: says[i] ?? undefined, whose: "Your code" }, tell);
+    else if (verdict.kind === "right" && old.current) {
+      const was = energyPair(old.current.car, old.current.samples, "repaired");
+      if (typeof was === "string") return push({ cars: [one(old.current.car)] }, tell);
+      worlds = two(old.current.car, was, ["The old code", "Your repaired code"]);
+      push(worlds.scene, tell);
+    } else if (verdict.kind === "wrong") {
+      const { pair, samples, code } = await askLaw(text, E.FN, car);
+      if (!live.current) return;
+      if (typeof pair === "string") {
+        none = pair;
+        push({ cars: [one(car)], guess: verdict.got, whose: "Your code" }, tell);
+      } else {
+        old.current = { car, samples };
+        worlds = two(car, pair, ["Your formula", "The real car"], code);
+        push(worlds.scene, tell);
+      }
+    } else push({ cars: [one(car)], guess: says[i] ?? undefined, whose: "Your code" }, tell);
   };
   const v = out?.verdict;
   const good = v?.kind === "right";
+  /** The page has shown the whole program. */
+  const gave = useRef(false);
+  const phi = v && codeLine({ right: good, result: v.kind === "wrong", shown: gave.current });
   return (
     <div className="space-y-4">
       <h2 className={H}>This function expects too much</h2>
-      <p className={SAY}>It shall return the energy in joules, for a mass in kg and a speed in m/s. The blue line on the ruler is what your code says. The golden strip is what the car does.</p>
+      <p className={SAY}>It shall return the energy in joules, for a mass in kg and a speed in m/s. Your formula becomes the law of its own world, and a car drives there beside the real one.</p>
       <div data-testid="seek-code"><Editor value={text} onChange={setText} /></div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={primaryAction} disabled={busy} onClick={() => void run()} data-testid="code-run">{busy ? "The car pushes…" : "Test it with a car"}</button>
         {hints < E.HINTS.length && <button type="button" className={QUIET} onClick={() => (setHints(hints + 1), onHint(false))} data-testid="code-hint">{hints ? "Another hint" : "Give me a hint"}</button>}
-        {hints >= E.HINTS.length && !good && <button type="button" className={QUIET} onClick={() => (setText(E.SOLUTION), onHint(true))} data-testid="code-solution">Show the whole program</button>}
+        {hints >= E.HINTS.length && !good && <button type="button" className={QUIET} onClick={() => (gave.current = true, setText(E.SOLUTION), onHint(true))} data-testid="code-solution">Show the whole program</button>}
       </div>
       {hints > 0 && <ol className="list-decimal space-y-1 pl-6 text-lg">{E.HINTS.slice(0, hints).map((h) => <li key={h}>{h}</li>)}</ol>}
       <div ref={said} role="status" data-testid="code-verdict" data-kind={v?.kind}>
         {v && out && (
           <div className={`space-y-3 border-l-4 pl-4 ${good ? "border-success" : "border-[#d9684a]"}`}>
+            {phi && <PhiSays line={phi} first={good} />}
             <p className="text-xl leading-snug">{v.kind === "error" && v.line ? `Line ${v.line}: ` : ""}{v.text}</p>
             {out.says.slice(0, 3).every((x) => x !== null) && (
               <table className="w-full text-left text-lg" data-testid="code-table"><thead><tr className="text-muted"><th className="py-1 font-normal">1,000 kg at</th><th className="py-1 text-right font-normal">Your code</th><th className="py-1 text-right font-normal">The car</th></tr></thead>
                 <tbody className="font-mono">{E.TESTS.slice(0, 3).map((t, i) => { const same = Math.abs(out.says[i]! - E.energy(t.m, t.v)) < 1e-3; return <tr key={i} className="border-t border-line"><td className="py-1">{t.v} m/s</td><td className={`py-1 text-right ${same ? "" : "text-[#ff9b80]"}`}>{E.kj(out.says[i]!)}</td><td className="py-1 text-right">{E.kj(E.energy(t.m, t.v))}</td></tr>; })}</tbody></table>
             )}
+            {out.none && <p className="text-lg leading-snug" data-testid="universe-none">{out.none} The blue line on the ruler is what your code says.</p>}
+            {out.worlds && <Universes pair={out.worlds.pair} clock={clock} names={out.worlds.names} code={out.worlds.code} ready={() => hold(out.worlds!.scene)} />}
             {v.kind === "wrong" && v.clue && <p className="text-lg leading-snug" data-testid="code-clue">{v.clue}</p>}
             {good && <button type="button" className={primaryAction} onClick={next} data-testid="code-next">One last surprise</button>}
           </div>
@@ -243,17 +292,26 @@ export const Beyond: React.FC<{ push: Push; onHint: () => void; onDone: (alone: 
       <section className="space-y-3" aria-label="Backwards">
         <h2 className={H}>What if it drives backwards?</h2>
         <p className={SAY}>1,000 kg at 10 m/s have 50 kJ. The same car drives backwards, just as fast, so its velocity is −10 m/s. And its energy?</p>
-        <div className="flex flex-wrap gap-3" role="group" aria-label="Your prediction">{[["minus", "−50 kJ"], ["zero", "0"], ["same", "50 kJ"]].map(([id, t]) => <button key={id} type="button" disabled={Boolean(back) && !backed} className={`${OPTION} ${back === id ? "!border-link text-link" : ""}`} aria-pressed={back === id} onClick={() => (setBack(id), setBacked(false), push({ cars: [one({ m: 1000, v: -10 })], before: [E.BASE] }, () => live.current && setBacked(true)))} data-testid={`back-${id}`}>{t}</button>)}</div>
+        <Answers row waiting={!backed} disabled={Boolean(back) && !backed} list={[
+          { id: "minus", text: "−50 kJ", right: false, says: "The speed is −10, but it is multiplied by itself: (−10) · (−10). Which sign does that have?" },
+          { id: "zero", text: "0", right: false, says: "Then the plate would not have moved. Compare the way it went with the white line." },
+          { id: "same", text: "50 kJ", right: true, says: "(−10) · (−10) is +100. A square has no direction, and neither has energy. The plate went just as far." },
+        ]} picked={back} pick={(id) => (setBack(id), setBacked(false), push({ cars: [one({ m: 1000, v: -10 })], before: [E.BASE] }, () => live.current && setBacked(true)))} label="Your prediction" testId={(id) => `back-${id}`} saysId="back-says" />
         {back && !backed && <p className={SAY} role="status">Watch the car. The white line is the way it pushed forwards.</p>}
-        {backed && <p className={SAY} role="status" data-testid="back-says"><strong className="text-link">50 kJ.</strong> {back === "same" ? "As you said. " : ""}(−10) · (−10) is +100. A square has no direction, and neither has energy. The plate went just as far.</p>}
+
       </section>
       <section className="space-y-3 border-t border-line pt-5" aria-label="A spacecraft">
         <h2 className="text-3xl">A spacecraft doubles its speed</h2>
         <p className={SAY}>500 kg fly at 3,000 m/s and shall fly at 6,000. How much energy has to be added, compared with what it has now?</p>
-        <div className="flex flex-wrap gap-3" role="group" aria-label="Your prediction">{[1, 2, 3, 4].map((x) => <button key={x} type="button" className={`${OPTION} ${more === x ? "!border-link text-link" : ""}`} aria-pressed={more === x} onClick={() => setMore(x)} data-testid={`more-${x}`}>{x === 1 ? "The same again" : `${x} times as much`}</button>)}</div>
+        <Answers row list={[
+          { id: "1", text: "The same again", right: false, says: "The same again would be one more part. How many parts does the square of the double speed have, and how many were there before?" },
+          { id: "2", text: "2 times as much", right: false, says: "Twice the speed is not twice the energy: the speed counts twice. Count the parts of the square." },
+          { id: "3", text: "3 times as much", right: true, says: "Afterwards it has four parts, and one of them was there before." },
+          { id: "4", text: "4 times as much", right: false, says: "4 is all that it has afterwards. How much of that was there before?" },
+        ]} picked={more === null ? null : String(more)} pick={(x) => setMore(Number(x))} label="Your prediction" testId={(x) => `more-${x}`} saysId="more-verdict" />
         {more !== null && (
           <div className="space-y-4" data-testid="more-says">
-            <p className={SAY} role="status"><strong className="text-link">3 times as much.</strong> {more === 3 ? "As you said. " : more === 4 ? "4 is all that it has afterwards. " : ""}Afterwards it has four parts, and one of them was there before.</p>
+
             <div className="flex h-10 gap-1" role="img" aria-label="Four equal parts: one before, three added">{[0, 1, 2, 3].map((i) => <span key={i} className={`flex flex-1 items-center justify-center rounded-sm text-base font-semibold ${i ? "bg-action text-onAction" : "bg-[#9cc9e4] text-[#10222b]"}`}>{i ? "added" : "before"}</span>)}</div>
             <h3 className="text-2xl">Now for any spacecraft</h3>
             <p className={SAY}>Write the function yourself. Nobody shows you the way.</p>

@@ -34,6 +34,33 @@ export function useKept<T>(id: string, start: T, read: (saved: unknown) => T): [
   return [state, change, ready];
 }
 
+/**
+ * While the learner talks with Phi, a phone shows only the experiment and the talk: the menus step aside (globals.css), and the page keeps
+ * the height that the keyboard leaves free, so that it covers neither the answer nor the field.
+ */
+export function useFocusRoom() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const view = window.visualViewport;
+    root.toggleAttribute("data-asking", true);
+    const fit = () => {
+      if (!view || view.scale > 1.05) return; // Zoomed in by hand: leave everything where it is.
+      root.style.setProperty("--ask-h", `${view.height}px`);
+      root.style.setProperty("--ask-top", `${view.offsetTop}px`);
+      root.toggleAttribute("data-typing", view.height < 480 && window.innerWidth < 1024 && document.activeElement?.tagName === "INPUT");
+    };
+    fit();
+    view?.addEventListener("resize", fit);
+    view?.addEventListener("scroll", fit);
+    return () => {
+      view?.removeEventListener("resize", fit);
+      view?.removeEventListener("scroll", fit);
+      ["data-asking", "data-typing"].forEach((x) => root.removeAttribute(x));
+      ["--ask-h", "--ask-top"].forEach((x) => root.style.removeProperty(x));
+    };
+  }, []);
+}
+
 /** The words beside the experiment, or below it on a phone. */
 export const Side: React.FC<{ children: React.ReactNode; at: string }> = ({ children, at }) => {
   const box = useRef<HTMLDivElement>(null);
@@ -50,7 +77,7 @@ export interface Part {
   name: string;
 }
 /** One screen: the experiment fills it, and the words lie on it. Every part is open from the start. */
-const Frame: React.FC<{ title: string; parts: Part[]; at: string; done: string[]; go: (id: string) => void; scene: React.ReactNode; children: React.ReactNode }> = ({ title, parts, at, done, go, scene, children }) => {
+const Frame: React.FC<{ title: string; parts: Part[]; at: string; done: string[]; go: (id: string) => void; scene: React.ReactNode; /** The page keeps the height of the screen, and its panels scroll. */ still?: boolean; children: React.ReactNode }> = ({ title, parts, at, done, go, scene, still = false, children }) => {
   const nav = useRef<HTMLElement>(null);
   // On a phone the part that is open slides into view.
   useEffect(() => {
@@ -63,9 +90,9 @@ const Frame: React.FC<{ title: string; parts: Part[]; at: string; done: string[]
       <title>{`${title} - PhyCode`}</title>
     </Head>
     <Navbar />
-    <main className="night relative isolate flex flex-col overflow-hidden bg-[#04060a] text-ink" style={{ [at === parts[0].id ? "minHeight" : "height"]: "max(600px, calc(100svh - 81px))" }} data-testid="investigation" data-part={at}>
+    <main className="night relative isolate flex flex-col overflow-hidden bg-[#04060a] text-ink" style={{ [at === parts[0].id && !still ? "minHeight" : "height"]: "max(600px, calc(100svh - 81px - var(--guide, 0px)))" }} data-testid="investigation" data-part={at} data-room>
       <div className="absolute inset-0 -z-10">{scene}</div>
-      <nav ref={nav} aria-label="Parts of this investigation" className="relative z-10 flex shrink-0 items-center gap-x-1 overflow-x-auto bg-gradient-to-b from-[#04060a]/95 via-[#04060a]/70 to-transparent px-3 py-1 sm:px-8">
+      <nav ref={nav} data-bar aria-label="Parts of this investigation" className="relative z-10 flex shrink-0 items-center gap-x-1 overflow-x-auto bg-gradient-to-b from-[#04060a]/95 via-[#04060a]/70 to-transparent px-3 py-1 sm:px-8">
         <Link href="/learn" className={`${QUIET} mr-2 shrink-0`}>← Learn</Link>
         {parts.map((p, i) => (
           <button key={p.id} type="button" aria-current={p.id === at ? "step" : undefined} onClick={() => go(p.id)} className="flex min-h-[44px] shrink-0 items-center gap-2 rounded px-2 text-muted hover:text-ink aria-[current]:text-link sm:px-3" data-testid={`part-${p.id}`}>

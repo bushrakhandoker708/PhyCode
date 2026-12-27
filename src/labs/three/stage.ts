@@ -120,6 +120,8 @@ export class Stage {
   roof = Infinity;
   private soft = 0;
   private still: THREE.Object3D[] = [];
+  /** Things that drive away. The far shadows are drawn only once, so these must not be in them. */
+  readonly movers: THREE.Object3D[] = [];
   private sway = 0;
   /** A knock that the camera stand feels, from 0 to 1. It dies away by itself. */
   jolt = 0;
@@ -128,6 +130,8 @@ export class Stage {
   quality: Quality;
   /** Called before every drawn frame with the real seconds since the last one. Return true to keep drawing. */
   onFrame: (dt: number) => boolean = () => false;
+  /** After the camera has its place for this picture and before it is drawn: for things that keep a place in the picture. */
+  late: (dt: number) => boolean = () => false;
   shot: () => Shot = () => ({ from: new THREE.Vector3(3, 2, 5), to: new THREE.Vector3() });
   onQuality?: (quality: Quality) => void;
   handles: Handle[] = [];
@@ -135,8 +139,8 @@ export class Stage {
   private orbit = { yaw: 0, pitch: 0, zoom: 1 };
   private look = new THREE.Vector3();
   private insets: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
-  private width = 1;
-  private height = 1;
+  width = 1;
+  height = 1;
   private frame = 0;
   private last = 0;
   private wanted = true;
@@ -144,7 +148,8 @@ export class Stage {
   private cut = true;
   private times: number[] = [];
   private stuff = new Set<{ dispose: () => void }>();
-  private undo: (() => void)[] = [];
+  /** Runs when the world closes. */
+  readonly undo: (() => void)[] = [];
   private lost = false;
   /** Points for each screen point while things move, and whether the still picture is drawn with more. */
   private ratio = 1;
@@ -330,6 +335,22 @@ export class Stage {
   get room() {
     return Math.max(0.2, (this.width - this.insets.left - this.insets.right) / Math.max(1, this.height - this.insets.top - this.insets.bottom));
   }
+  /** The free part of the picture in points of the screen. */
+  get free() {
+    const { width, height, insets } = this;
+    return { left: insets.left, top: insets.top, width: Math.max(1, width - insets.left - insets.right), height: Math.max(1, height - insets.top - insets.bottom) };
+  }
+  /** The place in the world behind a point of the screen, so far away from the camera. */
+  behind(x: number, y: number, depth: number) {
+    const { camera } = this;
+    const ray = new THREE.Vector3((x / this.width) * 2 - 1, 1 - (y / this.height) * 2, 0.5).unproject(camera).sub(camera.position).normalize();
+    const ahead = camera.getWorldDirection(new THREE.Vector3());
+    return camera.position.clone().addScaledVector(ray, depth / Math.max(0.2, ray.dot(ahead)));
+  }
+  /** How long one point of the screen is at that depth. */
+  point(depth: number) {
+    return (2 * depth * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / this.height;
+  }
   /** A phone held upright. */
   get upright() {
     return this.width < this.height;
@@ -481,9 +502,16 @@ export class Stage {
     this.clock += dt;
     this.sway = this.reduced ? 0 : Math.max(0, Math.min(1, this.sway + (more ? dt * 2 : -dt * 3)));
     const moving = this.place(dt);
-    if (more || moving || this.sway > 0 || this.jolt > 0) this.wanted = true;
+    this.camera.updateMatrixWorld();
+    if (this.late(dt) || more || moving || this.sway > 0 || this.jolt > 0) this.wanted = true;
+    const lent: THREE.Object3D[] = [];
+    if (this.still.length) for (const thing of this.movers) thing.traverse((part) => void (part.castShadow && (lent.push(part), (part.castShadow = false))));
     this.render();
-    if (this.still.length) this.settle();
+    if (!this.still.length) return;
+    this.settle();
+    // From the next picture on they have their own shadow again.
+    for (const part of lent) part.castShadow = true;
+    this.wanted ||= lent.length > 0;
   };
   private points(ratio: number) {
     this.renderer.setPixelRatio(ratio);
@@ -517,6 +545,16 @@ export class Stage {
     this.renderer.setRenderTarget(null);
     this.draw();
   }
+  /** Brings a thing into a world that is already open. Its materials are ready before it is seen, so nothing stutters. */
+  async join(thing: THREE.Object3D) {
+    thing.traverse((item) => {
+      for (const m of [(item as THREE.Mesh).material ?? []].flat() as THREE.Material[]) aged(m, 0);
+    });
+    this.renderer.setRenderTarget(this.lens?.into ?? null);
+    const work = this.renderer.compileAsync(thing, this.camera, this.scene);
+    this.renderer.setRenderTarget(null);
+    await work;
+  }
   private resize() {
     const { clientWidth: width, clientHeight: height } = this.host;
     if (!width || !height) return;
@@ -533,6 +571,15 @@ export class Stage {
     return p.z > 1 || p.z < -1 ? null : { x: ((p.x + 1) / 2) * this.width, y: ((1 - p.y) / 2) * this.height };
   }
 
+  /** Is this place on the page over a thing of the world? */
+  over(event: { clientX: number; clientY: number }, thing: THREE.Object3D): boolean {
+    const box = this.renderer.domElement.getBoundingClientRect();
+    const at = new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2);
+    if (Math.abs(at.x) > 1 || Math.abs(at.y) > 1) return false;
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(at, this.camera);
+    return ray.intersectObject(thing, true).length > 0;
+  }
   // Hands
   private pointers(canvas: HTMLCanvasElement) {
     const caster = new THREE.Raycaster();

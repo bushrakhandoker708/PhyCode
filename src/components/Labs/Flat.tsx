@@ -38,7 +38,7 @@ const Dive: React.FC<{ look: Look; time: number }> = ({ look, time }) => {
           <rect x={W / 2 - 34} y={py(y) - 16} width="68" height="20" rx="5" fill={INK} />
           {arrow(W / 2, heart, values.W / 90, INK)}
           {(time > 0 || look.open) && arrow(W / 2, air, -run.result / 90, GREEN)}
-          {guess !== null && arrow(W / 2 + 18, air, -guess / 90, GOLD)}
+          {guess !== null && arrow(W / 2, air, -guess / 90, GOLD)}
         </>
       ) : (
         <>

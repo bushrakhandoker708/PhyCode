@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Maths from "@/components/Learn/Maths";
 import QuestionCard from "@/components/Learn/QuestionCard";
 import { claimById } from "@/learn/claims";
@@ -19,7 +19,14 @@ import PhiPicture from "./PhiPicture";
 import WatchNext from "./Video";
 import { useClear } from "./useClear";
 import { isFound } from "@/phi/partner";
-import { usePhiContext, usePhiState, type AiAnswer, type Entry, type Settings } from "./PhiProvider";
+import { usePhiContext, usePhiState, useQuill, type AiAnswer, type Entry, type Settings } from "./PhiProvider";
+import { LOOKS, moodToPose, type Look } from "@/phi/quill";
+import { KNOWS, starters } from "@/phi/starters";
+import { SURPRISES } from "@/phi/play";
+import PhiPlay from "./PhiPlay";
+import { aliveOn, calling } from "@/phi/alive";
+import { stop as silence } from "@/phi/voice";
+import VoiceButton, { DeviceVoice, useReadAloud, useVoice } from "./Voice";
 
 /** Bengali first when both are wanted. A text without a translation stays English. */
 export const Say: React.FC<{ text: T; language: Lang }> = ({ text, language }) => {
@@ -50,6 +57,9 @@ export const DEPTHS: { id: Settings["depth"]; name: string; about: string }[] = 
   { id: "simple", name: "Very simple", about: "Everyday words and a comparison" }, { id: "school", name: "School", about: "A short, exact answer" }, { id: "university", name: "University", about: "With the equation and what it assumes" },
   { id: "derivation", name: "Derivation", about: "Where the equation comes from, if Phi has it" }, { id: "research", name: "Research", about: "With sources, limits and what Phi does not know" },
 ];
+
+/** These pages draw a world of their own, so no second 3D picture is opened beside it; or they ask for a password or for concentration. */
+const WORLDS = /^\/(experiment|investigate|mission|labs|mystery|solve|problems|demo|films|try|practice|arena|review|login|logout|register|forgot-password|auth)(\/|$)/;
 
 const CHIP = "min-h-[40px] rounded-full border border-[#8D824F]/70 bg-paper/60 px-4 py-1.5 text-left text-[0.95rem] font-medium transition-colors hover:border-link hover:bg-action/10 hover:text-link";
 const TOOL = "flex min-h-[40px] items-center rounded border border-transparent px-2 text-sm text-muted hover:border-line hover:text-link";
@@ -181,13 +191,19 @@ const Sources: React.FC<{ list: { title: string; href: string | null }[]; number
   );
 };
 
+/** Short by default: the paragraphs that make up about three sentences. The rest waits behind "Tell me more". */
+const shortOf = (reply: Reply) => {
+  let sentences = 0;
+  return Math.max(1, reply.say.findIndex((text) => (sentences += (text.en.match(/[.!?](\s|$)/g) ?? [text.en]).length) >= 3) + 1 || reply.say.length);
+};
+/** What Phi's voice reads: the lines of the answer that are on the screen, in one language. */
+const heard = (entry: Extract<Entry, { from: "phi" }>, tongue: "en" | "bn") => [...entry.reply.say.slice(0, shortOf(entry.reply)).map((text) => word(text, tongue)), ...(entry.ai?.text.split("\n") ?? [])];
+
 const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }> = ({ entry: { id, reply, ai, again, vote, kept, done }, last }) => {
   const { settings, usage, askAi, thinking, online, context, mark, keep, ask } = usePhiState();
   const [copied, setCopied] = useState(false);
   const [more, setMore] = useState(false);
-  // Short by default: the paragraphs that make up about three sentences. The rest waits behind "Tell me more".
-  let sentences = 0;
-  const shown = Math.max(1, reply.say.findIndex((text) => (sentences += (text.en.match(/[.!?](\s|$)/g) ?? [text.en]).length) >= 3) + 1 || reply.say.length);
+  const shown = shortOf(reply);
   const language: Lang = settings.language === "auto" ? reply.tongue ?? "en" : settings.language;
   const aiCan = Boolean(usage?.ready && usage.left > 0 && online && thinking === null && !(context.question?.exam && !context.question.answered) && !(context.seek && !isFound(context.seek)));
   const canAsk = last && !ai && aiCan && !["exam", "greet", "topic", "stop", "again", "thanks", "partner"].includes(reply.intent);
@@ -356,23 +372,51 @@ const Answer: React.FC<{ entry: Extract<Entry, { from: "phi" }>; last: boolean }
   );
 };
 
-const START: { label: T; text: T }[] = [
-  { label: t("What can you do?", "তুমি কী পারো?"), text: t("hello", "হ্যালো") },
-  { label: t("I have 15 minutes", "আমার হাতে ১৫ মিনিট আছে"), text: t("I have 15 minutes. What should I study?", "আমার হাতে ১৫ মিনিট আছে") },
-  { label: t("Let me teach you", "আমি তোমাকে শেখাব"), text: t("Let me teach you", "আমি তোমাকে শেখাব") },
-];
+const MET = "phycode-phi-met";
+const recall = () => {
+  try {
+    return localStorage.getItem(MET) === "yes";
+  } catch {
+    return false;
+  }
+};
+const remember = () => {
+  try {
+    localStorage.setItem(MET, "yes");
+  } catch {}
+};
 
 const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
+  const quill = useQuill();
   const phi = usePhiState();
-  const { close, settings, change, talk, forget, seen, removed, toggle, ask, leaving, stay, go, usage, online, thinking, context } = phi;
+  const { close, settings, change, talk, forget, seen, removed, toggle, ask, leaving, stay, go, usage, online, thinking, context, playing, play } = phi;
   const { state, old, begin, reopen, stop } = phi;
   const language: Lang = settings.language === "auto" ? state.tongue : settings.language;
   const [wide, setWide] = useState(false);
+  // The first time on this device Phi says hello and offers three ways. Later it goes straight to the questions.
+  const [met, setMet] = useState(() => recall() || !settings.speaksFirst);
+  useEffect(() => void (talk.length && remember()), [talk.length]);
+  const [surprise, setSurprise] = useState<number | null>(null);
+  const testing = Boolean(context.question?.exam && !context.question.answered);
+  // Where the living Phi can stand on the page, the play is with Phi itself.
+  const { pathname } = useRouter();
+  const living = aliveOn() && !calling.broken && !WORLDS.test(pathname) && settings.size === "full";
+  const game = quill.on && !quill.hidden && !testing;
   const menu = useRef<HTMLDetailsElement>(null);
   const [text, setText] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
-  const newest = talk[talk.length - 1]?.id;
+  const latest = talk[talk.length - 1];
+  const newest = latest?.id;
+  const { speaking } = useVoice();
+  const reply = latest?.from === "phi" ? latest : null;
+  // An answer that has no translation is shown in English, so it is read in English.
+  const spoken = (language === "en" ? "en" : reply && !reply.reply.say.every((line) => line.bn) ? "en" : "bn") as "en" | "bn";
+  const lines = reply ? heard(reply, spoken) : [];
+  useReadAloud(newest, testing ? [] : lines);
+  useEffect(() => void (testing && silence()), [testing]);
+  /** Quill listens while somebody writes. It is never delighted here: nothing that was typed is a checked result. */
+  const pose = thinking !== null ? "thinking" : text.trim() ? "curious" : speaking && moodToPose(mood) !== "unsure" ? "explaining" : moodToPose(mood);
 
   const top = useRef<HTMLElement>(null);
   // On a touch screen the keyboard would jump up, so there only the panel is focused.
@@ -381,6 +425,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
     // The newest answer starts at the top of the panel, so its first line is read first.
     const answer = log.current?.querySelector<HTMLElement>(`[data-entry="${newest}"]`);
     if (log.current && answer) log.current.scrollTop = answer.offsetTop - 72;
+    else if (log.current && newest === undefined) log.current.scrollTop = 0;
   }, [newest]);
   useEffect(() => {
     document.documentElement.toggleAttribute("data-phi-wide", wide);
@@ -415,7 +460,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
     <aside ref={top} tabIndex={-1} data-phi="panel" aria-label="Phi, learning companion" className="phi-panel flex flex-col border-line text-ink outline-none" onKeyDown={(event) => event.key === "Escape" && close()}>
       <div className="phi-handle mx-auto mt-2 h-1 w-10 rounded-full bg-line min-[700px]:hidden" aria-hidden="true" />
       <header className="flex items-center gap-2 px-4 pb-2 pt-3">
-        <PhiAvatar mood={mood} className="h-11 w-11 shrink-0" />
+        {quill.on ? !quill.hidden && <PhiAvatar speaking={speaking} pose={pose} place="mark" size={44} reducedMotion={quill.quiet} /> : <PhiAvatar mood={mood} className="h-11 w-11 shrink-0" />}
         <div className="min-w-0 flex-1">
           <h2 className="font-heading text-2xl leading-none">Phi</h2>
 
@@ -438,18 +483,20 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
           <span aria-hidden="true">×</span>
         </button>
       </header>
-      <p className="flex items-start gap-1.5 px-4 pb-2 pl-[4.25rem] text-xs leading-snug text-muted" data-testid="phi-usage">
+      <p className={`flex items-start gap-1.5 px-4 pb-2 pl-[4.25rem] text-xs leading-snug text-muted ${playing ? "hidden" : ""}`} data-testid="phi-usage">
         <span aria-hidden="true" className={`mt-1 inline-block h-1.5 w-1.5 shrink-0 rounded-full ${!online ? "bg-muted" : usage?.ready && usage.left > 0 ? "bg-accent" : "bg-action"}`} />
         {word(status, language)}
       </p>
+      {!testing && !playing && <VoiceButton lines={lines} tongue={spoken} className="px-4 pb-2" />}
+      {!testing && !playing && <DeviceVoice lines={lines} tongue={spoken} className="px-4 pb-1" />}
 
-      {(topic || waiting) && (
+      {!playing && (topic || waiting) && (
         <div className="mx-4 mb-1 flex flex-wrap items-center justify-between gap-x-3 rounded-full bg-paper/50 px-3 text-sm" data-testid="phi-topic">
           <p className="py-2">{topic ? <><span className="text-muted">{word(t("Topic:", "বিষয়:"), language)}</span> {word(topic, language)}</> : word(t("No topic now", "এখন কোনো বিষয় নেই"), language)}</p>
           {waiting && <button type="button" className="min-h-[40px] text-link underline underline-offset-4" onClick={() => ask({ intent: "resume" }, word(t("Return to it", "ওটায় ফিরে যাই"), language))}>{word(t(`Waiting: ${waiting.name.en}`, `অপেক্ষায়: ${waiting.name.bn}`), language)}</button>}
         </div>
       )}
-      {uses.length > 0 && (
+      {!playing && uses.length > 0 && (
         <details className="border-b border-line/60 px-4 text-sm" data-testid="phi-context">
           <summary className="min-h-[44px] cursor-pointer py-3 text-muted">
             Phi looks at {uses.length - removed.length} {uses.length - removed.length === 1 ? "thing" : "things"} on this page
@@ -467,28 +514,39 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
         </details>
       )}
 
-      <div ref={log} role="log" aria-live="polite" aria-label="Conversation" tabIndex={0} className="relative min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4">
-        {talk.length === 0 && (
+      <div ref={log} role="log" aria-live={playing ? "off" : "polite"} aria-label={playing ? "Play" : "Conversation"} tabIndex={0} className="relative min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4">
+        {playing && <PhiPlay language={language} back={() => (play(false), setMet(true))} />}
+        {!playing && talk.length === 0 && (
           <div className="flex min-h-full flex-col justify-end">
             <div className="phi-welcome mb-5 flex flex-col items-start gap-3">
-              <PhiAvatar mood={mood} className="h-16 w-16" />
-              <p className="font-heading text-3xl leading-tight">{word(t("What shall we work out?", "কী নিয়ে ভাবব?"), language)}</p>
-              <p className="text-base text-muted">
+              {quill.on ? !quill.hidden && <PhiAvatar speaking={speaking} pose={pose} place="figure" size={112} reducedMotion={quill.quiet} className={met ? "max-[699px]:hidden" : "max-[359px]:hidden"} /> : <PhiAvatar mood={mood} className="h-16 w-16" />}
+              <p className="font-heading text-3xl leading-tight" data-testid={game && !met ? "phi-greeting" : undefined}>{game && !met ? word(t("Hi, I’m Phi. Want to ask something or play for a minute?", "হাই, আমি ফাই। কিছু জিজ্ঞেস করবে, নাকি এক মিনিট খেলবে?"), language) : word(t("What shall we work out?", "কী নিয়ে ভাবব?"), language)}</p>
+              {(met || !game) && <><p className="text-base text-muted max-[699px]:hidden">
                 <Say text={t("Ask about this page, your code or an equation. Or teach me something.", "এই পাতা, তোমার কোড বা একটা সূত্র নিয়ে জিজ্ঞেস করো। অথবা আমাকে কিছু শেখাও।")} language={language} />
               </p>
+              <p className="text-base text-muted"><Say text={KNOWS} language={language} /></p></>}
               {uses.length > 0 && <p className="text-sm text-muted">{word(t("I can see:", "আমি দেখছি:"), language)} {uses.filter(({ part }) => !removed.includes(part)).map(({ what }) => what).join(" · ") || "–"}</p>}
             </div>
             <div className="flex flex-wrap gap-2">
               {context.selection && <button type="button" className={CHIP} onClick={() => ask({ intent: "selection" }, `“${context.selection}”`)}>{word(t("Explain the text I marked", "চিহ্নিত লেখাটা বোঝাও"), language)}</button>}
-              {START.map(({ label, text: question }) => (
-                <button key={label.en} type="button" className={CHIP} onClick={() => ask({ text: word(question, language) }, word(label, language))}>
+              {game && !met && <button type="button" className={`${CHIP} !min-h-[48px] !text-lg`} data-testid="phi-ask-page" onClick={() => (remember(), setMet(true), field.current?.focus({ preventScroll: true }))}>{word(t("Ask about this page", "এই পাতা নিয়ে জিজ্ঞেস করো"), language)}</button>}
+              {(met || !game) && starters(context).map(({ label, ask: exact }) => (
+                <button key={label.en} type="button" className={CHIP} data-testid="phi-starter" onClick={() => ask(exact ?? { text: word(label, language) }, word(label, language))}>
                   {word(label, language)}
                 </button>
               ))}
+              {game && <button type="button" className={`${CHIP} ${met ? "" : "!min-h-[48px] !text-lg"}`} data-testid="phi-play" onClick={() => (remember(), living ? ((calling.wanted = true), close()) : play(true))}>{word(t("Play with Phi", "ফাই এর সাথে খেলো"), language)}</button>}
+              {game && <button type="button" className={`${CHIP} ${met ? "" : "!min-h-[48px] !text-lg"}`} data-testid="phi-surprise" onClick={() => (remember(), setSurprise((n) => (n === null ? new Date().getMinutes() % SURPRISES.length : (n + 1) % SURPRISES.length)))}>{word(surprise === null ? t("Surprise me", "চমকে দাও") : t("Another surprise", "আরেকটা চমক"), language)}</button>}
             </div>
+            {game && surprise !== null && (
+              <div ref={(box) => void box?.scrollIntoView({ block: "nearest" })} className="mt-4 rounded-lg border border-line bg-paper/50 p-4" role="status" data-testid="phi-surprise-card">
+                <p className="text-xl leading-snug"><Say text={SURPRISES[surprise].ask} language={language} /></p>
+                <button type="button" className={`${CHIP} mt-3 !min-h-[48px] !border-link !text-lg`} onClick={() => go(SURPRISES[surprise].href)} data-testid="phi-surprise-go">{word(SURPRISES[surprise].go, language)}</button>
+              </div>
+            )}
           </div>
         )}
-        {talk.map((entry, i) =>
+        {!playing && talk.map((entry, i) =>
           entry.from === "student" ? (
             <p key={entry.id} className="ml-auto w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-[14px] rounded-br-[4px] bg-action/90 px-4 py-2 text-onAction">
               <span className="sr-only">You: </span>
@@ -518,7 +576,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
       )}
 
       <form
-        className="px-3 pb-2 pt-2"
+        className={`px-3 pb-2 pt-2 ${playing ? "hidden" : ""}`}
         onSubmit={(event) => {
           event.preventDefault();
           send();
@@ -565,6 +623,14 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
                   {DEPTHS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
                 </select>
               </label>
+              {quill.on && (
+                <label className="flex min-h-[44px] items-center justify-between gap-2 px-2 text-sm text-muted">
+                  Picture
+                  <select value={settings.look} onChange={(event) => quill.set(event.target.value as Look)} className="min-h-[40px] rounded border border-[#8D824F] bg-surface px-2 text-ink" data-testid="phi-look">
+                    {LOOKS.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                  </select>
+                </label>
+              )}
               <Link href="/phi" className={TOOL}>Settings and memory</Link>
               <button type="button" className={`${TOOL} w-full text-left`} onClick={() => change({ size: "small" })}>Make Phi small</button>
               {(talk.length > 0 || old.length > 0) && <button type="button" className={`${TOOL} w-full text-left`} onClick={choose(forget)}>Delete all talks</button>}
@@ -577,21 +643,56 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   );
 };
 
+/** The living Phi is its own piece of code and comes after the page. Until then, and wherever it cannot come, the flat one is there. */
+let PhiAlive: typeof import("./alive/PhiAlive").default | null = null;
+
 /** The button on every page, the one sentence beside it, and the panel. */
 const PhiDock: React.FC = () => {
   const { ready, isOpen, open, close, settings, change, talk, hello, quietly, ask, thinking, online, context, state } = usePhiState();
   const router = useRouter();
   const button = useRef<HTMLButtonElement>(null);
   const was = useRef(false);
-  const { up, tucked } = useClear(button, ready && !isOpen);
+  const { up, tucked } = useClear(button, ready && !isOpen, aliveOn());
+  const quill = useQuill();
+  const [flat, setFlat] = useState(false);
+  const [settled, setSettled] = useState(false);
+  // Without 3D the flat one comes back, and what was asked for still happens.
+  const noBody = useCallback(() => {
+    calling.broken = true;
+    setFlat(true);
+    if (calling.wanted) (calling.wanted = false), open();
+  }, [open]);
+  // The page comes first: the model is asked for when the browser has nothing better to do.
+  useEffect(() => {
+    if (!aliveOn()) return;
+    let gone = false;
+    const wait = setTimeout(async () => {
+      try {
+        PhiAlive ??= (await import("./alive/PhiAlive")).default;
+        if (!gone) setSettled(true);
+      } catch {
+        if (!gone) noBody();
+      }
+    }, 1200);
+    return () => {
+      gone = true;
+      clearTimeout(wait);
+    };
+  }, [noBody]);
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-phi-open", isOpen);
-    if (was.current && !isOpen) button.current?.focus({ preventScroll: true });
+    // The living Phi may still be on its way. Then its button takes the focus when it is here.
+    if (was.current && !isOpen) button.current ? button.current.focus({ preventScroll: true }) : (calling.focus = true);
     was.current = isOpen;
   }, [isOpen]);
   useEffect(() => {
+    if (flat && calling.focus && document.activeElement === document.body) button.current?.focus({ preventScroll: true });
+  }, [flat]);
+  useEffect(() => {
     const press = (event: KeyboardEvent) => {
+      // A question that was tapped is gone, and the focus with it. Escape closes the panel then as well.
+      if (event.key === "Escape" && isOpen && document.activeElement === document.body) return close();
       if (!event.altKey || !event.shiftKey || event.code !== "KeyP") return;
       event.preventDefault();
       if (isOpen) close();
@@ -601,7 +702,8 @@ const PhiDock: React.FC = () => {
     return () => window.removeEventListener("keydown", press);
   });
 
-  if (!ready) return null;
+  // The pages of the administrator show other people's data. Phi is not there.
+  if (!ready || router.pathname.startsWith("/admin")) return null;
   const last = talk[talk.length - 1];
   const mood: Mood = thinking !== null ? "thinking" : !online ? "offline" : isOpen ? (last?.from === "phi" ? last.reply.mood : "idle") : hello ? "investigating" : "idle";
   if (isOpen) return <Panel mood={mood} />;
@@ -622,6 +724,10 @@ const PhiDock: React.FC = () => {
       </button>
     );
   const language: Lang = settings.language === "auto" ? state.tongue : settings.language;
+  // Phi is in the page itself there, so the button has only its name: never two birds in one view.
+  const inPage = aliveOn() && /^\/(phi-investigates|investigate)(\/|$)/.test(router.pathname);
+  if (aliveOn() && settled && PhiAlive && !flat && quill.on && !quill.hidden && !hello && !inPage && !WORLDS.test(router.pathname))
+    return <PhiAlive dock={button} language={language} left={left} up={up} tucked={tucked} ask={open} failed={noBody} />;
   return (
     <div className={`fixed bottom-3 z-40 flex flex-col gap-2 sm:bottom-5 ${glide} ${side}`} style={moved} data-phi="dock">
       {hello ? (
@@ -641,8 +747,8 @@ const PhiDock: React.FC = () => {
           </button>
         )
       )}
-      <button ref={button} type="button" onClick={open} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" title="Phi (Alt+Shift+P)" className="rounded-full shadow-[0_10px_26px_-10px_rgb(0_0_0/0.9)]">
-        <PhiAvatar mood={mood} />
+      <button ref={button} type="button" onClick={open} onFocus={() => void (calling.focus = true)} onBlur={() => void (calling.focus = false)} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" title="Phi (Alt+Shift+P)" className="rounded-full shadow-[0_10px_26px_-10px_rgb(0_0_0/0.9)]">
+        {!quill.on ? <PhiAvatar mood={mood} /> : tucked ? <span className={`flex items-center rounded-full border border-action bg-surface font-heading text-xl text-link ${inPage ? "h-12 w-[92px]" : "h-14 w-14"} ${left ? "justify-end pr-3" : "pl-3"}`}>Φ</span> : inPage ? <span className="flex h-12 w-[92px] items-center justify-center rounded-full border border-action bg-surface text-[17px] font-semibold text-link shadow-lg">{word(t("Ask Phi", "ফাই"), language)}</span> : quill.hidden ? <span className="flex h-14 min-w-14 items-center justify-center rounded-full border border-line bg-surface px-4 font-heading text-xl text-link">Φ</span> : <PhiAvatar pose={moodToPose(mood)} place="mark" size={56} reducedMotion={quill.quiet} />}
       </button>
     </div>
   );

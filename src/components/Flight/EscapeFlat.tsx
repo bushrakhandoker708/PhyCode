@@ -14,7 +14,11 @@ const EscapeFlat: React.FC<{ marks: Mark[]; last: Mark | null }> = ({ marks, las
   const list = marks.filter((m) => m.v > 0).sort((a, b) => Number(a.v === last?.v) - Number(b.v === last?.v));
   return (
     <svg viewBox="0 0 600 480" className="h-full w-full" preserveAspectRatio="xMidYMax meet" role="img" aria-label={list.length ? list.map((m) => `${m.v.toFixed(1)} km/s ${Number.isFinite(m.top) ? `reached ${Math.round(m.top).toLocaleString("en")} km and fell back` : "escaped"}`).join(", ") : "The Earth, before the first launch"} data-testid="escape-2d">
-      <circle cx={X} cy={Y} r={SIZE} fill="#24476b" stroke="#7fb0d8" strokeWidth={1.5} />
+      <circle cx={X} cy={Y} r={SIZE} fill="#24476b" />
+      {/* One picture of the 3D Earth, turned so that Florida is at the launch site. The blue circle stays below it until it is here. */}
+      <clipPath id="flat-earth"><circle cx={X} cy={Y} r={SIZE} /></clipPath>
+      <image href="/flight/earth-globe.jpg" x={X - SIZE} y={Y - SIZE} width={2 * SIZE} height={2 * SIZE} clipPath="url(#flat-earth)" />
+      <circle cx={X} cy={Y} r={SIZE} fill="none" stroke="#7fb0d8" strokeOpacity={0.7} strokeWidth={1.5} />
       <circle cx={spot(0, 0)[0]} cy={spot(0, 0)[1]} r={4} fill="#efe4bf" />
       {list.map((m) => {
         const c = climbOf(m.v);

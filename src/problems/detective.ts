@@ -146,7 +146,8 @@ export function detect(p: Problem, { tests, series }: Plan, results: Got[]): Fin
     belief = `Your code says that a larger ${meta.inputs[best.table.arg].name} gives a ${best.mine > 1 ? "larger" : "smaller"} ${out}.`;
     category = "swapped";
   } else if (factor !== null) {
-    belief = `Your ${out} is always ${Number(factor.toPrecision(3))} times the one physics gives.`;
+    const size = Math.abs(factor) < 1 ? 1 / factor : factor;
+    belief = factor > 0 ? `Your ${out} is always ${Number(size.toPrecision(3)).toLocaleString("en-GB")} times ${factor < 1 ? "smaller" : "larger"} than physics gives.` : `Your ${out} always has the opposite sign${Math.abs(size + 1) < 1e-6 ? "" : " and another size"}.`;
     category = "factor";
   } else if (impossible) {
     const { got, error } = smallest;

@@ -35,6 +35,7 @@ ForgeHacks December 2026 ran from 20 December, 17:00 UK time. PhyCode existed be
 | Try to break my solution: a smaller failing case found by rules | 24 Dec 07:51, `f81924d` |
 | Phi's "Why did this happen?" on the crash, from the run on screen, with "Rewind to that moment" | 24 Dec 15:30, `7656f10` |
 | Mistake detective on the problems | 24 Dec 17:46, `0917ecb` |
+| Phi investigates: it picks the most telling test and asks when tests cannot decide | 24 Dec 20:36, `f3654b0` |
 
 ### The AI parts
 

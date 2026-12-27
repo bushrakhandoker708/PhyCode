@@ -1,4 +1,6 @@
 import dynamic from "next/dynamic";
+import { codeLine } from "@/phi/lines";
+import { PhiSays } from "@/components/Phi/Voice";
 import Link from "next/link";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
@@ -7,6 +9,7 @@ import { runMission } from "@/mission/run";
 import { climbOf, span } from "@/mission/hunt";
 import type { Seen } from "./Band";
 import { Lines } from "./editor";
+import Answers from "./Answers";
 import { OPTION, QUIET } from "./frame";
 
 const Editor = dynamic(() => import("./editor"), { ssr: false, loading: () => <p className="py-10 text-muted">Opening the editor…</p> });
@@ -36,14 +39,14 @@ export const Million: React.FC<{ guess: number | null; setGuess: (n: number) => 
     <div className="space-y-5">
       <h2 className={H}>What if there were one million speeds?</h2>
       <p className={SAY}>1,024 speeds took ten launches at most, when each one cut the rest in half. Now the list is almost a thousand times longer. How many launches do you need?</p>
-      <div className="flex flex-wrap gap-3" role="group" aria-label="Your prediction">
-        {[20, 1000, 500000].map((n) => (
-          <button key={n} type="button" className={`${OPTION} ${guess === n ? "!border-link text-link" : ""}`} aria-pressed={guess === n} onClick={() => (setGuess(n), onDone())} data-testid={`million-${n}`}>{n.toLocaleString("en")}</button>
-        ))}
-      </div>
+      <Answers row list={[
+        { id: "20", text: "20", right: true, says: "Ten halvings turn a million into about a thousand. Ten more leave one." },
+        { id: "1000", text: "1,000", right: false, says: "The list is a thousand times longer, so that seems fair. But one launch still removes half of everything. How often can you halve a million?" },
+        { id: "500000", text: "500,000", right: false, says: "That is how many you need when every launch removes only a few speeds. Yours can remove half of all that are left." },
+      ]} picked={guess === null ? null : String(guess)} pick={(n) => (setGuess(Number(n)), onDone())} label="Your prediction" testId={(n) => `million-${n}`} saysId="million-says" />
       {guess !== null && (
         <div className="space-y-5" role="status" data-testid="million-answer">
-          <p className={SAY}><strong className="text-link">20 are enough.</strong> {guess === 20 ? "" : `You said ${guess.toLocaleString("en")}. `}Ten halvings turn a million into about a thousand. Ten more leave one. In powers of two: 2¹⁹ &lt; 1,000,000 ≤ 2²⁰. A list twice as long costs one launch more, not twice as many.</p>
+          <p className={SAY}>In powers of two: 2¹⁹ &lt; 1,000,000 ≤ 2²⁰. A list twice as long costs one launch more, not twice as many.</p>
           <label className="block text-lg">Speeds on the list: <output className="font-mono text-xl text-link">{count.toLocaleString("en")}</output>
             <input type="range" min={0} max={COUNTS.length - 1} step={1} value={step} onChange={(e) => setStep(Number(e.target.value))} className="mc-range w-full" style={{ ["--fill" as string]: `${(step / (COUNTS.length - 1)) * 100}%` }} aria-valuetext={`${count.toLocaleString("en")} speeds`} data-testid="million-count" />
           </label>
@@ -83,6 +86,9 @@ export const Code: React.FC<{
   const [busy, setBusy] = useState(false);
   const [hints, setHints] = useState(0);
   const [verdict, setVerdict] = useState<E.Verdict | null>(null);
+  /** The page has shown the whole program. */
+  const gave = useRef(false);
+  const phi = verdict && codeLine({ right: verdict.kind === "right", result: "v" in verdict && verdict.kind !== "slow", shown: gave.current });
   const [out, setOut] = useState<{ run: E.Run; code: string } | null>(null);
   /** The launch of the program that is looked at. Null: the editor is open. */
   const [k, setK] = useState<number | null>(null);
@@ -140,7 +146,7 @@ export const Code: React.FC<{
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" className={primaryAction} disabled={busy} onClick={() => void run()} data-testid="code-run">{busy ? "Your code is launching…" : "Launch my code"}</button>
           {hints < E.HINTS.length && <button type="button" className={QUIET} onClick={() => (setHints(hints + 1), onHint(false))} data-testid="code-hint">{hints ? "Another hint" : "Give me a hint"}</button>}
-          {hints >= E.HINTS.length && !good && <button type="button" className={QUIET} onClick={() => (setText(E.SOLUTION), onHint(true))} data-testid="code-solution">Show the whole program</button>}
+          {hints >= E.HINTS.length && !good && <button type="button" className={QUIET} onClick={() => (gave.current = true, setText(E.SOLUTION), onHint(true))} data-testid="code-solution">Show the whole program</button>}
         </div>
       )}
       {hints > 0 && k === null && <ol className="list-decimal space-y-1 pl-6 text-lg">{E.HINTS.slice(0, hints).map((h) => <li key={h}>{h}</li>)}</ol>}
@@ -148,6 +154,7 @@ export const Code: React.FC<{
       <div role="status" data-testid="code-verdict" data-kind={verdict?.kind}>
         {verdict && k === null && (
           <div className={`space-y-3 border-l-4 pl-4 ${good ? "border-success" : "border-[#d9684a]"}`}>
+            {phi && <PhiSays line={phi} first={good} />}
             <p className="text-xl leading-snug">{verdict.kind === "error" && verdict.line ? `Line ${verdict.line}: ` : ""}{verdict.text}{verdict.kind === "falls" && verdict.v > 0 ? ` It is back after ${span(climbOf(verdict.v).backTime)}.` : ""}</p>
             {good && <p className="text-lg">You kept every speed that escaped among the candidates. That is what stops the program from skipping the slowest one.</p>}
             {lost && lost.call >= 0 && <button type="button" className={primaryAction} onClick={() => view(lost.call)} data-testid="code-rewind">Rewind to the launch where it went wrong</button>}
@@ -235,8 +242,7 @@ export const Break: React.FC<{ drive: Drive; show: (s: Show | null) => void; onD
       {caught && (
         <div className="space-y-3" data-testid="break-why">
           <p className="text-xl">What is wrong with it?</p>
-          {E.REASONS.map((r, i) => <button key={r.text} type="button" aria-pressed={mine === i} className={`${OPTION} block w-full ${mine === i ? (r.right ? "!border-success" : "!border-danger") : ""}`} onClick={() => (setMine(i), r.right && onDone())} data-testid={`why-${i}`}>{r.text}</button>)}
-          {mine !== null && <p className={SAY} role="status">{E.REASONS[mine].why}</p>}
+          <Answers list={E.REASONS.map((r, i) => ({ id: String(i), text: r.text, right: r.right, says: r.why }))} picked={mine === null ? null : String(mine)} pick={(i) => (setMine(Number(i)), E.REASONS[Number(i)].right && onDone())} label="Its mistake" testId={(i) => `why-${i}`} saysId="why-says" />
           {mine !== null && E.REASONS[mine].right && <button type="button" className={primaryAction} onClick={next} data-testid="break-next">Use the idea somewhere else</button>}
         </div>
       )}
@@ -298,10 +304,7 @@ export const Apply: React.FC<{ hunt: E.Hunt; onHint: () => void; onDone: (alone:
         {E.PLACES.map((p) => (
           <li key={p.id} className="space-y-2">
             <p className="text-lg font-semibold leading-snug">{p.text}</p>
-            <div className="flex gap-2" role="group" aria-label={p.text}>
-              {([[true, "It works"], [false, "It does not"]] as const).map(([value, name]) => <button key={name} type="button" className={`${OPTION} !min-h-[44px] !py-1 ${said[p.id] === value ? (value === p.works ? "!border-success" : "!border-danger") : ""}`} aria-pressed={said[p.id] === value} onClick={() => setSaid({ ...said, [p.id]: value })} data-testid={`place-${p.id}-${value ? "yes" : "no"}`}>{name}</button>)}
-            </div>
-            {p.id in said && <p className="text-lg leading-snug" role="status">{said[p.id] === p.works ? "" : "Look again. "}{p.why}</p>}
+            <Answers row list={([["yes", "It works", true], ["no", "It does not", false]] as const).map(([id, text, value]) => ({ id, text, right: value === p.works, says: value === p.works ? p.why : `Imagine one test in the middle. ${p.why}` }))} picked={p.id in said ? (said[p.id] ? "yes" : "no") : null} pick={(id) => setSaid({ ...said, [p.id]: id === "yes" })} label={p.text} testId={(id) => `place-${p.id}-${id}`} saysId={`place-${p.id}-says`} />
           </li>
         ))}
       </ul>
@@ -321,7 +324,7 @@ export const Apply: React.FC<{ hunt: E.Hunt; onHint: () => void; onDone: (alone:
         <section className="space-y-3 border-t border-line pt-5" aria-label="Your discovery" data-testid="discovery">
           <h3 className="text-2xl">Your discovery</h3>
           <p className={SAY}>{guess ? `Your first guess was ${E.speedOf(guess.at).toFixed(2)} km/s. The answer is ${E.speedOf(E.ANSWER).toFixed(2)}. ` : ""}Each test can throw half of the answers away, but only when yes and no stand in order. Your progress is saved on this device.</p>
-          <p className="flex flex-wrap gap-x-6"><Link href="/review" className={QUIET} data-testid="to-journal">See it in your Journal</Link><Link href="/learn/lesson/binary-search#understand" className={QUIET}>Go deeper: every step of the search</Link></p>
+          <p className="flex flex-wrap gap-x-6"><Link href="/review" className={QUIET} data-testid="to-journal">See it in your Journal</Link><Link href="/learn/lesson/binary-search#understand" className={QUIET}>Go deeper: every step of the search</Link><Link href="/mission/escape-from-earth" className={QUIET} data-testid="to-mission">Next: the full mission, with your own code</Link><Link href="/films#film-one-launch-512-answers" className={QUIET}>The film</Link></p>
         </section>
       )}
       {!result?.good && all && <p className="text-muted">The wall is the last part. After it, your discovery is complete.</p>}

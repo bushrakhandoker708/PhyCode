@@ -14,6 +14,8 @@ import { actionById } from "@/phi/actions";
 import { notice, type Ask, type Context, type Own, type Reply } from "@/phi/brain";
 import { converse, NEW_TALK, type Depth, type Talk } from "@/phi/talk";
 import { t, type Lang, type T } from "@/phi/words";
+import { quillOn, type Look } from "@/phi/quill";
+import { expect } from "@/phi/voice";
 
 /** Holds what Phi sees and what was said. The panel and the small help buttons only draw this. */
 export interface Settings {
@@ -28,8 +30,10 @@ export interface Settings {
   personal: boolean;
   /** The AI model answers by itself when the lessons have nothing. Otherwise only after a press. */
   askAi: boolean;
+  /** Phi's picture when the Quill flag is on: the bird, the bird standing still and never speaking first, or no picture. */
+  look: Look;
 }
-const USUAL: Settings = { language: "auto", depth: "school", size: "full", speaksFirst: true, personal: true, askAi: false };
+const USUAL: Settings = { language: "auto", depth: "school", size: "full", speaksFirst: true, personal: true, askAi: false, look: "bird" };
 
 export interface AiAnswer {
   text: string;
@@ -66,10 +70,13 @@ interface Stable {
   tell: (from: string, part: Partial<Context> | null) => void;
   ask: (ask: Ask, words?: string) => void;
   open: () => void;
+  /** Opens the panel with the game, or closes the game again. Never on a page with an unanswered test question. */
+  play: (on: boolean) => void;
 }
 interface State extends Stable {
   ready: boolean;
   isOpen: boolean;
+  playing: boolean;
   close: () => void;
   settings: Settings;
   change: (part: Partial<Settings>) => void;
@@ -110,10 +117,31 @@ function withCode(own: Own, owner: string): Own {
   return { ...own, wrong, next: [{ title: problem(rec.target)?.title ?? rec.label, why: rec.text, href: rec.href }, ...own.next] };
 }
 
-const StableContext = createContext<Stable>({ tell: () => {}, ask: () => {}, open: () => {} });
+const StableContext = createContext<Stable>({ tell: () => {}, ask: () => {}, open: () => {}, play: () => {} });
 const StateContext = createContext<State | null>(null);
 export const usePhi = () => useContext(StableContext);
 export const usePhiState = () => useContext(StateContext)!;
+
+/**
+ * How Quill may appear here, for every page that draws it. Hidden: no bird at all (Phi made hidden, text only, or an unanswered question
+ * that is a test). Quiet: the bird stands still and does not speak first. One setting for the whole site, kept on this device.
+ */
+export function useQuill() {
+  const state = useContext(StateContext);
+  const settings = state?.settings ?? USUAL;
+  const testing = Boolean(state?.context.question?.exam && !state.context.question.answered);
+  const on = quillOn();
+  return {
+    on,
+    hidden: !on || settings.size === "hidden" || settings.look === "text" || testing,
+    quiet: settings.look === "still" || !settings.speaksFirst,
+    /** Phi may say a short line of its own beside an experiment. */
+    remarks: settings.size !== "hidden" && settings.look !== "still" && settings.speaksFirst && !testing,
+    textOnly: settings.look === "text",
+    testing,
+    set: (look: Look) => state?.change(look === "still" ? { look, speaksFirst: false } : { look }),
+  };
+}
 
 /** Gives Phi the facts of the component that is on the page. `part` must be memoised. */
 export function usePhiContext(part: Partial<Context> | null) {
@@ -154,6 +182,7 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [settings, setSettings] = useState<Settings>(USUAL);
   const [ready, setReady] = useState(false);
   const [isOpen, setOpen] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [shelf, setShelf] = useState<Shelf>(() => ({ now: fresh(), old: [] }));
   const held = useRef(shelf);
   const [parts, setParts] = useState<Record<string, Partial<Context>>>({});
@@ -266,6 +295,8 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const facts = [...told, { selection: selection || undefined }].flatMap((part) => Object.entries(part).filter(([name, value]) => value !== undefined && name !== "question"));
     const all = Object.fromEntries(facts) as Partial<Context>;
     const kept = Object.fromEntries(Object.entries(all).filter(([name]) => !removed.includes(name as Part)));
+    // The subject has no box of its own. It goes when everything that came with it is taken away.
+    if (kept.concept && told.filter((part) => part.concept).every((part) => { const others = Object.keys(part).filter((name) => name !== "concept" && name !== "question" && part[name as keyof typeof part] !== undefined); return others.length > 0 && others.every((name) => removed.includes(name as Part)); })) delete kept.concept;
     return { seen: all, context: { ...kept, path, question: open.find(({ exam }) => exam) ?? open[0] ?? questions[0] } as Context };
   }, [parts, selection, removed, path]);
 
@@ -355,6 +386,14 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setOpen(true);
   }, []);
 
+  const play = useCallback((on: boolean) => {
+    setPlaying(on);
+    if (!on) return;
+    setHello(null);
+    setOpen(true);
+  }, []);
+  // Another page, or a closed panel, ends the game.
+  useEffect(() => setPlaying(false), [path]);
   const asking = useRef<(entry: number) => void>(() => {});
   const ask = useCallback(
     (asked: Ask, words?: string) => {
@@ -366,6 +405,8 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const { reply, talk: after } = converse(asked, seenNow, ownNow, levelNow, { ...before, depth: wish.depth }, last?.from === "phi" ? last.reply : null);
       const id = (serial.current += 2);
       write((old) => [...old, ...(text ? [{ id: id - 1, from: "student" as const, text: text.slice(0, 1000) }] : []), { id, from: "phi", reply }], after);
+      expect();
+      setPlaying(false);
       open();
       // Somebody who writes Bengali, or asks for a language, gets it, whatever was chosen before.
       const follows = (wish.language === "en" && after.tongue === "bn") || (wish.language === "bn" && after.asked === "en");
@@ -499,9 +540,9 @@ export const PhiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   asking.current = askAi;
 
-  const stable = useMemo<Stable>(() => ({ tell, ask, open }), [tell, ask, open]);
+  const stable = useMemo<Stable>(() => ({ tell, ask, open, play }), [tell, ask, open, play]);
   const state: State = {
-    ...stable, ready, isOpen, close: () => setOpen(false), settings, change, talk, context, seen, removed, act, leaving, hello, usage, thinking, online, askAi, mark, keep, begin, reopen,
+    ...stable, ready, isOpen, close: () => (setOpen(false), setPlaying(false)), playing: playing && !(context.question?.exam && !context.question.answered), settings, change, talk, context, seen, removed, act, leaving, hello, usage, thinking, online, askAi, mark, keep, begin, reopen,
     state: shelf.now.state, old: shelf.old,
     stop: () => running.current?.abort("stopped"),
     forget: () => put({ now: fresh(shelf.now.state.asked), old: [] }),

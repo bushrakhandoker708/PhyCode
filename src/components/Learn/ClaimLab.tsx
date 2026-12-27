@@ -17,10 +17,12 @@ const VERDICTS: { text: string; holds: boolean | null }[] = [{ text: "The claim 
 const GUESS_HOLDS = [true, false, null];
 const SURE = ["Not sure", "Fairly sure", "Very sure"];
 
-const Choice: React.FC<{ options: string[]; chosen: number | null; onChoose: (i: number) => void; locked?: boolean }> = ({ options, chosen, onChoose, locked }) => (
+/** `right` says whether the chosen option fits, so the chosen button carries a sign and a colour, not colour alone. */
+const Choice: React.FC<{ options: string[]; chosen: number | null; onChoose: (i: number) => void; locked?: boolean; right?: boolean }> = ({ options, chosen, onChoose, locked, right }) => (
   <div className="mt-4 flex flex-wrap gap-3">
     {options.map((option, i) => (
-      <button key={option} type="button" aria-pressed={chosen === i} disabled={locked} onClick={() => onChoose(i)} className={`${secondaryAction} !min-h-[48px] text-left disabled:cursor-default ${chosen === i ? "!border-link !bg-elevated" : locked ? "opacity-60" : ""}`}>
+      <button key={option} type="button" aria-pressed={chosen === i} disabled={locked} onClick={() => onChoose(i)} className={`${secondaryAction} !min-h-[48px] text-left disabled:cursor-default ${chosen === i ? (right === undefined ? "!border-link !bg-elevated" : right ? "!border-success !bg-elevated" : "!border-danger !bg-elevated") : locked ? "opacity-60" : ""}`}>
+        {chosen === i && right !== undefined && <span aria-hidden="true">{right ? "✓ " : "✗ "}</span>}
         {option}
       </button>
     ))}
@@ -153,10 +155,10 @@ const ClaimLab: React.FC<{ claim: Claim; learn: Learn; onFinish?: () => void }> 
                 </p>
               ) : (
                 <>
-                  <Choice options={VERDICTS.map(({ text }) => text)} chosen={verdict} onChoose={setVerdict} locked={right} />
+                  <Choice options={VERDICTS.map(({ text }) => text)} chosen={verdict} onChoose={setVerdict} locked={right} right={verdict === null ? undefined : right} />
                   {verdict !== null && !right && (
                     <p className="mt-4" role="status">
-                      <strong className="text-danger">Look again. </strong>
+                      <strong className="text-danger"><span aria-hidden="true">✗ </span>Not this one.</strong> <span className="text-muted">You said: “{VERDICTS[verdict].text}”.</span> 
                       {claim.holds === null ? (open ? "Your tests came back as “cannot tell”. What can you honestly say then?" : "Read the two ranges in your tests. Can they be told apart?") : claim.holds ? (verdict === 2 ? "You moved the sliders over the whole range and nothing disagreed. Is there also a reason why it must hold?" : "None of your tests disagrees with the claim. Which test would show that it fails?") : found ? "One of your tests disagrees. One real counterexample is enough." : "Your tests so far agree, but they are close together. Move every slider far from its start and test again."}
                     </p>
                   )}
@@ -166,13 +168,12 @@ const ClaimLab: React.FC<{ claim: Claim; learn: Learn; onFinish?: () => void }> 
           )}
           {right && (
             <Step n={5} title={claim.ask}>
-              <Choice options={claim.reasons} chosen={reason} onChoose={setReason} locked={reason === claim.reason} />
+              <Choice options={claim.reasons} chosen={reason} onChoose={setReason} locked={reason === claim.reason} right={reason === null ? undefined : reason === claim.reason} />
               {reason !== null && (
                 <p className="mt-4" role="status">
                   {reason === claim.reason ? (
                     <>
-                      <strong className="text-success">Yes. </strong>
-                      {claim.verdictWhy}
+                      <strong className="text-success"><span aria-hidden="true">✓ </span>Yes, that fits.</strong> <span className="text-muted">You said: “{claim.reasons[reason]}”.</span> {claim.verdictWhy}
                       {guess !== null && (
                         <span className="mt-3 block text-muted" data-testid="before-after">
                           Before the tests you said “{GUESSES[guess]}”{sure !== null && `, and you were ${SURE[sure].toLowerCase()}`}. {GUESS_HOLDS[guess] === claim.holds ? "The evidence agrees with you." : "The evidence changed your answer. That is what evidence is for."}
@@ -181,7 +182,7 @@ const ClaimLab: React.FC<{ claim: Claim; learn: Learn; onFinish?: () => void }> 
                     </>
                   ) : (
                     <>
-                      <strong className="text-danger">Not that. </strong>Compare two of your tests that differ in only one number.
+                      <strong className="text-danger"><span aria-hidden="true">✗ </span>Not this one.</strong> <span className="text-muted">You said: “{claim.reasons[reason]}”.</span> Compare two of your tests that differ in only one number.
                     </>
                   )}
                 </p>

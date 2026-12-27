@@ -4,12 +4,14 @@ import type { Run } from "@/labs/physics";
 
 const [W, H] = [1000, 420];
 /** The braking test from the side, for browsers and people that do not use 3D. */
-const BrakeFlat: React.FC<{ run: BrakeRun; other: Run | null; time: number; gold?: boolean }> = ({ run, other, time, gold }) => {
+const BrakeFlat: React.FC<{ run: BrakeRun; other: Run | null; time: number; gold?: boolean; /** The second car gets a lane of its own, and both get their names. */ names?: [string, string] }> = ({ run, other, time, gold, names }) => {
   const f = run.at(time);
-  const far = run.barrier * 1.06;
-  const back = Math.max(4.4, run.barrier * 0.06);
+  const walls = [run.barrier, names && other ? (other as BrakeRun).barrier : 0];
+  const far = Math.max(...walls) * 1.06;
+  const back = Math.max(4.4, Math.max(...walls) * 0.06);
   const px = (x: number) => 40 + ((x + back) / (far + back)) * (W - 80);
-  const long = Math.max(34, px(4.4) - px(0));
+  // On a long road the car is drawn larger than the scale. Its front stays where the front is.
+  const long = Math.max(names ? 66 : 34, px(4.4) - px(0));
   const car = (x: number, colour: string, faint = false) => (
     <g opacity={faint ? 0.45 : 1} transform={`translate(${px(x)} 0)`}>
       <path d={`M${-long} 238v-22l${long * 0.2} -4 ${long * 0.17} -16h${long * 0.27}l${long * 0.18} 17 ${long * 0.18} 7v18z`} fill={colour} />
@@ -30,12 +32,21 @@ const BrakeFlat: React.FC<{ run: BrakeRun; other: Run | null; time: number; gold
       {mark(run.values.v * run.wait, "Decides", 96)}
       {mark(run.values.v * run.bite, "Brakes", 142)}
       {f.x > run.values.v * run.bite && <line x1={px(run.values.v * run.bite)} x2={px(f.x)} y1="258" y2="258" stroke="#F4A684" strokeWidth="6" />}
-      {other && car(other.at(Math.min(time, other.length)).x, "#E2B943", true)}
+      {other && !names && car(other.at(Math.min(time, other.length)).x, "#E2B943", true)}
       {car(f.x, gold ? "#E2B943" : "#EDE6CF")}
       <rect x={px(run.barrier)} y="190" width="16" height="62" fill={hit ? "#C2553F" : "#8d8a78"} />
+      {names && <text x="24" y={H - 238 - 122} fill="#EDE6CF">{names[0]}</text>}
+      {names && other && (
+        <g transform="translate(0 110)">
+          <line x1="20" x2={W - 20} y1="252" y2="252" stroke="#ADA783" strokeWidth="3" />
+          {car(other.at(Math.min(time, other.length)).x, "#E2B943")}
+          <rect x={px((other as BrakeRun).barrier)} y="190" width="16" height="62" fill={(other as BrakeRun).touch && time >= (other as BrakeRun).touch!.t ? "#C2553F" : "#8d8a78"} />
+          <text x="24" y="282" fill="#E2B943">{names[1]}</text>
+        </g>
+      )}
       <text x={px(run.barrier)} y="292" textAnchor="end" fill="#ADA783">Barrier {run.barrier} m</text>
       <text x={px(0)} y="292" fill="#ADA783">0 m</text>
-      <text x="40" y="370" fill="#EDE6CF">{hit ? `Hit at ${(run.touch!.v * 3.6).toFixed(1)} km/h` : time >= run.length ? `Stopped ${Math.max(0, -run.over).toFixed(1)} m before the barrier` : `${f.vx.toFixed(1)} m/s`}</text>
+      {!names && <text x="40" y="370" fill="#EDE6CF">{hit ? `Hit at ${(run.touch!.v * 3.6).toFixed(1)} km/h` : time >= run.length ? `Stopped ${Math.max(0, -run.over).toFixed(1)} m before the barrier` : `${f.vx.toFixed(1)} m/s`}</text>}
     </svg>
   );
 };

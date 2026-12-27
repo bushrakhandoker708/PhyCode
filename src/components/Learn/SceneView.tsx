@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { G, valueOf, type Equation } from "@/learn/equations";
 import { show, type Env } from "@/learn/expr";
-import { CORAL, GOLD, GREEN, H, Player, Readout, Ring, useClock, W, type SceneProps } from "./scenes/kit";
+import { CORAL, FORCE, GOLD, GREEN, H, Player, Readout, Ring, useClock, W, type SceneProps } from "./scenes/kit";
 import { Car, Push, Roll, Throw } from "./scenes/motion";
 import { Orbit, Pair, Pull } from "./scenes/space";
 import { Depth, Float } from "./scenes/water";
@@ -57,7 +57,7 @@ const SceneView: React.FC<{ equation: Equation; values: Env; onChange?: (values:
       const { u, a } = values;
       body = <Car {...parts} time={time} />;
       words = `After ${time.toFixed(2)} s the car is ${round(u * time + (a * time * time) / 2)} m from the start and moves at ${round(u + a * time)} m/s.`;
-      numbers = [["Velocity", `${round(u + a * time)} m/s`, CORAL], ["Position", `${round(u * time + (a * time * time) / 2)} m`, GREEN], ["Acceleration", `${show(a)} m/s²`]];
+      numbers = [["Velocity", `${round(u + a * time)} m/s`, GOLD], ["Position", `${round(u * time + (a * time * time) / 2)} m`, GREEN], ["Acceleration", `${show(a)} m/s²`, CORAL]];
       break;
     }
     case "second-law":
@@ -77,7 +77,7 @@ const SceneView: React.FC<{ equation: Equation; values: Env; onChange?: (values:
       const tidy = (x: number) => show(Number(x.toFixed(2)));
       body = <Throw {...parts} time={time} probe={probe} setProbe={setProbe} />;
       words = `Thrown at ${angle}° and ${show(v)} m/s, the ball rises to ${tidy((v * Math.sin(rad)) ** 2 / (2 * g))} m and lands after ${tidy(result)} m.`;
-      numbers = [["Ring: time", `${tidy(at)} s`], ["distance", `${tidy(vx * at)} m`], ["height", `${tidy(v * Math.sin(rad) * at - (g * at * at) / 2)} m`], ["speed sideways", `${tidy(vx)} m/s`, GOLD], ["speed upwards", `${tidy(vy)} m/s`, GREEN], ["speed", `${tidy(Math.hypot(vx, vy))} m/s`, CORAL]];
+      numbers = [["Ring: time", `${tidy(at)} s`], ["distance", `${tidy(vx * at)} m`], ["height", `${tidy(v * Math.sin(rad) * at - (g * at * at) / 2)} m`], ["speed sideways", `${tidy(vx)} m/s`, FORCE], ["speed upwards", `${tidy(vy)} m/s`, GREEN], ["speed", `${tidy(Math.hypot(vx, vy))} m/s`, GOLD]];
       break;
     }
     case "pressure":

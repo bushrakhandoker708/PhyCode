@@ -51,7 +51,7 @@ const Crate: React.FC<{ x: number; y: number; size: number; turn: number; label?
         <path d="M-8 0h16M0 -8v16" stroke={MUTED} strokeWidth="2" />
       </g>
     ))}
-    {label && <text x={x} y={y - size / 2 - 6} textAnchor="middle" fill="#1E1E10" className="font-semibold">{label}</text>}
+    {label && <text x={x} y={y - size - 26} textAnchor="middle" fill={INK} className="font-semibold">{label}</text>}
   </g>
 );
 
@@ -67,6 +67,7 @@ export const Car: React.FC<Moving> = ({ values, time }) => {
   const px = (s: number) => (s - left) * pixels;
   const x = px(at(time));
   const v = u + a * time;
+  const long = (v / Math.max(20, Math.abs(u), Math.abs(u + a * t))) * 214;
   return (
     <g>
       <Ground y={340} left={left} pixels={pixels} step={niceStep(W / pixels)} />
@@ -81,13 +82,15 @@ export const Car: React.FC<Moving> = ({ values, time }) => {
       </Of>
       <Of is="s"><line x1={px(0)} x2={x} y1="340" y2="340" stroke={GOLD} strokeWidth="6" /></Of>
       <Crate x={x} y={340} size={64} turn={at(time) * 60} />
-      <Of is="v"><Arrow x={x} y={298} dx={Math.sign(v) * Math.min(214, 34 + Math.abs(v) * 4) * (v ? 1 : 0)} dy={0} color={CORAL} label="v" width={8} dot /></Of>
-      <Of is="a"><Arrow x={x} y={276} dx={a * 24} dy={0} color={FORCE} label="a" width={6} dot /></Of>
+      {/* Both start at the centre of mass, on one line. The shorter one is drawn over the longer one. */}
+      {(Math.abs(a * 24) < Math.abs(long) ? ["v", "a"] : ["a", "v"]).map((is) => <Of key={is} is={is}><Arrow x={x} y={298} dx={is === "v" ? long : a * 24} dy={0} color={is === "v" ? GOLD : CORAL} label={is} width={6} dot above={is === "a"} /></Of>)}
       <text x="40" y="56" fill={INK} className="font-semibold">{round(at(time))} m from the start, at {round(v)} m/s</text>
     </g>
   );
 };
 
+/** Pixels for one m/s², the same for every push and every mass. */
+const ACROSS = 5.5;
 /** The same push on another mass. */
 export const Push: React.FC<Moving> = ({ equation, values, result, set, time }) => {
   const size = 46 + Math.sqrt(values.m) * 11;
@@ -101,13 +104,13 @@ export const Push: React.FC<Moving> = ({ equation, values, result, set, time }) 
     <g>
       <Ground y={340} left={left} pixels={pixels} step={5} />
       <Of is="m"><Crate x={340} y={340} size={size} turn={s * 70} label={`${show(values.m)} kg`} /></Of>
-      <Of is="F"><Arrow x={edge - 6 - length} y={340 - size / 2 - 10} dx={length} dy={0} color={GOLD} width={10} /></Of>
+      <Of is="F"><Arrow x={edge - length} y={340 - size / 2 - 10} dx={length} dy={0} color={GOLD} width={7} /></Of>
       <g {...drag} data-testid="grab">
-        <circle cx={edge - 6 - length} cy={340 - size / 2 - 10} r="14" fill={GOLD} stroke="#1E1E10" strokeWidth="3" />
-        <circle cx={edge - 6 - length} cy={340 - size / 2 - 10} r="40" fill="transparent" />
+        <circle cx={edge - length} cy={340 - size / 2 - 10} r="14" fill={GOLD} stroke="#1E1E10" strokeWidth="3" />
+        <circle cx={edge - length} cy={340 - size / 2 - 10} r="40" fill="transparent" />
       </g>
-      <text x={Math.max(30, edge - 6 - length)} y={340 - size / 2 - 44} fill={GOLD} className="font-semibold">F = {show(values.F)} N</text>
-      <Of is="a"><Arrow x={340} y={340 - size * 0.86 - 6} dx={size / 2 + Math.min(400, 8 + result * 7)} dy={0} color={CORAL} label="a" width={8} dot /></Of>
+      <text x={Math.max(30, edge - length)} y={340 - size / 2 - 44} fill={GOLD} className="font-semibold">F = {show(values.F)} N</text>
+      <Of is="a"><Arrow x={340} y={340 - size / 2 - 10} dx={result * ACROSS} dy={0} color={CORAL} label="a" width={6} dot /></Of>
       <text x="500" y="56" fill={INK}>After {time.toFixed(1)} s: {round(result * time)} m/s, {round(s)} m</text>
       {set && <text x={40} y="56" fill={MUTED}>Drag the gold dot ↔</text>}
     </g>
@@ -123,9 +126,10 @@ export const Roll: React.FC<Moving> = ({ equation, values, result, set, time }) 
   const from = energy ? 300 : 480;
   const factor = energy ? 18 : 12;
   const left = s - from / 24;
-  const edge = v < 0 ? from - size / 2 : from + size / 2;
+  // The speed starts at the centre of mass.
+  const edge = from;
   const y = 340 - size / 2 - 10;
-  const drag = useDrag(set && ((x) => set("v", snap(equation, "v", energy ? Math.max(0, (x - edge) / factor) : (x - (x < from ? from - size / 2 : from + size / 2)) / factor))));
+  const drag = useDrag(set && ((x) => set("v", snap(equation, "v", energy ? Math.max(0, (x - from) / factor) : (x - from) / factor))));
   // The gauge changes its full mark, so that a small result can still be seen.
   const full = energy ? ([100, 1000, 10000].find((most) => result <= most) ?? 10000) : ([100, 1000].find((most) => Math.abs(result) <= most) ?? 1000);
   const share = result / full;
@@ -134,13 +138,13 @@ export const Roll: React.FC<Moving> = ({ equation, values, result, set, time }) 
       <Ground y={340} left={left} pixels={24} step={5} />
       {Math.abs(v) > 1 && [0, 1, 2].map((i) => <line key={i} x1={(v < 0 ? from + size / 2 : from - size / 2) - Math.sign(v) * 14} x2={(v < 0 ? from + size / 2 : from - size / 2) - Math.sign(v) * (14 + Math.abs(v) * (4 + i))} y1={y - 20 + i * 20} y2={y - 20 + i * 20} stroke="#EFE4BF" strokeWidth="3" strokeLinecap="round" opacity="0.3" />)}
       <Of is="m"><Crate x={from} y={340} size={size} turn={s * 70} label={`${show(m)} kg`} /></Of>
-      <Of is="v"><Arrow x={edge} y={y} dx={v * factor} dy={0} color={CORAL} width={9} /></Of>
+      <Of is="v"><Arrow x={edge} y={y} dx={v * factor} dy={0} color={GOLD} width={7} dot /></Of>
       <g {...drag} data-testid="grab">
-        <circle cx={edge + v * factor} cy={y} r="12" fill={CORAL} stroke="#1E1E10" strokeWidth="3" />
+        <circle cx={edge + v * factor} cy={y} r="12" fill={GOLD} stroke="#1E1E10" strokeWidth="3" />
         <circle cx={edge + v * factor} cy={y} r="40" fill="transparent" />
       </g>
-      <text x={edge + v * factor + (v < 0 ? -20 : 20)} y={y - 20} textAnchor={v < 0 ? "end" : "start"} fill={CORAL} className="font-semibold">v = {show(v)} m/s</text>
-      {set && <text x="40" y="440" fill={MUTED}>Drag the coral dot ↔</text>}
+      <text x={edge + v * factor + (v < 0 ? -20 : 20)} y={y - 20} textAnchor={v < 0 ? "end" : "start"} fill={GOLD} className="font-semibold">v = {show(v)} m/s</text>
+      {set && <text x="40" y="440" fill={MUTED}>Drag the gold dot ↔</text>}
       {energy ? (
         <g>
           <Of is="E"><path d="M800 60v230h90v-230" fill="none" stroke={MUTED} strokeWidth="4" />
@@ -209,9 +213,9 @@ export const Throw: React.FC<Moving & { probe: number; setProbe: (part: number) 
       </g>
       {time < total && (
         <g>
-          <Arrow x={bx} y={by} dx={vx * long} dy={0} color={GOLD} label="vx" />
+          <Arrow x={bx} y={by} dx={vx * long} dy={0} color={FORCE} label="vx" />
           <Arrow x={bx} y={by} dx={0} dy={-vy * long} color={GREEN} label="vy" />
-          <Arrow x={bx} y={by} dx={vx * long} dy={-vy * long} color={CORAL} width={4} />
+          <Arrow x={bx} y={by} dx={vx * long} dy={-vy * long} color={GOLD} label="v" width={4} />
         </g>
       )}
       <circle cx={bx} cy={by} r="12" fill={GOLD} stroke="#1E1E10" strokeWidth="3" />

@@ -29,6 +29,10 @@ export interface CodeMistake {
   /** The code of the first wrong submission, and the code that passed. Kept in this browser only. */
   first?: string;
   fixed?: string;
+  /** What Phi measured on the first wrong code, and the input it was about. */
+  seen?: { says: string; arg: number };
+  /** Phi's question after the repair: the right answer and whether the first try was right. */
+  check?: { at: number; first: boolean; text: string; said: string };
   /** Each time the follow-up challenge was solved later: when, and whether without hints or the solution. */
   reviews: { at: number; alone: boolean }[];
 }
@@ -154,6 +158,13 @@ function show(v: unknown): string {
 /** Only problems with a follow-up challenge get a record, because only they can come back as something new. */
 export const remembers = (p: Problem) =>
   !p.followUpOf && Boolean(followUpFor(p.id));
+
+/** What the Journal remembers in words. Every part was measured or done by the learner. Null until the code is repaired. */
+export function remembered(m: CodeMistake): string | null {
+  if (!m.seen || !m.repairedAt) return null;
+  const then = !m.check ? "" : m.check.first ? ` Then you answered a new question right on the first try: ${m.check.said}.` : ` A new question took you more than one try. The answer was: ${m.check.said}.`;
+  return `On your first submission: "${m.seen.says}" You repaired it on attempt ${m.tries ?? "?"}${m.helped ? ", with help" : ", without hints or the solution"}.${then}`;
+}
 
 /** The argument names of the signature, zipped with a test's numbers, for the 3D world that plays it. */
 export const inputsOf = (p: Problem, t: { args: TestCase["args"] }) => {

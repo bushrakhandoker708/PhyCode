@@ -1,0 +1,578 @@
+[
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 0,
+  "scene": "mystery",
+  "messages": [
+   "Wait, what's going on here? I was just... doing something else. This braking thing is confusing.",
+   "Okay, so the car starts at 20 m/s and needs to stop 60m away, right? But it takes 0.7s to react? How much distance is lost just in reaction time?",
+   "This backwards thing is weird. Like, if I look at the 60m ruler, where *should* the car be when it starts braking? Should I calculate that distance first?",
+   "So, if I try a new speed, say 10 m/s, and keep everything else the same, does it change the required braking distance significantly? Does the reaction time always take precedence?",
+   "Okay, the helper's tool is useful. Let's test it: Same initial setup, but the braking rate is only 5 m/s² instead of 8 m/s/s. Where does it stop? I need to see the comparison.",
+   "Final question based on the comparison: If the car has to stop exactly at 60m, and we use the new braking rate (5 m/s²) and the original speed (20 m/s), what *minimum* reaction time would allow it to stop on the line?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 0,
+  "scene": "area",
+  "messages": [
+   "এই ভিডিওটা আমি ঠিক বুঝতে পারছি না। গাড়িটা কেন থামতে পারছে?",
+   "আর একটু আস্তে দেখাও প্লিজ। অনেক বেশি ডেটা তো একসাথে দিচ্ছো।",
+   "উফ, অন্য একটা জিনিস দেখতে চাইছিলাম। পরে আসছি।",
+   "আরে, আগেরটা আবার দেখাও। কিন্তু এবার গতিটা একটু কম হবে।",
+   "ওহ, তাহলে বলছো যে ০.৭ সেকেন্ড ধরে গাড়িটা চলছে? এটা কি রিঅ্যাকশন টাইম?",
+   "এই সাহায্যকারী (helper) বা টুলটা কি আমাকে অন্য কোনো সমস্যা সমাধানে সাহায্য করতে পারবে?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 0,
+  "scene": "code",
+  "messages": [
+   "ki scene ta, bhalo chilo?",
+   "oh god this physics thing is boring tho. lol",
+   "wait wait... that last part... speed 20 m/s... braking 8 m/s/s... okay.",
+   "kintu driver reaction time toh 0.7 s. so if we subtract 0.7 from 1.75s we get 1.05s right? 🤔",
+   "so the braking time is 1.05s including reaction time? interesting.",
+   "bhai, run it again with speed 30 m/s please. just curious!"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 1,
+  "scene": "both",
+  "messages": [
+   "So, the car is going 20 m/s and there is a wall 60 m away. It slows down by 8 m/s per second.",
+   "The driver has to react for 0.7 seconds. I see a picture with two cars. One hits the wall after 1.75s, and the other stops after 1.05s.",
+   "Can you tell me, what is the difference between those two stops? What makes one stop and the other hit it?",
+   "This one, the one that stops at 1.05s, is the good one, I think. How can we change the settings to see how fast we can go?",
+   "I want to try a different speed, like maybe 10 m/s instead of 20 m/s, and see what happens to the stopping distance or something.",
+   "And if we change the reaction time, maybe make it shorter than 0.7s, say 0.5s, for the simulation to show."
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 1,
+  "scene": "mystery",
+  "messages": [
+   "এই যে একটা গাড়ি দেওয়া আছে, গাড়িটা দে দে দেয়ালটার আগে থামবে। প্রথমটাতে ২০ মি/সে গতিতে যাচ্ছে। তারপর রাস্তার দূরত্ব ৬০ মিটার দেওয়া আছে। ব্রেকটা প্রতি সেকেন্ডে ৮ মি/সে কমাতে পারছে। ড্রাইভারের রিঅ্যাক্ট করতে সময় লাগছে ০.৭ সেকেন্ড। এবার এটা উল্টো দিকে দেখলে রাস্তাটা ০ থেকে ৬০ মিটার মাপার স্কেলের মতো লাগে।",
+   "এই যে পাশে একটা সাহায্যকারী আছে, এটা বলতে পারবে কেন গাড়িটা দেয়ালে ধাক্কা মারবে? এই গাড়িটার সাথে অন্য একটা গাড়ি দেখিয়ে দিতে পারো, যেটা ঠিকমতো থামবে।",
+   "ধরো, আমি প্রথম গাড়িটার গতিটা কমিয়ে ১৫ মি/সে করে দিতে চাই। তাহলে দ্বিতীয় গাড়িটা কী করবে? আর রাস্তাটা যদি ৬০ মিটার থেকে ৫০ মি করা হয়, তাহলে কি হবে?",
+   "আচ্ছা, এবার আমি রিঅ্যাকশন টাইমটা কমিয়ে ০.৩ সেকেন্ড করি। তাহলে প্রথম গাড়িটা আর দ্বিতীয় গাড়িটা আলাদা হবে কিনা? দেখাও।",
+   "না না, আমি শুধু প্রথম গাড়িটার জন্য নতুন একটা অবস্থা চাই। গতি ২০ মি/সে রেখে, কিন্তু ব্রেকটা প্রতি সেকেন্ডে ১০ মি/সে কমাতে চাই। এটা যদি হয়, তাহলে কত দূরত্ব লাগবে থামতে?",
+   "আচ্ছা, এবার আগের প্রথম গাড়িটার অবস্থাটা আর নতুন ব্রেক দিয়ে চালানো গাড়িটার অবস্থা পাশাপাশি দেখাও।"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 1,
+  "scene": "area",
+  "messages": [
+   "Hey, ami eita bujhte parlam na. ei graph ta ki bolche? Speed vs time? Ki mane ei area hishab kora? 🧐",
+   "Ami bujhiye dilam speed 20 m/s chilo, 60m distance chhilo, braking rate 8 m/s/s, aar reaction time 0.7s. Dekha gelo 14m. Kintu eita kinba emon? Why 14m?",
+   "Tumi bolecho 'area is the distance'. Ami bujhte parlam na keno. Speed change hochhe toh? Dekhe kichu bhalo lagche na. 🤔",
+   "Tumi bolle, 'run the drive again' parbe? Ami chaibo, speed change kore dekha. Jemon, speed 40 m/s kore ki hobe?",
+   "Okay, 40 m/s kore cholo. Aar kono dhoroner calculation change hoy ki? Jeno ami bujhte pari keno result ta change hochhe.",
+   "Amar mone hochche, reaction time ta adjust korle ki change hobe? Tumi ki eita dikhaebey paro, jodi reaction time 0.5s kora hoy?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 2,
+  "scene": "triangle",
+  "messages": [
+   "so like the car slows down to 0 in 2.5s, right? kinda weird for a real car tbh",
+   "if the brake was better like 10 m/s per sec instead of 8 m/s per sec what would the stopping dist be?",
+   "and if the driver reacted in 0.5s instead of 0.7s how much further out would they stop from the wall?",
+   "wait if they slow down that fast, is it a real car or a cartoon?",
+   "my own idea: what if the car was going 30 m/s and the road was 100m long?",
+   "should i try 40 m/s and maybe a reaction time of 1.0s to see the difference?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 2,
+  "scene": "both",
+  "messages": [
+   "প্রথম গাড়িটি কেন দেওয়ালে ধাক্কা মারল? আমার তো মনে হচ্ছে সে থামাতে পেরেছিল।",
+   "যদি প্রতিক্রিয়া সময় (reaction time) ২ সেকেন্ড হয়, তাহলে প্রথম গাড়িটি কত দূরত্বে থামবে?",
+   "যদি ব্রেকিং রেট (braking rate) অর্ধেক হয়ে যায়, তবে দ্বিতীয় গাড়িটি কত সময় নিয়ে থামবে?",
+   "আমি যদি গতি (speed) ২০ মি/সে রেখে, কিন্তু ব্রেকিং রেট $10 \text{ m/s}^2$ ধরে হিসাব করি, তাহলে কত দূরত্ব লাগবে?",
+   "প্রতিক্রিয়া সময় $1.75 \text{ s}$ এবং ব্রেকিং রেট $8 \text{ m/s/s}$ এর সাথে, যদি প্রাথমিক গতি $10 \text{ m/s}$ হয়, দ্বিতীয় গাড়িটি থামতে কত সময় নেবে?",
+   "যদি সব প্যারামিটার অপরিবর্তিত থাকে, কিন্তু ড্রাইভারের প্রতিক্রিয়া সময় $0.5 \text{ s}$ হয়, তাহলে দ্বিতীয় গাড়িটি কত দূরত্বে থামবে?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 2,
+  "scene": "mystery",
+  "messages": [
+   "Hey, kintu er calculation kemon hocche? 20 m/s diye 60m distance-e thama koto time lagbe?",
+   "Ajke ami try korbo, speed 10 m/s rakha hole koto time lagbe? Ar braking time change korle kemon hobe?",
+   "Jodi reaction time 0.5s hoy, tahole koto distance-e brake lagano hobe? Baki calculation ta dekhate parbi?",
+   "Ami ekta naki speed 30 m/s, braking 10 m/s/s diye run korle kemon hobe? Double check kora dorkar, math thik hocche kina.",
+   "Ektu confuse hochhe, speed 20 m/s, braking 8 m/s/s, reaction 0.7s hole, car ta wall-er koto distance-e thame? Step-by-step bolbe?",
+   "Ok, ami chaicham 50m distance-e stop korar jonno koto initial speed lagbe, jodi braking 8 m/s/s hoy?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 3,
+  "scene": "wait",
+  "messages": [
+   "Hey there! This little car stop scenario is kinda making me scratch my head. Any chance you can help me make sense of this physics thing? 😉",
+   "So, the initial speed is 20 m/s, and there's a wall 60m away. I get the concept, but the numbers are flying around! 😂",
+   "I'm looking at the part where the car drives 35m in 1.75s at 20 m/s. Makes sense, but then why is there a dedicated braking zone of 25m? Is that the crucial part?",
+   "Hold on, the brakes slow it down by 8 m/s *per second*. Does that mean it takes a while to stop? And how does the driver's 0.7s reaction time fit into this 60m total distance?",
+   "If we change the initial speed to, say, 30 m/s, what happens? Will the required stopping distance change dramatically? I'm curious to see how sensitive this is!",
+   "Okay, if I want the whole thing to stop *just* before the wall, what's the absolute minimum reaction time the driver would need, keeping everything else the same?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 3,
+  "scene": "triangle",
+  "messages": [
+   "আসসালামু আলাইকুম! এই ভিডিওটা দেখে একটু কনফিউজড লাগছে। এটা কী নিয়ে?",
+   "উফ! এত ম্যাথ কেন? এই গাড়িটা থামার জন্য কত সময় নেবে? আমার বড্ড ঘুম পাচ্ছে।",
+   "কিন্তু এই যে বলা হলো, ০.৭ সেকেন্ড রিয়্যাকশন টাইম... ওটা কি আসল? নাকি শুধু থিওরি? 🤔",
+   " আচ্ছা, যদি আমি গতির বদলে ব্রেকে একটা নতুন ভ্যালু দিই, তাহলে কি ফলটা পাল্টে যাবে? একটু কৌতূহল হচ্ছে! 😂",
+   "তাহলে এই 'ট্রায়াঙ্গেল' এর ব্যাপারটা ঠিক কী বোঝায়? এর সাথে গতির সম্পর্কটা পরিষ্কার করতে পারবেন?",
+   "আচ্ছা, তাহলে এবার আমাকে দেখান, যদি প্রাথমিক গতি ২০ m/s না হয়ে ৩০ m/s হয়, তাহলে কত হবে?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 3,
+  "scene": "both",
+  "messages": [
+   "Hello helper! Eita ki chole, bishoy ta bujhte parlam na. 😂",
+   "Ki hoy kina janate parbe? Ami ektu confuse hoye gechi, kintu cholo dekhi! 🤔",
+   "Wait! Eita keno hoy? Ektu slow kore bishoy ta bolbe? 🐌",
+   "Hmm, interesting! Tobe abar run kore dekhbe naki? Ami golpo shunte bhorbo! 🍿",
+   "Okay, kintu next time speed change korbe? Or braking time?",
+   "Jokes er bari, ektu serious kore eta solve kora jabe toh?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 4,
+  "scene": "challenge",
+  "messages": [
+   "More?",
+   "Yes.",
+   "Less?",
+   "Again.",
+   "More?",
+   "Yes."
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 4,
+  "scene": "wait",
+  "messages": [
+   "কী?",
+   "যাই না",
+   "আরো",
+   "কেন?",
+   "একবার",
+   "কী?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 4,
+  "scene": "triangle",
+  "messages": [
+   "speed change? \n",
+   "reaction time change?",
+   "brake change?",
+   "road change? \n",
+   "again?",
+   "more?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 5,
+  "scene": "correction",
+  "messages": [
+   "Wait, so the car needs 0.7s to react, and during that time, it travels some distance?",
+   "The picture says the decision moves back by 14m. Is that the distance covered during the reaction time?",
+   "Okay, so the initial 60m distance to the wall is reduced by 14m due to the reaction time. Then the problem adds 21 + 25 = 46m? 60 - 14 + 46 = 92m? No, the text says 21 + 14 + 25 = 60m. What do 21 and 25 represent?",
+   "If 60m is the total stopping distance, then the braking distance must be 60m minus the reaction distance. What is the braking distance if the reaction distance is 14m?",
+   "Let's try changing the initial speed to 15 m/s. If the total stopping distance remains 60m, what would the new braking rate need to be? I'm just comparing scenarios.",
+   "Okay, so with the new speed and 60m total stop, the braking rate is different. If I put the original speed (20 m/s) back in, the braking rate must be the original one."
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 5,
+  "scene": "challenge",
+  "messages": [
+   "প্রথমটা তো থামবে না। 60 মিটার আর 20 m/s-এ, 8 m/s/s ব্রেক দিয়ে তো আটকে যাওয়ার কথা।",
+   "আচ্ছা, এখন যদি রাস্তা 100 মিটার হয় আর গতি 30 m/s হয়, তবে কত লাগবে? আর রিঅ্যাকশন টাইমটা বাদ দিলে লাগবে কত?",
+   "হুম, রিঅ্যাকশন টাইমটা 0.7s মানে তখন আরও বেশি দূরত্ব কমানো দরকার। আগেরটা আর এটা মিলিয়ে একটু হিসাব কর...",
+   "আরে, ব্রেকে ব্রেক করতে গিয়ে যদি ব্রেক করার আগেই ধাক্কা লাগে? 0.7s আগে ব্রেক করতে শুরু করলে কি পৌঁছানো সম্ভব?",
+   "এইবার ধরো ব্রেকটা একটু খারাপ, 8 এর বদলে শুধু 5 m/s/s কমাচ্ছে। এই নতুন পরিস্থিতিতে কী হবে?",
+   "এই তো, আগেরটা বনাম নতুনটা, দুটোর পার্থক্যটা দেখানোর জন্যই এই হ্যাকিং করার সুযোগ দিল।"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 5,
+  "scene": "wait",
+  "messages": [
+   "Ei car ta ki theke thik time e thambbe? Physics ki bolbe?",
+   "Wait, driver er reaction time 0.7s, tobe 35m cover korar time 1.75s? Ekhane ki kichu contradiction ache?",
+   "Ok, I change speed to 15 m/s. Doya kore dekho, koto time lagbe? The helper, can you show it side by side?",
+   "Speed change korlam. Now, let's change the braking rate to 10 m/s^2. Koto far e thambbe? Compare with the previous one.",
+   "Braking rate 10, braking distance is X. Now, reaction time change kora, 0.5s. Dekhi ki difference hoy.",
+   "Final check: Initial speed 20, Braking rate 8, Reaction time 0.7, but I manually set the stop at 25m. So, braking should only take 25m. Kothay mismatch hochhe?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 6,
+  "scene": "reaction",
+  "messages": [
+   "ugh this is confusing i don't get it why is there a wall and a car",
+   "what does 20 m/s mean like what is that?",
+   "the helper thing is cool but i don't get the points either why gold pieces?",
+   "can you just explain the stop thing in simple words please no math?",
+   "okay now run it again but make the car go slower at the start",
+   "okay, i'm gonna try changing the reaction time myself now."
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 6,
+  "scene": "correction",
+  "messages": [
+   "ভাই, এখানে কি কোনো ফিজিক্সের সমস্যা হচ্ছে? আমি একদম নতুন, দয়া করে সহজ ভাষায় বুঝিয়ে বলুন। গাড়িটা কি দেয়ালে ধাক্কা মারবে নাকি থেমে যাবে?",
+   "আপনি বললেন, গাড়িটা থামাতে তার কত সময় লাগবে? কিন্তু ব্রেক করার সাথে সাথে কি গাড়িটা ঠিকভাবে থামবে? এই 'ব্রেক লস' বা 'reaction time' জিনিসটা বুঝিয়ে দিন তো খুব সহজ করে!",
+   "পাশের সাহায্যকারী বন্ধুটি আরেকবার চালানোর কথা বলল। আমি যদি অন্য গতি বা ব্রেক একটু পরিবর্তন করি, তাহলে ব্যাপারটা কেমন হবে? আমার কিছু হিসাব করার চেষ্টা করা উচিত, কিন্তু একটু গাইড দিন। যেমন, আমি যদি গতি কমিয়ে দেই...",
+   "আমি কি এটা বুঝেছি যে, ড্রাইভারের প্রতিক্রিয়া জানানো আর ব্রেক কষার সময়ের মধ্যে আলাদা আলাদা প্রভাব আছে? তাহলে আমার পরের ট্রায়ালে আমি কি শুধু 'প্রতিক্রিয়া সময়' কমিয়ে দেখতে পারি, বাকি সব একই রেখে?",
+   "আহ, আগের হিসাবটা একটু গুলিয়ে গিয়েছিল। যদি আমি ব্রেক করার ক্ষমতা বাড়িয়ে দেই (অর্থাৎ, প্রতি সেকেন্ডে বেশি গতি কমে), তবে কি গাড়ির প্রয়োজনীয় Stopping Distance কমে যাবে? আমার কি এখানে কোনো সূত্র ব্যবহার করার দরকার?",
+   "ঠিক আছে, আমি নিজেই একটা নতুন Scenario তৈরি করে দেখতে চাই। ধরুন, আমি গতি ২০ m/s থেকে কমিয়ে ১৫ m/s করলাম, কিন্তু অন্য সব একই থাকবে। এবার আমাকে বলুন, এই নতুন পরিস্থিতিতে গাড়িটা দেয়ালে না থেমে কত দূরে থামবে? (কোনো সূত্র ব্যবহার না করেই সহজভাবে বলুন)"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 6,
+  "scene": "challenge",
+  "messages": [
+   "ki eta bhabe work korbe? sob e cheye kothay confusion hocche.",
+   "Bhalo kore bolbe ki, physics gulo ki eita bujhte parchi na? Shudhu simple kotha diye bolbe.",
+   "The road increase kora, speed increase kora - eta ki safety-r jonno bhalo? Ami nije kore dekhte chai, but kintu confuse hoy.",
+   "Okay, ami nije eita try korbo. Kintu, ajker shob values gulo thakbe?",
+   "Eita run kore dikhao. Ami eita nivaar cheshta korbo.",
+   "Ami kichu change kore abar try korbo. Kintu next time, step by step guide debe?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 7,
+  "scene": "fail",
+  "messages": [
+   "That's a really intense little scene. I'm new to physics, so I'm not sure what I'm looking at. What's going on here?",
+   "So the car is heading for a wall. The screen shows some numbers: 20 m/s speed, 60m distance, and the brakes slow it down by 8 m/s every second. But there's a 0.7 second reaction time. What does the whole thing mean?",
+   "The car hits the wall at 54 km/h. If the calculation says it stops at the gold gate, why does it still hit the wall? Is the brake strength constant, or does it change?",
+   "It’s a night driver, so I’m worried about rain and tired drivers. Does this simulation help us figure out how much reaction time is safe when conditions get bad? If I'm tired, I'm probably slower than 0.7s, right?",
+   "What if the road was slippery, like in the rain? Would the braking rate (that 8 m/s/s) be different in the simulation? Can the helper show me what happens if I reduce that braking factor to simulate poor grip?",
+   "This makes me think about long roads. If I'm driving tired late at night, what's the *minimum* safe distance to stop when I see an obstacle? Can the helper run this again, but change the initial speed and the distance, and tell me the required reaction time to stay safe?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 7,
+  "scene": "reaction",
+  "messages": [
+   "এই ফিল্মটা দেখে আমার একটা প্রশ্ন এলো, এটা কি আমাদের রাতের ড্রাইভিংয়ের জন্য গুরুত্বপূর্ণ?",
+   "বৃষ্টির মধ্যে গাড়ি চালানো তো আরও কঠিন, এই ফিল্মটা কি সেই ভয়টা বোঝাতে চায়?",
+   "ক্লান্ত অবস্থায় গাড়ি চালালে কী হতে পারে, এই সিমুলেশনটা কি সেই বিপদগুলো তুলে ধরছে?",
+   "এই 'সিদ্ধান্ত নিন' আর 'ধীরে চলুন' লেখাটা আমাকে কিছু বলছে মনে হচ্ছে, কিন্তু এটা ঠিক কী বোঝাতে চাইছে?",
+   "যদি ব্রেকিং বা রিঅ্যাকশনের সময় বদলে যায়, তাহলে এর মানে কি আমার মতো নতুন ড্রাইভারদের জন্য বিপদ?",
+   "সার্বিকভাবে, এই ফিল্মটা রাতের লম্বা রাস্তায় সতর্ক থাকতে কতটা সাহায্য করবে?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 7,
+  "scene": "correction",
+  "messages": [
+   "ami bujhte parchi na etar meaning ki? ei car ta keno thame age wall er? 😥",
+   "Driver er reaction time 0.7 s bolchilo. Ei 14m kothay gelo? Ami confuse hoye gelam.",
+   "Ei braking er calculation ta ki mone hochhe? 8 m/s every second, eta ki matha lagche? 🤔",
+   "Night driver hisebe ami sochchi, rasta jodi boro hoy, tahole emon accident er probability ki beshi na? Barshale to toiri hoy! 🌧️",
+   "Kintu driver jodi thik sorbo shomoy react na kore, tahole ei 60m chowa jay ki? Ami khub tired feel korchi aaj. 😴",
+   "Ei helper ta ki amake dikhaate parbe, jodi ami speed kom kore try kori, tahole ki safety bhalo hobe? Please help!"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 8,
+  "scene": "code",
+  "messages": [
+   "Can you explain how you got the time it takes to stop, given the initial speed, distance, braking rate, and reaction time?",
+   "I see the initial calculation resulted in 1.75 s, but after adding the reaction time (-0.7 s), it changed to 1.05 s. Could you detail the physics behind that subtraction?",
+   "If the initial speed was increased to 30 m/s, how would the total stopping time change, assuming all other factors (distance, braking rate, reaction time) remain the same?",
+   "Let's test a different scenario: What if the distance to the wall was only 30 m, while keeping the speed at 20 m/s?",
+   "If the driver's reaction time was halved to 0.35 s, how would that affect the final stopping time calculated previously (using the original speed and distance)?",
+   "Could you run the simulation one more time with a speed of 15 m/s, a distance of 50 m, and a braking rate of 10 m/s² to check my understanding?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 8,
+  "scene": "fail",
+  "messages": [
+   "শুরু থেকে হিসাবটা বুঝতে পারছি না। গাড়িটা কি দেয়ালে ধাক্কা মারবে?",
+   "গতির মান কি উল্টে গেছে? আমি কি গতি ০ এ পৌঁছাতে পারছি?",
+   "ব্রেক করার সময় কতটুকু দূরত্ব লাগবে তা আমি বুঝতে পারছি না। একটু বুঝিয়ে বলবে?",
+   "যদি আমি প্রতিক্রিয়া সময়টা বাড়িয়ে ১ সেকেন্ড করি, তাহলে কী হবে?",
+   "আচ্ছা, যদি প্রাথমিক গতি ১০০ m/s ধরি তবে কী হবে?",
+   "হিসাবটা কি ঠিক হচ্ছে? আমার ক্যালকুলেশন এর সাথে মিলছে কিনা দেখার জন্য আরেকবার চালিয়ে দেখাও।"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 8,
+  "scene": "reaction",
+  "messages": [
+   "ei kotha ta bujhte parlam na, ki holo? 🤷‍♂️",
+   "ei car ta ki shobai ei speed e choleche 0.7 sec? 72 km/h keno? 🤔",
+   "helper, tomar calculation ta check kora dorkar. braking rate ebong reaction time use kore total stopping distance koto hobe? 🧐",
+   "20 m/s theke 0 kore thama, 60m distance. Tomar formula gulo dikao. 🔢",
+   "ei 7 gold piece ta ki kono physics related? Kichu logic ashe na amar. 😵",
+   "The total time to stop koto laglo? Show the full calculation. 🧑‍🏫"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 9,
+  "scene": "area",
+  "messages": [
+   "wot is happenin",
+   "why it stop so quick",
+   "sumthing abt 14m",
+   "dids the brake work ok",
+   "can u do it again but faster",
+   "wut if im slow to react tho"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 9,
+  "scene": "code",
+  "messages": [
+   "এই কি গাড়ি টা থামতে পারতো?🤔",
+   "স্ক্রিন এ কি কিছু ভুল আছে মনে হয়।",
+   "৮ মি/সে প্রতি সেকেন্ডে কমানো হচ্ছে মানে কি? এটা বুঝলাম না।",
+   " ওই ০.৭ সে নিים কি রিঅ্যাকশন টাইম? ওটা কি বদলালে কী হয়?",
+   "প্যারেন্ট! এই ফাংশনটা কি অন্য স্পিডে চালাবো? একটু দেখাও।",
+   "আচ্ছা, যদি স্পিড কমিয়ে দেই, তবে সময় কি কমে যাবে?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 9,
+  "scene": "fail",
+  "messages": [
+   "Ei car ta keno wall e laglo? 🧐",
+   "Brake koto time lagbe mone hoy, kintu golde gate ta kothay? 🤔",
+   "Driver tar react korte 0.7 sec lagche, eta ki chilo? 😓",
+   "Speed 20 m/s chilo toh, keno 54 km/h e laglo? Confusion! 😵",
+   "Oi helper ta keno, ami abar try korte pari?",
+   "Kintu next time speed kintu kom hobe na? 😨"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 10,
+  "scene": "mystery",
+  "messages": [
+   "so like, i paused the film. can you show me the math behind the stop? how do you figure out the distance?",
+   "okay, so $v_0 = 20$ m/s, $d_{total} = 60$ m, $a = -8$ m/s², and reaction time is $t_{react} = 0.7$ s. how does the braking part work?",
+   "if the driver reacts for $0.7$ s, the car travels a distance before braking starts, right? calculate that 'reaction distance' first.",
+   "i wanna see it in code. can you write a simple function in python that takes $v_0, d_{target}, a, t_{react}$ and spits out the 'actual stop distance'? no fancy stuff, just the loop/formula.",
+   "let's try to change things. What if $v_0$ was $30$ m/s instead of $20$ m/s? keep everything else the same. Show the new run.",
+   "cool, now change $a$ to $-10$ m/s² but keep the new speed ($v_0=30$) and $d_{target}=60$ m. How far away does the car need to be to stop?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 10,
+  "scene": "area",
+  "messages": [
+   "আমি একজন প্রোগ্রামার এবং পদার্থবিজ্ঞানে নতুন। এই সিনেমাটা আমাকে বেশ কৌতূহলী করেছে। এই দৃশ্যটির পিছনে গণিতটা কীভাবে কাজ করছে? বিশেষ করে ওই গ্রাফটা দেখে আমি বুঝতে পারছি না।",
+   "আপনি যে 'মাঠের ক্ষেত্রফল' (Area) বলছেন, সেটা কি আসলে গাড়ির থামার দূরত্ব? যদি তাই হয়, তাহলে কি সেই দূরত্ব নির্ণয় করার জন্য কোন সূত্র ব্যবহার করা হয়েছে, যা আপনি কোডে ব্যবহার করবেন?",
+   "যদি আমি কোডিং এর ভাষায় ভাবি, তবে এই পুরো 시뮬레이션টার জন্য একটা সাধারণ ফাংশন কেমন দেখতে হতে পারে? ইনপুট প্যারামিটারগুলো কী কী হওয়া উচিত?",
+   "ধরুন, আমি প্রারম্ভিক বেগ (Initial Speed) ২০ m/s, দূরত্ব ৬০ m, ত্বরণ (Acceleration, যা মন্দন) ৮ m/s², এবং প্রতিক্রিয়া সময় ০.৭ s দিলাম। এই প্যারামিটারগুলো ব্যবহার করে কি আপনি আমাকে কোডের লজিক দেখাতে পারবেন, বিশেষ করে স্থিতি অবস্থা (stopping condition) কখন পূরণ হচ্ছে?",
+   "এখন, যদি আমি প্রতিক্রিয়া সময়টা (Reaction Time) দ্বিগুণ করি অর্থাৎ ১৪% করি, তাহলে গাড়িটি দেয়ালে ধাক্কা খাবে কি? যদি লাগে, তবে কতটুকু দূরত্ব অতিক্রম করবে? অনুগ্রহ করে আগের সাথে তুলনা করে দেখান।",
+   "খুব ভালো হয়েছে! যদি আমি প্রারম্ভিক বেগ কমিয়ে ১৫ m/s করি, তাহলে ব্রেক করার সময়ে (Deceleration) এই পরিস্থিতিতে কতটুকু সময়ের প্রয়োজন হবে এবং সেই সময় গাড়িটি স্থির হবে কিনা?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 10,
+  "scene": "code",
+  "messages": [
+   "Hi, ei short film-er calculation-ta ami bujhte chai. Python code ta kemon hobe? Especially je last line-e -0.7 kore 1.75 s theke 1.05 s hocche, seta ki? 🤔",
+   "Code-ta dikhao, ami first year student, so thoda beginner friendly kore dao. Kintu calculations-ta clear hote hobe.",
+   "Ei function-er naam `latest_brake`, etai correct? Ekhono amar confusion, ki ei -0.7 ta reaction time-er effect? 🧐",
+   "Okay, code ta dekhte peyechi. Ami ekhono confusion-e achhi, braking distance aar reaction time-er calculation-ta kothay hocche? Can you explain the physics logic? 🧠",
+   "Now, ami test korte chai. Speed 30 m/s, wall 100 m away, brake deceleration 10 m/s^2, and reaction time 0.5 s dile total stopping time koto hobe? 🚀",
+   "Thanks for the explanation. Joto eita helpful holo, eita bujhte paile ami programming-e eto beshi confusion-free thakbo! 👍"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "en",
+  "n": 6,
+  "plan": 11,
+  "scene": "both",
+  "messages": [
+   "Okay, so the first car hits the wall after 1.75 seconds. What does that mean in $\text{km/h}$? I'm more used to those.",
+   "And the second car stops after 1.05 seconds. How fast was it going in $\text{km/h}$ when it started?",
+   "If I wanted the first car to stop safely, what would need to change? Maybe the braking rate? Let's keep the speed and distance the same, but change the deceleration to something else.",
+   "If I change the braking rate to make the first car stop safely, what reaction time would that new safe stop take? Keep the original speed and distance.",
+   "Can you show me the two cars again? But this time, let's change the initial speed to 50 $\text{km/h}$ and keep everything else the same (distance, braking, reaction time).",
+   "What if I increase the initial speed to 70 $\text{km/h}$ and keep the distance and braking the same? How much later will the first car hit the wall?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bn",
+  "n": 6,
+  "plan": 11,
+  "scene": "mystery",
+  "messages": [
+   "আসল সংখ্যাগুলো কি কি? আমি এটা কি কিলোমিটার প্রতি ঘণ্টায় (km/h) জানতে পারি?",
+   "ধরি, আমি আগের গতিটা কেইভাবে km/h এ রূপান্তর করব? আমাকে একটু দেখিয়ে দেবে?",
+   "এখন যদি начальная গতি ৭০ কিমি/ঘণ্টা হয়, তাহলে কত মিটার বাকি থাকবে 벽ের আগে? সময় আর দূরত্ব কী হবে?",
+   "যদি ব্রেক করার ক্ষমতা কমে গিয়ে প্রতি সেকেন্ডে শুধু ৫ কিমি/ঘণ্টা কমে, তবে নতুন দূরত্ব আর সময় কেমন হবে?",
+   "যদি চালক প্রতিক্রিয়া দেখানোর সময় ৩ সেকেন্ড নেয়, তবে কী হবে? সবকিছু km/h এককে দেখাও।",
+   "ঠিক আছে, তাহলে যদি প্রাথমিক গতি ৯০ কিমি/ঘণ্টা হয়, এবং ব্রেক করার ক্ষমতা প্রতি সেকেন্ডে ৮ মিটার/সেকেন্ড থাকে, আর প্রতিক্রিয়া সময় ০.৭ সেকেন্ড থাকে, তাহলে ফলাফল কী হবে?"
+  ]
+ },
+ {
+  "group": "talk",
+  "after": null,
+  "lang": "bl",
+  "n": 6,
+  "plan": 11,
+  "scene": "area",
+  "messages": [
+   "Hey, ei car ta keno theke thame? Speed 20 m/s chilo, wall 60m dure. Ki hoyta?",
+   "Brake rate 8 m/s/s, reaction time 0.7s. Ami bujhte parchi na calculation ta kemon hobe.",
+   "Convert everything to km/h please. Amar comfortable feel hoy kothay.",
+   "If speed chilo 36 km/h, how far will it stop from the wall? Brake and reaction time same rakhben.",
+   "What if reaction time 1 second? And the car speed was 54 km/h. Show me the graph for this one too.",
+   "Can you show me the comparison? Original vs the new scenario, speed and distance side by side."
+  ]
+ }
+]

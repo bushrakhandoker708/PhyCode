@@ -1,0 +1,72 @@
+{
+ "film": "one-launch-512-answers",
+ "length": 119.17,
+ "scenes": [
+  {
+   "id": "problem",
+   "start": 0,
+   "end": 9.08,
+   "seen": "A line of 1,024 possible launch speeds from 0.02 to 20.48 km/s, ten dots for ten launches, and a slow rocket that falls back to Earth."
+  },
+  {
+   "id": "upper",
+   "start": 9.08,
+   "end": 12.53,
+   "seen": "No. 1,024, 20.48 km/s, escapes and gets a green diamond. So an answer exists."
+  },
+  {
+   "id": "first",
+   "start": 12.53,
+   "end": 23.6,
+   "seen": "The pointer is at speed No. 512, 10.24 km/s. The rocket slows down, turns and falls back."
+  },
+  {
+   "id": "ruled-out",
+   "start": 23.6,
+   "end": 37.51,
+   "seen": "Three slower paths fall back even sooner. The lower half of the line is struck out: 512 speeds with one launch."
+  },
+  {
+   "id": "escapes",
+   "start": 37.51,
+   "end": 44.09,
+   "seen": "No. 768, 15.36 km/s, leaves the picture and escapes. Should it be thrown away?"
+  },
+  {
+   "id": "keep",
+   "start": 44.09,
+   "end": 51.46,
+   "seen": "No. 768 stays on the line as a green diamond. Only the faster speeds go. 256 are left."
+  },
+  {
+   "id": "halve",
+   "start": 51.46,
+   "end": 64.64,
+   "seen": "Eight more launches, always the middle speed. Bars keep the counts: 1,024, 512, 256 and so on."
+  },
+  {
+   "id": "last",
+   "start": 64.64,
+   "end": 82.58,
+   "seen": "No launches left, and No. 559, 11.18 km/s, falls back. Beside it a question mark. Then it opens: No. 560, 11.20 km/s, escapes. Everything slower fails, so No. 560 is the answer."
+  },
+  {
+   "id": "code",
+   "start": 82.58,
+   "end": 92.17,
+   "seen": "A row of speeds and a Python function. A failed speed drops out with low = mid + 1. A speed that escapes stays in with high = mid."
+  },
+  {
+   "id": "slip",
+   "start": 92.17,
+   "end": 109.08,
+   "seen": "The wrong line high = mid - 1 throws No. 560 away and returns No. 559, which falls back. With high = mid the code returns No. 560."
+  },
+  {
+   "id": "million",
+   "start": 109.08,
+   "end": 119.17,
+   "seen": "The line grows from 1,024 to 1,000,000 speeds. How many launches? 20, 1,000 or 500,000."
+  }
+ ]
+}

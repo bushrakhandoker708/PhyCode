@@ -1,11 +1,19 @@
 import dynamic from "next/dynamic";
+import { launchLine, LINES } from "@/phi/lines";
+import { level } from "@/phi/voice";
+import { PhiSays, useVoice } from "@/components/Phi/Voice";
 import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import EscapeFlat from "@/components/Flight/EscapeFlat";
 import type { Pilot } from "@/components/Flight/EscapeScene";
-import { usePhiContext } from "@/components/Phi/PhiProvider";
+import Rocket from "@/components/Flight/Rocket";
+import PhiAvatar from "@/components/Phi/PhiAvatar";
+import { usePhi, usePhiContext, useQuill } from "@/components/Phi/PhiProvider";
+import { CHAT, type Chat } from "@/investigate/chat";
 import * as E from "@/investigate/escape";
+import type { SkyExperiment } from "@/investigate/proposeSky";
+import { panelGesture, skyGesture } from "@/investigate/quillState";
 import { canDraw } from "@/labs/draw";
 import type { Mark, Moment, Phase } from "@/labs/three/escape";
 import { useDiscoveries } from "@/learn/discoveries";
@@ -15,8 +23,10 @@ import Frame, { OPTION, QUIET, useKept } from "./frame";
 import Halving from "./Halving";
 import TwinSky from "./TwinSky";
 import { Apply, Break, Code, Million, type Show } from "./EscapeParts";
+import { useGesture } from "./useGesture";
 
 const EscapeScene = dynamic(() => import("@/components/Flight/EscapeScene"), { ssr: false });
+const AskSky = dynamic(() => import("./AskSky"), { ssr: false });
 const TITLE = "Escape Earth in 10 launches";
 const HREF = `/investigate/${E.ID}`;
 const PARTS = [
@@ -58,6 +68,7 @@ export default function EscapeEarth() {
   const [flash, setFlash] = useState(false);
   /** The last speed that was left did not escape, and the learner has seen it. */
   const [twin, setTwin] = useState<number | null>(null);
+  const [chat, setChat] = useState<Chat<SkyExperiment>>({ ...CHAT, experiment: null, past: [], entries: [] });
   const [calm, setCalm] = useState(false);
   const [proof, setProof] = useState(false);
   const [code, setCode] = useState<Show | null>(null);
@@ -205,20 +216,43 @@ export default function EscapeEarth() {
   const insets = useMemo(() => (panel ? (wide ? { left: 600, right: 16, top: 56, bottom: code ? 130 : 24 } : { left: 0, right: 0, top: 48, bottom: 490 }) : { left: 0, right: 0, top: wide ? 60 : phase === "rest" ? 190 : 80, bottom: phase === "rest" ? (wide ? 0 : room - 60) : room + (wide ? 30 : 0) }), [panel, wide, code, phase, room]);
   const drive = useMemo(() => ({ fly, stand }), [fly, stand]);
 
+  const quill = useQuill();
+  const came = useRef<number | null>(null);
+  if (came.current === null || hunt.tries.length < came.current) came.current = hunt.tries.length;
+  const [solved, setSolved] = useState<Record<string, number>>({});
+  const cheer = (id: string) => setSolved((s) => ({ ...s, [id]: 1 }));
+  const helped = useRef(false);
+  const pose = useGesture(panel ? panelGesture(part, flying !== null, solved[part] ?? 0) : skyGesture({ flying: flying !== null, n: hunt.tries.length, asks, end, now: hunt.tries.length > came.current }));
+  const [inside, setInside] = useState(false);
+  const line = typeof navigator === "undefined" ? undefined : (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const alive = !quill.hidden && !calm && !flat && !chat.open && twin === null && !line?.saveData && !/2g/.test(line?.effectiveType ?? "");
+  /** After a launch the talk is about this launch. Before, or while the rocket flies, it is Phi's usual panel. */
+  const { open: panelOfPhi } = usePhi();
+  const { speaking } = useVoice();
+  /** Only right after the launch, not again when the page is opened the next day. */
+  const fresh = hunt.tries.length > came.current;
+  const { remarks } = quill;
+  const failed = remarks && fresh && last?.choice === "slower" ? launchLine({ ok: last.ok, before: E.sizeOf(last.before), after: E.sizeOf(last.after) }) : null;
+  const about = Boolean(last && !asks && flying === null && !panel);
+  const talk = useCallback(() => (about ? setChat((c) => ({ ...c, open: true })) : panelOfPhi()), [about, panelOfPhi]);
+  const companion = useMemo(() => (alive ? { pose, still: quill.quiet, here: setInside, tap: talk, speaks: speaking ? level : null } : null), [alive, pose, quill.quiet, talk, speaking]);
   const scene = flat ? (
     <div className={`absolute inset-0 p-4 ${panel ? "lg:pl-[600px] max-lg:pb-[490px]" : ""}`} style={panel ? undefined : { paddingBottom: room, paddingTop: 60 }}>
       <EscapeFlat marks={marks} last={shown === null ? null : { v: shown, top: climbOf(shown).top }} />
     </div>
   ) : (
-    <EscapeScene dawn phase={phase} marks={marks} science={false} insets={insets} pilot={pilot} onMoment={setMoment} onEnd={landed} onReady={() => setReady(true)} onFail={fail} />
+    <EscapeScene dawn phase={phase} marks={marks} science={false} insets={insets} pilot={pilot} onMoment={setMoment} onEnd={landed} onReady={() => setReady(true)} onFail={fail} quill={companion} />
   );
   const fallen = last && !last.ok ? last : end ? hunt.tries.filter((t) => !t.ok).pop() : undefined;
   const known = E.learned(hunt);
   const mine = E.speedOf(at);
+  const shut = useCallback(() => setChat((c) => ({ ...c, open: false })), []);
 
   return (
-    <Frame title={TITLE} parts={PARTS} at={part} done={done} go={go} scene={<div className="absolute inset-0" data-testid="seek-flight">{scene}</div>}>
+    <Frame title={TITLE} parts={PARTS} at={part} done={done} go={(id) => (setChat((c) => ({ ...c, open: false })), go(id))} still={chat.open} scene={<div className="absolute inset-0" data-testid="seek-flight">{scene}</div>}>
       {twin !== null && <TwinSky v={twin} over={Boolean(end)} room={44} calm={calm} close={() => setTwin(null)} />}
+      {!quill.hidden && !chat.open && twin === null && part === "hunt" && !(alive && inside) && <button type="button" tabIndex={-1} onClick={talk} aria-label="Talk to Phi" className="absolute right-3 top-60 z-10 rounded-full sm:right-10 sm:top-40" data-testid="quill-talk"><PhiAvatar speaking={speaking} pose={pose} place="figure" size={wide ? 168 : 104} reducedMotion={calm || quill.quiet} /></button>}
+      {chat.open && <AskSky v={last ? E.speedOf(last.at) : null} over={Boolean(end)} chat={chat} change={setChat} calm={calm} room={48} close={shut} />}
       {part === "hunt" ? (
         <>
           <header className="pointer-events-none relative px-4 sm:px-8">
@@ -233,9 +267,9 @@ export default function EscapeEarth() {
               ) : asks ? (
                 <Result at={last.at} />
               ) : end ? null : last ? (
-                <p>{last.choice === "keep-all" ? "Then all of them stay. Launch a slower one and see if it does better." : last.choice === "claim" ? `If ${kms(last.at)} is the slowest, then ${kms(last.at - 1)} must fall back. Test your claim.` : <><Short t={last} /> That launch crossed out {speeds(E.sizeOf(last.before) - E.sizeOf(last.after))}. <strong className="text-link">{speeds(size)} left.</strong>{E.sizeOf(last.before) > 8 && (E.sizeOf(last.before) - E.sizeOf(last.after)) / E.sizeOf(last.before) < 0.1 && " Which launch could rule out more?"}</>}</p>
+                <>{failed && <PhiSays line={failed} />}<p>{last.choice === "keep-all" ? "Then all of them stay. Launch a slower one and see if it does better." : last.choice === "claim" ? `If ${kms(last.at)} is the slowest, then ${kms(last.at - 1)} must fall back. Test your claim.` : <><Short t={last} /> {failed ? null : `That launch crossed out ${speeds(E.sizeOf(last.before) - E.sizeOf(last.after))}. `}<strong className="text-link">{speeds(size)} left.</strong>{E.sizeOf(last.before) > 8 && (E.sizeOf(last.before) - E.sizeOf(last.after)) / E.sizeOf(last.before) < 0.1 && " Which launch could rule out more?"}</>}</p></>
               ) : (
-                <p className="text-muted">Which speed is just enough? Move the handle to your best guess.</p>
+                <><PhiSays line={LINES.before} /><p className="text-muted">Which speed is just enough? Move the handle to your best guess.</p></>
               )}
             </div>
             {asks && flying === null && (
@@ -248,9 +282,10 @@ export default function EscapeEarth() {
                 </div>
               </fieldset>
             )}
-            {end && flying === null ? (
+            {end && flying === null ? (<>
+              {end === "found" && fresh && !proof && <PhiSays line={LINES.found} first className="mb-1" />}
               <End hunt={hunt} end={end} proof={proof} back={back} fly={() => fly(E.speedOf(open[0]), () => setProof(true))} next={() => go("million")} />
-            ) : null}
+            </>) : null}
             <div className={`mt-2 ${asks && flying === null ? "max-sm:hidden" : ""}`}><Band open={open} seen={seen} value={asks || flying !== null || end ? undefined : at} onChange={setAt} flash={flash} /></div>
             {!asks && !end && (
               <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 max-sm:pr-14">
@@ -264,7 +299,7 @@ export default function EscapeEarth() {
                 {flying !== null ? (
                   <button type="button" className={secondaryAction} onClick={() => pilot.current?.skip()} data-testid="seek-skip">Skip to the result</button>
                 ) : (
-                  <button type="button" className={`${primaryAction} min-w-[9rem] text-lg`} onClick={launch} disabled={!flat && !ready} data-testid="seek-launch">Launch</button>
+                  <button type="button" className={`${primaryAction} group min-w-[9rem] text-lg`} onClick={launch} disabled={!flat && !ready} data-testid="seek-launch"><Rocket />Launch</button>
                 )}
                 {flying === null && hunt.tries.length >= 2 && (
                   <span className="text-sm leading-tight text-muted sm:text-base" data-testid="seek-stakes">If it falls back, <b className="font-mono text-[#ef8468]">{(open[1] - at).toLocaleString("en")}</b> stay.<br />If it escapes, <b className="font-mono text-[#9cc9e4]">{(at - open[0] + 1).toLocaleString("en")}</b> stay.</span>
@@ -278,6 +313,7 @@ export default function EscapeEarth() {
             <div className="flex flex-wrap items-center gap-x-3 text-sm">
               {hunt.tries.length > 0 && !asks && flying === null && !end && <button type="button" className={QUIET} onClick={() => back(hunt.tries.length - 1)} data-testid="seek-undo">Take back the last launch</button>}
               {fallen && !asks && flying === null && <button type="button" className={QUIET} onClick={() => setTwin(E.speedOf(fallen.at))} data-testid="seek-whatif">What if …?</button>}
+              {last && !asks && flying === null && <button type="button" className={QUIET} onClick={() => setChat((c) => ({ ...c, open: true }))} data-testid="seek-ask-phi">Ask Phi about this launch</button>}
               {(known.slower || known.faster) && !end && !asks && flying === null && <span className="text-muted max-sm:hidden">The page now crosses out as you did.</span>}
               <details className="text-muted">
                 <summary className="flex min-h-[44px] cursor-pointer items-center px-2 hover:text-link">What is true here</summary>
@@ -292,9 +328,9 @@ export default function EscapeEarth() {
           {code?.band && part === "code" && <div className="pointer-events-none px-4 pb-1 lg:hidden"><Band open={code.band.open} seen={code.band.seen} ends={code.band.ends} testId="seek-code-range-small" /></div>}
           <div ref={side} className="relative overflow-y-auto bg-[#0f110b]/[0.95] px-4 pb-24 pt-4 max-lg:h-[62%] max-lg:border-t max-lg:border-line sm:px-8 lg:w-[600px] lg:border-r lg:border-line" data-testid="seek-panel">
             {part === "million" && <Million guess={kept.guess} setGuess={(guess) => change((k) => ({ ...k, guess }))} onDone={() => finish("million")} next={() => go("code")} />}
-            {part === "code" && <Code text={kept.code} setText={(text) => change((k) => ({ ...k, code: text }))} drive={drive} show={setCode} mine={end === "found" ? hunt.tries.length : null} onHint={(whole) => save(E.ID, whole ? { title: TITLE, href: HREF, solution: true } : { title: TITLE, href: HREF, moreHints: 1 })} onWrong={(what, code) => save(E.ID, { title: TITLE, href: HREF, mistake: { what, code } })} onRight={(fixed) => (finish("code"), save(E.ID, { title: TITLE, href: HREF, mistake: get(E.ID)?.mistake ? { ...get(E.ID)!.mistake!, fixed } : undefined }))} next={() => go("break")} />}
-            {part === "break" && <Break drive={drive} show={setCode} onDone={() => finish("break")} next={() => go("apply")} />}
-            {part === "apply" && <Apply hunt={hunt} onHint={() => save(E.ID, { title: TITLE, href: HREF, moreHints: 1 })} onDone={(alone) => (finish("apply"), save(E.ID, { title: TITLE, href: HREF, transfer: { right: true, alone, at: Date.now() }, finished: Date.now() }))} />}
+            {part === "code" && <Code text={kept.code} setText={(text) => change((k) => ({ ...k, code: text }))} drive={drive} show={setCode} mine={end === "found" ? hunt.tries.length : null} onHint={(whole) => (helped.current = true, save(E.ID, whole ? { title: TITLE, href: HREF, solution: true } : { title: TITLE, href: HREF, moreHints: 1 }))} onWrong={(what, code) => save(E.ID, { title: TITLE, href: HREF, mistake: { what, code } })} onRight={(fixed) => (finish("code"), !helped.current && cheer("code"), save(E.ID, { title: TITLE, href: HREF, mistake: get(E.ID)?.mistake ? { ...get(E.ID)!.mistake!, fixed } : undefined }))} next={() => go("break")} />}
+            {part === "break" && <Break drive={drive} show={setCode} onDone={() => (finish("break"), cheer("break"))} next={() => go("apply")} />}
+            {part === "apply" && <Apply hunt={hunt} onHint={() => save(E.ID, { title: TITLE, href: HREF, moreHints: 1 })} onDone={(alone) => (finish("apply"), alone && cheer("apply"), save(E.ID, { title: TITLE, href: HREF, transfer: { right: true, alone, at: Date.now() }, finished: Date.now() }))} />}
           </div>
           {code && part !== "million" && (
             <div className="pointer-events-none hidden min-w-0 flex-1 flex-col justify-end bg-gradient-to-t from-[#04060a] via-transparent to-transparent px-8 pb-4 lg:flex">

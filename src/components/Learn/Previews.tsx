@@ -37,12 +37,12 @@ export const Push = () => (
       <circle cx="140" cy="108" r="8" fill="#222" stroke="#cfc6a8" />
       <circle cx="182" cy="108" r="8" fill="#222" stroke="#cfc6a8" />
     </g>
-    <line x1="60" y1="94" x2="116" y2="94" stroke="#e8e0c8" strokeWidth="3" />
-    <path d="M116 88 L126 94 L116 100 z" fill="#e8e0c8" />
+    <line x1="60" y1="94" x2="111" y2="94" stroke="#e8e0c8" strokeWidth="3" />
+    <path d="M110 88 L120 94 L110 100 z" fill="#e8e0c8" />
     <text x="56" y="84" fill="#e8e0c8" fontSize="11">force F</text>
-    <line x1="205" y1="60" x2="275" y2="60" stroke="#9fd0d6" strokeWidth="3" />
-    <path d="M275 54 L285 60 L275 66 z" fill="#9fd0d6" />
-    <text x="225" y="50" fill="#9fd0d6" fontSize="11">a = F / m</text>
+    <line x1="160" y1="90" x2="275" y2="90" stroke="#ef8468" strokeWidth="3" />
+    <path d="M275 84 L285 90 L275 96 z" fill="#ef8468" />
+    <text x="225" y="78" fill="#ef8468" fontSize="11">a = F / m</text>
   </svg>
 );
 

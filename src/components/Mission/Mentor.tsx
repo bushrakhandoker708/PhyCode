@@ -145,7 +145,7 @@ const Mentor: React.FC<{
           Why did your code return this speed? Tell Phi in English, Bengali or Banglish.
         </label>
         <p className="text-sm text-muted" data-testid="diagnose-status">
-          {ready === null ? "Loading Phi Diagnose…" : ready ? "Phi Diagnose · On-device AI · Experimental misconception detection" : "Phi Diagnose could not load. Phi gives written guidance instead of a diagnosis."}
+          {ready === null ? "Loading Phi Diagnose…" : ready ? "Phi Diagnose · a small AI model we trained, running in your browser · experimental, and used only in this mission" : "Phi Diagnose could not load. Phi gives written guidance instead of a diagnosis."}
         </p>
         {examples && (
           <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="example-reasons">

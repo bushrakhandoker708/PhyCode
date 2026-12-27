@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { Arrow, CORAL, GOLD, materialsOf, SAGE, shade } from "../props.ts";
+import { Arrow, CORAL, materialsOf, PALE, SAGE, shade } from "../props.ts";
 import type { Shot } from "../stage.ts";
 import type { Look, MakeWorld } from "../world.ts";
 import { hall } from "./hall.ts";
@@ -64,7 +64,10 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
     mesh.count = xs.length;
     mesh.instanceMatrix.needsUpdate = true;
   };
-  const arrows = { f: new Arrow(stage, GOLD, 0.02, true), a: new Arrow(stage, CORAL, 0.02, true) };
+  /** 12 cm for one m/s². A very strong push would leave the picture, so its arrow ends there and the label says so. */
+  const MOST = 18;
+  const long = (a: number) => Math.min(MOST, a) * 0.12;
+  const arrows = { f: new Arrow(stage, PALE, 0.02, true), a: new Arrow(stage, CORAL, 0.02, true) };
   scene.add(arrows.f.group, arrows.a.group);
   const grip = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1, 0.9).translate(-0.65, 0.5, 0), new THREE.MeshBasicMaterial({ visible: false }));
   rig.add(grip);
@@ -115,7 +118,7 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
         // The pull starts where the cable holds the platform.
         arrows.f.set(V(f.x + 0.03, PULL, 0), V(values.F * 0.016, 0, 0));
         // The acceleration is the answer, so its arrow waits until the student may see it.
-        if (look.open) arrows.a.set(heart(f.x), V(Math.min(2.2, run.result * 0.12), 0, 0));
+        if (look.open) arrows.a.set(heart(f.x), V(long(run.result), 0, 0));
         else arrows.a.hide();
       } else Object.values(arrows).forEach((a) => a.hide());
       stage.aimSun(V(-0.35, 1, 0.55).normalize(), V(f.x - 0.4, 0.3, 0), 2.6);
@@ -140,8 +143,8 @@ export const secondLaw: MakeWorld = async (stage, tell) => {
       const x = rig.position.x;
       const middle = heart(x);
       return [
-        { id: "force", text: on ? `Force ${values.F} N` : `${values.F} N`, at: on ? V(x + values.F * 0.016 + 0.24, PULL, 0) : V(x + 0.2, DECK + 0.13, 0), tone: "gold" as const },
-        ...(on && open ? [{ id: "acceleration", text: "Acceleration", at: middle.add(V(Math.min(2.2, run.result * 0.12) + 0.2, 0.12, 0)) }] : []),
+        { id: "force", text: on ? `Force ${values.F} N` : `${values.F} N`, at: on ? V(x + values.F * 0.016 + 0.24, PULL, 0) : V(x + 0.2, DECK + 0.13, 0), tone: on ? ("plain" as const) : ("gold" as const) },
+        ...(on && open ? [{ id: "acceleration", text: `Acceleration ${Number(run.result.toPrecision(3))} m/s²${run.result > MOST ? ", arrow cut short" : ""}`, at: middle.add(V(long(run.result) + 0.2, 0.12, 0)) }] : []),
         { id: "mass", text: `${values.m} kg in all`, at: V(x - 1.05, 1.08, 0) },
       ];
     },

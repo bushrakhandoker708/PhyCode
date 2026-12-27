@@ -1129,6 +1129,12 @@ export default function EscapeFromEarth() {
         <Link href="/experiment/gravity" className={TEXT_LINK}>
           The experiment: gravity and distance
         </Link>
+        <Link href="/films#film-one-launch-512-answers" className={TEXT_LINK}>
+          The film: One Launch, 512 Answers
+        </Link>
+        <Link href="/review#today" className={TEXT_LINK}>
+          Your Journal
+        </Link>
         <ReportProblem className="text-muted underline" />
         <button type="button" className="ml-auto text-muted underline" onClick={() => {
             if (!confirm("Start the mission again? Your launches, code and results in this browser are removed.")) return;

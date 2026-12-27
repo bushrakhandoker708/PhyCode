@@ -1,4 +1,5 @@
 import { ArrowLeft, Box, ChevronDown, Square, Volume2, VolumeX } from "lucide-react";
+import { PhiReturn } from "@/components/Phi/PhiPlay";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -324,6 +325,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
           <Link href="/experiment" className="pointer-events-auto -my-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-ink hover:text-link">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />All experiments
           </Link>
+          <PhiReturn className="pointer-events-auto -my-2 ml-4 inline-flex" />
           <h1 className={mode === "play" ? "sr-only" : "text-3xl sm:text-4xl"}>{equation.title}</h1>
           {mode === "play" && goal !== null && (
             <>
@@ -475,7 +477,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
               {button}
             </button>
             {won && mode === "play" && (
-              <Link href={codeOf(equation.id).href} data-testid="solve" className="pointer-events-auto inline-flex min-h-[56px] flex-col justify-center rounded bg-action px-6 leading-tight text-onAction hover:bg-actionHover max-sm:flex-1 max-sm:items-center max-sm:whitespace-nowrap max-sm:px-3">
+              <Link href={codeOf(equation.id).href} data-testid="solve" className="pointer-events-auto inline-flex min-h-[56px] flex-col justify-center rounded bg-action px-6 max-sm:min-w-0 max-sm:text-center leading-tight text-onAction hover:bg-actionHover max-sm:flex-1 max-sm:items-center max-sm:px-3">
                 <span className="text-xl font-semibold max-sm:text-base">Now solve it with code</span>
                 <span className="text-sm max-sm:hidden">{codeOf(equation.id).title}</span>
               </Link>

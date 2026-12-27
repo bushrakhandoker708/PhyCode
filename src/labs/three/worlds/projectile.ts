@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { runOf, type Run } from "../../physics.ts";
-import { Arrow, blades, CORAL, dress, GOLD, openSky, painted, PALE, placed, randomFrom, repeat, SAGE, Trail, treeLine, turf, varied } from "../props.ts";
+import { Arrow, blades, CORAL, dress, GOLD, layer, openSky, painted, PALE, placed, randomFrom, repeat, SAGE, Trail, treeLine, turf, varied } from "../props.ts";
 import type { Shot, Stage } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
 
@@ -213,7 +213,7 @@ export const projectile: MakeWorld = async (stage, tell) => {
     return spot;
   });
   scene.add(trail.line, ...ghosts.map((g) => g.line));
-  const arrows = { x: new Arrow(stage, GOLD), y: new Arrow(stage, SAGE), v: new Arrow(stage, CORAL) };
+  const arrows = { x: new Arrow(stage, SAGE, 0.024, true), y: new Arrow(stage, PALE, 0.024, true), v: new Arrow(stage, GOLD, 0.03, true) };
   scene.add(arrows.x.group, arrows.y.group, arrows.v.group);
 
   let look: Look | null = null;
@@ -287,7 +287,8 @@ export const projectile: MakeWorld = async (stage, tell) => {
         const scale = 0.09 * far;
         arrows.x.set(here, V(f.vx * scale, 0, 0), far);
         arrows.y.set(here, V(0, f.vy * scale, 0), far);
-        arrows.v.set(here, V(f.vx * scale, f.vy * scale, 0), far * 0.8);
+        arrows.v.set(here, V(f.vx * scale, f.vy * scale, 0), far);
+        layer(arrows.x, arrows.y, arrows.v);
       } else Object.values(arrows).forEach((a) => a.hide());
       // From outside, the near stand would hide the field.
       south.visible = stage.camera.position.z < 33;

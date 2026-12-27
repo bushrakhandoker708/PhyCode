@@ -155,6 +155,8 @@ export interface Bug {
 const program = (stopping: string, wait: string, end = "    if wait < 0:\n        return -1\n    return wait\n") => `def latest_brake(v, D, a):\n    stopping = ${stopping}\n    wait = ${wait}\n${end}`;
 const GOOD = ["v ** 2 / (2 * a)", "(D - stopping) / v - 0.7"];
 const WHYS = ["It forgets that a driver needs time to react", "It never says that it is too late", "The braking road is wrong"];
+/** Why a program is innocent of the mistake that a learner suspects. */
+export const INNOCENT = ["The last line of the calculation takes away 0.7 s for the reaction. That part is there.", "It does ask: when the time is below zero, it returns -1.", "v ** 2 / (2 * a) is the braking road from your triangle. On the first road it gives 25 m, as it should."];
 export const BUGS: Bug[] = [
   { id: "too-late", name: "A", code: program(GOOD[0], GOOD[1], "    return wait\n"), bad: 4, start: ROAD, reasons: WHYS, right: 1, why: "When the road is too short, the last moment lies in the past. A formula gives a number anyway. A program has to ask whether the number makes sense." },
   { id: "brackets", name: "B", code: program("v ** 2 / 2 * a", GOOD[1]), bad: 2, start: { v: 10, D: 60, a: 1 }, reasons: WHYS, right: 2, why: "Python goes from left to right: it divides by 2 and then multiplies by a. At a = 1 nobody notices. Brackets keep 2 * a together." },

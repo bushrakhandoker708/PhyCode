@@ -1,0 +1,66 @@
+{
+ "film": "missing-14-metres",
+ "length": 118.97,
+ "scenes": [
+  {
+   "id": "fail",
+   "start": 0,
+   "end": 8.28,
+   "seen": "The car comes towards the wall. The gold gate marks where the calculation says it stops. It hits the wall at 54 km/h."
+  },
+  {
+   "id": "mystery",
+   "start": 8.28,
+   "end": 15.41,
+   "seen": "The run plays backwards and the road becomes a ruler from 0 to 60 m."
+  },
+  {
+   "id": "wait",
+   "start": 15.41,
+   "end": 31.3,
+   "seen": "The last 25 m are marked for the brakes. The car drives the first 35 m while a clock counts to 1.75 s. 35 m ÷ 20 m/s = 1.75 s."
+  },
+  {
+   "id": "reaction",
+   "start": 31.3,
+   "end": 48.1,
+   "seen": "Two marks at 35 m: Decide, and Slow down. For 0.7 s the car keeps 72 km/h, and seven gold pieces of 2 m light up behind it."
+  },
+  {
+   "id": "area",
+   "start": 48.1,
+   "end": 55.95,
+   "seen": "The gold pieces come down into a graph of speed against time: 20 m/s × 0.7 s = 14 m. The area is the distance."
+  },
+  {
+   "id": "triangle",
+   "start": 55.95,
+   "end": 69.93,
+   "seen": "The speed falls from 20 m/s to zero in 2.5 s. The area is a triangle. Its top folds into the gap: 10 m/s × 2.5 s = 25 m."
+  },
+  {
+   "id": "correction",
+   "start": 69.93,
+   "end": 81.73,
+   "seen": "On the road the decision moves back by 14 m. 21 + 14 + 25 = 60 m."
+  },
+  {
+   "id": "code",
+   "start": 81.73,
+   "end": 94.38,
+   "seen": "A Python function, latest_brake. The last line gets - 0.7, and the result changes from 1.75 s to 1.05 s."
+  },
+  {
+   "id": "both",
+   "start": 94.38,
+   "end": 105.78,
+   "seen": "Two cars drive side by side. One decides after 1.75 s and hits the wall, the other after 1.05 s and stops."
+  },
+  {
+   "id": "challenge",
+   "start": 105.78,
+   "end": 118.97,
+   "seen": "The road grows from 60 m to 100 m and the speed from 20 to 30 m/s. More time to decide, or less?"
+  }
+ ]
+}

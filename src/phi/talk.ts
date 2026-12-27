@@ -1,4 +1,8 @@
+import { fallReply, type FallStep } from "./fall.ts";
+import { chat, chatOf, SAYS } from "./chat.ts";
+import { followOf } from "./follow.ts";
 import { isFound, LIMIT, momentOf, partner, partnerFor, type Move, type Partner } from "./partner.ts";
+import { LINES } from "./lines.ts";
 import { energyFor, energyMoment, energyMove } from "./energy.ts";
 import { stopFor, stopMoment, stopMove } from "./stopping.ts";
 import { conceptById } from "../learn/concepts.ts";
@@ -62,6 +66,8 @@ export interface Talk {
   quizzes: string[];
   /** The last help in a search investigation, and at which moment of the search it was given. */
   helped?: { id: string; at: string; level: number };
+  /** The test of two falling balls, once the student said that the heavy one is faster. */
+  fall?: FallStep;
 }
 export const NEW_TALK: Talk = { mode: "GENERAL_CONVERSATION", topic: null, before: [], doing: null, paused: [], tongue: "en", depth: "school", tried: {}, way: "what", quizzes: [] };
 
@@ -251,12 +257,20 @@ function modeOf(reply: Reply, talk: Talk, c: Context): Mode {
   return reply.topic ? "CONCEPT_EXPLANATION" : "GENERAL_CONVERSATION";
 }
 
+/** Small talk and short follow-ups. Off unless NEXT_PUBLIC_PHI_MEMORY=1 at build time, like the memory beside the films. */
+const SMALL_TALK = process.env.NEXT_PUBLIC_PHI_MEMORY === "1";
 export interface Answered {
   reply: Reply;
   talk: Talk;
 }
-export function converse(asked: Ask, seen: Context, own: Own | null = null, level = 0, before: Talk = NEW_TALK, last: Reply | null = null): Answered {
+export function converse(asked: Ask, seen: Context, own: Own | null = null, level = 0, before: Talk = NEW_TALK, last: Reply | null = null, small = SMALL_TALK): Answered {
   const talk: Talk = { ...before, before: [...before.before], paused: [...before.paused], tried: { ...before.tried }, quizzes: [...before.quizzes] };
+  // "A heavier object always falls faster": Phi offers the experiment instead of a verdict. Not during a question or a search.
+  if (small && "text" in asked && !talk.doing && !seen.question && !seen.seek) {
+    const found = fallReply(asked.text, before.fall);
+    talk.fall = found?.step;
+    if (found) { const tongue: Tongue = talk.asked ?? (/[\u0980-\u09ff]|(?<![a-z])(?:bhari|vari|beshi|taratari|jinish|pore|cholo|dekhao|hyan?|batas)(?![a-z])/i.test(asked.text) ? "bn" : before.fall ? talk.tongue : "en"); return { reply: { ...found.reply, tongue }, talk: { ...talk, tongue } }; }
+  }
   // The page reports an open question a moment after it is drawn. Phi's own question is known at once.
   const mine = talk.doing?.kind === "quiz" ? talk.doing.question : undefined;
   const c: Context = !seen.question && mine && questionById(mine) ? { ...seen, question: { id: mine, exam: false, answered: false } } : seen;
@@ -525,6 +539,22 @@ export function converse(asked: Ask, seen: Context, own: Own | null = null, leve
   const want = wantIn(text);
   const request = isRequest(text);
   const here = (): Topic | null => talk.topic ?? (c.code?.report ? "code" : ideaHere ? `concept:${ideaHere}` : null);
+
+  // ---------- Small talk and short follow-ups ----------
+  // Never while an answer is expected: "no" and "sure" are answers then.
+  if (small && !talk.doing && !last?.awaits && !(c.question && !c.question.answered)) {
+    const id = chatOf(raw), follow = followOf(raw, talk.topic ? "explain" : null, false), about = talk.topic && talk.topic !== "code" ? talk.topic : null;
+    const simpler = (follow && "say" in follow && follow.say === "explain it simpler") || (id === "hard" && Boolean(about));
+    if (simpler && about) return doWith(talk.way === "plain" ? "example" : "plain", about);
+    if (simpler && !id && !c.code?.report && !ideaHere) return clarify(t("Gladly. Which idea shall I make simpler?", "অবশ্যই। কোন ধারণাটা সহজ করব?"));
+    if (follow && "ask" in follow && about) return doWith("more", about);
+    if (about && /^\W*(?:(?:ar|but|kintu|accha|ok|আচ্ছা|কিন্তু) )?(?:(?:eita|eta|ota|oita|emon|erokom|এটা|এইটা|ওটা|এমন|এরকম) )?(?:keno|kno|কেন)(?: (?:eta|emon|erokom|এমন|এরকম))?(?: (?:hoy|hocche|hochche|hoche|hoi|ghote|hobe|হয়|হয়|হচ্ছে|ঘটে|হবে))?\W*$/i.test(raw)) return doWith("more", about);
+    if (id && id !== "ok" && id !== "no") {
+      // The next wording after the one that was said last.
+      const said = SAYS[id].say.findIndex(({ en }) => en === last?.say[0]?.en), { say: lines, mood, offers } = chat(id, said + 1);
+      return finish(say("greet", lines, { mood, options: offers.map(({ label, href, text: words }) => (href ? { label, href } : { label, ask: { text: words!.en } })) }));
+    }
+  }
 
   // ---------- The student's own launches ----------
   if (scene) {
@@ -885,7 +915,7 @@ export function converse(asked: Ask, seen: Context, own: Own | null = null, leve
   const keys = Array.from(new Set(guess.map(({ passage }) => passage.key!))).slice(0, 2);
   return clarify(
     unknown.length || bare.length
-      ? keys.length ? t("I have nothing checked that answers this, and I do not want to guess. Is it one of these?", "এর যাচাই করা উত্তর আমার কাছে নেই, আন্দাজ করতে চাই না। এগুলোর কোনোটা কি?") : t("I have nothing checked on that, and I do not want to guess.", "এ নিয়ে যাচাই করা কিছু আমার কাছে নেই, আন্দাজ করতে চাই না।")
+      ? keys.length ? t("I have nothing checked that answers this, and I do not want to guess. Is it one of these?", "এর যাচাই করা উত্তর আমার কাছে নেই, আন্দাজ করতে চাই না। এগুলোর কোনোটা কি?") : t(LINES.open, "এ নিয়ে যাচাই করা কিছু আমার কাছে নেই, আন্দাজ করতে চাই না।")
       : undefined,
     keys.length ? { options: keys.map((key) => bound(nameOf(subjectBy(key)!), "topic", key)) } : {}
   );

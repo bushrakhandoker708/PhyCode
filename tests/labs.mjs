@@ -262,7 +262,8 @@ test("Every kind of braking answer has a true picture or a reason why not", () =
   for (const bad of [null, "2", NaN, Infinity, -3, -1, [2], true]) assert.ok(show(bad).cannot && show(bad).right, String(bad));
 });
 test("The drawn wreck follows the wall tests it is taken from, and slower hits are milder", () => {
-  // 56 km/h: 0.44 to 0.62 m shorter at rest, away from the wall after 65 to 115 ms, back at up to 14 km/h (drawn calmer than most).
+  // 56 km/h: 0.44 to 0.62 m shorter at rest, and away from the wall after 65 to 115 ms, as measured. The way back is drawn on purpose calmer
+  // than in the tests (up to 14 km/h there): the car comes to rest within 5 cm of the wall.
   const v = 56 / 3.6;
   const rest = wreck(v, 5);
   assert.ok(rest.fold > 0.44 && rest.fold < 0.62, String(rest.fold));
@@ -270,7 +271,8 @@ test("The drawn wreck follows the wall tests it is taken from, and slower hits a
   while (wreck(v, leaves + 0.001).on >= wreck(v, leaves + 0.001).fold - 1e-9) leaves += 0.001;
   assert.ok(leaves > 0.06 && leaves < 0.115, String(leaves));
   const back = (wreck(v, 0.12).on - wreck(v, 0.121).on) / 0.001 * 3.6;
-  assert.ok(back > 4 && back < 14, String(back));
+  assert.ok(back > 1 && back < 14, String(back));
+  assert.ok(rest.fold - rest.on > 0 && rest.fold - rest.on < 0.05, String(rest.fold - rest.on));
   let last = null;
   for (const speed of [1, 3, 8, 14, 17.4, 30, 60]) {
     const w = Array.from({ length: 1000 }, (_, i) => wreck(speed, i / 1000));

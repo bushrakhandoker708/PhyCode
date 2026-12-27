@@ -90,6 +90,30 @@ export const DEPTH: Record<string, Depth> = {
   "molecule": d(
     "Atoms holding hands. ~ হাত ধরাধরি করা পরমাণু।", "Oxygen in the air is O₂: two oxygen atoms together. ~ বাতাসের অক্সিজেন O₂: দুটো অক্সিজেন পরমাণু একসঙ্গে।", "Not everything is made of molecules. Table salt is one large grid of charged atoms. ~ সব কিছু অণু দিয়ে তৈরি নয়। লবণ হলো আধানযুক্ত পরমাণুর বড় জালি।",
     "How many atoms are in one water molecule, H₂O? ~ পানির একটা অণু H₂O তে কয়টা পরমাণু?", "2|3|4", 1, "Two hydrogen and one oxygen. ~ দুটো হাইড্রোজেন, একটা অক্সিজেন।", "atom,temperature"),
+  "reaction time": d(
+    "The eyes have seen it, but the foot is still on its way. ~ চোখ দেখে ফেলেছে, কিন্তু পা এখনো পথে।",
+    "At 20 m/s, 0.7 seconds of reaction are 14 metres of road at full speed. ~ 20 m/s বেগে 0.7 সেকেন্ডের প্রতিক্রিয়া মানে পুরো বেগে 14 মিটার রাস্তা।",
+    "The car does not slow down during the reaction time. It only slows down once the brakes work. ~ প্রতিক্রিয়ার সময়ে গাড়ি ধীর হয় না। ব্রেক কাজ শুরু করলে তবেই ধীর হয়।",
+    "What does the car do during the reaction time? ~ প্রতিক্রিয়ার সময়ে গাড়ি কী করে?", "It slows down ~ ধীর হয়|It keeps its speed ~ একই বেগে চলে|It stops ~ থেমে যায়", 1, "The brakes are not pressed yet. ~ ব্রেক এখনো চাপা হয়নি।",
+    "reaction distance,stopping distance,velocity"),
+  "reaction distance": d(
+    "The road that is used up before the brakes even begin. ~ ব্রেক শুরু হওয়ার আগেই যে রাস্তা শেষ হয়ে যায়।",
+    "20 m/s × 0.7 s = 14 m. At 10 m/s it is 7 m. ~ 20 m/s × 0.7 s = 14 m। 10 m/s বেগে 7 m।",
+    "Twice the speed makes this part twice as long, not four times. Only the braking part grows four times. ~ বেগ দ্বিগুণ হলে এই অংশ দ্বিগুণ হয়, চার গুণ নয়। চার গুণ হয় শুধু ব্রেকের অংশ।",
+    "You drive twice as fast. The reaction distance becomes ~ তুমি দ্বিগুণ বেগে চালাও। প্রতিক্রিয়ার দূরত্ব হয়", "the same ~ একই|twice as long ~ দ্বিগুণ|four times as long ~ চার গুণ", 1, "It is speed times time, and the time stays the same. ~ এটা বেগ গুণ সময়, আর সময়টা একই থাকে।",
+    "reaction time,braking distance,stopping distance", ["d", "v * t"]),
+  "braking distance": d(
+    "The road on which the brakes take all the speed away. ~ যে রাস্তায় ব্রেক সব বেগ কেড়ে নেয়।",
+    "20² / (2 × 8) = 25 m. At 40 m/s it is 100 m. ~ 20² / (2 × 8) = 25 m। 40 m/s বেগে 100 m।",
+    "Twice the speed does not need twice the road, but four times as much. ~ বেগ দ্বিগুণ হলে রাস্তা দ্বিগুণ নয়, চার গুণ লাগে।",
+    "You drive twice as fast with the same brakes. The braking distance becomes ~ একই ব্রেকে তুমি দ্বিগুণ বেগে চালাও। ব্রেকের দূরত্ব হয়", "twice as long ~ দ্বিগুণ|three times as long ~ তিন গুণ|four times as long ~ চার গুণ", 2, "The speed is squared, and 2 × 2 = 4. ~ বেগের বর্গ আছে, আর 2 × 2 = 4।",
+    "stopping distance,reaction distance,acceleration", ["d", "v**2 / (2 * a)"]),
+  "stopping distance": d(
+    "First the road while you react, then the road while you brake. ~ আগে প্রতিক্রিয়ার রাস্তা, তারপর ব্রেকের রাস্তা।",
+    "14 m + 25 m = 39 m at 20 m/s. ~ 20 m/s বেগে 14 m + 25 m = 39 m।",
+    "It is not only the brakes. A tired driver needs more road with the same brakes. ~ শুধু ব্রেক নয়। একই ব্রেকে ক্লান্ত চালকের বেশি রাস্তা লাগে।",
+    "A driver reacts more slowly. Which part of the stopping distance grows? ~ চালক দেরিতে প্রতিক্রিয়া করে। থামার দূরত্বের কোন অংশ বাড়ে?", "The reaction distance ~ প্রতিক্রিয়ার দূরত্ব|The braking distance ~ ব্রেকের দূরত্ব|Both ~ দুটোই", 0, "The brakes begin later, but work just as hard. ~ ব্রেক দেরিতে শুরু হয়, কিন্তু জোর একই থাকে।",
+    "reaction distance,braking distance,acceleration", ["d", "v * t + v**2 / (2 * a)"]),
   "nuclear fission": d(
     "A wobbling water drop splits in two. A heavy nucleus can do the same. ~ কাঁপতে থাকা পানির ফোঁটা দুভাগ হয়। ভারী নিউক্লিয়াসও তেমন পারে।", "One split of uranium-235 also frees 2 or 3 neutrons. They can split more nuclei: a chain reaction. ~ ইউরেনিয়াম-২৩৫ ভাঙলে ২-৩টা নিউট্রনও বেরোয়। তারা আরও নিউক্লিয়াস ভাঙে: শৃঙ্খল বিক্রিয়া।", "Fission splits and fusion joins. The Sun uses fusion. ~ ফিশন ভাঙে, ফিউশন জোড়ে। সূর্যে হয় ফিউশন।",
     "What happens to the heavy nucleus in fission? ~ ফিশনে ভারী নিউক্লিয়াসের কী হয়?", "It splits ~ ভাঙে|It joins another ~ আরেকটার সঙ্গে জোড়ে|It vanishes ~ মিলিয়ে যায়", 0, "It becomes two lighter nuclei and some neutrons. ~ দুটো হালকা নিউক্লিয়াস আর কিছু নিউট্রন হয়।", "nuclear fusion,radioactivity,neutron"),

@@ -460,3 +460,34 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math, 
 .square-in { animation: square-in 0.45s ease-out backwards; }
 @keyframes square-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .square-in { animation: none; } }
+
+/* Beside a film the conversation with Phi has its own panel, so the round button steps aside. */
+[data-asking] [data-phi="dock"] { display: none; }
+@media (max-width: 1023px) {
+  [data-asking] body { overflow: hidden; }
+  [data-asking] { --ask-room: 0px; }
+  [data-asking] [data-bar] { display: none; }
+  [data-asking] main[data-room] { position: fixed; left: 0; right: 0; top: var(--ask-top, 0px); height: var(--ask-h, 100dvh) !important; min-height: 0 !important; z-index: 60; }
+  [data-typing] [data-ask-picture] { display: none !important; }
+}
+
+/* Quill, Phi's picture: a new pose settles in once, then stays still. */
+.quill-in { animation: quill-in 260ms ease-out both; }
+@keyframes quill-in { from { opacity: 0; transform: translateY(4px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .quill-in { animation: none; } }
+
+/* The line of code that a run uses: it lights up once and fades. */
+.line-lit { position: absolute; inset: -2px -6px; border-radius: 2px; background: rgb(var(--link) / 0.28); pointer-events: none; opacity: 0; animation: line-lit 700ms ease-out; }
+@keyframes line-lit { 0% { opacity: 0; } 20%, 45% { opacity: 1; } 100% { opacity: 0; } }
+/* A note about loading comes only when the wait is long enough to be noticed. */
+.late { animation: late 250ms 700ms ease-out backwards; }
+@keyframes late { from { opacity: 0; } }
+
+/* The hello before the home page. It goes away by itself, also when no script runs. */
+html[data-welcome="no"] .welcome { display: none; }
+.welcome { transition: opacity 0.4s; animation: welcome-ends 0.4s 7s forwards; }
+.welcome[data-leaves="true"] { opacity: 0; pointer-events: none; }
+.welcome-phi { animation: welcome-hop 1.1s cubic-bezier(0.3, 0, 0.5, 1) infinite; transform-origin: 50% 100%; }
+@keyframes welcome-ends { to { opacity: 0; visibility: hidden; } }
+@keyframes welcome-hop { 0%, 58%, 100% { transform: none; } 10% { transform: scale(1.05, 0.93); } 32% { transform: translateY(-16px); } 52% { transform: scale(1.03, 0.96); } }
+@media (prefers-reduced-motion: reduce) { .welcome { transition: none; } .welcome-phi { animation: none; } }

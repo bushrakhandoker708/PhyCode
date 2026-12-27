@@ -31,6 +31,7 @@ export const push: MakeWorld = async (stage, tell) => {
     mesh.material = paints.get(mesh.material)!;
   });
   scene.add(second);
+  stage.movers.push(second);
 
   const steel = stage.keep(new THREE.MeshStandardMaterial({ color: 0x8f948f, metalness: 0.75, roughness: 0.42 }));
   const dark = stage.keep(new THREE.MeshStandardMaterial({ color: 0x2b2d2c, metalness: 0.4, roughness: 0.6 }));
@@ -71,6 +72,7 @@ export const push: MakeWorld = async (stage, tell) => {
     for (const s of [-1, 1]) box(LONG + 1.4, 0.07, 0.09, steel, V(LONG / 2 + 0.4, 0.035, s * 1.12), group);
     const sled = new THREE.Group();
     group.add(sled);
+    stage.movers.push(sled);
     box(0.06, 0.42, 1.9, rubber, V(0.03, 0.5, 0), sled);
     box(0.09, 0.5, 2.2, dark, V(0.105, 0.5, 0), sled);
     const face = box(0.04, 0.16, 2.2, stripes, V(0.13, 0.84, 0), sled);
@@ -213,7 +215,7 @@ export const push: MakeWorld = async (stage, tell) => {
         if (!run) return;
         const f = run.at(t);
         if (names[i] && f.x < run.far - 1e-6) list.push({ id: `car-${i}`, text: names[i]!, at: V(f.x - NOSE, 1.5, LANES[i]) });
-        if (look!.open && t >= 2 + run.takes) list.push({ id: `end-${i}`, text: `${run.far.toFixed(2)} m = ${(run.result / 1000).toFixed(1)} kJ`, at: V(run.far + 1.5, 0.75, LANES[i]), tone: "gold" });
+        if (look!.open && t >= 2 + run.takes) list.push({ id: `end-${i}`, text: `${look!.named && names[i] ? `${names[i]}: ` : ""}${run.far.toFixed(2)} m = ${(run.result / 1000).toFixed(1)} kJ`, at: V(run.far + 1.5, 0.75, LANES[i]), tone: "gold" });
       });
       if (look!.guess !== null && look!.ghost) list.push({ id: "guess", text: look!.ghost, at: V(Math.max(-1.5, Math.min(LONG, look!.guess / PUSH)), 0.05, LANES[0] + 2.75) });
       return list;

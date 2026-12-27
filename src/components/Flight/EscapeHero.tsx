@@ -14,6 +14,7 @@ import Energy from "./Energy";
 import EscapeFlat from "./EscapeFlat";
 import type { Pilot } from "./EscapeScene";
 import FirstLaunch from "./FirstLaunch";
+import Rocket from "./Rocket";
 
 const EscapeScene = dynamic(() => import("./EscapeScene"), { ssr: false });
 const NONE = { left: 0, right: 0, top: 0, bottom: 0 };
@@ -371,7 +372,7 @@ export default function EscapeHero({ name, guest = false, hunt, shoot, again, be
                 {flying !== null ? (
                   <button type="button" className={`${secondaryAction} flex-1`} onClick={() => pilot.current?.skip()} data-testid="hunt-skip">Skip to the result</button>
                 ) : (
-                  <button type="button" className={`${primaryAction} flex-1`} onClick={launch} disabled={!two && !ready} data-testid="observatory-launch">Launch</button>
+                  <button type="button" className={`${primaryAction} group flex-1`} onClick={launch} disabled={!two && !ready} data-testid="observatory-launch"><Rocket />Launch</button>
                 )}
               </div>
             </div>

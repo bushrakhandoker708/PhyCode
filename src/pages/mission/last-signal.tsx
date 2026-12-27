@@ -5,6 +5,7 @@ import { python } from "@codemirror/lang-python";
 import LearnFrame from "@/components/Learn/LearnFrame";
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import { editorTheme } from "@/components/Workspace/Playground/editorTheme";
+import Seeds from "@/components/Problems/Seeds";
 import SearchRace from "@/components/Mission/SearchRace";
 import TerrainMap from "@/components/Mission/TerrainMap";
 import { useAuth } from "@/components/Auth/AuthProvider";
@@ -269,7 +270,9 @@ export default function LastSignal() {
           </div>
         )}
         {verdict && (
-          <div className="space-y-2 text-lg" role="status" data-testid="rover-result">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          {!verdict.error && <Seeds lit={verdict.cases.map((c) => c.ok)} fresh={failed ? undefined : verdict.cases.length - 1} size={88} label={`${verdict.cases.filter((c) => c.ok).length} of ${verdict.cases.length} seeds are lit: one for each test that passed`} />}
+          <div className="min-w-0 flex-1 basis-80 space-y-2 text-lg" role="status" data-testid="rover-result">
             {verdict.error ? (
               <p>Python stopped: {verdict.error}</p>
             ) : failed ? (
@@ -291,6 +294,7 @@ export default function LastSignal() {
                 All {verdict.cases.length} tests pass: your rover always finds the least energy, including on a 30 × 30 map.
               </p>
             )}
+          </div>
           </div>
         )}
       </section>

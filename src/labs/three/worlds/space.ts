@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { EARTH } from "../../physics.ts";
 import { FIRST_PULL } from "../../tasks.ts";
-import { Arrow, CORAL, GOLD, materialsOf, PALE, SAGE, Trail } from "../props.ts";
+import { Arrow, layer, CORAL, GOLD, materialsOf, PALE, SAGE, Trail } from "../props.ts";
 import type { Shot, Stage } from "../stage.ts";
 import type { Label, Look, MakeWorld } from "../world.ts";
 
@@ -199,7 +199,7 @@ export const orbital: MakeWorld = async (stage, tell) => {
   const guide = circle(stage, PALE, 1.5, 0.35);
   const path = new Trail(stage, GOLD, 3, 1, 260);
   const old = [0.55, 0.32, 0.2].map((opacity) => new Trail(stage, SAGE, 2, opacity, 200));
-  const arrows = [new Arrow(stage, CORAL, 0.0024, true), new Arrow(stage, GOLD, 0.0024), new Arrow(stage, PALE, 0.002, true)];
+  const arrows = [new Arrow(stage, GOLD, 0.0024, true), new Arrow(stage, PALE, 0.0024, true), new Arrow(stage, CORAL, 0.0024, true)];
   stage.scene.add(path.line, ...old.map((o) => o.line), ...arrows.map((a) => a.group));
   const flash = new THREE.PointLight(0xffa050, 0, 0.8);
   const burn = new THREE.Mesh(stage.keep(new THREE.SphereGeometry(0.02, 20, 12)), stage.keep(new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 4.2, 1.4) })));
@@ -281,10 +281,11 @@ export const orbital: MakeWorld = async (stage, tell) => {
       flash.intensity = crashed ? 0.5 : 0;
       if ((t === 0 || look.arrows) && f.speed > 0 && !crashed) arrows[0].set(at, arrow(f.speed), far);
       else arrows[0].hide();
-      if (t === 0 && look.guess !== null && !look.open) arrows[1].set(at.clone().add(V(0, far * 0.022, 0)), V(0, 0, -1).multiplyScalar((look.guess / 8000) * 0.2 * far), far * 0.8);
+      if (t === 0 && look.guess !== null && !look.open) arrows[1].set(at, V(0, 0, -1).multiplyScalar((look.guess / 8000) * 0.2 * far), far * 0.8);
       else arrows[1].hide();
-      if (look.arrows && !crashed) arrows[2].set(at, at.clone().normalize().multiplyScalar((-(6.674e-11 * look.run.values.M) / f.d ** 2 / 9.8) * 0.2 * far), far * 0.8);
+      if (look.arrows && !crashed) arrows[2].set(at, at.clone().normalize().multiplyScalar((-(6.674e-11 * look.run.values.M) / f.d ** 2 / 9.8) * 0.2 * far), far);
       else arrows[2].hide();
+      layer(...arrows);
       sky();
       return playing || Math.abs((aim ? 0.34 : 0.11) - grow) > 0.002;
     },
@@ -314,7 +315,7 @@ export const orbital: MakeWorld = async (stage, tell) => {
       const far = stage.camera.position.distanceTo(at);
       const up = V(0, far * (0.04 + grow * 0.33), 0);
       const tags: Label[] = [{ id: "sat", text: t === 0 || look!.arrows ? `${whole(f.speed)} m/s` : `${whole(f.d / 1000)} km`, at: at.clone().add(up) }];
-      if (t === 0 && look!.guess !== null && !look!.open) tags.push({ id: "guess", text: `Your circle ${whole(look!.guess)} m/s`, at: at.clone().add(V(0, far * 0.022, -(look!.guess / 8000) * 0.2 * far)), tone: "gold" });
+      if (t === 0 && look!.guess !== null && !look!.open) tags.push({ id: "guess", text: `Your circle ${whole(look!.guess)} m/s`, at: at.clone().add(V(0, 0, -(look!.guess / 8000) * 0.2 * far)), tone: "plain" });
       return tags;
     },
   };
@@ -328,13 +329,12 @@ export const gravity: MakeWorld = async (stage, tell) => {
   const rule = new Trail(stage, PALE, 1.5, 0.5, 2);
   const rings = [2, 3, 4].map((r) => { const c = circle(stage, PALE, 1.2, 0.13); c.set(r); return c; });
   const spot = circle(stage, GOLD, 2.5, 0.95);
-  const left = Array.from({ length: 7 }, () => new Arrow(stage, SAGE, 0.0016));
-  const [now, wish, goal] = [new Arrow(stage, CORAL, 0.0024, true), new Arrow(stage, GOLD, 0.002), new Arrow(stage, PALE, 0.0015)];
+  const left = Array.from({ length: 7 }, () => new Arrow(stage, SAGE, 0.0016, true));
+  const [now, wish, goal] = [new Arrow(stage, CORAL, 0.0024, true), new Arrow(stage, GOLD, 0.0024, true), new Arrow(stage, PALE, 0.0015)];
   stage.scene.add(rule.line, ...[...left, now, wish, goal].map((a) => a.group));
   rule.draw((k) => V(1 + k * 3.1, 0, 0));
   /** The length of an arrow for the pull on the ground. */
   const FULL = 0.62;
-  const SIDE = 0.13;
   const point = (x: number) => V(x, 0, 0);
   let look: Look | null = null;
   let held: number | null = null;
@@ -372,16 +372,17 @@ export const gravity: MakeWorld = async (stage, tell) => {
       probe.inner.rotation.set(0.3, 2.3, 0.2);
       stage.sun.intensity = 3.4;
       stage.aimSun(SUN, probe.group.position, s * 0.8);
-      const arrow = (a: Arrow, x: number, pull: number, up: number, size: number) => a.set(V(x, up, SIDE), V(-pull * FULL, 0, 0), size);
+      const arrow = (a: Arrow, x: number, pull: number, up: number, size: number) => a.set(V(x, up, 0), V(-pull * FULL, 0, 0), size);
       const far = stage.camera.position.distanceTo(at);
       // The arrow that the craft leaves behind at every half radius.
       left.forEach((a, i) => (t > 0 && stops[i] <= f.x + 1e-9 && stops[i] > 1 ? arrow(a, stops[i], 1 / stops[i] ** 2, 0, far) : a.hide()));
-      // The pull starts at the craft. The guess and the full pull are only for comparing, so they stand above it.
+      // The pull and the guess start at the craft. The full pull above them is a ruler: how long the arrow is on the ground.
       if (t > 0) now.set(probe.group.position, V(-f.pull * FULL, 0, 0), far);
       else now.hide();
       const r = look.values.r;
-      if (look.guess !== null) arrow(wish, r, look.guess, 0.14, far);
+      if (look.guess !== null) t > 0 ? arrow(wish, r, look.guess, 0, far) : wish.set(probe.group.position, V(-look.guess * FULL, 0, 0), far);
       else wish.hide();
+      layer(...left, now, wish);
       // What one full pull looks like, to compare with.
       arrow(goal, r, 1, 0.21, far);
       goal.group.visible = look.guess !== null || t > 0;
@@ -463,16 +464,17 @@ export const attraction: MakeWorld = async (stage, tell) => {
       hold.scale.setScalar(Math.max(0.6, size[1] * 1.3));
       const far = stage.camera.position.distanceTo(at[0].clone().add(at[1]).multiplyScalar(0.5));
       const toMoon = at[1].clone().sub(at[0]).normalize();
-      const put = (pair: Arrow[], times: number, up: number) => pair.forEach((a, i) => a.set(at[i].clone().add(V(0, up, 0)), toMoon.clone().multiplyScalar((i ? -1 : 1) * long(times)), far));
+      const put = (pair: Arrow[], times: number) => pair.forEach((a, i) => a.set(at[i], toMoon.clone().multiplyScalar((i ? -1 : 1) * long(times)), far));
       const hide = (pair: Arrow[]) => pair.forEach((a) => a.hide());
-      if (t === 0 || look.open) put(first, 1, far * 0.028);
+      if (t === 0 || look.open) put(first, 1);
       else hide(first);
       const close = look.camera === "aim" || (look.camera === "auto" && t === 0 && look.pair[0] === null && held === null);
       if (close) hide(first);
-      if (look.pair[0] !== null) put(wished, look.pair[0], far * 0.014);
+      if (look.pair[0] !== null) put(wished, look.pair[0]);
       else hide(wished);
-      if (t > 0) put(truth, look.run.result / FIRST_PULL, 0);
+      if (t > 0) put(truth, look.run.result / FIRST_PULL);
       else hide(truth);
+      [0, 1].forEach((i) => layer(first[i], wished[i], truth[i]));
       middle.line.visible = t > 0 || look.arrows;
       const { run } = look;
       paths.forEach((p, i) => (t > 0 ? p.draw((k) => { const f = run.at(k * t); return i ? V(f.x / UNIT, 0, -f.y / UNIT) : V(f.ax / UNIT, 0, -f.ay / UNIT); }) : p.hide()));

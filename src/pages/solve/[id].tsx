@@ -18,13 +18,15 @@ import { runMission } from "@/mission/run";
 import BreakIt from "@/components/Problems/BreakIt";
 import Counterfactual from "@/components/Problems/Counterfactual";
 import Detective from "@/components/Problems/Detective";
+import NewQuestion from "@/components/Problems/NewQuestion";
 import { canDetect, type Finding } from "@/problems/detective";
 import BrakeTrace from "@/components/Problems/BrakeTrace";
 import JourneyBar from "@/components/Problems/JourneyBar";
 import ExplainerSlot from "@/components/Explainers/Slot";
 import { journeyNext } from "@/problems/journey";
 import DemoBar from "@/components/Problems/DemoBar";
-import { DEMO_FIXED, DEMO_PROBLEM, DEMO_WRONG } from "@/problems/demo";
+import EnergyWorlds from "@/components/Problems/EnergyWorlds";
+import { DEMOS, isDemo, type DemoId } from "@/problems/demo";
 import { canBreak } from "@/problems/breaker";
 import {
   correct,
@@ -42,6 +44,7 @@ import {
   recommend,
   recordOf,
   remembers,
+  type CodeMistake,
   type Recommendation,
 } from "@/problems/mistakes";
 import { LEADS } from "@/problems/leads";
@@ -192,7 +195,7 @@ export default function SolvePage() {
     );
   if (!p) return null;
   // ?fresh=1 starts from the empty starter, for a review of a follow-up already solved once.
-  return <Solve key={p.id} p={p} fresh={router.query.fresh === "1"} journey={router.query.journey === "try"} demo={router.query.journey === "demo" && p.id === DEMO_PROBLEM} />;
+  return <Solve key={p.id} p={p} fresh={router.query.fresh === "1"} journey={router.query.journey === "try"} demo={router.query.journey === "demo" && isDemo(p.id) ? p.id : undefined} />;
 }
 
 /** Wide screens get the two-pane workspace; narrow ones one pane at a time. Only one is drawn, so there is one editor. */
@@ -304,7 +307,8 @@ type Left = "problem" | "hints" | "solution";
 type Bottom = "tests" | "result" | "world";
 type Phone = "problem" | "code" | "result" | "replay";
 
-function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean; journey: boolean; demo?: boolean }) {
+function Solve({ p, fresh, journey, demo: tour }: { p: Problem; fresh: boolean; journey: boolean; demo?: DemoId }) {
+  const demo = Boolean(tour);
   const store = useProblems();
   const { data, ready, solved } = store;
   // The 90-second tour writes nothing: no draft, no tries, no mistake, no seed and no pilot events.
@@ -352,7 +356,7 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
   // The saved draft, once the learner's own copy is read; and this problem becomes the one to continue.
   useEffect(() => {
     if (!ready || loaded) return;
-    setSource(demo ? DEMO_WRONG : fresh ? start.text : (data.code[p.id] ?? start.text));
+    setSource(tour ? DEMOS[tour].wrong : fresh ? start.text : (data.code[p.id] ?? start.text));
     setLoaded(true);
     change((d) => ({ ...d, last: p.id }));
     if (fresh || !data.code[p.id])
@@ -889,6 +893,13 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
             total={outcome.total}
             source={outcome.source}
             demo={demo}
+            mistake={data.mistakes?.[p.id]}
+            onCheck={(check) =>
+              change((d) => {
+                const own = d.mistakes?.[p.id];
+                return own && !own.check ? { ...d, mistakes: { ...d.mistakes, [p.id]: { ...own, check } } } : d;
+              })
+            }
             onShare={async () => {
               const url = `${location.origin}/solve/${p.id}`;
               try {
@@ -983,9 +994,13 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
                     a={(firstFailing.test.args as number[])[2]}
                     got={firstFailing.got as number}
                     want={p.expected(firstFailing.test) as number}
+                    source={outcome.source}
                   />
                 )}
               </div>
+            )}
+            {p.id === "kinetic-energy" && firstFailing && typeof firstFailing.got === "number" && (
+              <EnergyWorlds key={outcome.source + firstFailing.test.args.join()} source={outcome.source} args={firstFailing.test.args as [number, number]} />
             )}
             <div className="flex flex-wrap gap-3">
               {yellow === "watch" && !(debugging && wide) && (
@@ -1033,6 +1048,12 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
                 onWatch={stage ? (test, answer) => { setBrokenCase({ test, answer, source: outcome.source }); watch(); } : undefined}
                 onFound={(found) => {
                   setMeasured({ source: outcome.source, found });
+                  // What was measured on the first wrong code stays with it, for the question after the repair and for the Journal.
+                  change((d) => {
+                    const own = d.mistakes?.[p.id];
+                    if (!own || own.repairedAt || own.seen || own.first !== outcome.source || !found.series) return d;
+                    return { ...d, mistakes: { ...d.mistakes, [p.id]: { ...own, seen: { says: found.belief, arg: found.series.arg } } } };
+                  });
                   // The record keeps a cause only when a known wrong idea gives every number.
                   if (found.sure !== "proved") return;
                   change((d) => {
@@ -1316,10 +1337,11 @@ function Solve({ p, fresh, journey, demo = false }: { p: Problem; fresh: boolean
       >
         <Navbar />
       </div>
-      {demo && (
+      {tour && (
         <DemoBar
+          tour={tour}
           did={{ run: Boolean(outcome && failedCase) || Boolean(outcome?.win), watch: watched, repair: Boolean(outcome?.win) }}
-          onFix={() => setSource(DEMO_FIXED)}
+          onFix={() => setSource(DEMOS[tour].fixed)}
           onWatch={watch}
         />
       )}
@@ -1573,6 +1595,8 @@ function Win({
   total,
   source,
   demo = false,
+  mistake,
+  onCheck,
 }: {
   p: Problem;
   win: NonNullable<Outcome["win"]>;
@@ -1597,6 +1621,9 @@ function Win({
   source: string;
   /** On the tour nothing is kept, so the panel must not say it was saved. */
   demo?: boolean;
+  /** The repaired mistake on this problem, for Phi's question about the same idea. */
+  mistake?: CodeMistake;
+  onCheck: (check: NonNullable<CodeMistake["check"]>) => void;
 }) {
   const attempt = win.first
     ? "on the first attempt"
@@ -1652,6 +1679,7 @@ function Win({
             solution. Bright edge: remembered later in a follow-up.
           </li>
         </ul>
+        {mistake?.repairedAt && !demo && <NewQuestion p={p} m={mistake} onDone={onCheck} />}
         {!p.followUpOf && rec && (
           <div
             className="border-l-2 border-action pl-3"

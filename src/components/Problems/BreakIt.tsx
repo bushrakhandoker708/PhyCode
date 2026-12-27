@@ -56,6 +56,7 @@ export default function BreakIt({ p, source, onWatch }: { p: Problem; source: st
     const found = judge(p, list, first.results);
     if (!found) {
       setSurvived(before ?? null);
+      demoDid("held");
       return setState({ kind: "held", tried: list.length, covered: covered(list) });
     }
     setStep("Phi found a case where it fails, and is looking for the smallest one…");
@@ -64,6 +65,7 @@ export default function BreakIt({ p, source, onWatch }: { p: Problem; source: st
     if (cancelled) return setState("idle");
     broke[p.id] = smallest.test;
     setState({ kind: "broken", tried: list.length, found, smallest, borders: where });
+    demoDid("broken");
   };
 
   return (

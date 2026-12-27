@@ -61,10 +61,15 @@ export class Clock {
     this.hold = 0;
     const again = this.short?.again && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? this.short.again : 0;
     this.last = performance.now();
+    /** How long the picture before took. */
+    let before = 0;
     const step = (now: number) => {
       // A tab that slept must not jump to the end.
       // The first picture can carry a time from before the press.
-      const dt = Math.min(0.1, Math.max(0, (now - this.last) / 1000));
+      const real = Math.max(0, (now - this.last) / 1000);
+      // But a computer that needs long for every picture keeps to real time, so that nobody waits there for the end of a run.
+      const dt = Math.min(real, Math.max(0.1, Math.min(1, before)));
+      before = real;
       this.last = now;
       const { short } = this;
       if (this.hold > 0) {

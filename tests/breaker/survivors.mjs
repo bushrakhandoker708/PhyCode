@@ -1,6 +1,9 @@
 // Wrong programs that pass every example and hidden test. They were written on 24 December 2026, before the breaker was extended,
 // so that the old and the new breaker can be compared on the same list. Written by hand by an AI assistant, not taken from students.
 // kind: what is wrong. Entries are never removed because the breaker misses them.
+// Later the same day: the one miss, the window of 60 in closest-seeds, turned out to be right inside the limits (n up to 200), so there is nothing to catch.
+// Seeds that are 60 or more numbers apart are at least √200 − √140 = 2.31 apart. With 61 or more seeds, the closest two can never be further apart than 2.29,
+// because circles as wide as the gap have to fit beside each other: n·(d/2)² ≤ (√n + d/2)². It stays in the list and is still counted as missed.
 export const SURVIVORS = [
   // ---------- numbers ----------
   { id: "kinetic-energy", kind: "threshold", code: "def kinetic_energy(m, v):\n    if v > 60 and m < 1000:\n        v = 60\n    return 0.5 * m * v * v\n" },

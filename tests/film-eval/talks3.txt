@@ -1,0 +1,244 @@
+# n | group | lang | scene | after | label | message. Third set, frozen before any score. See PROTOCOL.md
+1 | statement-wrong | en | fail | speed | says wrong | The faster car takes longer because the brakes are weaker when you go faster.
+2 | statement-wrong | en | fail | speed | says wrong|says open | The slow car stops sooner because it doesn't have enough energy to fight the wall.
+3 | statement-right | en | mystery | speed | says right | The car traveling at 40 m/s will require a significantly longer stopping distance than the car at 20 m/s because the initial kinetic energy is higher.
+4 | statement-right | en | mystery | speed | says right|says open | Since the deceleration rate and reaction time are identical for both cars, the time it takes for each car to come to a complete stop will be proportional to its initial velocity.
+5 | statement-guess | en | wait | speed | says right|says open | The faster car will get much closer to the wall before the braking zone starts.
+6 | statement-guess | en | wait | speed | says wrong|says open | The time it takes to reach the braking zone will be exactly half as long for the second car.
+7 | statement-wrong | en | mystery | speed | says wrong|says open | The car going faster must have a bigger engine because it's able to cover the distance sooner.
+8 | statement-wrong | en | mystery | speed | says wrong | The slower car is stopping later because it gets tired faster when it brakes.
+9 | statement-right | en | wait | speed | says wrong|says open | The car traveling at 40 m/s will reach the point where braking begins significantly sooner than the car traveling at 20 m/s.
+10 | statement-right | en | wait | speed | says right|says open | Doubling the initial speed increases the total stopping distance required for both vehicles, even though the braking deceleration remains constant.
+11 | statement-guess | en | reaction | speed | says right|says open | The faster car will hit the wall because it's going twice as fast and hasn't reacted yet.
+12 | statement-guess | en | reaction | speed | says wrong | The second car will probably stop just before the first one does, since it has more time to slow down.
+13 | statement-wrong | bn | wait | speed | says right|says open | প্রথম গাড়িটি ধীর গতিতে চলার কারণে দেয়ালে ধাক্কা খাওয়ার ঝুঁকি কম।
+14 | statement-wrong | bn | wait | speed | says wrong | দ্বিতীয় গাড়িটির ব্রেক করার সময় বেশি লাগে বলে এটি আগে থামবে।
+15 | statement-right | bn | reaction | speed | says right | দ্রুতগামী গাড়িটির জন্য ব্রেক করার দূরত্ব বেশি হবে কারণ এর প্রাথমিক গতি বেশি।
+16 | statement-right | bn | reaction | speed | says right|says open | বিরাম দেওয়ার আগে কম গতিতে গাড়ি চালানো আরও নিরাপদ।
+17 | statement-guess | bn | area | speed | says right|says open | খুব তাড়াতাড়ি ধাক্কা খাবে দ্বিতীয় গাড়িটা।
+18 | statement-guess | bn | area | speed | says right | আগেরটার চেয়ে অনেক বেশি জায়গা লাগবে থেমে যেতে।
+19 | statement-wrong | bl | reaction | speed | says wrong | Dui car er speed er difference ta shudhu driver gulo koto bhalo brake korte pare seta niye.
+20 | statement-wrong | bl | reaction | speed | says right|says open | Second car ta beshi fast tai chinta kora lagbe, braking system ta toh change hoyni.
+21 | statement-right | bl | area | speed | says wrong|says open | Speed double korle, reaction time er jonno distance double hoye gelo, sobcheye boro problem ta.
+22 | statement-right | bl | area | speed | says wrong|says open | Duto car er braking distance er total amount double hoyeche, speed er square hishab hoy.
+23 | statement-guess | bl | triangle | speed | says right | Duto car chole toh, speed double korle braking time o double hobe, tai second car gulo beshi time lagbe stop korte. 🤔
+24 | statement-guess | bl | triangle | speed | says wrong | Jodi speed double hoy, tahole stopping distance o double hobe, so jodi 2.5s laglo, tahole ekhon 5s lagbe to wall hit na korar jonno. 😮
+25 | statement-wrong | en | area | distance | says wrong|says open | The second time the car had to travel twice as far, so it naturally took longer to stop, even though everything else was the same.
+26 | statement-wrong | en | area | distance | says wrong | Because the road was doubled, the braking force somehow became weaker for the second run, making it take longer to slow down.
+27 | statement-right | en | triangle | distance | says wrong | The initial stopping distance required for the original scenario, calculated based on the deceleration and initial speed, is 150 meters, which is greater than the new road length of 120 meters, meaning the car will not stop before the wall.
+28 | statement-right | en | triangle | distance | says wrong|says open | By doubling the distance to the wall from 60m to 120m, the car now has enough space, as the required stopping distance (150m) is significantly larger than the new available space, indicating the car will still crash, but the initial safety margin has doubled.
+29 | statement-guess | en | correction | distance | says wrong | The car will probably hit the wall because the stopping distance is too close for the new 120m road.
+30 | statement-guess | en | correction | distance | says wrong | If the car keeps going at the same speed, it will take a lot longer to stop now, maybe double the original braking time.
+31 | statement-wrong | en | triangle | distance | says wrong | The car stopped twice as slowly because the braking force somehow weakened when the stopping distance doubled.
+32 | statement-wrong | en | triangle | distance | says wrong | The initial speed must have been twice as fast in the first attempt since the stopping distance is now twice as long, even though the speed is the same.
+33 | statement-right | en | correction | distance | says wrong | When the road is 120 m, the initial reaction distance is twice as large as in the 60 m scenario because the car maintains the same initial speed and reaction time.
+34 | statement-right | en | correction | distance | says wrong|says open | Doubling the distance to the wall to 120 m allows the car, with the same speed and braking capabilities, more time to stop, but the braking distance itself will be significantly longer than twice the original braking distance.
+35 | statement-guess | en | code | distance | says wrong | It will probably hit the wall way after the first time, like around 4 seconds.
+36 | statement-guess | en | code | distance | says wrong|says open | The stopping distance is gonna be way longer now, maybe 3.5 seconds total.
+37 | statement-wrong | bn | correction | distance | says wrong | প্রথম গাড়িটা একটু জোরে ব্রেক করেছিল, তাই ও আগে থেমে গেল।
+38 | statement-wrong | bn | correction | distance | says wrong | দ্বিতীয় গাড়িটা হয়তো একটু কম গতিতে শুরু হয়েছিল, তাই ও কম দূরত্বে থামল।
+39 | statement-right | bn | code | distance | says right|says open | প্রথমবার গাড়িটা দেয়ালে ধাক্কা মারবে, কারণ Braking-এর কারণে ব্রেক করার সময়টা পরিবর্তন হয়নি।
+40 | statement-right | bn | code | distance | says right | দ্বিতীয়বার গাড়িটা নিরাপদে থেমে যাবে, কারণ রাস্তার দৈর্ঘ্য দ্বিগুণ হওয়ায় ব্রেক করার জন্য বেশি সময় পাওয়া যাচ্ছে।
+41 | statement-guess | bn | both | distance | says wrong | দ্বিতীয়বার গাড়িটি দেয়ালে ধাক্কা লাগার সম্ভাবনা বেশি, কারণ দূরত্ব দ্বিগুণ হয়েছে।
+42 | statement-guess | bn | both | distance | says wrong | এবার গাড়িটিকে থামতে আরও বেশি সময় লাগবে, সম্ভবত আরও বেশিক্ষণ লাগবে।
+43 | statement-wrong | bl | code | distance | says wrong | Arey, maybe the brake is just less powerful now, so it takes more time to stop even though the distance is double, like 2x.
+44 | statement-wrong | bl | code | distance | says wrong | Probably the car is getting lazier because the wall is farther away, so the brakes take longer to kick in automatically.
+45 | statement-right | bl | both | distance | says open | Dekho, jodi road ta double kore 120m koro, tahole both cars ke joto time lagbe, tara same kintu alochona koro kon car ta beshi safe, jodi driver reaction time change koro.
+46 | statement-right | bl | both | distance | says wrong|says open | Ei situation e, jodi speed thik thake, tahole braking time ar reaction time ta jodi change kora hoy, car er stopping distance ta directy change hobe, ebong 120m distance ta tar sathe match korbe.
+47 | statement-guess | bl | challenge | distance | says open | Arey, 120m toh jabe, car taka! Brake lagar age onek distance lage.
+48 | statement-guess | bl | challenge | distance | says open | 30 m/s theke 120m cover kora, time e beshi lagbe, check kora dorkar.
+49 | statement-wrong | en | both | deceleration | says wrong|says open | The first car is faster because the brake strength is halved, so it can't slow down as fast as the second car.
+50 | statement-wrong | en | both | deceleration | says wrong | The second car stops sooner because the driver reacts quicker, even though the braking power is reduced for both.
+51 | statement-right | en | challenge | deceleration | says wrong|says open | The car with the stronger brakes will stop closer to the wall, assuming the reaction time and initial speed are the same for both.
+52 | statement-right | en | challenge | deceleration | says right | Since the braking strength was halved, the distance required for the second car to stop will be significantly greater than the distance for the first car.
+53 | statement-guess | en | fail | deceleration | says right|says open | The car totally misses the wall now, like, way past it, probably a good chunk longer.
+54 | statement-guess | en | fail | deceleration | says right|says open | It's gonna hit the wall way harder, like instantly, because the stopping distance is gonna be way bigger now.
+55 | statement-wrong | en | challenge | deceleration | says wrong|says open | The second car is going faster because the braking is not as good as the first car.
+56 | statement-wrong | en | challenge | deceleration | says right | The second car stops later because the braking is weaker, even though the speed is the same.
+57 | statement-right | en | fail | deceleration | says right|says open | With weaker brakes, the second car takes much longer to stop, meaning it covers more distance before hitting the wall.
+58 | statement-right | en | fail | deceleration | says right | Since the braking force is halved, the deceleration of the second car is also half, leading to a longer stopping distance compared to the first car.
+59 | statement-guess | en | mystery | deceleration | says right | The car with the weaker brakes will definitely crash into the wall.
+60 | statement-guess | en | mystery | deceleration | says right | The second car will travel a significantly greater distance before coming to a halt.
+62 | statement-wrong | bn | fail | deceleration | says wrong | মনে হচ্ছে দ্বিতীয় গাড়িটা একটু বেশি জোরে ব্রেক করেছিল, তাই আগে থামল।
+64 | statement-right | bn | mystery | deceleration | says right | যেহেতু দুটি গাড়ি একই প্রাথমিক গতি এবং প্রতিক্রিয়ার সময় নিয়ে চলছে, তাই ব্রেকিং শক্তি অর্ধেক হলে স্থির হওয়ার জন্য প্রয়োজনীয় দূরত্ব অনেক বেড়ে যাবে।
+65 | statement-guess | bn | wait | deceleration | says right | দ্বিতীয় গাড়িটি দেয়ালে ধাক্কা খাবে।
+66 | statement-guess | bn | wait | deceleration | says right | দ্বিতীয় গাড়িটি থামতে আরও কিছুটা সময় নেবে।
+67 | statement-wrong | bl | mystery | deceleration | says wrong|says open | Second car ta beshi bhalo brake pore, tai shei kotha ta hoy.
+68 | statement-wrong | bl | mystery | deceleration | says wrong|says open | Driver ta jodi kono extra pressure pore, tai speed ta kom hochche dusher car er sathe.
+69 | statement-right | bl | wait | deceleration | says right|says open | Bhai, jokhon brake half strong holo, tokhon dusher car ta wall er kache jabe jeno kintu stop korte parbe na, karon deceleration halka hoyeche.
+70 | statement-right | bl | wait | deceleration | says right | Check koro, driver er reaction time stable thakleo, brake half strong kora ta distance increase korbe, jeno second car ta wall-e lagbe.
+71 | statement-guess | bl | reaction | deceleration | says wrong|says open | Bhai mone hoy duto car ekdom same jay, kintu duto car er distance kombe.
+72 | statement-guess | bl | reaction | deceleration | says open | Maybe speed e kichu change hobe, karon brake half korle onek time lage.
+73 | statement-wrong | en | wait | reaction | says wrong | The second car is slower because the brake is not as good as the first one.
+74 | statement-wrong | en | wait | reaction | says wrong|says open | The second car stops further away from the wall because the driver's reaction time is longer.
+75 | statement-right | en | reaction | reaction | says right | The car with the slower reaction time covers more ground before the brakes even start working.
+76 | statement-right | en | reaction | reaction | says right | Because the driver is slower to react, the stopping distance for the second car is longer.
+77 | statement-guess | en | area | reaction | says right|says open | The second car will hit the wall, even with the slower reaction time, because the stopping distance isn't long enough.
+78 | statement-guess | en | area | reaction | says wrong | The second car will stop just as the first one stops, since the difference in braking capability is the only thing changing.
+79 | statement-wrong | en | reaction | reaction | says wrong | The second car has a weaker engine than the first one because it's slower at the start.
+80 | statement-wrong | en | reaction | reaction | says wrong|says open | The difference is probably because the driver in the second car is just less good at braking than the first one.
+81 | statement-right | en | area | reaction | says wrong|says open | The car with the slower reaction time covers a greater initial distance before braking begins, resulting in it stopping further from the wall.
+82 | statement-right | en | area | reaction | says right | Since both cars have the same initial speed and braking rate, the difference in their stopping distance is solely determined by the extra distance covered during the difference in reaction time.
+83 | statement-guess | en | triangle | reaction | says right | Since the reaction time increased, the second car will definitely hit the wall before it comes to a complete stop.
+84 | statement-guess | en | triangle | reaction | says right | The distance covered by the second car before braking starts will be more than the distance covered by the first car before braking.
+86 | statement-wrong | bn | area | reaction | says right|says open | প্রথম গাড়িটির চালক বেশি সতর্ক ছিলেন বলে সে বেশি দ্রুত থামতে পারছেন।
+87 | statement-right | bn | triangle | reaction | says right|says open | প্রথম গাড়ির ব্রেক করার সময় গাড়িটির গতি কমছিল, আর দ্বিতীয় গাড়িটির ক্ষেত্রে প্রতিক্রিয়া সময়ের কারণে ব্রেক শুরু হওয়ার পর বক্ররেখার উপর মোট দূরত্ব বেশি হয়ে গেছে।
+88 | statement-right | bn | triangle | reaction | says wrong|says open | দুটি গাড়ির ত্বরণ এবং প্রতিক্রিয়া সময়ের পার্থক্যের কারণে, প্রথম গাড়িটির ব্রেক করার পথ দ্বিতীয় গাড়িটির চেয়ে ভিন্ন হবে, যদিও প্রাথমিক গতি ও ব্রেকিং ক্ষমতা একই।
+89 | statement-guess | bn | correction | reaction | says wrong|says open | আমার মনে হচ্ছে গাড়িটা দেয়ালে ধাক্কা খাবে কারণ ব্রেক ঠিকমতো কাজ করবে না।
+90 | statement-guess | bn | correction | reaction | says wrong | ওই দ্বিতীয় গাড়িটা দেয়ালে না লেগে থেমে যাবে হয়তো, প্রথমটার তুলনায় অনেক দূরে।
+91 | statement-wrong | bl | triangle | reaction | says wrong | Driver er reaction time increase korlei acceleration increase hoyeche.
+92 | statement-wrong | bl | triangle | reaction | says wrong | Braking force change hoyeche, tai dusro car ta joldi thame.
+93 | statement-right | bl | correction | reaction | says open | Dekho, duitar same speed, kintu reaction time alada, tai first car ta thik moto stop korbe na.
+94 | statement-right | bl | correction | reaction | says right|says open | Bari bari dekhle bujhte parbo, jodi reaction time beshi hoy, tobe car ta wall er kache jabe.
+95 | statement-guess | bl | code | reaction | says wrong|says open | Amar mone hoy, prothom car ta wall e bhangbe, kintu tar pore dusro ta safe thakbe. Thik kore dekhi, maybe dui ta car-er moddhe kichu second difference thakbe. Suno, second car ta ektu beshi space paabe, so eta slow brake lage na.
+96 | statement-guess | bl | code | reaction | says open | Ekta ta wall-e dhorbe, onno ta josh kore chole jabe, so total time ta ektu beshi hobe. Jodi reaction time beshi hoy, tahole distance change hobe, so ekta car ta surely impact korbe. Duita car ekhon ektu beshi gap kore thakbe, so eta safer lagche.
+97 | talk-1 | en | mystery | - | note crash/missing | why does the car crash in the film? seems like it should stop.
+98 | talk-1 | en | mystery | - | set deceleration=10 | okay so it stops by slowing down, right? what if the brake was better, like slows down by 10 m/s every second?
+99 | talk-1 | en | mystery | - | set reaction=0.1 | if the brake was better, does that mean the reaction time matters less? what if reaction time was 0.1 s instead of 0.7 s?
+100 | talk-1 | en | mystery | - | note parts/formula/driver/brakes/earlier|ask|no|do compare | wait, if I change both brake and reaction time, how much farther does it stop? why do I have to keep changing things one by one?
+101 | talk-1 | en | mystery | - | set distance=100 | so if I make the road longer, say 100m, and keep everything else the same, does it still crash? what's the minimum distance needed to stop?
+102 | talk-1 | en | mystery | - | set speed=10|no|ask | i changed the speed to 10 m/s, but it still hits the wall. why is that? is the braking system broken?
+103 | talk-2 | en | reaction | - | note parts/triangle/formula/reaction/fourteen/left | So, the car has to stop 60 meters before the wall. It's going 20 m/s. What's the required stopping distance considering the driver's reaction time?
+104 | talk-2 | en | reaction | - | note fourteen/reaction | In the film, it stops at 35m. If the driver takes 0.7 seconds to react, how far does the car travel during that reaction time at 20 m/s?
+105 | talk-2 | en | reaction | - | note triangle/left/parts/formula/crash | The brake deceleration is 8 m/s² (since it slows by 8 m/s every second). After the reaction time, how much further does the car need to stop in the remaining distance?
+106 | talk-2 | en | reaction | - | note wait/reaction/driver/left | I see 'Decide' at 35m. Does this mean the braking starts *exactly* at 35m, or does the driver start braking *at* the decision point?
+107 | talk-2 | en | reaction | - | set reaction=0.5 | What if the driver reacts faster, say in 0.5 seconds instead of 0.7 seconds? How does that change the total stopping distance?
+108 | talk-2 | en | reaction | - | set speed=25 | What if I increase the initial speed to 25 m/s? How long will it take to stop, and will it still stop before the wall?
+109 | talk-3 | bn | triangle | - | note same/crash/stoptime/triangle/slowing | প্রথম গাড়িটা থেমে গেল কেন? এর গতির পরিবর্তনটা বুঝতে পারছি না।
+110 | talk-3 | bn | triangle | - | set deceleration>|ask | যদি Braking শক্তি বাড়িয়ে দেব, তাহলে কত কম দূরত্ব লাগবে? আগের ডেটাগুলো ব্যবহার করে বলতে পারবে?
+111 | talk-3 | bn | triangle | - | set reaction<|ask | যদি Reaction time কমিয়ে করি, তাহলে সময়টা কেমন পরিবর্তন হবে? শুধু Reaction time এর উপর প্রভাবটা দেখতে চাই।
+112 | talk-3 | bn | triangle | - | set speed=30|no | এখন গতি আরও বাড়ালাম (যেমন 30 m/s), তাহলে নতুন Braking এর মান কত হওয়া উচিত যাতে গাড়িটা ঠিক সময়ে থামে? আগের নিয়ম অনুযায়ী ভাবছি।
+113 | talk-3 | bn | triangle | - | no|ask|note brakes | যদি Braking এর বদলে অন্য কোনো পদ্ধতি ব্যবহার করি? ধরুন, গাড়িটা স্থির হওয়ার পর কতটুকু জায়গায় থামতে পারবে?
+114 | talk-3 | bn | triangle | - | ask|do replay|no|set reaction>|set reaction< | পুরো দৃশ্যটা আবার দেখাও, কিন্তু এবার আমি Reaction time পরিবর্তন করে দেখতে চাই, আর বাকি সব আগের মতোই থাকুক।
+115 | talk-4 | bl | code | - | note stoptime/earlier/parts/crash/same/missing | hey helper, this car stop keno age hoy? speed 20 m/s, wall 60m, brake 8 m/s/s, reaction time 0.7s.
+116 | talk-4 | bl | code | - | set reaction=0|note subtract/reaction | pause kore dekhi, 1.75 s lagche, keno? kintu ami change kore reaction time 0.7 theke 0.0 kora, result holo 1.05 s. ki mone hocche error achhe?
+117 | talk-4 | bl | code | - | note subtract | amar calculation mone hoy 1.75 s thik, kintu Python function e 1.05 s asche. amar code check kore dile toh bhalo hoto.
+118 | talk-4 | bl | code | - | set speed=10 | ok theke, speed ta 10 m/s kore, calculation kore dikhao. ami bujhte chai process ta kemon.
+119 | talk-4 | bl | code | - | set speed=10|note parts/formula/wait/subtract|ask|do compare|no | hmm, speed 10 m/s, wall 60m, brake 8 m/s/s, reaction time 0.7s. result ki asbe? ami check korchi.
+120 | talk-4 | bl | code | - | note reaction/subtract/driver | thanks. so, reaction time change korle time keno ektu change holo? ei logic ta amar bhalo hoy na.
+121 | talk-5 | en | area | - | note fourteen/area/reaction|says right | Okay, so this car is going 20 m/s and has to stop before a wall that's 60 meters away. The brakes slow it down by 8 m/s every second. The driver takes 0.7 seconds to react. I stopped the film while it was showing the speed vs time graph. The viewer says the area under the speed graph is the distance. So, the first part is $20 ext{ m/s} imes 0.7 ext{ s} = 14 ext{ m}$. Is that correct? So the distance covered while reacting is 14 meters? And then what happens next? I'm a beginner so please explain things clearly.
+122 | talk-5 | en | area | - | note parts/triangle/left/fourteen/slowing | Wait, if the reaction distance is 14 meters, and the wall is at 60 meters, how much distance is left to stop? And does the 'helper' on the side do calculations too, or is it just a visual aid? Also, when the car starts braking, does it keep decelerating at 8 m/s²? I assume the 8 m/s/s means deceleration.
+123 | talk-5 | en | area | - | note stoptime/triangle/formula/parts/square | If the car starts braking after 14 meters, and it has to stop completely, how long will it take to stop from an initial speed of 20 m/s, given the deceleration? And how do I know if it will actually stop before the 60m wall? I'm confused about the relationship between the initial speed and the distance needed to stop.
+124 | talk-5 | en | area | - | set speed=10 | Let's say I want to change the initial speed to 10 m/s, keeping everything else the same (60m wall, 8 m/s² deceleration, 0.7s reaction time). If I use the helper, what would the new distance covered during reaction be? And what about the total stopping distance needed? Just give me the numbers and explain the steps for the new speed.
+125 | talk-5 | en | area | - | set deceleration=10 | If I change the braking to $10 ext{ m/s}^2$ instead of $8 ext{ m/s}^2$, and keep the initial speed at 20 m/s and the reaction time at 0.7 s, how does that affect the final outcome? Will the car stop safely, and how much earlier or later will it stop compared to the original scenario?
+126 | talk-5 | en | area | - | no|ask|note formula/parts/challenge | So, if I want the car to stop exactly at the wall, what speed should I set it to initially, assuming the braking rate is 8 m/s² and the reaction time is 0.7 s, and the wall is 60 meters away? This sounds like I need to work backward from the final distance and stop speed.
+133 | talk-7 | bn | both | - | note crash/missing/same/parts|do simple | আচ্ছা, এই কারটা কি দেয়ালে ধাক্কা খাবে? বুঝতে পারছি না।
+134 | talk-7 | bn | both | - | note same/crash/earlier/missing | দেখুন ভাই, ওই যে প্রথম গাড়িটা, সেটা কেন ধাক্কা খেল? আর দ্বিতীয়টা কেন থামল?
+135 | talk-7 | bn | both | - | note crash/missing/same/parts/reaction|ask|no | এটা কি স্পিড বা ব্রেক এর ভুলের কারণে হলো? নাকি ড্রাইভার দের সমস্যা?
+136 | talk-7 | bn | both | - | set speed<|ask | আচ্ছা, যদি আমি স্পিডটা কম করি, মানে ২০ এর চেয়ে কম রাখি, তাহলে কি অন্য ফল হবে?
+137 | talk-7 | bn | both | - | set reaction<|ask | না না, শুধু স্পিড না, ধরুন রিঅ্যাকশন টাইমটা অনেক কমিয়ে দিই যদি একটা সেকেন্ডের চেয়ে কম করি, দেখা যাক!
+138 | talk-7 | bn | both | - | set deceleration=8|no|ask|note brakes/slowing | এখন কি ব্রেক এর এফেক্টটা চেঞ্জ করলে, ধরুন, প্রতি সেকেন্ডে ৪ এর বদলে ৮ মিটার সেকেন্ড কমে যাবে, তাহলে কি ব্যাপারটা পাল্টাবে?
+139 | talk-8 | bl | fail | - | note crash/missing/same | bro et car k emon keno chole? wall te dhukbe na?
+140 | talk-8 | bl | fail | - | note crash/kmh/missing | kintu eta 60 m/s cholechilo, r eita toh 54 km/h e wall te taklo. kemon holo?
+141 | talk-8 | bl | fail | - | ask | helper, eita change kora jay na? speed ba braking power eto change koro.
+142 | talk-8 | bl | fail | - | note reaction/driver|set reaction>|set reaction<|ask | kintu reaction time ta ki? eta adjust korle ki hoy dekhate parbi?
+143 | talk-8 | bl | fail | - | ask|set speed>|set speed< | ami bolchi speed change koro, kintu braking ta set rakho, dekha jae ki hoy.
+144 | talk-8 | bl | fail | - | ask|set speed>|set speed< | na na, shudhu speed change koro, r baki sob same rakho. eta dekhi.
+145 | talk-9 | en | code | - | note subtract | Can you explain how the calculation changed when the reaction time was subtracted from 1.75 s to get 1.05 s? I don't really understand the physics behind it.
+146 | talk-9 | en | code | - | note slowing/real/brakes|no | What are the assumptions you are making in this simulation? For example, does the deceleration stay constant all the way until the car stops, or does something change?
+147 | talk-9 | en | code | - | note slowing/real/brakes|no | The setup assumes the braking is perfectly constant. What if the braking force isn't perfectly constant? Would the required stopping distance change?
+148 | talk-9 | en | code | - | no|note real/brakes/mass/gravity | Could you add a parameter for the coefficient of friction between the tires and the road? That seems like a more realistic way to model deceleration than just a fixed rate.
+149 | talk-9 | en | code | - | set speed>|note driver/reaction/square|ask | If I increase the initial speed significantly, what happens? Does the required reaction time remain constant regardless of the initial velocity?
+150 | talk-9 | en | code | - | no|do show|note slowing/graph/triangle | Can you add a visual representation of the braking force or the kinetic energy dissipation throughout the braking process, not just the final time?
+157 | talk-11 | bn | mystery | - | note slowing/triangle/reaction/crash/driver|no|do simple | এই ক্যারেক্টারটা কেন এত স্লো? গাড়ি তো এত জোরে যাচ্ছে, হঠাৎ থামতে হবে কেন? 🤔
+158 | talk-11 | bn | mystery | - | note reaction/seventenths/slowing | এই রেটটা কি ঠিক? ৮ মিটার/সেকেন্ড কি খুব বেশি? আর ওই ০.৭ সেকেন্ডটা এত বেশি কেন? কেন রিঅ্যাক্ট করতে এত সময় লাগে?
+159 | talk-11 | bn | mystery | - | set deceleration>|note brakes | যদি আমি ব্রেকটা আরও জোরে চাপতাম, তাহলে কি তাড়াতাড়ি থামতো? এটা কি ভৌত বিজ্ঞানের কোনো লজিক মেনে কাজ করে নাকি?
+160 | talk-11 | bn | mystery | - | set distance< | এই যে, এটা তো শুধু একটা নির্দিষ্ট সেটআপ দিয়ে দেখানো হলো। যদি রাস্তার দৈর্ঘ্য কম হতো, তবে কি আলাদা ফল আসত? নতুন একটা সেশন চাইলে দেখালে ভালো হতো!
+161 | talk-11 | bn | mystery | - | note parts/triangle/crash/missing|do replay|no | আর এটা তো দেখালোই না যে গাড়িটা ব্রেক করার পর কতদূর আসলে থেমেছে। শুধু থামার আগের জিনিসগুলো দেখালো। পুরো ব্যাপারটা না দেখলে বুঝবো না।
+162 | talk-11 | bn | mystery | - | set speed=10 | তাহলে যদি আমি শুরুতে গাড়িটা ২০ মি/সে না চালিয়ে ১০ মি/সে দিয়ে শুরু করি, আর ব্রেকিং টাইম একই রাখি, তাহলে কি সেটা ৬০ মিটারে কম থামবে? আমাকে নতুন একটা সিমুলেশন দেখাও তো।
+163 | talk-12 | bl | reaction | - | note kmh | Ei car ta ektu speed e chilo toh? 20 m/s koto hoy? Ami matha laglo. 😅
+164 | talk-12 | bl | reaction | - | note crash/missing/parts/wait|no | Ei wall er moddhe keno stop korte hobe? Karor safety er jonno? Ar eta ki physics experiment? 🤔
+165 | talk-12 | bl | reaction | - | note wait/reaction/left | Ami bujhte parchi na eta 'Decide' ebong 'Slow down' keno mark ta kore. Kothay ei decision ta gulo hoy? 🧐
+166 | talk-12 | bl | reaction | - | note fourteen/reaction/kmh | Jodi driver 0.7s reactant kore, tahole shei somoy car ta koto dure chole giyechilo? Ar 72 km/h ta keno? Eta ki speed er change? 😵
+167 | talk-12 | bl | reaction | - | no|note real/gravity/mass | Ei experiment e toh kintu friction ba drag er kotha bolle na. Ei choto car ta to hawa diye chole, seta ki physics e bhenge dekha jay? 💨
+168 | talk-12 | bl | reaction | - | no|ask|note brakes/stoptime|set deceleration=10|set deceleration< | Ami chaichil ekta 'What if' scenario. Jodi braking time 2 seconds hoy, tahole ki hoto? Ar road ta thik emon chilo na, maybe khub jhaole? 🌧️
+169 | talk-13 | en | fail | - | note crash/missing | Why does the car hit the wall if it slows down? The brake thing sounds good.
+170 | talk-13 | en | fail | - | note kmh | The speed is 20 m/s. How fast is that in km/h? I think 20 m/s is slow.
+171 | talk-13 | en | fail | - | note slowing/stoptime|says right|says open | The braking slows it by 8 m/s every second. So after 1 second it is 12 m/s? Then it will stop fast.
+172 | talk-13 | en | fail | - | note parts/missing/crash/formula|says wrong|says open | The gate is at 60m. If it takes time to react and brake, it should stop before the gate. The calculation is wrong.
+173 | talk-13 | en | fail | - | note reaction/fourteen|says right|says open|do replay | If the reaction time is 0.7s, the distance covered during reaction is important. The helper should show this part.
+174 | talk-13 | en | fail | - | note crash/missing/parts|says wrong|says open | I think it should stop exactly at the gate! If it hits the wall at 54km/h, it means the stopping distance was too short.
+175 | talk-15 | bn | area | - | note fourteen/area/graph | প্রথমেই বুঝতে পারছি, এই গাড়িটা থামতে পারবে কি না সেটাই দেখার বিষয়। কিন্তু ওই 'গোল্ড পিস'-এর গ্রাফটা ঠিক কী বোঝাচ্ছে? একটু বুঝিয়ে বলবেন?
+176 | talk-15 | bn | area | - | note fourteen/area/reaction|says right | আপনি বললেন, $20 ext{ m/s} imes 0.7 ext{ s} = 14 ext{ m}$ হলো দূরত্ব। এটা কি বোঝাতে চাইছে যে গাড়িটা ব্রেক করার আগেই $14 ext{ মিটার}$ দূরত্ব অতিক্রম করেছে? কিন্তু কেন গুণ করা হলো? ওটা তো সময় আর গতি।
+177 | talk-15 | bn | area | - | note stoptime/slowing | আর ওই ব্রেক করার ব্যাপারটা... প্রতি সেকেন্ডে $8 ext{ m/s}$ গতি কমে যাচ্ছে। যদি গাড়িটা স্থির হতে পুরো $8 ext{ m/s}$ কমাতে হয়, তাহলে কত সময় লাগবে? আমার মনে হচ্ছে, এই গতি কমার অঙ্কটা আলাদা ভাবে বের করতে হবে।
+178 | talk-15 | bn | area | - | set reaction=0 | হালকা চিন্তা করে দেখলাম, যদি ড্রাইভার দেরি না করতো এবং ব্রেক সাথে সাথে করে দিত, তাহলে কি গাড়িটা থেমে যেত? আর যদি সেটা সম্ভব না হয়, তবে কত দূরত্ব বাকি থেকে ধাক্কা লাগতো? এইটা কি আমরা দেখতে পারি?
+179 | talk-15 | bn | area | - | no|ask|note formula/parts/challenge | খুব ইন্টারেস্টিং! তাহলে যদি আমি চাই যে গাড়িটা ঠিক $60 ext{ মিটার}$ এ থামুক, তাহলে আমাকে কত গতিতে শুরু করতে হবে? এই সব ইনপুট দিয়ে আপনি কি এটা ক্যালকুলেট করতে পারবেন?
+180 | talk-15 | bn | area | - | note real|no | আপনার সাহায্য করার জন্য ধন্যবাদ। কিন্তু এটা কি শুধু একটা গাণিতিক সমাধান, নাকি এর মাধ্যমে আমরা বাস্তব জীবনের এমন পরিস্থিতির প্রভাব বুঝতে পারি? আমার মনে হয় এটা শুধু সূত্র প্রয়োগ করা।
+181 | talk-16 | bl | correction | - | note parts/formula/missing/crash | Hey, ei film ta dekhte perechi. Car ta wall er age thame ni, kono dhoroner calculation ki ache? 🧐
+182 | talk-16 | bl | correction | - | note parts/crash/missing/reaction/earlier|says open | Amar mone hocche, initial speed 20 m/s, wall er distance 60 m. Reaction time 0.7 s dile, car ta eto kore thame na? 😕
+183 | talk-16 | bl | correction | - | note missing/parts/fourteen | Ei pause ta jeta dekhlam na, oi 14 m shift ta kothay gelo? Oi calculation ta (21 + 14 + 25 = 60 m) bujhte parlam na 🤷‍♀️.
+184 | talk-16 | bl | correction | - | ask|no|note brakes/square/slowing|set speed>|set speed< | Helper, tumi bolcho speed change korle mone hobe, but ki speed theke correction korle shot time lage? Brake rate 8 m/s² theke keno change kora jabe na? 🤔
+185 | talk-16 | bl | correction | - | ask|set speed>|set speed<|note square/parts|says open | Amar toh mone hoy, braking distance calculation-e eta thik hocche na, jodi reaction time dhore. Tumi shudhu speed e change korle ki result change hobe? 🤷‍♀️
+186 | talk-16 | bl | correction | - | note real|no | OK, ami bujhte perechi kintu, eta ki real life scenario, naki shudhu problem solve korar jonno deya hoy? Next time kintu ami eita check korbo! 👍
+187 | talk-17 | en | reaction | - | set speed<|ask|says open|no | 20 m/s too fast tbh
+188 | talk-17 | en | reaction | - | note wait/left | then that 35m thing
+189 | talk-17 | en | reaction | - | note kmh | 72km/h still there
+190 | talk-17 | en | reaction | - | note seventenths/fourteen | seven lights lit up
+191 | talk-17 | en | reaction | - | ask|set deceleration>|set deceleration< | what if we changed the braking
+192 | talk-17 | en | reaction | - | do replay|ask|set deceleration>|set deceleration<|do try|no | and run it again?
+193 | talk-18 | en | triangle | - | note stoptime/triangle|says right | So the speed goes from 20 m/s to 0 in 2.5 s, right?
+194 | talk-18 | en | triangle | - | note triangle/area|says right | And that area being a triangle seems to be about the distance traveled while slowing down. Is that right?
+195 | talk-18 | en | triangle | - | note left/parts/fourteen/wait | If the slowing down part is 25 m, then how much distance was covered before the braking even started?
+196 | talk-18 | en | triangle | - | note parts/fourteen/triangle|says right | Since the reaction time is 0.7 s, does that distance calculated in the last step need to be added to the 25 m?
+197 | talk-18 | en | triangle | - | note driver/brakes/parts/formula/earlier|no|ask | And if I wanted to stop faster, would I need to change something else besides the braking rate or the initial speed?
+198 | talk-18 | en | triangle | - | note fourteen/driver/square/reaction|says right|says open | So changing the initial speed changes the total distance required, but the reaction gap still depends on that initial speed too?
+199 | talk-19 | bn | code | - | note subtract/parts/wait/formula | প্রথমটা তো বোঝানো গেল না, ওই সংখ্যাগুলো দিয়ে কী বের করা হলো?
+200 | talk-19 | bn | code | - | note subtract/wait|do replay|ask|no | যেখানে থেমেছিল সেটা নিয়ে আবার বললে সুবিধা হতো, আগেরটা বলে বোঝাতে হবে।
+201 | talk-19 | bn | code | - | note subtract/reaction|no | ওই যে পরেরটা আসার পর সময়টা কমে গেল, সেটা কিসের জন্য হলো?
+202 | talk-19 | bn | code | - | note subtract|do replay|no|ask | এবার শুধু শেষটা দেখাও, আগেরগুলোর ওপর নির্ভর করে এটা কীভাবে এলো।
+203 | talk-19 | bn | code | - | note subtract|no | তাহলে আসল ব্যাপারটা কী দাঁড়াল, শেষ রেজাল্টটা বুঝিয়ে দাও।
+204 | talk-19 | bn | code | - | no|ask|note subtract|do try | এই নতুনটা দিয়ে আরেকবার চালালে কী হবে, দেখানোর দরকার নেই তো?
+205 | talk-20 | bl | challenge | - | note parts/formula/crash/challenge|no|says open | speed 20, road 60, brake 8/s, react 0.7s. car stop before wall?
+206 | talk-20 | bl | challenge | - | set distance=100,speed=30 | paus kore dekhi. road 100 hoy, speed 30 hoy. ebong ki?
+207 | talk-20 | bl | challenge | - | note challenge/square/parts/room|ask|no | tahole shudhu beshi time chilo naki kom?
+208 | talk-20 | bl | challenge | - | ask|set speed>|set speed< | shei jinis ta abar run kore dao... speed change kore.
+209 | talk-20 | bl | challenge | - | no|ask | ei jonno ki kora uchit? oi prashno ta mone pore?
+210 | talk-20 | bl | challenge | - | no|ask|note kmh | ei speed e koto kilometer pathale hobe? check kor.
+211 | talk-21 | en | correction | - | note parts | Okay, I see the car is stopping before the wall. But what exactly is the formula they used in the picture? 21 + 14 + 25 = 60 m. I don't get where those numbers come from.
+212 | talk-21 | en | correction | - | note fourteen/reaction | Wait, if the driver needs 0.7 seconds to react, and the car is moving at 20 m/s, does that mean the car travels a certain distance *before* the brakes even start working? If so, how is that distance calculated?
+213 | talk-21 | en | correction | - | no|note reaction | This is confusing. I was thinking about something else entirely—like how sound travels versus light. Is there anything in physics here that deals with perception or time delays besides just the reaction time?
+214 | talk-21 | en | correction | - | set speed=10 | Okay, switching back to the car. The helper mentioned running the drive again. If I changed the initial speed from 20 m/s to, say, 10 m/s, how would that change the total stopping distance, considering everything else stays the same?
+215 | talk-21 | en | correction | - | set reaction=1.5 | So, the braking rate is 8 m/s² (since it slows by 8 m/s *every second*). If the driver reacts slower, like 1.5 seconds instead of 0.7 seconds, will it necessarily make the car hit the wall, or is there a point where the required braking effort becomes impossible?
+216 | talk-21 | en | correction | - | no|ask|note formula/parts/challenge | If I use the helper to simulate this, could we see the *minimum* safe initial speed, given the 60m distance to the wall and all the other parameters? Essentially, what's the maximum speed I could have been going?
+217 | talk-22 | en | both | - | note crash/same/earlier/reaction|says wrong|says open | Wait, so the first car hits the wall because it didn't react fast enough, right? I'm a bit confused about the timing.
+218 | talk-22 | en | both | - | note same/earlier/brakes|says wrong|says open | Okay, but if the second car stops, does it mean the braking efficiency is better, or maybe the stopping distance calculation is different?
+219 | talk-22 | en | both | - | set reaction=0.5 | If I change the reaction time to 0.5s for both, how would the results compare? Could you show that scenario?
+220 | talk-22 | en | both | - | set speed=10 | What if the initial speed was 10 m/s instead of 20 m/s? Would the outcome be the same or different?
+221 | talk-22 | en | both | - | set deceleration=10|set reaction=0.5,deceleration=10 | Can we keep the 0.5s reaction time, but change the braking rate to 10 m/s²? How does that affect the stopping distance?
+222 | talk-22 | en | both | - | set speed=10,deceleration=10|set deceleration=10|set speed=10|do compare|note parts/formula/triangle | So, if we use the 10 m/s initial speed and the 10 m/s² braking, what is the final stopping distance compared to the original 60m?
+223 | talk-23 | bn | fail | - | note crash/missing | এই গাড়িটা কি দেয়ালে ধাক্কা খাবে? 🤔
+224 | talk-23 | bn | fail | - | note crash/missing | গতিটা তো ২০ মিটার/সেকেন্ড, কিন্তু গাড়ি তো থেমে না গেল! কেন?
+225 | talk-23 | bn | fail | - | no | আরে, এই পাশের হেল্পারটা কি আমার প্রশ্নটা বুঝতে পারছে? 🤔
+226 | talk-23 | bn | fail | - | note triangle/parts/formula | কত দূরত্বে থামাতে পারতো? একটা হিসাব দেখাও প্লিজ। আমার টাইপ করতে ভুল হয়ে থাকতে পারে।
+227 | talk-23 | bn | fail | - | ask|set speed>|set speed< | কিন্তু যদি আমি গাড়িটা অন্য গতিতে চালাই, তাহলে কি থামবে? এটা একটু দেখাও।
+228 | talk-23 | bn | fail | - | note parts/driver/reaction | ওই যে, থামানোর ব্যাপারটা কি শুধু ব্রেক নিয়ে, নাকি ড্রাইভারের রিঅ্যাকশন টাইমটাও লাগছে?
+229 | talk-24 | bl | wait | - | note crash/missing/wait/parts|no | ki mone hoy car ta thik time e thambbe? 🧐
+230 | talk-24 | bl | wait | - | note brakes/slowing/triangle | Bhabna korchi, braking er logic ta ki? 🤔
+231 | talk-24 | bl | wait | - | note reaction/driver/seventenths | R driver ta er reaction time 0.7s, eto time keno laglo? 😴
+232 | talk-24 | bl | wait | - | ask|set speed>|set speed<|note square | Wait, speed change korle ki hoy? Koto ta hobe? 🤯
+233 | talk-24 | bl | wait | - | set speed=15 | Thik kore bolo, jodi speed 15 m/s hoy to ki hobe?
+234 | talk-24 | bl | wait | - | note triangle/formula/parts | Okay, but braking distance calculate korle ki hobe? 🧐
+235 | talk-25 | en | challenge | - | note challenge/room/square | so i dont get it. why is the road longer n the car go faster in the seccond pic?
+236 | talk-25 | en | challenge | - | do simple|note challenge/same/square|ask|no | its confusing cuz like i see the numbers change but i don't see what the *effect* is.
+237 | talk-25 | en | challenge | - | set distance=100,speed=30|note parts/formula/challenge | if the road is 100m and speed is 30m/s how much room do i need to stop? help!
+238 | talk-25 | en | challenge | - | note challenge/room/brakes|no | does the brakes change too? cuz it says 'more time to decide' but i dont know what that means.
+239 | talk-25 | en | challenge | - | note driver/room/challenge/reaction | is the reaction time the same or does that change too when road gets bigger?
+240 | talk-25 | en | challenge | - | set reaction=1 | can you run the first scenarion again but with a reaction time of 1 second?
+241 | talk-26 | en | mystery | - | note crash/missing/parts|do simple | i don't get it! the car stop befor the wall?
+242 | talk-26 | en | mystery | - | note slowing/parts/triangle/crash/missing|no | so the car go 20 m/s for 60 meter? but it brake?
+243 | talk-26 | en | mystery | - | note slowing/reaction | wut is the braking rate? 8 m/s ever second? an how long to react?
+244 | talk-26 | en | mystery | - | set speed=40 | can u make it faster? like 40 m/s?
+245 | talk-26 | en | mystery | - | set reaction=1.5 | if i change the react time to 1.5 sec, will it still stop? i think i mistype the numbrs
+246 | talk-26 | en | mystery | - | do replay|do simple|do compare | this is confuzing, can u show me again with the new settigs?
+247 | talk-27 | bn | reaction | - | note crash/missing/parts/same | এই কারটা কি থামবে? 🤔
+248 | talk-27 | bn | reaction | - | set speed<|no|ask | আগেরটা একটু স্লো করে দিলা দই? 🚗
+249 | talk-27 | bn | reaction | - | ask|no|note brakes | ব্রেইকটা কি বেশি লাগে? 😖
+250 | talk-27 | bn | reaction | - | do simple|ask | আরো ছোট করে করো প্লিজ ✋
+251 | talk-27 | bn | reaction | - | no|ask | ওটা কি ঠিক হবে না? 🥺
+252 | talk-27 | bn | reaction | - | ask|no|note kmh/reaction | এইটা কি বেশি ফাস্ট? 😅
+253 | talk-28 | bl | triangle | - | note crash/missing/earlier|no | Ei car ta keno thik time e chorlo na, physics ki?
+254 | talk-28 | bl | triangle | - | note triangle/average|says right | Ar oi triangle gulo ki bolche? 10 m/s * 2.5 s = 25 m, eta ki correct?
+255 | talk-28 | bl | triangle | - | do simple|note brakes/slowing | Amar mone hocche brake ta koto shobuj bole dorkar, seta bujhte parlam na.
+256 | talk-28 | bl | triangle | - | note reaction/driver/seventenths | Driver ta 0.7 s react kore boleche, eta keno physics e use kora holo?
+257 | talk-28 | bl | triangle | - | ask|set speed>|set speed< | Helper ta ki shob cheye beshi bujhiye dite parbe, onno speed e chala dao to shune dekhte!
+258 | talk-28 | bl | triangle | - | no|ask|do replay|do try|note triangle | Ei sob calculation gulo thik ki bhule gechi, aro ekbar try koro!

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import type { Equation } from "@/learn/equations";
 import type { Env } from "@/learn/expr";
 
-/** Shared parts of the moving drawings. Gold is the law, green the object, coral motion, pale gold a force. */
+/** Shared parts of the moving drawings. Gold is speed and the law, coral acceleration and gravity, green the object, pale gold a force. Speed and acceleration start at the centre of mass. */
 export const GOLD = "rgb(var(--link))";
 export const GREEN = "rgb(var(--accent))";
 export const CORAL = "#F4A684";
@@ -20,19 +20,21 @@ export interface SceneProps {
   set?: (id: string, value: number) => void;
 }
 
-export const Arrow: React.FC<{ x: number; y: number; dx: number; dy: number; color: string; label?: string; width?: number; dashed?: boolean; /** A dot where the force acts. */ dot?: boolean }> = ({ x, y, dx, dy, color, label, width = 5, dashed, dot }) => {
+export const Arrow: React.FC<{ x: number; y: number; dx: number; dy: number; color: string; label?: string; width?: number; dashed?: boolean; /** A dot at the point where it starts. */ dot?: boolean; /** The letter above the head, for an arrow on one line with another. */ above?: boolean }> = ({ x, y, dx, dy, color, label, width = 5, dashed, dot, above }) => {
   const size = Math.hypot(dx, dy);
   if (size < 3) return null;
+  // A short arrow gets thinner as a whole. It is never made longer than its number.
+  width = Math.min(width, size / 5);
   const [ux, uy] = [dx / size, dy / size];
   const [tx, ty] = [x + dx, y + dy];
-  const head = Math.min(18, size * 0.6);
+  const head = Math.min(8 + width * 1.6, size * 0.6);
   return (
     <g stroke={color} fill={color} strokeWidth={width} strokeLinecap="round">
       {dot && <circle cx={x} cy={y} r={width + 1} stroke="#14140c" strokeWidth={2} />}
       <line x1={x} y1={y} x2={tx - ux * head * 0.8} y2={ty - uy * head * 0.8} strokeDasharray={dashed ? "2 10" : undefined} />
       <path d={`M${tx} ${ty}l${-ux * head - uy * head * 0.5} ${-uy * head + ux * head * 0.5}l${uy * head} ${-ux * head}z`} stroke="none" />
       {label && (
-        <text x={tx + ux * 14 + (Math.abs(ux) < 0.4 ? 14 : 0)} y={ty + uy * 16 + 7} textAnchor={ux < -0.4 ? "end" : "start"} stroke="none" className="font-semibold">
+        <text x={above ? tx - ux * 8 : tx + ux * 14 + (Math.abs(ux) < 0.4 ? 14 : 0)} y={above ? ty - 15 : ty + uy * 16 + 7} textAnchor={above ? "middle" : ux < -0.4 ? "end" : "start"} stroke="none" className="font-semibold">
           {label}
         </text>
       )}
