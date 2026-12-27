@@ -311,7 +311,7 @@ export const TASKS: Record<string, Task> = {
     // Before the pull there is no acceleration to read, and the page must not give the answer away.
     gauge: (run, t) => (t > 0 ? run.result : 0),
     scale: true,
-    note: "One mark every 0.25 s. No friction in this model.",
+    note: "One mark every 0.25 s. No friction in this model. The hit at the stop is drawn.",
   },
   velocity: {
     say: (goal) => `Be at ${goal} m/s after 6 seconds.`,

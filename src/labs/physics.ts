@@ -41,8 +41,9 @@ export const CRUSH_FORCE = 5000;
 export const RUN_UP = 1.6;
 
 /** The winch pulls for this long, or until the platform has come this far. */
-export const PULL_TIME = 2;
-export const PULL_ROOM = 14;
+/** The winch pulls until the platform reaches the stop after 6 m. A pull that is too weak for that ends after 6 s. */
+export const PULL_TIME = 6;
+export const PULL_ROOM = 6;
 
 /** Billiard balls of one size. A heavier one is made of a heavier material. */
 export const BALL = 0.03075;
