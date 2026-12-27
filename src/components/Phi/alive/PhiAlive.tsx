@@ -87,8 +87,8 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
   /** How high it went, on each planet, as lines behind it: where, and how high above the ground in pixels. */
   const [marks, setMarks] = useState<{ planet: Planet; up: number; tall: number }[]>([]);
   const far = marks.length > 0;
-  const live = useRef({ near, up, tucked, left, quiet, planet, language, far });
-  live.current = { near, up, tucked, left, quiet, planet, language, far };
+  const live = useRef({ near, up, tucked, left, quiet, planet, language, far, talks });
+  live.current = { near, up, tucked, left, quiet, planet, language, far, talks };
   const hands = useRef<{ touch: (part: Part, side?: number) => void; jump: () => void; act: (name: Act) => void; sleep: () => void; wake: () => void; spark: () => void; down: (e: React.PointerEvent) => void; grab: (e: React.PointerEvent) => void } | null>(null);
   const counts = useRef<Partial<Record<Say, number>>>({});
   const gone = useRef<ReturnType<typeof setTimeout>>();
@@ -568,7 +568,8 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
         look = Math.abs(look.x) > 0.1 ? { x: 0, y: 0 } : { x: (Math.random() - 0.5) * 1.4, y: (Math.random() - 0.3) * 0.7 };
         glance = now + 1.6 + Math.random() * 4;
       }
-      wish.look = { ...look };
+      // While the visitor writes to it, it looks down at the words.
+      wish.look = near && live.current.talks && !hold ? { x: 0, y: -0.7 } : { ...look };
       if (!calmly && now > blink) {
         // Now and then two blinks together, never at a fixed time.
         if (now > blink + 0.13) blink = now + (Math.random() < 0.18 ? 0.12 : 1.4 + Math.random() * 4.6);
