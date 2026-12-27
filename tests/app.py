@@ -778,7 +778,7 @@ def _(a):
 @test('T45', 'Production build serves every route with the right status')
 def _(a):
     assert MODE == 'start', 'SKIP: needs MODE=start'
-    for path, status in [(p, 200) for p in ['/', *TOUR]] + [('/nowhere', 404), ('/problems/nope', 404), ('/api/hello', 200)]:
+    for path, status in [(p, 200) for p in ['/', *TOUR]] + [('/nowhere', 404), ('/problems/nope', 404), ('/api/hello', 404)]:
         assert a.context.request.get(URL + path).status == status, path
 
 
@@ -2943,6 +2943,32 @@ def _(a):
     for href in hrefs:
         assert a.page.request.get(URL + href.split('#')[0]).status == 200, href
     assert not a.problems, a.problems
+
+
+@test('T141', 'Every page answers with the plain safety headers, and the old sample address that named a person is gone')
+def _(a):
+    response = a.context.request.get(URL + '/')
+    for name, value in (('x-content-type-options', 'nosniff'), ('x-frame-options', 'SAMEORIGIN'), ('referrer-policy', 'strict-origin-when-cross-origin')):
+        assert response.headers.get(name) == value, (name, response.headers.get(name))
+    assert 'microphone=()' in response.headers.get('permissions-policy', '')
+    assert 'x-powered-by' not in response.headers
+    assert a.context.request.get(URL + '/api/hello').status == 404
+
+
+@test('T142', 'With browser storage switched off or full, the main pages still open and work without page errors')
+def _(a):
+    a.context.add_init_script("""
+      for (const name of ['localStorage', 'sessionStorage']) {
+        const broken = { getItem() { throw new DOMException('blocked', 'SecurityError') }, setItem() { throw new DOMException('full', 'QuotaExceededError') },
+                         removeItem() { throw new DOMException('blocked', 'SecurityError') }, key() { return null }, clear() {}, length: 0 };
+        try { Object.defineProperty(window, name, { configurable: true, get() { return broken } }) } catch (e) {}
+      }""")
+    for path in ('/', '/experiment/gravity', '/solve/latest-brake', '/review', '/films', '/mission/escape-from-earth'):
+        a.go(path)
+        expect(a.page.locator('main').first).to_be_visible()
+        a.page.wait_for_timeout(1500)
+    problems = [p for p in a.problems if 'page error' in p]
+    assert not problems, problems
 
 
 def main():

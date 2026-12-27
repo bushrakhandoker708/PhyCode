@@ -5,6 +5,21 @@ const nextConfig = {
   reactStrictMode: true,
   // The tests build into their own folder, so they never touch a running dev server.
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  // Plain safety headers for every page. No content policy yet: the 3D scenes, workers and video embeds would need it tested first.
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ];
+  },
+  poweredByHeader: false,
   async redirects() {
     // /dsa is the address of the roadmap. Old links keep working.
     return [
