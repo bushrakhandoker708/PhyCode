@@ -30,6 +30,7 @@
 | 132 of 192 new messages in 32 conversations right (69%), 4 conversations right to the end | the version on the branch now (scored at `47e7f87`; one Bengali repair after it). It says neither yes nor no to a typed statement | the same |
 | 141 of 192 (73%), 6 conversations right to the end | the same with a memory of the experiment. It missed one of its five marks and all targets, so it is switched off | the same |
 | 178 of 216 (82%) and 142 of 198 (72%), where the stable version gets 157 and 112. Whole conversations 13 of 36 and 2 of 33 | the same after the last sprint (`7510b58`, `19a2088`). Quote both tests together. Each missed one mark, so it is switched off | [AI_EVALUATION.md](AI_EVALUATION.md) |
+| 141 of 203 (69%), where the stable version gets 131 and `19a2088` gets 149. Whole conversations 6 of 34 | the third try (`afbeaf2`, 27 December). It missed three marks and stays switched off. Quote all three tests together, never the best one alone | [AI_EVALUATION.md](AI_EVALUATION.md) |
 | 118 of 233, where the rules get 179 | Gemma 4, a free language model on our own computer, as the reader of the same questions. Only compared, never live | the same |
 
 Test 4 counts pointing, also by a question. Tests 2 and 3 count naming. Do not put them in one row or call them progress. All programs and sentences were written by AI, none by a student.

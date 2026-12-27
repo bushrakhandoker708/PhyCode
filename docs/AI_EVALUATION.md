@@ -93,6 +93,28 @@ Both times the switched-on version was better (exact McNemar p < 0.0001), and bo
 
 `node --no-warnings --experimental-strip-types tests/film-eval/score-pair.mjs talks6.txt out.json sixth`
 
+### The seventh test: a third try, three versions, three marks missed
+
+After the sixth test the owner asked for one more focused sprint with a new test. The marks were written before any code, the version was locked (`afbeaf2`), then a language model on our own computer wrote new conversations, and all three versions were scored once on the same 203 messages (27 December 2026). These are synthetic messages, not students, and the labels are by the one who wrote the rules.
+
+| | Stable (in use) | `19a2088` | Revised `afbeaf2` |
+|---|---|---|---|
+| All messages right | 131 of 203 (64.5%) | 149 of 203 (73.4%) | 141 of 203 (69.5%) |
+| English | 50 of 71 | 53 of 71 | 50 of 71 |
+| Bengali | 44 of 72 | 55 of 72 | 54 of 72 |
+| Banglish | 37 of 60 | 41 of 60 | 37 of 60 |
+| Wrong answers or actions | 48 | 45 | 49 |
+| Unsure or refuses without need | 24 | 9 | 13 |
+| A value put where it was asked, the others kept | 23 of 46 | 33 of 46 | 32 of 46 |
+| Only a question, but the experiment changed | 23 of 32 | 28 of 32 | 3 of 32 |
+| No order at all, but the experiment changed | 23 of 131 | 33 of 131 | 4 of 131 |
+| Conversations right to the end | 4 of 34 | 7 of 34 | 6 of 34 |
+| Time per answer, middle and 95% | 2.8 and 7.6 ms | 8.0 and 32.0 ms | 7.4 and 17.9 ms |
+
+The revised version changes the experiment far less often without an order, which was its main goal. But it is not clearly better than the stable one (4.9 points, exact McNemar p = 0.17), has one wrong answer more, and gets fewer messages right than the version before it. Three marks are missed, so the stable version stays. Every miss is in [seventh-score.md](evidence-2026-12-25/film-questions/seventh-score.md).
+
+`node --no-warnings --experimental-strip-types tests/film-eval/score-three.mjs talks7.txt out.json <copy of 19a2088>`
+
 ## Run it again
 
 `npm run test:diagnose`, `npm run benchmark:diagnose`, `node --no-warnings --experimental-strip-types tests/diagnose/selective.mjs`

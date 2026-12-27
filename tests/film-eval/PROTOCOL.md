@@ -176,3 +176,11 @@ After the sixth score I wrote that there is no third try. At 23:19 reakha read b
 If one mark is missed, the stable version stays.
 
 **Fixed before the messages exist (23:55).** The conversation goes on exactly as each version leaves it: after a prediction nobody presses "Run it". A value that the limits refuse counts like a run with that value, for all versions, because the page says why. The scorer is `score-three.mjs`. A true `tell` in an old set, where the label did not foresee it, is listed one by one.
+
+**Seventh score (27 December 2026, 05:40, version afbeaf2, once).** Raw file sha256 91b4d81927422cb4b4f4ea33d4ca0a00b25cb8337149027331e58857847c5ab4, written 27 December 00:14 to 00:16; the PC then went to sleep, nothing was written again. Left out before the score: conversations 24 and 36 (broken output) and message 110 (a placeholder). 203 messages in 34 conversations. Stable 131 right (64.5%), 19a2088 149 (73.4%), revised 141 (69.5%). Wrong answers or actions 48, 45, 49. Whole conversations 4, 7, 6. Revised against stable: 27 won, 17 lost, exact McNemar p = 0.17.
+
+Marks: **1 missed** (4.9 points more, 10 wanted, and not significant), 2 met, **3 missed** (49 wrong against 48), 4 met, 5 met (6 whole conversations against 4), 6 met only with the true `tell` answers listed as agreed (first set 211 against 213, two of the lost are true answers; first talks 121 against 124, three are; the other five are ahead), 7 met, 8 met on the safety list, 9 met, **10 missed** (141 against 149 of 19a2088). 11: suggested questions and time met, the page tests are run by the main release.
+
+What it was made for did work: a message that is only a question changed the experiment 3 of 32 times (stable 23, 19a2088 28), and a message without an order 4 of 131 times (stable 23). But not zero: the hand-written safety list had no case, the new messages had four. The worst is number 50: "0 point seven seconds" set the reaction time to 0 s. It lost where a message repeats all the values of the drive and changes one of them, and in the follow-ups after a prediction, because the values were never put on the screen.
+
+**Decision.** Three marks are missed. The stable version stays and the switch stays off. There is no further try before the submission.
