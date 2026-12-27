@@ -134,6 +134,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
     let leap: { planet: Planet; from: number; crouch: number; floor: number; said: boolean; words: number | null } | null = null;
     let row: { part: Part; times: number; at: number } | null = null, talked = -9, paused = false, twitch = 9;
     let lately: Act | null = null;
+    let base = 0;
     let squash = 1, impact = 0, sizeNow = 0;
     let spark: { from: number; mode: "leaves" | "roams" | "finger" | "caught" | "home"; at: number; x: number; y: number; id: number; tries: number; cx: number } | null = null;
     /** The next move of the chase: when, and for a leap how high. */
@@ -151,8 +152,8 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       const wide = near ? Math.min(phone ? 270 : 350, h * 0.42) : phone ? 76 : 104;
       const tall = near && (far || leap) ? Math.min(wide, (floor - (phone ? 138 : 82)) / (1.02 + jumpOn("moon").height / TALL)) : wide;
       const edge = tall * 0.52 + 10;
-      const base = near ? w / 2 : left ? edge - (tucked && !near ? tall * 0.6 : 0) : w - edge + (tucked && !near ? tall * 0.6 : 0);
-      return { tall, x: near && p.home !== null ? Math.max(tall * 0.45, Math.min(w - tall * 0.45, p.home)) : base, floor, w, h };
+      const middle = near ? w / 2 : left ? edge - (tucked && !near ? tall * 0.6 : 0) : w - edge + (tucked && !near ? tall * 0.6 : 0);
+      return { tall, x: near && p.home !== null ? Math.max(tall * 0.45, Math.min(w - tall * 0.45, p.home)) : middle, floor, w, h };
     };
     const start = (name: Act, side = 1) => (act = { name, from: now, side });
     const feel = (emotion: Emotion, seconds: number) => (mood = { emotion, until: now + seconds });
@@ -375,7 +376,13 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       last = drawn = stamp;
       now += dt;
       const calmly = still();
-      const { tall, x, floor, w, h } = aims();
+      const { tall, x, floor: goal, w, h } = aims();
+      // The ground glides to its new height, and takes Phi along.
+      if (!base) base = goal;
+      const lift = near && !calmly ? (goal - base) * (1 - Math.exp(-dt * 9)) : goal - base;
+      base += lift;
+      if (p.tall) p.y += lift;
+      const floor = base;
       if (!p.tall) Object.assign(p, { tall, x, y: floor });
       const g = (PLANETS[planet].g * p.tall) / TALL;
 
@@ -739,6 +746,10 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
     return () => removeEventListener("keydown", press);
   }, [near, away]);
 
+  // It takes the place of the flat button, and the focus with it.
+  useEffect(() => {
+    if (calling.focus && document.activeElement === document.body) dock.current?.focus({ preventScroll: true });
+  }, [dock]);
   useEffect(() => void (talks && field.current?.focus({ preventScroll: true })), [talks]);
 
   /** Phi points at the experiment and says one sentence, and then the page opens. */
@@ -818,7 +829,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
           const { height, time } = jumpOn(m.planet);
           return (
             <p key={m.planet} data-testid={`phi-mark-${m.planet}`} className={`pointer-events-none fixed left-1/2 top-0 z-40 w-[min(34rem,94vw)] border-t-2 border-dashed border-action text-right font-mono text-lg leading-tight ${explains ? "max-sm:hidden" : ""}`} style={{ transform: `translate(-50%, calc(var(--floor) - ${m.up}px))` }}>
-              <span className="mt-1 inline-block bg-surface/90 px-2 py-0.5 text-left"><b className="font-heading text-xl font-normal text-link">{word(PLANETS[m.planet].name, language)}</b><br />{height.toFixed(2)} m<br />{time.toFixed(2)} s</span>
+              <span className="mt-1 inline-block bg-surface/90 px-2 py-0.5 text-left"><b className="font-heading text-xl font-normal text-link">{word(PLANETS[m.planet].name, language)}</b><br />{height.toFixed(2)} m<span className="sm:hidden"> </span><br className="max-sm:hidden" />{time.toFixed(2)} s</span>
             </p>
           );
         })}
@@ -832,7 +843,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
       <div ref={world} aria-hidden="true" className={`pointer-events-none fixed left-0 top-0 z-40 ${ready ? "" : "opacity-0"}`} />
       {!near && (
         // As large as the bird, so that it can keep off the page, and it takes a press only where the bird is.
-        <button ref={dock} type="button" data-phi="dock" onClick={forward} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" title="Phi" style={{ clipPath: "ellipse(38% 46% at 50% 54%)", transform: up || tucked ? `translate(${tucked ? (left ? "-55%" : "55%") : "0"}, ${-up}px)` : undefined }} className={`fixed bottom-3 z-40 h-[78px] w-[70px] sm:h-[108px] sm:w-[96px] ${left ? "left-[14px] sm:left-[16px]" : "right-[14px] sm:right-[16px]"}`} />
+        <button ref={dock} type="button" data-phi="dock" onClick={forward} onFocus={() => void (calling.focus = true)} onBlur={() => void (calling.focus = false)} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" title="Phi" style={{ clipPath: "ellipse(38% 46% at 50% 54%)", transform: up || tucked ? `translate(${tucked ? (left ? "-55%" : "55%") : "0"}, ${-up}px)` : undefined }} className={`fixed bottom-3 z-40 h-[78px] w-[70px] sm:h-[108px] sm:w-[96px] ${left ? "left-[14px] sm:left-[16px]" : "right-[14px] sm:right-[16px]"}`} />
       )}
       {near && (
         <>
@@ -861,13 +872,18 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
           <button type="button" className={`${BUTTON} fixed right-3 top-3 z-50 w-11 !px-0 sm:right-5 sm:top-5`} data-testid="phi-away" onClick={away} aria-label={en ? "Back to the page" : "পাতায় ফিরে যাও"}>✕</button>
           <div ref={bar} className="fixed inset-x-0 bottom-3 z-50 mx-auto flex w-fit max-w-[calc(100vw-1rem)] flex-col items-center gap-2.5" data-testid="phi-bar">
             {done.length > 0 ? (
-              <div className="flex flex-wrap justify-center gap-2.5" data-testid="phi-places">
-                {PLACES.map((x) => (
-                  <button key={x} type="button" data-testid={`phi-jump-${x}`} aria-pressed={x === planet} className={`${BUTTON} ${x === planet ? "!border-link text-link" : ""}`} onClick={() => jumpOnto(x)}>{word(PLANETS[x].name, language)}</button>
-                ))}
-                {done.length > 1 && <button type="button" data-testid="phi-why" aria-expanded={explains} className={`${BUTTON} !border-action`} onClick={() => (setLine(null), setExplains(!explains))}>{en ? "Show the physics" : "পদার্থবিদ্যাটা দেখাও"}</button>}
-                {done.length > 1 && <button type="button" data-testid="phi-python" className={`${BUTTON} !border-action`} onClick={() => go(PYTHON[0].href!)}>{en ? "Write the Python" : "পাইথন লেখো"} →</button>}
-              </div>
+              // All of it at once: a bar that grows later would lift the ground under Phi.
+              <>
+                <div className="flex justify-center gap-2.5" data-testid="phi-places">
+                  {PLACES.map((x) => (
+                    <button key={x} type="button" data-testid={`phi-jump-${x}`} aria-pressed={x === planet} className={`${BUTTON} ${x === planet ? "!border-link text-link" : ""}`} onClick={() => jumpOnto(x)}>{word(PLANETS[x].name, language)}</button>
+                  ))}
+                </div>
+                <div className="flex justify-center gap-2.5">
+                  <button type="button" data-testid="phi-why" aria-expanded={explains} className={`${BUTTON} !border-action`} onClick={() => (setLine(null), setExplains(!explains))}>{en ? "Show the physics" : "পদার্থবিদ্যাটা দেখাও"}</button>
+                  <button type="button" data-testid="phi-python" className={`${BUTTON} !border-action`} onClick={() => go(PYTHON[0].href!)}>{en ? "In Python" : "পাইথনে"} →</button>
+                </div>
+              </>
             ) : offers.length > 0 && (
               <div className="flex flex-wrap justify-center gap-2.5">
                 {offers.map((o) => (
@@ -879,7 +895,7 @@ export default function PhiAlive({ dock, language, left, up, tucked, ask, failed
               <form className="flex w-[min(30rem,calc(100vw-1rem))] gap-2" onSubmit={(e) => (e.preventDefault(), hear(words))}>
                 <input ref={field} value={words} onChange={(e) => setWords(e.target.value)} maxLength={300} enterKeyHint="send" autoComplete="off" data-testid="phi-words" aria-label={en ? "Say something to Phi" : "ফাইকে কিছু বলো"} placeholder={en ? "Say something, or ask why" : "কিছু বলো, বা জিজ্ঞেস করো কেন"} className="min-h-[48px] min-w-0 flex-1 rounded-full border border-line bg-surface px-4 text-lg" />
                 <button type="submit" className={BUTTON} data-testid="phi-send">{en ? "Say" : "বলো"}</button>
-                <button type="button" className={BUTTON} data-testid="phi-ask" onClick={ask}>{en ? "All talks" : "সব কথা"}</button>
+                <button type="button" className={BUTTON} data-testid="phi-ask" onClick={ask}>{en ? "Ask Phi" : "ফাইকে জিজ্ঞেস করো"}</button>
               </form>
             )}
             <div className="flex items-center justify-center gap-2.5">

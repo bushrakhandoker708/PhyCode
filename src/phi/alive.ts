@@ -162,7 +162,14 @@ export function sayFor(key: Say, count: number): T | null {
 
 // ---------- Calling it ----------
 /** Other buttons ("Play with Phi") call the living one. False when it is not on this page, so that they can do what they did before. */
-export const calling = { wanted: false, come: null as (() => void) | null };
+export const calling = {
+  wanted: false,
+  come: null as (() => void) | null,
+  /** It could not be drawn in this browser, so the flat one plays. */
+  broken: false,
+  /** Phi's button had the focus, or should get it, while one button takes the place of another. */
+  focus: false,
+};
 export const callPhi = () => (calling.come ? (calling.come(), true) : false);
 
 /** "Can we calculate that?", asked after a jump. */

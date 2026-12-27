@@ -401,7 +401,7 @@ const Panel: React.FC<{ mood: Mood }> = ({ mood }) => {
   const testing = Boolean(context.question?.exam && !context.question.answered);
   // Where the living Phi can stand on the page, the play is with Phi itself.
   const { pathname } = useRouter();
-  const living = aliveOn() && !WORLDS.test(pathname) && settings.size === "full";
+  const living = aliveOn() && !calling.broken && !WORLDS.test(pathname) && settings.size === "full";
   const game = quill.on && !quill.hidden && !testing;
   const menu = useRef<HTMLDetailsElement>(null);
   const [text, setText] = useState("");
@@ -657,7 +657,12 @@ const PhiDock: React.FC = () => {
   const quill = useQuill();
   const [flat, setFlat] = useState(false);
   const [settled, setSettled] = useState(false);
-  const noBody = useCallback(() => setFlat(true), []);
+  // Without 3D the flat one comes back, and what was asked for still happens.
+  const noBody = useCallback(() => {
+    calling.broken = true;
+    setFlat(true);
+    if (calling.wanted) (calling.wanted = false), open();
+  }, [open]);
   // The page comes first: the model is asked for when the browser has nothing better to do.
   useEffect(() => {
     if (!aliveOn()) return;
@@ -667,9 +672,13 @@ const PhiDock: React.FC = () => {
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-phi-open", isOpen);
-    if (was.current && !isOpen) button.current?.focus({ preventScroll: true });
+    // The living Phi may still be on its way. Then its button takes the focus when it is here.
+    if (was.current && !isOpen) button.current ? button.current.focus({ preventScroll: true }) : (calling.focus = true);
     was.current = isOpen;
   }, [isOpen]);
+  useEffect(() => {
+    if (flat && calling.focus && document.activeElement === document.body) button.current?.focus({ preventScroll: true });
+  }, [flat]);
   useEffect(() => {
     const press = (event: KeyboardEvent) => {
       // A question that was tapped is gone, and the focus with it. Escape closes the panel then as well.
@@ -726,7 +735,7 @@ const PhiDock: React.FC = () => {
           </button>
         )
       )}
-      <button ref={button} type="button" onClick={open} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" title="Phi (Alt+Shift+P)" className="rounded-full shadow-[0_10px_26px_-10px_rgb(0_0_0/0.9)]">
+      <button ref={button} type="button" onClick={open} onFocus={() => void (calling.focus = true)} onBlur={() => void (calling.focus = false)} aria-label="Open Phi, learning companion" aria-keyshortcuts="Alt+Shift+P" title="Phi (Alt+Shift+P)" className="rounded-full shadow-[0_10px_26px_-10px_rgb(0_0_0/0.9)]">
         {!quill.on ? <PhiAvatar mood={mood} /> : quill.hidden ? <span className="flex h-14 min-w-14 items-center justify-center rounded-full border border-line bg-surface px-4 font-heading text-xl text-link">Φ</span> : <PhiAvatar pose={moodToPose(mood)} place="mark" size={56} reducedMotion={quill.quiet} />}
       </button>
     </div>
