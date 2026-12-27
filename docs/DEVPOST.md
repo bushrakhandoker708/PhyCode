@@ -52,7 +52,7 @@ Everything works without an account. Work is kept in the browser, and one button
 
 ## The AI, and how we tested it
 
-**What is in the released site, by kind:**
+**What is in the released site, by kind** (true once the new release goes live; today's live site, `a857606`, has Phi Diagnose and Break my algorithm, but not /phi-investigates, /research or Ask Phi beside a film):
 
 | Part | Kind | Where a judge finds it |
 | --- | --- | --- |
