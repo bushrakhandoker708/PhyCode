@@ -404,6 +404,7 @@ export default function StopCar({ film: files = null }: { film?: FilmFiles | nul
             )}
             <div className="flex flex-wrap items-center gap-x-3 text-sm">
               {!live && <button type="button" className={QUIET} onClick={toggle} aria-pressed={loud}>{loud ? "Sound on" : "Sound off"}</button>}
+              {seen && !driving && <button type="button" className={`${QUIET} !text-base font-semibold !text-link`} onClick={() => turnTo("break")} data-testid="stop-own">Choose your own road</button>}
               {seen && !driving && <button type="button" className={QUIET} onClick={() => (change((k) => ({ ...k, tries: [], guess: null, seen: false, said: null, slid: false })), stand(S.ROAD), setWait(S.NAIVE), setDelay(0))} data-testid="stop-again">Start again</button>}
               {files && seen && !driving && <button type="button" className={QUIET} onClick={watch} data-testid="film-open">Watch the film</button>}
               <details className="text-muted">
