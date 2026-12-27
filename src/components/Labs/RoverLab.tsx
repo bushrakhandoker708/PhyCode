@@ -75,15 +75,15 @@ const Readout: React.FC<{ clock: Clock; t: Trace; least: number | null; known: b
   const why = !s || !t.name ? "" : { dfs: "It was seen last.", bfs: `It has waited longest. It is ${s.moves} ${s.moves === 1 ? "move" : "moves"} from the start.`, greedy: `No waiting square has a smaller h.`, dijkstra: `No waiting square has a smaller g.`, astar: `No waiting square has a smaller f.` }[t.name];
   return (
     <div data-testid="readout">
-      <dl className="grid grid-cols-3 gap-2">
-        {([["g", "energy used so far", s && s.g], ["h", "guess for the rest", s && s.h], ["f", "g + h", s && s.g + s.h]] as const).map(([letter, words, value]) => (
-          <div key={letter} className={`rounded border px-3 py-2 ${uses[letter] ? "border-link bg-elevated" : "border-line opacity-60"}`}>
+      {(uses.g || uses.h) && <dl className="mb-3 flex gap-2">
+        {([["g", "energy used so far", s && s.g], ["h", "guess for the rest", s && s.h], ["f", "g + h", s && s.g + s.h]] as const).filter(([letter]) => uses[letter]).map(([letter, words, value]) => (
+          <div key={letter} className="flex-1 rounded border border-link bg-elevated px-3 py-2">
             <dt className="leading-tight"><span className="font-mono text-xl font-semibold text-link">{letter}</span> <span className="text-muted">{words}</span></dt>
             <dd className="font-mono text-2xl tabular-nums">{value === undefined ? "–" : round(value)}</dd>
           </div>
         ))}
-      </dl>
-      <p className="mt-3 min-h-[4.2rem] text-lg leading-snug" data-testid="says">
+      </dl>}
+      <p className="min-h-[4.2rem] text-lg leading-snug" data-testid="says">
         {!s ? "Press Play and watch which square it takes next." : !over ? (
           <><span className="font-semibold">Square [{s.cell.join(", ")}].</span> {why} <span className="text-muted">{step} examined, {s.waiting} waiting.</span></>
         ) : !t.path ? (
@@ -96,21 +96,25 @@ const Readout: React.FC<{ clock: Clock; t: Trace; least: number | null; known: b
   );
 };
 
-const Controls: React.FC<{ clock: Clock; t: Trace }> = ({ clock, t }) => {
+/** The one main button. */
+const PlayButton: React.FC<{ clock: Clock; t: Trace }> = ({ clock, t }) => {
   const { step, drive, playing } = useMoment(clock, t);
+  const ended = clock.length > 0 && step >= t.steps.length && (drive >= 1 || !t.path);
+  return <button type="button" className={`${primaryAction} min-w-[9rem] text-lg`} onClick={() => (playing ? clock.pause() : clock.play())} data-testid="play">{playing ? "Pause" : ended ? "Again" : step ? "Go on" : "Play"}</button>;
+};
+const Steps: React.FC<{ clock: Clock; t: Trace }> = ({ clock, t }) => {
+  const { step } = useMoment(clock, t);
   const [slow, setSlow] = useState(false);
   const { search } = seconds(t), n = t.steps.length;
   const to = (k: number) => clock.seek(((Math.min(n, Math.max(0, k)) + 0.01) / n) * search);
-  const ended = clock.length > 0 && step >= n && (drive >= 1 || !t.path);
   return (
     <div>
+      <input type="range" min={0} max={n} value={step} onChange={(e) => to(Number(e.target.value))} className="h-11 w-full accent-[#d8b04a]" aria-label="Squares examined" aria-valuetext={`${step} of ${n} squares`} />
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={`${primaryAction} min-w-[7.5rem]`} onClick={() => (playing ? clock.pause() : clock.play())} data-testid="play">{playing ? "Pause" : ended ? "Again" : step ? "Go on" : "Play"}</button>
-        <button type="button" className={CHIP} onClick={() => to(step - 1)} disabled={step === 0} aria-label="One square back">−1</button>
-        <button type="button" className={CHIP} onClick={() => to(step + 1)} disabled={step >= n} aria-label="One square on" data-testid="one">+1</button>
+        <button type="button" className={CHIP} onClick={() => to(step - 1)} disabled={step === 0}>One square back</button>
+        <button type="button" className={CHIP} onClick={() => to(step + 1)} disabled={step >= n} data-testid="one">One square on</button>
         <button type="button" className={CHIP} aria-pressed={slow} onClick={() => (clock.setSlow(!slow), setSlow(!slow))}>Slow</button>
       </div>
-      <input type="range" min={0} max={n} value={step} onChange={(e) => to(Number(e.target.value))} className="mt-3 h-8 w-full accent-[#d8b04a]" aria-label="Squares examined" aria-valuetext={`${step} of ${n} squares`} />
     </div>
   );
 };
@@ -214,9 +218,7 @@ export default function RoverLab() {
             {!flat && <>
               <button type="button" className={CHIP} aria-pressed={view === "map"} onClick={() => (hand.current?.straighten(), setView("map"))}>Whole map</button>
               <button type="button" className={CHIP} aria-pressed={view === "ride"} onClick={() => (hand.current?.straighten(), setView("ride"))} data-testid="ride">Ride along</button>
-              <button type="button" className={CHIP} aria-pressed={prices} onClick={() => setPrices(!prices)}>Show costs</button>
             </>}
-            {!broken && <button type="button" className={CHIP} aria-pressed={flat} onClick={() => setFlat(!flat)} data-testid="flat-button">Flat map</button>}
           </div>
           {broken && <p className="absolute bottom-2 left-3 text-muted">This device cannot show the 3D Moon, so here is the flat map.</p>}
         </div>
@@ -230,22 +232,32 @@ export default function RoverLab() {
             ))}
           </div>
           <p className="mt-3 text-lg leading-snug lg:min-h-[3.1rem]">{RULE[pick]}</p>
-          <div className="mt-3"><Controls clock={clock} t={t} /></div>
-          <div className="mt-3"><Readout clock={clock} t={t} least={least} known={known} /></div>
-          {pick === "astar" && (
-            <div className="mt-3 border-t border-line pt-3">
-              <label htmlFor="trust" className="text-lg font-semibold">Multiply the guess h by {trust}</label>
-              <input id="trust" type="range" min={0} max={6} step={0.5} value={trust} onChange={(e) => setTrust(Number(e.target.value))} className="h-8 w-full accent-[#d8b04a]" data-testid="trust" />
-              <p className="leading-snug" data-testid="trust-says">{trust === 0 ? "Without a guess, A* is Dijkstra." : trust < 1 ? "A low guess is safe, but it examines more squares." : trust === 1 ? "This guess is never too high, so the route is the cheapest." : `Now the guess can be too high. ${t.steps.length} squares examined, ${t.energy === null ? "no route" : t.energy === least ? "and it still found the cheapest route, by luck" : "but the route is not the cheapest"}.`}</p>
-            </div>
-          )}
-          <div className="mt-3 border-t border-line pt-3">
-            <p className="leading-snug">{flat ? "Put a rock in the way, and search again." : "Press a square to put a rock on it, or drag to look around."}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" className={CHIP} disabled={!t.path || t.path.length < 5} onClick={() => t.path && block(t.path[Math.floor(t.path.length / 2)])} data-testid="rock">Block this route</button>
-              {rocks.length > 0 && <button type="button" className={CHIP} onClick={() => (setRocks([]), setRan([]), setRace(0))} data-testid="clear">Remove {rocks.length === 1 ? "the rock" : `${rocks.length} rocks`}</button>}
-            </div>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <PlayButton clock={clock} t={t} />
+            {rocks.length > 0 && <button type="button" className={CHIP} onClick={() => (setRocks([]), setRan([]), setRace(0))} data-testid="clear">Remove {rocks.length === 1 ? "the rock" : `${rocks.length} rocks`}</button>}
           </div>
+          <div className="mt-4"><Readout clock={clock} t={t} least={least} known={known} /></div>
+          <details className="group mt-2 border-t border-line" data-testid="more">
+            <summary className="flex min-h-[48px] cursor-pointer items-center gap-2 text-muted hover:text-link"><span aria-hidden="true" className="text-xl leading-none group-open:hidden">+</span><span aria-hidden="true" className="hidden text-xl leading-none group-open:inline">−</span>More controls</summary>
+            <div className="space-y-4 pb-4">
+              <Steps clock={clock} t={t} />
+              {pick === "astar" && (
+                <div>
+                  <label htmlFor="trust" className="text-lg font-semibold">Multiply the guess h by {trust}</label>
+                  <input id="trust" type="range" min={0} max={6} step={0.5} value={trust} onChange={(e) => setTrust(Number(e.target.value))} className="h-8 w-full accent-[#d8b04a]" data-testid="trust" />
+                  <p className="leading-snug" data-testid="trust-says">{trust === 0 ? "Without a guess, A* is Dijkstra." : trust < 1 ? "A low guess is safe, but it examines more squares." : trust === 1 ? "This guess is never too high, so the route is the cheapest." : `Now the guess can be too high. ${t.steps.length} squares examined, ${t.energy === null ? "no route" : t.energy === least ? "and it still found the cheapest route, by luck" : "but the route is not the cheapest"}.`}</p>
+                </div>
+              )}
+              <div>
+                <p className="leading-snug">{flat ? "Put a rock in the way, and search again." : "Press a square to put a rock on it, or drag to look around."}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button type="button" className={CHIP} disabled={!t.path || t.path.length < 5} onClick={() => t.path && block(t.path[Math.floor(t.path.length / 2)])} data-testid="rock">Block this route</button>
+                  {!flat && <button type="button" className={CHIP} aria-pressed={prices} onClick={() => setPrices(!prices)}>Show costs</button>}
+                  {!broken && <button type="button" className={CHIP} aria-pressed={flat} onClick={() => setFlat(!flat)} data-testid="flat-button">Flat map</button>}
+                </div>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -292,7 +304,7 @@ while waiting:
             </dl>
             <h3 className="mt-7 text-2xl">Why is A* right?</h3>
             <p className="mt-2">The rover needs at least h more moves, and each one costs at least 1. So h is never higher than the real rest. When A* takes the base, every waiting square already has an f that is as high or higher. No way through them can be cheaper.</p>
-            <p className="mt-3">Make h larger with the handle beside A*. It examines fewer squares, but the promise is gone. On the map without rocks, 4 times h gives a route with 107 energy, and the least is 93.</p>
+            <p className="mt-3">Make h larger with the handle under “More controls”. It examines fewer squares, but the promise is gone. On the map without rocks, 4 times h gives a route with 107 energy, and the least is 93.</p>
           </section>
           <section aria-labelledby="physics" className="min-w-0 max-w-prose">
             <h2 id="physics" className="text-4xl">The physics</h2>
