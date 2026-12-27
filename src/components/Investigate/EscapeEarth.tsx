@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { primaryAction, secondaryAction } from "@/components/Feedback/StatusPanel";
 import EscapeFlat from "@/components/Flight/EscapeFlat";
 import type { Pilot } from "@/components/Flight/EscapeScene";
+import Rocket from "@/components/Flight/Rocket";
 import PhiAvatar from "@/components/Phi/PhiAvatar";
 import { usePhi, usePhiContext, useQuill } from "@/components/Phi/PhiProvider";
 import { CHAT, type Chat } from "@/investigate/chat";
@@ -298,7 +299,7 @@ export default function EscapeEarth() {
                 {flying !== null ? (
                   <button type="button" className={secondaryAction} onClick={() => pilot.current?.skip()} data-testid="seek-skip">Skip to the result</button>
                 ) : (
-                  <button type="button" className={`${primaryAction} min-w-[9rem] text-lg`} onClick={launch} disabled={!flat && !ready} data-testid="seek-launch">Launch</button>
+                  <button type="button" className={`${primaryAction} group min-w-[9rem] text-lg`} onClick={launch} disabled={!flat && !ready} data-testid="seek-launch"><Rocket />Launch</button>
                 )}
                 {flying === null && hunt.tries.length >= 2 && (
                   <span className="text-sm leading-tight text-muted sm:text-base" data-testid="seek-stakes">If it falls back, <b className="font-mono text-[#ef8468]">{(open[1] - at).toLocaleString("en")}</b> stay.<br />If it escapes, <b className="font-mono text-[#9cc9e4]">{(at - open[0] + 1).toLocaleString("en")}</b> stay.</span>
