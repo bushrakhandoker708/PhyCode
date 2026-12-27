@@ -1,4 +1,4 @@
-import { t, type T } from "../phi/words.ts";
+import { onlyEnglish, t, type T } from "../phi/words.ts";
 
 /**
  * One moment for Phi in every film that plays on the films page. The second belongs to a scene of the finished film (scenes.json), and
@@ -29,5 +29,12 @@ export const MOMENTS: Record<string, Moment> = {
     say: t("One launch, and 512 speeds are gone. Which speed would you test next?", "একটা উৎক্ষেপণেই ৫১২টা বেগ বাদ। এরপর কোন বেগটা পরীক্ষা করবে?"),
     ask: t("What is binary search?", "বাইনারি সার্চ কী?"),
     go: { name: t("Launch the rocket yourself", "নিজে রকেট ছাড়ো"), href: "/investigate/escape-earth" },
+  },
+  "the-lighter-car-wins": {
+    scene: "square",
+    at: 40,
+    say: onlyEnglish("Twice the speed, and the square holds four copies. How much more energy does the faster car carry?"),
+    ask: t("Which formula gives the kinetic energy?", "কোন সূত্রে গতিশক্তি পাওয়া যায়?"),
+    go: { name: onlyEnglish("Try it in the laboratory"), href: "/experiment/kinetic-energy" },
   },
 };
