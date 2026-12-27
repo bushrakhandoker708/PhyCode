@@ -685,7 +685,7 @@ def _(a):
     a.page.go_back()
     expect(heading).to_have_text('DSA Mastery')
     a.page.go_back()
-    expect(heading).to_contain_text('change the universe')
+    expect(heading).to_contain_text('change the universe', timeout=20000)  # The home page rebuilds its 3D Earth after Back.
     a.page.go_forward()
     expect(a.page.get_by_test_id('topic-card')).to_have_count(3, timeout=20000)
 
