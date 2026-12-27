@@ -71,8 +71,8 @@ export default function StartHere({ className = "" }: { className?: string }) {
       <div className="mt-8 flex flex-col gap-5 rounded-lg border border-line bg-surface/85 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between" data-testid="demo-more">
         <div className="max-w-2xl">
           <h3 className="font-heading text-3xl">Meet the intelligence behind Phi</h3>
-          <p className="mt-2 text-lg leading-snug">Explore our multilingual misconception classifier, trained on 1,116 examples across three languages.</p>
-          <p className="mt-2 text-sm text-muted" data-testid="demo-go-phi-note">Phi Diagnose runs in your browser and is used in the Escape from Earth mission: explain a mistake in English, Bengali or Banglish.</p>
+          <p className="mt-2 text-lg leading-snug">In the Escape Earth mission, Phi uses a multilingual machine learning model to recognise misconceptions and guide students towards the next step.</p>
+          <p className="mt-2 text-sm text-muted" data-testid="demo-go-phi-note">1,116 training examples · 3 languages · 2.4 MB model</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/mission/escape-from-earth?demo=1" className={`${primaryAction} justify-center`} data-testid="start-trained-ai">Try Phi Diagnose →</Link>
