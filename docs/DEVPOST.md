@@ -2,7 +2,7 @@
 
 One section per Devpost box, in the order Devpost asks. Two boxes need your own words; they say **[yours]**. Everything else matches the live site, which since 27 Dec 13:15 runs version 2 (`c1ecb81`, on master as `4fe5a0b`) with Phi and the living Phi switched on. Facts about Phi are checked in docs/PHI_FACTS.md.
 
-Before you paste: if the film's narrator voice is not yours after all, change the sentence about voices under "Video".
+The film is in the author's own voice; only Phi's voice is computer-generated.
 
 ---
 
@@ -122,7 +122,7 @@ next.js, react, typescript, tailwindcss, three.js, python, skulpt, scikit-learn,
 
 ## Video
 
-Film length: 2 minutes 56 seconds. The narrator is the author's own voice; Phi's voice is computer-generated.
+Film length: 2 minutes 59 seconds. The narrator is the author's own voice; Phi's voice is computer-generated.
 
 ## Try it out (links)
 
