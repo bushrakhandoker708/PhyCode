@@ -44,7 +44,10 @@ const Navbar: React.FC<{ overArt?: boolean }> = ({ overArt }) => {
           {name}
         </Link>
       ))}
-      <Link href="/search" aria-current={active("/search") ? "page" : undefined} className={`${LINK} lg:ml-auto lg:!gap-2`}>
+      <Link href="/films" aria-current={active("/films") ? "page" : undefined} className={`${LINK} lg:ml-auto ${active("/films") ? "!border-action" : ""}`} data-testid="nav-films">
+        Films
+      </Link>
+      <Link href="/search" aria-current={active("/search") ? "page" : undefined} className={`${LINK} lg:!gap-2`}>
         <svg viewBox="0 0 20 20" className="h-5 w-5 max-lg:hidden" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <circle cx="8.5" cy="8.5" r="5.5" />
           <path d="M13 13l5 5" />

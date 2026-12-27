@@ -77,6 +77,8 @@ export default function ExperimentPage() {
         </span>
       </Link>
 
+      <p className="mt-6"><Link href="/films" className="inline-flex min-h-[44px] items-center gap-2 text-lg text-link underline underline-offset-4" data-testid="lab-films"><span aria-hidden="true">▶</span> Watch the films: short narrated explanations with captions</Link></p>
+
       <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <h2 className="text-4xl">Experiments</h2>
         <div role="group" aria-label="Subject" className="flex flex-wrap gap-2" data-testid="subjects">
