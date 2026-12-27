@@ -1,4 +1,4 @@
-import { ArrowLeft, Box, ChevronDown, Square, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import { PhiReturn } from "@/components/Phi/PhiPlay";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -81,6 +81,8 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
   /** The step of the first visit: the sliders, the button, the question. 0 is off. */
   const [step, setStep] = useState(0);
   const [more, setMore] = useState(false);
+  /** The time slider and slow motion, for those who want them. */
+  const [tools, setTools] = useState(false);
   const [view, setView] = useState<"unknown" | "3d" | "2d">("unknown");
   const [able, setAble] = useState(true);
   /** The two carts that are compared. Only the crash laboratory has this. */
@@ -339,22 +341,15 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
           )}
         </div>
         <div className={`pointer-events-auto relative flex flex-wrap items-center gap-1 sm:gap-2 ${step ? "opacity-30" : ""}`}>
-          <div role="group" aria-label="Way of working" className="flex rounded bg-paper/80">
-            {MODES.map(({ id, name }) => (
-              <button key={id} type="button" aria-pressed={mode === id} onClick={() => choose(id)} className={`min-h-[44px] rounded px-2 text-sm font-semibold sm:px-3 ${mode === id ? "bg-elevated text-link" : "text-muted hover:text-ink"}`}>
-                {name}
-              </button>
-            ))}
-          </div>
-          {able && <button type="button" className={QUIET} onClick={() => flat(view === "3d")}>{view === "3d" ? <Square className="h-4 w-4 max-sm:hidden" aria-hidden="true" /> : <Box className="h-4 w-4 max-sm:hidden" aria-hidden="true" />}{view === "3d" ? "2D" : "3D"}</button>}
-          {sound.has && (
-            <button type="button" className={QUIET} aria-pressed={!sound.on} aria-label="Mute" title={sound.on ? "Mute" : "Sound on"} onClick={sound.toggle} data-testid="mute">
-              {sound.on ? <Volume2 className="h-5 w-5" aria-hidden="true" /> : <VolumeX className="h-5 w-5" aria-hidden="true" />}
-            </button>
-          )}
-          <button type="button" className={QUIET} aria-expanded={more} onClick={() => setMore(!more)}>More<ChevronDown className="h-4 w-4 max-sm:hidden" aria-hidden="true" /></button>
+          {/* The challenge comes first. Every other way to work is one press further. */}
+          {mode !== "play" && <button type="button" className={QUIET} onClick={() => choose("play")}>Back to the challenge</button>}
+          <button type="button" className={QUIET} aria-expanded={more} onClick={() => setMore(!more)} data-testid="more">More controls<ChevronDown className="h-4 w-4 max-sm:hidden" aria-hidden="true" /></button>
           {more && (
-            <div className="absolute right-0 top-full z-20 mt-1 flex w-56 flex-col rounded bg-surface p-1 shadow-lg max-sm:left-0 max-sm:right-auto" onKeyDown={(event) => event.key === "Escape" && setMore(false)}>
+            <div className="absolute right-0 top-full z-20 mt-1 flex w-60 flex-col rounded bg-surface p-1 shadow-lg max-sm:left-0 max-sm:right-auto" onKeyDown={(event) => event.key === "Escape" && setMore(false)}>
+              {MODES.filter((m) => m.id !== mode).map(({ id, name }) => <button key={id} type="button" className={ITEM} onClick={() => choose(id)}>{name}</button>)}
+              {able && <button type="button" className={ITEM} onClick={() => (setMore(false), flat(view === "3d"))}>{view === "3d" ? "2D" : "3D"}</button>}
+              <button type="button" className={ITEM} aria-pressed={tools} onClick={() => (setMore(false), setTools(!tools))} data-testid="tools">{tools ? "Hide time and slow motion" : "Time and slow motion"}</button>
+              {sound.has && <button type="button" className={ITEM} aria-pressed={!sound.on} onClick={sound.toggle} data-testid="mute">{sound.on ? "Mute" : "Sound on"}</button>}
               {view === "3d" && (
                 <button type="button" className={ITEM} onClick={() => { const all = task.cameras; setCamera(all[(all.findIndex((c) => c.id === camera) + 1) % all.length].id); turn.current?.straighten(); }}>
                   Camera: {task.cameras.find((c) => c.id === camera)?.name}
@@ -437,7 +432,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             {done && mode !== "play" && <strong className="text-2xl font-semibold max-sm:text-lg">{said}.</strong>}
           </p>
           {task.scale && view === "3d" && (moving || (done && equation.id !== "second-law") || mode !== "play") && <Scale look={look} time={time} unit={task.unit ?? equation.unit} name={equation.result} />}
-          <dl className={`flex gap-4 ${equation.id === "second-law" ? "" : "max-sm:-mr-16"} max-sm:gap-3 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving ? "" : done ? "max-sm:hidden" : mode === "play" ? "hidden" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
+          <dl className={`flex gap-4 ${equation.id === "second-law" ? "" : "max-sm:-mr-16"} max-sm:gap-3 whitespace-nowrap font-mono max-sm:text-sm sm:gap-5 ${moving ? "" : done ? (mode === "play" ? "hidden" : "max-sm:hidden") : mode === "play" ? "hidden" : "max-sm:hidden"}`} data-testid="meters" aria-label="Measured now">
             {[...(task.timeless ? [] : [["Time", clockOf(time, run.length)]]), ...f].map(([name, value]) => (
               <div key={name} className="text-right">
                 <dt className="font-sans text-xs text-muted">{name}</dt>
@@ -446,7 +441,7 @@ const Lab: React.FC<{ equation: Equation; values: Env; onChange: (values: Env) =
             ))}
           </dl>
         </div>
-        {(moving || done) && (
+        {(moving || done) && (tools || mode === "lab") && (
           <div className="flex items-center gap-3">
             <input type="range" aria-label="Moment of the run" min={0} max={run.length || 1} step={(run.length || 1) / 400} value={time} onChange={(event) => clock.seek(Number(event.target.value))} className="h-11 flex-1 cursor-pointer accent-link" />
             <button type="button" className={QUIET} aria-pressed={slow} onClick={() => clock.setSlow(!slow)}>Slow motion</button>
