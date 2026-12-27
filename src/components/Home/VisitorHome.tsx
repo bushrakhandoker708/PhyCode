@@ -20,7 +20,7 @@ const TEXT = "underline decoration-line underline-offset-4 hover:text-link hover
 const WAYS: [string, string, string | null, string][] = [
   ["Experiment", "Change a variable and watch the physics answer, in 3D.", "/experiment", "Open the laboratory"],
   ["Code", "Run a solution in Python and watch your own answer drive the rover, the car or the rocket.", "/problems", "See the problems"],
-  ["Ask Phi", "Ask a question or explain a mistake. Phi asks back until you find the cause.", null, "Ask Phi"],
+  ["Ask Phi", "Show Phi your code. Explore a counterexample, investigate the physics and discover what went wrong.", null, "Ask Phi"],
 ];
 const PREVIEWS: Record<string, React.ReactNode> = { Experiment: <CollisionPreview />, Code: <RoverCodePreview />, "Ask Phi": <PhiPreview /> };
 const GROUPS: [string, [string, string][]][] = [
